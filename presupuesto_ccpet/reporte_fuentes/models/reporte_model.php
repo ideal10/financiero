@@ -25,23 +25,22 @@
                 for ($i=0; $i < $total ; $i++) {
                     $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                     $fuente = $partsFuente[0];
-
                     $sqlGastos = "SELECT COALESCE(SUM(pp.valorcsf)+SUM(pp.valorssf),0)  as total,
                     pp.vigencia_gasto as vigencia
                     FROM ccpproyectospresupuesto p
                     INNER JOIN ccpproyectospresupuesto_presupuesto pp ON p.id = pp.codproyecto
                     WHERE p.estado = 'S' AND p.vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                    AND pp.vigencia_gasto like '$this->strGasto%' AND pp.id_fuente LIKE '$fuente%' GROUP BY pp.vigencia_gasto";
+                    AND pp.vigencia_gasto like '$this->strGasto%' AND pp.id_fuente LIKE '$fuente%'";
 
                     $sqlGastos2 = "SELECT COALESCE(SUM(valor),0) as total,vigencia_gasto as vigencia,fuente
                     FROM ccpetinicialgastosfun
                     WHERE vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                    AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%' GROUP BY vigencia_gasto";
+                    AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%'";
 
                     $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,vigencia_gasto as vigencia,fuente
                     FROM ccpetinicialing
                     WHERE vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal')
-                    AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%' GROUP BY vigencia_gasto";
+                    AND vigencia_gasto like '$strGasto%' AND fuente LIKE '$fuente%'";
 
                     $arrGastos = $con->select_all($sqlGastos);
                     $arrGastos2 = $con->select_all($sqlGastos2);
@@ -109,12 +108,12 @@
                     $sqlGastos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_adiciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' ";
 
                     $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_adiciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' ";
 
                     $arrIngresos = $con->select_all($sqlIngresos);
                     $arrGastos = $con->select_all($sqlGastos);
@@ -167,12 +166,12 @@
                     $sqlGastos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_reducciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' GROUP BY codigo_vigenciag";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' ";
 
                     $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_reducciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' GROUP BY codigo_vigenciag";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' ";
 
                     $arrIngresos = $con->select_all($sqlIngresos);
                     $arrGastos = $con->select_all($sqlGastos);
@@ -284,25 +283,25 @@
                     FROM tesoreciboscaja cab
                     INNER JOIN pptorecibocajappto det ON cab.id_recibos = det.idrecibo
                     WHERE NOT(cab.estado='N' OR cab.estado='R') AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlSinRecibo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesosinreciboscaja cab
                     INNER JOIN pptosinrecibocajappto det ON cab.id_recibos = det.idrecibo
                     WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlNotasBancarias = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesonotasbancarias_cab cab
                     INNER JOIN pptonotasbanppto det ON cab.id_comp=det.idrecibo
                     WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlRecaudoTransferencia = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesorecaudotransferencia cab
                     INNER JOIN pptoingtranppto det ON det.idrecibo=cab.id_recaudo
                     WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlRetencionEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesoegresos cab
@@ -310,44 +309,44 @@
                     WHERE cab.estado!='N' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
                     AND det.vigencia_gasto like '$this->strGasto%' AND cab.tipo_mov='201'
                     AND det.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=cab.id_egreso  AND tra.tipo_mov='401')
-                    AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.fuente LIKE '$fuente%' ";
 
                     $sqlSuperavit = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesosuperavit cab
                     INNER JOIN tesosuperavit_det det ON cab.id=det.id_tesosuperavit
                     WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlRetencionOtrosEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesopagotercerosvigant cab
                     INNER JOIN pptoretencionotrosegresos det ON cab.id_pago=det.idrecibo
                     WHERE cab.estado !='N' AND det.tipo='egreso' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlRetencionPago = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesoordenpago cab
                     INNER JOIN pptoretencionpago det ON cab.id_orden=det.idrecibo
                     WHERE cab.estado !='N' AND det.tipo='orden' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
                     AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' AND cab.tipo_mov='201'
-                    AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=cab.id_orden  AND tca.tipo_mov='401') GROUP BY det.vigencia_gasto";
+                    AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=cab.id_orden  AND tca.tipo_mov='401') ";
 
                     $sqlRecaudoFactura = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM srv_recaudo_factura cab
                     INNER JOIN srv_recaudo_factura_ppto det ON cab.codigo_recaudo=det.codigo_recaudo
                     WHERE cab.estado !='REVERSADO' AND cab.fecha_recaudo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlRecaudoFacturaAcuerdo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM srv_acuerdo_cab cab
                     INNER JOIN srv_acuerdo_ppto det ON cab.codigo_acuerdo=det.codigo_acuerdo
                     WHERE cab.estado_acuerdo !='Reversado' AND cab.fecha_acuerdo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlReservas = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesoreservas cab
                     INNER JOIN tesoreservas_det det ON cab.id=det.id_reserva
                     WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
 
                     $arrRecibo = $con->select_all($sqlRecibo);
@@ -537,13 +536,13 @@
                     FROM tesoegresos cab
                     INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
                     WHERE det.tipo_mov='201' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '201'
-                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.codigo_vigenciag";
+                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlEgresos2 = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.codigo_vigenciag,'') as vigencia
                     FROM tesoegresos cab
                     INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
                     WHERE det.tipo_mov='401' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '401'
-                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' GROUP BY det.codigo_vigenciag";
+                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlEgresoNomina = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesoegresosnomina cab
@@ -551,7 +550,7 @@
                     WHERE det.tipo_mov='201' AND cab.tipo_mov = '201'
                     AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                     AND det.vigencia_gasto like '$this->strGasto%' AND
-                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' ";
 
                     $sqlEgresoNomina2 = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
                     FROM tesoegresosnomina cab
@@ -559,7 +558,7 @@
                     WHERE det.tipo_mov='401' AND cab.tipo_mov = '401'
                     AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                     AND det.vigencia_gasto like '$this->strGasto%' AND
-                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' GROUP BY det.vigencia_gasto";
+                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' ";
 
                     $arrEgresos = $con->select_all($sqlEgresos);
                     $arrEgresosNomina = $con->select_all($sqlEgresoNomina);
