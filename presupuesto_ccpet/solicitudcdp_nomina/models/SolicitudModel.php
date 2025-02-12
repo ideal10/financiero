@@ -190,5 +190,15 @@
             }
             return $request;
         }
+        public function selectParametrosNomina(){
+            $sql = "SELECT * FROM humparametrosliquida";
+            $request = $this->select($sql);
+            return $request;
+        }
+        public function selectVariablesPago(){
+            $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
+            $request = $this->select_all($sql);
+            return $request;
+        }
     }
 ?>

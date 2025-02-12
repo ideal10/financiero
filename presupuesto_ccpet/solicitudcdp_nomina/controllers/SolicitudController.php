@@ -13,15 +13,21 @@
             }
         }
         public function getLiquidaciones(){
+            $arrVariablesPago = $this->selectVariablesPago();
             $arrVariablesPara = $this->selectVariablesPara();
-            $arrPension = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 25;}))[0];
-            $arrSalud = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 26;}))[0];
-            $arrCcf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 28;}))[0];
-            $arrArl = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 29;}))[0];
-            $arrIcbf = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 30;}))[0];
-            $arrSena = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 31;}))[0];
-            $arrEsap = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 32;}))[0];
-            $arrInst = array_values(array_filter($arrVariablesPara,function($e){return $e['codigo'] == 33;}))[0];
+            $arrParametros = $this->selectParametrosNomina();
+            $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
+            $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
+            $arrAlimento = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
+            $arrPension = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'];}))[0];
+            $arrSalud = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
+            $arrCcf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['cajacompensacion'];}))[0];
+            $arrArl = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['arp'];}))[0];
+            $arrIcbf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['icbf'];}))[0];
+            $arrSena = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
+            $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
+            $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
+
             $arrLiquidaciones = $this->selectLiquidaciones();
             $arrCuentasCcpet = $this->selectCcpetNomina();
             $arrData = [];
@@ -67,11 +73,28 @@
                         $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
                         $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];
                         //Salario
-                        if($det['tipo_pago'] == "01" && $det['cod_pago'] ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
-                            $total += $det['total'];
+                        if($det['tipo_pago'] == "01"){
+                            $tipo = $det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F" ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
+                            if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                                $total += $det['total'];
+                            }
+                        }
+                        //Transporte
+                        if($det['tipo_pago'] == "05"){
+                            $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
+                            if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                                $total += $det['total'];
+                            }
+                        }
+                        //Alimentación
+                        if($det['tipo_pago'] == "04"){
+                            $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
+                            if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                                $total += $det['total'];
+                            }
                         }
                         //Otros pagos
-                        if($det['tipo_pago'] != "01" && $det['cod_pago'] == $cuenta['tipo_pago']  && $det['ptto_pago'] == $cuenta['tipo']){
+                        if($det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05" && $det['cod_pago'] == $cuenta['tipo_pago']  && $det['ptto_pago'] == $cuenta['tipo']){
                             $total += $det['total'];
                         }
                         //Pension
