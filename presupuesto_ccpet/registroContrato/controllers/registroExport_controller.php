@@ -382,13 +382,22 @@
             }
 		}
 		public function Footer(){
-
+            $con = new Mysql();        
 			$request = configBasica();
+            $_POST["consecutivo"];
             $strDireccion = $request['direccion'] != "" ? "Dirección: ".strtoupper($request['direccion']) : "";
             $strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
             $strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
             $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
-            $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+            $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
+            $row_funcion = $con->select($sql_funcion);
+            $sql_auditoria = "SELECT usuario FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
+            $row_auditoria = $con->select($sql_auditoria);
+            if ($row_auditoria["usuario"] != "") {
+                $strUsuario = $row_auditoria["usuario"];
+            } else {
+                $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
+            }
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
