@@ -21,6 +21,7 @@ var app = new Vue({
             arrNovedades:[],
             arrLiquidacion:[],
             arrDescuentos:[],
+            arrRetenciones:[],
             arrNeto:[],
             arrParafiscales:[],
             arrInfo:[],
@@ -91,6 +92,7 @@ var app = new Vue({
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
+                this.arrRetenciones = objData.retenciones;
                 this.arrNeto = objData.neto;
             }
         },
@@ -136,6 +138,7 @@ var app = new Vue({
                     formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
                     formData.append("data",JSON.stringify(app.arrLiquidacion));
                     formData.append("descuentos",JSON.stringify(app.arrDescuentos));
+                    formData.append("retenciones",JSON.stringify(app.arrRetenciones));
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("fecha",app.txtFecha);
                     app.isLoading = true;

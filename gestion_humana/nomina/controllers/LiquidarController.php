@@ -26,9 +26,10 @@
                     $strDescripcion = strClean($arrNovedad['descripcion']);
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
+                    $arrRetenciones = json_decode($_POST['retenciones'],true);
                     $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion);
                     if($request > 0){
-                        $this->insertLiquidacionDet($request,$arrData,$arrDescuentos);
+                        $this->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones);
                         insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else{
@@ -266,6 +267,7 @@
         }
         public function getCalcNovedades(array $arrNovedades){
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
+            $arrRetenciones = $arrNovedades[0]['retenciones'];
             $arrFondoSolidario = $this->selectFondoSolidario();
             $netoAporteCcf = 0;
             $netoAporteArl = 0;
@@ -477,7 +479,8 @@
                     "neto_total_pagado"=>$netoTotalPagado
                 ],
                 "parafiscales"=>$arrParafiscales,
-                "novedades"=>$arrNovedades
+                "novedades"=>$arrNovedades,
+                "retenciones"=>$arrRetenciones
             );
             return $arrData;
         }

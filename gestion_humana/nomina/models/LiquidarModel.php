@@ -31,7 +31,7 @@
             $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
         }
-        public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos){
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos,array $arrRetenciones){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
                 if($data['type']=="det" && $data['salario'] > 0){
@@ -84,7 +84,7 @@
             }
             foreach ($arrDescuentos as $data) {
                 if($data['type']=="valor"){
-                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id) VALUES(?,?,?,?,?,?)";
+                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento) VALUES(?,?,?,?,?,?,?,?)";
                     $dato = [
                         $this->intConsecutivo,
                         $data['documento'],
@@ -92,9 +92,25 @@
                         $data['valor'],
                         $data['tipo_pago'],
                         $data['contrato_id'],
+                        $data['tipo_retencion'],
+                        "DE"
                     ];
                     $this->insert($sql,$dato);
                 }
+            }
+            foreach ($arrRetenciones as $data) {
+                $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento) VALUES(?,?,?,?,?,?,?,?)";
+                $dato = [
+                    $this->intConsecutivo,
+                    $data['documento'],
+                    $data['descripcion'],
+                    $data['valor'],
+                    $data['tipo_pago'],
+                    $data['contrato_id'],
+                    $data['tipo_retencion'],
+                    "RE"
+                ];
+                $this->insert($sql,$dato);
             }
         }
         public function insertRetencion(string $strFecha,array $arrNovedad,int $intTotal){
@@ -121,6 +137,7 @@
             if(empty($request)){
                 $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                 $request = $this->update($sql,['N']);
+                $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
                 $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
@@ -274,12 +291,15 @@
             LEFT JOIN terceros t ON det.documento = t.cedulanit
             LEFT JOIN ccpethumvariables var ON var.codigo = det.tipo
             WHERE det.codigo = $this->intConsecutivo";
-            //Retención
+            //Retenciones
             $sqlRetencion="SELECT det.valorretencion as retencion,
             det.docfuncionario as documento,
-            det.tipopago as tipo_pago
+            det.tipopago as tipo_pago,
+            cab.tipo_retencion,
+            concat('RETENCIÓN POR ',re.nombre) as descripcion
             FROM hum_retencionesfun det
             INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
+            LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
             WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
             $request = $this->select_all($sql);
             $requestRet = $this->select_all($sqlRetencion);
@@ -455,7 +475,7 @@
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                 }
                 sort($arrNovedades);
-                array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
+                array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));
             }
             return $arrData;
         }

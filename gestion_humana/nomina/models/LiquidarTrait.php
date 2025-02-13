@@ -14,24 +14,37 @@
             $arrNovedades = $arrNovedades['novedades'];
             $arrLiquidacion = [];
             $arrDescuentos = [];
+            $arrRetenciones = [];
             $total = count($arrNovedades);
             for ($i=0; $i < $total; $i++) {
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $arrTempDescuentos = $arrNovedades[$i]['descuentos'];
+                $arrTempRetenciones = $arrNovedades[$i]['retenciones'];
                 $totalDescuento = 0;
-                foreach ($arrTempDescuentos as $desc) {
-                    $totalDescuento+=$desc['valor'];
+                foreach ($arrTempDescuentos as $det) {
+                    $totalDescuento+=$det['valor'];
                     array_push($arrDescuentos,array(
                         "nombre"=>$arrNovDet[0]['nombre_tercero'],
                         "documento"=>$arrNovDet[0]['documento'],
-                        "cuota"=>$desc['cuota'],
-                        "descripcion"=>$desc['descripcion'],
-                        "valor"=>$desc['valor'],
-                        "tipo_pago"=>$desc['tipo'],
-                        "contrato_id"=>$desc['idfuncionario'],
-                        "id_descuento"=>$desc['id_descuento'],
-                        "id_retencion"=>$desc['id_retencion'],
+                        "cuota"=>$det['cuota'],
+                        "descripcion"=>$det['descripcion'],
+                        "valor"=>$det['valor'],
+                        "tipo_pago"=>$det['tipo'],
+                        "contrato_id"=>$arrNovDet[0]['contrato_id'],
+                        "id_descuento"=>$det['id_descuento'],
+                        "tipo_retencion"=>$det['id_retencion'],
                         "type"=>"valor"
+                    ));
+                }
+                foreach ($arrTempRetenciones as $det) {
+                    array_push($arrRetenciones,array(
+                        "nombre"=>$arrNovDet[0]['nombre_tercero'],
+                        "documento"=>$arrNovDet[0]['documento'],
+                        "descripcion"=>$det['descripcion'],
+                        "valor"=>$det['retencion'],
+                        "tipo_pago"=>$det['tipo_pago'],
+                        "contrato_id"=>$arrNovDet[0]['contrato_id'],
+                        "tipo_retencion"=>$det['tipo_retencion'],
                     ));
                 }
                 if($totalDescuento > 0){
@@ -88,6 +101,7 @@
                 "descuentos"=>$arrDescuentos,
                 "liquidacion"=>$arrLiquidacion,
                 "parafiscales"=>$arrNewParafiscales,
+                "retenciones"=>$arrRetenciones,
                 "neto"=>$arrNeto
             );
         }
