@@ -164,8 +164,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 
 			$str_nombre = $pdf->getNumLines($_POST['nomArticulo'][$i], 50);
             $str_valor_total = $pdf->getNumLines($_POST['valorTotal'][$i], 30);
-            $max = max($str_nombre, $str_valor_total);
-            $value = $max * 6;
+            $max = max($str_nombre);
+            $value = $pdf->getNumLines($_POST['nomArticulo'][$i])*8;
 			
 			$fecha_compra = date("d/m/Y", strtotime($articulo[1]));
 
@@ -178,7 +178,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$pdf->MultiCell(30,$value,"$".number_format($_POST['valorTotal'][$i], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			
 			$index++;
-			if ($pdf->GetY()>210) $pdf-> addPage();
+			if ($pdf->GetY()>190) $pdf-> addPage();
             $pdf->ln();
             $fill = !$fill;
         }
