@@ -50,6 +50,7 @@
             det.vigencia,
             det.cuenta,
             det.fuente,
+            det.productoservicio,
             coalesce(sum(det.valor),0) as valor_cdp,
             det.tipo_mov,
             det.indicador_producto,
@@ -73,7 +74,8 @@
             AND det.cuenta LIKE '$this->strTipo%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
-            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,det.codigo_vigenciag,det.medio_pago,cab.consvigencia
+            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,
+            det.codigo_vigenciag,det.medio_pago,cab.consvigencia,det.productoservicio
             ORDER BY det.consvigencia DESC";
             $request = $this->select_all($sql);
             return $request;

@@ -122,7 +122,7 @@
                         <tbody>
                             <tr v-for="(data,index) in arrInfo" :key="index">
                                 <td class="text-center">{{data.rp}}</td>
-                                <td>{{data.rubro}}</td>
+                                <td class="text-nowrap">{{data.rubro}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
                                 <td class="text-center">{{data.cdp}}</td>

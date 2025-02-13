@@ -87,11 +87,14 @@
                     $arrDatos[$i]['format_rp'] = formatNum($arrDatos[$i]['valor_rp']);
                     $arrDatos[$i]['format_obligacion'] = formatNum($arrDatos[$i]['valor_obligacion']);
                     $arrDatos[$i]['format_egreso'] = formatNum($arrDatos[$i]['valor_egreso']);
-                    $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['fuente'];
                     $arrDatos[$i]['descripcion'] = $det['nombre_cuenta'];
                     if($det['bpin'] != ""){
                         $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
                         $arrDatos[$i]['descripcion'] = $det['nombre_proyecto'];
+                    }else if($det['bpin'] == "" && $det['productoservicio'] != ""){
+                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente'];
+                    }else{
+                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['fuente'];
                     }
                     $totalCdp += $arrDatos[$i]['valor_cdp'];
                     $totalRp += $arrDatos[$i]['valor_rp'];
