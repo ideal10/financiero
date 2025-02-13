@@ -90,13 +90,13 @@
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) >= 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
                     ORDER BY grupo ASC"),MYSQLI_ASSOC);
                 }else if($option=="cod_bien"){
                     $request = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo='$search'"
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) >= 5 AND grupo='$search'"
                     )->fetch_assoc();
                 }
                 if(!empty($request)){
