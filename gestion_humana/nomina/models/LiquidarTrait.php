@@ -114,6 +114,7 @@
                 if($totalUvt > 95){
                     $totalUvtRetenido = $this->calcPorcentajeRet($totalUvt);
                     $totalRetenido = $totalUvtRetenido*$uvt;
+                    sort($arrVariables);
                     array_push($arrRetenciones,
                         array(
                             "id"=>$arrNovDet[0]['contrato_id'],
