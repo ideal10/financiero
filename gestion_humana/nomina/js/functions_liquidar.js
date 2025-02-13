@@ -135,6 +135,7 @@ var app = new Vue({
                     formData.append("action","save");
                     formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
                     formData.append("data",JSON.stringify(app.arrLiquidacion));
+                    formData.append("descuentos",JSON.stringify(app.arrDescuentos));
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("fecha",app.txtFecha);
                     app.isLoading = true;

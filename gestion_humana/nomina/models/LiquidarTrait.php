@@ -27,6 +27,10 @@
                         "cuota"=>$desc['cuota'],
                         "descripcion"=>$desc['descripcion'],
                         "valor"=>$desc['valor'],
+                        "tipo_pago"=>$desc['tipo'],
+                        "contrato_id"=>$desc['idfuncionario'],
+                        "id_descuento"=>$desc['id_descuento'],
+                        "id_retencion"=>$desc['id_retencion'],
                         "type"=>"valor"
                     ));
                 }

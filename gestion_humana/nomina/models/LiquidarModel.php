@@ -31,7 +31,7 @@
             $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
         }
-        public function insertLiquidacionDet(int $intConsecutivo,array $arrData){
+        public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
                 if($data['type']=="det" && $data['salario'] > 0){
@@ -80,6 +80,20 @@
                         $data['fuente'] != "" ? $data['fuente'] : "",
                         $data['centro'] != "" ? $data['centro'] : ""
                     ]);
+                }
+            }
+            foreach ($arrDescuentos as $data) {
+                if($data['type']=="valor"){
+                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id) VALUES(?,?,?,?,?,?)";
+                    $dato = [
+                        $this->intConsecutivo,
+                        $data['documento'],
+                        $data['descripcion'],
+                        $data['valor'],
+                        $data['tipo_pago'],
+                        $data['contrato_id'],
+                    ];
+                    $this->insert($sql,$dato);
                 }
             }
         }
@@ -328,11 +342,14 @@
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
                 AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
 
+                //Descuentos
                 $mesTemp =$mes < 10 ? "0".$mes : $mes;
                 $fechaDescuento = $vigencia."-".$mesTemp;
-
                 $sqlDescuentos = "SELECT
                 cab.descripcion,
+                cab.id as id_descuento,
+                cab.id_retencion,
+                cab.idfuncionario,
                 det.valor,
                 det.cuota,
                 det.tipo_pago as tipo
@@ -437,6 +454,7 @@
                     $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                 }
+                sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales));
             }
             return $arrData;
