@@ -97,7 +97,13 @@
                     ];
 
                     array_push($firmas, $data);
-                } else {
+                } else if ($firma["id_cargo"] == 40) {
+                    $data = [
+                        "nombre" => $this->hechoPor,
+                        "cargo" => "Profesional"
+                    ];
+                    array_push($firmas, $data);
+                }else {
                     $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
                     $row_funcionario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcionario));
                     $data = [
