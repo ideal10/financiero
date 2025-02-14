@@ -175,6 +175,8 @@
             $this->Cell(array_sum($w)-($w[8]+$w[9]), 6, '', '', 0, 'R');
             $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
             $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Ln();
+            $this->Ln();
         }
 		public function Footer()
 		{
