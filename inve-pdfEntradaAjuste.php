@@ -5,11 +5,6 @@
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	session_start();
-
-
-
-
-
     class Articulo{
         private $linkbd;
         private $strCodigoGrupo;
@@ -152,9 +147,9 @@
                 $lnBodega = $this->getNumLines($bodega, $w[2]);
                 $lnCentro = $this->getNumLines($centro, $w[3]);
                 $max = max($lnNombre,$lnBodega,$lnCentro);
-                $alturas = $max * 3;
+                $alturas = $max * 5;
                 $this->MultiCell($w[0],$alturas,$row['codigo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[1],$alturas,$row['nombre'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[1],$alturas,$row['nombre'],0,'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[2],$alturas,$bodega,0,'C',true,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[3],$alturas,$centro,0,'C',true,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[4],$alturas,$row['modelo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -168,7 +163,7 @@
                 $this->MultiCell($w[12],$alturas,'$'.number_format($row['total'],0,",","."),0,'C',true,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['total'];
                 $this->Ln();
-                if($this->GetY()>170){
+                if($this->GetY()>160){
                     $this->AddPage();
                 }
                 $fill=!$fill;
