@@ -467,7 +467,7 @@
 				$alc_cb_vlrsub =  $tarifa_cb2 * ($subsidio_cb2 / 100);
 				$alc_cb_vlrcontr = $tarifa_cb2 * ($contribu_cb2 / 100);
 				$alc_cb_cant = $cantidad_cb2;
-				$alc_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
+				$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub + $alc_cb_vlrcontr;
 				$alc_cb_valor = $rowservicio2[3] - $rowservicio2[4] + $rowservicio2[5];
 
 				//Consumo Complementario
