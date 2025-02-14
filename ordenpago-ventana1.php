@@ -47,8 +47,8 @@
       		<tr >
         		<td class="saludo1" style="width:5cm">:: Documento o Nombre Tercero:</td>
         		<td style="width:35%"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:98%;"></td>
-                <td class="saludo1" style="width:2cm">:: Vigencia:</td>
-                <td><input type="search" name="vigenciab" id="vigenciab" value="<?php echo $_POST['vigenciab'];?>" style="width:50%;">&nbsp;&nbsp;<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+                <td class="saludo1" style="width:2cm">:: Obligaci&oacute;n:</td>
+                <td><input type="search" name="obligacion" id="obligacion" value="<?php echo $_POST['obligacion'];?>" style="width:50%;">&nbsp;&nbsp;<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
        		</tr>                       
     	</table> 
     	<input type="hidden" name="oculto" id="oculto" value="1">
@@ -56,22 +56,29 @@
         <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
         <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
         <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+        <input type="hidden" name="vigenciab" id="vigenciab" value="<?php echo $_POST['vigenciab'];?>"/>
 		<div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
 			<?php
 				$_POST['vigenciab']=$_GET['vigencia'];
 				$crit1="";
 				$crit2=" ";
+				$crit3=" ";
 				if ($_POST['numero']!="")
 				{
 					$crit1="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[numero]%' AND terceros.cedulanit = tesoordenpago.tercero)";
 				}
+
+                if($_POST['obligacion']!="")
+                {
+                    $crit3="AND id_orden LIKE '%$_POST[obligacion]%'";
+                }
 				
 				$crit2=" and vigencia!='2017' ";
-				$sqlr="SELECT * FROM tesoordenpago WHERE estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 ";
+				$sqlr="SELECT * FROM tesoordenpago WHERE estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 $crit3 ";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$_POST['numtop']=mysqli_num_rows($resp);
 				$nuncilumnas=ceil(doubleVal($_POST['numtop'])/doubleVal($_POST['numres']));
-				$sqlr="SELECT * from tesoordenpago where estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 order by id_orden desc LIMIT $_POST[numpos],$_POST[numres]";
+				$sqlr="SELECT * from tesoordenpago where estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 $crit3 order by id_orden desc LIMIT $_POST[numpos],$_POST[numres]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$con=1;
 				$numcontrol=doubleVal($_POST['nummul'])+1;
