@@ -489,7 +489,7 @@
 									$c++;
 									if($_POST['tipoentidad'] == 'RS' ){
 										unset ($consecpre, $valinicialing, $valadiciones, $valreduccion);
-										$sqlinicialing = "SELECT SUM(valor), seccion_presupuestal FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY seccion_presupuestal";
+										$sqlinicialing = "SELECT SUM(valor), seccion_presupuestal FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) GROUP BY seccion_presupuestal";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
 										while($rowinicialing = mysqli_fetch_row($resinicialing)){
 											if(esta_en_array($consecpre,$rowinicialing[1]) == false){
@@ -539,7 +539,7 @@
 										}
 									}elseif($_POST['tipoentidad'] == 'RG' ){
 										unset ($consecpre, $valinicialing, $valadiciones, $valreduccion);
-										$sqlinicialing = "SELECT SUM(valor), medio_pago FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY medio_pago";
+										$sqlinicialing = "SELECT SUM(valor), medio_pago FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) GROUP BY medio_pago";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
 										while($rowinicialing = mysqli_fetch_row($resinicialing)){
 											if(esta_en_array($consecpre,$rowinicialing[1]) == false){
@@ -594,7 +594,7 @@
 											$nomsector = $rowsector[0];
 										}
 										$numid++;
-										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
+										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL)";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
 										$rowinicialing = mysqli_fetch_row($resinicialing);
 										if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
@@ -921,7 +921,7 @@
 								while ($rowcta = mysqli_fetch_row($rescta)){
 									if($_POST['tipoentidad'] == 'RG'){
 										$idtemporalSGR = 1;
-										$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpetinicialing WHERE cuenta = '$rowcta[0]'";
+										$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL)";
 										$resrIniSGR = mysqli_query($linkmulti,$sqlrIniSGR);
 										while($rowrIniSGR = mysqli_fetch_row($resrIniSGR)){
 											$sqlrParamTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '2'";
