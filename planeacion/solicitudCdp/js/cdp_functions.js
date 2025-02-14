@@ -22,6 +22,8 @@ var app = new Vue({
             /* datos paa */
             modalPaa: false,
             paa: [], paaCopy: [],
+            responsables: [],
+            respon: '',
             idPaa: '',
             codPaa: '',
             nomPaa: '',
@@ -194,6 +196,7 @@ var app = new Vue({
             const objData = await response.json();
             this.fechaMax = objData.fechaMax;
             this.paa = this.paaCopy = objData.paa;
+            this.responsables = objData.responsables;
             this.areas = objData.areas;
             this.tipoGastos = objData.tipoGastos;
             this.sectores = this.sectoresCopy = objData.sectores;
@@ -390,8 +393,14 @@ var app = new Vue({
 
             switch (option) {
                 case "paa":
-                    search = this.txtSearch.toLowerCase();
-                    this.paa = [...this.paaCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
+                    if (this.respon == "") {
+                        search = this.txtSearch.toLowerCase();
+                        this.paa = [...this.paaCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
+                    } else {
+                        search = this.txtSearch.toLowerCase();
+                        this.paa = [...this.paa.filter(e=>e.codigo.toLowerCase().includes(search) || e.descripcion.toLowerCase().includes(search))];
+                    }
+                    
                     break;
 
                 case "modalccpet":
@@ -440,6 +449,17 @@ var app = new Vue({
                     console.log("Error, opción no encontrada");
                     break;
             }    
+        },
+
+        filtroResponsable() {
+            if (this.respon == "") {
+                this.paa = this.paaCopy;
+                this.isLoading = false;
+                return false;
+            }
+            let search = "";
+            search = this.respon.toLowerCase();
+            this.paa = [...this.paaCopy.filter(e=>e.responsable.toLowerCase().includes(search))];
         },
 
         selectItem(option, item) {

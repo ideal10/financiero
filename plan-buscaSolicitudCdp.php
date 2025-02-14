@@ -109,7 +109,7 @@
                                         </span>
                                     </td>
                                     <td v-show="data.estado == 'S'">
-                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaSolicitud(data.id, index)">Eliminar</button>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaSolicitud(data.id, index)">Anular</button>
                                     </td>
                                 </tr>
                             </tbody>
