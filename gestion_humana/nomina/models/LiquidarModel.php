@@ -38,8 +38,9 @@
                     $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
-                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -78,7 +79,12 @@
                         $data['bpin'] !="" ? $data['bpin'] : "",
                         $data['indicador'] != "" ? $data['indicador'] : "",
                         $data['fuente'] != "" ? $data['fuente'] : "",
-                        $data['centro'] != "" ? $data['centro'] : ""
+                        $data['centro'] != "" ? $data['centro'] : "",
+                        $data['cesantias'],
+                        $data['tercero_eps'],
+                        $data['tercero_arl'],
+                        $data['tercero_afp'],
+                        $data['tercero_fondo']
                     ]);
                 }
             }
@@ -277,6 +283,7 @@
         public function selectNovedad(int $intConsecutivo){
             $arrParafiscales = $this->selectParafiscales();
             $this->intConsecutivo = $intConsecutivo;
+
             //Novedad
             $sql = "SELECT det.tipo,det.idfun as contrato_id,det.documento,det.valorb as salario,
             det.dias,det.valord as total,det.pse,det.psr,det.ppe,det.ppr,det.parl,det.dias_laborados,
@@ -291,6 +298,7 @@
             LEFT JOIN terceros t ON det.documento = t.cedulanit
             LEFT JOIN ccpethumvariables var ON var.codigo = det.tipo
             WHERE det.codigo = $this->intConsecutivo";
+
             //Retenciones
             $sqlRetencion="SELECT det.valorretencion as retencion,
             det.docfuncionario as documento,
@@ -301,6 +309,7 @@
             INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
             LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
             WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
+
             $request = $this->select_all($sql);
             $requestRet = $this->select_all($sqlRetencion);
             $arrTerceros = array_values(array_unique(array_column($request,'documento')));
@@ -465,6 +474,11 @@
                     $arrNovedades[$j]['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
                     $arrNovedades[$j]['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
                     $arrNovedades[$j]['tipo_fondo'] = $seguridad['tipo_fondo'];
+                    $arrNovedades[$j]['cesantias'] = $seguridad['cesantias'];
+                    $arrNovedades[$j]['tercero_afp'] = $seguridad['tercero_afp'];
+                    $arrNovedades[$j]['tercero_arl'] = $seguridad['tercero_arl'];
+                    $arrNovedades[$j]['tercero_eps'] = $seguridad['tercero_eps'];
+                    $arrNovedades[$j]['tercero_fondo'] = $seguridad['tercero_fondo'];
                     $arrNovedades[$j]['ptto_para'] = $presupuesto['ptto_para'];
                     $arrNovedades[$j]['ptto_salario'] = $presupuesto['ptto_salario'];
                     $arrNovedades[$j]['ptto_pago'] = $presupuesto['ptto_pago'];
@@ -622,7 +636,8 @@
                         $request[$i]['tipo'] = $arrRev['tipo'];
 
                     }
-                    $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo
+                    $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo,
+                    seg.cesantias,seg.tercero_eps,seg.tercero_arl,seg.tercero_afp,seg.tercero_fondo
                     FROM hum_contratos_seguridad seg
                     INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
