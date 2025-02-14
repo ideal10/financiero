@@ -663,6 +663,7 @@ date_default_timezone_set("America/Bogota");
             unset($_POST['dvigenciaGasto']);
             unset($_POST['ddivipola']);
             unset($_POST['dchip']);
+            unset($_POST['darea']);
             unset($_POST['dtipo_gasto']);
             unset($_POST['dseccion_presupuestal']);
             unset($_POST['dnombreseccion_presupuestal']);
@@ -1022,6 +1023,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 $_POST['dtipo_gasto'] = array();
                                 $_POST['ddivipola'] = array();
                                 $_POST['dchip'] = array();
+                                $_POST['darea'] = array();
                                 $_POST['dseccion_presupuestal'] = array();
                                 $_POST['dnombreseccion_presupuestal'] = array();
                                 $_POST['dvalores'] = array();
@@ -1069,6 +1071,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                     $_POST['dtipo_gasto'][] = $r[18];
                                     $_POST['ddivipola'][] = $r[19];
                                     $_POST['dchip'][] = $r[20];
+                                    $_POST['darea'][] = $r[21];
                                     $_POST['rubros'][] = $r[3];
                                     $_POST['inicios'][] = $r[3];
                                     $nfuente = buscafuenteccpet($r[5]);
@@ -1117,9 +1120,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 ?>
 
                                 <tr>
-                                    <td class="titulos2"><input type="checkbox" id="inicia" name="inicia"
-                                            onClick="checkinicios()" value="<?php echo $_POST['inicia'] ?>" <?php echo $checkint ?> /></td>
-                                    <td class='titulos2' style='text-align:center;'>Vig. Gasto</td>
+                                    <td class='titulos2' style='text-align:center;'>
+                                    <input type="hidden" id="inicia" name="inicia"
+                                        onClick="checkinicios()" value="<?php echo $_POST['inicia'] ?>" <?php echo $checkint ?> />
+                                        Vig. Gasto
+                                    </td>
                                     <td class='titulos2' style='text-align:center;'>Sec. presupuestal</td>
                                     <td class='titulos2' style='text-align:center;'>Medio pago</td>
                                     <td class="titulos2">Cuenta</td>
@@ -1128,8 +1133,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                     <td class='titulos2' style='text-align:center;'>Producto/Servicio</td>
                                     <td class='titulos2' style='width:10%;text-align:center;'>Programatico MGA</td>
                                     <td class='titulos2' style='text-align:center;'>BPIM</td>
-                                    <td class="titulos2">Valor</td>
-                                    <td class="titulos2"><input type="checkbox" id="todos" name="todos"
+                                    <td class="titulos2" style='text-align:center;'>Valor</td>
+                                    <td class="titulos2">
+                                        
+                                            <input type="hidden" id="todos" name="todos"
                                             onClick="checktodos()" value="<?php echo $_POST['todos'] ?>" <?php echo $checkt ?> /><input type='hidden' name='elimina' id='elimina'></td>
                                     <input type="hidden" name="destcompra" id="destcompra"
                                         value="<?php echo $_POST['destcompra'] ?>">
@@ -1176,6 +1183,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='dtipo_gasto[]' value='" . $_POST['dtipo_gasto'][$x] . "'/>
 										<input type='hidden' name='ddivipola[]' value='" . $_POST['ddivipola'][$x] . "'/>
 										<input type='hidden' name='dchip[]' value='" . $_POST['dchip'][$x] . "'/>
+										<input type='hidden' name='darea[]' value='" . $_POST['darea'][$x] . "'/>
 										<input type='hidden' name='drecursos[]' value='" . $_POST['drecursos'][$x] . "'/>
 										<input type='hidden' name='dnrecursos[]' value='" . $_POST['dnrecursos'][$x] . "'/>
 										<input type='hidden' name='productoServicio[]' value='" . $_POST['productoServicio'][$x] . "'/>
@@ -1189,8 +1197,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
 										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-											<td style='width:3%;'><input type='checkbox' name='inicios[]' disabled value='" . $_POST['dcuentas'][$x] . "' onClick='submit()' $chs></td>
-											<td>" . $_POST['dvigenciaGasto'][$x] . "</td>
+											<td>
+                                                <input type='hidden' name='inicios[]' disabled value='" . $_POST['dcuentas'][$x] . "' onClick='submit()' $chs>
+                                                " . $_POST['dvigenciaGasto'][$x] . "
+                                            </td>
 											<td>" . $_POST['dseccion_presupuestal'][$x] . " - " . $_POST['dnombreseccion_presupuestal'][$x] . "</td>
 											<td>" . $_POST['medio_pago'][$x] . "</td>
 											<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
@@ -1199,12 +1209,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											<td style='width:15%;'>" . $_POST['productoServicio'][$x] . " - " . $_POST['nombreProductoServicio'][$x] . "</td>
 											<td style='width:6%;'>" . $_POST['indicador_producto'][$x] . "</td>
 											<td style='width:8%;'>" . $_POST['bpim'][$x] . "</td>
-											<td style='text-align:right;width:15%;' ";
+											<td style='text-align:right;width:15%; background-color:#80C4E9; cursor:pointer' ";
                                         if ($ch == '1') {
                                             echo "onDblClick='llamarventanaegre(this,$x);'";
                                         }
                                         echo " >$ " . number_format($_POST['dvalores'][$x], 2, '.', ',') . "</td>
-											<td style='width:3%;'><input type='checkbox' name='rubros[]' value='" . $_POST['dcuentas'][$x] . "' onClick='resumar()' $chk></td>
+											<td style='width:3%;'><input type='hidden' name='rubros[]' value='" . $_POST['dcuentas'][$x] . "' onClick='resumar()' $chk></td>
 										</tr>";
                                         $aux = $iter;
                                         $iter = $iter2;
@@ -1220,7 +1230,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								<input type='hidden' name='totalc' value='$_POST[totalc]'/>
 								<input type='hidden' name='letras' value='$_POST[letras]'/>
 								<tr class='$iter' style='text-align:right;'>
-									<td colspan = '10' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
+									<td colspan = '9' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
 									<td class='saludo1'>$ $_POST[totalcf]</td>
 								</tr>
 								<tr class='titulos2'>
@@ -1885,6 +1895,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                         $_POST['dtipo_gasto'] = array();
                         $_POST['ddivipola'] = array();
                         $_POST['dchip'] = array();
+                        $_POST['darea'] = array();
                         $_POST['dncuentas'] = array();
                         $_POST['dvalores'] = array();
                         $_POST['dvaloresoc'] = array();
@@ -1929,6 +1940,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                             $_POST['dtipo_gasto'][] = $r[18];
                             $_POST['ddivipola'][] = $r[19];
                             $_POST['dchip'][] = $r[20];
+                            $_POST['darea'][] = $r[21];
                             $_POST['bpim'][] = $r[16];
                             $indicadorProducto = substr($r[11], 0, 2);
                             $_POST['sector'][] = $indicadorProducto;
@@ -2453,7 +2465,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                             $rowCc = mysqli_fetch_row($resCc);
                             $cc = $rowCc[0];
 
-                            $sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim,seccion_presupuestal, tipo_gasto, divipola, chip) values ($idorden,'" . $_POST['dcuentas'][$x] . "','" . $cc . "'," . $_POST['dvalores'][$x] . ",'S','201'," . $_POST['vigencia'] . ",'" . $_POST['drecursos'][$x] . "','" . $_POST['productoServicio'][$x] . "', '" . $_POST['indicador_producto'][$x] . "', '" . $_POST['medio_pago'][$x] . "', '" . $_POST['dvigenciaGasto'][$x] . "', '" . $_POST['bpim'][$x] . "', '" . $_POST['dseccion_presupuestal'][$x] . "', '" . $_POST['dtipo_gasto'][$x] . "', '" . $_POST['ddivipola'][$x] . "', '" . $_POST['dchip'][$x] . "')";
+                            $sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim,seccion_presupuestal, tipo_gasto, divipola, chip, area) values ($idorden,'" . $_POST['dcuentas'][$x] . "','" . $cc . "'," . $_POST['dvalores'][$x] . ",'S','201'," . $_POST['vigencia'] . ",'" . $_POST['drecursos'][$x] . "','" . $_POST['productoServicio'][$x] . "', '" . $_POST['indicador_producto'][$x] . "', '" . $_POST['medio_pago'][$x] . "', '" . $_POST['dvigenciaGasto'][$x] . "', '" . $_POST['bpim'][$x] . "', '" . $_POST['dseccion_presupuestal'][$x] . "', '" . $_POST['dtipo_gasto'][$x] . "', '" . $_POST['ddivipola'][$x] . "', '" . $_POST['dchip'][$x] . "', '" . $_POST['darea'][$x] . "')";
                             if (!mysqli_query($linkbd_V7, $sqlr)) {
                                 echo "
 													<table class='inicio'>

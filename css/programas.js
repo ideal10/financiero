@@ -189,7 +189,7 @@ function redirpdf(pagina,pdf)
 	location.href=pagina
 	setTimeout ("redireccionar()", 15000);
 }
-function llamarventanaegre(e,posicion)
+/* function llamarventanaegre(e,posicion)
 {
 	valoresp=document.getElementsByName('dvalores[]');
 	valorocu=document.getElementsByName('dvaloresoc[]');
@@ -219,7 +219,46 @@ function llamarventanaegre(e,posicion)
 		else {alert(ntotal+" El valor supera el saldo");}
 	}
 	else {alert("El valor es invalido "+valores+"  sa:"+saldos);}
-}
+} */
+    function llamarventanaegre(e, posicion) {
+        let valoresp = document.getElementsByName('dvalores[]');
+        let valorocu = document.getElementsByName('dvaloresoc[]');
+    
+        let saldos = parseFloat(valorocu[posicion].value);
+        let valorActual = parseFloat(valoresp[posicion].value);
+    
+        // Solicitar nuevo valor
+        let nuevoValor = prompt("Ingrese el Valor:", valorActual);
+        console.log("Nuevo valor ingresado:", nuevoValor);
+        // Si el usuario canceló, salir de la función
+        if (nuevoValor === null) return;
+        
+        // Convertir a número
+        nuevoValor = parseFloat(nuevoValor);
+    
+        // Verificar si es un número válido
+        if (isNaN(nuevoValor)) {
+            alert("Por favor, ingrese un número válido.");
+            return;
+        }
+    
+        console.log("Nuevo valor ingresado:", nuevoValor);
+        console.log("Saldo disponible:", saldos);
+    
+        if (nuevoValor <= saldos && nuevoValor >= 0) {
+            let totalActual = parseFloat(document.form2.totalc.value);
+            let nuevoTotal = totalActual - valorActual + nuevoValor;
+    
+            if (nuevoTotal >= 0) {
+                valoresp[posicion].value = nuevoValor;
+                recalcularegreso();
+            } else {
+                alert(`El nuevo total ${nuevoTotal} supera el saldo disponible.`);
+            }
+        } else {
+            alert(`El valor ingresado (${nuevoValor}) es inválido. Debe estar entre 0 y ${saldos}.`);
+        }
+    }
 function recalcularegreso()
 {
 	debs=0;
