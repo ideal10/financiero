@@ -30,9 +30,14 @@
             return $data["fecha"];
         }
 
+        public function get_responsables_paa() {
+            $sql = "SELECT DISTINCT contacto_respon AS responsable FROM contraplancompras";
+            $data = $this->select_all($sql);
+            return $data;
+        }
 
         public function get_plan_compras() {
-            $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, valortotalest AS valor_total, valorestvigactual AS valor_vigencia FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
+            $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, f.nombre AS nombre_fuente, valortotalest AS valor_total, valorestvigactual AS valor_vigencia, contacto_respon AS responsable FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo INNER JOIN plan_fuentes_paa AS f ON p.fuente = f.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
             $data = $this->select_all($sql);
 
             $manual_row = [
@@ -40,8 +45,10 @@
                 'codigo' => '0',
                 'descripcion' => 'NO APLICA',
                 'nombre_modalidad' => 'NO APLICA',
+                'nombre_fuente' => "NO APLICA",
                 'valor_total' => 0,
-                'valor_vigencia' => 0
+                'valor_vigencia' => 0,
+                'responsable' => "NO APLICA"
             ];
 
             array_unshift($data, $manual_row);

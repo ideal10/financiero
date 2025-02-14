@@ -10,6 +10,7 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "paa" => $this->get_plan_compras(),
+                    "responsables" => $this->get_responsables_paa(),
                     "fechaMax" => $this->get_fecha_max(),
                     "areas" => $this->get_areas(),
                     "tipoGastos" => $this->get_tipos_gastos(),
