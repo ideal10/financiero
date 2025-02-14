@@ -609,9 +609,11 @@
 							mysqli_query($linkbd_v7, $sqlr);
 							$sqlr="DELETE FROM comprobante_det WHERE numerotipo=$_POST[idcomp] AND tipo_comp=12";	
 							mysqli_query($linkbd_v7, $sqlr);
+
+                            $estado = $_POST['estado'] == 'N' ? 0 : 1;
 							//************CREACION DEL COMPROBANTE CONTABLE ************************
 							//***busca el consecutivo del comprobante contable
-							$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) VALUES ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
+							$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) VALUES ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,$estado)";
 							mysqli_query($linkbd_v7, $sqlr);
 							for ($x = 0; $x < count($_POST['mddescuentos']); $x++)
 							{
