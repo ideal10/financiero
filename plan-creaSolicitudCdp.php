@@ -373,27 +373,37 @@
 
                 <!-- modales -->
                 <div v-show="modalPaa" class="modal">
-                    <div class="modal-dialog modal-lg">
+                    <div class="modal-dialog modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">Plan anual de adquisiciones</h5>
                                 <button type="button" @click="modalPaa=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
                             <div class="modal-body">
-                                <div class="d-flex flex-column">
-                                    <div class="form-control m-0 mb-3">
+                                <div class="d-flex">
+                                    <div class="form-control justify-between">
+                                        <label class="form-label m-0" for=""></label>
                                         <input type="search" v-model="txtSearch" @keyup="searchData('paa')" placeholder="Busca código o descripción">
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Responsable</label>
+                                        <select v-model="respon" @change="filtroResponsable()">
+                                            <option value="">Seleccione</option>
+                                            <option v-for="responsable in responsables" :value="responsable.responsable">{{responsable.responsable}}</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden" >
                                     <table class="table table-hover fw-normal">
                                         <thead>
-                                            <tr>
-                                                <th class="text-center">Código</th>
+                                            <tr class="text-center">
+                                                <th>Código</th>
                                                 <th>Descripción</th>
                                                 <th>Modalidad</th>
+                                                <th>Fuente</th>
                                                 <th>Valor total estimado</th>
                                                 <th>Valor vigencia</th>
+                                                <th>Responsable</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -401,8 +411,10 @@
                                                 <td class="text-center">{{paa.codigo}}</td>
                                                 <td>{{paa.descripcion}}</td>
                                                 <td>{{paa.nombre_modalidad}}</td>
-                                                <td>{{viewFormatNumber(paa.valor_total)}}</td>
-                                                <td>{{viewFormatNumber(paa.valor_vigencia)}}</td>
+                                                <td>{{paa.nombre_fuente}}</td>
+                                                <td class="text-right">{{viewFormatNumber(paa.valor_total)}}</td>
+                                                <td class="text-right">{{viewFormatNumber(paa.valor_vigencia)}}</td>
+                                                <td>{{paa.responsable}}</td>
                                             </tr>
                                         </tbody>
                                     </table>

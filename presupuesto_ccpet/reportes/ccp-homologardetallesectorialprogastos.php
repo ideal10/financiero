@@ -38,7 +38,7 @@
             array_push($fuentes, $rowFuentes);
         }
 
-        $sqlrInv = "SELECT TB2.indicador_producto, TB1.codigo, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.vigencia = '$vigencia' AND (TB2.indicador_producto like '19%')";
+        $sqlrInv = "SELECT TB2.indicador_producto, TB1.codigo, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.vigencia = '$vigencia' AND (TB2.indicador_producto like '19%') ORDER BY TB2.indicador_producto ASC";
         $respInv = mysqli_query($linkbd, $sqlrInv);
         while($rowInv = mysqli_fetch_row($respInv)){
             $rubros = [];
