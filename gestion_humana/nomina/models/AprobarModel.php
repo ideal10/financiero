@@ -59,7 +59,7 @@
             $arrData = [];
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
-                    $sql = "SELECT * FROM humnomina_aprobado WHERE id_nom = {$request[$i]['nomina']} AND  estado = 'S'";
+                    $sql = "SELECT * FROM humnomina_aprobado WHERE id_nom = {$request[$i]['nomina']} AND estado = 'S'";
                     $req = $this->select($sql);
                     $data = $request[$i];
                     if(empty($req)){
@@ -120,6 +120,25 @@
                     LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                     WHERE det.id_nom = $this->strLiquidacion";
             $request = $this->select_all($sql);
+            $total = count($request);
+            if($total){
+                $arrDescuentos = $this->selectNominaDescuentos($this->strLiquidacion);
+                for ($i=0; $i < $total ; $i++) {
+                    $det = $request[$i];
+                    $descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
+                        return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
+                    }));
+                    if(!empty($descuentos)){
+                        $request[$i]['descuentos'] = $descuentos;
+                    }
+                }
+            }
+            return $request;
+        }
+        public function selectNominaDescuentos(int $strLiquidacion){
+            $this->strLiquidacion = $strLiquidacion;
+            $sql = "SELECT * FROM humnomina_det_desc WHERE id_nom = $this->strLiquidacion";
+            $request = $this->select_all($sql);
             return $request;
         }
         public function selectCuentasSectores(){
@@ -128,7 +147,7 @@
             return $request;
         }
         public function selectVariablesPara(){
-            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial
+            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
             FROM humparafiscalesccpet_det WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
@@ -180,12 +199,33 @@
             $this->strLiquidacion = $strLiquidacion;
             foreach ($arrData as $det) {
                 if(isset($det['cod_para'])){
+
                     $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
                     $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
                     $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
                     $arrConcepto[1] = array_values(array_filter(
                         getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
                     ,function($e){return $e['credito'] == "S";}))[0];
+                }else if(isset($det['tipo_descuento'])){
+                    if($det['tipo_descuento']=="DE"){
+                        $debito = array_values(array_filter(
+                            getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                        ,function($e){
+                            return $e['credito'] == "S";
+                        }))[0];
+                        $debito['debito'] = "S";
+                        $debito['credito'] ="N";
+                        $arrConcepto[0] = $debito;
+                        $arrConcepto[1]['credito'] = "S";
+                        $arrConcepto[1]['cuenta'] = $det['cuenta'];
+                    }else{
+                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[1] = array_values(array_filter(
+                            getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'],"",$det['sector'])
+                        ,function($e){
+                            return $e['credito'] == "S";
+                        }))[0];
+                    }
                 }else{
                     $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector']);
                 }
@@ -407,6 +447,18 @@
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectCuentaDescuento($codigo){
+            $sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
+                FROM humvariablesretenciones AS T1
+                INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
+                WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
+            return $this->select($sql);
+        }
+        public function selectCuentaRetencion($codigo){
+            $sql = "SELECT T2.conceptoingreso as codigo FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
+            $request = $this->select($sql)['codigo'];
             return $request;
         }
     }

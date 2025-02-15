@@ -59,7 +59,7 @@ var app = new Vue({
         },
         setLiquidacion:async function(){
             if(app.selectLiquidacion != ""){
-                this.objLiquidacion = this.arrLiquidaciones.filter(function(e){return e.nomina = app.selectLiquidacion})[0];
+                this.objLiquidacion = this.arrLiquidaciones.filter(function(e){return e.nomina == app.selectLiquidacion})[0];
             }else{
                 this.objLiquidacion ={cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""};
             }
@@ -153,8 +153,10 @@ var app = new Vue({
                     formData.append("movimiento",app.selectMovimiento);
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("descripcion_rev",app.txtDescripcionRev);
-                    formData.append("nomina_rev",app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina);
                     formData.append("aprobado",app.selectRevLiquidacion);
+                    if(app.arrAprobados.length > 0){
+                        formData.append("nomina_rev",app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina);
+                    }
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
