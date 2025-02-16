@@ -22,8 +22,8 @@
 
        $numero = $_GET['numero'];
        $tipoActo = $_GET['acto'];
-       preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fecha"], $f);
-       $vigencia = $f[3];
+       //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fecha"], $f);
+       $vigencia = explode("-", $_GET["fecha"])[0];
 
        $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia'";
        $resValidacion = mysqli_query($linkbd, $sqlValidacion);
@@ -39,9 +39,9 @@
 
     if ($action == "guardarInicial") {
         
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
-		$fecha = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[3];
+        //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
+		$fecha = $_POST["fecha"];
+        $vigencia = explode("-", $_POST["fecha"])[0];
         $tipoActo = $_POST['tipoActo'];
         $numero = $_POST['numero'];
         $descripcionActo = $_POST['descripcionActo'];
@@ -58,9 +58,9 @@
     }
 
     if ($action == "guardarModificacion") {
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
-		$fecha = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[3];
+        //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
+		$fecha = $_POST["fecha"];
+        $vigencia = explode("-", $_POST["fecha"])[0];
         $tipoActo = $_POST['tipoActo'];
         $numero = $_POST['numero'];
         $descripcionActo = $_POST['descripcionActo'];
