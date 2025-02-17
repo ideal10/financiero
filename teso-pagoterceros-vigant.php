@@ -780,11 +780,11 @@
 
                                     $valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x]/$_POST['totalpago2']) * $_POST['totalDescuentos']) , 2) : round($_POST['dvalores'][$x] , 2);
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'OTROS EGRESOS MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', ".$valorEgreso.", 0, '1', '".$_POST['vigencia']."')";
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', ".$valorEgreso.", 0, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd, $sqlr);
 
 									//*** Cuenta BANCO **
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$valorEgreso.", '1', '".$_POST['vigencia']."')";
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$valorEgreso.", '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd, $sqlr);
 
 									$tm = strlen($_POST['ddescuentos'][$x]);
