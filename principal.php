@@ -96,7 +96,7 @@
 			//******************* menuss ************************
 			//***** NUEVO REVISION DE LOS MODULOS ***************
 			$sqlr = "SELECT DISTINCT (modulos.nombre),modulos.id_modulo,modulos.libre FROM modulos, modulo_rol WHERE modulo_rol.id_rol = $niv AND modulos.id_modulo = modulo_rol.id_modulo GROUP BY (modulos.nombre),modulos.id_modulo,modulos.libre ORDER BY modulos.id_modulo";
-			$res = mysqli_query($linkbd,$sqlr);
+            $res = mysqli_query($linkbd,$sqlr);
 			while($roww = mysqli_fetch_row($res)){
 				$_SESSION['linkmod'][$roww[1]].=$roww[2];
 			}
@@ -378,7 +378,17 @@
 												</div>
 											</div>
 										</div>
-										<div class="cursor-pointer card mb-3 ms-4"></div>
+										<div class="cursor-pointer card mb-3 ms-4" onclick="window.location.href='<?php echo $_SESSION['linkmod'][14];?>'">
+                                            <div class="d-flex align-items-center p-4">
+												<div class="me-4 p-2">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M80-80q-17 0-28.5-11.5T40-120v-320l85-203q7-17 22-27t33-10h360q18 0 33 10t22 27l85 203v320q0 17-11.5 28.5T640-80h-40q-17 0-28.5-11.5T560-120v-40H160v40q0 17-11.5 28.5T120-80H80Zm72-440h415l-33-80H186l-34 80Zm-32 280h480v-200H120v200Zm100-40q25 0 42.5-17.5T280-340q0-25-17.5-42.5T220-400q-25 0-42.5 17.5T160-340q0 25 17.5 42.5T220-280Zm280 0q25 0 42.5-17.5T560-340q0-25-17.5-42.5T500-400q-25 0-42.5 17.5T440-340q0 25 17.5 42.5T500-280Zm220 80v-344l-73-176H227l18-43q7-17 22-27t33-10h360q18 0 33 10t22 27l85 203v320q0 17-11.5 28.5T760-200h-40Zm120-120v-344l-73-176H347l18-43q7-17 22-27t33-10h360q18 0 33 10t22 27l85 203v320q0 17-11.5 28.5T880-320h-40Zm-480-20Z"/></svg>
+												</div>
+												<div>
+													<h2 class="fs-3 fw-bold m-0">Tránsito y Trasporte</h2>
+													<p>Gestión de servicios de TT</p>
+												</div>
+											</div>
+                                        </div>
 										<div class="cursor-pointer card mb-3 me-4 ms-4 " ></div>
                                         <div class=" cursor-pointer card mb-3" ></div>
 									</div>
