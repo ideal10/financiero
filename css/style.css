@@ -117,7 +117,31 @@ tbody, td, tfoot, th, thead, tr {
     border-color: var(--color-warning) !important;
     box-shadow: none !important;
 }
-
+/***********************LISTS**********************/
+.list-group{
+    margin: 0;
+    padding: 10px;
+    list-style-type: none;
+    counter-reset: section;
+    width: 100%;
+    background-color: var(--color-white);
+    overflow: hidden;
+    cursor: pointer;
+}
+.list-group> li::before {
+    content: counters(section, ".") ". ";
+    counter-increment: section;
+}
+.list-group li{
+    margin-bottom: 5px;
+    padding: 6px;
+    border-radius: 10px 10px 10px 10px;
+    border: 1px solid var(--color-gray);
+}
+.list-group li:hover{
+    color: var(--color-white);
+    background-color: var(--color-blue);
+}
 /***********************TABS**********************/
 .nav-tabs{
     display: flex;
