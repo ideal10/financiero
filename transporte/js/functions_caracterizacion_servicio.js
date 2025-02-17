@@ -90,7 +90,7 @@ var app = new Vue({
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();
-            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.motivo.toLowerCase().includes(search))];
+            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
             this.txtResultados = this.arrSearchCopy.length;
         },
         changeStatus:function(item){
