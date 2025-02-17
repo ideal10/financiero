@@ -69,7 +69,7 @@
                         FROM tesosinrecaudos_det det
                         LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        LEFT JOIN tesoingresos_det idet ON idet.codigo = det.ingreso and idet.cuentapres = det.cuentapres and idet.fuente = det.fuente and idet.seccion = det.seccion
+                        LEFT JOIN tesoingresos_det idet ON idet.codigo = det.ingreso
                         LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id
                         GROUP BY det.cuentapres,det.cuenta_clasificadora,det.fuente,det.seccion,det.valor";
@@ -219,6 +219,7 @@
             return $return;
         }
         public function insertReversar(int $intConsecutivo, string $strFecha, string $strConcepto,array $data){
+            //dep($data['com']);exit;
             $return ="";
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
