@@ -879,7 +879,7 @@
 									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."','$_POST[ncheque]$_POST[ntransfe]',0,".$valorEgreso.",'1','".$vigusu."')";
 									mysqli_query($linkbd, $sqlr);
 									$cuentaDebRete = $_POST['dcon'][$x];
-									echo "$sqlr <br>";	
+									//echo "$sqlr <br>";	
 								}
 
 								//Retenciones
