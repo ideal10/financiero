@@ -129,8 +129,8 @@
                                 <td class="text-right">{{ viewFormatNumber(data.valor_iva) }}</td>
                                 <td>{{ data.docBeneficiario }} - {{ data.nombre }}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S' ? 'badge-success' : ((data.estado == 'N') ? 'badge-danger' : 'badge-danger')]" class="badge">
-                                        {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Reversado") }}
+                                    <span :class="[data.estado == 'S' ? 'badge-success' : ((data.estado == 'N') ? 'badge-danger' : (data.estado) == 'P' ? 'badge-success' : 'badge-danger')]" class="badge">
+                                        {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" :  (data.estado == 'P') ? "Pago" : "Reversado") }}
                                     </span>
                                 </td>
                             </tr>
