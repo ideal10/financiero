@@ -223,32 +223,32 @@ function redirpdf(pagina,pdf)
     function llamarventanaegre(e, posicion) {
         let valoresp = document.getElementsByName('dvalores[]');
         let valorocu = document.getElementsByName('dvaloresoc[]');
-    
+
         let saldos = parseFloat(valorocu[posicion].value);
         let valorActual = parseFloat(valoresp[posicion].value);
-    
+
         // Solicitar nuevo valor
         let nuevoValor = prompt("Ingrese el Valor:", valorActual);
         console.log("Nuevo valor ingresado:", nuevoValor);
         // Si el usuario canceló, salir de la función
         if (nuevoValor === null) return;
-        
+
         // Convertir a número
         nuevoValor = parseFloat(nuevoValor);
-    
+
         // Verificar si es un número válido
         if (isNaN(nuevoValor)) {
             alert("Por favor, ingrese un número válido.");
             return;
         }
-    
+
         console.log("Nuevo valor ingresado:", nuevoValor);
         console.log("Saldo disponible:", saldos);
-    
+
         if (nuevoValor <= saldos && nuevoValor >= 0) {
             let totalActual = parseFloat(document.form2.totalc.value);
             let nuevoTotal = totalActual - valorActual + nuevoValor;
-    
+
             if (nuevoTotal >= 0) {
                 valoresp[posicion].value = nuevoValor;
                 recalcularegreso();
@@ -485,8 +485,11 @@ function barra_imagenes(modulo){
 		case "ccpet":	imgmodulo="Presupuesto";break;
 		case "info":	imgmodulo="Informes";break;
 		case "para":	imgmodulo="Parametrización";break;
+        case "trans":	imgmodulo="Tránsito y transporte";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
+    let title = `IDEAL 10 SAS - ${imgmodulo}`;
+    document.querySelector("title").innerHTML = title;
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
@@ -494,7 +497,7 @@ function barra_imagenes(modulo){
                     <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
                 </div>
                 <div>
-                    <h2 class="text-white fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
+                    <h2 class="text-white fw-bold m-0">${title}</h2>
                     <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
                 </div>
             </div>
