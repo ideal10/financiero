@@ -60,6 +60,7 @@
                             <li onClick="location.href='teso-ingresospropiosdetalle.php'" style="cursor:pointer;">Retenciones detallado de ingresos internos - Documento</li>
 							<li onClick="location.href='teso-ingresosretenciones.php'" style="cursor:pointer;">Retenciones e ingresos - Documento </li> -->
 							<li onClick="location.href='teso-pagotercerosbancosfechas.php'" style="cursor:pointer;">Reporte de retenciones - Bancos - Por fechas </li>
+							<li onClick="location.href='teso-pagoRetenciones.php'" style="cursor:pointer;">Reporte de pagos de retenciones </li>
                         </ol>
 				</td>
 				</tr>

@@ -24,13 +24,13 @@ $objPHPExcel-> getActiveSheet ()
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A2:G2")
+        -> getStyle ("A2:I2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Reporte de Codigos Ingresos');
 
@@ -48,7 +48,7 @@ $borders = array(
         )
       ),
     );
-    $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
 $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
@@ -56,20 +56,24 @@ $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(15);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(15);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(25);
-$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(50);
-$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
-$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(20);
-$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(20);
+$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(25);
+$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(25);
+$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(50);
+$objPHPExcel-> getActiveSheet()-> getStyle('F')->getAlignment()-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
 $objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(20);
+$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(20);
+$objPHPExcel-> getActiveSheet()->getColumnDimension('I')->setWidth(20);
 $objWorksheet = $objPHPExcel->getActiveSheet();
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A2', 'Item')
             ->setCellValue('B2', 'N° Recibo')
             ->setCellValue('C2', 'Fecha')
-            ->setCellValue('D2','Descripcion')
-            ->setCellValue('E2', 'N° Liquidacion')
-            ->setCellValue('F2', 'Valor')
-            ->setCellValue('G2', 'Estado');
+            ->setCellValue('D2', 'Tercero')
+            ->setCellValue('E2', 'Nombre Tercero')
+            ->setCellValue('F2','Descripcion')
+            ->setCellValue('G2', 'N° Liquidacion')
+            ->setCellValue('H2', 'Valor')
+            ->setCellValue('I2', 'Estado');
 
 
 $i=3;
@@ -79,21 +83,23 @@ for($x=0;$x<count($_POST['item']);$x++)
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['item'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['id_recibos'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fecha'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['descripcion'][$x]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['liquidacion'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['valor'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['estado'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['tercero'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['nombreTercero'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['descripcion'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['liquidacion'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['valor'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['estado'][$x]);
     
     //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-    $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+    $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
+    $objPHPExcel->getActiveSheet()->getStyle("H$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
     $i+=1;
 }
-$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,'Total: ');
-$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['valtotal']);
-$objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,'Total: ');
+$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['valtotal']);
+$objPHPExcel->getActiveSheet()->getStyle("H$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("E$i")
+        -> getStyle ("G$i")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -106,7 +112,7 @@ $objPHPExcel-> getActiveSheet ()
 //----Propiedades de la hoja
 
 //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
+$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 $objPHPExcel->getActiveSheet()->setTitle('Teso-Reporte-Ingresos');
 $objPHPExcel->setActiveSheetIndex(0);
 

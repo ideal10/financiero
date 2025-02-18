@@ -6,6 +6,7 @@
     class registroController extends cdpModel {
         /* crear */
         public function get() {
+            
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "cdps" => $this->get_cdps(),
@@ -130,7 +131,6 @@
     if($_POST){
         $obj = new registroController();
         $accion = $_POST["action"];
-        
         if ($accion == "get") {
             $obj->get();
         } else if ($accion=="dataSolicitud") {

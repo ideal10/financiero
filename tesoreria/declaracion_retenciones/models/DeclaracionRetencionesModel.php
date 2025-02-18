@@ -281,7 +281,7 @@
                     $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
-                    $element['concepto'] = $arrOrden['conceptoorden'];
+                    $element['concepto'] = $arrOrden['conceptorden'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);

@@ -197,7 +197,7 @@
                 prc.idrecibo as id,
                 prc.vigencia_gasto,
                 SUM(prc.valor) as valor,
-                trc.conceptoorden as concepto,
+                trc.conceptorden as concepto,
                 trc.tercero as cedulanit,
                 trc.id_comp as numero_reconocimiento,
                 DATE_FORMAT(trc.fecha,'%Y-%m-%d') as fecha_csv,
