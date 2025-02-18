@@ -285,6 +285,7 @@
 				});
 
 				estado.debito.forEach((valor, index) => {
+					const cantidadInputsDebito = tdDebito.querySelectorAll('input[name^="cuentaDebitoM["]').length; 
 					const nuevoInputDebitoM = document.createElement('input');
 					nuevoInputDebitoM.setAttribute('class', 'colordobleclik');
 					nuevoInputDebitoM.setAttribute('name', `cuentaDebitoM[${x}][${index}]`);
@@ -292,7 +293,8 @@
 					nuevoInputDebitoM.setAttribute('readonly', true);
 					nuevoInputDebitoM.setAttribute('value', valor);
 					nuevoInputDebitoM.addEventListener('click', () => {
-						despliegamodal2('visible', '2', obtenerCodCuenta(x), x, obtenerCodSector(x), obtenerDestCompra(x), obtenerSeccionPresupuestal(x));
+						despliegamodal2('visible', '3', obtenerCodCuenta(x), x, obtenerCodSector(x), obtenerDestCompra(x), obtenerSecPresupuestal(x), cantidadInputsDebito);
+						
 					});
 
 					tdDebito.appendChild(document.createElement('br'));
@@ -300,6 +302,7 @@
 				});
 
 				estado.credito.forEach((valor, index) => {
+					const cantidadInputsCredito = tdCredito.querySelectorAll('input[name^="cuentaCreditoM["]').length;
 					const nuevoInputCreditoM = document.createElement('input');
 					nuevoInputCreditoM.setAttribute('class', 'colordobleclik');
 					nuevoInputCreditoM.setAttribute('name', `cuentaCreditoM[${x}][${index}]`);
@@ -307,7 +310,7 @@
 					nuevoInputCreditoM.setAttribute('readonly', true);
 					nuevoInputCreditoM.setAttribute('value', valor);
 					nuevoInputCreditoM.addEventListener('click', () => {
-						despliegamodal2('visible', '2', obtenerCodCuenta(x), x, obtenerCodSector(x), obtenerDestCompra(x), obtenerSeccionPresupuestal(x));
+						despliegamodal2('visible', '3', obtenerCodCuenta(x), x, obtenerCodSector(x), obtenerDestCompra(x), obtenerSecPresupuestal(x), cantidadInputsCredito);
 					});
 
 					tdCredito.appendChild(document.createElement('br'));
@@ -1266,7 +1269,6 @@
 				if (!mysqli_query($linkbd, $sqlDetalle)) {
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la accion:');</script>";
 				} else {
-					// Insertar en ccpetdc_cuentasadd $_POST['cuentaDebitoM'][0][0];
 					if (isset($_POST['cuentaDebitoM'][$x]) && is_array($_POST['cuentaDebitoM'][$x]) && isset($_POST['cuentaCreditoM'][$x]) && is_array($_POST['cuentaCreditoM'][$x])) {
 						foreach ($_POST['cuentaDebitoM'][$x] as $y => $valorDebito) {
 							$valorCredito = $_POST['cuentaCreditoM'][$x][$y];
