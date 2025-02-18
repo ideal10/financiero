@@ -410,7 +410,7 @@
 						$crit2=" AND T2.fecha between '$fechaf' AND '$fechaf2' ";
 					}
 					//sacar el consecutivo 
-					$sqlr="SELECT DISTINCT T2.fecha,T2.id_recibos,T2.id_recaudo as liquidacion,T2.descripcion,T1.valor,T2.estado FROM tesoreciboscaja_det T1 INNER JOIN tesoreciboscaja T2 ON T1.id_recibos=T2.id_recibos WHERE T1.ingreso='$_GET[idr]' AND T2.estado='S'".$crit1.$crit2;
+					$sqlr="SELECT DISTINCT T2.fecha,T2.id_recibos,T2.id_recaudo as liquidacion,T2.descripcion,T1.valor,T2.estado, T3.tercero FROM tesoreciboscaja_det T1 INNER JOIN tesoreciboscaja T2 ON T1.id_recibos=T2.id_recibos INNER JOIN tesorecaudos T3 ON T3.id_recaudo = T2.id_recaudo WHERE T1.ingreso='$_GET[idr]' AND T2.estado='S'".$crit1.$crit2;
 					$resp = view($sqlr);
 					$ntr = count($resp);
 					$con=1;
@@ -426,6 +426,8 @@
 								<td class='titulos2'>Item</td>
 								<td class='titulos2'>No Recibo</td>
 								<td class='titulos2'>Fecha</td>
+								<td class='titulos2'>Tercero</td>
+								<td class='titulos2'>Nombre Tercero</td>
 								<td class='titulos2'>Descripcion</td>
 								<td class='titulos2'>No Liquidacion</td>
 								<td class='titulos2'>Valor</td>
@@ -437,12 +439,15 @@
 							$valortotal=0;
 							foreach ($resp as $key => $row) 
 							{
+                                $nombreTercero = buscatercero($row['tercero']);
 								if($row['estado']=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
 								if($row['estado']=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";}}
 								echo "
 									<input type='hidden' name='item[]' value='$con'/>
 									<input type='hidden' name='id_recibos[]' value='$row[id_recibos]'/>
 									<input type='hidden' name='fecha[]' value='$row[fecha]'/>
+									<input type='hidden' name='tercero[]' value='$row[tercero]'/>
+									<input type='hidden' name='nombreTercero[]' value='$nombreTercero'/>
 									<input type='hidden' name='descripcion[]' value='$row[descripcion]'/>
 									<input type='hidden' name='liquidacion[]' value='$row[liquidacion]'/>
 									<input type='hidden' name='valor[]' value='$row[valor]'/>
@@ -451,6 +456,8 @@
 										<td>$con</td>
 										<td>$row[id_recibos]</td>
 										<td>$row[fecha]</td>
+										<td>$row[tercero]</td>
+                                        <td>$nombreTercero</td>
 										<td>$row[descripcion]</td>
 										<td>$row[liquidacion]</td>
 										<td>".number_format($row['valor'],0)."</td>
