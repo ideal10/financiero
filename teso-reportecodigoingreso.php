@@ -470,7 +470,7 @@
 									 $iter2=$aux;
 							}
 							echo"<tr class='$iter'>
-									<td colspan='4'>
+									<td colspan='6'>
 									</td>
 									<td >
 										Total:

@@ -95,8 +95,8 @@ for($x=0;$x<count($_POST['item']);$x++)
     $objPHPExcel->getActiveSheet()->getStyle("H$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
     $i+=1;
 }
-$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,'Total: ');
-$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['valtotal']);
+$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,'Total: ');
+$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['valtotal']);
 $objPHPExcel->getActiveSheet()->getStyle("H$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 $objPHPExcel-> getActiveSheet ()
         -> getStyle ("G$i")
