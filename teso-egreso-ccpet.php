@@ -122,16 +122,14 @@ date_default_timezone_set("America/Bogota");
             /* if()
             var cuentasDeb = document.form2.elements['cuentaDebito[]']; */
 
-
             let tipoMov = document.form2.tipomovimiento.value;
             if (tipoMov == 201) {
-
 
                 let cuentasDeb = document.form2.elements['cuentaDebito[]'];
                 if (cuentasDeb) {
                     cuentasDeb = 0;
                     var tieneCuenta = true;
-                    var cantCuentaDeb = cuentasDeb.length;
+                    var cantCuentaDeb = cuentasDeb.length; 
                     if (cantCuentaDeb > 1) {
                         for (var x = 0; x < cuentasDeb.length; x++) {
                             if (cuentasDeb[x].value == 'Sin Cuenta' || cuentasDeb[x].value == '') {
@@ -145,7 +143,6 @@ date_default_timezone_set("America/Bogota");
                             tieneCuenta = false;
                         }
                     }
-
                     if (tieneCuenta) {
                         var verificar_si_digito_iva = document.getElementById('iva').value;
                         if (verificar_si_digito_iva != '') {
@@ -374,7 +371,7 @@ date_default_timezone_set("America/Bogota");
             }
         }
 
-        function despliegamodal2(_valor, _nomve, _vaux, pos = '', sector = '') {
+        function despliegamodal2(_valor, _nomve, _vaux, pos = '', sector = '', cuentaDebito = '', cuentaCredito = '') {
             _vaux = document.getElementById('vigencia').value;
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden") {
@@ -396,11 +393,8 @@ date_default_timezone_set("America/Bogota");
                                 parent.despliegamodal2("hidden");
                                 alert('No aplica el iva descontable.');
                             }
-
-                        }
-
-
-                        break;
+                        } break;
+                    case "7": document.getElementById('ventana2').src = `cuantasDestinodecompra_add.php?pos=${pos}&id=${sector}&cuentadebito=${cuentaDebito}&cuentacredito=${cuentaCredito}`; break;
                 }
             }
         }
@@ -1290,7 +1284,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                         ?>
                     </div>
                 </div>
-
                 <div class="tab">
                     <input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5; ?>>
                     <label id="clabel" for="tab-5">Pagos Autorizados</label>
@@ -1381,8 +1374,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                         </table>
                     </div>
                 </div>
-
-
                 <div class="tab">
                     <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4; ?>>
                     <label id="clabel" for="tab-4">Pagos Anteriores</label>
@@ -1768,7 +1759,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
                             if (isset($_POST['dcuentas'])) {
                                 for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
-                                    $sqlrCuentaCont = "SELECT cuenta_debito, cuenta_credito, contabiliza FROM ccpetdc_detalle WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idDestinoCompra]' AND cuenta = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND cod_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'";
+                                    $sqlrCuentaCont = "SELECT cuenta_debito, cuenta_credito, contabiliza, id FROM ccpetdc_detalle WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idDestinoCompra]' AND cuenta = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND cod_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'";
                                     $resCuentaCont = mysqli_query($linkbd_V7, $sqlrCuentaCont);
                                     $rowCuentaCont = mysqli_fetch_row($resCuentaCont);
 
@@ -1776,9 +1767,21 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                         $_POST["idswsino$x"] = 'checked';
                                     }
 
+                                    $sqladd = "SELECT id FROM ccpetdc_cuentasadd WHERE id_detalle = '$rowCuentaCont[3]'";
+                                    $resadd = mysqli_query($linkbd_V7, $sqladd);
+                                    $numAdd = mysqli_num_rows($resadd);
+                                    if($numAdd > 0){
+                                        $_POST['cuentaDebito'][$x] = $_POST['cuentaDebito'][$x];
+                                        $_POST['cuentaCredito'][$x] = $_POST['cuentaCredito'][$x];
+                                        $activaAdd =  "onClick=\"despliegamodal2('visible', '7', '', '$x', '$rowCuentaCont[3]', '$rowCuentaCont[0]', '$rowCuentaCont[1]')\"";
+                                    } else {
+                                        $activaAdd = '';
+                                        $_POST['cuentaDebito'][$x] = $rowCuentaCont[0];
+                                        $_POST['cuentaCredito'][$x] = $rowCuentaCont[1];
+                                    }
+
                                     echo "
-									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+									<tr  class='$iter' style='cursor: hand'>
 										<td style='width:10%;'>" . $_POST['dvigenciaGasto'][$x] . "</td>
 										<td style='width:10%;'>" . $_POST['dseccion_presupuestal'][$x] . " - " . $_POST['dnombreseccion_presupuestal'][$x] . "</td>
 										<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
@@ -1789,10 +1792,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<td style='width:8%;'>" . $_POST['indicador_producto'][$x] . "</td>
 										<td style='width:4%;'>" . $_POST['medio_pago'][$x] . "</td>
 										<td style='width:10%;'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>
-										<td style='width:10%;'><input name='cuentaDebito[]' class='inpnovisibles' value='" . $rowCuentaCont[0] . "' readonly></td>
+										<td style='width:10%;'><input name='cuentaDebito[]' class='colordobleclik' value='".$_POST['cuentaDebito'][$x]."' $activaAdd readonly></td>
 										<td style='width:10%;'>
-											<input name='cuentaCredito[]' class='inpnovisibles' value='" . $rowCuentaCont[1] . "' readonly>
-											<input name='contabiliza[]' type='hidden' value='" . $rowCuentaCont[2] . "' readonly>
+											<input name='cuentaCredito[]' class='colordobleclik' value='".$_POST['cuentaCredito'][$x]."' $activaAdd readonly>
+											<input name='contabiliza[]' type='hidden' value='".$rowCuentaCont[2]."' readonly>
 										</td>
 										<td style='text-align:center;'>
 											<div class='swsino'>
