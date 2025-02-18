@@ -5,6 +5,7 @@
     --color-blue-light: #dbeafe;
     --color-blue-water:#d1f0ff;
     --color-blue-cyan:#7ff0ff;
+    --color-background:#ebebf5;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -124,7 +125,6 @@ tbody, td, tfoot, th, thead, tr {
     list-style-type: none;
     counter-reset: section;
     width: 100%;
-    background-color: var(--color-white);
     overflow: hidden;
     cursor: pointer;
 }
@@ -137,6 +137,7 @@ tbody, td, tfoot, th, thead, tr {
     padding: 6px;
     border-radius: 10px 10px 10px 10px;
     border: 1px solid var(--color-gray);
+    background-color: var(--color-white);
 }
 .list-group li:hover{
     color: var(--color-white);
@@ -1371,6 +1372,9 @@ table.table.table-base{
 }
 .bg-yellow{
     background-color: var(--color-yellow) !important;
+}
+.bg{
+    background-color: var(--color-background) !important;
 }
 .overflow-auto{
     overflow: auto!important;
