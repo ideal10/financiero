@@ -131,7 +131,6 @@
     if($_POST){
         $obj = new registroController();
         $accion = $_POST["action"];
-        dep($accion);
         if ($accion == "get") {
             $obj->get();
         } else if ($accion=="dataSolicitud") {
