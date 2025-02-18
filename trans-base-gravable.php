@@ -64,37 +64,29 @@
                     <h2 class="titulos m-0">Base gravable</h2>
                     <div class="d-flex">
                         <div class="form-control">
-                            <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')" >
+                            <input type="search" placeholder="buscar" >
                         </div>
                     </div>
-                    <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
+                    <h2 class="titulos m-0">Resultados: </h2>
                 </div>
                 <div class="table-responsive overflow-auto" style="height:60vh">
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>Código</th>
-                                <th>Nombre</th>
-                                <th class="text-center">Estado</th>
-                                <th class="text-center">Opciones</th>
+                                <th>Consecutivo</th>
+                                <th>Id </th>
+                                <th>Tipo</th>
+                                <th>Clase</th>
+                                <th>Marca</th>
+                                <th>Línea</th>
+                                <th>Cilindraje</th>
+                                <th>Tonelaje</th>
+                                <th>Pasajeros</th>
+                                <th>Marca</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='trans-caracterizacion-servicio-editar?id='+data.id">
-                                <td class="text-center">{{data.id}}</td>
-                                <td>{{data.nombre}}</td>
-                                <td class="text-center">
-                                    <span :class="[data.estado =='S'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center justify-center ">
-                                        <label :for="'labelCheckName'+index" class="form-switch">
-                                            <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
-                                            <span></span>
-                                        </label>
-                                    </div>
-                                </td>
-                            </tr>
+                            <tr></tr>
                         </tbody>
                     </table>
                 </div>
@@ -104,3 +96,4 @@
 		<script type="module" src="transporte/js/functions_base_gravable.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
+r
