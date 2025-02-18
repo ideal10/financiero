@@ -129,7 +129,6 @@
     }
 
     if($_POST){
-        dep('entro');
         $obj = new registroController();
         $accion = $_POST["action"];
         dep($accion);
