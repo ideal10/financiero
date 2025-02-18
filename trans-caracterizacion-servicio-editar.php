@@ -26,7 +26,6 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
@@ -39,6 +38,7 @@
 
         <main id="myapp" v-cloak>
             <input type="hidden" value = "2" ref="pageType">
+            <input type="hidden" value = "1" ref="option">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -66,11 +66,11 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('trans-caracterizacion-servicio-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('trans-caracterizacion-servicio-editar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="window.location.href='trans-caracterizacion-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-caracterizacion-servicio-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
@@ -98,6 +98,6 @@
             </section>
         </main>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="transporte/js/functions_caracterizacion_servicio.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_caracterizacion_vehicular.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

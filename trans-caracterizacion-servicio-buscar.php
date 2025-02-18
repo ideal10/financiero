@@ -26,7 +26,6 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
@@ -39,6 +38,7 @@
 
         <main id="myapp" v-cloak>
             <input type="hidden" value = "3" ref="pageType">
+            <input type="hidden" value = "1" ref="option">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -68,8 +68,8 @@
             <section class="bg-white">
                 <div>
                     <h2 class="titulos m-0">Buscar tipo de servicio - caracterización de vehículos</h2>
-                    <div class="form-control w-50">
-                        <div class="d-flex">
+                    <div class="d-flex">
+                        <div class="form-control">
                             <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')" >
                         </div>
                     </div>
@@ -86,14 +86,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-horas-mensuales-editar?id='+data.id">
+                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='trans-caracterizacion-servicio-editar?id='+data.id">
                                 <td class="text-center">{{data.id}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td class="text-center">
                                     <span :class="[data.estado =='S'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
                                 </td>
-                                <td class="d-flex justify-center">
-                                    <div class="d-flex align-items-center ">
+                                <td>
+                                    <div class="d-flex align-items-center justify-center ">
                                         <label :for="'labelCheckName'+index" class="form-switch">
                                             <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
                                             <span></span>
@@ -107,6 +107,6 @@
             </section>
         </main>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="transporte/js/functions_caracterizacion_servicio.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_caracterizacion_vehicular.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

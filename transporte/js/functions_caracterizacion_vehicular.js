@@ -1,4 +1,4 @@
-const URL ='transporte/controllers/CaracterizacionServicioController.php';
+const URL ='transporte/controllers/CaracterizacionVehicularController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -13,22 +13,54 @@ var app = new Vue({
             txtResultados:0,
             arrConsecutivos:[],
             txtEstado:"",
+            opcion:0,
+            arrMarcas:[],
+            selectMarca:"",
+            arrOpciones:{
+                1:"trans-caracterizacion-servicio-editar",
+                2:"trans-caracterizacion-clase-editar",
+                3:"trans-caracterizacion-combustible-editar",
+                4:"trans-caracterizacion-cilindraje-editar",
+                5:"trans-caracterizacion-publico-editar",
+                6:"trans-caracterizacion-ocupantes-editar",
+                7:"trans-caracterizacion-capacidad-editar",
+                8:"trans-caracterizacion-potencia-editar",
+                9:"trans-caracterizacion-marca-editar",
+                10:"trans-caracterizacion-color-editar",
+                11:"trans-caracterizacion-linea-editar",
+            }
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.opcion = this.$refs.option.value;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
         }
+        if(this.opcion == 11){
+            this.getData();
+        }
     },
     methods: {
+        getData:async function(){
+            let formData = new FormData();
+            formData.append("action","get");
+            formData.append("opcion",this.opcion);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrMarcas = objData;
+        },
         getEdit:async function(){
+            if(this.opcion == 11){
+                await this.getData();
+            }
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            formData.append("opcion",this.opcion);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -36,13 +68,15 @@ var app = new Vue({
                 this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
+                this.selectMarca = this.opcion == 11 ? objData.data.marca_id : "";
             }else{
-                window.location.href='trans-caracterizacion-servicio-editar?id='+objData.consecutivo;
+                window.location.href=app.arrOpciones[app.opcion]+'?id='+objData.consecutivo;
             }
         },
         getSearch:async function(){
             const formData = new FormData();
             formData.append("action","search");
+            formData.append("opcion",this.opcion);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearch = objData;
@@ -53,6 +87,12 @@ var app = new Vue({
             if(this.txtNombre==""){
                 Swal.fire("Atención!","El campo no puede estar vacio.","warning");
                 return false;
+            }
+            if(this.opcion == 11){
+                if(this.selectMarca==""){
+                    Swal.fire("Atención!","Debe seleccionar la marca.","warning");
+                    return false;
+                }
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -68,6 +108,8 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","save");
                     formData.append("nombre",app.txtNombre);
+                    formData.append("opcion",app.opcion);
+                    formData.append("marca",app.selectMarca);
                     formData.append("consecutivo",app.txtConsecutivo);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
@@ -77,7 +119,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='trans-caracterizacion-servicio-editar?id='+objData.id;
+                                window.location.href=app.arrOpciones[app.opcion]+'?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -90,7 +132,12 @@ var app = new Vue({
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();
-            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+            if(this.opcion == 11){
+                this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
+                    || e.marca.toLowerCase().includes(search))];
+            }else{
+                this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+            }
             this.txtResultados = this.arrSearchCopy.length;
         },
         changeStatus:function(item){
@@ -109,6 +156,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    formData.append("opcion",app.opcion);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
@@ -134,7 +182,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='trans-caracterizacion-servicio-editar?id='+id;
+           window.location.href=app.arrOpciones[app.opcion]+'?id='+id;
         },
     },
 })
