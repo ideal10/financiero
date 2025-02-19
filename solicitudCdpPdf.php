@@ -339,8 +339,20 @@
         $pdf->MultiCell(47.5,5,$fechaActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     }
     $pdf->ln();
-    $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(160,10,$_POST["objeto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $objeto = $_POST["objeto"];
+    $ancho_celda = 160; // Ancho definido para el texto
+    $tamanio_fuente = 10; // Tamaño de fuente
+
+    // Calcular la altura necesaria para el texto
+    $altura_texto = $pdf->getStringHeight($ancho_celda, $objeto, false, true, $tamanio_fuente);
+
+    // Definir una altura mínima para evitar que se vea muy pequeño
+    $altura_minima = 10; 
+    $altura = max($altura_texto, $altura_minima);
+
+    $pdf->MultiCell(30, $altura, "OBJETO:", "LRBT", 'LRBT', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell($ancho_celda, $altura, $objeto, "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
