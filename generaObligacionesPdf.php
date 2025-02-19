@@ -1,5 +1,5 @@
 <?php
-    require_once("tcpdf/tcpdf_include.php");
+    require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
@@ -221,6 +221,14 @@
 
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
+
+    function search_name_cuenta($version, $cuenta){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+        return $row["nombre"];
+    }
 
     $data = json_decode($_POST["data"], true);
     $cantidadObligaciones = count($data);
@@ -483,14 +491,6 @@
             $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
-    
-            function search_name_cuenta($version, $cuenta){
-                $linkbd = conectar_v7();
-                $linkbd -> set_charset("utf8");
-                $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-                $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
-                return $row["nombre"];
-            }
     
             foreach ($cuentasFun as $fun) {
                 $codTipoPresu = substr($fun["cuenta"], 0, 3);
