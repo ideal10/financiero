@@ -204,6 +204,11 @@
 		$pdf->MultiCell(58,10,"$contacto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
 		$pdf->ln();
+
+		$getY = $pdf->getY();
+		if ($getY > 190) {
+			$pdf->AddPage();
+		}
 	}
 	$pdf->ln(7);
 	$y=$pdf->GetY();
