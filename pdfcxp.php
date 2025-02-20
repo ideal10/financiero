@@ -5,18 +5,16 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	$val = 0;
-	class MYPDF extends TCPDF
-	{
-		public function Header()
-		{
-			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',200,10,50,15);}
+	class MYPDF extends TCPDF{
+		public function Header(){
+			if ($_POST['estado']=='R'){
+				$this->Image('imagenes/reversado02.png',200,10,50,15);
+			}
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
-			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
-			{
+			while($row=mysqli_fetch_row($res)){
 				$nit=$row[0];
 				$rs=$row[1];
 				$nalca=$row[6];
@@ -43,11 +41,11 @@
 			$this->SetX(36);
 			$this->Cell(251,12,"LIQUIDACIÓN CUENTA POR PAGAR",'T',0,'C');
 			$mov='';
-			if(isset($_POST['movimiento']))
-			{
-				if(!empty($_POST['movimiento']))
-				{
-					if($_POST['movimiento']=='401'){$mov="DOCUMENTO DE REVERSION";}
+			if(isset($_POST['movimiento'])){
+				if(!empty($_POST['movimiento'])){
+					if($_POST['movimiento']=='401'){
+						$mov="DOCUMENTO DE REVERSION";
+					}
 				}
 			}
 			$this->SetFont('helvetica','B',6);
@@ -60,9 +58,6 @@
 			$this->SetY(19);
 			$this->SetX(257);
 			$this->Cell(35,4," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
-
-
-
 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(25);
@@ -103,8 +98,7 @@
 			$this->ln(12);
 			//**********************************************************
 		}
-		public function Footer()
-		{
+		public function Footer(){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -113,8 +107,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
-			{
+			while($row=mysqli_fetch_row($resp)){
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
 				$dirweb=strtoupper($row[3]);
@@ -142,8 +135,6 @@
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-
-
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
@@ -159,13 +150,11 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
-	{
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
-
 
 	$pdf->cell(0.2);
 	$pdf->SetFillColor(255,255,255);
@@ -173,7 +162,6 @@
 	$pdf->cell(25,4,'Registro:','LT',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(15,4,''.$_POST['rp'],'T',0,'L',0);
-
 
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Detalle RP: ','LT',0,'L',0);
@@ -187,7 +175,6 @@
 	$pdf->SetFont('helvetica','',7);
 	$ntercero =  $_POST['ntercero'];
 	$pdf->cell(115,4,''.$ntercero,'T',0,'L',0);
-
 
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
@@ -204,8 +191,6 @@
 	$pdf->MultiCell(25,$alturadt,'Detalle: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
 	$pdf->SetFont('helvetica','',7);
 	$pdf->MultiCell(252,$alturadt,"$detallegreso",'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
-
-
 
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
@@ -266,13 +251,10 @@
 	$cont=0;
 	$pdf->ln(6);
 	$tamArray = count($_POST['dcuentas']);
-	for($x=0;$x<$tamArray;$x++)
-	{
-		if($_POST['dvalores'][$x]>0)
-		{
+	for($x=0;$x<$tamArray;$x++){
+		if($_POST['dvalores'][$x]>0){
 			$vv=$pdf->gety();//echo $vv."<br>";
-			if($vv>=170)
-			{
+			if($vv>=170){
 				$pdf->AddPage();
 				$vv=$pdf->gety();
 			}
@@ -319,8 +301,7 @@
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
-	if(count($_POST['ddescuentos'])!= 0)
-	{
+	if(count($_POST['ddescuentos'])!= 0){
 		$y=$pdf->GetY();
 		$pdf->SetY($y);
 
@@ -342,8 +323,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$cont=0;
 		$pdf->ln(1);
-		for($x=0;$x<count($_POST['ddescuentos']);$x++)
-		{
+		for($x=0;$x<count($_POST['ddescuentos']);$x++){
 			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 			else {$pdf->SetFillColor(245,245,245);}
@@ -354,8 +334,7 @@
 			$con=$con+1;
 		}
 	}
-	if(count($_POST['dcuenta'])>0)
-	{
+	if(count($_POST['dcuenta'])>0){
 		$pdf->ln(5);
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',10);
@@ -370,14 +349,12 @@
 		$pdf->SetFont('helvetica','I',10);
 		$con=0;
 		$ltrb = '';
-		for($i=0;$i<count($_POST['dcuenta']);$i++)
-		{
+		for($i=0;$i<count($_POST['dcuenta']);$i++){
 			$gdcuenta[$_POST['dcuenta'][$i]][0]=$_POST['dcuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][1]=$_POST['ncuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][2]=$gdcuenta[$_POST['dcuenta'][$i]][2]+str_replace(',','',$_POST['rvalor'][$i]);
 		}
-		foreach($gdcuenta as $val)
-		{
+		foreach($gdcuenta as $val){
 			if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 			else {$pdf->SetFillColor(255,255,255);}
 			$niy=$pdf->Gety();
@@ -399,38 +376,44 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='8' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_assoc($res))
-	{
-		if($row["id_cargo"]=='0')
-		{
+	while($row=mysqli_fetch_assoc($res)){
+		if($row["id_cargo"]=='0'){
 			$_POST['ppto'][]=buscatercero($_POST['tercero']);
 			$_POST['nomcargo'][]='BENEFICIARIO';
-		}
-		else
-		{
-			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+		} else {
+			$sqlr1 = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 			$res1=mysqli_query($linkbd, $sqlr1);
-			$row1=mysqli_fetch_row($res1);
-			$_POST['ppto'][]=buscar_empleado($row1[0]);
-			$_POST['nomcargo'][]=$row1[1];
+			while ($row1 = mysqli_fetch_row($res)) {
+				if($row1[2] == '99'){
+					$docelabora = $_SESSION['cedulausu'];
+					$sqlcargo = "SELECT T1.nombrecargo 
+					FROM planaccargos AS T1 
+					INNER JOIN planestructura_terceros as T2 
+					ON T1.codcargo = T2.codcargo '$codigo'
+					WHERE cedulanit = '$docelabora' AND estado = 'S'";
+					$rescargo = mysqli_query($linkbd, $sqlcargo );
+					$rowcargo = mysqli_fetch_row($rescargo);
+					$_POST['ppto'][] = buscar_empleado($docelabora);
+					$_POST['nomcargo'][] = $rowcargo[0];
+				} else {
+					$_POST['ppto'][] = buscar_empleado($row1[0]);
+					$_POST['nomcargo'][] = $row1[1];
+				}
+			}
 		}
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
-	{
+	for($x=0;$x<count($_POST['ppto']);$x++){
 		$pdf->ln(6);
 		$v=$pdf->gety();
-		if($v>=180)
-		{
+		if($v>=180){
 			$pdf->AddPage();
 			$pdf->ln(15);
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',7);
 
-		if (($x%2)==0)
-		{
-			if(isset($_POST['ppto'][$x+1]))
-			{
+		if (($x%2)==0){
+			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
@@ -440,9 +423,7 @@
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 
-			}
-			else
-			{
+			} else {
 				$v = $v + 5;
 				$pdf->ln(5);
 
