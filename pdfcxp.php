@@ -376,24 +376,17 @@
 	$linkbd -> set_charset("utf8");
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-	$sql = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '$fechaf' ORDER BY orden";
+	$sql = "SELECT funcionario, nomcargo, documento FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '$fechaf' ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
 	while ($row = mysqli_fetch_row($res)) {
-		if($row[2] == '99'){
+		if($row[2] == 'FEP'){
 			$useri = $_POST['user'];
 			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
 			$resdocu = mysqli_query($linkbd, $sqldocu);
 			$rowdocu = mysqli_fetch_row($resdocu);
 			$docelabora = $rowdocu[0];
-			$sqlcargo = "SELECT T1.nombrecargo 
-			FROM planaccargos AS T1 
-			INNER JOIN planestructura_terceros as T2 
-			ON T1.codcargo = T2.codcargo
-			WHERE cedulanit = '$docelabora' AND estado = 'S'";
-			$rescargo = mysqli_query($linkbd, $sqlcargo );
-			$rowcargo = mysqli_fetch_row($rescargo);
 			$_POST['ppto'][] = buscar_empleado($docelabora);
-			$_POST['nomcargo'][] = $rowcargo[0];
+			$_POST['nomcargo'][] = $row[1];
 		} else {
 			$_POST['ppto'][] = $row[0];
 			$_POST['nomcargo'][] = $row[1];
