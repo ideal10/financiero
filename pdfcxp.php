@@ -374,32 +374,23 @@
 	$pdf->ln(15);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='8' and vigencia='".$_POST['vigencia']."'";
-	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_assoc($res)){
-		if($row["id_cargo"]=='0'){
-			$_POST['ppto'][]=buscatercero($_POST['tercero']);
-			$_POST['nomcargo'][]='BENEFICIARIO';
+	$sql = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
+	$res= mysqli_query($linkbd, $sql);
+	while ($row = mysqli_fetch_row($res)) {
+		if($row[2] == '99'){
+			$docelabora = $_SESSION['cedulausu'];
+			$sqlcargo = "SELECT T1.nombrecargo 
+			FROM planaccargos AS T1 
+			INNER JOIN planestructura_terceros as T2 
+			ON T1.codcargo = T2.codcargo
+			WHERE cedulanit = '$docelabora' AND estado = 'S'";
+			$rescargo = mysqli_query($linkbd, $sqlcargo );
+			$rowcargo = mysqli_fetch_row($rescargo);
+			$_POST['ppto'][] = buscar_empleado($docelabora);
+			$_POST['nomcargo'][] = $rowcargo[0];
 		} else {
-			$sqlr1 = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
-			$res1=mysqli_query($linkbd, $sqlr1);
-			while ($row1 = mysqli_fetch_row($res)) {
-				if($row1[2] == '99'){
-					$docelabora = $_SESSION['cedulausu'];
-					$sqlcargo = "SELECT T1.nombrecargo 
-					FROM planaccargos AS T1 
-					INNER JOIN planestructura_terceros as T2 
-					ON T1.codcargo = T2.codcargo '$codigo'
-					WHERE cedulanit = '$docelabora' AND estado = 'S'";
-					$rescargo = mysqli_query($linkbd, $sqlcargo );
-					$rowcargo = mysqli_fetch_row($rescargo);
-					$_POST['ppto'][] = buscar_empleado($docelabora);
-					$_POST['nomcargo'][] = $rowcargo[0];
-				} else {
-					$_POST['ppto'][] = buscar_empleado($row1[0]);
-					$_POST['nomcargo'][] = $row1[1];
-				}
-			}
+			$_POST['ppto'][] = buscar_empleado($row[0]);
+			$_POST['nomcargo'][] = $row[1];
 		}
 	}
 	for($x=0;$x<count($_POST['ppto']);$x++){
