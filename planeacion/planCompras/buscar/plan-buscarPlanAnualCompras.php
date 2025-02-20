@@ -45,7 +45,7 @@
         }
 
         private function filtraCargos($vigencia) {
-            $sql = "SELECT DISTINCT contacto_respon FROM contraplancompras WHERE vigencia = '$vigencia'";
+            $sql = "SELECT DISTINCT contacto_respon FROM contraplancompras WHERE vigencia = '$vigencia' AND estado = 'S'";
             $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
             return $data;
         }
