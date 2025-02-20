@@ -374,7 +374,9 @@
 	$pdf->ln(15);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$sql = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+	$sql = "SELECT funcionario, nomcargo, iddet FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '$fechaf' ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
 	while ($row = mysqli_fetch_row($res)) {
 		if($row[2] == '99'){
