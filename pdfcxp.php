@@ -380,7 +380,11 @@
 	$res= mysqli_query($linkbd, $sql);
 	while ($row = mysqli_fetch_row($res)) {
 		if($row[2] == '99'){
-			$docelabora = $_SESSION['cedulausu'];
+			$useri = $_POST['user'];
+			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
+			$resdocu = mysqli_query($linkbd, $sqldocu);
+			$rowdocu = mysqli_fetch_row($resdocu);
+			$docelabora = $rowdocu[0];
 			$sqlcargo = "SELECT T1.nombrecargo 
 			FROM planaccargos AS T1 
 			INNER JOIN planestructura_terceros as T2 
@@ -391,7 +395,7 @@
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $rowcargo[0];
 		} else {
-			$_POST['ppto'][] = buscar_empleado($row[0]);
+			$_POST['ppto'][] = $row[0];
 			$_POST['nomcargo'][] = $row[1];
 		}
 	}
