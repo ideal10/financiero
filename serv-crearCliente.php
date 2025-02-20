@@ -414,6 +414,9 @@
 
 						$_POST['codban'] = selconsecutivo('srvclientes','id');
 
+						$sql_servicio = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_estrato, fecha_activacion, tarifa_medidor, cargo_fijo, consumo, aforo, estado, estado_medidor) VALUES ('$_POST[id_tercero]', 1, '$_POST[id_estrato]', '$fecha', 'N', 'S', 'S', 'S', 'S', 1)";
+						mysqli_query($linkbd, $sql_servicio);
+
 						$sqlr1 = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('".$_POST['codban']."','".$_POST['direccion']."')";
 					
 
