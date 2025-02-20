@@ -57,7 +57,8 @@
                         $det['dependencia'],
                         $det['area'],
                         $det['medio_pago'],
-                        $det['vigencia_gasto']
+                        $det['vigencia_gasto'],
+                        $det['rp']
                     );
                     $arrDatos[$i]['valor_egreso'] = $this->selectSaldoPagos(
                         $strFechaInicial,
@@ -70,7 +71,8 @@
                         $det['dependencia'],
                         $det['area'],
                         $det['medio_pago'],
-                        $det['vigencia_gasto']
+                        $det['vigencia_gasto'],
+                        $det['rp']
                     );
                     $arrDatos[$i]['format_saldo'] = formatNum($arrDatos[$i]['valor_rp']-$arrDatos[$i]['valor_obligacion']);
                     $arrDatos[$i]['format_pagar'] = formatNum($arrDatos[$i]['valor_obligacion']-$arrDatos[$i]['valor_egreso']);

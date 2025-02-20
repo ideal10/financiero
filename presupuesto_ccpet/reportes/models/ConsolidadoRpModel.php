@@ -72,7 +72,7 @@
             INNER JOIN ccpetrp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE det.area LIKE '$this->strArea%'
+            WHERE COALESCE(det.area, '') LIKE '$this->strArea%'
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.cuenta LIKE '$this->strTipo%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
@@ -101,34 +101,35 @@
             WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $id AND det.tipo_mov LIKE '4%' AND cab.tipo_mov LIKE '4%'
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'";
             $requestRev= $this->select($sqlReversado)['valor'];
 
             $saldoRp = round($valor - $requestRev, 2);
             return $saldoRp;
         }
-        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
+        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM tesoordenpago cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
-            WHERE cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            WHERE CAB.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             ";
             $request = $this->select($sql)['valor'];
             return $request;
         }
-        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
+        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM tesoegresos cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
+            INNER JOIN tesoordenpago ope ON ope.id_orden = cab.id_orden AND ope.id_rp = '$rp'
             WHERE cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             ";
             $request = $this->select($sql)['valor'];
