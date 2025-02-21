@@ -49,7 +49,7 @@
 			$this->SetY(20);
             $this->SetY(25);
             $this->SetX(40);
-        	$this->SetFont('helvetica','B',12);
+			$this->SetFont('helvetica','B',12);
             $this->Cell(127,14,'COMPROBANTE TRASLADOS','T',1,'C'); 
 			$this->SetFont('helvetica','B',10);
 			$lineas = $this->getNumLines($_POST['concepto'],160);
@@ -186,7 +186,7 @@
 	
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
-	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
+	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='11' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
 	while ($row = mysqli_fetch_row($res)) {
 		$_POST['ppto'][] = $row[0];
