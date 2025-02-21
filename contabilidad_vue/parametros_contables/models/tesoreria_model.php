@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    /* ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR); */
     class TesoreriaModel extends Mysql{
         private $strNombre;
         private $strTipo;
@@ -21,7 +21,8 @@
                 "RE"=>"retencion causacion",
                 "RI"=>"retencion ingresos",
                 "SR"=>"retencion SGR",
-                "IV"=>"IVA"
+                "IV"=>"IVA",
+                "LE"=>'Legalizacion'
             );
         }
         public function selectCuentas(){
