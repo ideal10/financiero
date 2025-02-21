@@ -1,6 +1,6 @@
 <?php
     define("BASE_URL",dirname(__DIR__,2));
-
+    define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
     use Laravel\Route;
@@ -104,6 +104,7 @@
         $string = str_ireplace("OR ´a´=´a","",$string);
         $string = str_ireplace("OR ´a´=´a","",$string);
         $string = str_ireplace("--","",$string);
+        $string = str_ireplace("´","",$string);
         $string = str_ireplace("^","",$string);
         $string = str_ireplace("[","",$string);
         $string = str_ireplace("]","",$string);
