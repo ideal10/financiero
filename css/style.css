@@ -143,6 +143,34 @@ tbody, td, tfoot, th, thead, tr {
     color: var(--color-white);
     background-color: var(--color-blue);
 }
+.list-pagination-container p{
+    font-weight: bold;
+    text-align: center;
+}
+.list-pagination{
+    list-style:none;
+    padding:10px;
+    display:flex;
+    justify-content: center;
+    align-items:center;
+    gap:4px;
+    margin: 0;
+}
+.list-pagination li{
+    cursor:pointer;
+    padding:4px 10px;
+    border-radius: 10px 10px 10px 10px;
+    border: 1px solid var(--color-gray);
+    background-color: var(--color-white);
+}
+.list-pagination li:hover{
+    background-color: var(--color-primary);
+    color:var(--color-white);
+}
+.list-pagination li.active{
+    background-color: var(--color-primary);
+    color:var(--color-white);
+}
 /***********************TABS**********************/
 .nav-tabs{
     display: flex;
