@@ -7,7 +7,7 @@
     class BaseGravableController extends BaseGravableModel{
         public function upload(){
             if(!empty($_SESSION)){
-                $this->resetTables();
+                //$this->resetTables();exit;
 
                 $intVigencia = intval($_POST['vigencia']);
                 $tmpfname = $_FILES['file']['tmp_name'];
@@ -19,9 +19,8 @@
                 $startColumnInt = PHPExcel_Cell::columnIndexFromString("M");
                 $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
                 $arrData = [];
-                /*$clase = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("G6")->getValue()))));
-                $checkClass = $this->select("SELECT * FROM ")*/
-
+                $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F6")->getValue()))));
+                $this->delete("DELETE FROM trans_base_gravable WHERE tipo = '$tipo' AND vigencia = $intVigencia");
                 //Formatos
                 for ($i=6; $i < $lastRow ; $i++) {
                     $id = strClean($sheet->getCell("C$i")->getValue());
@@ -40,7 +39,7 @@
                         $modelo = $sheet->getCell($colModelo."5")->getValue();
                         $valor = $sheet->getCell($colModelo.$i)->getValue();
                         if($modelo!="" && $valor!=""){
-                            array_push($arrData,array(
+                            $data = array(
                                 "id"=>$id,
                                 "tipo"=>$tipo,
                                 "clase"=>$arrTablas[0]['id'],
@@ -52,12 +51,14 @@
                                 "modelo"=>$modelo,
                                 "valor"=>$valor,
                                 "vigencia"=>$intVigencia
-                            ));
+                            );
+                            array_push($arrData,$data);
                         }
                         $colModelo++;
                     }
 
                 }
+
                 $request = $this->insertData($arrData);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -89,7 +90,7 @@
                 $strLinea = strtolower(replaceChar(strClean($_POST['linea'])));
                 $strModelo = strtolower(replaceChar(strClean($_POST['modelo'])));
                 $strVigencia = strtolower(replaceChar(strClean($_POST['vigencia'])));
-                $strBuscar = strtolower(replaceChar(strClean($_POST['buscar'])));
+                $strBuscar = ucfirst(strtolower(replaceChar(strClean($_POST['buscar']))));
                 $request = $this->selectSearch($intPaginas,$strVigencia,$intPaginaNow, $strTipo, $strClase, $strMarca, $strLinea, $strModelo,$strBuscar);
                 $arrData = $request['data'];
                 $totalPaginas = $request['total'];

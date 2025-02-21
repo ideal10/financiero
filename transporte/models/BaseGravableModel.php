@@ -29,31 +29,6 @@
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_linea","marca"=>""],
             ];
         }
-        public function selectData(){
-            $sql="SELECT
-                ba.id,
-                ba.codigo,
-                ba.tipo,
-                ba.valor,
-                ba.modelo,
-                ba.vigencia,
-                cl.nombre as clase,
-                ci.nombre as cilindraje,
-                oc.nombre as ocupantes,
-                ca.nombre as capacidad,
-                ma.nombre as marca,
-                li.nombre as linea
-                FROM trans_base_gravable ba
-                INNER JOIN trans_caracterizacion_clase cl ON cl.id = ba.clase_id
-                INNER JOIN trans_caracterizacion_cilindraje ci ON ci.id = ba.cilindraje_id
-                INNER JOIN trans_caracterizacion_ocupantes oc ON oc.id = ba.ocupantes_id
-                INNER JOIN trans_caracterizacion_capacidad ca ON ca.id = ba.capacidad_id
-                INNER JOIN trans_caracterizacion_marca ma ON ma.id = ba.marca_id
-                INNER JOIN trans_caracterizacion_linea li ON li.id = ba.linea_id
-                ORDER BY ba.id";
-            $request = $this->select_all($sql);
-            return $request;
-        }
         public function selectClases(){
             $sql = "SELECT * FROM trans_caracterizacion_clase ORDER BY nombre";
             $request = $this->select_all($sql);
@@ -75,7 +50,7 @@
             return $request;
         }
         public function selectModelos(){
-            $sql = "SELECT modelo as nombre FROM trans_base_gravable GROUP BY modelo ORDER BY modelo";
+            $sql = "SELECT modelo as nombre FROM trans_base_gravable GROUP BY modelo ORDER BY modelo DESC";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -122,11 +97,11 @@
             INNER JOIN trans_caracterizacion_capacidad ca ON ca.id = ba.capacidad_id
             INNER JOIN trans_caracterizacion_marca ma ON ma.id = ba.marca_id
             INNER JOIN trans_caracterizacion_linea li ON li.id = ba.linea_id
-            WHERE cl.nombre LIKE '$this->strBuscar%' AND ci.id LIKE '$this->strBuscar%'
-            AND ca.nombre LIKE '$this->strBuscar%' AND ma.nombre LIKE '$this->strBuscar%'
-            AND li.nombre LIKE '$this->strBuscar%' AND ba.modelo LIKE '$this->strBuscar%'
-            AND ba.tipo LIKE '$this->strBuscar%' AND ba.vigencia LIKE '$this->strBuscar%'
-            AND oc.nombre LIKE '$this->strBuscar%'
+            WHERE (cl.nombre LIKE '$this->strBuscar%' OR ci.id LIKE '$this->strBuscar%'
+            OR ca.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%'
+            OR li.nombre LIKE '$this->strBuscar%' OR ba.modelo LIKE '$this->strBuscar%'
+            OR ba.tipo LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
+            OR oc.nombre LIKE '$this->strBuscar%')
             AND cl.id LIKE '$this->strClase%'  AND ma.id LIKE '$this->strMarca%' AND li.id LIKE '$this->strLinea%'
             AND ba.modelo LIKE '$this->strModelo%' AND ba.tipo LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
             ORDER BY ba.id $limit";
@@ -140,11 +115,11 @@
             INNER JOIN trans_caracterizacion_capacidad ca ON ca.id = ba.capacidad_id
             INNER JOIN trans_caracterizacion_marca ma ON ma.id = ba.marca_id
             INNER JOIN trans_caracterizacion_linea li ON li.id = ba.linea_id
-            WHERE cl.nombre LIKE '$this->strBuscar%' AND ci.id LIKE '$this->strBuscar%'
-            AND ca.nombre LIKE '$this->strBuscar%' AND ma.nombre LIKE '$this->strBuscar%'
-            AND li.nombre LIKE '$this->strBuscar%' AND ba.modelo LIKE '$this->strBuscar%'
-            AND ba.tipo LIKE '$this->strBuscar%' AND ba.vigencia LIKE '$this->strBuscar%'
-            AND oc.nombre LIKE '$this->strBuscar%'
+            WHERE (cl.nombre LIKE '$this->strBuscar%' OR ci.id LIKE '$this->strBuscar%'
+            OR ca.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%'
+            OR li.nombre LIKE '$this->strBuscar%' OR ba.modelo LIKE '$this->strBuscar%'
+            OR ba.tipo LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
+            OR oc.nombre LIKE '$this->strBuscar%')
             AND cl.id LIKE '$this->strClase%'  AND ma.id LIKE '$this->strMarca%' AND li.id LIKE '$this->strLinea%'
             AND ba.modelo LIKE '$this->strModelo%' AND ba.tipo LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
             ORDER BY ba.id";
@@ -169,12 +144,13 @@
                 $sqlMarca = isset($tabla['marca']) !="" ? " AND marca_id = {$tabla['marca']}" : "";
                 if(isset($tabla['marca'])){
                     $sql = "SELECT li.*,ma.nombre as marca FROM $nombreTabla li
-                    INNER JOIN trans_caracterizacion_marca ma ON li.marca_id = ma.id WHERE ma.nombre = '{$tabla['nombre']}'";
+                    INNER JOIN trans_caracterizacion_marca ma ON li.marca_id = ma.id
+                    WHERE ma.nombre = '{$tabla['marca']}' AND li.nombre = '{$tabla['nombre']}'";
                 }else{
                     $sql = "SELECT * FROM $nombreTabla WHERE nombre = '{$tabla['nombre']}' $sqlMarca";
                 }
                 $request = $this->select($sql);
-                $dato =0;
+                $dato = 0;
                 if(empty($request)){
                     if(isset($tabla['marca'])){
                         $sql = "SELECT id FROM trans_caracterizacion_marca WHERE nombre = '{$tabla['marca']}'";
@@ -186,8 +162,7 @@
                         $sql="INSERT INTO $nombreTabla (nombre,estado) VALUES(?,?)";
                         $dato = $this->insert($sql,[$tabla['nombre'],"S"]);
                     }
-                }
-                if($dato == 0 ){
+                }else{
                     $dato = $this->select("SELECT id FROM $nombreTabla WHERE nombre = '{$tabla['nombre']}'")['id'];
                 }
                 $this->arrTablas[$i]['id']=$dato;

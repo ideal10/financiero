@@ -35,6 +35,7 @@ var app = new Vue({
     },
     methods: {
         getInitial:async function (){
+            await this.getSearch();
             const formData = new FormData();
             formData.append("action","get");
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -72,7 +73,6 @@ var app = new Vue({
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
-            console.log(this.arrBotones);
         },
         getFile:function(element){
             this.inputFile = element.event.target.files;
@@ -112,11 +112,14 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        app.getInitial();
+                        await app.getInitial();
+                        app.isModal = false;
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
