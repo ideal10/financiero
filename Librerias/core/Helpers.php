@@ -104,6 +104,7 @@
         $string = str_ireplace("OR ´a´=´a","",$string);
         $string = str_ireplace("OR ´a´=´a","",$string);
         $string = str_ireplace("--","",$string);
+        $string = str_ireplace("´","",$string);
         $string = str_ireplace("^","",$string);
         $string = str_ireplace("[","",$string);
         $string = str_ireplace("]","",$string);
