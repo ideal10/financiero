@@ -162,7 +162,31 @@
 							$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
 							$resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
 							while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
-								if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
+
+                                if(substr($cuentasDebito[$x], 0, 2) != 55){
+                                    $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
+
+									$sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."' AND credito = 'S'";
+
+									$resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
+									$rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+
+									$cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
+
+									$con2=$con+ $_POST['numpos'];
+									echo"
+									<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]', '$cuentasCredito[$x]', '".$_POST['posicion']."', '".$_POST['inputIndex']."')\" style='text-transform:uppercase'>
+										<td>$con2</td>
+										<td>$cuentasDebito[$x]</td>
+										<td>$nombreCuentaContable</td>
+										<td>$cc[$x]</td>
+									</tr>";
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+                                }
+                                else if(substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0])
 								{
 									$nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
@@ -211,7 +235,24 @@
 								$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
 								$resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
 								while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
-									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+                                    if(substr($rowCuentaContable[0], 0, 2) != 55){
+                                        $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+
+										$con2=$con+ $_POST['numpos'];
+										echo"
+										<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."', '".$_POST['inputIndex']."')\" style='text-transform:uppercase'>
+											<td>$con2</td>
+											<td>$rowCuentaContable[0]</td>
+											<td>$nombreCuentaContable</td>
+											<td>$rowCuentaContable[2]</td>
+										</tr>";
+										$con+=1;
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;
+
+                                    }
+                                    else if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
 									{
 										$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
@@ -231,7 +272,23 @@
 								}
 								
 							}else{
-								if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
+								if(substr($rowCuentaContable[0], 0, 2) != 55){
+                                    $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+
+                                    $con2=$con+ $_POST['numpos'];
+                                    echo"
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                        <td>$con2</td>
+                                        <td>$rowCuentaContable[0]</td>
+                                        <td>$nombreCuentaContable</td>
+                                        <td>$rowCuentaContable[2]</td>
+                                    </tr>";
+                                    $con+=1;
+                                    $aux=$iter;
+                                    $iter=$iter2;
+                                    $iter2=$aux;
+                                }
+                                else if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
 								{
 									$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
