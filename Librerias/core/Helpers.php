@@ -1,6 +1,6 @@
 <?php
     define("BASE_URL",dirname(__DIR__,2));
-
+    define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
     use Laravel\Route;
