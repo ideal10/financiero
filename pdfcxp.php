@@ -387,6 +387,9 @@
 			$docelabora = $rowdocu[0];
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $row[1];
+		} else if($row[2] == 'BEN') {
+			$_POST['ppto'][] = $ntercero;
+			$_POST['nomcargo'][] = $row[1];
 		} else {
 			$_POST['ppto'][] = $row[0];
 			$_POST['nomcargo'][] = $row[1];
