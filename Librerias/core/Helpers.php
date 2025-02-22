@@ -245,6 +245,7 @@
                 LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
                 WHERE id_tercero = {$request[$i]['id_tercero']}";
                 $request[$i]['cuentas']= $con->select_all($sql);
+                $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
             }
         }
         return $request;
