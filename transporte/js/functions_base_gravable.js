@@ -60,8 +60,10 @@ var app = new Vue({
             formData.append("linea",this.selectLinea);
             formData.append("modelo",this.selectModelo);
             formData.append("vigencia",this.selectVigencia);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
