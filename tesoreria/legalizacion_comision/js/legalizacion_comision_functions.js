@@ -35,6 +35,8 @@ var app = new Vue({
             modalObligacion: false,
             arrObligaciones: [], arrObligacionesCopy: [],
             txtSearchObligacion: '',
+            codRp: '',
+            vigencia: '',
 
             /* modal terceros */
             modalTercero: false,
@@ -165,6 +167,8 @@ var app = new Vue({
                     this.valorObligacion = item.valor;
                     this.beneficiario = item.tercero + " - " + item.nombre;
                     this.docBeneficiario = item.tercero;
+                    this.codRp = item.id_rp;
+                    this.vigencia = item.vigencia;
                     this.txtSearchObligacion = "";
                     this.modalObligacion = false;
                     this.arrObligaciones = this.arrObligacionesCopy;
@@ -217,6 +221,63 @@ var app = new Vue({
             this.totalDesagrergacion = this.arrDesagregacion.reduce((acc, item) => acc + parseFloat(item.valor), 0);
         },
         /* Metodos para guardar o actualizar información */
+        async save() {
+            if (this.fecha == "" || this.codObligacion == "" || this.objetoObligacion == "" || this.valorObligacion == "" || this.beneficiario == "" || this.txtDetalle == "") {
+                Swal.fire("Atención!","Todos los campos son obligatorios","warning");
+                return;
+            }
+
+            if (this.arrDesagregacion.length == 0) {
+                Swal.fire("Atención!","Debe agregar al menos un item a la desagregación","warning");
+                return;
+            }
+
+            if (parseFloat(this.totalDesagrergacion) > parseFloat(this.valorObligacion)) {
+                Swal.fire("Atención!","El valor total de la desagregación no puede ser mayor al valor de la obligación","warning");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("action","save");
+            formData.append("fecha",this.fecha);
+            formData.append("codObligacion",this.codObligacion);
+            formData.append("docBeneficiario",this.docBeneficiario);
+            formData.append("valorObligacion",this.valorObligacion);
+            formData.append("detalle",this.txtDetalle);
+            formData.append("valorLegalizacion", this.totalDesagrergacion);
+            formData.append("codRp", this.codRp);
+            formData.append("vigencia", this.vigencia);
+            formData.append("items", JSON.stringify(this.arrDesagregacion));
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
+                                window.location.reload();
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
 
         /* Formatos para mostrar información */
         formatInputNumber(conFormato, sinFormato) {
