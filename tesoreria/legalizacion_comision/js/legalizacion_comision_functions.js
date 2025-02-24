@@ -1,5 +1,5 @@
 const URL = "tesoreria/legalizacion_comision/controllers/legalizacion_comision_controller.php";
-const URLPDF = "generaEgresosPdf.php"; 
+const URLPDF = "tesoreria/legalizacion_comision/controllers/legalizacion_comision_export_controller.php"; 
 
 var app = new Vue({
     el:"#myapp",
@@ -306,8 +306,8 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                // window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
-                                window.location.reload();
+                                window.location.href="teso-visualizarLegalizacionComision"+'?id='+objData.id;
+                                // window.location.reload();
                             },1500);
                         }
                     }
@@ -418,7 +418,9 @@ var app = new Vue({
             }
 
 
-            addField("data", JSON.stringify(this.arrSearch));
+            addField("action", "pdf");
+            addField("data", JSON.stringify(this.arrVisualizar));
+            addField("items", JSON.stringify(this.arrDesagregacion));
             
             document.body.appendChild(form);
             form.submit();

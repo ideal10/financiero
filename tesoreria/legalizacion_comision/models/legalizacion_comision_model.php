@@ -42,7 +42,7 @@
         }
 
         public function get_conceptos_contables() {
-            $sql = "SELECT codigo, nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$this->tipo' ORDER BY codigo";
+            $sql = "SELECT codigo, nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$this->tipo' ORDER BY CAST(codigo AS INT)";
             $data = $this->select_all($sql);
             return $data;
         }   
@@ -78,10 +78,10 @@
         }
 
         public function get_data_visualizar_items($consecutivo) {
-            $sql = "SELECT tercero, concepto AS codigo, cuenta_contable AS cuenta, valor FROM teso_legalizacion_det WHERE consec_legalizacion = $consecutivo";
+            $sql = "SELECT tercero AS documento, concepto AS codigo, cuenta_contable AS cuenta, valor FROM teso_legalizacion_det WHERE consec_legalizacion = $consecutivo";
             $data = $this->select_all($sql);
             foreach ($data as $key => $value) {
-                $data[$key]["nombre"] = getNombreTercero($value["tercero"]);
+                $data[$key]["nombre"] = getNombreTercero($value["documento"]);
                 $data[$key]["concepto"] = $this->get_name_concepto_contable($value["codigo"]);
             }
             return $data;

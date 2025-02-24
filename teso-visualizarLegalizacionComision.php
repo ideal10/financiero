@@ -66,6 +66,10 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
+                    <button type="button" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center" @click="pdf()">
+                        <span>Exportar PDF</span>
+                        <svg viewBox="0 0 512 512"><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"/></svg>
+                    </button>
                 </div>
             </nav>
             <article>
@@ -159,121 +163,6 @@
                     </div>   
                     
                     <!-- modales -->
-                    <div v-show="modalObligacion" class="modal">
-                        <div class="modal-dialog modal-lg">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Obligaciones</h5>
-                                    <button type="button" @click="modalObligacion=false;" class="btn btn-close"><div></div><div></div></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearchObligacion" @keyup="modalFilter('obligacion')" placeholder="Busca código, objeto o beneficiario">
-                                        </div>
-                                    </div>
-                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                        <table class="table table-hover fw-normal">
-                                            <thead>
-                                                <tr class="text-center">
-                                                    <th>Consecutivo</th>
-                                                    <th>Objeto</th>
-                                                    <th>Beneficiario</th>
-                                                    <th>Valor</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(obligacion,index) in arrObligaciones" :key="index" @click="selectItem('obligacion', obligacion)">
-                                                    <td class="text-center">{{ obligacion.id_orden }}</td>
-                                                    <td>{{ obligacion.conceptorden }}</td>
-                                                    <td>{{ obligacion.tercero }} - {{ obligacion.nombre }}</td>
-                                                    <td class="text-right">{{ viewFormatNumber(obligacion.valor) }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-show="modalTercero" class="modal">
-                        <div class="modal-dialog modal-lg">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Terceros</h5>
-                                    <button type="button" @click="modalTercero=false;" class="btn btn-close"><div></div><div></div></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearchTercero" @keyup="modalFilter('tercero')" placeholder="Busca documento o nombre">
-                                        </div>
-                                    </div>
-                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                        <table class="table table-hover fw-normal">
-                                            <thead>
-                                                <tr class="text-center">
-                                                    <th>Item</th>
-                                                    <th>Documento</th>
-                                                    <th>Nombre</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-show="arrTerceros.length == 0">
-                                                    <td colspan="3">
-                                                        <div style="text-align: center; font-size:large" class="h4 text-center">
-                                                            Utilice los filtros para buscar información.
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                                <tr v-for="(tercero,index) in arrTerceros" :key="index" @click="selectItem('tercero', tercero)">
-                                                    <td class="text-center w-15">{{ index+1 }}</td>
-                                                    <td class="text-center">{{ tercero.cedulanit }}</td>
-                                                    <td>{{ tercero.nombre }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-show="modalConcepto" class="modal">
-                        <div class="modal-dialog modal-sm">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Conceptos</h5>
-                                    <button type="button" @click="modalConcepto=false;" class="btn btn-close"><div></div><div></div></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearchConcepto" @keyup="modalFilter('concepto')" placeholder="Busca código o nombre">
-                                        </div>
-                                    </div>
-                                    <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                        <table class="table table-hover fw-normal">
-                                            <thead>
-                                                <tr class="text-center">
-                                                    <th>Codigo</th>
-                                                    <th>Nombre</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr v-for="(concepto,index) in arrConceptos" :key="index" @click="selectItem('concepto', concepto)">
-                                                    <td class="text-center w-25">{{ concepto.codigo }}</td>
-                                                    <td>{{ concepto.nombre }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                 </div>
             </article>

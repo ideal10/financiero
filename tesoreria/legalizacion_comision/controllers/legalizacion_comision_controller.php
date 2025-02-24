@@ -51,7 +51,7 @@
                 if ($result["id"] > 0) {
                     $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario);
                     $arrResponse = array(
-                        "id" => $result["id"],
+                        "id" => $result["consecutivo"],
                         "status" => true,
                         "msg" => "Guardado existoso con el consecutivo $result[consecutivo]",
                     );
