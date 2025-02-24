@@ -276,7 +276,7 @@
 											<button type="button" class="btn btn-primary me-2" @click="guardarNotas()">Guardar Nota</button>
 										</div>
 										<div class="form-control flex-row w-15">
-											<button type="button" class="btn btn-danger me-2" @click="eliminarNotas()">Guardar Nota</button>
+											<button type="button" class="btn btn-danger me-2" @click="eliminarNotas()">Eliminar Nota</button>
 										</div>
 									</div>
 									<div class="d-flex w-100">
