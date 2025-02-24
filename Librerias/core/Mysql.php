@@ -1,36 +1,36 @@
 <?php
 	require_once BASE_URL.'/Librerias/core/Conexion.php';
-    /**
-     * Ejemplos para usar esta clase
-     *
-     * Para insertar datos:
-     *
-     * $obj = new Mysql();
-     * $sql = "INSERT INTO tabla(nombre,apellido) VALUES(?,?);
-     * $arrData = array("Fulano","Mengano");
-     * $request = $obj->insert($sql,$arrData); Devuelve el id de la fila insertada
-     *
-     * $sql = "SELECT * FROM TABLA";
-     * $obj->select_all($sql) Para llamar varias filas
-     *
-     * $sql = "SELECT * FROM TABLA WHERE id = 1;
-     * $obj->select($sql) Para llamar una fila
-     *
-     * Para actualizar datos:
-     *
-     * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
-     * $arrData = array("Mengano","Méndez");
-     * $request = $obj->update($sql,$arrData);
-     *
-     * Para eliminar datos:
-     *
-     * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
-     * $request = $obj->delete($sql); // devuelve 'ok'
+	/**
+	 * Ejemplos para usar esta clase
+	 *
+	 * Para insertar datos:
+	 *
+	 * $obj = new Mysql();
+	 * $sql = "INSERT INTO tabla(nombre,apellido) VALUES(?,?);
+	 * $arrData = array("Fulano","Mengano");
+	 * $request = $obj->insert($sql,$arrData); Devuelve el id de la fila insertada
+	 *
+	 * $sql = "SELECT * FROM TABLA";
+	 * $obj->select_all($sql) Para llamar varias filas
+	 *
+	 * $sql = "SELECT * FROM TABLA WHERE id = 1;
+	 * $obj->select($sql) Para llamar una fila
+	 *
+	 * Para actualizar datos:
+	 *
+	 * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
+	 * $arrData = array("Mengano","Méndez");
+	 * $request = $obj->update($sql,$arrData);
+	 *
+	 * Para eliminar datos:
+	 *
+	 * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
+	 * $request = $obj->delete($sql); // devuelve 'ok'
 	 * 
 	 * Para truncar una tabla:
 	 * $sql "TRUNCATE TABLE nombre_tabla";
 	 * $request = $obj->truncate($sql); //devuelve true
-     */
+	 */
 	class Mysql extends Conexion
 	{
 		private $conexion;
@@ -48,33 +48,33 @@
 		{
 			$this->strquery = $query;
 			$this->arrValues = $values;
-        	$insert = $this->conexion->prepare($this->strquery);
-        	$resInsert = $insert->execute($this->arrValues);
-        	if($resInsert)
-	        {
-	        	$lastInsert = $this->conexion->lastInsertId();
-	        }else{
-	        	$lastInsert = 0;
-	        }
-	        return $lastInsert;
+			$insert = $this->conexion->prepare($this->strquery);
+			$resInsert = $insert->execute($this->arrValues);
+			if($resInsert)
+			{
+				$lastInsert = $this->conexion->lastInsertId();
+			}else{
+				$lastInsert = 0;
+			}
+			return $lastInsert;
 		}
 		//Busca un registro
 		public function select(string $query)
 		{
 			$this->strquery = $query;
-        	$result = $this->conexion->prepare($this->strquery);
+			$result = $this->conexion->prepare($this->strquery);
 			$result->execute();
-        	$data = $result->fetch(PDO::FETCH_ASSOC);
-        	return $data;
+			$data = $result->fetch(PDO::FETCH_ASSOC);
+			return $data;
 		}
 		//Devuelve todos los registros
 		public function select_all(string $query)
 		{
 			$this->strquery = $query;
-        	$result = $this->conexion->prepare($this->strquery);
+			$result = $this->conexion->prepare($this->strquery);
 			$result->execute();
-        	$data = $result->fetchall(PDO::FETCH_ASSOC);
-        	return $data;
+			$data = $result->fetchall(PDO::FETCH_ASSOC);
+			return $data;
 		}
 		//Actualiza registros
 		public function update(string $query, array $values)
@@ -83,15 +83,15 @@
 			$this->arrValues = $values;
 			$update = $this->conexion->prepare($this->strquery);
 			$resExecute = $update->execute($this->arrValues);
-	        return $resExecute;
+			return $resExecute;
 		}
 		//Eliminar un registros
 		public function delete(string $query)
 		{
 			$this->strquery = $query;
-        	$result = $this->conexion->prepare($this->strquery);
+			$result = $this->conexion->prepare($this->strquery);
 			$del = $result->execute();
-        	return $del;
+			return $del;
 		}
 
 		//Truncar una tabla
@@ -101,5 +101,25 @@
 			$respTruncate = $truncate->execute();	
 			return $respTruncate;
 		}
+
+		public function select_all2(string $query, $params = array()) {
+			$this->strquery = $query;
+			$stmt = $this->conexion->prepare($this->strquery);
+			if (!empty($params)) {
+				foreach ($params as $key => $value) {
+					$stmt->bindValue($key, $value);
+				}
+			}
+			$stmt->execute();
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		}
+
+		//Eliminar un registros
+		public function delete2(string $query, $params = []) {
+			$this->strquery = $query;
+			$result = $this->conexion->prepare($this->strquery);
+			$del = $result->execute($params);
+			return $del;
+		}
 	}
- ?>
+?>
