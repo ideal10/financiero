@@ -106,6 +106,7 @@ function generaSaldoCDPccpetBasico($id_compro,$vigencia,$fecha,$cuenta='%', $fue
 	$result=mysqli_query($linkbd, $sqlr);			
 	$row=mysqli_fetch_array($result);
 	return $row[0];
+    
 }
 function generaSaldoRP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
