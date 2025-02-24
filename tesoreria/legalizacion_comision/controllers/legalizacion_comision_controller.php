@@ -66,6 +66,50 @@
             }
             die();
         }
+
+        /* buscar */
+        public function search() {
+            if (!empty($_SESSION)) {
+
+                $arrResponse = array(
+                    "data" => $this->get_data_legalizacion(),
+                    "fechaBloqueo" => getFechaBlock($_SESSION["cedulausu"])
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function anular() {
+            if (!empty($_SESSION)) {
+                $fechaBloqueo = getFechaBlock($_SESSION["cedulausu"]);
+                $consecutivo = $_POST["consecutivo"];
+                $fecha = $_POST["fecha"];
+                if ($fecha > $fechaBloqueo) {
+                    $request = $this->update_status($consecutivo, "N");
+
+                    if ($request) {
+                        $arrResponse = array(
+                            "status" => true,
+                            "msg" => "Anulado existoso!",
+                        );
+                    } else {
+                        $arrResponse = array(
+                            "status" => false,
+                            "msg" => "Error al anular!",
+                        );
+                    }
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Fecha de documento ha sido bloqueda, no se puede anular!"
+                    );
+                }
+                
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -78,6 +122,10 @@
             $obj->getCuentaContable();
         } else if ($accion == "save") {
             $obj->save();
+        } else if ($accion == "search") {
+            $obj->search();
+        } else if ($accion == "anular") {
+            $obj->anular();
         }
     }
 ?>

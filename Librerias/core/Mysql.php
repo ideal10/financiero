@@ -101,25 +101,5 @@
 			$respTruncate = $truncate->execute();	
 			return $respTruncate;
 		}
-
-		public function select_all2(string $query, $params = array()) {
-			$this->strquery = $query;
-			$stmt = $this->conexion->prepare($this->strquery);
-			if (!empty($params)) {
-				foreach ($params as $key => $value) {
-					$stmt->bindValue($key, $value);
-				}
-			}
-			$stmt->execute();
-			return $stmt->fetchAll(PDO::FETCH_ASSOC);
-		}
-
-		//Eliminar un registros
-		public function delete2(string $query, $params = []) {
-			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$del = $result->execute($params);
-			return $del;
-		}
 	}
 ?>

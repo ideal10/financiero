@@ -47,6 +47,11 @@ var app = new Vue({
             modalConcepto: false,
             arrConceptos: [], arrConceptosCopy: [],
             txtSearchConcepto: '',
+
+            /* Buscar */
+            arrSearch: [], arrSearchCopy: [],
+            txtSearch: '',
+            fechaBloqueo: '',
         }
     },
     mounted() {
@@ -82,6 +87,17 @@ var app = new Vue({
             this.txtCuentaContable = objData.cuenta;
         },
 
+        async getSearchData() {
+            const formData = new FormData();
+            formData.append("action","search");
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrSearch = this.arrSearchCopy = objData.data;
+            this.fechaBloqueo = objData.fechaBloqueo;
+            this.isLoading = false;
+        },
+
         /* metodos para procesar información */
         modalFilter(option) {
             let search = "";
@@ -104,6 +120,11 @@ var app = new Vue({
                 case "concepto":
                     search = this.txtSearchConcepto.toLowerCase();
                     this.arrConceptos = [...this.arrConceptosCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search) )];
+                    break;
+
+                case "search":
+                    search = this.txtSearch.toLowerCase();
+                    this.arrSearch = [...this.arrSearchCopy.filter(e=>e.consecutivo.toLowerCase().includes(search) || e.cod_obligacion.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nomTercero.toLowerCase().includes(search) )];
                     break;
 
                 default:
@@ -271,6 +292,37 @@ var app = new Vue({
                                 window.location.reload();
                             },1500);
                         }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        async anulaDoc (index, consecutivo, fecha) {
+            const formData = new FormData();
+            formData.append("action","anular");
+            formData.append("consecutivo",consecutivo);
+            formData.append("fecha",fecha);
+
+            Swal.fire({
+                title:"¿Estás segur@ de anular el documento?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        app.arrSearch[index]["estado"] = "N";
+                        app.arrSearchCopy[index]["estado"] = "N";
                     }
                     else {
                         Swal.fire("Error!",objData.msg,"warning");

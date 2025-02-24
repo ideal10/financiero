@@ -52,6 +52,20 @@
             $data = $this->select($sql);
             return $data["cuenta"];
         }
+
+        public function get_data_legalizacion() {
+            $sql = "SELECT l.id, l.consecutivo, l.fecha, l.cod_obligacion, l.valor_obligacion, l.valor_legalizacion, l.detalle, l.estado, orden.tercero
+            FROM teso_legalizacion AS l
+            INNER JOIN tesoordenpago AS orden
+            ON l.cod_obligacion = orden.id_orden
+            ORDER BY l.consecutivo DESC";
+            $data = $this->select_all($sql);
+            foreach ($data as $key => $value) {
+                $data[$key]["nomTercero"] = getNombreTercero($value["tercero"]);
+            }
+            return $data;
+        }
+
         /* Create data */
         public function insert_cab($form) {
             $consecutivo = searchConsec("teso_legalizacion", "consecutivo");
@@ -111,7 +125,20 @@
             insertAuditoria("teso_auditoria","teso_funciones_id",$funcion["id"],$accion,$consecutivo);
         }
         /* Update data */
+        public function update_status($consecutivo, $status) {
+            $sql = "UPDATE teso_legalizacion SET estado = ? WHERE consecutivo = $consecutivo";
+            $request = $this->update($sql, ["$status"]);
 
+            if ($status == "N") {
+                $sql_cont = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = $consecutivo AND tipo_comp = $this->tipoComprobante";
+                $this->update($sql_cont, ["0"]);
+            }
+
+            $this->create_auditoria("Anular", $consecutivo);
+
+            return $request;
+        }
+        
         /* Delate data */
        
     }

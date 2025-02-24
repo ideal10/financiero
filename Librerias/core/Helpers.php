@@ -751,4 +751,11 @@
         $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
         return $saldoFinal;
     }
+
+    function getFechaBlock (string $cedula) {
+        $con = new Mysql();
+        $sql_bloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$cedula'";
+        $request = $con->select($sql_bloqueo);
+        return $request["fecha_bloqueo"];
+    }
 ?>
