@@ -644,6 +644,7 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['ddivipola']);
 			unset($_POST['dchip']);
 			unset($_POST['darea']);
+			unset($_POST['ddetallesectorial']);
 			unset($_POST['dtipo_gasto']);
 			unset($_POST['dseccion_presupuestal']);
 			unset($_POST['dnombreseccion_presupuestal']);
@@ -1004,6 +1005,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['ddivipola'] = array();
 								$_POST['dchip'] = array();
 								$_POST['darea'] = array();
+								$_POST['ddetallesectorial'] = array();
 								$_POST['dseccion_presupuestal'] = array();
 								$_POST['dnombreseccion_presupuestal'] = array();
 								$_POST['dvalores'] = array();
@@ -1025,7 +1027,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$consec = $r[0];
 									$_POST['dcuentas'][] = $r[3];
 									if (isset($_POST['sumarauto']) && !empty($_POST['sumarauto'])) {
-										$totsaldo = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]);
+										$totsaldo = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 										$saldo = $_POST['sumarauto'];
 										if ($saldo > 0) {
 											if ($totsaldo >= $_POST['sumarauto']) {
@@ -1040,7 +1042,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										}
 
 									} else {
-										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]);
+										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									}
 
 									$_POST['dvaloresoc'][] = $r[6];
@@ -1052,6 +1054,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$_POST['ddivipola'][] = $r[19];
 									$_POST['dchip'][] = $r[20];
 									$_POST['darea'][] = $r[21];
+									$_POST['ddetallesectorial'][] = $r[22];
 									$_POST['rubros'][] = $r[3];
 									$_POST['inicios'][] = $r[3];
 									$nfuente = buscafuenteccpet($r[5]);
@@ -1164,6 +1167,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='ddivipola[]' value='" . $_POST['ddivipola'][$x] . "'/>
 										<input type='hidden' name='dchip[]' value='" . $_POST['dchip'][$x] . "'/>
 										<input type='hidden' name='darea[]' value='" . $_POST['darea'][$x] . "'/>
+										<input type='hidden' name='ddetallesectorial[]' value='" . $_POST['ddetallesectorial'][$x] . "'/>
 										<input type='hidden' name='drecursos[]' value='" . $_POST['drecursos'][$x] . "'/>
 										<input type='hidden' name='dnrecursos[]' value='" . $_POST['dnrecursos'][$x] . "'/>
 										<input type='hidden' name='productoServicio[]' value='" . $_POST['productoServicio'][$x] . "'/>
@@ -1885,6 +1889,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['ddivipola'] = array();
 						$_POST['dchip'] = array();
 						$_POST['darea'] = array();
+						$_POST['ddetallesectorial'] = array();
 						$_POST['dncuentas'] = array();
 						$_POST['dvalores'] = array();
 						$_POST['dvaloresoc'] = array();
@@ -1930,6 +1935,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$_POST['ddivipola'][] = $r[19];
 							$_POST['dchip'][] = $r[20];
 							$_POST['darea'][] = $r[21];
+							$_POST['ddetallesectorial'][] = $r[22];
 							$_POST['bpim'][] = $r[16];
 							$indicadorProducto = substr($r[11], 0, 2);
 							$_POST['sector'][] = $indicadorProducto;
@@ -2454,7 +2460,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$rowCc = mysqli_fetch_row($resCc);
 							$cc = $rowCc[0];
 
-							$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim,seccion_presupuestal, tipo_gasto, divipola, chip, area) values ($idorden,'" . $_POST['dcuentas'][$x] . "','" . $cc . "'," . $_POST['dvalores'][$x] . ",'S','201'," . $_POST['vigencia'] . ",'" . $_POST['drecursos'][$x] . "','" . $_POST['productoServicio'][$x] . "', '" . $_POST['indicador_producto'][$x] . "', '" . $_POST['medio_pago'][$x] . "', '" . $_POST['dvigenciaGasto'][$x] . "', '" . $_POST['bpim'][$x] . "', '" . $_POST['dseccion_presupuestal'][$x] . "', '" . $_POST['dtipo_gasto'][$x] . "', '" . $_POST['ddivipola'][$x] . "', '" . $_POST['dchip'][$x] . "', '" . $_POST['darea'][$x] . "')";
+							$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim,seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) values ($idorden,'" . $_POST['dcuentas'][$x] . "','" . $cc . "'," . $_POST['dvalores'][$x] . ",'S','201'," . $_POST['vigencia'] . ",'" . $_POST['drecursos'][$x] . "','" . $_POST['productoServicio'][$x] . "', '" . $_POST['indicador_producto'][$x] . "', '" . $_POST['medio_pago'][$x] . "', '" . $_POST['dvigenciaGasto'][$x] . "', '" . $_POST['bpim'][$x] . "', '" . $_POST['dseccion_presupuestal'][$x] . "', '" . $_POST['dtipo_gasto'][$x] . "', '" . $_POST['ddivipola'][$x] . "', '" . $_POST['dchip'][$x] . "', '" . $_POST['darea'][$x] . "', '" . $_POST['ddetallesectorial'][$x] . "')";
 							if (!mysqli_query($linkbd_V7, $sqlr)) {
 								echo "
 													<table class='inicio'>
