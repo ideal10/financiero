@@ -117,6 +117,13 @@
 						{
 							$nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
+                            $sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND credito = 'S' GROUP BY cuenta";
+
+                            $resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
+                            $rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+
+                            $cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
+
 							$con2 = $con + $_POST['numpos'];
 							echo"
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '".$_POST['posicion']."', '".$_POST['inputIndex']."')\" style='text-transform:uppercase'>
