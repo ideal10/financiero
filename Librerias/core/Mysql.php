@@ -30,6 +30,23 @@
 	 * Para truncar una tabla:
 	 * $sql "TRUNCATE TABLE nombre_tabla";
 	 * $request = $obj->truncate($sql); //devuelve true
+	 * 
+	 * Para seleccionar registros con parametros para evitar inyección de código
+	 * $sql = "SELECT campos FROM nombre_tabla WHERE cuenta = :cuenta AND fecha = :fechaf";
+	 * params = array(
+	 * 	':cuenta' => $cuenta,
+	 * 	':fechaf' => $fechaf
+	 * );
+	 * $request = $this->select_all_conParametros($sql, $params);
+	 * 
+	 * para eliminar un registros con parametros para evitar inyección de código
+	 * public function delete_conParametros(string $query, $params = []) {
+	 * 	$this->strquery = $query;
+	 *	$result = $this->conexion->prepare($this->strquery);
+	 * 	$del = $result->execute($params);
+	 * 	return $del;
+	 * }
+	 * $this->delete_conParametros($sql, $params);
 	 */
 	class Mysql extends Conexion
 	{
@@ -100,6 +117,27 @@
 			$truncate = $this->conexion->prepare($this->strquery);
 			$respTruncate = $truncate->execute();	
 			return $respTruncate;
+		}
+
+		//Seleccionar registros con parametros para evitar inyección de código
+		public function select_all_conParametros(string $query, $params = array()) {
+			$this->strquery = $query;
+			$stmt = $this->conexion->prepare($this->strquery);
+			if (!empty($params)) {
+				foreach ($params as $key => $value) {
+					$stmt->bindValue($key, $value);
+				}
+			}
+			$stmt->execute();
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		}
+
+		//Eliminar un registros con parametros para evitar inyección de código
+		public function delete_conParametros(string $query, $params = []) {
+			$this->strquery = $query;
+			$result = $this->conexion->prepare($this->strquery);
+			$del = $result->execute($params);
+			return $del;
 		}
 	}
 ?>

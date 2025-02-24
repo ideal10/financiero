@@ -237,13 +237,13 @@
             
         }
 
-        $sqlrD = "SELECT * FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlrD = "SELECT * FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
             
             //$cpc = $rowD[16] != '' ? '%' : $rowD[4];
             $cpc = $rowD[4];
-            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $cpc, $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14]);
+            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $cpc, $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14], $rowD[22]);
             array_push($valorReg, $saldo);
 
             array_push($cdpDet, $rowD);
@@ -275,7 +275,7 @@
             
         }
 
-        $sqlrD = "SELECT * FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlrD = "SELECT * FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
             /* generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto); */
@@ -394,6 +394,7 @@
                     $chip = '';
                     $productoservicio = '';
                     $area = '';
+                    $detalleSectorial = '';
 
                     
 
@@ -401,10 +402,10 @@
                     $consecutivo = $_POST["consecutivo"];
                     if($estado == 'S'){
 
-                        if(isset( $_POST["detallesRp"][$x][23])){
-                            $productoservicio = $_POST["detallesRp"][$x][23];
-                            $valor = $_POST["detallesRp"][$x][24];
-                            $saldo = $_POST["detallesRp"][$x][24];
+                        if(isset( $_POST["detallesRp"][$x][24])){
+                            $productoservicio = $_POST["detallesRp"][$x][24];
+                            $valor = $_POST["detallesRp"][$x][25];
+                            $saldo = $_POST["detallesRp"][$x][25];
                         }else{
                             $valor = $_POST["valorPorReg"][$x];
                             $saldo = $_POST["valorPorReg"][$x];
@@ -424,6 +425,7 @@
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
                         $area = $_POST["detallesRp"][$x][21];
+                        $detalleSectorial = $_POST["detallesRp"][$x][22];
                        
                     }else{
                         /* if(count($_POST["detallesRp"][$x]) > 23){
@@ -448,12 +450,13 @@
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
                         $area = $_POST["detallesRp"][$x][21];
+                        $detalleSectorial = $_POST["detallesRp"][$x][22];
                         //$productoservicio = $_POST["detallesRp"][$x][4];
                     }
                 
               
 
-                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."')";
+                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."','".$detalleSectorial."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;

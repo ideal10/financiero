@@ -28,7 +28,7 @@ var app = new Vue({
 			txtTotalDebito:0,
 			txtTotalCredito:0,
 			txtSaldoExtractoCalculo:0,
-			objNota:{numCuenta:"", tipoComprobante: "", numComprobante:"", fecha:"", nomComprobante:"", registro:""}
+			objNota:{numCuenta:"", tipoComprobante: "", numComprobante:"", fecha:"", nomComprobante:"", registro:"", tipoNota:""}
 		}
 	},
 	mounted() {
@@ -262,17 +262,20 @@ var app = new Vue({
 		formatNum: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
-		abrirRegistro: async function(tipoComp, fecha, nomComp, numComp){
+		abrirRegistro: async function(tipoNota, tipoComp = '', fecha = '', nomComp = '', numComp = ''){
 			let cuenta = this.objNota.numCuenta = this.objCuenta.codigo;
 			this.objNota.tipoComprobante = tipoComp;
 			this.objNota.numComprobante = numComp;
 			this.objNota.fecha = fecha;
 			this.objNota.nomComprobante = nomComp;
+			this.objNota.tipoNota = tipoNota;
 			const formData = new FormData();
 			formData.append("action","cargaNota");
 			formData.append("numCuenta",cuenta);
 			formData.append("tipoComp",tipoComp);
 			formData.append("numComp",numComp);
+			formData.append("fecha",fecha);
+			formData.append("tipoNota",tipoNota);
 			this.isLoading = true;
 			const response = await fetch(URL,{method:"POST",body:formData});
 			const objData = await response.json();
@@ -304,6 +307,7 @@ var app = new Vue({
 					formData.append("fecha", app.objNota.fecha);
 					formData.append("nomComp", app.objNota.nomComprobante);
 					formData.append("registro", app.objNota.registro);
+					formData.append("tipoNota",app.objNota.tipoNota);
 					app.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
@@ -334,6 +338,8 @@ var app = new Vue({
 					formData.append("numCuenta", app.objNota.numCuenta);
 					formData.append("tipoComp", app.objNota.tipoComprobante);
 					formData.append("numComp", app.objNota.numComprobante);
+					formData.append("fecha", app.objNota.fecha);
+					formData.append("tipoNota",app.objNota.tipoNota);
 					app.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
@@ -354,6 +360,7 @@ var app = new Vue({
 			app.objNota.fecha = '';
 			app.objNota.nomComprobante = '';
 			app.objNota.registro = '';
+			app.objNota.tipoNota = '';
 			this.isModal2 = false;
 		},
 	},

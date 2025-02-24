@@ -173,6 +173,8 @@
 
             $valor = $row[13];
 
+            $detSectorial = $row[11];
+
             array_push($det, $tipoGasto);
             array_push($det, $dependencia);
             array_push($det, $nombreDependencia);
@@ -192,6 +194,7 @@
             array_push($det, $divipola);
             array_push($det, $chip);
             array_push($det, $valor);
+            array_push($det, $detSectorial);
 
 
             array_push($detalles, $det);
@@ -712,6 +715,7 @@
                 $divipola = '';
                 $chip = '';
                 $productoservicio = '';
+                $detalle_sectorial = '';
 
 
                 $vigencia = $_POST["vigencia"];
@@ -731,6 +735,7 @@
                     $divipola = $_POST["detallesCdp"][$x][16];
                     $chip = $_POST["detallesCdp"][$x][17];
                     $productoservicio = $_POST["detallesCdp"][$x][14];
+                    $detalle_sectorial = $_POST["detallesCdp"][$x][19];
                 }else{
                     $rubro = $_POST["detallesCdp"][$x][3];
                     $fuente = $_POST["detallesCdp"][$x][5];
@@ -745,6 +750,7 @@
                     $divipola = $_POST["detallesCdp"][$x][19];
                     $chip = $_POST["detallesCdp"][$x][20];
                     $productoservicio = $_POST["detallesCdp"][$x][4];
+                    $detalle_sectorial = ''; // falta detalle sectoria reversion
                 }
 
                 if($bpim == 'null'){
@@ -766,7 +772,7 @@
                     $rubro = $_POST["detallesCdp"][$x][6];
                 } */
 
-                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area) VALUES ('".$vigencia."', '".$consecutivo."', '".trim($rubro)."', '".trim($productoservicio)."', '".trim($fuente)."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".trim($indicador_producto)."', '".$medio_pago."', '".$codigo_vigenciag."', '".trim($bpim)."', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."', '".$area_solicitante."')";
+                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES ('".$vigencia."', '".$consecutivo."', '".trim($rubro)."', '".trim($productoservicio)."', '".trim($fuente)."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".trim($indicador_producto)."', '".$medio_pago."', '".$codigo_vigenciag."', '".trim($bpim)."', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."', '".$area_solicitante."', '".$detalle_sectorial."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;
