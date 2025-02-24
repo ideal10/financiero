@@ -92,7 +92,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearch" :key="index" @dblclick="window.location.href=''">
+                            <tr v-for="(data,index) in arrSearch" :key="index" @dblclick="window.location.href='teso-visualizarLegalizacionComision?id='+data.consecutivo">
                                 <td class="text-center">{{ data.consecutivo }}</td>                    
                                 <td class="text-center">{{ formatFecha(data.fecha) }}</td>
                                 <td class="text-center">{{ data.cod_obligacion }}</td>

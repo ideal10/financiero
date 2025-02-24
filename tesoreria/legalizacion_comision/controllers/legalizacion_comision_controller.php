@@ -110,6 +110,20 @@
             }
             die();
         }
+
+        /* visualizar */
+        public function visualizar() {
+            if (!empty($_SESSION)) {
+                $consectivo = $_POST["consecutivo"];
+                $arrResponse = array(
+                    "data" => $this->get_data_visualizar($consectivo),
+                    "items" => $this->get_data_visualizar_items($consectivo),
+                    "consecutivos" => getConsecutivos('teso_legalizacion', 'consecutivo')
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -126,6 +140,8 @@
             $obj->search();
         } else if ($accion == "anular") {
             $obj->anular();
+        } else if ($accion == "visualizar") {
+            $obj->visualizar();
         }
     }
 ?>
