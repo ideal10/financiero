@@ -66,6 +66,33 @@
             return $data;
         }
 
+        public function get_data_visualizar($consecutivo) {
+            $sql = "SELECT l.consecutivo, l.fecha, l.cod_obligacion, orden.conceptorden AS objeto, l.valor_obligacion, l.valor_legalizacion, orden.tercero, l.detalle, l.estado
+            FROM teso_legalizacion AS l
+            INNER JOIN tesoordenpago AS orden
+            ON l.cod_obligacion = orden.id_orden
+            WHERE l.consecutivo = $consecutivo";
+            $data = $this->select($sql);
+            $data["nomTercero"] = getNombreTercero($data["tercero"]);
+            return $data;
+        }
+
+        public function get_data_visualizar_items($consecutivo) {
+            $sql = "SELECT tercero, concepto AS codigo, cuenta_contable AS cuenta, valor FROM teso_legalizacion_det WHERE consec_legalizacion = $consecutivo";
+            $data = $this->select_all($sql);
+            foreach ($data as $key => $value) {
+                $data[$key]["nombre"] = getNombreTercero($value["tercero"]);
+                $data[$key]["concepto"] = $this->get_name_concepto_contable($value["codigo"]);
+            }
+            return $data;
+        }
+
+        private function get_name_concepto_contable($codigo) {
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$this->tipo' AND codigo = '$codigo'";
+            $data = $this->select($sql);
+            return $data["nombre"];
+        }
+
         /* Create data */
         public function insert_cab($form) {
             $consecutivo = searchConsec("teso_legalizacion", "consecutivo");

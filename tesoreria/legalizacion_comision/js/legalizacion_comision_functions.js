@@ -52,6 +52,10 @@ var app = new Vue({
             arrSearch: [], arrSearchCopy: [],
             txtSearch: '',
             fechaBloqueo: '',
+
+            /* Visualizar */
+            arrVisualizar: [],
+            arrConsecutivos: [],
         }
     },
     mounted() {
@@ -61,7 +65,7 @@ var app = new Vue({
         }else if(this.intPageVal == 2){
             this.getSearchData();
         }else if(this.intPageVal == 3){
-            this.getEdit();
+            this.getVisualizar();
         }
     },
     methods: {
@@ -95,6 +99,20 @@ var app = new Vue({
             const objData = await response.json();
             this.arrSearch = this.arrSearchCopy = objData.data;
             this.fechaBloqueo = objData.fechaBloqueo;
+            this.isLoading = false;
+        },
+
+        async getVisualizar() {
+            this.id = new URLSearchParams(window.location.search).get('id');
+            const formData = new FormData();
+            formData.append("action","visualizar");
+            formData.append("consecutivo",this.id);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrVisualizar = objData.data;
+            this.arrDesagregacion = objData.items;
+            this.arrConsecutivos = objData.consecutivos;
             this.isLoading = false;
         },
 
@@ -371,6 +389,17 @@ var app = new Vue({
         
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
+        },
+
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="teso-visualizarLegalizacionComision"+'?id='+id;
         },
 
         /* enviar informacion excel o pdf */
