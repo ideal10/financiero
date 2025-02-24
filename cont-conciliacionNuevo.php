@@ -142,6 +142,8 @@
 										<td class="text-right" >{{formatNum(txtDiferencia)}}</td>
 										<td class="fw-bold">Estado</td>
 										<td class="text-center" ><span class="badge" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado'}}</span></td>
+										<td class="fw-bold">Observaciónes Generales:</td>
+										<td><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('G','',txtFechaInicial,)" title="Notas"/></td>
 									</tr>
 								</tbody>
 							</table>
@@ -184,7 +186,7 @@
 										<td class="text-right">{{formatNum(data.debito)}}</td>
 										<td class="text-right">{{formatNum(data.credito)}}</td>
 										<td class="text-center">{{data.periodo_format}}</td>
-										<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro(data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas"/></td>
+										<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('D', data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas"/></td>
 										<td class="d-flex justify-center">
 											<div class="d-flex align-items-center" v-if="data.is_show">
 												<label :for="'labelCheckName'+index" class="form-switch">

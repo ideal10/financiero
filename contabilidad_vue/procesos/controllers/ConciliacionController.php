@@ -173,9 +173,11 @@
 				$cuenta = $_POST["numCuenta"];
 				$tipoComp = $_POST["tipoComp"];
 				$numComp = $_POST["numComp"];
+				$fechaf = $_POST["fecha"];
+				$tipoNota = $_POST["tipoNota"];
 				$arrData = array(
 					"status"=>true,
-					"notas"=>$this->selectNotas($cuenta, $tipoComp, $numComp)
+					"notas"=>$this->selectNotas($cuenta, $tipoComp, $numComp, $fechaf, $tipoNota)
 				);
 			} else {
 				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
@@ -190,9 +192,14 @@
 				$numComp = $_POST["numComp"];
 				$nomComp = $_POST["nomComp"];
 				$registro = $_POST["registro"];
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				$request = $this->insertNotas($tipoComp, $fechaf, $cuenta, $numComp, $nomComp, $registro);
+				$tipoNota = $_POST["tipoNota"];
+				if($tipoNota == 'D'){
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				} else {
+					$fechaf = $_POST['fecha'];
+				}
+				$request = $this->insertNotas($tipoComp, $fechaf, $cuenta, $numComp, $nomComp, $registro, $tipoNota);
 				if($request > 0){
 					$arrData = array("status"=>true,"msg"=>"Nota guardada");
 				}else{
@@ -209,7 +216,14 @@
 				$cuenta = $_POST["numCuenta"];
 				$tipoComp = $_POST["tipoComp"];
 				$numComp = $_POST["numComp"];
-				$request = $this->delNotas($tipoComp, $cuenta, $numComp);
+				$tipoNota = $_POST["tipoNota"];
+				if($tipoNota == 'D'){
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				} else {
+					$fechaf = $_POST['fecha'];
+				}
+				$request = $this->delNotas($tipoComp, $cuenta, $numComp, $fechaf, $tipoNota);
 				if($request > 0){
 					$arrData = array("status"=>true,"msg"=>"Nota guardada");
 				}else{
