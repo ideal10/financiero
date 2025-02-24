@@ -1,11 +1,11 @@
 <?php
 	require_once '../../../Librerias/core/Helpers.php';
-	require_once '../../../Librerias/core/Mysql.php';
+	require_once '../../../Librerias/core/Mysql2.php';
 	session_start();
 	/*ini_set('display_errors', '1');
 	ini_set('display_startup_errors', '1');
 	error_reporting(E_ALL);*/
-	class ConciliacionModel extends Mysql{
+	class ConciliacionModel extends Mysql2{
 		private $strFechaInicial;
 		private $strFechaFinal;
 		private $floatExtractoBanco;
