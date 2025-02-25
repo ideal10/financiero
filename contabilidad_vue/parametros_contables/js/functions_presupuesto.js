@@ -10,6 +10,7 @@ var app = new Vue({
             id: 0,
             tabs: '1',
             tipo: '',
+            modulo: '',
 
             /* cabacera */
             consecutivo: '',
@@ -56,8 +57,11 @@ var app = new Vue({
         }
     },
     mounted() {
+
+        
         this.intPageVal = this.$refs.pageType.value;
         this.tipo = this.$refs.tipo.value;
+        this.modulo = this.$refs.modulo?.value ?? 0;
 
         if (this.intPageVal == 1) {
             this.get();
@@ -74,6 +78,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","get");
             formData.append("tipo",this.tipo);
+            formData.append("modulo",this.modulo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();     
             this.consecutivo = objData.consecutivo; 
@@ -86,6 +91,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","getSearch");
             formData.append("tipo",this.tipo);
+            formData.append("modulo", this.modulo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();    
             this.arrData = this.arrDataCopy = objData.data; 
@@ -97,6 +103,7 @@ var app = new Vue({
             formData.append("action","getEdit");
             formData.append("cod",this.id);
             formData.append("tipo",this.tipo);
+            formData.append("modulo", this.modulo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();    
             this.consecutivo = this.id;
@@ -304,6 +311,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("action","save");
             formData.append("tipo",this.tipo);
+            formData.append("modulo", this.modulo);
             formData.append("nombre",this.nombre);
             formData.append("arrCredito", JSON.stringify(this.arrCredito));
             formData.append("arrDebito", JSON.stringify(this.arrDebito));
@@ -350,6 +358,7 @@ var app = new Vue({
             formData.append("action","update");
             formData.append("codigo",this.id);
             formData.append("tipo",this.tipo);
+            formData.append("modulo", this.modulo);
             formData.append("nombre",this.nombre);
             formData.append("arrCredito", JSON.stringify(this.arrCredito));
             formData.append("arrDebito", JSON.stringify(this.arrDebito));

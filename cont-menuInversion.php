@@ -47,6 +47,8 @@
 				<tr>
                     <td>
                         <ol id="lista2">
+                            <li onClick="location.href='cont-inversion-buscaFuncionamiento.php'" style="cursor:pointer;">2.3.1.01 - Funcionamiento inversi&oacute;n Permanente</li>
+                            <li onClick="location.href='cont-inversion-buscaFunTemp.php'" style="cursor:pointer;">2.3.1.02 - Funcionamiento inversi&oacute;n Temporal</li>
                             <li onClick="location.href='cont-inversion-buscaAdquisicion.php'" style="cursor:pointer;">2.3.2 - Adquisici&oacute;n de bienes y servicios</li>
                             <li onClick="location.href='cont-inversion-buscaCorrientes.php'" style="cursor:pointer;">2.3.3 - Transferencias corrientes</li>
                             <li onClick="location.href='cont-inversion-buscaCapital.php'" style="cursor:pointer;">2.3.4 - Transferencias de capital</li>

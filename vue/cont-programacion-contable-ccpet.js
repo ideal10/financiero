@@ -47,7 +47,7 @@ var app = new Vue({
             
             axios.post('vue/cont-programacion-contable-ccpet.php?action=searchFuente&tipoCuenta='+ this.tipoCuenta, keywordFuente)
                 .then(function(response){
-                    
+                    console.log(response.data);
                     app.codigosDet = response.data.codigos;
                     
                     if(response.data.codigosDet == ''){
@@ -126,7 +126,6 @@ var app = new Vue({
                 await axios.post('vue/cont-programacion-contable-ccpet.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
                     .then(function(response){
                         app.codigosDet = response.data.codigo;
-                        
 
                         if(response.data.ingresosBuscados == ''){
                         }

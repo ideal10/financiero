@@ -53,7 +53,7 @@ if($action == 'buscarClasificadores'){
         $tipo='S2';
     }
     elseif ($cuenta_tipo3=='2.1.1.01') {
-        $tipo='';
+        $tipo='F';
     }
     elseif ($cuenta_tipo3=='2.1.1.02') {
         $tipo='';
@@ -80,7 +80,7 @@ if($action == 'buscarClasificadores'){
         $tipo='F8'; 
     }
     elseif($cuenta_tipo3=='2.3.1.01'){
-        $tipo='';
+        $tipo='IN';
     }
     elseif($cuenta_tipo3=='2.3.1.02'){
         $tipo='';
@@ -316,7 +316,7 @@ if($action=='searchFuente'){
 
 	while($row=mysqli_fetch_row($res))
     {
-        echo $row;
+        //echo $row;
         array_push($codigosDet, $row);
     }
 

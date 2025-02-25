@@ -30,17 +30,17 @@
 				background: #16a085;
 			}
 			.background_active{
-				font: 115% sans-serif !important; */
-    			font-weight: 700 !important;*/
-				font-family: "Constantia", serif !important;*/
+				/* font: 115% sans-serif !important; */ 
+    			/*font-weight: 700 !important;*/
+				/*font-family: "Constantia", serif !important;*/
 				font-family: calibri !important;
 				font-weight: bold !important;
 				font-size:20px !important;
 			}
 			.background_active_1{
-				font: 115% sans-serif !important; */
-    			font-weight: 700 !important;*/
-				font-family: "Constantia", serif !important;*/
+				/*font: 115% sans-serif !important; */
+    			/*font-weight: 700 !important;*/
+				/*font-family: "Constantia", serif !important;*/
 				font-family: helvética !important;
 				font-size:20px !important;
 			}
@@ -173,10 +173,10 @@
 											<td width="32%" >{{ gasto[1] }}</td>
 											<td width="10%" >{{ gasto[2] }}</td>
 											<td v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0], valorIngresoCuentaNom[gasto[0]])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; width: 20%	'>
-												<input type="number" id="fname" min="00" v-model="valorIngresoCuenta[gasto[0]]" readonly style="text-align:center; background-color: #F7FF59 !important;">
+												<input type="number" id="fname" min="00" v-model="valorIngresoCuenta[gasto[0]]" readonly style="text-align:center; background-color: #dbeafe !important; cursor: pointer !important;">
 											</td>
 											<td v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuestoNom(gasto[0], valorIngresoCuenta[gasto[0]])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; width: 20%	'>
-												<input type="number" id="fname" min="00" v-model="valorIngresoCuentaNom[gasto[0]]" readonly style="text-align:center; background-color: #F7FF59 !important;">
+												<input type="number" id="fname" min="00" v-model="valorIngresoCuentaNom[gasto[0]]" readonly style="text-align:center; background-color: #dbeafe !important; cursor: pointer !important;">
 											</td>
 											
 											<?php
@@ -203,8 +203,8 @@
 						<transition name="modal">
 							<div class="modal-mask">
 								<div class="modal-wrapper">
-									<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-										<div class="modal-content"  style = "width: 1200px !important;" scrollable>
+									<div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+										<div class="modal-content"  style = "width: 100% !important;" scrollable>
 											<div class="modal-header">
 												<h5 class="modal-title">Programaciones Contables</h5>
 												<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -214,11 +214,11 @@
 											<div class="modal-body">
 												<div style="margin: 2px 0 0 0;">
 													<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-														<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+														<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 															<label for="">Programaci&oacute;n contable:</label>
 														</div>
 														
-														<div class="col-md-6 col-md-offset-6" style="padding: 28px">
+														<div class="col-md-8 col-md-offset-6" style="padding: 0">
 															<input type="text" class="form-control" placeholder="Buscar por nombre de cuenta." v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
 														</div>
 													</div>

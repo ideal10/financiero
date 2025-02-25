@@ -90,7 +90,7 @@
                     $res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
                     $row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
 
-                    if(substr($_POST['cuenta'], 0, 5) == '2.1.1'){
+                    /* if(substr($_POST['cuenta'], 0, 5) == '2.1.1'){
                         $sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]' GROUP BY cuenta";
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
@@ -222,7 +222,7 @@
                         echo"</table>";
                     }
                     else
-                    {
+                    { */
                         $sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."' GROUP BY cuenta";
                         $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
                         $con=1;
@@ -316,7 +316,7 @@
                             
                         } 
                         echo"</table>";
-                    }
+                    /* } */
                     
 				?>
 			</div>

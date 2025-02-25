@@ -8,8 +8,9 @@
         public function get() {
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
+                $modulo = $_POST["modulo"];
                 $arrResponse = array(
-                    "consecutivo" => $this->get_consec($tipo),
+                    "consecutivo" => $this->get_consec($tipo, $modulo),
                     "cuentasCredito" => $this->get_cuentas_credito(),
                     "destinosCompras" => $this->get_destinos_compra(),
                     "centrosCostos" => $this->get_centros_costos(),
@@ -33,11 +34,12 @@
         public function save() {
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
+                $modulo = $_POST["modulo"];
                 $nombre = $_POST["nombre"];
                 $arrCredito = json_decode($_POST["arrCredito"], true);
                 $arrDebito = json_decode($_POST["arrDebito"], true);
 
-                $this->create_programacion($nombre, $tipo, $arrCredito, $arrDebito);
+                $this->create_programacion($nombre, $tipo, $arrCredito, $arrDebito, $modulo);
 
                 
                 $arrResponse = array(
@@ -54,8 +56,9 @@
         public function getDataSearch() {
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
+                $modulo = $_POST["modulo"];
                 $arrResponse = array(
-                    "data" => $this->get_search($tipo)
+                    "data" => $this->get_search($tipo, $modulo)
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -66,12 +69,13 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
+                $modulo = $_POST["modulo"];
                 $cod = $_POST["cod"];
                 $arrResponse = array(
-                    "nombre" => $this->get_data_cab($tipo, $cod),
-                    "arrCredito" => $this->get_arr_credito($tipo, $cod),
-                    "arrDebito" => $this->get_arr_debito($tipo, $cod),
-                    "consecutivos" => $this->get_consecutivos($tipo),
+                    "nombre" => $this->get_data_cab($tipo, $cod, $modulo),
+                    "arrCredito" => $this->get_arr_credito($tipo, $cod, $modulo),
+                    "arrDebito" => $this->get_arr_debito($tipo, $cod, $modulo),
+                    "consecutivos" => $this->get_consecutivos($tipo, $modulo),
                     "cuentasCredito" => $this->get_cuentas_credito(),
                     "destinosCompras" => $this->get_destinos_compra(),
                     "centrosCostos" => $this->get_centros_costos(),
@@ -85,11 +89,12 @@
             if (!empty($_SESSION)) {
                 $codigo = $_POST["codigo"];
                 $tipo = $_POST["tipo"];
+                $modulo = $_POST["modulo"];
                 $nombre = $_POST["nombre"];
                 $arrCredito = json_decode($_POST["arrCredito"], true);
                 $arrDebito = json_decode($_POST["arrDebito"], true);
 
-                $this->update_programacion($codigo, $nombre, $tipo, $arrCredito, $arrDebito);
+                $this->update_programacion($codigo, $nombre, $tipo, $arrCredito, $arrDebito, $modulo);
 
                 $arrResponse = array(
                     "status" => true,
