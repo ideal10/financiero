@@ -161,7 +161,7 @@
             if ($clasificador == 2) {
                 $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetbienestransportables WHERE LENGTH(grupo) = 7 ORDER BY grupo";
             } else if ($clasificador == 3) {
-                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetservicios WHERE LENGTH(grupo) = 5 ORDER BY grupo";
+                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetservicios WHERE (LENGTH(grupo) = 5 OR LENGTH(grupo) = 7) ORDER BY grupo";
             }
 
             if ($clasificador == 0) {
