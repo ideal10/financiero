@@ -47,6 +47,11 @@
 				return null;
 			}
 		}
+		public function selectNotas_all($cuenta, $fechai, $fechaf){
+			$sql = "SELECT num_comprobante, nom_comprobante, nota FROM conciliacion_registros WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+			$request = $this->select_all($sql);
+			return $request;
+		}
 		public function selectConciliacionCab(string $strFechaInicial,string $strFechaFinal,string $strCuenta){
 			$this->strFechaInicial = $strFechaInicial;
 			$this->strFechaFinal = $strFechaFinal;
