@@ -284,7 +284,7 @@
 
                                     $con2=$con+ $_POST['numpos'];
                                     echo"
-                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" style='text-transform:uppercase'>
+                                    <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."', '".$_POST['inputIndex']."')\" style='text-transform:uppercase'>
                                         <td>$con2</td>
                                         <td>$rowCuentaContable[0]</td>
                                         <td>$nombreCuentaContable</td>
