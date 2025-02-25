@@ -75,19 +75,6 @@ var app = new Vue({
                 }
             });
         },
-        getInitial:async function (){
-            await this.getSearch();
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrTipos = objData.tipos;
-            this.arrClases = objData.clases;
-            this.arrMarcas = objData.marcas;
-            this.arrModelos = objData.modelos;
-            this.arrLineas = objData.lineas;
-            this.arrVigencias = objData.vigencias;
-        },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
