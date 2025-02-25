@@ -356,6 +356,12 @@
 
     }
     class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
 
 		public function Header(){
 			$request = configBasica();
@@ -415,33 +421,36 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
-            $this->setY(240);
-            $this->setX(30);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
-            $this->setX(80);
-            $this->cell(70,4,'DATOS QUIEN CERTIFICA','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(30);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->setX(80);
-            $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(30);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->setX(80);
-            $this->cell(70,4,' CARGO: ','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(80);
-            $this->cell(70,4,' FECHA RECEPCIÓN: ','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(30);
-            $this->SetFont('helvetica','',6);
-            $this->SetFillColor(255,255,255);
-            $this->setX(80);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            
+            if ($this->last_page_flag) {
+                $this->setY(240);
+                $this->setX(30);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+                $this->setX(80);
+                $this->cell(70,4,'DATOS QUIEN CERTIFICA','LRTB',0,'C',1);
+                $this->ln();
+                $this->setX(30);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->setX(80);
+                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
+                $this->ln();
+                $this->setX(30);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->setX(80);
+                $this->cell(70,4,' CARGO: ','LRTB',0,'L',1);
+                $this->ln();
+                $this->setX(80);
+                $this->cell(70,4,' FECHA RECEPCIÓN: ','LRTB',0,'L',1);
+                $this->ln();
+                $this->setX(30);
+                $this->SetFont('helvetica','',6);
+                $this->SetFillColor(255,255,255);
+                $this->setX(80);
+                $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            }
 
             $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);

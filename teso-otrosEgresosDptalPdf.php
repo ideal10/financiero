@@ -6,6 +6,12 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
 
 		public function Header() {
 			$linkbd = conectar_v7();
@@ -86,26 +92,28 @@
 			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
 			$nombre = strtoupper($row_nombre["nom_usu"]);
 
-			$this->setY(240);
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
-            $this->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
-			$this->ln();
-			$this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4," NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-			$this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4," DOCUMENTO: $documento","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-			$this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            if ($this->last_page_flag) {
+                $this->setY(240);
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+                $this->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,4," NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,4," DOCUMENTO: $documento","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            }
 
             $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
