@@ -6,6 +6,13 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
+
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -74,27 +81,29 @@
 			else{$varpagiw="";}
 
             //firmas
-            $this->setY(240);
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
-            $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,4,"NOMBRE: ".NOMBRE,'LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,4,"CARGO: ".CARGO,'LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,20,'Firma','LRTB',0,'C',1);
-            $this->ln();
+            if ($this->last_page_flag) {
+                $this->setY(240);
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+                $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,4,"NOMBRE: ".NOMBRE,'LRTB',0,'L',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,4,"CARGO: ".CARGO,'LRTB',0,'L',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,20,'Firma','LRTB',0,'C',1);
+                $this->ln();
+            }
 
             $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
