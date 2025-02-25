@@ -253,6 +253,39 @@
             }
         }
 
+            $sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
+			$row_teso_funciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_teso_funciones));
+			$idFunAuditoria = $row_teso_funciones["id"];
+		
+			$sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = $consecutivo";
+			$row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+		
+			$documento = $row_auditoria["cedula"];
+			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
+			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+			$nombre = strtoupper($row_nombre["nom_usu"]);
+
+			$pdf->setY(240);
+            $pdf->setX(70);
+            $pdf->SetFont('helvetica','B',6);
+            $pdf->SetFillColor(153,221,255);
+            $pdf->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
+			$pdf->ln();
+			$pdf->setX(70);
+            $pdf->SetFont('helvetica','B',6);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->MultiCell(70,4," NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->ln();
+            $pdf->setX(70);
+            $pdf->SetFont('helvetica','B',6);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->MultiCell(70,4," DOCUMENTO: $documento","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->ln();
+            $pdf->setX(70);
+            $pdf->SetFont('helvetica','',6);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->cell(70,15,'Firma','LRTB',0,'C',1);
+
         if ($currentIndex != $cantidadDocumentos) {
             $pdf->startPageGroup();
             $pdf->AddPage();

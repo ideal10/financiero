@@ -6,6 +6,13 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
+
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -74,100 +81,102 @@
 			else{$varpagiw="";}
 
             //Firmas
-            $firmas = [];
-            $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '11' AND vigencia = '$_POST[vigencia]'";
-            $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
-
-            foreach ($row_firmas as $firma) {
-                if ($firma["id_cargo"] == 0) {
-                    $data = [
-                        "nombre" => buscatercero($_POST['tercero']),
-                        "cargo" => "Beneficiario"
-                    ];
-
-                    array_push($firmas, $data);
-                } else if ($firma["id_cargo"] == 40) {
-                    $sql_usuario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[user]'";
-                    $row_usuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_usuario));
-
-                    $data = [
-                        "nombre" => $row_usuario["nom_usu"],
-                        "cargo" => "Profesional"
-                    ];
-                    array_push($firmas, $data);
-                } else { 
-                    $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
-                    $row_funcionario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcionario));
-                    $data = [
-                        "nombre" => buscar_empleado($row_funcionario["cedulanit"]),
-                        "cargo" => $row_funcionario["cargo"]
-                    ];
-                    array_push($firmas, $data);
+            if ($this->last_page_flag) {
+                $firmas = [];
+                $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '11' AND vigencia = '$_POST[vigencia]'";
+                $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
+    
+                foreach ($row_firmas as $firma) {
+                    if ($firma["id_cargo"] == 0) {
+                        $data = [
+                            "nombre" => buscatercero($_POST['tercero']),
+                            "cargo" => "Beneficiario"
+                        ];
+    
+                        array_push($firmas, $data);
+                    } else if ($firma["id_cargo"] == 40) {
+                        $sql_usuario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[user]'";
+                        $row_usuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_usuario));
+    
+                        $data = [
+                            "nombre" => $row_usuario["nom_usu"],
+                            "cargo" => "Profesional"
+                        ];
+                        array_push($firmas, $data);
+                    } else { 
+                        $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
+                        $row_funcionario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcionario));
+                        $data = [
+                            "nombre" => buscar_empleado($row_funcionario["cedulanit"]),
+                            "cargo" => $row_funcionario["cargo"]
+                        ];
+                        array_push($firmas, $data);
+                    }
                 }
-            }
-
-            $cantidadFirmas = count($firmas);
-            $anchoMaximo = 190;
-
-            $this->setY(240);
-
-            if ($cantidadFirmas == 1) {
-                $anchoFirma = min($anchoMaximo, 80); // Ancho máximo de 95 si hay una firma
-            } elseif ($cantidadFirmas == 2) {
-                $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
-            } else {
-                $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
-            }
-
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
-
-            if ($cantidadFirmas == 1) {
-                $this->setX(60);
-            } else if ($cantidadFirmas == 2) {
-                $this->setX(20);
-            }
-
-            foreach ($firmas as $firma) {
-                $this->Cell($anchoFirma, 5, "Datos personales", 1, 0, 'C', true);
-            }
-
-            $this->Ln();
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-
-            if ($cantidadFirmas == 1) {
-                $this->setX(60);
-            } else if ($cantidadFirmas == 2) {
-                $this->setX(20);
-            }
-
-            foreach ($firmas as $firma) {
-                $this->Cell($anchoFirma, 5, " Nombre: $firma[nombre]", 1, 0, 'L', true);
-            }
-
-            $this->Ln();
-
-            if ($cantidadFirmas == 1) {
-                $this->setX(60);
-            } else if ($cantidadFirmas == 2) {
-                $this->setX(20);
-            }
-
-            foreach ($firmas as $firma) {
-                $this->Cell($anchoFirma, 5, " Cargo: $firma[cargo]", 1, 0, 'L', true);
-            }
-
-            $this->Ln();
-
-            if ($cantidadFirmas == 1) {
-                $this->setX(60);
-            } else if ($cantidadFirmas == 2) {
-                $this->setX(20);
-            }
-
-            foreach ($firmas as $firma) {
-                $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
+    
+                $cantidadFirmas = count($firmas);
+                $anchoMaximo = 190;
+    
+                $this->setY(240);
+    
+                if ($cantidadFirmas == 1) {
+                    $anchoFirma = min($anchoMaximo, 80); // Ancho máximo de 95 si hay una firma
+                } elseif ($cantidadFirmas == 2) {
+                    $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
+                } else {
+                    $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
+                }
+    
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+    
+                if ($cantidadFirmas == 1) {
+                    $this->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $this->setX(20);
+                }
+    
+                foreach ($firmas as $firma) {
+                    $this->Cell($anchoFirma, 5, "Datos personales", 1, 0, 'C', true);
+                }
+    
+                $this->Ln();
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+    
+                if ($cantidadFirmas == 1) {
+                    $this->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $this->setX(20);
+                }
+    
+                foreach ($firmas as $firma) {
+                    $this->Cell($anchoFirma, 5, " Nombre: $firma[nombre]", 1, 0, 'L', true);
+                }
+    
+                $this->Ln();
+    
+                if ($cantidadFirmas == 1) {
+                    $this->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $this->setX(20);
+                }
+    
+                foreach ($firmas as $firma) {
+                    $this->Cell($anchoFirma, 5, " Cargo: $firma[cargo]", 1, 0, 'L', true);
+                }
+    
+                $this->Ln();
+    
+                if ($cantidadFirmas == 1) {
+                    $this->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $this->setX(20);
+                }
+    
+                foreach ($firmas as $firma) {
+                    $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
+                }
             }
 
             $this->setY(280);
