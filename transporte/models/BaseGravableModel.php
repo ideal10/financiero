@@ -21,12 +21,14 @@
         function __construct(){
             parent::__construct();
             $this->arrTablas = [
-                ['nombre'=>"","tabla"=>"trans_caracterizacion_clase"],
+                ['nombre'=>"","tabla"=>"trans_caracterizacion_tipo"],
+                ['nombre'=>"","tabla"=>"trans_caracterizacion_clase","tipo"=>""],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_cilindraje"],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_ocupantes"],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_capacidad"],
-                ["nombre"=>"","tabla"=>"trans_caracterizacion_marca"],
+                ["nombre"=>"","tabla"=>"trans_caracterizacion_marca","clase"=>""],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_linea","marca"=>""],
+
             ];
         }
         public function selectClases(){
@@ -45,7 +47,7 @@
             return $request;
         }
         public function selectTipos(){
-            $sql = "SELECT tipo as nombre FROM trans_base_gravable GROUP BY tipo ORDER BY tipo";
+            $sql = "SELECT * FROM trans_caracterizacion_tipo ORDER BY nombre ASC";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -80,10 +82,10 @@
             $sql = "SELECT
             ba.id,
             ba.codigo,
-            ba.tipo,
             ba.valor,
             ba.modelo,
             ba.vigencia,
+            ti.nombre as tipo,
             cl.nombre as clase,
             ci.nombre as cilindraje,
             oc.nombre as ocupantes,
@@ -91,6 +93,7 @@
             ma.nombre as marca,
             li.nombre as linea
             FROM trans_base_gravable ba
+            INNER JOIN trans_caracterizacion_tipo ti ON ti.id = ba.tipo
             INNER JOIN trans_caracterizacion_clase cl ON cl.id = ba.clase_id
             INNER JOIN trans_caracterizacion_cilindraje ci ON ci.id = ba.cilindraje_id
             INNER JOIN trans_caracterizacion_ocupantes oc ON oc.id = ba.ocupantes_id
@@ -100,15 +103,16 @@
             WHERE (cl.nombre LIKE '$this->strBuscar%' OR ci.id LIKE '$this->strBuscar%'
             OR ca.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%'
             OR li.nombre LIKE '$this->strBuscar%' OR ba.modelo LIKE '$this->strBuscar%'
-            OR ba.tipo LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
+            OR ti.nombre LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
             OR oc.nombre LIKE '$this->strBuscar%')
             AND cl.id LIKE '$this->strClase%'  AND ma.id LIKE '$this->strMarca%' AND li.id LIKE '$this->strLinea%'
-            AND ba.modelo LIKE '$this->strModelo%' AND ba.tipo LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
+            AND ba.modelo LIKE '$this->strModelo%' AND ti.id LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
             ORDER BY ba.id $limit";
 
 
             $sqlTotal = "SELECT COUNT(*) as total
             FROM trans_base_gravable ba
+            INNER JOIN trans_caracterizacion_tipo ti ON ti.id = ba.tipo
             INNER JOIN trans_caracterizacion_clase cl ON cl.id = ba.clase_id
             INNER JOIN trans_caracterizacion_cilindraje ci ON ci.id = ba.cilindraje_id
             INNER JOIN trans_caracterizacion_ocupantes oc ON oc.id = ba.ocupantes_id
@@ -118,10 +122,10 @@
             WHERE (cl.nombre LIKE '$this->strBuscar%' OR ci.id LIKE '$this->strBuscar%'
             OR ca.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%'
             OR li.nombre LIKE '$this->strBuscar%' OR ba.modelo LIKE '$this->strBuscar%'
-            OR ba.tipo LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
+            OR ti.nombre LIKE '$this->strBuscar%' OR ba.vigencia LIKE '$this->strBuscar%'
             OR oc.nombre LIKE '$this->strBuscar%')
             AND cl.id LIKE '$this->strClase%'  AND ma.id LIKE '$this->strMarca%' AND li.id LIKE '$this->strLinea%'
-            AND ba.modelo LIKE '$this->strModelo%' AND ba.tipo LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
+            AND ba.modelo LIKE '$this->strModelo%' AND ti.id LIKE '$this->strTipo%' AND ba.vigencia LIKE '$this->intVigencia%'
             ORDER BY ba.id";
             $totalRecords = $this->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
@@ -129,14 +133,17 @@
             $request = $this->select_all($sql);
             return array("data"=>$request,"total"=>$totalPages);
         }
-        public function checkCaracterizacion($clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea){
-            $this->arrTablas[0]['nombre'] = $clase;
-            $this->arrTablas[1]['nombre'] = $cilindraje;
-            $this->arrTablas[2]['nombre'] = $pasajeros;
-            $this->arrTablas[3]['nombre'] = $capacidad;
-            $this->arrTablas[4]['nombre'] = $marca;
-            $this->arrTablas[5]['nombre'] = $linea;
-            $this->arrTablas[5]['marca'] = $marca;
+        public function checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea){
+            $this->arrTablas[0]['nombre'] = $tipo;
+            $this->arrTablas[1]['nombre'] = $clase;
+            $this->arrTablas[1]['tipo'] = $tipo;
+            $this->arrTablas[2]['nombre'] = $cilindraje;
+            $this->arrTablas[3]['nombre'] = $pasajeros;
+            $this->arrTablas[4]['nombre'] = $capacidad;
+            $this->arrTablas[5]['nombre'] = $marca;
+            $this->arrTablas[5]['clase'] = $clase;
+            $this->arrTablas[6]['nombre'] = $linea;
+            $this->arrTablas[6]['marca'] = $marca;
             $total = count($this->arrTablas);
             for ($i=0; $i < $total; $i++) {
                 $tabla = $this->arrTablas[$i];
@@ -154,10 +161,22 @@
                 if(empty($request)){
                     if(isset($tabla['marca'])){
                         $sql = "SELECT id FROM trans_caracterizacion_marca WHERE nombre = '{$tabla['marca']}'";
-                        $idMarca = $this->select($sql)['id'];
+                        $id = $this->select($sql)['id'];
 
                         $sql="INSERT INTO $nombreTabla (nombre,estado,marca_id) VALUES(?,?,?)";
-                        $dato = $this->insert($sql,[$tabla['nombre'],"S",$idMarca]);
+                        $dato = $this->insert($sql,[$tabla['nombre'],"S",$id]);
+                    }else if(isset($tabla['tipo'])){
+                        $sql = "SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '{$tabla['tipo']}'";
+                        $id = $this->select($sql)['id'];
+
+                        $sql="INSERT INTO $nombreTabla (nombre,estado,tipo_id) VALUES(?,?,?)";
+                        $dato = $this->insert($sql,[$tabla['nombre'],"S",$id]);
+                    }else if(isset($tabla['clase'])){
+                        $sql = "SELECT id FROM trans_caracterizacion_clase WHERE nombre = '{$tabla['clase']}'";
+                        $id = $this->select($sql)['id'];
+
+                        $sql="INSERT INTO $nombreTabla (nombre,estado,clase_id) VALUES(?,?,?)";
+                        $dato = $this->insert($sql,[$tabla['nombre'],"S",$id]);
                     }else{
                         $sql="INSERT INTO $nombreTabla (nombre,estado) VALUES(?,?)";
                         $dato = $this->insert($sql,[$tabla['nombre'],"S"]);

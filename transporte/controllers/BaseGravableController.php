@@ -33,7 +33,7 @@
                     $pasajeros = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("L$i")->getValue()))));
 
 
-                    $arrTablas = $this->checkCaracterizacion($clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
+                    $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
                     $colModelo = "M";
                     for ($j=$startColumnInt; $j < $lastColumnInt; $j++) {
                         $modelo = $sheet->getCell($colModelo."5")->getValue();
@@ -41,13 +41,13 @@
                         if($modelo!="" && $valor!=""){
                             $data = array(
                                 "id"=>$id,
-                                "tipo"=>$tipo,
-                                "clase"=>$arrTablas[0]['id'],
-                                "marca"=>$arrTablas[4]['id'],
-                                "linea"=>$arrTablas[5]['id'],
-                                "cilindraje"=>$arrTablas[1]['id'],
-                                "capacidad"=>$arrTablas[3]['id'],
-                                "pasajeros"=>$arrTablas[2]['id'],
+                                "tipo"=>$arrTablas[0]['id'],
+                                "clase"=>$arrTablas[1]['id'],
+                                "marca"=>$arrTablas[5]['id'],
+                                "linea"=>$arrTablas[6]['id'],
+                                "cilindraje"=>$arrTablas[2]['id'],
+                                "capacidad"=>$arrTablas[4]['id'],
+                                "pasajeros"=>$arrTablas[3]['id'],
                                 "modelo"=>$modelo,
                                 "valor"=>$valor,
                                 "vigencia"=>$intVigencia
