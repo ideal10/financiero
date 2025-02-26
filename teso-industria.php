@@ -223,7 +223,7 @@
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"/>
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
-					<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/>
+					<!-- <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/> -->
 				</td>
 			</tr>		  
 		</table>
