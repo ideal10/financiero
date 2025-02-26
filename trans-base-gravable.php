@@ -79,31 +79,27 @@
                             <label class="form-label" for="">Vigencia:</label>
                             <select v-model="selectVigencia">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
                                 <option v-for="(data,index) in arrVigencias" :key="index" :value="data.nombre">{{data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label" for="">Tipo:</label>
-                            <select v-model="selectTipo">
+                            <select v-model="selectTipo" @change="changeFiltro('tipo')">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
-                                <option v-for="(data,index) in arrTipos" :key="index" :value="data.nombre">{{data.nombre}}</option>
+                                <option v-for="(data,index) in arrTipos" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label" for="">Clase:</label>
                             <select v-model="selectClase">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
-                                <option v-for="(data,index) in arrClases" :key="index" :value="data.id">{{data.nombre}}</option>
+                                <option v-for="(data,index) in arrClasesCopy" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label" for="">Marca:</label>
-                            <select v-model="selectMarca" @change="changeMarca()">
+                            <select v-model="selectMarca" @change="changeFiltro()">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
                                 <option v-for="(data,index) in arrMarcas" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
@@ -111,7 +107,6 @@
                             <label class="form-label" for="">Línea:</label>
                             <select v-model="selectLinea">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
                                 <option v-for="(data,index) in arrLineasCopy" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
@@ -119,7 +114,6 @@
                             <label class="form-label" for="">Modelo:</label>
                             <select v-model="selectModelo">
                                 <option value="">Seleccione</option>
-                                <option value="">Todo</option>
                                 <option v-for="(data,index) in arrModelos" :key="index" :value="data.nombre">{{data.nombre}}</option>
                             </select>
                         </div>

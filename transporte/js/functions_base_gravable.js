@@ -22,7 +22,9 @@ var app = new Vue({
             arrData:[],
             arrTipos:[],
             arrClases:[],
+            arrClasesCopy:[],
             arrMarcas:[],
+            arrMarcasCopy:[],
             arrLineas:[],
             arrLineasCopy:[],
             arrModelos:[],
@@ -79,8 +81,17 @@ var app = new Vue({
         getFile:function(element){
             this.inputFile = element.event.target.files;
         },
-        changeMarca:function(){
-            this.arrLineasCopy = [...this.arrLineas.filter(function(e){return e.marca_id == app.selectMarca})];
+        changeFiltro:function(tipo="marca"){
+            if(tipo=="marca"){
+                this.arrLineasCopy = [...this.arrLineas.filter(function(e){return e.marca_id == app.selectMarca})];
+            }else if(tipo=="tipo"){
+                this.selectClase ="";
+                this.selectMarca ="";
+                this.selectLinea ="";
+                this.arrLineasCopy = [];
+                this.arrMarcasCopy = [];
+                this.arrClasesCopy = [...this.arrClases.filter(function(e){return e.tipo_id == app.selectTipo})];
+            }
         },
         upload:async function(){
             let inputFile = this.inputFile;

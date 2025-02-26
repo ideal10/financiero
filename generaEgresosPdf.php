@@ -165,7 +165,11 @@
 
         $arrDescuentos = $d["retenciones"];
 
-        $sql_rp_cab = "SELECT idcdp AS cdp FROM ccpetrp WHERE consvigencia = '$consecutivo' AND vigencia = '$vigencia'";
+        $sqlr_obl = "SELECT id_rp FROM tesoordenpago WHERE id_orden = '$codObligacion'";
+        $res_obl = mysqli_query($linkbd, $sqlr_obl);
+        $row_obl = mysqli_fetch_row($res_obl);
+
+        $sql_rp_cab = "SELECT idcdp AS cdp FROM ccpetrp WHERE consvigencia = '$row_obl[0]' AND vigencia = '$vigencia'";
         $row_rp_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp_cab));
         $codCdp = $row_rp_cab["cdp"];
 
