@@ -9,7 +9,7 @@
     class legalizacionModel extends Mysql {
         public $modulo = 4;
         public $tipo = 'LE';
-        public $tipoComprobante = 19;
+        public $tipoComprobante = 48;
         private $cedula;
         private $vigencia;
 
