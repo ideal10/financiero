@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         ?>
                         <li onclick="location.href='cont-programacion-contable-ccpet.php'" style="cursor:pointer">Programaci&oacute;n Contable CCPET</li>
-                        <li onclick="location.href='cont-menuTransitoConceptos'">Tránsito y Transporte</li>
+                        <li onclick="location.href='cont-menuTransitoConceptos'" style="cursor:pointer">Tránsito y Transporte</li>
                     </ol>
                 </td>
             </tr>
