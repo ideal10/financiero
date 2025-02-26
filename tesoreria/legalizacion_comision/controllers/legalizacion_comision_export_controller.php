@@ -13,7 +13,7 @@
                 $con = new Mysql();        
                 $data = json_decode($_POST["data"], true);
                 $items = json_decode($_POST["items"], true);
-                $tipoComprobante = 19;
+                $tipoComprobante = 48;
                 $consecutivo = $data["consecutivo"];
 
                 $sql_comprobantes = "SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo ORDER BY id_det ASC";
