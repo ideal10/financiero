@@ -85,8 +85,8 @@ date_default_timezone_set("America/Bogota");
                             echo "<li onclick=\"location.href='" . $resp[$x]['ruta'] . "'\" style='cursor:pointer'>" . $resp[$x]['nombre_ruta'] . "</li>";
                         }
                         ?>
-                        <li onclick="location.href='cont-programacion-contable-ccpet.php'" style="cursor:pointer">
-                            Programaci&oacute;n Contable CCPET</li>
+                        <li onclick="location.href='cont-programacion-contable-ccpet.php'" style="cursor:pointer">Programaci&oacute;n Contable CCPET</li>
+                        <li onclick="location.href='cont-menuTransitoConceptos'">Tránsito y Transporte</li>
                     </ol>
                 </td>
             </tr>
