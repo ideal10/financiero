@@ -182,7 +182,7 @@
             FROM srvasignacion_servicio AS SAS
             LEFT JOIN srvlectura AS SL
             ON SAS.id_servicio = SL.id_servicio AND SAS.id_clientes = SL.id_cliente AND SL.corte = $this->periodo
-            WHERE SAS.id_clientes = $usuarioId AND SAS.estado = 'S'
+            WHERE SAS.id_clientes = $usuarioId AND SAS.estado = 'S' AND (SAS.cargo_fijo = 'S' || SAS.consumo = 'S')
             ORDER BY SAS.id_servicio";
             $servicios = $this->select_all($sql_servicios);
 

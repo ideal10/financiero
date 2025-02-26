@@ -116,7 +116,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearch" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.id">
+                            <tr v-for="(data,index) in arrSearch" :key="index">
                                 <td class="text-center">{{ data.vigencia }}</td>
                                 <td class="text-center">{{ data.consecutivo }}</td>
                                 <td class="text-center">{{ formatFecha(data.fecha) }}</td>

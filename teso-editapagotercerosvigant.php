@@ -448,7 +448,7 @@
 								<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
 							</td>
 							<td  class="saludo1">Fecha: </td>
-							<td  >
+							<td>
 								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:50%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" onchange="">   
 								<a href="#" onClick="displayCalendarFor('fc_1198971545');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>   
 							</td>
@@ -532,7 +532,7 @@
 									<input name="cb" type="hidden" value="<?php echo $_POST['cb']?>" >
 									<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
 								</td>
-								<td colspan="2">
+								<td colspan="3">
 									<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco']?>" style="width:100%;" readonly>
 								</td>
 								<td  class="saludo1">Cheque:</td>
@@ -574,7 +574,7 @@
 									<input name="cb" type="hidden" value="<?php echo $_POST['cb']?>" >
 									<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
 								</td>
-								<td colspan="2">
+								<td colspan="3">
 									<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco']?>" style="width:100%;" readonly>
 								</td>
 								<td class="saludo1">No Transferencia:</td>
@@ -626,7 +626,7 @@
 									<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 								</a>
 							</td>
-							<td colspan="2">
+							<td colspan="3">
 								<input name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly>
 							</td>
 							<td class="saludo1">Centro Costo:</td>
@@ -653,9 +653,9 @@
 						</tr>
 						<tr>
 							<td class="saludo1">Concepto</td>
-							<td colspan="3">
+							<td colspan="4">
 								<input type="hidden" value="<?php echo "1"?>" name="oculto">
-								<input type="text" name="concepto" style="width:100%;" value="<?php echo $_POST['concepto']?>" >
+								<input type="text" name="concepto" style="width:100%;" value="<?php echo $_POST['concepto']?>" readonly>
 							</td> 
 							<td class="saludo1">Valor a Pagar:</td>
 							<td>
@@ -708,7 +708,7 @@
 							</td> 
 							<td>
 								<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion">
-								<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
+								<input type="hidden" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
 								<input type="hidden" value="0" name="agregadetdes">
 							</td>  
 						</tr>	
@@ -872,8 +872,8 @@
 
 					?>
 					<script>
-						document.form2.valorpagar.value=<?php echo round($totalpagar,0);?>;	
-						document.form2.diferencia.value=<?php echo round($dif,0);?>;			//calcularpago();
+						document.form2.valorpagar.value=<?php echo round($totalpagar,2);?>;	
+						document.form2.diferencia.value=<?php echo round($dif,2);?>;			//calcularpago();
 					</script>
         		</table>
 	   		</div>

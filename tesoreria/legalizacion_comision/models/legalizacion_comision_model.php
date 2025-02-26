@@ -9,7 +9,7 @@
     class legalizacionModel extends Mysql {
         public $modulo = 4;
         public $tipo = 'LE';
-        public $tipoComprobante = 19;
+        public $tipoComprobante = 48;
         private $cedula;
         private $vigencia;
 
@@ -128,7 +128,7 @@
         private function insert_cont_det($tercero, $cuenta, $concepto, $valor, $consecutivo, $rp, $vigencia, $docBeneficiario) {
             $sql_radicar_destino = "SELECT cuenta_debito, seccion_presupuestal FROM ccpetdc_detalle WHERE idrp = $rp AND vigencia = $vigencia";
             $row_radicar_destino = $this->select($sql_radicar_destino);
-            $cuentaCred = $row_radicar_destino["cuenta_debito"];
+            $cuentaDeb = $row_radicar_destino["cuenta_debito"];
 
             $sql_centro_costo = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp  = '$row_radicar_destino[seccion_presupuestal]'";
             $row_centro_costo = $this->select($sql_centro_costo);
@@ -137,9 +137,9 @@
             $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             //Debito
-            $dataDeb = array("$this->tipoComprobante $consecutivo", $cuenta, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia");
+            $dataDeb = array("$this->tipoComprobante $consecutivo", $cuentaDeb, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia");
             // Credito
-            $dataCred = array("$this->tipoComprobante $consecutivo", $cuentaCred, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia");
+            $dataCred = array("$this->tipoComprobante $consecutivo", $cuenta, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia");
 
             $this->insert($sql, $dataDeb);
             $this->insert($sql, $dataCred);
