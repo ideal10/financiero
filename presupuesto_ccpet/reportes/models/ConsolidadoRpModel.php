@@ -112,7 +112,7 @@
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM tesoordenpago cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
-            WHERE CAB.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            WHERE cab.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
