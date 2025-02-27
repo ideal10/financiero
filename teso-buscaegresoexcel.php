@@ -12,8 +12,8 @@ $linkbd -> set_charset("utf8");
 
 //----Propiedades----
 $objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
+        ->setCreator("IDEAL")
+        ->setLastModifiedBy("IDEAL")
         ->setTitle("Exportar Excel con PHP")
         ->setSubject("Documento de prueba")
         ->setDescription("Documento generado con PHPExcel")
@@ -21,7 +21,7 @@ $objPHPExcel->getProperties()
         ->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Cuentas por pagar');
 
@@ -29,10 +29,11 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A2', 'Item')
             ->setCellValue('B2', 'Vigencia')
             ->setCellValue('C2', 'N RP')
-            ->setCellValue('D2', 'Detalle')
-            ->setCellValue('E2', 'Valor')
-            ->setCellValue('F2', 'Fecha')
-            ->setCellValue('G2', 'Estado');
+            ->setCellValue('D2', 'Tercero')
+            ->setCellValue('E2', 'Detalle')
+            ->setCellValue('F2', 'Valor')
+            ->setCellValue('G2', 'Fecha')
+            ->setCellValue('H2', 'Estado');
 
             $fech1=explode("/",$_POST['fecha']);
             $fech2=explode("/",$_POST['fecha2']);
@@ -55,13 +56,16 @@ while ($row =mysqli_fetch_row($resp))
         $est="REVERSADO";
     elseif($row[13]=='P')
         $est="PAGO";
+
+    $ntr=buscatercero($row[6]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[3]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[4]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[7]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[10]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$est);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[6] . " - " . $ntr);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[7]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[10]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[2]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$est);
         /*echo "<input name='iteme[]'  type='hidden'  value='$row[0]' >
                 <input name='vigenciae[]'  type='hidden'  value='$row[3]' >
                 <input name='nrpe[]'  type='hidden'  value='$row[4]' >
@@ -87,10 +91,11 @@ while ($row =mysqli_fetch_row($resp))
 $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(50);
+$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(50);
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);  
+$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);  
 $objPHPExcel->getActiveSheet()->setTitle('Teso-Predial');
 $objPHPExcel->setActiveSheetIndex(0);
 

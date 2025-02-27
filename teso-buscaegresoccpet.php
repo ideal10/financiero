@@ -63,7 +63,7 @@
         <?php
 				if(isset($_GET['fini']) && isset($_GET['ffin'])){
 					if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
-						$_POST[fecha]=$_GET['fini'];
+						$_POST['fecha']=$_GET['fini'];
 						$_POST['fecha2']=$_GET['ffin'];
 					}
 				}
