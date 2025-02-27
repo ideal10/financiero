@@ -15,6 +15,7 @@
                 $items = json_decode($_POST["items"], true);
                 $tipoComprobante = 48;
                 $consecutivo = $data["consecutivo"];
+                $vigencia = DateTime::createFromFormat('Y-m-d', $data["fecha"])->format('Y');
 
                 $sql_comprobantes = "SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo ORDER BY id_det ASC";
                 $row_comprobantes = $con->select_all($sql_comprobantes);
@@ -24,18 +25,6 @@
                     $row_cuenta = $con->select($sql_cuenta);
                     $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
                 }
-
-                $sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Legalizacion Comision'";
-                $row_teso_funciones = $con->select($sql_teso_funciones);
-                $idFunAuditoria = $row_teso_funciones["id"];
-            
-                $sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = '$data[consecutivo]'";
-                $row_auditoria = $con->select($sql_auditoria);
-            
-                $documento = $row_auditoria["cedula"];
-                $sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			    $row_nombre = $con->select($sql_nombre);
-			    $nombre = strtoupper($row_nombre["nom_usu"]);
 
                 $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                 $pdf->SetDocInfoUnicode (true);
@@ -157,28 +146,97 @@
                 }
                 $pdf->ln(30);
 
+                /* Firmas de documento */
+                $firmas = [];
+                $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '41' AND vigencia = '$vigencia'";
+                $row_firmas = $con->select_all($sql_firmas);
+        
+                foreach ($row_firmas as $firma) {
+                    if ($firma["id_cargo"] == 0) {
+                        $data = [
+                            "nombre" => buscatercero($_POST['tercero']),
+                            "cargo" => "Beneficiario"
+                        ];
+        
+                        array_push($firmas, $data);
+                    } else {
+                        $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
+                        $row_funcionario = $con->select($sql_funcionario);
+
+                        $sql_empleado = "SELECT concat(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2) AS nombre FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND t.cedulanit LIKE '%$row_funcionario[cedulanit]%' ORDER BY t.apellido1, t.apellido2, t.nombre1, t.nombre2";
+                        $row_empleado = $con->select($sql_empleado);
+
+                        $data = [
+                            "nombre" => $row_empleado["nombre"],
+                            "cargo" => $row_funcionario["cargo"]
+                        ];
+                        array_push($firmas, $data);
+                    }
+                }
+        
+                $cantidadFirmas = count($firmas);
+                $anchoMaximo = 190;
+        
+                $pdf->setY(240);
+        
+                if ($cantidadFirmas == 1) {
+                    $anchoFirma = min($anchoMaximo, 80); // Ancho máximo de 95 si hay una firma
+                } elseif ($cantidadFirmas == 2) {
+                    $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
+                } else {
+                    $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
+                }
+        
                 $pdf->SetFont('helvetica','B',6);
                 $pdf->SetFillColor(153,221,255);
-                $pdf->setX(70);
-                $pdf->cell(70,4,'DATOS QUIEN CERTIFICA','LRTB',0,'C',1);
-                $pdf->ln();
-                $pdf->setX(30);
+        
+                if ($cantidadFirmas == 1) {
+                    $pdf->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $pdf->setX(20);
+                }
+        
+                foreach ($firmas as $firma) {
+                    $pdf->Cell($anchoFirma, 5, "Datos personales", 1, 0, 'C', true);
+                }
+        
+                $pdf->Ln();
                 $pdf->SetFont('helvetica','B',6);
                 $pdf->SetFillColor(255,255,255);
-                $pdf->setX(70);
-                $pdf->cell(70,4,' NOMBRE: ' . $nombre,'LRTB',0,'L',1);
-                $pdf->ln();
-                $pdf->setX(30);
-                $pdf->SetFont('helvetica','B',6);
-                $pdf->SetFillColor(255,255,255);
-                $pdf->setX(70);
-                $pdf->cell(70,4,' DOCUMENTO: ' . $documento,'LRTB',0,'L',1);
-                $pdf->ln();
-                $pdf->setX(30);
-                $pdf->SetFont('helvetica','',6);
-                $pdf->SetFillColor(255,255,255);
-                $pdf->setX(70);
-                $pdf->cell(70,20,'Firma','LRTB',0,'C',1);
+        
+                if ($cantidadFirmas == 1) {
+                    $pdf->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $pdf->setX(20);
+                }
+        
+                foreach ($firmas as $firma) {
+                    $pdf->Cell($anchoFirma, 5, " Nombre: $firma[nombre]", 1, 0, 'L', true);
+                }
+        
+                $pdf->Ln();
+        
+                if ($cantidadFirmas == 1) {
+                    $pdf->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $pdf->setX(20);
+                }
+        
+                foreach ($firmas as $firma) {
+                    $pdf->Cell($anchoFirma, 5, " Cargo: $firma[cargo]", 1, 0, 'L', true);
+                }
+        
+                $pdf->Ln();
+        
+                if ($cantidadFirmas == 1) {
+                    $pdf->setX(60);
+                } else if ($cantidadFirmas == 2) {
+                    $pdf->setX(20);
+                }
+        
+                foreach ($firmas as $firma) {
+                    $pdf->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
+                }
 
                 $strFile = 'legalizacion_comision_'.$data["consecutivo"];
                 $pdf->Output($strFile.'.pdf', 'I');
