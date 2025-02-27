@@ -191,15 +191,20 @@
 				$tipoComp = $_POST["tipoComp"];
 				$numComp = $_POST["numComp"];
 				$nomComp = $_POST["nomComp"];
-				$registro = $_POST["registro"];
 				$tipoNota = $_POST["tipoNota"];
+
+				$tipomov = $_POST["tipomovimiento"];
+				$valor = $_POST["valor"];
+				$fechaaux = $_POST["fechaaux"];
+				$registro = $_POST["registro"];
+
 				if($tipoNota == 'D'){
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				} else {
 					$fechaf = $_POST['fecha'];
 				}
-				$request = $this->insertNotas($tipoComp, $fechaf, $cuenta, $numComp, $nomComp, $registro, $tipoNota);
+				$request = $this->insertNotas($tipoComp, $fechaf, $cuenta, $numComp, $nomComp, $registro, $tipoNota, $tipomov, $valor, $fechaaux);
 				if($request > 0){
 					$arrData = array("status"=>true,"msg"=>"Nota guardada");
 				}else{
@@ -213,17 +218,8 @@
 		}
 		public function eliminarNota(){
 			if(!empty($_SESSION)){
-				$cuenta = $_POST["numCuenta"];
-				$tipoComp = $_POST["tipoComp"];
-				$numComp = $_POST["numComp"];
-				$tipoNota = $_POST["tipoNota"];
-				if($tipoNota == 'D'){
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				} else {
-					$fechaf = $_POST['fecha'];
-				}
-				$request = $this->delNotas($tipoComp, $cuenta, $numComp, $fechaf, $tipoNota);
+				$numID = $_POST["numID"];
+				$request = $this->delNotas($numID);
 				if($request > 0){
 					$arrData = array("status"=>true,"msg"=>"Nota guardada");
 				}else{

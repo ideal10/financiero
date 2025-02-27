@@ -595,42 +595,6 @@
 				$pdf->SetFont('Helvetica','',9);
 				$pdf->MultiCell(25 ,4,$floatDiferencia >= 0 && $floatDiferencia <= 1 ? "Conciliado" : "No conciliado","RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
-				if (!empty($arrNotas)) {
-					$pdf->MultiCell(190,4,"Observaciones","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->ln();
-					$pdf->SetFillColor(153,221,255);
-					$pdf->SetFont('helvetica','B',6);
-					$pdf->SetTextColor(0,0,0);
-					$pdf->MultiCell(10,6,"No","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(15,6,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(30,6,"Nombre comp","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(10,6,"Número","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(125,6,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->ln();
-					$conta = 1;
-					$fill = true;
-					foreach ($arrNotas as $nota) {
-						$pdf->SetFillColor(245,245,245);
-						$pdf->SetFont('helvetica','',6);
-						$nomComp = $pdf->getNumLines($nota['nom_comprobante'],30);
-						$numComp = $pdf->getNumLines($nota['num_comprobante'],25);
-						$descripcion = $pdf->getNumLines($nota['nota'],125);
-						$max = max($nomComp,$numComp,$descripcion);
-						$height = 3*$max;
-						$pdf->MultiCell(10,$height,$conta,"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(15,$height,$nota['fecha'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(30,$height,$nota['tiponota'] == 'G'  ? "Observación General" : $nota['nom_comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(10,$height,$nota['num_comprobante'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(125,$height,$nota['nota'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$conta++;
-						$pdf->ln();
-						$fill = !$fill;
-						if($pdf->GetY()>230){
-							$pdf->AddPage();
-						}
-					}
-				}
-				
 				if(!empty($arrNoConciliados)){
 					$pdf->MultiCell(190,4,"No conciliados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->ln();
@@ -749,8 +713,47 @@
 					$pdf->MultiCell(20,4,formatNum($floatTotalCredito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 				}
 				$pdf->ln();
+				if (!empty($arrNotas)) {
+					$pdf->MultiCell(190,4,"Observaciones","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->ln();
+					$pdf->SetFillColor(153,221,255);
+					$pdf->SetFont('helvetica','B',6);
+					$pdf->SetTextColor(0,0,0);
+					$pdf->MultiCell(10,6,"No","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(15,6,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(30,6,"Nombre comp","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(10,6,"Número","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(75,6,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(25,6,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(25,6,"credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->ln();
+					$conta = 1;
+					$fill = true;
+					foreach ($arrNotas as $nota) {
+						$pdf->SetFillColor(245,245,245);
+						$pdf->SetFont('helvetica','',6);
+						$nomComp = $pdf->getNumLines($nota['nom_comprobante'],30);
+						$numComp = $pdf->getNumLines($nota['num_comprobante'],25);
+						$descripcion = $pdf->getNumLines($nota['nota'],75);
+						$max = max($nomComp,$numComp,$descripcion);
+						$height = 3*$max;
+						$pdf->MultiCell(10,$height,$conta,"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(15,$height,$nota['fecha'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(30,$height,$nota['tiponota'] == 'G'  ? "Observación General" : $nota['nom_comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(10,$height,$nota['num_comprobante'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(75,$height,$nota['nota'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(25,$height,formatNum($nota['debito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(25,$height,formatNum($nota['credito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$conta++;
+						$pdf->ln();
+						$fill = !$fill;
+						if($pdf->GetY()>230){
+							$pdf->AddPage();
+						}
+					}
+				}
+				$pdf->ln();
 				$pdf->Output('declaracion_retenciones.pdf', 'I');
-
 			}
 			die();
 		}

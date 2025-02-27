@@ -27,25 +27,22 @@
 		}
 		public function selectNotas($cuenta = '', $tipoComp = '', $numComp = '', $fechaf = '', $tipoNota = ''){
 			if ($tipoNota == 'D'){
-				$sql = "SELECT nota FROM conciliacion_registros WHERE cuenta = :cuenta AND num_comprobante = :numComp AND tipo_comprobante = :tipoComp AND tiponota = 'D'"; 
+				$sql = "SELECT  id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND num_comprobante = :numComp AND tipo_comprobante = :tipoComp AND tiponota = 'D'"; 
 				$params = array(
 					':cuenta' => $cuenta,
 					':numComp' => $numComp,
 					':tipoComp' => $tipoComp
 				);
 			} else {
-				$sql = "SELECT nota FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fechaf AND tiponota = 'G'";
+				$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fechaf AND tiponota = 'G'";
 				$params = array(
 					':cuenta' => $cuenta,
 					':fechaf' => $fechaf
 				);
 			}
 			$request = $this->select_all_conParametros($sql, $params);
-			if (!empty($request)) {
-				return $request[0]['nota'];
-			} else {
-				return null;
-			}
+			return $request;
+			
 		}
 		public function selectNotas_all($cuenta, $fechai, $fechaf){
 			$sql = "SELECT num_comprobante, nom_comprobante, nota FROM conciliacion_registros WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechai' AND '$fechaf'";
@@ -211,25 +208,15 @@
 			$request = $this->select_all($sql);
 			return $request;
 		}
-		public function insertNotas($tipoComp = 0, $fechaf, $cuenta, $numComp = 0, $nomComp = '', $registro = '',  $tipoNota){
-			if($tipoNota == 'D'){
-				$sql = "DELETE FROM conciliacion_registros WHERE cuenta = :cuenta AND num_comprobante = :numComp AND tipo_comprobante = :tipoComp AND tiponota = :tiponota";
-				$params = [
-					':cuenta' => $cuenta,
-					':numComp' => $numComp,
-					':tipoComp' => $tipoComp,
-					':tiponota' => $tipoNota
-				];
-			} else {
-				$sql = "DELETE FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fecha AND tiponota = :tiponota";
-				$params = [
-					':cuenta' => $cuenta,
-					':fecha' => $fechaf,
-					':tiponota' => $tipoNota
-				];
+		public function insertNotas($tipoComp = 0, $fechaf, $cuenta, $numComp = 0, $nomComp = '', $registro = '',  $tipoNota, $tipomov, $valor, $fechaaux){
+			if($tipomov == 'debito'){
+				$valdebito = $valor;
+				$valcredito = 0;
+			}else {
+				$valdebito = 0;
+				$valcredito = $valor;
 			}
-			$this->delete_conParametros($sql, $params);
-			$sql = "INSERT INTO conciliacion_registros(tipo_comprobante, fecha, cuenta, num_comprobante, nom_comprobante, nota, estado, tiponota) VALUES(?,?,?,?,?,?,?,?)";
+			$sql = "INSERT INTO conciliacion_registros(tipo_comprobante, fecha, cuenta, num_comprobante, nom_comprobante, nota, estado, tiponota, debito, credito, fechaaux) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 			$arrData = array(
 				$tipoComp,
 				$fechaf,
@@ -238,28 +225,19 @@
 				$nomComp,
 				$registro,
 				'S',
-				$tipoNota
+				$tipoNota,
+				$valdebito,
+				$valcredito,
+				$fechaaux
 			);
 			$request = $this->insert($sql,$arrData);
 			return $request;
 		}
-		public function delNotas($tipoComp, $cuenta, $numComp, $fechaf, $tipoNota){
-			if($tipoNota == 'D'){
-				$sql = "DELETE FROM conciliacion_registros WHERE cuenta = :cuenta AND num_comprobante = :numComp AND tipo_comprobante = :tipoComp AND tiponota = :tiponota";
-				$params = [
-					':cuenta' => $cuenta,
-					':numComp' => $numComp,
-					':tipoComp' => $tipoComp,
-					':tiponota' => $tipoNota
-				];
-			} else {
-				$sql = "DELETE FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fecha AND tiponota = :tiponota";
-				$params = [
-					':cuenta' => $cuenta,
-					':fecha' => $fechaf,
-					':tiponota' => $tipoNota
-				];
-			}
+		public function delNotas($numID){
+			$sql = "DELETE FROM conciliacion_registros WHERE id = :numid";
+			$params = [
+				':numid' => $numID,
+			];
 			$request = $this->delete_conParametros($sql, $params);
 			return $request;
 		}

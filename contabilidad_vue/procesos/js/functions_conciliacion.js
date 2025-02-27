@@ -28,7 +28,9 @@ var app = new Vue({
 			txtTotalDebito:0,
 			txtTotalCredito:0,
 			txtSaldoExtractoCalculo:0,
-			objNota:{numCuenta:"", tipoComprobante: "", numComprobante:"", fecha:"", nomComprobante:"", registro:"", tipoNota:""}
+			objNota:{numCuenta:"", tipoComprobante: "", numComprobante:"", fecha:"", nomComprobante:"", tipoNota:""},
+			notaNueva:{registro:'', valor:0, fecha:'', tipoMovimiento:''},
+			arrNotas:[],
 		}
 	},
 	mounted() {
@@ -269,6 +271,12 @@ var app = new Vue({
 			this.objNota.fecha = fecha;
 			this.objNota.nomComprobante = nomComp;
 			this.objNota.tipoNota = tipoNota;
+			if(tipoNota == 'G'){
+				this.notaNueva.fecha = fecha;
+			} else {
+				const [dia, mes, anio] = fecha.split('/');
+				this.notaNueva.fecha = `${anio}-${mes}-${dia}`;
+			}
 			const formData = new FormData();
 			formData.append("action","cargaNota");
 			formData.append("numCuenta",cuenta);
@@ -281,7 +289,7 @@ var app = new Vue({
 			const objData = await response.json();
 			this.isLoading = false;
 			if(objData.status){
-				this.objNota.registro = objData.notas;
+				this.arrNotas = objData.notas;
 				this.isModal2 = true;
 			}else{
 				Swal.fire("Error",objData.msg,"error");
@@ -306,22 +314,28 @@ var app = new Vue({
 					formData.append("numComp", app.objNota.numComprobante);
 					formData.append("fecha", app.objNota.fecha);
 					formData.append("nomComp", app.objNota.nomComprobante);
-					formData.append("registro", app.objNota.registro);
 					formData.append("tipoNota",app.objNota.tipoNota);
+
+					formData.append("tipomovimiento",app.notaNueva.tipoMovimiento);
+					formData.append("registro", app.notaNueva.registro);
+					formData.append("valor", app.notaNueva.valor);
+					formData.append("fechaaux", app.notaNueva.fecha);
+
 					app.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 					app.isLoading = false;
 					if(objData.status){
 						Swal.fire("Guardado",objData.msg,"success");
-						app.cerrarNotas();
+						app.limpiarNotas();
+						app.abrirRegistro(app.objNota.tipoNota, app.objNota.tipoComprobante, app.objNota.fecha, app.objNota.nomComprobante, app.objNota.numComprobante);
 					}else{
 						Swal.fire("Error",objData.msg,"error");
 					}
 				}
 			});
 		},
-		eliminarNotas: async function(){
+		eliminarNotas: async function(numID){
 			Swal.fire({
 				title:"¿Estás segur@ de eliminar la nota?",
 				text:"",
@@ -335,18 +349,15 @@ var app = new Vue({
 				if(result.isConfirmed){
 					const formData = new FormData();
 					formData.append("action","eliminarNota");
-					formData.append("numCuenta", app.objNota.numCuenta);
-					formData.append("tipoComp", app.objNota.tipoComprobante);
-					formData.append("numComp", app.objNota.numComprobante);
-					formData.append("fecha", app.objNota.fecha);
-					formData.append("tipoNota",app.objNota.tipoNota);
+					formData.append("numID", numID);
 					app.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 					app.isLoading = false;
 					if(objData.status){
 						Swal.fire("Eliminado",objData.msg,"success");
-						app.cerrarNotas();
+						app.limpiarNotas();
+						app.abrirRegistro(app.objNota.tipoNota, app.objNota.tipoComprobante, app.objNota.fecha, app.objNota.nomComprobante, app.objNota.numComprobante);
 					}else{
 						Swal.fire("Error",objData.msg,"error");
 					}
@@ -359,9 +370,20 @@ var app = new Vue({
 			app.objNota.numComprobante = '';
 			app.objNota.fecha = '';
 			app.objNota.nomComprobante = '';
-			app.objNota.registro = '';
 			app.objNota.tipoNota = '';
+			app.limpiarNotas();
 			this.isModal2 = false;
+		},
+		limpiarNotas: function(){
+			app.notaNueva.tipoMovimiento = '';
+			app.notaNueva.registro = '';
+			app.notaNueva.valor = 0;
+			if(app.objNota.tipoNota == 'G'){
+				this.notaNueva.fecha = app.objNota.fecha;
+			} else {
+				const [dia, mes, anio] = app.objNota.fecha.split('/');
+				this.notaNueva.fecha = `${anio}-${mes}-${dia}`;
+			}
 		},
 	},
 	computed:{

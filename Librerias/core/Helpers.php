@@ -761,7 +761,7 @@
 
     function selectNotas_all($cuenta, $fechai, $fechaf){
         $con = new Mysql();
-        $sql = "SELECT fecha, num_comprobante, nom_comprobante, nota, tiponota FROM conciliacion_registros WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY tiponota DESC";
+        $sql = "SELECT fecha, num_comprobante, nom_comprobante, nota, tiponota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY tiponota DESC";
         $request = $con->select_all($sql);
         return $request;
     }

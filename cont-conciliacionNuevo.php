@@ -32,6 +32,16 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+			.radio-label {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.radio-label input[type="radio"] {
+				margin: 0;
+			}
+		</style>
 	</head>
 	<body>
 		<header>
@@ -257,34 +267,81 @@
 									<h5 class="modal-title">Registro de Diferencias Conciliatorias</h5>
 									<button type="button" @click="cerrarNotas()" class="btn btn-close"><div></div><div></div></button>
 								</div>
-								<div class="w-100">
-									<div class="d-flex w-100">
+								<div class="modal-body">
+									<div class="d-flex flex-column">
 										<div class="form-control w-100">
-											<label class="form-label">Ingresar Diferencias:</label>
+											<label class="form-label text-center">
+												<strong>Cuenta:</strong> {{ objNota.numCuenta }}&nbsp;&nbsp;
+												<strong>Fecha:</strong> {{ objNota.fecha }}&nbsp;&nbsp;
+												<strong>Tipo:</strong> {{ objNota.tipoNota === 'G' ? 'Observación General' : objNota.nomComprobante }}&nbsp;&nbsp;
+												<span v-if="objNota.tipoNota !== 'G'">
+													<strong>No.</strong> {{ objNota.numComprobante }}
+												</span>
+											</label>
+										</div>
+										<div class="d-flex w-100">
+											<div class="form-control w-50">
+												<label class="form-label" for="">Fecha:</label>
+												<input type="date" v-model="notaNueva.fecha" class="w-75">
+											</div>
+											<div class="form-control number-primary w-50">
+												<label class="form-label" for="">Valor:</label>
+												<input type="number" v-model="notaNueva.valor" class="text-right w-75">
+											</div>
+										</div>
+										<div class="d-flex w-100">
+											<div class="form-control w-100">
+												<label class="form-label" for="">Descripcion:</label>
+												<textarea v-model="notaNueva.registro" rows='3' cols='100' >{{notaNueva.registro}}</textarea>
+											</div>
+										</div>
+										<div class="d-flex w-100">
+											<div class="form-control w-15">
+												<label class="form-label">Movimiento:</label>
+												<label class="radio-label">
+													<input type="radio" v-model="notaNueva.tipoMovimiento" value="debito" class="w-15"/>
+													<span>Débito</span>
+												</label>
+											</div>
+											<div class="form-control w-15">
+												<label class="form-label">&nbsp;&nbsp;</label>
+												<label class="radio-label">
+													<input type="radio" v-model="notaNueva.tipoMovimiento" value="credito" class="w-15"/>
+													<span>Crédito</span>
+												</label>
+											</div>
+											<div class="form-control w-25">
+												<label class="form-label m-0" for="">&nbsp;&nbsp;</label>
+												<button type="button" class="btn btn-primary me-2" @click="guardarNotas()">Agregar Nota</button>
+											</div>
+											<div class="form-control w-25">
+												<label class="form-label m-0" for="">&nbsp;&nbsp;</label>
+												<button type="button" class="btn btn-white me-2" @click="limpiarNotas()">Limpiar Campos</button>
+											</div>
 										</div>
 									</div>
-									<div class="d-flex w-100">
-										<div class="form-control w-100">
-											<textarea v-model="objNota.registro" rows='14' cols='100' >{{objNota.registro}}</textarea>
-										</div>
+									<div class="overflow-auto max-vh-50 overflow-x-hidden " >
+										<table class="table table-hover fw-normal p-2">
+											<thead>
+												<tr>
+													<th class="text-center">Fecha</th>
+													<th class="text-center">Descripción</th>
+													<th class="text-center">Débito</th>
+													<th class="text-center">Crédito</th>
+													<th class="text-center">Eliminar</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(data,index) in arrNotas" :key="index">
+													<td>{{data.fechaaux}}</td>
+													<td>{{data.nota}}</td>
+													<td>{{data.debito}}</td>
+													<td>{{data.credito}}</td>
+													<td><div class='garbageX' title='Eliminar' @click="eliminarNotas(data.id)"></td>
+												</tr>
+											</tbody>
+										</table>
 									</div>
-									<div class="d-flex w-100">
-										<label class="form-label m-0" for=""></label>
-										<div class="form-control flex-row w-15">
-										</div>
-										<div class="form-control flex-row w-15">
-										</div>
-										<div class="form-control flex-row w-15">
-											<button type="button" class="btn btn-primary me-2" @click="guardarNotas()">Guardar Nota</button>
-										</div>
-										<div class="form-control flex-row w-15">
-											<button type="button" class="btn btn-danger me-2" @click="eliminarNotas()">Eliminar Nota</button>
-										</div>
-									</div>
-									<div class="d-flex w-100">
-										<label class="form-label m-0" for=""></label>
-									</div>
-								</div>
 								</div>
 							</div>
 						</div>
