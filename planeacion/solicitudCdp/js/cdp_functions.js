@@ -130,6 +130,11 @@ var app = new Vue({
             nombreBpinSeleccionado: '',
         }
     },
+    watch: {
+        codFuente(newVal, oldVal) {
+            this.calcularSaldo();
+        }
+    },
     mounted() {
         this.intPageVal = this.$refs.pageType.value;
 
