@@ -31,10 +31,10 @@
                     }
                     if($request > 0){
                         if($opcion == 1){
-                            insertAuditoria("trans_auditoria","trans_funciones_id",12,"Crear",$request,"Descuentos","trans_funciones");
+                            insertAuditoria("trans_auditoria","trans_funciones_id",15,"Crear",$request,"Descuentos","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            insertAuditoria("trans_auditoria","trans_funciones_id",12,"Editar",$intConsecutivo,"Descuentos","trans_funciones");
+                            insertAuditoria("trans_auditoria","trans_funciones_id",15,"Editar",$intConsecutivo,"Descuentos","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else{
@@ -82,7 +82,7 @@
                 $estado = strClean($_POST['estado']);
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    insertAuditoria("trans_auditoria","trans_funciones_id",12,"Editar estado",$id,"Descuentos","trans_funciones");
+                    insertAuditoria("trans_auditoria","trans_funciones_id",15,"Editar estado",$id,"Descuentos","trans_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
