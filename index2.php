@@ -252,7 +252,6 @@
                                 case "10":{
 									if($nomtabla != '' && $instruccion != ''){
 										$sql= "DELETE FROM $nomtabla WHERE $instruccion";
-                                        var_dump($sql);
 										mysqli_query($linkbd,$sql);
 									}
 								}break;
