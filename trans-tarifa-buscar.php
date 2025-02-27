@@ -61,7 +61,7 @@
                 </div>
             </nav>
             <section class="bg-white">
-                <h2 class="titulos m-0">Buscar tarifa</h2>
+                <h2 class="titulos m-0">Buscar tarifas legales</h2>
                 <div class="table-responsive overflow-auto" style="height:50vh">
                     <table class="table table-hover fw-normal">
                         <thead>
