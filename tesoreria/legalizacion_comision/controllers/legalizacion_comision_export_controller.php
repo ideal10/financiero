@@ -148,7 +148,7 @@
 
                 /* Firmas de documento */
                 $firmas = [];
-                $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '41' AND vigencia = '$vigencia'";
+                $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '28' AND vigencia = '$vigencia'";
                 $row_firmas = $con->select_all($sql_firmas);
         
                 foreach ($row_firmas as $firma) {
