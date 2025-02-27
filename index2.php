@@ -249,6 +249,13 @@
 										mysqli_query($linkbd,$sql);
 									}
 								}break;
+                                case "10":{
+									if($nomtabla != '' && $instruccion != ''){
+										$sql= "DELETE FROM $nomtabla WHERE $instruccion";
+                                        var_dump($sql);
+										mysqli_query($linkbd,$sql);
+									}
+								}break;
 							}
 						}
 					}
@@ -332,7 +339,7 @@
 					Para agregar nuevos registros en la tabla funciones auditoria,
 					debe indicarle el nombre de la tabla y un array con los nuevos registros
 					*/
-					
+
 					insertFuncionesAuditoria("ccpet_funciones",["Solicitud Cdp"]);
 					insertFuncionesAuditoria("ccpet_funciones",["Registro Contrato"]);
 					insertFuncionesAuditoria("teso_funciones",["Otros Egresos"]);
