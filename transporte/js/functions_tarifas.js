@@ -15,7 +15,6 @@ var app = new Vue({
             intRangoPorcentaje:"0",
             intLimite:1,
             intPorcentaje:0,
-            intGrupo:0,
             strNombre:"",
             strBuscar:"",
             strEstado:"",
@@ -109,13 +108,13 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /*if(objData.id && app.txtConsecutivo == 0){
+                        if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='trans-intereses-editar?id='+objData.id;
+                                window.location.href='trans-tarifa-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
-                        }*/
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -128,9 +127,9 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrTipos = objData.tipos;
-            this.intGrupo = this.arrTipos[0].id;
         },
         getEdit:async function(){
+            await this.getData();
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
             formData.append("action","edit");
@@ -138,14 +137,29 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                const selectMultiple = document.querySelector("#selectMultiple1");
                 this.intConsecutivo = objData.data.id;
                 this.arrConsecutivos = objData.consecutivos;
-                this.intPorcentajeM = objData.data.moratorio;
-                this.intPorcentajeC =  objData.data.corriente;
-                this.intMes = objData.data.mes;
-                this.intVigencia = objData.data.vigencia;
+                this.intTipo = objData.data.tipo;
+                this.strNombre = objData.data.nombre;
+                this.intPorcentaje =  objData.data.porcentaje;
+                const tipos = objData.data.vehiculos;
+                let tipoTemp = [];
+                this.arrTipos.forEach(e => {
+                    const flag = tipos.filter(function(f){return f.tipo == e.id}).length > 0 ? true : false;
+                    e.is_checked = flag;
+                    if(flag){
+                        tipoTemp.push(e.id+"-"+e.nombre);
+                    }
+                });
+                tipoTemp = tipoTemp.toString();
+                selectMultiple.setAttribute("data-values",tipoTemp);
+                selectMultiple.innerHTML = tipoTemp;
+                if(this.intTipo == 2){
+                    this.arrRangos = objData.data.detalle;
+                }
             }else{
-                window.location.href='trans-intereses-editar?id='+objData.consecutivo;
+                window.location.href='trans-tarifa-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function (intPagina=1){
@@ -155,7 +169,6 @@ var app = new Vue({
             formData.append("action","search");
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("vigencia",this.intVigencia);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -180,7 +193,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='trans-intereses-editar?id='+id;
+           window.location.href='trans-tarifa-editar?id='+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);
