@@ -28,6 +28,7 @@ var app = new Vue({
                 9:"trans-caracterizacion-marca-editar",
                 10:"trans-caracterizacion-color-editar",
                 11:"trans-caracterizacion-linea-editar",
+                12:"trans-caracterizacion-carroceria-editar",
             }
         }
     },

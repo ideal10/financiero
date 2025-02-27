@@ -16,6 +16,7 @@
             9=>["nombre"=>"Caracterizacion de vehiculo - marca","tabla"=>"trans_caracterizacion_marca"],
             10=>["nombre"=>"Caracterizacion de vehiculo - color","tabla"=>"trans_caracterizacion_color"],
             11=>["nombre"=>"Caracterizacion de vehiculo - linea","tabla"=>"trans_caracterizacion_linea"],
+            12=>["nombre"=>"Caracterizacion de vehiculo - linea","tabla"=>"trans_caracterizacion_carroceria"],
         ];
         public function getData(){
             if(!empty($_SESSION)){
