@@ -272,7 +272,7 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Fuente:<span class="text-danger fw-bolder"> * </span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codFuente" @dblclick="modalFuentes=true;" @change="calcularSaldo()" readonly>
+                                <input type="text" class="text-center colordobleclik" v-model="codFuente" @dblclick="modalFuentes=true;" readonly>
                             </div>
 
                             <div class="form-control w-25">
