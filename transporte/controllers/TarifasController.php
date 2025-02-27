@@ -19,8 +19,6 @@
             if(!empty($_SESSION)){
                 $arrRangos = json_decode($_POST['rangos'],true);
                 $arrVehiculos = json_decode($_POST['vehiculos'],true);
-
-
                 if(empty($_POST['nombre']) || empty($arrVehiculos)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -34,13 +32,13 @@
                         $request = $this->insertData($intTipo,$intPorcentaje,$strNombre,$arrVehiculos);
                     }else{
                         $opcion = 2;
-                        $request = $this->updateData($intConsecutivo,$intTipo,$intPorcentaje,$strNombre);
+                        $request = $this->updateData($intConsecutivo,$intTipo,$intPorcentaje,$strNombre,$arrVehiculos);
                     }
                     if($request > 0){
+                        if($intTipo == 2){
+                            $this->insertDet($request,$arrRangos);
+                        }
                         if($opcion == 1){
-                            if($intTipo == 2){
-                                $this->insertDet($request,$arrRangos);
-                            }
                             insertAuditoria("trans_auditoria","trans_funciones_id",14,"Crear",$request,"Tarifas legales","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
@@ -64,9 +62,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("interes","id"));
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_tarifas_cab","id"));
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("interes","id")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_tarifas_cab","id")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -76,8 +74,7 @@
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
-                $intVigencia = strtolower(replaceChar(strClean($_POST['vigencia'])));
-                $request = $this->selectSearch($intPaginas,$intPaginaNow, $intVigencia);
+                $request = $this->selectSearch($intPaginas,$intPaginaNow);
                 $arrData = $request['data'];
                 $totalPaginas = $request['total'];
                 $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
