@@ -738,7 +738,7 @@
 						$max = max($nomComp,$numComp,$descripcion);
 						$height = 3*$max;
 						$pdf->MultiCell(10,$height,$conta,"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(15,$height,$nota['fecha'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(15,$height,$nota['fechaaux'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(30,$height,$nota['tiponota'] == 'G'  ? "Observación General" : $nota['nom_comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(10,$height,$nota['num_comprobante'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(75,$height,$nota['nota'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
