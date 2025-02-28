@@ -86,8 +86,8 @@ var app = new Vue({
             this.intResultsBienes = objData.modal_bienes.results;
             this.intResultsCuin = objData.modal_cuin.results;
             this.intResultsFuente = objData.modal_fuente.results;
-            this.selectConcepto = this.arrConceptos[0].codigo;
-            this.selectSeccion = this.arrSecciones[0].codigo;
+            this.selectConcepto = this.arrConceptos.length > 0 ? this.arrConceptos[0].codigo : "";
+            this.selectSeccion = this.arrSecciones.length > 0 ? this.arrSecciones[0].codigo : "";
             this.isLoading = false;
 
         },
