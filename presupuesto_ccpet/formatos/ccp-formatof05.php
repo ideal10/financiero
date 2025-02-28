@@ -114,7 +114,7 @@
 
             //buscar fecha del cdp
 
-            $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' ";
+            $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' ";
             $resFecha = mysqli_query($linkbd, $sqlrFecha);
             $rowFecha = mysqli_fetch_assoc($resFecha);
             $fechaCdp = $rowFecha['fecha'];
