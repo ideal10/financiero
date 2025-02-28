@@ -37,6 +37,7 @@ var app = new Vue({
             arrConsecutivos:[],
             arrData:[],
             arrSearchData:[],
+            arrSearchDataCopy:[],
             arrExportData:[],
             arrPres:[],
             txtFecha:new Date().toISOString().split("T")[0],
@@ -136,6 +137,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearchData = objData;
+            this.arrSearchDataCopy = objData;
             this.txtResultados = this.arrSearchData.length;
             this.isLoading = false;
         },
@@ -174,6 +176,10 @@ var app = new Vue({
             }else if(type=="cod_recibo"){
                 const data = [...this.arrIngresosReversar.filter(e=>e.id_recibos == search)];
                 this.objRecibo = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {id_recibos:"",valor:""};
+            }else if(type=="internos"){
+                search = this.txtSearch.toLowerCase();
+                this.arrSearchData = [...this.arrSearchDataCopy.filter(e=>e.id_recibos.toLowerCase().includes(search) || e.concepto.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                
             }
         },
         formatNum: function(valor){

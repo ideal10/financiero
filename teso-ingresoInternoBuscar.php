@@ -91,7 +91,7 @@
                                 </div>
                                 <div class="form-control justify-between w-25">
                                     <label class="form-label" for=""></label>
-                                    <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
+                                    <button type="button" class="btn btn-primary" @click="search('internos')">Buscar</button>
                                 </div>
                             </div>
                             <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>
