@@ -513,7 +513,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(60,4,formatNum($floatExtractBanco),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(60,4,formatNum($floatExtractBanco, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
 				$pdf->SetFont('Helvetica','b',9);
@@ -521,7 +521,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(25,4,formatNum($floatSaldoInicial),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(25,4,formatNum($floatSaldoInicial, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
 				$pdf->SetFont('Helvetica','b',9);
@@ -529,7 +529,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(25 ,4,formatNum($floatSaldoFinal),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(25 ,4,formatNum($floatSaldoFinal, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
@@ -544,7 +544,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(22,4,formatNum($floatDebitoNoConciliado),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(22,4,formatNum($floatDebitoNoConciliado, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(153,221,255);
 				$pdf->SetFont('helvetica','B',9);
 				$pdf->SetTextColor(0,0,0);
@@ -552,7 +552,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(22,4,formatNum($floatCreditoNoConciliado),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(22,4,formatNum($floatCreditoNoConciliado, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(153,221,255);
 				$pdf->SetFont('helvetica','B',9);
 				$pdf->SetTextColor(0,0,0);
@@ -560,7 +560,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(25,4,formatNum($floatDebitoConciliado),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(25,4,formatNum($floatDebitoConciliado, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(153,221,255);
 				$pdf->SetFont('helvetica','B',9);
 				$pdf->SetTextColor(0,0,0);
@@ -568,7 +568,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(25,4,formatNum($floatCreditoConciliado),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(25,4,formatNum($floatCreditoConciliado, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
@@ -577,7 +577,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(60,4,formatNum($floatExtractoCalculado),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(60,4,formatNum($floatExtractoCalculado, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
 				$pdf->SetFont('Helvetica','b',9);
@@ -585,7 +585,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFont('Helvetica','',9);
-				$pdf->MultiCell(25,4,formatNum($floatDiferencia),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(25,4,formatNum($floatDiferencia, 2),"RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->SetFillColor(51, 153, 204);
 				$pdf->SetTextColor(255,255,255);
 				$pdf->SetFont('Helvetica','b',9);
@@ -633,8 +633,8 @@
 						$pdf->MultiCell(25,$height,$data['nombre_tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(35,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(15,$height,$data['periodo_format'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(20,$height,formatNum($data['debito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(20,$height,formatNum($data['credito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(20,$height,formatNum($data['debito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(20,$height,formatNum($data['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->ln();
 						$fill = !$fill;
 						if($pdf->GetY()>230){
@@ -648,8 +648,8 @@
 
 					$pdf->SetFillColor(255,255,255);
 					$pdf->SetTextColor(0,0,0);
-					$pdf->MultiCell(20,4,formatNum($floatTotalDebito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(20,4,formatNum($floatTotalCredito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(20,4,formatNum($floatTotalDebito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(20,4,formatNum($floatTotalCredito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 				}
 				if(!empty($arrConciliados) && $strType =="true"){
 					$floatTotalDebito = 0;
@@ -694,8 +694,8 @@
 						$pdf->MultiCell(25,$height,$data['nombre_tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(35,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(15,$height,$data['periodo_format'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(20,$height,formatNum($data['debito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(20,$height,formatNum($data['credito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(20,$height,formatNum($data['debito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(20,$height,formatNum($data['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->ln();
 						$fill = !$fill;
 						if($pdf->GetY()>230){
@@ -709,8 +709,8 @@
 
 					$pdf->SetFillColor(255,255,255);
 					$pdf->SetTextColor(0,0,0);
-					$pdf->MultiCell(20,4,formatNum($floatTotalDebito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(20,4,formatNum($floatTotalCredito),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(20,4,formatNum($floatTotalDebito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(20,4,formatNum($floatTotalCredito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 				}
 				$pdf->ln();
 				if (!empty($arrNotas)) {
@@ -742,8 +742,8 @@
 						$pdf->MultiCell(30,$height,$nota['tiponota'] == 'G'  ? "Observación General" : $nota['nom_comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(10,$height,$nota['num_comprobante'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(75,$height,$nota['nota'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(25,$height,formatNum($nota['debito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-						$pdf->MultiCell(25,$height,formatNum($nota['credito']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(25,$height,formatNum($nota['debito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+						$pdf->MultiCell(25,$height,formatNum($nota['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$conta++;
 						$pdf->ln();
 						$fill = !$fill;
