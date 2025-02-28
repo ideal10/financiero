@@ -79,7 +79,11 @@
                             <div class="d-flex w-75">
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>
-                                    <input type="search" placeholder="Buscar por ingreso, concepto o cedula" v-model="txtSearch">
+                                    <input 
+                                        type="search" 
+                                        placeholder="Buscar por ingreso, concepto o cedula" 
+                                        @keyup="search('internos')"
+                                        v-model="txtSearch">
                                 </div>
                                 <div class="form-control w-25">
                                     <label class="form-label " for="">Fecha inicial:</label>
@@ -91,7 +95,7 @@
                                 </div>
                                 <div class="form-control justify-between w-25">
                                     <label class="form-label" for=""></label>
-                                    <button type="button" class="btn btn-primary" @click="search('internos')">Buscar</button>
+                                    <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
                                 </div>
                             </div>
                             <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>

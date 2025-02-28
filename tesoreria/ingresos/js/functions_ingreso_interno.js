@@ -139,6 +139,7 @@ var app = new Vue({
             this.arrSearchData = objData;
             this.arrSearchDataCopy = objData;
             this.txtResultados = this.arrSearchData.length;
+            this.search('internos');
             this.isLoading = false;
         },
         editItem:function(id){

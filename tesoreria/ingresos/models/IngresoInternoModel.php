@@ -357,7 +357,7 @@
             FROM tesosinreciboscaja tr
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
-            AND (tsr.concepto like '$search%' OR tr.id_recibos like '$search%') AND tr.tipo_mov='101'
+            AND tr.tipo_mov='101'
             ORDER BY tr.id_recibos DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
