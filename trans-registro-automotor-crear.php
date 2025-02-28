@@ -67,6 +67,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
+                    
                 </div>
             </nav>
             <article class="bg-white">
@@ -93,12 +94,12 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Propietario<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik" v-model="documentPropietario" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
+                                <input type="text" class="colordobleclik" v-model="propietarioDocument" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
                             </div>
 
                             <div class="form-control justify-between">
                                 <label class="form-label m-0" for=""></label>
-                                <input type="text" v-model="namePropietario" readonly>
+                                <input type="text" v-model="propietarioName" readonly>
                             </div>
                         </div>
 
@@ -108,29 +109,29 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Clase vehiculo<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" readonly>
+                                    <input type="text" class="colordobleclik" v-model="claseName" @dblclick="desplegarModal('Clases')" readonly>
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Marca<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" readonly>
+                                    <input type="text" class="colordobleclik" v-model="marcaName" @dblclick="desplegarModal('Marcas')" readonly>
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Linea<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" readonly>
+                                    <input type="text" class="colordobleclik" v-model="lineaName" @dblclick="desplegarModal('Lineas')" readonly>
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Tipo combustible<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" readonly>
+                                    <input type="text" class="colordobleclik" v-model="combustibleName" @dblclick="desplegarModal('Combustibles')" readonly>
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Color<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" readonly>
+                                    <input type="text" class="colordobleclik" v-model="colorName" @dblclick="desplegarModal('Colores')" readonly>
                                 </div> 
                             </div>
                         </div>
@@ -139,74 +140,80 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modelo<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="text-center">
+                                    <input type="text" v-model="modeloName">
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cilindrada CC<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik">
+                                    <input type="text" class="colordobleclik" v-model="cilindrajeName" @dblclick="desplegarModal('Cilindrajes')" readonly>
                                 </div>  
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Capacidad de carga<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik">
+                                    <label class="form-label m-0" for="">Capacidad de carga (Kg)<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" class="colordobleclik" v-model="capacidadName" @dblclick="desplegarModal('Capacidades')" readonly>
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Blindaje<span class="text-danger fw-bolder">*</span></label>
-                                    <select>
-                                        <option value="N">No</option>
-                                        <option value="S">Si</option>
-                                    </select>
+                                    <label class="form-label m-0" for="">Cantidad pasajeros<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" class="colordobleclik" v-model="ocupantesName" @dblclick="desplegarModal('Ocupantes')" readonly>
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Fecha resolución<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="date">
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Desmonte blindaje<span class="text-danger fw-bolder">*</span></label>
-                                    <select>
-                                        <option value="N">No</option>
-                                        <option value="S">Si</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Fecha resolución<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="date">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-flex">
-                            <div class="d-flex w-50">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Potencia HP<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik">
+                                    <label class="form-label m-0" for="">Potencia/HP<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" class="colordobleclik" v-model="potenciaName" @dblclick="desplegarModal('Potencias')" readonly>
                                 </div>     
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Tipo de público<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik">
+                                    <input type="text" class="colordobleclik" v-model="tipoPublicoName" @dblclick="desplegarModal('Tipo Publicos')" readonly>
                                 </div>     
                             </div>
                         </div>
 
-                        <h2 class="titulos m-0">Carrocería</h2>
-
                         <div class="d-flex">
-                            <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Codigo<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik">
+                            <div class="d-flex w-50">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Carrocería<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" class="colordobleclik" v-model="carroceriaName" @dblclick="desplegarModal('Carrocerias')" readonly>
+                                </div>
+
+                                <div class="form-control">
+                                <label class="form-label m-0" for="">Vehiculo antiguo<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="vehiculoAntiguo">
+                                        <option value="N">No</option>
+                                        <option value="S">Si</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Blindaje<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="blindaje">
+                                        <option value="N">No</option>
+                                        <option value="S">Si</option>
+                                    </select>
+                                </div>
                             </div>
 
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Tipo<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text">
+                            <div class="d-flex w-50">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fecha resolución</label>
+                                    <input type="date" class="text-center" v-model="fechaBlindaje">
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Desmonte blindaje<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="desmontajeBlindaje">
+                                        <option value="N">No</option>
+                                        <option value="S">Si</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fecha resolución</label>
+                                    <input type="date" class="text-center" v-model="fechaDesmontaje">
+                                </div>
                             </div>
                         </div>
 
@@ -216,24 +223,24 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Número de motor<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text">
+                                    <input type="text" v-model="numeroMotor">
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Número de chasis<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text">
+                                    <input type="text" v-model="numeroChasis">
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Número de serie<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text">
+                                    <input type="text" v-model="numeroSerie">
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Número de VIN<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text">
+                                    <input type="text" v-model="numeroVin">
                                 </div>
                             </div>
                         </div>
@@ -355,6 +362,49 @@
                         </div>
                     </div>
                 </div>
+
+                <div v-show="modalCaracterizacion" class="modal">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">{{ titleCaracterizacion }}</h5>
+                                <button type="button" @click="modalCaracterizacion=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearchCaracterizacion" @keyup="filterArray(accionCaracterizacion)" placeholder="Busca por nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>Item</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-show="arrCaracterizacion.length == 0">
+                                                <td colspan="2">
+                                                    <div style="text-align: center; font-size:large" class="h4 text-center">
+                                                        Utilice los filtros para buscar información.
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr v-for="(data,index) in arrCaracterizacion" :key="index" @click="fillForm(accionCaracterizacion, data)">
+                                                <td class="text-center w-15">{{ data.id }}</td>
+                                                <td>{{ data.nombre }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </article>
         </section>
 
