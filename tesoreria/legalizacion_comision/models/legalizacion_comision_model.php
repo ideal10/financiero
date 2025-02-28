@@ -108,13 +108,13 @@
             }
         }
 
-        public function insert_det($items, $consecutivo, $codRp, $vigencia, $beneficiario) {
+        public function insert_det($items, $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion) {
             $sql = "INSERT INTO teso_legalizacion_det (consec_legalizacion, tercero, concepto, cuenta_contable, valor) VALUES (?, ?, ?, ?, ?)";
             foreach ($items as $item) {
                 $data = array($consecutivo, $item["documento"], $item["codigo"], $item["cuenta"], $item["valor"]);
                 $id = $this->insert($sql, $data);
                 if ($id > 0) {
-                    $this->insert_cont_det($item["documento"], $item["cuenta"], $item["concepto"], $item["valor"], $consecutivo, $codRp, $vigencia, $beneficiario);
+                    $this->insert_cont_det($item["documento"], $item["cuenta"], $item["concepto"], $item["valor"], $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion);
                 }
             }
         }
@@ -125,9 +125,11 @@
             $this->insert($sql, $data);
         }
 
-        private function insert_cont_det($tercero, $cuenta, $concepto, $valor, $consecutivo, $rp, $vigencia, $docBeneficiario) {
-            $sql_radicar_destino = "SELECT cuenta_debito, seccion_presupuestal FROM ccpetdc_detalle WHERE idrp = $rp AND vigencia = $vigencia";
-            $row_radicar_destino = $this->select($sql_radicar_destino);
+        private function insert_cont_det($tercero, $cuenta, $concepto, $valor, $consecutivo, $rp, $vigencia, $docBeneficiario, $obligacion) {
+            $sqlrObligacion = "SELECT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = $obligacion and estado = 'S'";
+            //$sql_radicar_destino = "SELECT cuenta_debito, seccion_presupuestal FROM ccpetdc_detalle WHERE idrp = $rp AND vigencia = $vigencia";
+
+            $row_radicar_destino = $this->select($sqlrObligacion);
             $cuentaCred = $row_radicar_destino["cuenta_debito"];
 
             $sql_centro_costo = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp  = '$row_radicar_destino[seccion_presupuestal]'";

@@ -49,7 +49,7 @@
 
                 $result = $this->insert_cab($form);
                 if ($result["id"] > 0) {
-                    $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario);
+                    $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario, $form["codObligacion"]);
                     $arrResponse = array(
                         "id" => $result["consecutivo"],
                         "status" => true,
