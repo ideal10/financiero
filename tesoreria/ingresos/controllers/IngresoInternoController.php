@@ -10,7 +10,8 @@
                 $arrResponse = array(
                     "liquidaciones"=>$this->selectLiquidaciones(),
                     "ingresos_reversar"=>$this->selectIngresosReversar(),
-                    "cuentas"=>getCuentasBancos()
+                    "cuentas"=>getCuentasBancos(),
+                    "mediosDePago" => getMediosDePago()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -24,6 +25,8 @@
                     $arrData = json_decode($_POST['data'],true);
                     $arrBanco = json_decode($_POST['cuenta'],true);
                     $strMov = strClean($_POST['mov']);
+                    $isSsf = $_POST['is_ssf'] == "true" ? 1 : 2;
+
                     if($strMov == "101"){
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
                             if(!empty($arrData)){
@@ -40,9 +43,9 @@
                                     if(empty($request)){
                                         $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
                                         if($request > 0){
-                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
+                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId, $isSsf);
                                             if($requestRecibo > 0){
-                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
+                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
                                                 if($requestDet > 0){
                                                     $this->updateRecaudo($arrData['codigo']);
                                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
@@ -123,7 +126,7 @@
                         if(count($request) > 1){
                             $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
                         }
-                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),"cuentas"=>getCuentasBancos());
+                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),"cuentas"=>getCuentasBancos(),"mediosDePago" => getMediosDePago());
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
                     }

@@ -103,9 +103,12 @@
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-model="selectRecaudo">
-                                                <option value="caja">Caja</option>
+                                            <select v-show="!isSsf" v-model="selectRecaudo">
+                                                <!-- <option value="caja">Caja</option> -->
                                                 <option value="banco">Banco</option>
+                                            </select>
+                                            <select v-show="isSsf" v-model="selectRecaudo">
+                                                <option value="banco">Medio de pago</option>
                                             </select>
                                         </div>
                                     </div>
@@ -113,7 +116,7 @@
                                         <div class="form-control">
                                             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
-                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="isModalCuenta=true" @change="search('cod_cuenta')" >
+                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="modalPago" @change="search('cod_cuenta')" >
                                                 <input type="text" :value="objCuenta.nombre" disabled>
                                             </div>
                                         </div>
@@ -299,6 +302,42 @@
                                     <tbody>
                                         <tr  v-for="(data,index) in arrCuentasCopy" :key="index" @dblclick="selectItem(data,'modal_cuenta')">
                                             <td>{{data.cuenta_banco}}</td>
+                                            <td>{{data.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalMedioDePago" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar Medios de pago</h5>
+                            <button type="button" @click="isModalMedioDePago=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchMediosDePago" @keyup="search('modal_medios_de_pago')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosMediosDePago}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Cuenta</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr  v-for="(data,index) in arrMediosDePagoCopy" :key="index" @dblclick="selectItem(data,'modal_cuenta')">
+                                            <td>{{data.cuenta}}</td>
                                             <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>

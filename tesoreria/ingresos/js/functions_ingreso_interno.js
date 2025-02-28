@@ -6,15 +6,19 @@ var app = new Vue({
         return {
             isLoading:false,
             isModalCuenta:false,
+            isModalMedioDePago:false,
             isModal:false,
+            isSsf:false,
             isModalReversar:false,
             txtSearch:"",
             txtSearchReversar:"",
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
+            txtSearchMediosDePago:"",
             txtResultadosliquidacion:0,
             txtResultadosCuenta:0,
             txtResultadosReversar:0,
+            txtResultadosMediosDePago:0,
             txtResultados:0,
             txtTotal:0,
             txtConcepto:"",
@@ -24,6 +28,8 @@ var app = new Vue({
             objRecibo:{id_recibos:"",valor:""},
             arrCuentasCopy:[],
             arrCuentas:[],
+            arrMediosDePago:[],
+            arrMediosDePagoCopy:[],
             arrLiquidacion:[],
             arrLiquidacionCopy:[],
             arrIngresosReversar:[],
@@ -68,6 +74,9 @@ var app = new Vue({
             this.arrCuentas = objData.cuentas;
             this.arrLiquidacionCopy = objData.liquidaciones;
             this.arrCuentasCopy = objData.cuentas;
+            this.arrMediosDePago = objData.mediosDePago;
+            this.arrMediosDePagoCopy = objData.mediosDePago;
+            this.txtResultadosMediosDePago = this.arrMediosDePagoCopy.length;
             this.arrIngresosReversar = objData.ingresos_reversar;
             this.arrIngresosReversarCopy = objData.ingresos_reversar;
             this.txtResultadosReversar = this.arrLiquidacionCopy.length;
@@ -84,8 +93,11 @@ var app = new Vue({
             if(objData.status){
                 this.arrConsecutivos =Array.from(new Set(objData.consecutivos.map(item=>{return JSON.stringify(item)}))).map(item=>{return JSON.parse(item)});
                 this.recibo = objData.data.recibo;
-                this.selectRecaudo = this.recibo.recaudado;
+                this.isSsf = this.recibo.mediopago != 1 ? true : false;
+                this.selectRecaudo = this.isSsf ? "ssf" : "banco";
+                //this.selectRecaudo = this.recibo.recaudado;
                 this.arrCuentas = objData.cuentas;
+                this.arrMediosDePago = objData.mediosDePago;
                 this.txtConsecutivo = this.recibo.id_recibos;
                 this.arrPres = this.recibo.pres;
 
@@ -102,8 +114,11 @@ var app = new Vue({
                     this.objRecibo.id_recibos = this.reversado.id_recibos;
                     this.txtConceptoRev = this.reversado.concepto;
                 }
-                if(this.recibo.recaudado == "banco"){
+                if(this.selectRecaudo == "banco"){
                     const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
+                    this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
+                }else{
+                    const cuenta = this.arrMediosDePago.filter(function(e){return e.medio_pago == app.recibo.mediopago});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }
                 this.arrPres.forEach(e => { app.txtTotalPres+= parseFloat(e.valor)});
@@ -131,6 +146,7 @@ var app = new Vue({
             let search = "";
             if(type == "modal_liquidacion")search = this.txtSearchLiquidacion.toLowerCase();
             if(type == "modal_cuenta")search = this.txtSearchCuenta.toLowerCase();
+            if(type == "modal_medios_de_pago")search = this.txtSearchMediosDePago.toLowerCase();
             if(type == "modal_recibo")search = this.txtSearchReversar.toLowerCase();
             if(type=="cod_liquidacion")search = this.objLiquidacion.codigo;
             if(type=="cod_cuenta")search = this.objCuenta.cuenta_banco;
@@ -143,6 +159,9 @@ var app = new Vue({
             }else if(type=="modal_cuenta"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosCuenta = this.arrCuentasCopy.length;
+            }else if(type=="modal_medios_de_pago"){
+                this.arrMediosDePagoCopy = [...this.arrMediosDePago.filter(e=>e.nombre.toLowerCase().includes(search) || e.cuenta.toLowerCase().includes(search))];
+                this.txtResultadosMediosDePago = this.arrMediosDePagoCopy.length;
             }else if(type=="modal_recibo"){
                 this.arrIngresosReversarCopy = [...this.arrIngresosReversar.filter(e=>e.id_recibos.toLowerCase().includes(search))];
                 this.txtResultadosReversar = this.arrIngresosReversarCopy.length;
@@ -162,11 +181,14 @@ var app = new Vue({
         },
         selectItem:function ({...data},type=""){
             if(type =="modal_liquidacion"){
+                this.isSsf = data.medio_pago == 2 ? true : false;
+                this.objCuenta = {};
                 this.objLiquidacion = data;
                 this.isModal = false;
             }else if(type =="modal_cuenta"){
                 this.objCuenta = data;
                 this.isModalCuenta = false;
+                this.isModalMedioDePago = false;
             }else if(type =="modal_recibo"){
                 this.objRecibo = data;
                 this.isModalReversar = false;
@@ -216,6 +238,7 @@ var app = new Vue({
                     formData.append("cuenta",JSON.stringify(app.objCuenta));
                     formData.append("fecha",app.txtFecha);
                     formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("is_ssf",app.isSsf);
                     formData.append("action","save");
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
@@ -276,6 +299,14 @@ var app = new Vue({
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
+        },
+
+        modalPago(){
+            if(this.isSsf){
+                this.isModalMedioDePago = true;
+            }else{
+                this.isModalCuenta = true;
+            }
         }
     },
 })

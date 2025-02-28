@@ -16,6 +16,8 @@
         private $floatTotal;
         private $strFecha;
         private $strFechaFinal;
+        private $isSsf;
+        
         function __construct(){
             parent::__construct();
         }
@@ -95,24 +97,34 @@
             $request = $this->insert($sql,$arrValues);
             return $request;
         }
-        public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id){
+        public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
             insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$id);
-            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
-            $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
+            $medio_pago = 1;
+            if($isSsf == 1){
+                $this->strCuentaBanco = "";
+                $this->strCuentaCaja = "";
+                $medio_pago = $arrBanco['medio_pago'];
+                
+            }else{
+                $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
+                $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
+            }
+
             $arrFecha = explode("-",$strFecha);
             $this->strFecha = $strFecha;
             $this->floatTotal = $floatTotal;
             $this->intIdComp = $intIdComp;
             $this->intConsecutivo = $intConsecutivo;
             $this->strTipo = $strTipo;
-            $sql="INSERT INTO tesosinreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo)
-            VALUES(?,?,?,?,?,?,?,?,?,?)";
-            $arrValues = [$this->intIdComp,$this->strFecha,$arrFecha[0],$this->intConsecutivo,$this->strTipo,$this->strCuentaCaja,$this->strCuentaBanco,$this->floatTotal,"S","3"];
+            $sql="INSERT INTO tesosinreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo,mediopago)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $arrValues = [$this->intIdComp,$this->strFecha,$arrFecha[0],$this->intConsecutivo,$this->strTipo,$this->strCuentaCaja,$this->strCuentaBanco,$this->floatTotal,"S","3", $medio_pago];
             $request = $this->insert($sql,$arrValues);
             return $request;
         }
-        public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo){
+        public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, int $isSsf){
             $arrFecha = explode("-",$strFecha);
+            $this->isSsf = $isSsf == 1 ? 'SSF' : 'CSF';
             $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
             $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
             $this->strTercero = $strTercero;
@@ -138,7 +150,7 @@
                         $data['codigo_fuente'],
                         $data['cuenta_clasificadora'],
                         $data['codigo_cc'],
-                        "CSF",
+                        $this->isSsf,
                         1
                     ];
                     $resp = $this->insert($sqlPtto,$arrValuesPtto);
@@ -368,7 +380,8 @@
             tr.estado,
             tr.tipo_mov,
             tr.recaudado,
-            tr.cuentabanco
+            tr.cuentabanco,
+            tr.mediopago
             FROM tesosinreciboscaja tr
             LEFT JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo

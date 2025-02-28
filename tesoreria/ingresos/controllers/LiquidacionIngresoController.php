@@ -37,11 +37,12 @@
                                     $strConcepto = $intCausacion == 2 ? "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$strConcepto : $strConcepto;
                                     $strConcepto = strtoupper($strConcepto);
                                     $strTercero = strClean($_POST['tercero']);
+                                    $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
                                     $floatTotal = floatval($_POST['total']);
                                     $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
                                     $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
                                     if($request > 0){
-                                        $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero);
+                                        $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago);
                                         if($request > 0){
                                             $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
                                             if($request > 0){

@@ -109,7 +109,7 @@
             $request = $this->insert($sql,$arrData);
             return $request;
         }
-        public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero){
+        public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
             insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$intConsecutivo);
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
@@ -117,9 +117,9 @@
             $this->floatTotal = $floatTotal;
             $this->strTercero = $strTercero;
             $strYear = explode("-",$strFecha)[0];
-            $sql="INSERT INTO tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado)
-            VALUES(?,?,?,?,?,?,?)";
-            $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S"];
+            $sql="INSERT INTO tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,medio_pago)
+            VALUES(?,?,?,?,?,?,?,?)";
+            $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S",$strMedioPago];
             $request = $this->insert($sql,$arrData);
             return $request;
         }

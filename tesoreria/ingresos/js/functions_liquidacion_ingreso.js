@@ -49,7 +49,9 @@ var app = new Vue({
             txtFechaFinal:new Date().toISOString().split("T")[0],
             txtConsecutivo: 0,
             txtStatus:"S",
-            arrExportData:[]
+            arrExportData:[],
+
+            selectMedioPago: '',
         }
     },
     mounted() {
@@ -104,6 +106,7 @@ var app = new Vue({
                 this.txtFecha = recibo.fecha;
                 this.txtConcepto = recibo.concepto;
                 this.txtStatus = recibo.estado;
+                this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
                 const arrDet = recibo.det;
                 arrDet.forEach(e => {
@@ -239,6 +242,10 @@ var app = new Vue({
                     Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
                     return false;
                 }
+                if(this.selectMedioPago == ""){
+                    Swal.fire("Atencion!","Debe escoger el medio de pago.","warning");
+                    return false;
+                }
             }else{
                 if(this.objRev.codigo ==""){
                     Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
@@ -271,6 +278,7 @@ var app = new Vue({
                     formData.append("mov",app.selectMovimiento);
                     formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("mediopago", app.selectMedioPago)
                     formData.append("action","save");
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});

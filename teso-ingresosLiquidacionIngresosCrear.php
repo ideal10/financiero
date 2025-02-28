@@ -101,6 +101,13 @@
                                     <option value="2">No</option>
                                 </select>
                             </div>
+                            <div class="form-control w-25">
+                                <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectMedioPago">
+                                    <option value="CSF">Con SF</option>
+                                    <option value="SSF">Sin SF</option>
+                                </select>
+                            </div>
                             <div class="form-control">
                                 <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                                 <div class="d-flex">

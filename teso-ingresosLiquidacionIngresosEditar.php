@@ -118,6 +118,13 @@
                                     <label class="form-label">Fecha:</label>
                                     <input type="date" :value="txtFecha" disabled>
                                 </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectMedioPago" disabled>
+                                        <option value="CSF">Con SF</option>
+                                        <option value="SSF">Sin SF</option>
+                                    </select>
+                                </div>
                                 <div class="form-control">
                                     <label class="form-label">Tercero:</label>
                                     <div class="d-flex">

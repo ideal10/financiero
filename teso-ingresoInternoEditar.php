@@ -120,10 +120,14 @@
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label">Recaudado en:</label>
-                                            <select :value="selectRecaudo" disabled>
-                                                <option value="caja">Caja</option>
+                                            <select v-show="!isSsf" v-model="selectRecaudo">
+                                                <!-- <option value="caja">Caja</option> -->
                                                 <option value="banco">Banco</option>
                                             </select>
+                                            <select v-show="isSsf" v-model="selectRecaudo">
+                                                <option value="ssf">Medio de pago</option>
+                                            </select>
+                                           
                                         </div>
                                     </div>
                                     <div class="d-flex w-50" v-if="selectRecaudo=='banco'">
@@ -135,6 +139,16 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="d-flex w-50" v-if="selectRecaudo=='ssf'">
+                                        <div class="form-control">
+                                            <label class="form-label">Cuenta:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25" :value="objCuenta.cuenta_banco" disabled>
+                                                <input type="text" :value="objCuenta.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                 </div>
                                 <div class="d-flex">
                                     <div class="d-flex w-50">
