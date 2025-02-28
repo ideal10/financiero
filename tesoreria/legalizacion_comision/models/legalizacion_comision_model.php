@@ -139,9 +139,9 @@
             $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             //Debito
-            $dataDeb = array("$this->tipoComprobante $consecutivo", $cuenta, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia");
+            $dataDeb = array("$this->tipoComprobante $consecutivo", $cuenta, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia");
             // Credito
-            $dataCred = array("$this->tipoComprobante $consecutivo", $cuentaCred, $tercero, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia");
+            $dataCred = array("$this->tipoComprobante $consecutivo", $cuentaCred, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia");
 
             $this->insert($sql, $dataDeb);
             $this->insert($sql, $dataCred);
