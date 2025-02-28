@@ -5,8 +5,11 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    class ServiciosModel extends Mysql{
-
+    class RecaudosModel extends Mysql{
+        private $intConsecutivo;
+        private $intPaginas;
+        private $intPaginaNow;
+        private $intInicio;
         function __construct(){
             parent::__construct();
         }
@@ -145,7 +148,7 @@
             d.fuente
             FROM trans_servicios_det d
             LEFT JOIN cuentasingresosccpetseleccionadas c
-            ON d.cuentapres = c.codigo
+            ON d.cuentapres = c.codigo COLLATE utf8mb4_general_ci
             WHERE d.codigo = '$codigo'";
             if($flag){
                 $request = $this->select_all($sql);
@@ -264,6 +267,60 @@
                 FROM cuentasingresosccpetseleccionadas
                 WHERE nombre like '$search%' OR codigo like '$search%'")['total'];
             return $request;
+        }
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strSearch){
+            $opcionTercero = [
+                '' => 'OTROS',
+                'D' => 'DEPARTAMENTAL',
+                'M' => 'MUNICIPAL',
+                'N' => 'NACIONAL',
+            ];
+            $this->intPaginas = $intPaginas;
+            $this->intPaginaNow = $intPaginaNow;
+            $limit ="";
+            $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
+            if($this->intPaginas != 0){
+                $limit = " LIMIT $this->intInicio,$this->intPaginas";
+            }
+            $sql="SELECT i.codigo, i.tipo,i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta
+            FROM trans_servicios i
+            INNER JOIN trans_servicios_det d
+            ON i.codigo = d.codigo
+            WHERE i.estado<> '' AND d.modulo = '14'
+            AND (i.nombre LIKE '$strSearch%' OR i.codigo LIKE '$strSearch%')
+            GROUP BY i.codigo ORDER BY i.codigo  ASC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM trans_servicios i
+            INNER JOIN trans_servicios_det d
+            ON i.codigo = d.codigo
+            WHERE i.estado<> '' AND d.modulo = '14'
+            AND (i.nombre LIKE '$strSearch%' OR i.codigo LIKE '$strSearch%')
+            GROUP BY i.codigo";
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            $request = $this->select_all($sql);
+            $total =count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
+                $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;
+                if($request[$i]['tipo'] == "S"){
+                    $request[$i]['estado_cuenta'] = $this->validCuenta($request[$i]['cuentapres']);
+                    $request[$i]['concepto'] = $this->selectConcepto($request[$i]['concepto']);
+                }else{
+                    $request[$i]['concepto'] = "-";
+                }
+            }
+
+            return array("data"=>$request,"total"=>$totalPages);
+        }
+        public function validCuenta($cuenta){
+            $sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";
+            $request = $this->select_all($sql);
+            $estado = 1;
+            if(empty($request)) $estado = 2;
+            return $estado;
         }
 
     }

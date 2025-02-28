@@ -1,4 +1,4 @@
-const URL ='transporte/controllers/ServiciosController.php';
+const URL ='transporte/controllers/RecaudosController.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -31,6 +31,7 @@ var app = new Vue({
             intTotalPorcentaje:0,
             strSearch:"",
             strNombre:"",
+            strBuscar:"",
             arrConceptos:[],
             arrModalCuentas:[],
             arrModalServicios:[],
@@ -40,6 +41,7 @@ var app = new Vue({
             arrDetalleIngreso:[],
             arrDetalleFuentes:[],
             arrSecciones:[],
+            arrData:[],
             objCuenta:{"codigo":"","nombre":""},
             objServicio:{"codigo":"","nombre":""},
             objBienes:{"codigo":"","nombre":""},
@@ -47,6 +49,11 @@ var app = new Vue({
             objFuente:{"codigo":"","nombre":""},
             objFuenteComp:{"codigo":"","nombre":""},
             fuenteComp:"",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
         }
     },
     mounted() {
@@ -145,44 +152,32 @@ var app = new Vue({
                 this.getTotalPorcentaje();
             }else{
                 let consecutivo = objData.consecutivo;
-                window.location.href='teso-ingresosOtrosTributosEditar.php?id='+consecutivo;
+                window.location.href='trans-recaudo-impuesto-editar?id='+consecutivo;
             }
 
         },
-        search: async function(option=""){
-            let search = "";
-            if(option=="modal_cuenta")search = this.strSearch;
-            if(option=="modal_servicio")search = this.strSearch;
-            if(option=="modal_bienes")search = this.strSearch;
-            if(option=="modal_cuin")search = this.strSearch;
-            if(option=="modal_fuente")search = this.strSearch;
-
-            let formData = new FormData();
+        getSearch:async function (intPagina=1){
+            this.intPagina = intPagina;
+            const formData = new FormData();
             formData.append("action","search");
-            formData.append("search",this.strSearch);
-
+            formData.append("buscar",this.strBuscar);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-
-            if(option=="modal_cuenta"){
-                this.arrModalCuentas = objData.modal_cuentas.data;
-                this.intResults = objData.modal_cuentas.results;
-            }else if(option=="modal_servicio"){
-                this.arrModalServicios = objData.modal_servicios.data;
-                this.intResultsServicios = objData.modal_servicios.results;
-            }else if(option=="modal_bienes"){
-                this.arrModalBienes = objData.modal_bienes.data;
-                this.intResultsBienes = objData.modal_bienes.results;
-            }else if(option=="modal_cuin"){
-                this.arrModalCuin = objData.modal_cuin.data;
-                this.intResultsCuin = objData.modal_cuin.results;
-            }else if(option=="modal_fuente"){
-                this.arrModalFuente = objData.modal_fuente.data;
-                this.intResultsFuente = objData.modal_fuente.results;
-            }
-
             this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         selectItem: async function(item,type){
             if(type == "cuenta"){
@@ -441,20 +436,20 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    //vueContext.isLoading = true;
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData =  await response.json();
-                    //vueContext.isLoading = false;
+                    app.isLoading = false;
                     if(objData.status){
-                        // if(objData.id && app.txtConsecutivo == 0){
-                        //     Swal.fire("Guardado",objData.msg,"success");
-                        //     vueContext.isLoading = false;
-                        //     setTimeout(function(){
-                        //         window.location.href="teso-ingresosOtrosTributosEditar.php?id="+objData.consecutivo;
-                        //     },1500);
-                        // }else{
-                        //     app.getEdit();
-                        // }
+                        if(objData.id && app.txtConsecutivo == 0){
+                            Swal.fire("Guardado",objData.msg,"success");
+                            vueContext.isLoading = false;
+                            setTimeout(function(){
+                                window.location.href="trans-recaudo-impuesto-editar.php?id="+objData.consecutivo;
+                            },1500);
+                        }else{
+                            app.getEdit();
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -488,7 +483,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='teso-ingresosOtrosTributosEditar?id='+id;
+           window.location.href='trans-recaudo-impuesto-editar?id='+id;
         },
     },
     computed:{

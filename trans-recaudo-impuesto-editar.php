@@ -46,7 +46,7 @@
                     <tr><?php menu_desplegable("teso");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1">
-                    <button type="button" @click="window.location.href='teso-ingresosOtrosTributosCrear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-recaudo-impuesto-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -60,7 +60,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosOtrosTributosBuscar'"  class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-recaudo-impuesto-buscar'"  class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 -960 960 960">
@@ -69,7 +69,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" onclick="mypop=window.open('teso-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" onclick="mypop=window.open('trans-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 -960 960 960">
@@ -78,7 +78,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='teso-ingresosOtrosTributosBuscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-recaudo-impuesto-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path
@@ -90,9 +90,9 @@
             </nav>
             <article class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Editar ingreso</h2>
+                    <h2 class="titulos m-0">Editar recaudo impuesto</h2>
                     <div ref="rTabs" class="nav-tabs p-1">
-                        <div class="nav-item active" @click="showTab(1)">Ingresos</div>
+                        <div class="nav-item active" @click="showTab(1)">Impuesto</div>
                         <div class="nav-item" v-if="selectSimple == 'S'" @click="showTab(2)">Fuentes</div>
                     </div>
                     <div ref="rTabsContent" class="nav-tabs-content">
@@ -587,8 +587,7 @@
                 </transition>
             </div>
         </section>
-
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="tesoreria/otros_tributos/js/functions_ingresos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_recaudos.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

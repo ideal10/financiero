@@ -1,9 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
-    require_once '../models/ServiciosModel.php';
+    require_once '../models/RecaudosModel.php';
     session_start();
 
-    class ServiciosController extends ServiciosModel{
+    class RecaudosController extends RecaudosModel{
         public function getData(){
             if(!empty($_SESSION)){
                 //$request['consecutivo'] = $this->selectConsecutivo();
@@ -157,12 +157,12 @@
                     $request['modal_bienes'] = $this->selectBienes($_POST['search']);
                     $request['modal_cuin'] = $this->selectCuin($_POST['search']);
                     $request['modal_fuente'] = $arrFuentes;
-                    $request['consecutivos'] = getConsecutivos("tesoingresos","codigo");
+                    $request['consecutivos'] = getConsecutivos("trans_servicios","codigo");
                     $request['secciones']=$arrSecciones;
                     $request['status']=true;
 
                 }else{
-                    $data = getConsecutivos("tesoingresos","codigo");
+                    $data = getConsecutivos("trans_servicios","codigo");
                     $request['status']=false;
                     $request['consecutivo'] = $data[count($data)-1]['id'];
                 }
@@ -172,13 +172,19 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
-                if($_POST){
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strSearch = strClean($_POST['search']);
-                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strSearch = ucfirst(strtolower(replaceChar(strClean($_POST['buscar']))));
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strSearch);
+                $arrData = $request['data'];
+                $totalPaginas = $request['total'];
+                $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $totalPaginas) {
+                    $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
+                $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
+                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -192,9 +198,9 @@
     }
 
     if($_POST){
-        $obj = new ServiciosController();
+        $obj = new RecaudosController();
         if($_POST['action']=="search"){
-            $obj->search();
+            $obj->getSearch();
         }else if($_POST['action']=="get"){
             $obj->getData();
         }else if($_POST['action'] =="clasificador"){
