@@ -12,28 +12,18 @@ var app = new Vue({
             inputFile:"",
             intVigencia:new Date().getFullYear(),
             strBuscar:"",
-            selectTipo:"",
-            selectClase:"",
-            selectMarca:"",
-            selectLinea:"",
-            selectModelo:"",
+            selectPeriodo:"",
             selectVigencia:"",
             selectPorPagina:25,
             arrData:[],
-            arrTipos:[],
-            arrClases:[],
-            arrClasesCopy:[],
-            arrMarcas:[],
-            arrMarcasCopy:[],
-            arrLineas:[],
-            arrLineasCopy:[],
-            arrModelos:[],
+            arrPeriodos:[],
             arrVigencias:[],
             arrBotones:[],
+            strPlaca:"",
         }
     },
     mounted() {
-        //this.getInitial();
+        this.getInitial();
     },
     methods: {
         getInitial:async function (){
@@ -42,11 +32,7 @@ var app = new Vue({
             formData.append("action","get");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrTipos = objData.tipos;
-            this.arrClases = objData.clases;
-            this.arrMarcas = objData.marcas;
-            this.arrModelos = objData.modelos;
-            this.arrLineas = objData.lineas;
+            this.arrPeriodos = objData.periodos;
             this.arrVigencias = objData.vigencias;
         },
         getSearch:async function (intPagina=1){
@@ -56,11 +42,8 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("buscar",this.strBuscar);
-            formData.append("tipo",this.selectTipo);
-            formData.append("clase",this.selectClase);
-            formData.append("marca",this.selectMarca);
-            formData.append("linea",this.selectLinea);
-            formData.append("modelo",this.selectModelo);
+            formData.append("placa",this.strPlaca);
+            formData.append("periodo",this.selectPeriodo);
             formData.append("vigencia",this.selectVigencia);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -99,10 +82,6 @@ var app = new Vue({
                 Swal.fire("Error","Debe subir el archivo.","error");
                 return false;
             }
-            if(this.intVigencia == "" || this.intVigencia <= 0){
-                Swal.fire("Error","Debe subir el archivo.","error");
-                return false;
-            }
             let file = inputFile[0];
             let arrNombre = file.name.split(".");
             let extension = arrNombre[arrNombre.length-1];
@@ -113,7 +92,6 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","upload");
             formData.append("file",file);
-            formData.append("vigencia",this.intVigencia);
             Swal.fire({
                 title:"¿Estás segur@ de cargar?",
                 text:"",
@@ -131,7 +109,7 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        await app.getInitial();
+                        //await app.getInitial();
                         app.isModal = false;
                     }else{
                         Swal.fire("Error",objData.msg,"error");

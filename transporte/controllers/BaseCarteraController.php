@@ -1,96 +1,113 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/BaseGravableModel.php';
+    require_once '../models/BaseCarteraModel.php';
 
     session_start();
-    class BaseGravableController extends BaseGravableModel{
+    class BaseCarteraController extends BaseCarteraModel{
         public function upload(){
             if(!empty($_SESSION)){
-                //$this->resetTables();exit;
-
-                $intVigencia = intval($_POST['vigencia']);
                 $tmpfname = $_FILES['file']['tmp_name'];
                 $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
+                $intVigencia = strClean($sheet->getCell("B2")->getValue());
                 $lastRow = $sheet->getHighestRow();
-                $arrData = [];
                 $this->delete("DELETE FROM trans_cartera WHERE vigencia = $intVigencia");
                 //Formatos
                 for ($i=2; $i < $lastRow ; $i++) {
-                    $strPlaca = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("C$i")->getValue()))));
+                    $strPlaca = strtoupper(replaceChar(strClean($sheet->getCell("C$i")->getValue())));
                     $strVigencia = strClean($sheet->getCell("B$i")->getValue());
                     $strPeriodo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AL$i")->getValue()))));
-                    $intAvaluo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("E$i")->getValue()))));
-                    $intValorDescuento = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F$i")->getValue()))));
-                    $intValorInteres = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("G$i")->getValue()))));
-                    $intValorPago = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("J$i")->getValue()))));
-                    $intValorSinDescuento = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("N$i")->getValue()))));
-                    $intValorDescMatricula = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("P$i")->getValue()))));
-                    $intValorSancion = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("Q$i")->getValue()))));
-                    $intValorDepartamento = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("U$i")->getValue()))));
-                    $intValorMunicipio = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("V$i")->getValue()))));
-                    $intValorInteresTotal = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AN$i")->getValue()))));
-                    $intValorSancionTotal = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AO$i")->getValue()))));
-                    $intValorAnterior = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("R$i")->getValue()))));
-                    $intValorSaldoPagar = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("S$i")->getValue()))));
-                    $intValorSaldoFavor = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("W$i")->getValue()))));
-                    $intSemaforizacion = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("T$i")->getValue()))));
-                    $strDocumento = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AQ$i")->getValue()))));
+                    $intAvaluo = intval(str_replace([",","$"],"",$sheet->getCell("E$i")->getValue()));
+                    $intValorDescuento = intval(str_replace([",","$"],"",$sheet->getCell("F$i")->getValue()));
+                    $intValorInteres = intval(str_replace([",","$"],"",$sheet->getCell("G$i")->getValue()));
+                    $intValorPago = intval(str_replace([",","$"],"",$sheet->getCell("J$i")->getValue()));
+                    $intValorSinDescuento = intval(str_replace([",","$"],"",$sheet->getCell("N$i")->getValue()));
+                    $intValorDescMatricula = intval(str_replace([",","$"],"",$sheet->getCell("P$i")->getValue()));
+                    $intValorSancion = intval(str_replace([",","$"],"",$sheet->getCell("Q$i")->getValue()));
+                    $intValorDepartamento =intval($sheet->getCell("U$i")->getValue());
+                    $intValorMunicipio = intval($sheet->getCell("V$i")->getValue());
+                    $intValorInteresTotal = intval(str_replace([",","$"],"",$sheet->getCell("AN$i")->getValue()));
+                    $intValorSancionTotal = intval(str_replace([",","$"],"",$sheet->getCell("AO$i")->getValue()));
+                    $intValorAnterior = intval(str_replace([",","$"],"",$sheet->getCell("R$i")->getValue()));
+                    $intValorSaldoPagar = intval(str_replace([",","$"],"",$sheet->getCell("S$i")->getValue()));
+                    $intValorSaldoFavor = intval(str_replace([",","$"],"",$sheet->getCell("W$i")->getValue()));
+                    $intSemaforizacion = intval($sheet->getCell("T$i")->getValue());
+                    $strDocumento = strtoupper(replaceChar(strClean($sheet->getCell("AQ$i")->getValue())));
                     $strNombre = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AP$i")->getValue()))));
-                    $intPorcentajeDescuento = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("X$i")->getValue()))));
-                    $intPorcentajeInteres = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("Y$i")->getValue()))));
-                    $intModelo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("Z$i")->getValue()))));
-                    $strAntiguo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AC$i")->getValue()))));
-                    $strBlindado = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AE$i")->getValue()))));
+                    $intPorcentajeDescuento = floatval($sheet->getCell("X$i")->getValue());
+                    $intPorcentajeInteres = floatval($sheet->getCell("Y$i")->getValue());
+                    $intModelo = intval($sheet->getCell("Z$i")->getValue());
+                    $strAntiguo = strtoupper(replaceChar(strClean($sheet->getCell("AC$i")->getValue())));
+                    $strBlindado = strtoupper(replaceChar(strClean($sheet->getCell("AE$i")->getValue())));
                     $strCilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AF$i")->getValue()))));
                     $strCarroceria = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AJ$i")->getValue()))));
-                    $intIdCarroceria = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AB$i")->getValue()))));
-                    $intTarifa = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("K$i")->getValue()))));
-                    $intDiasInteres = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("H$i")->getValue()))));
-                    $strEstado = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("L$i")->getValue()))));
-                    $strFechaTransaccion = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("M$i")->getValue()))));
-                    $strFechaRadicacion = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AR$i")->getValue()))));
-
-
-                    // $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
-                    // $colModelo = "M";
-                    // for ($j=$startColumnInt; $j < $lastColumnInt; $j++) {
-                    //     $modelo = $sheet->getCell($colModelo."5")->getValue();
-                    //     $valor = $sheet->getCell($colModelo.$i)->getValue();
-                    //     if($modelo!="" && $valor!=""){
-                    //         $data = array(
-                    //             "id"=>$id,
-                    //             "tipo"=>$arrTablas[0]['id'],
-                    //             "clase"=>$arrTablas[1]['id'],
-                    //             "marca"=>$arrTablas[5]['id'],
-                    //             "linea"=>$arrTablas[6]['id'],
-                    //             "cilindraje"=>$arrTablas[2]['id'],
-                    //             "capacidad"=>$arrTablas[4]['id'],
-                    //             "pasajeros"=>$arrTablas[3]['id'],
-                    //             "modelo"=>$modelo,
-                    //             "valor"=>$valor,
-                    //             "vigencia"=>$intVigencia
-                    //         );
-                    //         array_push($arrData,$data);
-                    //     }
-                    //     $colModelo++;
-                    // }
+                    $intIdCarroceria = intval($sheet->getCell("AB$i")->getValue());
+                    $intTarifa = floatval($sheet->getCell("K$i")->getValue());
+                    $intDiasInteres = intval($sheet->getCell("H$i")->getValue());
+                    $strEstado = strtolower(replaceChar(strClean($sheet->getCell("L$i")->getValue())));
+                    $strFechaTransaccion = replaceChar(strClean($sheet->getCell("M$i")->getValue()));
+                    $strFechaRadicacion = replaceChar(strClean($sheet->getCell("AR$i")->getValue()));
+                    $arrFechaTransaccion = explode("/",$strFechaTransaccion);
+                    $arrFechaRadicacion = explode("/",$strFechaRadicacion);
+                    $strFechaTransaccion = $arrFechaTransaccion[2]."-".$arrFechaTransaccion[1]."-".$arrFechaTransaccion[0];
+                    $strFechaRadicacion = $arrFechaRadicacion[2]."-".$arrFechaRadicacion[1]."-".$arrFechaRadicacion[0];
+                    $strAntiguo = $strAntiguo == "SI" ? "S" : "N";
+                    $strBlindado = $strBlindado == "SI" ? "S" : "N";
+                    $strEstado = $strEstado == "cancelado" ? 1 : 0;
+                    $this->insertCarroceria($intIdCarroceria,$strCarroceria);
+                    $request = $this->insertData(
+                        $strPlaca,
+                        $strVigencia,
+                        $strPeriodo,
+                        $intAvaluo,
+                        $intValorDescuento,
+                        $intValorInteres,
+                        $intValorPago,
+                        $intValorSinDescuento,
+                        $intValorDescMatricula,
+                        $intValorSancion,
+                        $intValorDepartamento,
+                        $intValorMunicipio,
+                        $intValorInteresTotal,
+                        $intValorSancionTotal,
+                        $intValorAnterior,
+                        $intValorSaldoPagar,
+                        $intValorSaldoFavor,
+                        $intSemaforizacion,
+                        $strDocumento,
+                        $strNombre,
+                        $intPorcentajeDescuento,
+                        $intPorcentajeInteres,
+                        $intModelo,
+                        $strAntiguo,
+                        $strBlindado,
+                        $strCilindraje,
+                        $intIdCarroceria,
+                        $strCarroceria,
+                        $intTarifa,
+                        $intDiasInteres,
+                        $strEstado,
+                        $strFechaTransaccion,
+                        $strFechaRadicacion
+                    );
+                    if($request > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Cartera cargada correctamente");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido cargar, inténte de nuevo.");
+                        break;
+                    }
 
                 }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-
         public function getData(){
             if(!empty($_SESSION)){
                 $arrResponse = [
-                    "tipos"=>$this->selectTipos(),
-                    "clases"=>$this->selectClases(),
-                    "marcas"=>$this->selectMarcas(),
-                    "lineas"=>$this->selectLineas(),
-                    "modelos"=>$this->selectModelos(),
+                    "periodos"=>$this->selectPeriodos(),
                     "vigencias"=>$this->selectVigencias(),
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -102,14 +119,11 @@
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
-                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-                $strClase = strtolower(replaceChar(strClean($_POST['clase'])));
-                $strMarca = strtolower(replaceChar(strClean($_POST['marca'])));
-                $strLinea = strtolower(replaceChar(strClean($_POST['linea'])));
-                $strModelo = strtolower(replaceChar(strClean($_POST['modelo'])));
+                $strPeriodo = strtolower(replaceChar(strClean($_POST['periodo'])));
+                $strPlaca = strtoupper(replaceChar(strClean($_POST['placa'])));
                 $strVigencia = strtolower(replaceChar(strClean($_POST['vigencia'])));
                 $strBuscar = ucfirst(strtolower(replaceChar(strClean($_POST['buscar']))));
-                $request = $this->selectSearch($intPaginas,$strVigencia,$intPaginaNow, $strTipo, $strClase, $strMarca, $strLinea, $strModelo,$strBuscar);
+                $request = $this->selectSearch($intPaginas,$strVigencia,$intPaginaNow, $strPeriodo,$strPlaca, $strBuscar);
                 $arrData = $request['data'];
                 $totalPaginas = $request['total'];
                 $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -125,7 +139,7 @@
     }
 
     if($_POST){
-        $obj = new BaseGravableController();
+        $obj = new BaseCarteraController();
         if($_POST['action'] == "upload"){
             $obj->upload();
         }else if($_POST['action'] == "get"){

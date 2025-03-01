@@ -79,43 +79,19 @@
                             <label class="form-label" for="">Vigencia:</label>
                             <select v-model="selectVigencia">
                                 <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data.nombre">{{data.nombre}}</option>
+                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data.vigencia">{{data.vigencia}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
-                            <label class="form-label" for="">Tipo:</label>
-                            <select v-model="selectTipo" @change="changeFiltro('tipo')">
+                            <label class="form-label" for="">Periodo:</label>
+                            <select v-model="selectVigencia">
                                 <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrTipos" :key="index" :value="data.id">{{data.nombre}}</option>
+                                <option v-for="(data,index) in arrPeriodos" :key="index" :value="data.periodo">{{data.periodo}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
-                            <label class="form-label" for="">Clase:</label>
-                            <select v-model="selectClase">
-                                <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrClasesCopy" :key="index" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label" for="">Marca:</label>
-                            <select v-model="selectMarca" @change="changeFiltro()">
-                                <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrMarcas" :key="index" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label" for="">Línea:</label>
-                            <select v-model="selectLinea">
-                                <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrLineasCopy" :key="index" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label" for="">Modelo:</label>
-                            <select v-model="selectModelo">
-                                <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrModelos" :key="index" :value="data.nombre">{{data.nombre}}</option>
-                            </select>
+                            <label class="form-label" for="">Placa:</label>
+                            <input type="text" v-model="strPlaca">
                         </div>
                         <div class="form-control justify-between">
                             <div></div>
@@ -131,29 +107,65 @@
                         <thead>
                             <tr class="text-center">
                                 <th>Vigencia</th>
-                                <th>Tipo</th>
-                                <th>Clase</th>
-                                <th>Marca</th>
-                                <th>Línea</th>
-                                <th>Cilindraje</th>
-                                <th>Tonelaje</th>
-                                <th>Pasajeros</th>
+                                <th>Periodo</th>
+                                <th>Placa</th>
+                                <th>Avaluo</th>
+                                <th>Descuento</th>
+                                <th>Interes</th>
+                                <th>Pago</th>
+                                <th>Sin descuento</th>
+                                <th>Descuento matricula</th>
+                                <th>Sanción</th>
+                                <th>Total interés</th>
+                                <th>Total sanción</th>
+                                <th>Valor anterior</th>
+                                <th>Saldo a pagar</th>
+                                <th>Saldo a favor</th>
+                                <th>Documento</th>
+                                <th>Nombre</th>
+                                <th>Porcentaje descuento</th>
+                                <th>Porcentaje interés</th>
                                 <th>Modelo</th>
-                                <th>Cifra en miles de pesos</th>
+                                <th>Antiguo</th>
+                                <th>Blindado</th>
+                                <th>Tarifa</th>
+                                <th>Dias de interés</th>
+                                <th>Estado</th>
+                                <th>Fecha transacción</th>
+                                <th>Fecha radicación</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrData" :key="index">
                                 <td class="text-center">{{data.vigencia}}</td>
-                                <td class="text-center">{{data.tipo}}</td>
-                                <td class="text-center">{{data.clase}}</td>
-                                <td>{{data.marca}}</td>
-                                <td>{{data.linea}}</td>
-                                <td class="text-center">{{data.cilindraje}}</td>
-                                <td class="text-center">{{data.capacidad}}</td>
-                                <td class="text-center">{{data.ocupantes}}</td>
+                                <td class="text-center">{{data.periodo}}</td>
+                                <td class="text-center">{{data.placa}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_avaluo)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_descuento)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_interes)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_pago)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_sin_descuento)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_desc_matricula)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_sancion)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_interes_total)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_sancion_total)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_anterior)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_saldo_pagar)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_saldo_favor)}}</td>
+                                <td >{{data.documento}}</td>
+                                <td >{{data.nombre}}</td>
+                                <td class="text-center">{{data.porcentaje_descuento}}%</td>
+                                <td class="text-center">{{data.porcentaje_interes}}%</td>
                                 <td class="text-center">{{data.modelo}}</td>
-                                <td class="text-right">{{formatMoney(data.valor)}}</td>
+                                <td class="text-center">{{data.antiguo == "S" ? "Si" : "No"}}</td>
+                                <td class="text-center">{{data.blindado == "S" ? "Si" : "No"}}</td>
+                                <td class="text-center">{{data.tarifa}}%</td>
+                                <td class="text-center">{{data.dias_interes}}%</td>
+                                <td class="text-center">
+                                    <span :class="[data.estado == 1? 'badge-success' : 'badge-warning']"class="badge">{{ data.estado == 1 ? "Pagado" : "Pendiente"}}</span>
+                                </td>
+                                <td class="text-center">{{data.fecha_transaccion}}</td>
+                                <td class="text-center">{{data.fecha_radicacion}}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -178,12 +190,6 @@
                             <button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label">Vigencia</label>
-                                    <input type="number" v-model="intVigencia">
-                                </div>
-                            </div>
                             <div class="d-flex">
                                 <div class="form-control">
                                     <label class="form-label">Seleccione el archivo y cargue</label>
