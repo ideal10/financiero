@@ -37,7 +37,7 @@
                     $colModelo = "M";
                     for ($j=$startColumnInt; $j < $lastColumnInt; $j++) {
                         $modelo = $sheet->getCell($colModelo."5")->getValue();
-                        $valor = intval($sheet->getCell($colModelo.$i)->getValue())*1000;
+                        $valor = $sheet->getCell($colModelo.$i)->getValue();
                         if($modelo!="" && $valor!=""){
                             $data = array(
                                 "id"=>$id,
@@ -58,7 +58,6 @@
                     }
 
                 }
-
                 $request = $this->insertData($arrData);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
