@@ -28,7 +28,7 @@ var app = new Vue({
             combustibleName: '',
             combustibleId: '',
             color: '',
-            modeloName: '',
+            modelo: '',
             cilindrajeName: '',
             cilindrajeId: '',
             capacidad: 0,
@@ -49,6 +49,8 @@ var app = new Vue({
             numeroVin: '',
             servicioName: '',
             servicioId: '',
+            empresaVinculadora: '',
+            importado: 'N',
 
             /* Modal terceros */
             modalTerceros: false,
@@ -112,6 +114,19 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrLineas = objData.lineas;
+        },
+
+        async checkPlaca() {
+            let formData = new FormData();
+            formData.append("action", "checkPlaca");
+            formData.append("placa", this.placa);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if (objData.status == true) {
+                Swal.fire("Atención!","Esta placa ya ha sido creada en el sistema","warning");
+                this.placa = "";
+                return false;
+            }
         },
 
         async desplegarModal(option) {
@@ -295,6 +310,91 @@ var app = new Vue({
                 default:
                     break;
             }
+        },
+
+        async save () {
+            /* Validacion datos basicos */
+            if (this.dateTramite == "" || this.placa == "" || this.departamentoCod == "" || this.municipioCod == "" || this.propietarioDocument == "" || this.propietarioName == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Datos basicos!","warning");
+                return false;
+            }
+
+            if (this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.tipoPublicoId == "" || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Caracterización!","warning");
+                return false;
+            }
+
+            if (this.numeroMotor == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Identificación interna del vehiculo!","warning");
+                return false;
+            }
+
+            if (this.servicioId == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Tipo de uso!","warning");
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action", "save");
+            formData.append("fecha_tramite", this.dateTramite);
+            formData.append("placa", this.placa);
+            formData.append("departamento_cod", this.departamentoCod);
+            formData.append("municipio_cod", this.municipioCod);
+            formData.append("propietario_document", this.propietarioDocument);
+            formData.append("clase_id", this.claseId);
+            formData.append("marca_id", this.marcaId);
+            formData.append("linea_id", this.lineaId);
+            formData.append("combustible_id", this.combustibleId);
+            formData.append("color", this.color);
+            formData.append("modelo", this.modelo);
+            formData.append("cilindraje_id", this.cilindrajeId);
+            formData.append("capacidad_carga", this.capacidad);
+            formData.append("ocupantes", this.ocupantes);
+            formData.append("potencia_hp", this.potencia);
+            formData.append("tipo_publico_id", this.tipoPublicoId);
+            formData.append("carroceria_id", this.carroceriaId);
+            formData.append("vehiculo_antiguo", this.vehiculoAntiguo);
+            formData.append("blindaje", this.blindaje);
+            formData.append("fecha_blindaje", this.fechaBlindaje);
+            formData.append("desmonte_blindaje", this.desmontajeBlindaje);
+            formData.append("fecha_desmonte", this.fechaDesmontaje);
+            formData.append("numero_motor", this.numeroMotor);
+            formData.append("numero_chasis", this.numeroChasis);
+            formData.append("numero_serie", this.numeroSerie);
+            formData.append("numero_vin", this.numeroVin);
+            formData.append("servicio_id", this.servicioId);
+            formData.append("empresa_vinculadora", this.empresaVinculadora);
+            formData.append("importado", this.importado);
+
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.href="teso-visualizarLegalizacionComision"+'?id='+objData.id;
+                                window.location.reload();
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
         }
     },
     computed:{
