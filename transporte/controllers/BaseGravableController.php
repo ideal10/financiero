@@ -37,7 +37,7 @@
                     $colModelo = "M";
                     for ($j=$startColumnInt; $j < $lastColumnInt; $j++) {
                         $modelo = $sheet->getCell($colModelo."5")->getValue();
-                        $valor = $sheet->getCell($colModelo.$i)->getValue();
+                        $valor = intval($sheet->getCell($colModelo.$i)->getValue())*1000;
                         if($modelo!="" && $valor!=""){
                             $data = array(
                                 "id"=>$id,
