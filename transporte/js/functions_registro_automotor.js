@@ -13,6 +13,8 @@ var app = new Vue({
             /* Datos Basicos */
             dateTramite: '',
             placa: '',
+            departamentoCod: '',
+            municipioCod: '',
             propietarioDocument: '',
             propietarioName: '',
 
@@ -25,17 +27,13 @@ var app = new Vue({
             lineaId: '',
             combustibleName: '',
             combustibleId: '',
-            colorName: '',
-            colorId: '',
+            color: '',
             modeloName: '',
             cilindrajeName: '',
             cilindrajeId: '',
-            capacidadName: '',
-            capacidadId: '',
-            ocupantesName: '',
-            ocupantesId: '',
-            potenciaName: '',
-            potenciaId: '',
+            capacidad: 0,
+            ocupantes: 0,
+            potencia: 0,
             tipoPublicoName: '',
             tipoPublicoId: '',
             carroceriaId: '',
@@ -49,6 +47,8 @@ var app = new Vue({
             numeroChasis: '',
             numeroSerie: '',
             numeroVin: '',
+            servicioName: '',
+            servicioId: '',
 
             /* Modal terceros */
             modalTerceros: false,
@@ -63,17 +63,16 @@ var app = new Vue({
             arrCaracterizacion: [],
 
             /* Arrys caracterización */
+            arrDepartamentos: [],
+            arrMunicipios: [],
             arrClases: [],
             arrMarcas: [],
             arrLineas: [],
             arrCombustibles: [],
-            arrColores: [],
             arrCilindrajes: [],
-            arrCapacidades: [],
-            arrOcupantes: [],
-            arrPotencias: [],
             arrPublicos: [],
             arrCarrocerias: [],
+            arrServicios: [],
         }
     },
     mounted() {
@@ -94,16 +93,15 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrTercerosCopy = objData.terceros;
+            this.arrDepartamentos = objData.departamentos;
+            this.arrMunicipios = objData.municipios;
             this.arrClases = objData.clases;
             this.arrMarcas = objData.marcas;
             this.arrCombustibles = objData.combustibles;
-            this.arrColores = objData.colores;
             this.arrCilindrajes = objData.cilindrajes;
-            this.arrCapacidades = objData.capacidades_carga;
-            this.arrOcupantes = objData.ocupantes;
-            this.arrPotencias = objData.potencias;
             this.arrPublicos = objData.tipo_publicos;
             this.arrCarrocerias = objData.carrocerias;
+            this.arrServicios = objData.servicios;
             this.isLoading = false;
         },
 
@@ -128,20 +126,13 @@ var app = new Vue({
                 this.arrCaracterizacion = this.arrLineas;
             } else if (option == "Combustibles") {
                 this.arrCaracterizacion = this.arrCombustibles;
-            } else if (option == "Colores") {
-                this.arrCaracterizacion = this.arrColores;
-            } else if (option == "Capacidades") {
-                this.arrCaracterizacion = this.arrCapacidades;
-            } else if (option == "Ocupantes") {
-                this.arrCaracterizacion = this.arrOcupantes;
-            } else if (option == "Potencias") {
-                this.arrCaracterizacion = this.arrPotencias;
             } else if (option == "Tipo Publicos") {
                 this.arrCaracterizacion = this.arrPublicos;
             } else if (option == "Carrocerias") {
                 this.arrCaracterizacion = this.arrCarrocerias;
+            } else if (option == "Tipo Servicios") {
+                this.arrCaracterizacion = this.arrServicios;
             }
-
 
             this.titleCaracterizacion = option;
             this.accionCaracterizacion = option;
@@ -198,11 +189,6 @@ var app = new Vue({
                     this.arrCaracterizacion = [...this.arrCombustibles.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
 
-                case "Colores":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrColores.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
                 case "Cilindrajes":
                     if (this.txtSearchCaracterizacion != "")  {
                         search = this.txtSearchCaracterizacion.toLowerCase();
@@ -211,22 +197,7 @@ var app = new Vue({
                         this.arrCaracterizacion = [];
                     }
                     break;
-
-                case "Capacidades":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrCapacidades.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "Ocupantes":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrOcupantes.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
                 
-                case "Potencias":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrPotencias.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
                 case "Tipo Publicos":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrPublicos.filter(e=>e.nombre.toLowerCase().includes(search))];
@@ -235,6 +206,11 @@ var app = new Vue({
                 case "Carrocerias":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrCarrocerias.filter(e=>e.nombre.toLowerCase().includes(search))];
+                    break;
+
+                case "Tipo Servicios":
+                    search = this.txtSearchCaracterizacion.toLowerCase();
+                    this.arrCaracterizacion = [...this.arrServicios.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
                 
                 default:
@@ -284,42 +260,10 @@ var app = new Vue({
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;
-            
-                case "Colores":
-                    this.colorId = item.id;
-                    this.colorName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
 
                 case "Cilindrajes":
                     this.cilindrajeId = item.id;
                     this.cilindrajeName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Capacidades":
-                    this.capacidadId = item.id;
-                    this.capacidadName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Ocupantes":
-                    this.ocupantesId = item.id;
-                    this.ocupantesName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Potencias":
-                    this.potenciaId = item.id;
-                    this.potenciaName = item.nombre;
                     this.txtSearchCaracterizacion = "";
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
@@ -336,6 +280,14 @@ var app = new Vue({
                 case "Carrocerias":
                     this.carroceriaId = item.id;
                     this.carroceriaName = item.nombre;
+                    this.txtSearchCaracterizacion = "";
+                    this.modalCaracterizacion = false;
+                    this.arrCaracterizacion = [];
+                    break;
+
+                case "Tipo Servicios":
+                    this.servicioId = item.id;
+                    this.servicioName = item.nombre;
                     this.txtSearchCaracterizacion = "";
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];

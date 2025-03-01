@@ -6,6 +6,18 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
     class RegistroAutomotorModel extends Mysql{
+        public function getAllDepartamentos() {
+            $sql_departamentos = "SELECT danedpto AS codigo, nombredpto AS nombre FROM danedpto ORDER BY id_dpto ASC";
+            $row_departamentos = $this->select_all($sql_departamentos);
+            return $row_departamentos;
+        }
+
+        public function getAllMunicipios() {
+            $sql_municipios = "SELECT danedpto AS codigo_departamento, danemnpio AS codigo, nom_mnpio AS nombre FROM danemnpio ORDER BY id_mnpio ASC";
+            $row_municipios = $this->select_all($sql_municipios);
+            return $row_municipios;
+        }
+
         public function getAllClases() {
             $sql_clases = "SELECT id, nombre FROM trans_caracterizacion_clase WHERE estado = 'S' ORDER BY id ASC";
             $row_clases = $this->select_all($sql_clases);
@@ -30,28 +42,10 @@
             return $row_combustibles;
         }
 
-        public function getAllColores() {
-            $sql_colores = "SELECT id, nombre FROM trans_caracterizacion_color WHERE estado = 'S' ORDER BY id ASC";
-            $row_colores = $this->select_all($sql_colores);
-            return $row_colores;
-        }
-
         public function getAllCilindrajes() {
             $sql_cilindrajes = "SELECT id, nombre FROM trans_caracterizacion_cilindraje WHERE estado = 'S' ORDER BY id ASC";
             $row_cilindrajes = $this->select_all($sql_cilindrajes);
             return $row_cilindrajes;
-        }
-
-        public function getAllCapacidadCargas() {
-            $sql_capacidad = "SELECT id, nombre FROM trans_caracterizacion_capacidad WHERE estado = 'S' ORDER BY id ASC";
-            $row_capacidad = $this->select_all($sql_capacidad);
-            return $row_capacidad;
-        }
-
-        public function getAllOcupantes() {
-            $sql_ocupantes = "SELECT id, nombre FROM trans_caracterizacion_ocupantes WHERE estado = 'S' ORDER BY id ASC";
-            $row_ocupantes = $this->select_all($sql_ocupantes);
-            return $row_ocupantes;
         }
 
         public function getAllPotencias() {

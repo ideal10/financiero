@@ -10,16 +10,16 @@
             if(!empty($_SESSION)){
                 $arrResponse = array(
                     "terceros" => getTerceros(),
+                    "departamentos" => $this->getAllDepartamentos(),
+                    "municipios" => $this->getAllMunicipios(),
                     "clases" => $this->getAllClases(),
                     "marcas" => $this->getAllMarcas(),
                     "combustibles" => $this->getAllCombustibles(),
-                    "colores" => $this->getAllColores(),
                     "cilindrajes" => $this->getAllCilindrajes(),
-                    "capacidades_carga" => $this->getAllCapacidadCargas(),
-                    "ocupantes" => $this->getAllOcupantes(),
                     "potencias" => $this->getAllPotencias(),
                     "tipo_publicos" => $this->getAllTipoPublicos(),
                     "carrocerias" => $this->getAllCarrocerias(),
+                    "servicios" => $this->getAllServicios()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
