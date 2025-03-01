@@ -71,5 +71,52 @@
             $row_servicios = $this->select_all($sql_servicios);
             return $row_servicios;
         }
+
+        public function existePlaca($placa) {
+            $sql_automotor = "SELECT COUNT(*) AS total_row FROM trans_automotores WHERE placa = '$placa'";
+            $row_automotor = $this->select($sql_automotor);
+            $status = $row_automotor["total_row"] > 0 ? true : false;
+            return $status;
+        }
+
+        public function insertRegistroAutomotor($data) {
+            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, importado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            $values = [
+                "$data[placa]",
+                "$data[departamento_cod]",
+                "$data[municipio_cod]",
+                "$data[fecha_tramite]",
+                $data["propiertario"],
+                $data["clase_id"],
+                $data["marca_id"],
+                $data["linea_id"],
+                $data["combustible_id"],
+                "$data[color]",
+                "$data[modelo]",
+                $data["cilindraje_id"],
+                $data["capacidad_carga"],
+                $data["ocupantes"],
+                $data["potencia_hp"],
+                $data["tipo_publico_id"],
+                $data["carroceria_id"],
+                "$data[vehiculo_antiguo]",
+                "$data[blindaje]",
+                "$data[fecha_blindaje]",
+                "$data[desmonte_blindaje]",
+                "$data[fecha_desmonte]",
+                "$data[numero_motor]",
+                "$data[numero_chasis]",
+                "$data[numero_serie]",
+                "$data[numero_vin]",
+                $data["servicio_id"],
+                "$data[empresa_vinculadora]",
+                "$data[importado]",
+                "S"
+            ];
+            
+            $id = $this->insert($sql, $values);
+            return $id;
+        }
     }
 ?>

@@ -89,7 +89,7 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Número placa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="placa">
+                                <input type="text" class="text-center" v-model="placa" @change="checkPlaca()" maxlength="6">
                             </div>
 
                             <div class="form-control w-25">
@@ -156,7 +156,7 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modelo<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="modeloName">
+                                    <input type="text" v-model="modelo" maxlength="4">
                                 </div>
 
                                 <div class="form-control">
@@ -166,19 +166,19 @@
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Capacidad de carga (Kg)<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" class="text-center" v-model="capacidad">
+                                    <input type="number" class="text-center" v-model="capacidad" min="0">
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cantidad pasajeros<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" class="text-center" v-model="ocupantes">
+                                    <input type="number" class="text-center" v-model="ocupantes" min="0">
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Potencia/HP<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="number" class="text-center" v-model="potencia">
+                                    <input type="number" class="text-center" v-model="potencia" min="0">
                                 </div>     
 
                                 <div class="form-control">
