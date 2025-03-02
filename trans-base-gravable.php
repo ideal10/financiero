@@ -139,7 +139,7 @@
                                 <th>Tonelaje</th>
                                 <th>Pasajeros</th>
                                 <th>Modelo</th>
-                                <th>Avaluo</th>
+                                <th>Avaluo (En miles de pesos)</th>
                             </tr>
                         </thead>
                         <tbody>
