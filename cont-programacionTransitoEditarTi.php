@@ -42,7 +42,7 @@
 
         <main id="myapp" v-cloak>
             <input type="hidden" value = "3" ref="pageType">
-            <input type="hidden" value = "TI" ref="txtType">
+            <input type="hidden" value = "TT" ref="txtType">
             <input type="hidden" value = "cont-programacionTransitoEditarTi" ref="txtRoute">
             <input type="hidden" value = "14" ref="txtModule">
             <div class="loading-container" v-show="isLoading" >
