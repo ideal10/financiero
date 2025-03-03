@@ -292,11 +292,11 @@
                     FROM trans_sin_recaudos_det det
                     LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                     LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    LEFT JOIN tesoingresos i ON det.ingreso = i.codigo
+                    LEFT JOIN trans_servicios i ON det.ingreso = i.codigo
                     WHERE id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){
-                        $sql = "SELECT id_recibos FROM trans_sin_recibo_cab WHERE estado = 'S' AND id_recaudo = $this->intConsecutivo";
+                        $sql = "SELECT id_recibos FROM trans_sin_recibos_cab WHERE estado = 'S' AND id_recaudo = $this->intConsecutivo";
                         $request[$i]['ingreso_interno'] = $this->select($sql)['id_recibos'];
                     }
                     $request[$i]['det'] = $this->select_all($sqlDet);
