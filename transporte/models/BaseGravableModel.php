@@ -26,8 +26,8 @@
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_cilindraje"],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_ocupantes"],
                 ["nombre"=>"","tabla"=>"trans_caracterizacion_capacidad"],
-                ["nombre"=>"","tabla"=>"trans_caracterizacion_marca","clase"=>""],
-                ["nombre"=>"","tabla"=>"trans_caracterizacion_linea","marca"=>""],
+                ["nombre"=>"","tabla"=>"trans_caracterizacion_marca","clase"=>"","tipo_marca"=>""],
+                ["nombre"=>"","tabla"=>"trans_caracterizacion_linea","marca"=>"","clase_linea"=>"","tipo_linea"=>""],
 
             ];
         }
@@ -94,12 +94,12 @@
             li.nombre as linea
             FROM trans_base_gravable ba
             INNER JOIN trans_caracterizacion_tipo ti ON ti.id = ba.tipo
-            INNER JOIN trans_caracterizacion_clase cl ON cl.id = ba.clase_id
+            INNER JOIN trans_caracterizacion_clase cl ON cl.id = ba.clase_id AND ti.id = cl.tipo_id
             INNER JOIN trans_caracterizacion_cilindraje ci ON ci.id = ba.cilindraje_id
             INNER JOIN trans_caracterizacion_ocupantes oc ON oc.id = ba.ocupantes_id
             INNER JOIN trans_caracterizacion_capacidad ca ON ca.id = ba.capacidad_id
-            INNER JOIN trans_caracterizacion_marca ma ON ma.id = ba.marca_id
-            INNER JOIN trans_caracterizacion_linea li ON li.id = ba.linea_id
+            INNER JOIN trans_caracterizacion_marca ma ON ma.id = ba.marca_id AND cl.id = ma.clase_id
+            INNER JOIN trans_caracterizacion_linea li ON li.id = ba.linea_id AND li.marca_id = ma.id
             WHERE (cl.nombre LIKE '$this->strBuscar%' OR ci.id LIKE '$this->strBuscar%'
             OR ca.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%'
             OR li.nombre LIKE '$this->strBuscar%' OR ba.modelo LIKE '$this->strBuscar%'
@@ -142,25 +142,41 @@
             $this->arrTablas[4]['nombre'] = $capacidad;
             $this->arrTablas[5]['nombre'] = $marca;
             $this->arrTablas[5]['clase'] = $clase;
+            $this->arrTablas[5]['tipo_marca'] = $tipo;
             $this->arrTablas[6]['nombre'] = $linea;
             $this->arrTablas[6]['marca'] = $marca;
+            $this->arrTablas[6]['clase_linea'] = $clase;
+            $this->arrTablas[6]['tipo_linea'] = $tipo;
             $total = count($this->arrTablas);
             for ($i=0; $i < $total; $i++) {
                 $tabla = $this->arrTablas[$i];
                 $nombreTabla = $tabla['tabla'];
-                $sqlMarca = isset($tabla['marca']) !="" ? " AND marca_id = {$tabla['marca']}" : "";
                 if(isset($tabla['marca'])){
-                    $sql = "SELECT li.*,ma.nombre as marca FROM $nombreTabla li
+                    $sql = "SELECT li.id FROM $nombreTabla li
                     INNER JOIN trans_caracterizacion_marca ma ON li.marca_id = ma.id
-                    WHERE ma.nombre = '{$tabla['marca']}' AND li.nombre = '{$tabla['nombre']}'";
+                    INNER JOIN trans_caracterizacion_clase cl ON cl.id = ma.clase_id
+                    INNER JOIN trans_caracterizacion_tipo ti ON cl.tipo_id = ti.id
+                    WHERE ma.nombre = '{$tabla['marca']}' AND li.nombre = '{$tabla['nombre']}'
+                    AND cl.nombre = '{$tabla['clase_linea']}' AND ti.nombre = '{$tabla['tipo_linea']}'";
+                }else if(isset($tabla['tipo'])){
+                    $sql = "SELECT ma.id FROM $nombreTabla ma INNER JOIN trans_caracterizacion_tipo ti ON ma.tipo_id = ti.id
+                    WHERE ma.nombre = '{$tabla['nombre']}' AND ti.nombre = '{$tabla['tipo']}'";
+                }else if(isset($tabla['clase'])){
+                    $sql = "SELECT ma.id FROM $nombreTabla ma
+                    INNER JOIN trans_caracterizacion_clase cl ON ma.clase_id = cl.id
+                    INNER JOIN trans_caracterizacion_tipo ti ON cl.tipo_id = ti.id
+                    WHERE ma.nombre = '{$tabla['nombre']}' AND cl.nombre = '{$tabla['clase']}' AND ti.nombre = '{$tabla['tipo_marca']}'";
                 }else{
-                    $sql = "SELECT * FROM $nombreTabla WHERE nombre = '{$tabla['nombre']}' $sqlMarca";
+                    $sql = "SELECT id FROM $nombreTabla WHERE nombre = '{$tabla['nombre']}'";
                 }
                 $request = $this->select($sql);
                 $dato = 0;
                 if(empty($request)){
                     if(isset($tabla['marca'])){
-                        $sql = "SELECT id FROM trans_caracterizacion_marca WHERE nombre = '{$tabla['marca']}'";
+                        $sql = "SELECT ma.id FROM trans_caracterizacion_marca ma
+                        INNER JOIN trans_caracterizacion_clase cl ON cl.id =  ma.clase_id
+                        INNER JOIN trans_caracterizacion_tipo ti ON cl.tipo_id = ti.id
+                        WHERE ma.nombre = '{$tabla['marca']}' AND cl.nombre = '{$tabla['clase_linea']}' AND ti.nombre = '{$tabla['tipo_linea']}'";
                         $id = $this->select($sql)['id'];
 
                         $sql="INSERT INTO $nombreTabla (nombre,estado,marca_id) VALUES(?,?,?)";
@@ -172,7 +188,9 @@
                         $sql="INSERT INTO $nombreTabla (nombre,estado,tipo_id) VALUES(?,?,?)";
                         $dato = $this->insert($sql,[$tabla['nombre'],"S",$id]);
                     }else if(isset($tabla['clase'])){
-                        $sql = "SELECT id FROM trans_caracterizacion_clase WHERE nombre = '{$tabla['clase']}'";
+                        $sql = "SELECT cl.id FROM trans_caracterizacion_clase cl
+                        INNER JOIN trans_caracterizacion_tipo ti ON cl.tipo_id = ti.id
+                        WHERE cl.nombre = '{$tabla['clase']}' AND ti.nombre = '{$tabla['tipo_marca']}'";
                         $id = $this->select($sql)['id'];
 
                         $sql="INSERT INTO $nombreTabla (nombre,estado,clase_id) VALUES(?,?,?)";
@@ -182,7 +200,7 @@
                         $dato = $this->insert($sql,[$tabla['nombre'],"S"]);
                     }
                 }else{
-                    $dato = $this->select("SELECT id FROM $nombreTabla WHERE nombre = '{$tabla['nombre']}'")['id'];
+                    $dato = $this->select($sql)['id'];
                 }
                 $this->arrTablas[$i]['id']=$dato;
             }

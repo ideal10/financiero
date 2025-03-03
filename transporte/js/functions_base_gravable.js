@@ -83,7 +83,13 @@ var app = new Vue({
         },
         changeFiltro:function(tipo="marca"){
             if(tipo=="marca"){
+                this.selectLinea ="";
                 this.arrLineasCopy = [...this.arrLineas.filter(function(e){return e.marca_id == app.selectMarca})];
+            }else if(tipo=="clase"){
+                this.selectMarca ="";
+                this.selectLinea ="";
+                this.arrLineasCopy = [];
+                this.arrMarcasCopy = [...this.arrMarcas.filter(function(e){return e.clase_id == app.selectClase})];
             }else if(tipo=="tipo"){
                 this.selectClase ="";
                 this.selectMarca ="";

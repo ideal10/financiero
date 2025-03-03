@@ -20,7 +20,8 @@
                 $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
                 $arrData = [];
                 $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F6")->getValue()))));
-                $this->delete("DELETE FROM trans_base_gravable WHERE tipo = '$tipo' AND vigencia = $intVigencia");
+                $tipo = $this->select("SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '$tipo'")['id'];
+                $this->delete("DELETE FROM trans_base_gravable WHERE tipo = $tipo AND vigencia = $intVigencia");
                 //Formatos
                 for ($i=6; $i < $lastRow ; $i++) {
                     $id = strClean($sheet->getCell("C$i")->getValue());
