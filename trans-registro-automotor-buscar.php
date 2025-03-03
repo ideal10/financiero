@@ -110,7 +110,7 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Por página:</label>
-                                <select class="text-center">
+                                <select class="text-center" v-model="selectPorPagina">
                                     <option value="25">25</option>
                                     <option value="50">50</option>
                                     <option value="100">100</option>

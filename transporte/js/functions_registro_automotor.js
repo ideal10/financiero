@@ -83,6 +83,7 @@ var app = new Vue({
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
+            selectPorPagina:25,
         }
     },
     mounted() {
@@ -122,6 +123,8 @@ var app = new Vue({
             formData.append("marca", this.marcaId);
             formData.append("linea", this.lineaId);
             formData.append("modelo", this.modelo);
+            formData.append("txt_search", this.txtSearch);
+            formData.append("limite_pagina", this.selectPorPagina);
             // this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
