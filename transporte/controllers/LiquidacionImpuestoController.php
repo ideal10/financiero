@@ -7,7 +7,10 @@
 
         public function getData(){
             if(!empty($_SESSION)){
-
+                $arrResponse = [
+                    "vigencias"=>$this->selectVigencias(),
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -62,7 +65,8 @@
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-                $request = $this->selectSearch($intPaginas,$intPaginaNow, $strTipo);
+                $strBuscar = strtolower(replaceChar(strClean($_POST['buscar'])));
+                $request = $this->selectSearch($intPaginas,$intPaginaNow, $strTipo,$strBuscar);
                 $arrData = $request['data'];
                 $totalPaginas = $request['total'];
                 $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -90,6 +94,45 @@
             }
             die();
         }
+        public function getImpuesto(){
+            if(!empty($_SESSION)){
+                $arrData = json_decode($_POST['data'],true);
+                $request = $this->selectPlaca($arrData['placa']);
+                if(!empty($request)){
+                    $intVigencia = intval($_POST['vigencia']);
+                    $strFecha = strClean($_POST['fecha']);
+                    $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
+                    $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
+                    $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
+                    $intAvaluo = round($intAvaluo);
+                    $intTarifa = $this->selectTarifa($arrData['tipo_id'],$intAvaluo);
+                    $intDescuento = $this->selectDescuento($strFecha);
+                    $intImpuesto = round($intAvaluo*($intTarifa/100));
+                    $intImpuestoDesc = round($intImpuesto*$intDescuento);
+                    $intSancion = 0;
+                    $intSemaforizacion = 0;
+                    $intInteresMora = 0;
+                    $intDiasMora = 0;
+                    $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
+                    $arrResponse = array(
+                        "avaluo"=>$intAvaluo,
+                        "tarifa"=>$intTarifa,
+                        "sancion"=>$intSancion,
+                        "descuento"=>$intDescuento,
+                        "impuesto"=>$intImpuesto,
+                        "impuesto_descuento"=>$intImpuestoDesc,
+                        "semaforizacion"=>$intSemaforizacion,
+                        "interes_mora"=>$intInteresMora,
+                        "dias_mora"=>$intDiasMora,
+                        "total"=>$intTotal
+                    );
+                }else{  
+                    $arrResponse = array("status"=>false,"msg"=>"La placa no existe, inténte de nuevo.");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -104,6 +147,8 @@
             $obj->getEdit();
         }else if($_POST['action']=="change"){
             $obj->changeData();
+        }else if($_POST['action']=="impuesto"){
+            $obj->getImpuesto();
         }
     }
 

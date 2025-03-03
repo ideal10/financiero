@@ -4,6 +4,8 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
+            isModal:false,
+            isCheckAll:true,
             intPagina:1,
             intInicioPagina:1,
             intTotalPaginas:1,
@@ -14,11 +16,50 @@ var app = new Vue({
             strBuscar:"",
             strEstado:"",
             strFecha:new Date().toISOString().split("T")[0],
-            selectDescuento:"",
             selectPorPagina:25,
+            selectVigencia:"",
+            arrVigencias:[],
             arrData:[],
             arrBotones:[],
-            arrConsecutivos:[]
+            arrConsecutivos:[],
+            objAuto:{
+                id:"",
+                placa:"",
+                departamento:"",
+                municipio:"",
+                clase:"",
+                marca:"",
+                linea:"",
+                modelo:"",
+                combustible:"",
+                cilindraje:"",
+                carga:"",
+                pasajeros:"",
+                potencia:"",
+                publico:"",
+                carroceria:"",
+                antiguo:"",
+                blindaje:"",
+                nombre:"",
+                cc:"",
+                telefono:"",
+                departamento_tercero:"",
+                municipio_tercero:"",
+                direccion:"",
+                celular:"",
+            },
+            objTotal : {
+                "avaluo":0,
+                "tarifa":0,
+                "descuento":0,
+                "sancion":0,
+                "impuesto":0,
+                "impuesto_descuento":0,
+                "semaforizacion":0,
+                "interes_mora":0,
+                "dias_mora":0,
+                "total":0
+            }
         }
     },
     mounted() {
@@ -27,6 +68,9 @@ var app = new Vue({
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
+        }else{
+            this.getData();
+            this.getSearch(1,"placas");
         }
     },
     methods: {
@@ -75,6 +119,14 @@ var app = new Vue({
                 }
             });
         },
+        getData: async function(){
+            let formData = new FormData();
+            formData.append("action","get");
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrVigencias = objData.vigencias;
+            this.selectVigencia = this.arrVigencias[0].nombre;
+        },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
@@ -93,13 +145,14 @@ var app = new Vue({
                 window.location.href='trans-descuentos-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function (intPagina=1){
+        getSearch:async function (intPagina=1,tipoBusqueda=""){
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("tipo",this.selectDescuento);
+            formData.append("tipo",tipoBusqueda);
+            formData.append("buscar",this.strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -167,5 +220,24 @@ var app = new Vue({
             });
 
         },
+        getImpuesto: async function(){
+            if(this.objAuto.placa !="" && this.selectVigencia != ""){
+                const formData = new FormData();
+                formData.append("action","impuesto");
+                formData.append("vigencia",this.selectVigencia);
+                formData.append("fecha",this.strFecha);
+                formData.append("data",JSON.stringify(this.objAuto));
+                const response = await fetch(URL,{method:"post",body:formData});
+                const objData = await response.json();
+                this.objTotal = objData;
+            }
+        },
+        selectItem:function ({...data},type=""){
+            if(type=="placas"){
+                this.objAuto = data;
+                this.getImpuesto();
+                this.isModal = false;
+            }
+        }
     },
 })
