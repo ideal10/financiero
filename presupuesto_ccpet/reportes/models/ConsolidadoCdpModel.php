@@ -105,17 +105,23 @@
             $request = $this->select($sql)['valor'];
             return $request;
         }
-        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
-            $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
-            FROM tesoordenpago cab
-            INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
-            WHERE cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
-            AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
-            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            ";
-            $request = $this->select($sql)['valor'];
+        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $idCdp){
+            $request = 0;
+            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp";
+            $arrRps = $this->select_all($sqlrRps);
+            foreach ($arrRps as $key => $value) {
+                $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+                FROM tesoordenpago cab
+                INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
+                WHERE cab.vigencia = '$vigencia' AND cab.id_rp = '{$value['idrp']}' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+                AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
+                AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+                AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+                ";
+                $request += $this->select($sql)['valor'];
+            }
+            
             return $request;
         }
         public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){

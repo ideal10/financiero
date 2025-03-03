@@ -6,6 +6,18 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
     class RegistroAutomotorModel extends Mysql{
+        public function getAllDepartamentos() {
+            $sql_departamentos = "SELECT danedpto AS codigo, nombredpto AS nombre FROM danedpto ORDER BY id_dpto ASC";
+            $row_departamentos = $this->select_all($sql_departamentos);
+            return $row_departamentos;
+        }
+
+        public function getAllMunicipios() {
+            $sql_municipios = "SELECT danedpto AS codigo_departamento, danemnpio AS codigo, nom_mnpio AS nombre FROM danemnpio ORDER BY id_mnpio ASC";
+            $row_municipios = $this->select_all($sql_municipios);
+            return $row_municipios;
+        }
+
         public function getAllClases() {
             $sql_clases = "SELECT id, nombre FROM trans_caracterizacion_clase WHERE estado = 'S' ORDER BY id ASC";
             $row_clases = $this->select_all($sql_clases);
@@ -30,28 +42,10 @@
             return $row_combustibles;
         }
 
-        public function getAllColores() {
-            $sql_colores = "SELECT id, nombre FROM trans_caracterizacion_color WHERE estado = 'S' ORDER BY id ASC";
-            $row_colores = $this->select_all($sql_colores);
-            return $row_colores;
-        }
-
         public function getAllCilindrajes() {
             $sql_cilindrajes = "SELECT id, nombre FROM trans_caracterizacion_cilindraje WHERE estado = 'S' ORDER BY id ASC";
             $row_cilindrajes = $this->select_all($sql_cilindrajes);
             return $row_cilindrajes;
-        }
-
-        public function getAllCapacidadCargas() {
-            $sql_capacidad = "SELECT id, nombre FROM trans_caracterizacion_capacidad WHERE estado = 'S' ORDER BY id ASC";
-            $row_capacidad = $this->select_all($sql_capacidad);
-            return $row_capacidad;
-        }
-
-        public function getAllOcupantes() {
-            $sql_ocupantes = "SELECT id, nombre FROM trans_caracterizacion_ocupantes WHERE estado = 'S' ORDER BY id ASC";
-            $row_ocupantes = $this->select_all($sql_ocupantes);
-            return $row_ocupantes;
         }
 
         public function getAllPotencias() {
@@ -76,6 +70,180 @@
             $sql_servicios = "SELECT id, nombre FROM trans_caracterizacion_servicio WHERE estado = 'S' ORDER BY id ASC";
             $row_servicios = $this->select_all($sql_servicios);
             return $row_servicios;
+        }
+
+        public function existePlaca($placa) {
+            $sql_automotor = "SELECT COUNT(*) AS total_row FROM trans_automotores WHERE placa = '$placa'";
+            $row_automotor = $this->select($sql_automotor);
+            $status = $row_automotor["total_row"] > 0 ? true : false;
+            return $status;
+        }
+
+        public function getClasesAutomotores() {
+            $sql = "SELECT DISTINCT automotor.clase_id, c.nombre FROM trans_automotores AS automotor INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id";
+            $row = $this->select_all($sql);
+            return $row;
+        }
+
+        public function getMarcasAutomotores() {
+            $sql = "SELECT DISTINCT automotor.marca_id, m.nombre FROM trans_automotores AS automotor INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id";
+            $row = $this->select_all($sql);
+            return $row;
+        }
+
+        public function getLineasAutomotores() {
+            $sql = "SELECT DISTINCT automotor.linea_id, l.nombre FROM trans_automotores AS automotor INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id";
+            $row = $this->select_all($sql);
+            return $row;
+        }
+
+        public function getModelosAutomotores() {
+            $sql = "SELECT DISTINCT modelo FROM trans_automotores";
+            $row = $this->select_all($sql);
+            return $row;
+        }
+
+        public function getAllAutomotores($clase, $marca, $linea, $modelo) {
+            
+            
+            $sql_automotores = "SELECT automotor.id, 
+            automotor.placa, 
+            automotor.fecha_tramite, 
+            automotor.propietario,
+            automotor.dpto,
+            automotor.mnpio,
+            dpto.nombredpto AS nombre_departamento, 
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            c.nombre AS nombre_clase,
+            m.nombre AS nombre_marca,
+            l.nombre AS nombre_linea,
+            automotor.modelo,
+            cd.nombre AS nombre_cilindraje,
+            automotor.capacidad_carga,
+            automotor.cantidad_pasajeros,
+            p.nombre AS nombre_publico,
+            ca.nombre AS nombre_carroceria
+            FROM trans_automotores AS automotor 
+            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
+            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
+            INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
+            INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
+            INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
+            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id
+            ";
+            $row_automotores = $this->select_all($sql_automotores);
+            
+            foreach ($row_automotores as $i => $data) {
+                $sql_municipio = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$data[dpto]' AND danemnpio = '$data[mnpio]'";
+                $row_municipio = $this->select($sql_municipio);
+                $row_automotores[$i]["nombre_municipio"] = $row_municipio["nom_mnpio"];
+            }
+
+            return $row_automotores;
+        }
+
+        public function getAutomotorEdit($id) {
+            $sql = "SELECT automotor.id, 
+            automotor.placa, 
+            automotor.fecha_tramite, 
+            automotor.propietario,
+            automotor.dpto,
+            automotor.mnpio,
+            dpto.nombredpto AS nombre_departamento, 
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            c.nombre AS nombre_clase,
+            m.nombre AS nombre_marca,
+            l.nombre AS nombre_linea,
+            automotor.modelo,
+            cd.nombre AS nombre_cilindraje,
+            automotor.capacidad_carga,
+            automotor.cantidad_pasajeros,
+            p.nombre AS nombre_publico,
+            ca.nombre AS nombre_carroceria
+            FROM trans_automotores AS automotor 
+            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
+            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
+            INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
+            INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
+            INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
+            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id";
+
+            $sql_automotor = "SELECT automotor.fecha_tramite,
+            automotor.placa,
+            automotor.dpto,
+            automotor.mnpio,
+            automotor.propietario,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            automotor.clase_id,
+            clase.nombre AS nombre_clase,
+            automotor.marca_id,
+            marca.nombre AS nombre_marca,
+            automotor.linea_id, 
+            linea.nombre AS nombre_linea,
+            automotor.combustible_id,
+            combustible.nombre AS combustible_nombre,
+            automotor.color
+            FROM trans_automotores AS automotor 
+            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
+            INNER JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
+            INNER JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
+            INNER JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
+            WHERE automotor.id = $id";
+            $row_automotor = $this->select($sql_automotor);
+            return $row_automotor;
+        }
+
+        /* Insertar datos */
+
+        public function insertRegistroAutomotor($data) {
+            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, importado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            $values = [
+                "$data[placa]",
+                "$data[departamento_cod]",
+                "$data[municipio_cod]",
+                "$data[fecha_tramite]",
+                $data["propiertario"],
+                $data["clase_id"],
+                $data["marca_id"],
+                $data["linea_id"],
+                $data["combustible_id"],
+                "$data[color]",
+                "$data[modelo]",
+                $data["cilindraje_id"],
+                $data["capacidad_carga"],
+                $data["ocupantes"],
+                $data["potencia_hp"],
+                $data["tipo_publico_id"],
+                $data["carroceria_id"],
+                "$data[vehiculo_antiguo]",
+                "$data[blindaje]",
+                "$data[fecha_blindaje]",
+                "$data[desmonte_blindaje]",
+                "$data[fecha_desmonte]",
+                "$data[numero_motor]",
+                "$data[numero_chasis]",
+                "$data[numero_serie]",
+                "$data[numero_vin]",
+                $data["servicio_id"],
+                "$data[empresa_vinculadora]",
+                "$data[importado]",
+                "S"
+            ];
+            
+            $id = $this->insert($sql, $values);
+            return $id;
         }
     }
 ?>

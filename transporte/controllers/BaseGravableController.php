@@ -58,7 +58,6 @@
                     }
 
                 }
-
                 $request = $this->insertData($arrData);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

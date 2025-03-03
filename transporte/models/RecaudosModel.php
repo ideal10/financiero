@@ -27,7 +27,7 @@
         public function insertFuentes($id,$cabecera,$detalle){
             $fuentes = $detalle['fuentes'];
             $totalFuentes = count($fuentes);
-            $sql = "UPDATE trans_servicios_fuentes SET estado='N' WHERE codigo = '$id'";
+            $sql = "UPDATE trans_servicios_fuentes SET estado=? WHERE codigo = '$id'";
 			$request = $this->update($sql,['N']);
             for ($i=0; $i < $totalFuentes; $i++) {
                 $codigo_fuente = $fuentes[$i]['codigo'];

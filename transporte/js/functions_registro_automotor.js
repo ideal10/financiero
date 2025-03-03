@@ -6,13 +6,13 @@ var app = new Vue({
         return {
             /* general */
             isLoading: false,
-            txtSearch: '',
-            id: 0,
             tabs: '1',
 
             /* Datos Basicos */
-            dateTramite: '',
+            dateTramite: new Date().toISOString().split("T")[0],
             placa: '',
+            departamentoCod: '',
+            municipioCod: '',
             propietarioDocument: '',
             propietarioName: '',
 
@@ -25,17 +25,13 @@ var app = new Vue({
             lineaId: '',
             combustibleName: '',
             combustibleId: '',
-            colorName: '',
-            colorId: '',
-            modeloName: '',
+            color: '',
+            modelo: '',
             cilindrajeName: '',
             cilindrajeId: '',
-            capacidadName: '',
-            capacidadId: '',
-            ocupantesName: '',
-            ocupantesId: '',
-            potenciaName: '',
-            potenciaId: '',
+            capacidad: 0,
+            ocupantes: 0,
+            potencia: 0,
             tipoPublicoName: '',
             tipoPublicoId: '',
             carroceriaId: '',
@@ -49,6 +45,10 @@ var app = new Vue({
             numeroChasis: '',
             numeroSerie: '',
             numeroVin: '',
+            servicioName: '',
+            servicioId: '',
+            empresaVinculadora: '',
+            importado: 'N',
 
             /* Modal terceros */
             modalTerceros: false,
@@ -63,17 +63,26 @@ var app = new Vue({
             arrCaracterizacion: [],
 
             /* Arrys caracterización */
+            arrDepartamentos: [],
+            arrMunicipios: [],
             arrClases: [],
             arrMarcas: [],
             arrLineas: [],
             arrCombustibles: [],
-            arrColores: [],
             arrCilindrajes: [],
-            arrCapacidades: [],
-            arrOcupantes: [],
-            arrPotencias: [],
             arrPublicos: [],
             arrCarrocerias: [],
+            arrServicios: [],
+            arrModelos: [],
+
+            /* Array view search */
+            arrDataSearch: [],
+            arrBotones:[],
+            txtSearch: '',
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
         }
     },
     mounted() {
@@ -81,7 +90,7 @@ var app = new Vue({
         if(this.intPageVal == 1){
             this.getDataCreate();
         }else if(this.intPageVal == 2){
-            this.getDaraSearch();
+            this.getDataSearch();
         }else if(this.intPageVal == 3){
             this.getDataEdit();
         }
@@ -94,17 +103,66 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrTercerosCopy = objData.terceros;
+            this.arrDepartamentos = objData.departamentos;
+            this.arrMunicipios = objData.municipios;
             this.arrClases = objData.clases;
             this.arrMarcas = objData.marcas;
             this.arrCombustibles = objData.combustibles;
-            this.arrColores = objData.colores;
             this.arrCilindrajes = objData.cilindrajes;
-            this.arrCapacidades = objData.capacidades_carga;
-            this.arrOcupantes = objData.ocupantes;
-            this.arrPotencias = objData.potencias;
             this.arrPublicos = objData.tipo_publicos;
             this.arrCarrocerias = objData.carrocerias;
+            this.arrServicios = objData.servicios;
             this.isLoading = false;
+        },
+
+        async getDataSearch(intPagina=1) {
+            let formData = new FormData();
+            formData.append("action", "getDataSearch");
+            formData.append("clase", this.claseId);
+            formData.append("marca", this.marcaId);
+            formData.append("linea", this.lineaId);
+            formData.append("modelo", this.modelo);
+            // this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDataSearch = objData.automotores;
+            this.arrClases = objData.clases;
+            this.arrMarcas = objData.marcas;
+            this.arrLineas = objData.lineas;
+            this.arrModelos = objData.modelos;
+        },
+
+        async getDataEdit() {
+            this.id = new URLSearchParams(window.location.search).get('id');
+            this.getDataCreate();
+            let formData = new FormData();
+            formData.append("action", "getDataEdit");
+            formData.append("id", this.id);
+            // this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.dateTramite = objData.data.fecha_tramite;
+            this.placa = objData.data.placa;
+            this.departamentoCod = objData.data.dpto;
+            this.municipioCod = objData.data.mnpio;
+            this.propietarioDocument = objData.data.propietario;
+            this.propietarioName = objData.data.nombre;
+            this.claseId = objData.data.clase_id;
+            this.claseName = objData.data.nombre_clase;
+            this.marcaId = objData.data.marca_id;
+            this.marcaName = objData.data.nombre_marca;
+            this.lineaId = objData.data.linea_id;
+            this.lineaName = objData.data.nombre_linea;
+            this.combustibleId = objData.data.combustible_id;
+            this.combustibleName = objData.data.combustible_nombre;
+            this.color = objData.data.color;
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
 
         async getDataLineas(marcaId) {
@@ -114,6 +172,19 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrLineas = objData.lineas;
+        },
+
+        async checkPlaca() {
+            let formData = new FormData();
+            formData.append("action", "checkPlaca");
+            formData.append("placa", this.placa);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if (objData.status == true) {
+                Swal.fire("Atención!","Esta placa ya ha sido creada en el sistema","warning");
+                this.placa = "";
+                return false;
+            }
         },
 
         async desplegarModal(option) {
@@ -128,20 +199,13 @@ var app = new Vue({
                 this.arrCaracterizacion = this.arrLineas;
             } else if (option == "Combustibles") {
                 this.arrCaracterizacion = this.arrCombustibles;
-            } else if (option == "Colores") {
-                this.arrCaracterizacion = this.arrColores;
-            } else if (option == "Capacidades") {
-                this.arrCaracterizacion = this.arrCapacidades;
-            } else if (option == "Ocupantes") {
-                this.arrCaracterizacion = this.arrOcupantes;
-            } else if (option == "Potencias") {
-                this.arrCaracterizacion = this.arrPotencias;
             } else if (option == "Tipo Publicos") {
                 this.arrCaracterizacion = this.arrPublicos;
             } else if (option == "Carrocerias") {
                 this.arrCaracterizacion = this.arrCarrocerias;
+            } else if (option == "Tipo Servicios") {
+                this.arrCaracterizacion = this.arrServicios;
             }
-
 
             this.titleCaracterizacion = option;
             this.accionCaracterizacion = option;
@@ -198,11 +262,6 @@ var app = new Vue({
                     this.arrCaracterizacion = [...this.arrCombustibles.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
 
-                case "Colores":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrColores.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
                 case "Cilindrajes":
                     if (this.txtSearchCaracterizacion != "")  {
                         search = this.txtSearchCaracterizacion.toLowerCase();
@@ -211,22 +270,7 @@ var app = new Vue({
                         this.arrCaracterizacion = [];
                     }
                     break;
-
-                case "Capacidades":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrCapacidades.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "Ocupantes":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrOcupantes.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
                 
-                case "Potencias":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrPotencias.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
                 case "Tipo Publicos":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrPublicos.filter(e=>e.nombre.toLowerCase().includes(search))];
@@ -235,6 +279,11 @@ var app = new Vue({
                 case "Carrocerias":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrCarrocerias.filter(e=>e.nombre.toLowerCase().includes(search))];
+                    break;
+
+                case "Tipo Servicios":
+                    search = this.txtSearchCaracterizacion.toLowerCase();
+                    this.arrCaracterizacion = [...this.arrServicios.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
                 
                 default:
@@ -284,42 +333,10 @@ var app = new Vue({
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;
-            
-                case "Colores":
-                    this.colorId = item.id;
-                    this.colorName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
 
                 case "Cilindrajes":
                     this.cilindrajeId = item.id;
                     this.cilindrajeName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Capacidades":
-                    this.capacidadId = item.id;
-                    this.capacidadName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Ocupantes":
-                    this.ocupantesId = item.id;
-                    this.ocupantesName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
-
-                case "Potencias":
-                    this.potenciaId = item.id;
-                    this.potenciaName = item.nombre;
                     this.txtSearchCaracterizacion = "";
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
@@ -340,10 +357,118 @@ var app = new Vue({
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;
+
+                case "Tipo Servicios":
+                    this.servicioId = item.id;
+                    this.servicioName = item.nombre;
+                    this.txtSearchCaracterizacion = "";
+                    this.modalCaracterizacion = false;
+                    this.arrCaracterizacion = [];
+                    break;
                 default:
                     break;
             }
-        }
+        },
+
+        async save () {
+            /* Validacion datos basicos */
+            if (this.dateTramite == "" || this.placa == "" || this.departamentoCod == "" || this.municipioCod == "" || this.propietarioDocument == "" || this.propietarioName == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Datos basicos!","warning");
+                return false;
+            }
+
+            if (this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.tipoPublicoId == "" || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Caracterización!","warning");
+                return false;
+            }
+
+            if (this.numeroMotor == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Identificación interna del vehiculo!","warning");
+                return false;
+            }
+
+            if (this.servicioId == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Tipo de uso!","warning");
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action", "save");
+            formData.append("fecha_tramite", this.dateTramite);
+            formData.append("placa", this.placa);
+            formData.append("departamento_cod", this.departamentoCod);
+            formData.append("municipio_cod", this.municipioCod);
+            formData.append("propietario_document", this.propietarioDocument);
+            formData.append("clase_id", this.claseId);
+            formData.append("marca_id", this.marcaId);
+            formData.append("linea_id", this.lineaId);
+            formData.append("combustible_id", this.combustibleId);
+            formData.append("color", this.color);
+            formData.append("modelo", this.modelo);
+            formData.append("cilindraje_id", this.cilindrajeId);
+            formData.append("capacidad_carga", this.capacidad);
+            formData.append("ocupantes", this.ocupantes);
+            formData.append("potencia_hp", this.potencia);
+            formData.append("tipo_publico_id", this.tipoPublicoId);
+            formData.append("carroceria_id", this.carroceriaId);
+            formData.append("vehiculo_antiguo", this.vehiculoAntiguo);
+            formData.append("blindaje", this.blindaje);
+            formData.append("fecha_blindaje", this.fechaBlindaje);
+            formData.append("desmonte_blindaje", this.desmontajeBlindaje);
+            formData.append("fecha_desmonte", this.fechaDesmontaje);
+            formData.append("numero_motor", this.numeroMotor);
+            formData.append("numero_chasis", this.numeroChasis);
+            formData.append("numero_serie", this.numeroSerie);
+            formData.append("numero_vin", this.numeroVin);
+            formData.append("servicio_id", this.servicioId);
+            formData.append("empresa_vinculadora", this.empresaVinculadora);
+            formData.append("importado", this.importado);
+
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.href="teso-visualizarLegalizacionComision"+'?id='+objData.id;
+                                window.location.reload();
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        /* Formatos */
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+        
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
+        },
     },
     computed:{
 

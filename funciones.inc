@@ -3248,7 +3248,7 @@
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][3].'</ul>
+							<ul>'.$_SESSION['linksettrans'][4].'</ul>
 						</div>
 					</div>
                     <div class="dropdown-container">
@@ -3257,7 +3257,7 @@
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][3].'</ul>
+							<ul>'.$_SESSION['linksettrans'][5].'</ul>
 						</div>
 					</div>
                     <div class="dropdown-container">
@@ -3266,7 +3266,7 @@
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][3].'</ul>
+							<ul>'.$_SESSION['linksettrans'][6].'</ul>
 						</div>
 					</div>
                     <div class="dropdown-container">
@@ -3275,7 +3275,7 @@
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
 						</button>
 						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][4].'</ul>
+							<ul>'.$_SESSION['linksettrans'][7].'</ul>
 						</div>
 					</div>
 				';

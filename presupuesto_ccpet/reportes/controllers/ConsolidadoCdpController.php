@@ -68,7 +68,8 @@
                         $det['dependencia'],
                         $det['area'],
                         $det['medio_pago'],
-                        $det['vigencia_gasto']
+                        $det['vigencia_gasto'],
+                        $det['cdp']
                     );
                     $arrDatos[$i]['valor_egreso'] = $this->selectSaldoPagos(
                         $strFechaInicial,

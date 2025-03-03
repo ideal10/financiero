@@ -89,7 +89,23 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Número placa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="placa">
+                                <input type="text" class="text-center" v-model="placa" @change="checkPlaca()" maxlength="6">
+                            </div>
+
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Departamento:<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="departamentoCod">
+									<option value="">Seleccione</option>
+                                    <option v-for="dpto in arrDepartamentos" :value="dpto.codigo">{{ dpto.nombre }}</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Municipio<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="municipioCod">
+									<option value="">Seleccione</option>
+                                    <option v-for="mnpio in arrMunicipios" :value="mnpio.codigo" v-if="mnpio.codigo_departamento == departamentoCod">{{ mnpio.nombre }}</option>
+                                </select>
                             </div>
 
                             <div class="form-control w-25">
@@ -131,7 +147,7 @@
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Color<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" v-model="colorName" @dblclick="desplegarModal('Colores')" readonly>
+                                    <input type="text" v-model="color">
                                 </div> 
                             </div>
                         </div>
@@ -140,7 +156,7 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modelo<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="modeloName">
+                                    <input type="text" v-model="modelo" maxlength="4">
                                 </div>
 
                                 <div class="form-control">
@@ -150,19 +166,19 @@
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Capacidad de carga (Kg)<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" v-model="capacidadName" @dblclick="desplegarModal('Capacidades')" readonly>
+                                    <input type="number" class="text-center" v-model="capacidad" min="0">
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cantidad pasajeros<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" v-model="ocupantesName" @dblclick="desplegarModal('Ocupantes')" readonly>
+                                    <input type="number" class="text-center" v-model="ocupantes" min="0">
                                 </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Potencia/HP<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="colordobleclik" v-model="potenciaName" @dblclick="desplegarModal('Potencias')" readonly>
+                                    <input type="number" class="text-center" v-model="potencia" min="0">
                                 </div>     
 
                                 <div class="form-control">
@@ -227,19 +243,19 @@
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Número de chasis<span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label m-0" for="">Número de chasis</label>
                                     <input type="text" v-model="numeroChasis">
                                 </div>
                             </div>
 
                             <div class="d-flex w-50">
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Número de serie<span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label m-0" for="">Número de serie</label>
                                     <input type="text" v-model="numeroSerie">
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Número de VIN<span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label m-0" for="">Número de VIN</label>
                                     <input type="text" v-model="numeroVin">
                                 </div>
                             </div>
@@ -250,7 +266,7 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Tipo servicio<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik">
+                                <input type="text" class="colordobleclik" v-model="servicioName" @dblclick="desplegarModal('Tipo Servicios')" readonly>
                             </div>
 
                             <div class="form-control">
