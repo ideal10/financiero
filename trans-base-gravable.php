@@ -91,7 +91,7 @@
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label" for="">Clase:</label>
-                            <select v-model="selectClase">
+                            <select v-model="selectClase" @change="changeFiltro('clase')">
                                 <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrClasesCopy" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
@@ -100,7 +100,7 @@
                             <label class="form-label" for="">Marca:</label>
                             <select v-model="selectMarca" @change="changeFiltro()">
                                 <option value="">Seleccione</option>
-                                <option v-for="(data,index) in arrMarcas" :key="index" :value="data.id">{{data.nombre}}</option>
+                                <option v-for="(data,index) in arrMarcasCopy" :key="index" :value="data.id">{{data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control w-25">
