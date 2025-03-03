@@ -39,7 +39,7 @@
 
         <section id="myapp" v-cloak>
             <!-- variables -->
-            <input type="hidden" value = "1" ref="pageType">
+            <input type="hidden" value = "2" ref="pageType">
 
             <!-- loading -->
             <div class="loading-container" v-show="isLoading" >
@@ -73,46 +73,43 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Buscar</label>
-                                <input type="text" placeholder="Buscar por placa o propietario">
-                            </div>
-
-                            <div class="form-control w-50">
-                                <label class="form-label m-0" for="">Tipo</label>
-                                <select>
-                                    <option value="">Seleccione</option>
-                                </select>
+                                <input type="text" v-model="txtSearch" placeholder="Buscar por placa o propietario">
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Clase</label>
-                                <select>
+                                <select v-model="claseId">
                                     <option value="">Seleccione</option>
+                                    <option v-for="clase in arrClases" :value="clase.clase_id">{{ clase.nombre }}</option>
                                 </select>
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Marca</label>
-                                <select>
+                                <select v-model="marcaId">
                                     <option value="">Seleccione</option>
+                                    <option v-for="marca in arrMarcas" :value="marca.marca_id">{{ marca.nombre }}</option>
                                 </select>
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Linea</label>
-                                <select>
+                                <select v-model="lineaId">
                                     <option value="">Seleccione</option>
+                                    <option v-for="linea in arrLineas" :value="linea.linea_id">{{ linea.nombre }}</option>
                                 </select>
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Modelo</label>
-                                <select>
+                                <select v-model="modelo">
                                     <option value="">Seleccione</option>
+                                    <option v-for="modelo in arrModelos" :value="modelo.modelo">{{ modelo.modelo }}</option>
                                 </select>
                             </div>
 
                             <div class="form-control w-25">
-                                <label class="form-label" for="">Por página:</label>
+                                <label class="form-label m-0" for="">Por página:</label>
                                 <select class="text-center">
                                     <option value="25">25</option>
                                     <option value="50">50</option>
@@ -125,8 +122,8 @@
                             </div>
 
                             <div class="form-control justify-between text-center w-25">
-                                <label class="form-label" for=""></label>
-                                <div>
+                                <label class="form-label m-0" for=""></label>
+                                
                                     <button type="button" @click="getSearch()" class="btn btn-primary">Buscar</button>
                                 </div>
                             </div>
@@ -156,12 +153,36 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- <tr v-for="(data,index) in arrSearchCopy" :key="index"> -->
-                            <tr>
-                               
+                            <tr v-for="(data,index) in arrDataSearch" :key="index" class="text-center" @dblclick="window.location.href='trans-registro-automotor-editar?id='+data.id">
+                                <td>{{ data.id }}</td>
+                                <td>{{ data.placa }}</td>
+                                <td>{{ data.nombre_departamento }}</td>
+                                <td>{{ data.nombre_municipio }}</td>
+                                <td>{{ formatFecha(data.fecha_tramite) }}</td>
+                                <td class="text-left">{{ data.propietario }} - {{ data.nombre }}</td>
+                                <td>{{ data.nombre_clase }}</td>
+                                <td>{{ data.nombre_marca }}</td>
+                                <td>{{ data.nombre_linea }}</td>
+                                <td>{{ data.modelo }}</td>
+                                <td>{{ data.nombre_cilindraje }}</td>
+                                <td>{{ data.capacidad_carga }}</td>
+                                <td>{{ data.cantidad_pasajeros }}</td>
+                                <td>{{ data.nombre_publico }}</td>
+                                <td>{{ data.nombre_carroceria }}</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getDataSearch(intPagina = 1)"><< </li>
+                        <li v-show="intPagina > 1" @click="getDataSearch(--intPagina)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
+                    </ul>
                 </div>
 
             </article>
@@ -169,7 +190,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="planeacion/planDesarrollo/js/ejeEstrategico_functions.js"></script>
+		<script type="module" src="transporte/js/functions_registro_automotor.js"></script>
 
 	</body>
 </html>

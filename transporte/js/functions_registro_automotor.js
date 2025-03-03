@@ -6,12 +6,10 @@ var app = new Vue({
         return {
             /* general */
             isLoading: false,
-            txtSearch: '',
-            id: 0,
             tabs: '1',
 
             /* Datos Basicos */
-            dateTramite: '',
+            dateTramite: new Date().toISOString().split("T")[0],
             placa: '',
             departamentoCod: '',
             municipioCod: '',
@@ -75,6 +73,16 @@ var app = new Vue({
             arrPublicos: [],
             arrCarrocerias: [],
             arrServicios: [],
+            arrModelos: [],
+
+            /* Array view search */
+            arrDataSearch: [],
+            arrBotones:[],
+            txtSearch: '',
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
         }
     },
     mounted() {
@@ -82,7 +90,7 @@ var app = new Vue({
         if(this.intPageVal == 1){
             this.getDataCreate();
         }else if(this.intPageVal == 2){
-            this.getDaraSearch();
+            this.getDataSearch();
         }else if(this.intPageVal == 3){
             this.getDataEdit();
         }
@@ -105,6 +113,56 @@ var app = new Vue({
             this.arrCarrocerias = objData.carrocerias;
             this.arrServicios = objData.servicios;
             this.isLoading = false;
+        },
+
+        async getDataSearch(intPagina=1) {
+            let formData = new FormData();
+            formData.append("action", "getDataSearch");
+            formData.append("clase", this.claseId);
+            formData.append("marca", this.marcaId);
+            formData.append("linea", this.lineaId);
+            formData.append("modelo", this.modelo);
+            // this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDataSearch = objData.automotores;
+            this.arrClases = objData.clases;
+            this.arrMarcas = objData.marcas;
+            this.arrLineas = objData.lineas;
+            this.arrModelos = objData.modelos;
+        },
+
+        async getDataEdit() {
+            this.id = new URLSearchParams(window.location.search).get('id');
+            this.getDataCreate();
+            let formData = new FormData();
+            formData.append("action", "getDataEdit");
+            formData.append("id", this.id);
+            // this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.dateTramite = objData.data.fecha_tramite;
+            this.placa = objData.data.placa;
+            this.departamentoCod = objData.data.dpto;
+            this.municipioCod = objData.data.mnpio;
+            this.propietarioDocument = objData.data.propietario;
+            this.propietarioName = objData.data.nombre;
+            this.claseId = objData.data.clase_id;
+            this.claseName = objData.data.nombre_clase;
+            this.marcaId = objData.data.marca_id;
+            this.marcaName = objData.data.nombre_marca;
+            this.lineaId = objData.data.linea_id;
+            this.lineaName = objData.data.nombre_linea;
+            this.combustibleId = objData.data.combustible_id;
+            this.combustibleName = objData.data.combustible_nombre;
+            this.color = objData.data.color;
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
 
         async getDataLineas(marcaId) {
@@ -395,7 +453,22 @@ var app = new Vue({
                     }
                 }
             });
-        }
+        },
+
+        /* Formatos */
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+        
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
+        },
     },
     computed:{
 
