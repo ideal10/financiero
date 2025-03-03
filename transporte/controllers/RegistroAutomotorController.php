@@ -105,12 +105,18 @@
 
         public function getInitialDataSearch() {
             if(!empty($_SESSION)){
+                $clase = $_POST["clase"];
+                $marca = $_POST["marca"];
+                $linea = $_POST["linea"];
+                $modelo = $_POST["modelo"];
+                $txt_search = $_POST["txt_search"];
+                $limite_pagina = $_POST["limite_pagina"];
                 $arrResponse = array(
                     "clases" => $this->getClasesAutomotores(),
                     "marcas" => $this->getMarcasAutomotores(),
                     "lineas" => $this->getLineasAutomotores(),
                     "modelos" => $this->getModelosAutomotores(),
-                //    "automotores" => $this->getAllAutomotores()
+                    "automotores" => $this->getAllAutomotores($clase, $marca, $linea, $modelo, $txt_search, $limite_pagina)
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

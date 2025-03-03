@@ -103,7 +103,7 @@
             return $row;
         }
 
-        public function getAllAutomotores($clase, $marca, $linea, $modelo) {
+        public function getAllAutomotores($clase, $marca, $linea, $modelo, $txt_search, $limite_pagina) {
             
             
             $sql_automotores = "SELECT automotor.id, 
@@ -133,8 +133,7 @@
             INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
             INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
             INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
-            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id
-            ";
+            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id";
             $row_automotores = $this->select_all($sql_automotores);
             
             foreach ($row_automotores as $i => $data) {
