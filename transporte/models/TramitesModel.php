@@ -118,7 +118,7 @@
         }
         public function selectConcepto($codigo){
             $string = $codigo."-";
-            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='14' AND tipo='TI' AND codigo='$codigo'";
+            $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='14' AND tipo='TT' AND codigo='$codigo'";
             $string .= $this->select($sql)['nombre'];
             return $string;
         }
@@ -254,7 +254,7 @@
             }
         }
         public function selectConceptos(){
-            $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='14' AND tipo='TI' ORDER BY codigo";
+            $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='14' AND tipo='TT' ORDER BY codigo";
             $request = $this->select_all($sql);
             return $request;
         }
