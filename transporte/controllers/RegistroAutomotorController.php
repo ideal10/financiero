@@ -79,7 +79,6 @@
                     "numero_vin" => $_POST["numero_vin"],
                     "servicio_id" => $_POST["servicio_id"],
                     "empresa_vinculadora" => $_POST["empresa_vinculadora"],
-                    "importado" => $_POST["importado"]
                 ];
 
                 $resp = $this->insertRegistroAutomotor($data);

@@ -72,13 +72,7 @@
             </nav>
             <article class="bg-white">
                 <div>
-                    <h1 class="titulos m-0">Editar - Registro automotor</h1>
-                    <div ref="rTabs" class="nav-tabs bg-white p-1">
-                        <div class="nav-item" :class="tabs == 1 ? 'active' : ''" @click="tabs=1">General</div>
-                        <div class="nav-item" :class="tabs == 2 ? 'active' : ''" @click="tabs=2">Importación o Remate</div>
-                    </div>
-
-                    <div v-show="tabs == 1">
+                    <div>
                         <h2 class="titulos m-0">Datos basicos</h2>
 
                         <div class="d-flex">
@@ -156,7 +150,7 @@
                             <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modelo<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="modelo" maxlength="4">
+                                    <input type="text" class="text-center" v-model="modelo" maxlength="4">
                                 </div>
 
                                 <div class="form-control">
@@ -275,63 +269,6 @@
                             </div>
                         </div>
                     </div>     
-                    
-                    <div v-show="tabs == 2">
-                        <h2 class="titulos m-0">Importación o remate (Opcional)</h2>
-
-                        <div class="d-flex">
-                            <div class="d-flex w-50">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Importación o Remate</label>
-                                    <select>
-                                        <option value="">Seleccione</option>
-                                        <option value="1">Importación</option>
-                                        <option value="2">Remate</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Documento de importación</label>
-                                    <select>
-                                        <option value="1">Manifiesto o acta</option>
-                                        <option value="2">Derecho de importación</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Acta</label>
-                                    <input type="text">
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Entidad</label>
-                                    <input type="text" class="colordobleclik">
-                                </div>
-                            </div>
-
-                            <div class="d-flex w-50">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Lugar(ciudad)</label>
-                                    <input type="text" class="colordobleclik">
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Código aduana</label>
-                                    <input type="text">
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">N° Documento</label>
-                                    <input type="text">
-                                </div>
-
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Fecha importacion o remate</label>
-                                    <input type="date" class="text-center">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- modales -->

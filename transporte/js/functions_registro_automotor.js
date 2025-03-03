@@ -48,7 +48,6 @@ var app = new Vue({
             servicioName: '',
             servicioId: '',
             empresaVinculadora: '',
-            importado: 'N',
 
             /* Modal terceros */
             modalTerceros: false,
@@ -137,7 +136,6 @@ var app = new Vue({
 
         async getDataEdit() {
             this.id = new URLSearchParams(window.location.search).get('id');
-            this.getDataCreate();
             let formData = new FormData();
             formData.append("action", "getDataEdit");
             formData.append("id", this.id);
@@ -157,8 +155,27 @@ var app = new Vue({
             this.lineaId = objData.data.linea_id;
             this.lineaName = objData.data.nombre_linea;
             this.combustibleId = objData.data.combustible_id;
-            this.combustibleName = objData.data.combustible_nombre;
+            this.combustibleName = objData.data.nombre_combustible;
             this.color = objData.data.color;
+            this.modelo = objData.data.modelo;
+            this.cilindrajeId = objData.data.cilindraje_id;
+            this.cilindrajeName = objData.data.nombre_cilindraje;
+            this.capacidad = objData.data.capacidad_carga;
+            this.ocupantes = objData.data.cantidad_pasajeros;
+            this.potencia = objData.data.potencia_hp;
+            this.tipoPublicoId = objData.data.publico_id;
+            this.tipoPublicoName = objData.data.nombre_publico;
+            this.carroceriaId = objData.data.carroceria_id;
+            this.carroceriaName = objData.data.nombre_carroceria;
+            this.vehiculoAntiguo = objData.data.vehiculo_antiguo;
+            this.blindaje = objData.data.blindaje;
+            this.fechaBlindaje = objData.data.fecha_blindaje;
+            this.desmontajeBlindaje = objData.data.desmonte_blindaje;
+            this.fechaDesmontaje = objData.data.fecha_desmonte;
+            this.numeroMotor = objData.data.numero_motor;
+            this.numeroChasis = objData.data.numero_chasis;
+            this.numeroSerie = objData.data.numero_serie;
+            this.numeroVin = objData.data.numero_vin;
         },
 
         getBotones:function(){
@@ -425,7 +442,6 @@ var app = new Vue({
             formData.append("numero_vin", this.numeroVin);
             formData.append("servicio_id", this.servicioId);
             formData.append("empresa_vinculadora", this.empresaVinculadora);
-            formData.append("importado", this.importado);
 
 
             Swal.fire({

@@ -130,7 +130,7 @@
             INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
             INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
-            INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
+            LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
             INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
             INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
             INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id";
@@ -146,35 +146,6 @@
         }
 
         public function getAutomotorEdit($id) {
-            $sql = "SELECT automotor.id, 
-            automotor.placa, 
-            automotor.fecha_tramite, 
-            automotor.propietario,
-            automotor.dpto,
-            automotor.mnpio,
-            dpto.nombredpto AS nombre_departamento, 
-            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-            ELSE t.razonsocial END AS nombre,
-            c.nombre AS nombre_clase,
-            m.nombre AS nombre_marca,
-            l.nombre AS nombre_linea,
-            automotor.modelo,
-            cd.nombre AS nombre_cilindraje,
-            automotor.capacidad_carga,
-            automotor.cantidad_pasajeros,
-            p.nombre AS nombre_publico,
-            ca.nombre AS nombre_carroceria
-            FROM trans_automotores AS automotor 
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
-            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
-            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
-            INNER JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
-            INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
-            INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
-            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id";
-
             $sql_automotor = "SELECT automotor.fecha_tramite,
             automotor.placa,
             automotor.dpto,
@@ -190,14 +161,37 @@
             automotor.linea_id, 
             linea.nombre AS nombre_linea,
             automotor.combustible_id,
-            combustible.nombre AS combustible_nombre,
-            automotor.color
+            combustible.nombre AS nombre_combustible,
+            automotor.color,
+            automotor.modelo,
+            automotor.cilindraje_id,
+            cilindraje.nombre AS nombre_cilindraje,
+            automotor.capacidad_carga,
+            automotor.cantidad_pasajeros,
+            automotor.potencia_hp,
+            automotor.publico_id,
+            publico.nombre AS nombre_publico,
+            automotor.carroceria_id,
+            carroceria.nombre AS nombre_carroceria,
+            automotor.vehiculo_antiguo,
+            automotor.blindaje,
+            automotor.fecha_blindaje,
+            automotor.desmonte_blindaje,
+            automotor.fecha_desmonte,
+            automotor.numero_motor,
+            automotor.numero_chasis,
+            automotor.numero_serie,
+            automotor.numero_vin
             FROM trans_automotores AS automotor 
             INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
             INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             INNER JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
-            INNER JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
-            INNER JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
+            LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
+            LEFT JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
+            INNER JOIN trans_caracterizacion_cilindraje AS cilindraje ON cilindraje.id = automotor.cilindraje_id
+            LEFT JOIN trans_caracterizacion_publico AS publico ON publico.id = automotor.publico_id
+            INNER JOIN trans_caracterizacion_carroceria AS carroceria ON carroceria.id = automotor.carroceria_id
+            LEFT JOIN trans_caracterizacion_servicio AS servicio ON servicio.id = automotor.tipo_servicio_id
             WHERE automotor.id = $id";
             $row_automotor = $this->select($sql_automotor);
             return $row_automotor;
@@ -206,7 +200,7 @@
         /* Insertar datos */
 
         public function insertRegistroAutomotor($data) {
-            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, importado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $values = [
                 "$data[placa]",
@@ -237,7 +231,6 @@
                 "$data[numero_vin]",
                 $data["servicio_id"],
                 "$data[empresa_vinculadora]",
-                "$data[importado]",
                 "S"
             ];
             
