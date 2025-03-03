@@ -53,7 +53,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='trans-liquidacion-impuesto-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-declaracion-impuesto-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
                     </button>
@@ -61,11 +61,11 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('trans-liquidacion-impuesto-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('trans-declaracion-impuesto-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="window.location.href='trans-liquidacion-impuesto-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-declaracion-impuesto-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
@@ -325,6 +325,6 @@
             </div>
         </main>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="transporte/js/functions_liquidacion_impuesto.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_declaracion_impuesto.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

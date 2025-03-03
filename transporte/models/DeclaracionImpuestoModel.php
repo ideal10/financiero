@@ -5,7 +5,7 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    class LiquidacionImpuestoModel extends Mysql{
+    class DeclaracionImpuestoModel extends Mysql{
         private $intConsecutivo;
         private $strFecha;
         private $intTipo;

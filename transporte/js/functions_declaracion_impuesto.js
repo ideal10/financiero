@@ -1,4 +1,4 @@
-const URL ='transporte/controllers/LiquidacionImpuestoController.php';
+const URL ='transporte/controllers/DeclaracionImpuestoController.php';
 var app = new Vue({
     el:"#myapp",
     data() {

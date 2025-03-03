@@ -1,9 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
-    require_once '../models/LiquidacionImpuestoModel.php';
+    require_once '../models/DeclaracionImpuestoModel.php';
 
     session_start();
-    class LiquidacionImpuestoController extends LiquidacionImpuestoModel{
+    class DeclaracionImpuestoController extends DeclaracionImpuestoModel{
 
         public function getData(){
             if(!empty($_SESSION)){
@@ -136,7 +136,7 @@
     }
 
     if($_POST){
-        $obj = new LiquidacionImpuestoController();
+        $obj = new DeclaracionImpuestoController();
         if($_POST['action'] == "get"){
             $obj->getData();
         }else if($_POST['action'] == "search"){
