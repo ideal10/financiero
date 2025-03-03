@@ -104,7 +104,7 @@
                                 <label class="form-label m-0" for="">Municipio<span class="text-danger fw-bolder">*</span></label>
                                 <select v-model="municipioCod">
 									<option value="">Seleccione</option>
-                                    <option v-for="mnpio in arrMunicipios" v-if="mnpio.codigo_departamento == departamentoCod">{{ mnpio.nombre }}</option>
+                                    <option v-for="mnpio in arrMunicipios" :value="mnpio.codigo" v-if="mnpio.codigo_departamento == departamentoCod">{{ mnpio.nombre }}</option>
                                 </select>
                             </div>
 

@@ -104,11 +104,28 @@
         }
 
         public function getInitialDataSearch() {
-
+            if(!empty($_SESSION)){
+                $arrResponse = array(
+                    "clases" => $this->getClasesAutomotores(),
+                    "marcas" => $this->getMarcasAutomotores(),
+                    "lineas" => $this->getLineasAutomotores(),
+                    "modelos" => $this->getModelosAutomotores(),
+                //    "automotores" => $this->getAllAutomotores()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
         }
 
         public function getInitialDataEdit() {
-
+            if(!empty($_SESSION)){
+                $id = $_POST["id"];
+                $arrResponse = array(
+                    "data" => $this->getAutomotorEdit($id)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
         }
     }
 
@@ -116,12 +133,16 @@
         $obj = new RegistroAutomotorController();
         if($_POST['action'] == "getDataCreate"){
             $obj->getInitialDataCreate();
-        } elseif ($_POST["action"] == "getLineas") {
+        } else if ($_POST["action"] == "getLineas") {
             $obj->getDataLineas();
-        } elseif ($_POST["action"] == "checkPlaca") {
+        } else if ($_POST["action"] == "checkPlaca") {
             $obj->checkPlaca();
-        } elseif ($_POST["action"] == "save") {
+        } else if ($_POST["action"] == "save") {
             $obj->saveCreate();
+        } else if ($_POST["action"] == "getDataSearch") {
+            $obj->getInitialDataSearch();
+        } else if ($_POST["action"] == "getDataEdit") {
+            $obj->getInitialDataEdit();
         }
     }
 
