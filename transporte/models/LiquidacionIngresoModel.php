@@ -41,7 +41,7 @@
             return $request;
         }
         public function selectIngresos(){
-            $sql = "SELECT * FROM trans_servicios WHERE estado='S'";
+            $sql = "SELECT * FROM trans_servicios_transito WHERE estado='S'";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $total = count($request);
@@ -51,21 +51,21 @@
                     $arrFuentes = [];
                     if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
                         if($request[$i]['tipo']=="S"){
-                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_det WHERE codigo = '$codigo'";
-                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
                             $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
-                            FROM trans_servicios_fuentes tf
+                            FROM trans_servicios_transito_fuentes tf
                             INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
                         }else{
-                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_det WHERE codigo = '$codigo'";
-                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_det WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo' AND estado = 'S'";
                             $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
                             tf.seccion,
                             tf.concepto,
                             tf.cuentapres,
                             cuenta_clasificadora
-                            FROM trans_servicios_det tf
+                            FROM trans_servicios_transito_det tf
                             INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
                         }
@@ -75,7 +75,7 @@
 
                         $arrFuentes = $this->select_all($sqlFuentes);
                         if($request[$i]['tipo']=="S"){
-                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM trans_servicios_det WHERE codigo = '$codigo'";
+                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
                             $cuenta = $this->select($sqlCuenta);
                             $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
                             $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
@@ -89,7 +89,7 @@
                         }
                     }else if($request[$i]['is_cuenta']==1 || $request[$i]['is_tercero'] == 1){
                         $isStatus = true;
-                        $request[$i]['concepto'] = $this->select("SELECT concepto FROM trans_servicios_det WHERE codigo = '$codigo'")['concepto'];
+                        $request[$i]['concepto'] = $this->select("SELECT concepto FROM trans_servicios_transito_det WHERE codigo = '$codigo'")['concepto'];
                     }
                     $request[$i]['is_status'] = $isStatus;
                     $request[$i]['fuentes'] = $arrFuentes;
