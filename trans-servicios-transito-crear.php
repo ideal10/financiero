@@ -579,7 +579,7 @@
         </section>
 
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="transporte/js/functions_servisios_transito.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_servicios_transito.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
