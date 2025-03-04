@@ -103,9 +103,33 @@
             return $row;
         }
 
-        public function getAllAutomotores($clase, $marca, $linea, $modelo, $txt_search, $limite_pagina) {
-            
-            
+        public function getAllAutomotores($clase_id, $marca_id, $linea_id, $modelo_id, $txt_search, $limite_pagina) {
+            $limit = $clase = $marca = $linea = $modelo = $search = "";
+
+            if ($limite_pagina != "") {
+                $limit = "LIMIT $limite_pagina";
+            }
+
+            if ($clase_id != "") {
+                $clase = "AND automotor.clase_id = $clase_id ";
+            }
+
+            if ($marca_id != "") {
+                $marca = "AND automotor.marca_id = $marca_id ";
+            }
+
+            if ($linea_id != "") {
+                $linea = "AND automotor.linea_id = $linea_id ";
+            }
+
+            if ($modelo_id != "") {
+                $modelo = "AND automotor.modelo = $modelo_id ";
+            }
+
+            if ($txt_search != "") {
+                $search = "AND automotor.propietario LIKE '%$txt_search%' OR automotor.placa LIKE '%$txt_search%'";
+            }
+
             $sql_automotores = "SELECT automotor.id, 
             automotor.placa, 
             automotor.fecha_tramite, 
@@ -113,9 +137,6 @@
             automotor.dpto,
             automotor.mnpio,
             dpto.nombredpto AS nombre_departamento, 
-            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-            ELSE t.razonsocial END AS nombre,
             c.nombre AS nombre_clase,
             m.nombre AS nombre_marca,
             l.nombre AS nombre_linea,
@@ -127,19 +148,28 @@
             ca.nombre AS nombre_carroceria
             FROM trans_automotores AS automotor 
             INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
             INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
-            INNER JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
-            INNER JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
-            INNER JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id";
+            LEFT JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
+            LEFT JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
+            LEFT JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id
+            WHERE automotor.id != '' $clase $marca $linea $modelo $search
+            ORDER BY automotor.id
+            $limit";
             $row_automotores = $this->select_all($sql_automotores);
             
             foreach ($row_automotores as $i => $data) {
+                $row_automotores[$i]["nombre"] = getNombreTercero($data["propietario"]);
+
                 $sql_municipio = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$data[dpto]' AND danemnpio = '$data[mnpio]'";
                 $row_municipio = $this->select($sql_municipio);
                 $row_automotores[$i]["nombre_municipio"] = $row_municipio["nom_mnpio"];
+
+                $row_automotores[$i]["nombre_linea"] = $row_automotores[$i]["nombre_linea"] == NULL ? "NA" : $row_automotores[$i]["nombre_linea"];
+                $row_automotores[$i]["nombre_cilindraje"] = $row_automotores[$i]["nombre_cilindraje"] == NULL ? "NA" : $row_automotores[$i]["nombre_cilindraje"];
+                $row_automotores[$i]["nombre_publico"] = $row_automotores[$i]["nombre_publico"] == NULL ? "NA" : $row_automotores[$i]["nombre_publico"];
+                $row_automotores[$i]["nombre_carroceria"] = $row_automotores[$i]["nombre_carroceria"] == NULL ? "NA" : $row_automotores[$i]["nombre_carroceria"];
             }
 
             return $row_automotores;

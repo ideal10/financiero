@@ -124,7 +124,7 @@
                             <div class="form-control justify-between text-center w-25">
                                 <label class="form-label m-0" for=""></label>
                                 
-                                    <button type="button" @click="getSearch()" class="btn btn-primary">Buscar</button>
+                                    <button type="button" @click="getDataSearch()" class="btn btn-primary">Buscar</button>
                                 </div>
                             </div>
                         </div>
@@ -174,7 +174,7 @@
                     </table>
                 </div>
 
-                <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
+                <!-- <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
                     <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
                     <ul class="list-pagination">
                         <li v-show="intPagina > 1" @click="getDataSearch(intPagina = 1)"><< </li>
@@ -183,7 +183,7 @@
                         <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
                         <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
                     </ul>
-                </div>
+                </div> -->
 
             </article>
         </section>

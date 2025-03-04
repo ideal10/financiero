@@ -79,6 +79,7 @@ var app = new Vue({
             arrBotones:[],
             txtSearch: '',
             intPagina:1,
+            paginaActual: 1,
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
@@ -124,7 +125,8 @@ var app = new Vue({
             formData.append("modelo", this.modelo);
             formData.append("txt_search", this.txtSearch);
             formData.append("limite_pagina", this.selectPorPagina);
-            // this.isLoading = true;
+            formData.append("pagina_actual", this.paginaActual);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrDataSearch = objData.automotores;
@@ -132,6 +134,7 @@ var app = new Vue({
             this.arrMarcas = objData.marcas;
             this.arrLineas = objData.lineas;
             this.arrModelos = objData.modelos;
+            this.isLoading = false;
         },
 
         async getDataEdit() {

@@ -110,6 +110,7 @@
                 $modelo = $_POST["modelo"];
                 $txt_search = $_POST["txt_search"];
                 $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
                 $arrResponse = array(
                     "clases" => $this->getClasesAutomotores(),
                     "marcas" => $this->getMarcasAutomotores(),
