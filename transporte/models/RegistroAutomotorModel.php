@@ -103,11 +103,13 @@
             return $row;
         }
 
-        public function getAllAutomotores($clase_id, $marca_id, $linea_id, $modelo_id, $txt_search, $limite_pagina) {
-            $limit = $clase = $marca = $linea = $modelo = $search = "";
+        public function getAllAutomotores($clase_id, $marca_id, $linea_id, $modelo_id, $txt_search, $limite_pagina, $pagina_actual) {
+            $limit = $clase = $marca = $linea = $modelo = $search = $inicio = "";
+
+            $inicio = ($pagina_actual - 1) * $limite_pagina;
 
             if ($limite_pagina != "") {
-                $limit = "LIMIT $limite_pagina";
+                $limit = "LIMIT $inicio, $limite_pagina";
             }
 
             if ($clase_id != "") {
@@ -172,7 +174,23 @@
                 $row_automotores[$i]["nombre_carroceria"] = $row_automotores[$i]["nombre_carroceria"] == NULL ? "NA" : $row_automotores[$i]["nombre_carroceria"];
             }
 
-            return $row_automotores;
+            $sql_total = "SELECT COUNT(*) AS total
+            FROM trans_automotores AS automotor 
+            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
+            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
+            LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
+            LEFT JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
+            LEFT JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
+            LEFT JOIN trans_caracterizacion_carroceria AS ca ON ca.id = automotor.carroceria_id
+            WHERE automotor.id != '' $clase $marca $linea $modelo $search
+            ORDER BY automotor.id";
+            // dep($sql_total);
+            $total_registros = $this->select($sql_total)["total"];
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            return array("data"=>$row_automotores,"total"=>$totalPages);
         }
 
         public function getAutomotorEdit($id) {

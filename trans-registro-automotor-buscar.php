@@ -174,16 +174,16 @@
                     </table>
                 </div>
 
-                <!-- <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
-                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
+                    <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                     <ul class="list-pagination">
-                        <li v-show="intPagina > 1" @click="getDataSearch(intPagina = 1)"><< </li>
-                        <li v-show="intPagina > 1" @click="getDataSearch(--intPagina)"><</li>
-                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
+                        <li v-show="paginaActual > 1" @click="getDataSearch(paginaActual = 1)"><< </li>
+                        <li v-show="paginaActual > 1" @click="getDataSearch(--paginaActual)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getDataSearch(pagina)" :key="index">{{pagina}}</li>
+                        <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(++paginaActual)">></li>
+                        <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(paginaActual = intTotalPaginas)" >>></li>
                     </ul>
-                </div> -->
+                </div>
 
             </article>
         </section>

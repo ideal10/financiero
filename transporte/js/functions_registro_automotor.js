@@ -117,6 +117,7 @@ var app = new Vue({
         },
 
         async getDataSearch(intPagina=1) {
+            this.paginaActual = intPagina;
             let formData = new FormData();
             formData.append("action", "getDataSearch");
             formData.append("clase", this.claseId);
@@ -134,6 +135,10 @@ var app = new Vue({
             this.arrMarcas = objData.marcas;
             this.arrLineas = objData.lineas;
             this.arrModelos = objData.modelos;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
         },
 

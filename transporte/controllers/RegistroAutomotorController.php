@@ -104,6 +104,7 @@
 
         public function getInitialDataSearch() {
             if(!empty($_SESSION)){
+                // dep($_POST);
                 $clase = $_POST["clase"];
                 $marca = $_POST["marca"];
                 $linea = $_POST["linea"];
@@ -111,12 +112,20 @@
                 $txt_search = $_POST["txt_search"];
                 $limite_pagina = $_POST["limite_pagina"];
                 $pagina_actual = $_POST["pagina_actual"];
+                $request = $this->getAllAutomotores($clase, $marca, $linea, $modelo, $txt_search, $limite_pagina, $pagina_actual);
+                $total_paginas = $request['total'];
+                $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
                 $arrResponse = array(
                     "clases" => $this->getClasesAutomotores(),
                     "marcas" => $this->getMarcasAutomotores(),
                     "lineas" => $this->getLineasAutomotores(),
                     "modelos" => $this->getModelosAutomotores(),
-                    "automotores" => $this->getAllAutomotores($clase, $marca, $linea, $modelo, $txt_search, $limite_pagina)
+                    "automotores" => $request["data"],
+                    "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
