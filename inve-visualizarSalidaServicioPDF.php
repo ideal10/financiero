@@ -247,10 +247,10 @@ EOD;
 	$pdf->ln(15);
 	$pdf->SetX(50);
 	$pdf->SetFont('helvetica','B',8);
-	$pdf->Cell(80,5,"Firma a quien reciba",'T',0,'C',0,'',0);
+	$pdf->Cell(80,5,"C.C",'L',0,'C',0,'',0);
 	// $pdf->ln(3);
 	$pdf->SetX(160);
-	$pdf->Cell(80,5,"Firma de supervisor",'T',2,'C',0,'',0);
+	$pdf->Cell(80,5,"C.C",'L',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetX(50);
 	
