@@ -485,7 +485,7 @@ function barra_imagenes(modulo){
 		case "ccpet":	imgmodulo="Presupuesto";break;
 		case "info":	imgmodulo="Informes";break;
 		case "para":	imgmodulo="Parametrización";break;
-        case "trans":	imgmodulo="Tránsito y transporte";break;
+        case "trans":	imgmodulo="Area de movilidad";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
     let title = `IDEAL 10 SAS - ${imgmodulo}`;
