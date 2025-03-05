@@ -51,12 +51,13 @@
             AND periodo LIKE '$this->intPeriodo%' ORDER BY id $limit";
 
 
-            $sqlTotal = "SELECT count(*) FROM trans_cartera
+            $sqlTotal = "SELECT count(*) as total FROM trans_cartera
             WHERE (placa LIKE '$this->strBuscar%' OR documento LIKE '$this->strBuscar%'
             OR nombre LIKE '$this->strBuscar%' OR periodo LIKE '$this->strBuscar%'
             OR modelo LIKE '$this->strBuscar%')
             AND placa LIKE '$this->strPlaca%' AND vigencia LIKE '$this->intVigencia%'
-            AND periodo LIKE '$this->intPeriodo%' ORDER BY id $limit";
+            AND periodo LIKE '$this->intPeriodo%' ORDER BY id";
+
             $totalRecords = $this->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -97,8 +98,6 @@
         $strAntiguo,
         $strBlindado,
         $strCilindraje,
-        $intIdCarroceria,
-        $strCarroceria,
         $intTarifa,
         $intDiasInteres,
         $strEstado,
@@ -107,7 +106,7 @@
             $sql = "INSERT INTO trans_cartera (placa,vigencia,periodo,valor_avaluo,valor_descuento,
             valor_interes,valor_pago,valor_sin_descuento,valor_desc_matricula,valor_sancion,valor_departamento,valor_municipio,valor_interes_total,valor_sancion_total,
             valor_anterior,valor_saldo_pagar,valor_saldo_favor,semaforizacion,documento,nombre,porcentaje_descuento,porcentaje_interes,modelo,antiguo,blindado,cilindraje,
-            carroceria_id,carroceria,tarifa,dias_interes,estado,fecha_transaccion,fecha_radicacion) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            tarifa,dias_interes,estado,fecha_transaccion,fecha_radicacion) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $strPlaca,
                 $strVigencia,
@@ -135,8 +134,6 @@
                 $strAntiguo,
                 $strBlindado,
                 $strCilindraje,
-                $intIdCarroceria,
-                $strCarroceria,
                 $intTarifa,
                 $intDiasInteres,
                 $strEstado,

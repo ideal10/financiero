@@ -13,50 +13,47 @@
                 $sheet = $excelObj->getSheet(0);
                 $intVigencia = strClean($sheet->getCell("B2")->getValue());
                 $lastRow = $sheet->getHighestRow();
-                $this->delete("DELETE FROM trans_cartera WHERE vigencia = $intVigencia");
+                $this->delete("DELETE FROM trans_cartera");
                 //Formatos
                 for ($i=2; $i < $lastRow ; $i++) {
-                    $strPlaca = strtoupper(replaceChar(strClean($sheet->getCell("C$i")->getValue())));
-                    $strVigencia = strClean($sheet->getCell("B$i")->getValue());
-                    $strPeriodo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AL$i")->getValue()))));
-                    $intAvaluo = intval(str_replace([",","$"],"",$sheet->getCell("E$i")->getValue()));
-                    $intValorDescuento = intval(str_replace([",","$"],"",$sheet->getCell("F$i")->getValue()));
-                    $intValorInteres = intval(str_replace([",","$"],"",$sheet->getCell("G$i")->getValue()));
-                    $intValorPago = intval(str_replace([",","$"],"",$sheet->getCell("J$i")->getValue()));
-                    $intValorSinDescuento = intval(str_replace([",","$"],"",$sheet->getCell("N$i")->getValue()));
-                    $intValorDescMatricula = intval(str_replace([",","$"],"",$sheet->getCell("P$i")->getValue()));
-                    $intValorSancion = intval(str_replace([",","$"],"",$sheet->getCell("Q$i")->getValue()));
-                    $intValorDepartamento =intval($sheet->getCell("U$i")->getValue());
-                    $intValorMunicipio = intval($sheet->getCell("V$i")->getValue());
-                    $intValorInteresTotal = intval(str_replace([",","$"],"",$sheet->getCell("AN$i")->getValue()));
-                    $intValorSancionTotal = intval(str_replace([",","$"],"",$sheet->getCell("AO$i")->getValue()));
-                    $intValorAnterior = intval(str_replace([",","$"],"",$sheet->getCell("R$i")->getValue()));
-                    $intValorSaldoPagar = intval(str_replace([",","$"],"",$sheet->getCell("S$i")->getValue()));
-                    $intValorSaldoFavor = intval(str_replace([",","$"],"",$sheet->getCell("W$i")->getValue()));
-                    $intSemaforizacion = intval($sheet->getCell("T$i")->getValue());
-                    $strDocumento = strtoupper(replaceChar(strClean($sheet->getCell("AQ$i")->getValue())));
-                    $strNombre = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AP$i")->getValue()))));
-                    $intPorcentajeDescuento = floatval($sheet->getCell("X$i")->getValue());
+                    $strVigencia = strClean($sheet->getCell("A$i")->getValue());
+                    $strPlaca = strtoupper(replaceChar(strClean($sheet->getCell("B$i")->getValue())));
+                    $intAvaluo = intval(str_replace([",","$"],"",$sheet->getCell("C$i")->getValue()));
+                    $intValorDescuento = intval(str_replace([",","$"],"",$sheet->getCell("D$i")->getValue()));
+                    $intValorInteres = intval(str_replace([",","$"],"",$sheet->getCell("E$i")->getValue()));
+                    $intValorPago = intval(str_replace([",","$"],"",$sheet->getCell("F$i")->getValue()));
+                    $intTarifa = floatval($sheet->getCell("G$i")->getValue());
+                    $strEstado = strtolower(replaceChar(strClean($sheet->getCell("H$i")->getValue())));
+                    $strFechaTransaccion = replaceChar(strClean($sheet->getCell("I$i")->getValue()));
+                    $intValorSinDescuento = intval(str_replace([",","$"],"",$sheet->getCell("J$i")->getValue()));
+                    $intValorSancion = intval(str_replace([",","$"],"",$sheet->getCell("K$i")->getValue()));
+                    $intValorSaldoPagar = intval(str_replace([",","$"],"",$sheet->getCell("M$i")->getValue()));
+                    $intSemaforizacion = intval($sheet->getCell("N$i")->getValue());
+                    $intValorDepartamento =intval($sheet->getCell("O$i")->getValue());
+                    $intValorMunicipio = intval($sheet->getCell("P$i")->getValue());
+                    $strPeriodo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("W$i")->getValue()))));
+                    $intValorDescMatricula = 0;
+                    $intValorInteresTotal = intval(str_replace([",","$"],"",$sheet->getCell("X$i")->getValue()));
+                    $intValorSancionTotal = intval(str_replace([",","$"],"",$sheet->getCell("Y$i")->getValue()));
+                    $intValorAnterior = 0;
+                    $intValorSaldoFavor = 0;
+                    $strDocumento = strtoupper(replaceChar(strClean($sheet->getCell("AA$i")->getValue())));
+                    $strNombre = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("Z$i")->getValue()))));
+                    $intPorcentajeDescuento = floatval($sheet->getCell("R$i")->getValue());
                     $intPorcentajeInteres = floatval($sheet->getCell("Y$i")->getValue());
-                    $intModelo = intval($sheet->getCell("Z$i")->getValue());
-                    $strAntiguo = strtoupper(replaceChar(strClean($sheet->getCell("AC$i")->getValue())));
-                    $strBlindado = strtoupper(replaceChar(strClean($sheet->getCell("AE$i")->getValue())));
-                    $strCilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AF$i")->getValue()))));
-                    $strCarroceria = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("AJ$i")->getValue()))));
-                    $intIdCarroceria = intval($sheet->getCell("AB$i")->getValue());
-                    $intTarifa = floatval($sheet->getCell("K$i")->getValue());
-                    $intDiasInteres = intval($sheet->getCell("H$i")->getValue());
-                    $strEstado = strtolower(replaceChar(strClean($sheet->getCell("L$i")->getValue())));
-                    $strFechaTransaccion = replaceChar(strClean($sheet->getCell("M$i")->getValue()));
+                    $intModelo = intval($sheet->getCell("S$i")->getValue());
+                    $strAntiguo = strtoupper(replaceChar(strClean($sheet->getCell("T$i")->getValue())));
+                    $strBlindado = strtoupper(replaceChar(strClean($sheet->getCell("U$i")->getValue())));
+                    $strCilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("V$i")->getValue()))));
+                    $intDiasInteres = 0;
                     $strFechaRadicacion = replaceChar(strClean($sheet->getCell("AR$i")->getValue()));
-                    $arrFechaTransaccion = explode("/",$strFechaTransaccion);
                     $arrFechaRadicacion = explode("/",$strFechaRadicacion);
+                    $arrFechaTransaccion = explode("/",$strFechaTransaccion);
                     $strFechaTransaccion = $arrFechaTransaccion[2]."-".$arrFechaTransaccion[1]."-".$arrFechaTransaccion[0];
                     $strFechaRadicacion = $arrFechaRadicacion[2]."-".$arrFechaRadicacion[1]."-".$arrFechaRadicacion[0];
                     $strAntiguo = $strAntiguo == "SI" ? "S" : "N";
                     $strBlindado = $strBlindado == "SI" ? "S" : "N";
                     $strEstado = $strEstado == "cancelado" ? 1 : 0;
-                    $this->insertCarroceria($intIdCarroceria,$strCarroceria);
                     $request = $this->insertData(
                         $strPlaca,
                         $strVigencia,
@@ -84,8 +81,6 @@
                         $strAntiguo,
                         $strBlindado,
                         $strCilindraje,
-                        $intIdCarroceria,
-                        $strCarroceria,
                         $intTarifa,
                         $intDiasInteres,
                         $strEstado,
