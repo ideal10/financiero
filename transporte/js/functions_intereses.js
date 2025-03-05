@@ -17,6 +17,7 @@ var app = new Vue({
             strEstado:"",
             strFecha:new Date().toISOString().split("T")[0],
             selectPorPagina:25,
+            selectVigencia:"",
             arrData:[],
             arrVigencias:[],
             arrBotones:[],
@@ -114,7 +115,7 @@ var app = new Vue({
             formData.append("action","search");
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("vigencia",this.intVigencia);
+            formData.append("vigencia",this.selectVigencia);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();

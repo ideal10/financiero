@@ -77,10 +77,9 @@
                             </select>
                         </div>
                         <div class="form-control">
-                            <label class="form-label" for="">Mes:</label>
-                            <select v-model="intVigencia">
-                                <option value="">Seleccione</option>
-                                <option value="">Todo</option>
+                            <label class="form-label" for="">Vigencia:</label>
+                            <select v-model="selectVigencia">
+                                <option value="" selected>Seleccione</option>
                                 <option v-for="(data,index) in arrVigencias" :value="data.vigencia" :key="index">{{data.vigencia}}</option>
                             </select>
                         </div>
