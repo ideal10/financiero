@@ -258,7 +258,8 @@ var app = new Vue({
             }else if(this.tipoCuenta == 4){
                 this.objCuentaRetiro = item;
             }
-
+            this.txtSearch = "";
+            this.arrCuentasCopy = this.arrCuentas;
             this.isModal = false;
         },
         nextItem:function(type){
