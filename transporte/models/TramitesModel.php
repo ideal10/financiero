@@ -39,7 +39,7 @@
 		public function insertDet($id,$arrDetalle){
 			foreach ($arrDetalle as $item) {
 				$sql = "INSERT INTO trans_tramites_runt_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, fuente, seccion, numeral, estado)
-				VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
+				VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 				$arrData = [
 					$id,
 					$item['concepto'],
@@ -57,11 +57,11 @@
 			}
 		}
 		public function insertData($arrCabecera){
-			$sql = "INSERT INTO trans_tramites_runt (estado) VALUES(?)";
+			$sql = "INSERT INTO trans_tramites_runt (estado) VALUES (?)";
 			$arrData = ['S'];
 			$id = $this->insert($sql,$arrData);
 			foreach ($arrCabecera as $item) {
-				$sql = "INSERT INTO trans_tramites_runt_cab (codigo, nombre, precio, terceros, tipo, destino, tipoIngreso, contabiliza, modulo, numeral, estado) VALUES(?,?,?,?,?,?,?,?,?,?)";
+				$sql = "INSERT INTO trans_tramites_runt_cab (codigo, nombre, precio, terceros, tipo, destino, tipoIngreso, contabiliza, modulo, numeral, estado) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 				$arrData = [
 					$id,
 					ucfirst(strtolower(strClean(replaceChar($item['nombre'])))),
@@ -267,8 +267,8 @@
 			if($this->intPaginas != 0){
 				$limit = " LIMIT $this->intInicio,$this->intPaginas";
 			}
-			$sql="SELECT i.codigo, i.tipo,i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta
-			FROM trans_tramites_runt i
+			$sql="SELECT i.codigo, i.tipo,i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres
+			FROM trans_tramites_runt_cab i
 			INNER JOIN trans_tramites_runt_det d
 			ON i.codigo = d.codigo
 			WHERE i.estado<> '' AND d.modulo = '14'
@@ -276,7 +276,7 @@
 			GROUP BY i.codigo ORDER BY i.codigo  ASC $limit";
 
 			$sqlTotal = "SELECT count(*) as total
-			FROM trans_tramites_runt i
+			FROM trans_tramites_runt_cab i
 			INNER JOIN trans_tramites_runt_det d
 			ON i.codigo = d.codigo
 			WHERE i.estado<> '' AND d.modulo = '14'

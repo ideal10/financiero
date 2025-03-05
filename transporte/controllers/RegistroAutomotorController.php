@@ -9,11 +9,9 @@
         public function getInitialDataCreate(){
             if(!empty($_SESSION)){
                 $arrResponse = array(
-                    "terceros" => getTerceros(),
                     "departamentos" => $this->getAllDepartamentos(),
                     "municipios" => $this->getAllMunicipios(),
                     "clases" => $this->getAllClases(),
-                    "marcas" => $this->getAllMarcas(),
                     "combustibles" => $this->getAllCombustibles(),
                     "cilindrajes" => $this->getAllCilindrajes(),
                     "potencias" => $this->getAllPotencias(),
@@ -26,11 +24,33 @@
             die();
         }
 
+        public function getDataMarcas() {
+            if(!empty($_SESSION)){
+                $clase_id = $_POST["clase_id"];
+                $arrResponse = array(
+                    "marcas" => $this->getAllMarcas($clase_id),
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         public function getDataLineas() {
             if(!empty($_SESSION)){
                 $marcaId = $_POST["marcaId"];
                 $arrResponse = array(
                     "lineas" => $this->getAllLineas($marcaId),
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDataTerceros() {
+            if(!empty($_SESSION)){
+                $txt_search = $_POST["txt_search"];
+                $arrResponse = array(
+                    "terceros" => getAllTerceros($txt_search),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -104,7 +124,6 @@
 
         public function getInitialDataSearch() {
             if(!empty($_SESSION)){
-                // dep($_POST);
                 $clase = $_POST["clase"];
                 $marca = $_POST["marca"];
                 $linea = $_POST["linea"];
@@ -148,8 +167,12 @@
         $obj = new RegistroAutomotorController();
         if($_POST['action'] == "getDataCreate"){
             $obj->getInitialDataCreate();
+        } else if ($_POST["action"] == "getTerceros") {
+            $obj->getDataTerceros();
         } else if ($_POST["action"] == "getLineas") {
             $obj->getDataLineas();
+        } else if ($_POST["action"] == "getMarcas") {
+            $obj->getDataMarcas();
         } else if ($_POST["action"] == "checkPlaca") {
             $obj->checkPlaca();
         } else if ($_POST["action"] == "save") {

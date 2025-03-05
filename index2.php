@@ -339,10 +339,7 @@
 					debe indicarle el nombre de la tabla y un array con los nuevos registros
 					*/
 
-					insertFuncionesAuditoria("ccpet_funciones",["Solicitud Cdp"]);
-					insertFuncionesAuditoria("ccpet_funciones",["Registro Contrato"]);
-					insertFuncionesAuditoria("teso_funciones",["Otros Egresos"]);
-					insertFuncionesAuditoria("teso_funciones",["Legalización Comision"]);
+					insertFuncionesAuditoria("trans_funciones",["Registro automotor"]);
 				?>
 			</form>
 		</div>
