@@ -22,6 +22,7 @@ var app = new Vue({
             arrData:[],
             arrBotones:[],
             arrConsecutivos:[],
+            arrImpuestos:[],
             objAuto:{
                 id:"",
                 placa:"",
@@ -47,6 +48,7 @@ var app = new Vue({
                 municipio_tercero:"",
                 direccion:"",
                 celular:"",
+                fecha:"",
             },
             objTotal : {
                 "avaluo":0,
@@ -74,13 +76,40 @@ var app = new Vue({
         }
     },
     methods: {
+        exportData:function(type=1){
+            /*if(app.arrData.data.length == 0){
+                Swal.fire("Atención!","Debe generar el informe.","warning");
+                return false;
+            }
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action",type == 1 ? "pdf" : "excel");
+            addField("fecha_inicial",this.txtFechaInicial);
+            addField("fecha_final",this.txtFechaFinal);
+            addField("data",JSON.stringify(this.arrExportData));
+            addField("type",app.isExport);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);*/
+        },
         save: async function(){
-            if(this.selectDescuento == "" || this.selectDescuento == ""){
+            if(this.objAuto.placa == ""){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
                 return false;
             }
-            if(this.selectDescuento < 0 || this.selectDescuento > 100){
-                Swal.fire("Atención!","El porcentaje no puede ser menor a 0 o mayor a 100.","warning");
+            const impuestos = this.arrImpuestos.filter(function(e){return e.selected});
+            if(impuestos.length == 0){
+                Swal.fire("Atención!","Debe seleccionar al menos una vigencia","warning");
                 return false;
             }
             Swal.fire({
@@ -96,9 +125,10 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("tipo",app.selectDescuento);
+                    formData.append("impuestos",JSON.stringify(impuestos));
+                    formData.append("automotor",JSON.stringify(app.objAuto));
+                    formData.append("totales",JSON.stringify(app.objTotal));
                     formData.append("fecha",app.strFecha);
-                    formData.append("porcentaje",app.intPorcentaje);
                     formData.append("consecutivo",app.intConsecutivo);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
@@ -106,9 +136,9 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && app.txtConsecutivo == 0){
+                        if(objData.id){
                             setTimeout(function(){
-                                window.location.href='trans-descuentos-editar?id='+objData.id;
+                                window.location.href='trans-declaracion-impuesto-visualizar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -132,17 +162,27 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.intConsecutivo = objData.data.id;
                 this.arrConsecutivos = objData.consecutivos;
                 this.strEstado = objData.data.estado;
                 this.strFecha =  objData.data.fecha;
-                this.selectDescuento = objData.data.tipo;
-                this.intPorcentaje = objData.data.porcentaje;
+                this.arrImpuestos = objData.data.detalle;
+                this.objAuto = objData.data.automotor;
+                this.objTotal ={
+                    avaluo: objData.data.total_avaluo,
+                    impuesto: objData.data.total_impuesto,
+                    impuesto_descuento: objData.data.total_descuento,
+                    sancion: objData.data.total_sancion,
+                    interes_mora: objData.data.total_interes_mora,
+                    total:objData.data.total_pago,
+                }
             }else{
-                window.location.href='trans-descuentos-editar?id='+objData.consecutivo;
+                window.location.href='trans-declaracion-impuesto-visualizar?id='+objData.consecutivo;
             }
         },
         getSearch:async function (intPagina=1,tipoBusqueda=""){
@@ -188,37 +228,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='trans-descuentos-editar?id='+id;
-        },
-        changeStatus:function(item){
-            Swal.fire({
-                title:"¿Estás segur@ de cambiar el estado?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","change");
-                    formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        app.getSearch();
-                        Swal.fire("Estado actualizado","","success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }else{
-                    app.search();
-                }
-            });
-
+           window.location.href='trans-declaracion-impuesto-visualizar?id='+id;
         },
         getImpuesto: async function(){
             if(this.objAuto.placa !="" && this.selectVigencia != ""){
@@ -229,8 +239,43 @@ var app = new Vue({
                 formData.append("data",JSON.stringify(this.objAuto));
                 const response = await fetch(URL,{method:"post",body:formData});
                 const objData = await response.json();
-                this.objTotal = objData;
+                this.arrImpuestos = objData.data;
+                this.getTotales();
             }
+        },
+        getTotales:function(){
+            this.objTotal ={
+                avaluo: 0,
+                impuesto: 0,
+                impuesto_descuento: 0,
+                sancion: 0,
+                interes_mora: 0,
+                total:0,
+            }
+            this.arrImpuestos.forEach(e => {
+                if(e.selected){
+                    this.objTotal.avaluo += e.avaluo;
+                    this.objTotal.impuesto += e.impuesto;
+                    this.objTotal.impuesto_descuento += e.impuesto_descuento;
+                    this.objTotal.sancion += e.sancion;
+                    this.objTotal.interes_mora += e.interes_mora;
+                    this.objTotal.total += e.total;
+                }
+            });
+        },
+        changeStatus:function(index){
+            const vigencia = this.arrImpuestos[index];
+            vigencia.selected = !vigencia.selected;
+            this.arrImpuestos[index] = vigencia;
+            const flag = this.arrImpuestos.every((e)=>e.selected == true);
+            this.isCheckAll = flag;
+            this.getTotales();
+        },
+        changeAll:function(){
+            this.arrImpuestos.forEach(e => {
+                e.selected = this.isCheckAll
+            });
+            this.getTotales();
         },
         selectItem:function ({...data},type=""){
             if(type=="placas"){
