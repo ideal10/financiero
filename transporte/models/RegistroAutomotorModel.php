@@ -24,8 +24,8 @@
             return $row_clases;
         }
 
-        public function getAllMarcas() {
-            $sql_marcas = "SELECT id, nombre FROM trans_caracterizacion_marca WHERE estado = 'S' ORDER BY id ASC";
+        public function getAllMarcas($clase_id) {
+            $sql_marcas = "SELECT id, nombre FROM trans_caracterizacion_marca WHERE estado = 'S' AND clase_id = $clase_id ORDER BY id ASC";
             $row_marcas = $this->select_all($sql_marcas);
             return $row_marcas;
         }
@@ -283,6 +283,12 @@
             ];
             
             $id = $this->insert($sql, $values);
+
+            $sql_funcion = "SELECT id FROM trans_funciones WHERE nombre = 'Registro automotor'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("trans_auditoria","trans_funciones_id",$funcion["id"],"Crear",$id);
+
             return $id;
         }
     }

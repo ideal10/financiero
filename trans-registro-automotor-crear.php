@@ -27,6 +27,11 @@
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style>
+            [v-cloak]{
+                display : none;
+            }
+        </style>
 	</head>
 	<body>
 		<header>
@@ -104,7 +109,7 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Propietario<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik" v-model="propietarioDocument" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
+                                <input type="number" class="colordobleclik" v-model="propietarioDocument" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
                             </div>
 
                             <div class="form-control justify-between">
@@ -275,14 +280,18 @@
                 <div v-show="modalTerceros" class="modal">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
-                            <div class="modal-header">
+                            <div class="modal-header m-0">
                                 <h5 class="modal-title">Terceros</h5>
                                 <button type="button" @click="modalTerceros=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
                             <div class="modal-body">
-                                <div class="d-flex flex-column">
-                                    <div class="form-control m-0 mb-3">
-                                        <input type="search" v-model="txtSearchTercero" @keyup="filterArray('modalTercero')" placeholder="Busca documento o nombre">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <input type="search" v-model="txtSearchTercero" @keyup.enter="getTerceros(txtSearchTercero)" placeholder="Busca documento o nombre">
+                                    </div>
+
+                                    <div class="form-control justify-between w-15">
+                                        <button type="button" class="btn btn-primary" @click="getTerceros(txtSearchTercero)">Buscar</button>
                                     </div>
                                 </div>
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden" >
@@ -299,6 +308,14 @@
                                                 <td colspan="3">
                                                     <div style="text-align: center; font-size:large" class="h4 text-center">
                                                         Utilice los filtros para buscar información.
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr v-show="espera == true">
+                                                <td colspan="3">
+                                                    <div style="text-align: center; font-size:large" class="h4 text-center">
+                                                        Cargando información de terceros...
                                                     </div>
                                                 </td>
                                             </tr>
