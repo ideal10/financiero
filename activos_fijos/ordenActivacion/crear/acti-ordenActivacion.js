@@ -611,26 +611,26 @@ var app = new Vue({
 
                                     axios.post(URL + '?action=guardar', formData)
                                     .then((response) => {
-                                        console.log(response.data);
-                                        // if(response.data.insertaBien){
-                                        //     Swal.fire({
-                                        //         position: 'top-end',
-                                        //         icon: 'success',
-                                        //         title: 'La orden de activación ha sido guardada con exito',
-                                        //         showConfirmButton: false,
-                                        //         timer: 1500
-                                        //     }).then((response) => {
-                                        //         app.redireccionar();
-                                        //     });
-                                        // }
-                                        // else{
                                         
-                                        //     Swal.fire(
-                                        //         'Error!',
-                                        //         'No se pudo guardar.',
-                                        //         'error'
-                                        //     );
-                                        // }
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                position: 'top-end',
+                                                icon: 'success',
+                                                title: 'La orden de activación ha sido guardada con exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                            }).then((response) => {
+                                                app.redireccionar();
+                                            });
+                                        }
+                                        else{
+                                        
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
                                         
                                     });
                                 } 

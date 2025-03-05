@@ -162,20 +162,17 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 		$index = 1;
         for ($i=0; $i < count($_POST['codunsd']); $i++) {
 
-			$str_nombre = $pdf->getNumLines($_POST['nomartd'][$i], 50);
-            $str_valor_total = $pdf->getNumLines($_POST['valtotal'][$i], 30);
-            $max = max($str_nombre, $str_valor_total);
-            $value = $max * 6;
+			$height = $pdf->getNumLines($_POST["nomartd"][$i])*6;
 			
 			$fecha_compra = date("d/m/Y", strtotime($articulo[1]));
 
-            $pdf->MultiCell(10,$value,$index,"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,$_POST['codinard'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(50,$value,$_POST['nomartd'][$i],"LRBT",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(20,$value,$_POST['cantidadd'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,$_POST['unidadd'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(30,$value,"$".number_format($_POST['valunit'][$i], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(30,$value,"$".number_format($_POST['valtotal'][$i], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(10,$height,$index,"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$height,$_POST['codinard'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(50,$height,$_POST['nomartd'][$i],"LRBT",'J',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(20,$height,$_POST['cantidadd'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$height,$_POST['unidadd'][$i],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(30,$height,"$".number_format($_POST['valunit'][$i], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(30,$height,"$".number_format($_POST['valtotal'][$i], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			
 			$index++;
 			if ($pdf->GetY()>210) $pdf-> addPage();

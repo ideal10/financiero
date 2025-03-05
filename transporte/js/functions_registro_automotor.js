@@ -7,7 +7,9 @@ var app = new Vue({
             /* general */
             isLoading: false,
             tabs: '1',
-
+            timeout: null,
+            espera: false,
+            loading: false,
             /* Datos Basicos */
             dateTramite: new Date().toISOString().split("T")[0],
             placa: '',
@@ -103,11 +105,9 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrTercerosCopy = objData.terceros;
             this.arrDepartamentos = objData.departamentos;
             this.arrMunicipios = objData.municipios;
             this.arrClases = objData.clases;
-            this.arrMarcas = objData.marcas;
             this.arrCombustibles = objData.combustibles;
             this.arrCilindrajes = objData.cilindrajes;
             this.arrPublicos = objData.tipo_publicos;
@@ -193,6 +193,15 @@ var app = new Vue({
             }
         },
 
+        async getDataMarcas(claseId) {
+            let formData = new FormData();
+            formData.append("action", "getMarcas");
+            formData.append("clase_id", claseId);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrMarcas = objData.marcas;
+        },
+
         async getDataLineas(marcaId) {
             let formData = new FormData();
             formData.append("action", "getLineas");
@@ -200,6 +209,21 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrLineas = objData.lineas;
+        },
+
+        async getTerceros(txtSearch) {
+            if (txtSearch == "") {
+                return false;
+            }
+            
+            let formData = new FormData();
+            formData.append("action", "getTerceros");
+            formData.append("txt_search", txtSearch);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrTerceros = objData.terceros;
+            this.isLoading = false;
         },
 
         async checkPlaca() {
@@ -225,6 +249,13 @@ var app = new Vue({
                 }
                 await this.getDataLineas(this.marcaId);
                 this.arrCaracterizacion = this.arrLineas;
+            } else if (option == "Marcas") {
+                if (this.claseId == "") { 
+                    Swal.fire("Atención!","Debe seleccionar primero la Clase","warning");
+                    return false;
+                }
+                await this.getDataMarcas(this.claseId);
+                this.arrCaracterizacion = this.arrMarcas;
             } else if (option == "Combustibles") {
                 this.arrCaracterizacion = this.arrCombustibles;
             } else if (option == "Tipo Publicos") {
@@ -240,34 +271,25 @@ var app = new Vue({
             this.modalCaracterizacion = true;
         },
 
-        filterArray(option) {
+        async filterArray(option) {
             let search = "";
             let data = [];
 
             switch (option) {
-                case "modalTercero":
-                    if (this.txtSearchTercero != "") {
-                        search = this.txtSearchTercero.toLowerCase();
-                        this.arrTerceros = [...this.arrTercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    } else {
-                        this.arrTerceros = [];
+                case "inputTercero":
+                    search = this.propietarioDocument.toLowerCase();
+                    await this.getTerceros(search);
+                    if (this.arrTerceros.length == 0 || this.arrTerceros.length > 1) {
+                        Swal.fire("Atención!","Documento de propietario no encontrado","warning");
+                        this.propietarioDocument = this.propietarioName = "";
+                        return false;
                     }
                     
-                    break;
-            
-                case "inputTercero":
-                    search = this.documentPropietario.toLowerCase();
-                    data = JSON.parse(JSON.stringify(this.arrTercerosCopy.filter(e=>e.cedulanit==search)));
-                    if (data.length > 0) {
-                        this.fillForm('tercero', data[0]);
-                    } else {
-                        Swal.fire("Atención!","El documento del propietario no fue encontrado","warning");
-                        this.documentPropietario = this.namePropietario = "";
-                    }               
+                    this.fillForm("tercero", this.arrTerceros[0]);
                     break;
                 
                 case "Clases":
-                    search = this.txtSearchCaracterizacion  .toLowerCase();
+                    search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrClases.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
                 
@@ -333,7 +355,7 @@ var app = new Vue({
                 case "Clases":
                     this.claseId = item.id;
                     this.claseName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
+                    this.txtSearchCaracterizacion = this.marcaId = this.marcaName = this.lineaId = this.lineaName = "";
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;
@@ -341,7 +363,7 @@ var app = new Vue({
                 case "Marcas":
                     this.marcaId = item.id;
                     this.marcaName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
+                    this.txtSearchCaracterizacion = this.lineaId = this.lineaName = "";
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;

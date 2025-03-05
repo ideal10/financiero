@@ -250,6 +250,17 @@
         }
         return $request;
     }
+    // La funcion getAllTerceros 
+    function getAllTerceros(string $txt_search) {
+        $con = new Mysql();
+        $sql_terceros = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+        ELSE razonsocial END AS nombre
+        FROM terceros WHERE cedulanit LIKE '$txt_search%'
+        OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE '%$txt_search%'";
+        $row_terceros = $con->select_all($sql_terceros);
+        return $row_terceros;
+    }
     function getNombreIngreso(string $id){
         $con = new Mysql();
         $sql = "SELECT * FROM tesoingresos WHERE codigo='$id' AND estado = 'S'";

@@ -3,7 +3,7 @@
     require_once '../models/TramitesModel.php';
     session_start();
 
-    class RecaudosController extends RecaudosModel{
+    class tramitesController extends TramitesModel{
         public function getData(){
             if(!empty($_SESSION)){
                 //$request['consecutivo'] = $this->selectConsecutivo();
@@ -31,24 +31,30 @@
         }
         public function save(){
             if(!empty($_SESSION)){
-                $arrData = json_decode($_POST['data'],true);
-                if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
+
+                $arrDataHead = json_decode($_POST['dataHead'],true);
+                $arrDataDetail = json_decode($_POST['dataDetail'],true);
+
+                if(empty($arrDataHead) || empty($arrDataDetail)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $arrCabecera = $arrData['cabecera'];
-                    $arrDetalle = $arrData['detalle'];
+                    $arrCabecera = $arrDataHead;
+                    $arrDetalle = $arrDataDetail;
                     $opcion = "";
-                    if($arrCabecera['codigo'] == 0){
+                    if($_POST['opciones'] == 0){
                         $opcion = 1;
                         $request = $this->insertData($arrCabecera);
                         $id = $request;
+                        if(is_numeric($request) && $request > 0){
+                            $request = $this->insertDet($id,$arrDetalle);
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                        }
                     }else{
                         $opcion = 2;
                         $request = $this->updateData($arrCabecera);
                         $id = $arrCabecera['codigo'];
                     }
-                    if(is_numeric($request) && $request > 0){
-                        $this->insertPrecio($id,$arrCabecera['precio']);
+                   /*  if(is_numeric($request) && $request > 0){
                         $request = $this->insertDet($id,$arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
                             if($opcion == 1){
@@ -85,7 +91,7 @@
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
-                    }
+                    } */
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -198,7 +204,7 @@
     }
 
     if($_POST){
-        $obj = new RecaudosController();
+        $obj = new tramitesController();
         if($_POST['action']=="search"){
             $obj->getSearch();
         }else if($_POST['action']=="get"){
