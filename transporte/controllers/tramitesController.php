@@ -47,6 +47,7 @@
                         $id = $request;
                         if(is_numeric($request) && $request > 0){
                             $request = $this->insertDet($id,$arrDetalle);
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
                         }
                     }else{
                         $opcion = 2;
