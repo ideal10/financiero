@@ -140,14 +140,14 @@
                                     <option v-for="(data,index) in arrCentros" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                                 </select>
                             </div>
-                            <!-- <div class="form-control w-50">
-                                <label class="form-label" for="">Valor:</label>
+                            <div class="form-control w-25">
+                                <label class="form-label" for="">Cantidad:</label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="number" v-model="txtValor">
-                                    <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                                    <input type="number" class="text-right" v-model="cantidad" @change="calcularValor()">
+                                    <button type="button" class="btn btn-primary" @click="calcularValor()">Calcular</button>
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                         <div class="table-responsive" style="height:30vh">
                             <table class="table">

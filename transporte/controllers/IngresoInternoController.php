@@ -10,7 +10,7 @@
                 $arrResponse = array(
                     "liquidaciones"=>$this->selectLiquidaciones(),
                     "ingresos_reversar"=>$this->selectIngresosReversar(),
-                    "cuentas"=>getCuentasBancos(),
+                    "cuentas"=>$this->getCuentasBancoTransito(),
                     "mediosDePago" => getMediosDePago()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
