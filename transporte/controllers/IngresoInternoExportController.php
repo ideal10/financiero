@@ -112,7 +112,7 @@
                         if (!isset($agrupadoPorCodigo[$codigo])) {
                             $agrupadoPorCodigo[$codigo] = [
                                 'codigo_ingreso' => $codigo,
-                                'nombre_ingreso' => $item['nombre_ingreso'],
+                                'nombre_ingreso' => $item['nombre'],
                                 'valor' => 0
                             ];
                         }

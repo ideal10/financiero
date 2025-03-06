@@ -18,6 +18,16 @@
             }
             die();
         }
+        public function selectIngreso(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intCausacion = intval($_POST['codigoSearch']);
+                    $request = $this->searchIngreso($intCausacion);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
         public function save(){
             if(!empty($_SESSION)){
                 if($_POST){
@@ -134,6 +144,8 @@
         $obj = new LiquidacionIngresoController();
         if($_POST['action'] == "get"){
             $obj->initialData();
+        }else if ($_POST['action'] == "selectIng"){
+            $obj->selectIngreso();
         }else if($_POST['action']=="save"){
             $obj->save();
         }else if($_POST['action']=="edit"){

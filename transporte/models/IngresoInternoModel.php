@@ -56,25 +56,16 @@
                     $id = $request[$i]['codigo'];
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
-                    $sqlDet = "SELECT DISTINCT
-                        det.ingreso as codigo_ingreso,
-                        det.valor,
-                        det.estado,
-                        det.seccion as codigo_cc,
-                        COALESCE(cc.nombre,'') as nombre_centro,
-                        det.fuente as codigo_fuente,
-                        COALESCE(f.nombre,'') as nombre_fuente,
-                        COALESCE(i.nombre,'') as nombre_ingreso,
-                        det.cuentapres,
-                        det.cuenta_clasificadora,
-                        idet.concepto
-                        FROM trans_sin_recaudos_det det
-                        LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
-                        LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        LEFT JOIN trans_servicios_det idet ON idet.codigo = det.ingreso
-                        LEFT JOIN trans_servicios i ON det.ingreso = i.codigo
-                        WHERE id_recaudo = $id
-                        GROUP BY det.cuentapres,det.cuenta_clasificadora,det.fuente,det.seccion,det.valor";
+                    $sqlDet = "SELECT
+                    det.ingreso as codigo_ingreso,
+                    det.valor,
+                    det.estado,
+                    det.seccion as codigo_cc,
+                    TT.nombre
+                    FROM trans_sin_recaudos_det det
+                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
+                    WHERE id_recaudo = $id
+                    ";
                     $requestDet = $this->select_all($sqlDet);
                     $request[$i]['det'] = $requestDet;
                 }
@@ -98,7 +89,7 @@
             return $request;
         }
         public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
-            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$id,"Ingresos internos","trans_funciones");
+            //insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$id,"Ingresos internos","trans_funciones");
             $medio_pago = 1;
             if($isSsf == 1){
                 $this->strCuentaBanco = "";
@@ -134,11 +125,12 @@
             foreach ($arrData as $data) {
                 $flagPtto = true;
                 $flagComp = true;
-                $centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
+                //$centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
+                $centroCosto = '01';
                 $idConcepto = explode("-",$data['concepto'])[0];
                 $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
                 $valorPtto = $data['valor'];
-                if($data['cuentapres'] !="" && $valorPtto > 0){
+                /* if($data['cuentapres'] !="" && $valorPtto > 0){
                     //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
                     $sqlPtto = "INSERT INTO ppto_trans_sin_recibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
                     VALUES(?,?,?,?,?,?,?,?,?)";
@@ -160,7 +152,7 @@
                         $flagPtto = false;
                         break;
                     }
-                }
+                } */
                 foreach($arrConcepto as $concepto){
                     if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
                         $debito = 0;
@@ -393,7 +385,7 @@
                     $idRecibo = $request[$i]['id_recibos'];
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
-                    $sqlDet = "SELECT
+                    /* $sqlDet = "SELECT
                         det.ingreso as codigo_ingreso,
                         det.valor,
                         det.estado,
@@ -406,7 +398,17 @@
                         LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         INNER JOIN trans_servicios i ON det.ingreso = i.codigo
-                        WHERE id_recaudo = $id";
+                        WHERE id_recaudo = $id"; */
+                    $sqlDet = "SELECT
+                    det.ingreso as codigo_ingreso,
+                    det.valor,
+                    det.estado,
+                    det.seccion as codigo_cc,
+                    TT.nombre
+                    FROM trans_sin_recaudos_det det
+                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
+                    WHERE id_recaudo = $id";
+
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
                     FROM ppto_trans_sin_recibocajappto ptto
                     INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta

@@ -18,6 +18,7 @@
                     define("ID",$arrData['id_recaudo']);
                     define("ESTADO",$arrData['estado']);
                     $arrDet = $arrData['det'];
+                    $strConcepto = $arrData['concepto'];
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);
@@ -65,6 +66,15 @@
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,4,formatNum($arrData['valortotal']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(40,6,"Concepto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFillColor(255,255,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','',11);
+                    $pdf->MultiCell(150,6,$strConcepto,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
@@ -84,7 +94,7 @@
                             $pdf->SetFillColor(245,245,245);
                             $pdf->SetFont('helvetica','',9);
                             $height = 5;
-                            $pdf->MultiCell(150,$height,$data['codigo_ingreso']." ".$data['nombre_ingreso'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(150,$height,$data['codigo_ingreso']." ".$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(40,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
                             $fill = !$fill;
@@ -101,10 +111,15 @@
                         $pdf->SetTextColor(0,0,0);
                         $pdf->MultiCell(40,4,formatNum($arrData['valortotal']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
+
                     $pdf->ln();
                     $pdf->ln();
-                    $pdf->ln();
-                    $pdf->ln();
+
+                    $pdf->SetFont('helvetica', 'B', 10);
+
+                    // Agregar texto con Cell()
+                    $pdf->Cell(0, 8, 'Por favor consignar a la cuenta NO. 08503-0000019-5 del banco Agrario.', 0, 1, 'C');
+
                     $pdf->ln();
                     $pdf->ln();
                     //Campo para recibido y sello
