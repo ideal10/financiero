@@ -372,7 +372,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="transporte/js/functions_registro_automotor.js"></script>
+		<script type="module" src="transporte/js/functions_registro_automotor.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
