@@ -78,7 +78,7 @@
             <article class="bg-white">
                 <div>
                     <div>
-                        <h2 class="titulos m-0">Datos basicos</h2>
+                        <h2 class="titulos m-0">Crear - Registro automotor</h2>
 
                         <div class="d-flex">
                             <div class="form-control w-25">
@@ -181,7 +181,7 @@
                                 </div>     
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Tipo de público<span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label m-0" for="">Tipo de público</label>
                                     <input type="text" class="colordobleclik" v-model="tipoPublicoName" @dblclick="desplegarModal('Tipo Publicos')" readonly>
                                 </div>     
                             </div>
@@ -270,7 +270,7 @@
 
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Empresa vinculadora</label>
-                                <input type="text" class="colordobleclik">
+                                <input type="text">
                             </div>
                         </div>
                     </div>     
@@ -308,14 +308,6 @@
                                                 <td colspan="3">
                                                     <div style="text-align: center; font-size:large" class="h4 text-center">
                                                         Utilice los filtros para buscar información.
-                                                    </div>
-                                                </td>
-                                            </tr>
-
-                                            <tr v-show="espera == true">
-                                                <td colspan="3">
-                                                    <div style="text-align: center; font-size:large" class="h4 text-center">
-                                                        Cargando información de terceros...
                                                     </div>
                                                 </td>
                                             </tr>
@@ -380,7 +372,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="transporte/js/functions_registro_automotor.js"></script>
+		<script type="module" src="transporte/js/functions_registro_automotor.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

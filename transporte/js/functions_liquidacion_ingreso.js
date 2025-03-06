@@ -52,6 +52,8 @@ var app = new Vue({
             arrExportData:[],
 
             selectMedioPago: 'CSF',
+            cantidad: 1,
+            objDataCopy: {},
         }
     },
     mounted() {
@@ -203,12 +205,14 @@ var app = new Vue({
                 this.isModalTercero = false;
             }else if(type =="ingreso"){
                 this.arrData = [];
+                this.objDataCopy = {};
                 const formData = new FormData();
                 formData.append("action","selectIng");
                 formData.append("codigoSearch",data.codigo);
                 this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
+                this.objDataCopy = objData;
 
                 this.arrData = Object.entries(objData)
                 .filter(([key]) => !isNaN(key)) // Filtrar solo claves numéricas
@@ -247,6 +251,17 @@ var app = new Vue({
                 this.objRev = data;
                 this.isModalRev = false;
             }
+        },
+        calcularValor: function(){
+            this.arrData = Object.entries(this.objDataCopy)
+            .filter(([key]) => !isNaN(key)) // Filtrar solo claves numéricas
+            .map(([_, { id_det, nombre, precio, concepto }]) => ({
+                numeral: id_det,
+                nombre,
+                valor: precio * this.cantidad,
+                concepto
+            }));
+            this.getTotal();
         },
         save:async function(){
             if(this.selectMovimiento == "101"){

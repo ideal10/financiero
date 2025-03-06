@@ -360,6 +360,18 @@
             }
             return $request;
         }
+        public function getCuentasBancoTransito(){
+            $con = new Mysql();
+            $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2
+            ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3
+            ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S' AND TB1.ncuentaban = '085030000195'";
+            $request = $con->select_all($sql);
+            return $request;
+        }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT tr.id_recibos,
