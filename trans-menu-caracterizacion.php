@@ -58,17 +58,10 @@
                     <div class="overflow-auto" style="height:70vh">
                         <ol class="list-group w-50 bg" >
                             <li onclick="window.location.href='trans-caracterizacion-servicio-buscar'">Tipo de servicio</li>
-                            <li onclick="window.location.href='trans-caracterizacion-clase-buscar'">Clase</li>
                             <li onclick="window.location.href='trans-caracterizacion-combustible-buscar'">Tipo de combustible</li>
-                            <li onclick="window.location.href='trans-caracterizacion-cilindraje-buscar'">Cilindraje CC</li>
                             <li onclick="window.location.href='trans-caracterizacion-publico-buscar'">Tipo de público</li>
-                            <li onclick="window.location.href='trans-caracterizacion-ocupantes-buscar'">Ocupantes</li>
-                            <li onclick="window.location.href='trans-caracterizacion-capacidad-buscar'">Capacidad de carga</li>
                             <li onclick="window.location.href='trans-caracterizacion-carroceria-buscar'">Carrocería</li>
-                            <li onclick="window.location.href='trans-caracterizacion-potencia-buscar'">Potencia HP</li>
-                            <li onclick="window.location.href='trans-caracterizacion-marca-buscar'">Marca</li>
-                            <li onclick="window.location.href='trans-caracterizacion-color-buscar'">Color</li>
-                            <li onclick="window.location.href='trans-caracterizacion-linea-buscar'">Línea</li>
+                            <li onclick="window.location.href='trans-caracterizacion-cilindraje-buscar'">Cilindraje</li>
                         </ol>
                     </div>
                 </div>
