@@ -766,12 +766,12 @@ var app = new Vue({
                             let resultCpc = await this.verificaCpcGuardar(this.detallesCdp[i][3]);
                             let cpcDetallesCdp = this.detallesCdp[i][4];
                             if(resultCpc && cpcDetallesCdp == ''){
-                                if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
+                                /* if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
                                     
                                     Swal.fire("Atención!","Falta agregar CPC","warning");
                                     return false;
                                     
-                                }
+                                } */
                             }
 
                         }
