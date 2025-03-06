@@ -67,17 +67,14 @@
                 FROM cuentasnicsp AS cn1 
                 INNER JOIN cuentasnicsp AS cn2 
                 ON cn2.tipo='Auxiliar' 
-                AND cn2.naturaleza='DEBITO' 
                 AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' )
                 WHERE cn1.tipo='Mayor' 
-                AND cn1.naturaleza='DEBITO' 
                 AND (cn1.cuenta BETWEEN '$destino[cuenta_inicial]' AND '$destino[cuenta_final]')
                 OR cn1.cuenta LIKE '$destino[cuenta_final]%'
                 GROUP BY cn1.cuenta 
                 UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado 
                 FROM cuentasnicsp
                 WHERE tipo='Auxiliar' 
-                AND naturaleza='DEBITO' 
                 AND (cuenta BETWEEN '$destino[cuenta_inicial]' AND '$destino[cuenta_final]')
                 OR cuenta LIKE '$destino[cuenta_final]%') AS tabla ORDER BY 1";
 
