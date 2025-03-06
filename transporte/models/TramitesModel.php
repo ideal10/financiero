@@ -57,8 +57,9 @@
 			}
 		}
 		public function insertData($arrCabecera){
-			$sql = "INSERT INTO trans_tramites_runt (estado) VALUES (?)";
-			$arrData = ['S'];
+			$nombre = ucfirst(strtolower(strClean(replaceChar($arrCabecera[0]['nombre']))));
+			$sql = "INSERT INTO trans_tramites_runt (nombre, estado) VALUES (?,?)";
+			$arrData = [$nombre,'S'];
 			$id = $this->insert($sql,$arrData);
 			foreach ($arrCabecera as $item) {
 				$sql = "INSERT INTO trans_tramites_runt_cab (codigo, nombre, precio, terceros, tipo, destino, tipoIngreso, contabiliza, modulo, numeral, estado) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
@@ -130,18 +131,29 @@
 			d.cuenta_clasificadora,
 			d.seccion,
 			c.nombre,
-			d.fuente
+			d.fuente,
+			d.numeral
 			FROM trans_tramites_runt_det d
 			LEFT JOIN cuentasingresosccpetseleccionadas c
 			ON d.cuentapres = c.codigo COLLATE utf8mb4_general_ci
-			WHERE d.codigo = '$codigo'";
-			if($flag){
-				$request = $this->select_all($sql);
-			}else{
-				$request = $this->select($sql);
+			WHERE d.codigo = :codigo";
+			$params = array(
+				':codigo' => $codigo
+			);
+			$request = $this->select_all_conParametros($sql, $params);
+
+			foreach ($request as &$fila) {
+				$nombreSeccion = $this->buscarNombreSeccionPresupuestal($fila['seccion']);
+				$nombreFuente = $this->buscarNombreFuente($fila['fuente']);
+				$nombreConsepto = $this->buscarNombreConcepto($fila['concepto']);
+				$fila['nombre_seccion'] = $nombreSeccion ?? "Sección no encontrada";
+				$fila['nombre_fuente'] = $nombreFuente ?? "Fuente no encontrada";
+				$fila['nombre_concepto'] = $nombreConsepto ?? "concepto no encontrado";
 			}
+			
 			return $request;
 		}
+
 		public function selectFuentesDet($codigo){
 			$sql = "SELECT f.fuente as codigo, c.nombre
 			FROM trans_tramites_runt_fuentes f
@@ -151,16 +163,31 @@
 			$request = $this->select_all($sql);
 			return $request;
 		}
+
 		public function selectIngreso($codigo){
-			$sql = "SELECT codigo,nombre,tipo,terceros,tipoIngreso,gravado,is_tercero,is_cuenta FROM trans_tramites_runt WHERE codigo = '$codigo'";
-			$request = $this->select($sql);
+			$sql = "SELECT codigo, nombre, precio, terceros, tipo, destino, tipoIngreso, contabiliza, numeral FROM trans_tramites_runt_cab WHERE codigo = :codigo";
+			$params = array(
+				':codigo' => $codigo
+			);
+			$request = $this->select_all_conParametros($sql, $params);
 			return $request;
 		}
+
+		public function buscarNombreSeccionPresupuestal($codigo){
+			$sql = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = :codigo";
+			$params = array(
+				':codigo' => $codigo
+			);
+			$request = $this->select_all_conParametros($sql, $params);
+			return $request[0]['nombre'];
+		}
+
 		public function selectSeccionesPresupuestales(){
 			$sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
 			$request = $this->select_all($sql);
 			return $request;
 		}
+
 		public function selectServicios($search){
 			$sql = "SELECT grupo as codigo, titulo as nombre
 					FROM ccpetservicios
@@ -175,6 +202,7 @@
 			return $request;
 
 		}
+
 		public function selectBienes($search){
 			$sql = "SELECT grupo as codigo, titulo as nombre
 					FROM ccpetbienestransportables
@@ -188,6 +216,12 @@
 				)['total'];
 			return $request;
 
+		}
+
+		public function buscarNombreFuente($search){
+			$sql="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = '1' AND (codigo_fuente LIKE '$search%')";
+			$request = $this->select_all($sql);
+			return $request[0]['nombre'];
 		}
 
 		public function selectFuentes($search){
@@ -204,6 +238,7 @@
 				)['total'];
 			return $request;
 		}
+
 		public function selectCuin($search){
 			$sql = "SELECT id_entidad,
 			nit,
@@ -228,6 +263,7 @@
 				)['total'];
 			return $request;
 		}
+
 		public function selectClasificador($cuenta,$flag=false){
 			$sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
 			$request = $this->select($sql)['clasificadores'];
@@ -238,11 +274,19 @@
 				die();
 			}
 		}
+
+		public function buscarNombreConcepto($codigo){
+			$sql = "SELECT nombre FROM conceptoscontables WHERE codigo = '$codigo' AND modulo='14' AND tipo='TT'";
+			$request = $this->select_all($sql);
+			return $request[0]['nombre'];
+		}
+
 		public function selectConceptos(){
 			$sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='14' AND tipo='TT' ORDER BY codigo";
 			$request = $this->select_all($sql);
 			return $request;
 		}
+
 		public function selectCuentas($search){
 			$sql = "SELECT codigo, nombre, tipo, nivel
 			FROM cuentasingresosccpetseleccionadas
@@ -253,6 +297,7 @@
 				WHERE nombre like '$search%' OR codigo like '$search%'")['total'];
 			return $request;
 		}
+
 		public function selectSearch(string $intPaginas,string $intPaginaNow,string $strSearch){
 			$opcionTercero = [
 				'' => 'OTROS',
@@ -300,6 +345,7 @@
 
 			return array("data"=>$request,"total"=>$totalPages);
 		}
+
 		public function validCuenta($cuenta){
 			$sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";
 			$request = $this->select_all($sql);

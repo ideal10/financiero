@@ -100,79 +100,13 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $codigo = strClean($_POST['codigo']);
-                $arrIngreso = $this->selectIngreso($codigo);
-                if(!empty($arrIngreso)){
-                    $arrIngreso['fuentes'] = $arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2 ? $this->selectFuentesDet($codigo) : [];
-                    $arrSecciones = $this->selectSeccionesPresupuestales();
-                    $arrFuentes = $this->selectFuentes("");
-                    $fuenteData = $arrFuentes['data'];
-                    if($arrIngreso['tipo'] == "S"){
-                        $arrDetalles = $this->selectDet($codigo);
-                        if($arrIngreso['is_tercero'] == 2 && $arrIngreso['is_cuenta'] == 2){
-                            $cuenta = $arrDetalles['cuentapres'];
-                            $clasificador = $this->selectClasificador($cuenta,true);
-                            if($clasificador != ""){
-                                $cuentaClasificadora = $arrDetalles['cuenta_clasificadora'];
-                                $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
-                                $arrDetalles['nombre_clasificadora'] =$nombreClasificador;
-                            }
-                            $arrIngreso['clasificador'] = $clasificador;
-                        }
-                        $arrDetalles['id_concepto']=$arrDetalles['concepto'];
-                        $arrDetalles['concepto'] = $this->selectConcepto($arrDetalles['concepto']);
-                    }
-
-                    if($arrIngreso['tipo']=="C"){
-
-                        $arrDetalles = $this->selectDet($codigo,true);
-                        $rows = count($arrDetalles);
-                        for ($i=0; $i < $rows ; $i++) {
-                            $det = $arrDetalles[$i];
-                            if($arrIngreso['terceros'] == ""){
-                                $cuenta = $arrDetalles[$i]['cuentapres'];
-                                $clasificador = $this->selectClasificador($cuenta,true);
-                                if($clasificador != ""){
-                                    $cuentaClasificadora = $arrDetalles[$i]['cuenta_clasificadora'];
-                                    $nombreClasificador = $this->selectNombreClasificador($clasificador,$cuentaClasificadora);
-                                    $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
-                                }
-                            }
-                            $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                            $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
-                            $concepto = explode("-",$arrDetalles[$i]['concepto']);
-                            $arrDetalles[$i]['seccion'] = $seccion['codigo'];
-                            $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
-                            $arrDetalles[$i]['fuente'] = $fuente['codigo'];
-                            $arrDetalles[$i]['nombre_fuente'] = $fuente['nombre'];
-                            $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
-                            $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
-                            $arrDetalles[$i]['id_concepto'] = $concepto[0];
-                            $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
-                            $arrDetalles[$i]['concepto'] = $this->selectConcepto($concepto[0]);
-                        }
-                    }
-
-                    $arrIngreso['precio'] = $this->selectPrecio($codigo);
-                    $arrIngreso['detalles'] = $arrDetalles;
-
-                    $request['ingreso'] = $arrIngreso;
-                    $request['consecutivo'] = $arrIngreso['codigo'];
-                    $request['conceptos'] = $this->selectConceptos();
-                    $request['modal_cuentas'] = $this->selectCuentas($_POST['search']);
-                    $request['modal_servicios'] = $this->selectServicios($_POST['search']);
-                    $request['modal_bienes'] = $this->selectBienes($_POST['search']);
-                    $request['modal_cuin'] = $this->selectCuin($_POST['search']);
-                    $request['modal_fuente'] = $arrFuentes;
-                    $request['consecutivos'] = getConsecutivos("trans_servicios","codigo");
-                    $request['secciones']=$arrSecciones;
-                    $request['status']=true;
-
-                }else{
-                    $data = getConsecutivos("trans_servicios","codigo");
-                    $request['status']=false;
-                    $request['consecutivo'] = $data[count($data)-1]['id'];
-                }
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                $arrData = array(
+					"status"=>true,
+					"infoCabeceras"=>$this->selectIngreso($codigo),
+                    "infoDetalles"=>$this->selectDet($codigo,true)
+				);
+                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+                //echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -205,16 +139,17 @@
 
     if($_POST){
         $obj = new tramitesController();
-        if($_POST['action']=="search"){
-            $obj->getSearch();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action'] =="clasificador"){
-            $obj->getClasificador();
-        }else if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action'] == "edit"){
-            $obj->getEdit();
+        switch ($_POST['action']){
+            case 'search':
+                $obj->getSearch();break;
+            case 'get':
+                $obj->getData();break;
+            case 'clasificador':
+                $obj->getClasificador();break;
+            case 'save':
+                $obj->save();break;
+            case 'edit':
+                $obj->getEdit();break;
         }
     }
 

@@ -140,38 +140,36 @@
                                     <option v-for="(data,index) in arrCentros" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                                 </select>
                             </div>
-                            <div class="form-control w-50">
+                            <!-- <div class="form-control w-50">
                                 <label class="form-label" for="">Valor:</label>
                                 <div class="form-number number-primary">
                                     <span></span>
                                     <input type="number" v-model="txtValor">
                                     <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
                         <div class="table-responsive" style="height:30vh">
                             <table class="table">
                                 <thead class="text-center">
                                     <tr>
                                         <th>Ingreso</th>
-                                        <th>Sección presupuestal</th>
-                                        <th>Fuente</th>
+                                        <th>Nombre Ingreso</th>
                                         <th>Valor</th>
                                         <th>Opciones</th>
                                     </tr>
                                 </thead>
                                 <tbody class="fw-normal ">
                                     <tr v-for="(data,index) in arrData" :key="index">
-                                        <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
-                                        <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
-                                        <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
+                                        <td>{{data.numeral}}</td>
+                                        <td>{{data.nombre}}</td>
                                         <td class="text-right">{{formatNum(data.valor)}}</td>
                                         <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="del(index)">Eliminar</button></td>
                                     </tr>
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="3" class="fw-bold text-right">Total</td>
+                                        <td colspan="2" class="fw-bold text-right">Total</td>
                                         <td class="text-right">{{formatNum(txtTotal)}}</td>
                                     </tr>
                                 </tfoot>
@@ -309,7 +307,7 @@
                                             <td>{{index+1}}</td>
                                             <td>{{data.codigo}}</td>
                                             <td>{{data.nombre}}</td>
-                                            <td class="text-center"><span class="badge" :class="data.is_status ? 'badge-success' : 'badge-danger'">{{data.is_status ? "Parametrizado" : "No parametrizado"}}</span></td>
+                                            <td class="text-center"><span class="badge" :class="'badge-success'">{{ "Parametrizado"}}</span></td>
                                         </tr>
                                     </tbody>
                                 </table>

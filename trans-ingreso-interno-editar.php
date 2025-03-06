@@ -182,22 +182,20 @@
                                             <thead class="text-center">
                                                 <tr>
                                                     <th>Ingreso</th>
-                                                    <th>Sección presupuestal</th>
-                                                    <th>Fuente</th>
+                                                    <th>Nombre</th>
                                                     <th>Valor</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="fw-normal ">
                                                 <tr v-for="(data,index) in objLiquidacion.det" :key="index" @dblclick="mypop=window.open('teso-ingresosOtrosTributosEditar.php?id='+data.codigo_ingreso,'',''); mypop.focus();">
-                                                    <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
-                                                    <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
-                                                    <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
+                                                    <td>{{data.codigo_ingreso}}</td>
+                                                    <td>{{data.nombre}}</td>
                                                     <td class="text-right">{{formatNum(data.valor)}}</td>
                                                 </tr>
                                             </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td colspan="3" class="fw-bold text-right">Total</td>
+                                                    <td colspan="2" class="fw-bold text-right">Total</td>
                                                     <td class="text-right">{{objLiquidacion.valortotal ? formatNum(objLiquidacion.valortotal) : ''}}</td>
                                                 </tr>
                                             </tfoot>

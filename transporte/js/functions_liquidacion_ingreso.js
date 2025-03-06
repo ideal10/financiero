@@ -51,7 +51,7 @@ var app = new Vue({
             txtStatus:"S",
             arrExportData:[],
 
-            selectMedioPago: '',
+            selectMedioPago: 'CSF',
         }
     },
     mounted() {
@@ -111,7 +111,7 @@ var app = new Vue({
                 const arrDet = recibo.det;
                 arrDet.forEach(e => {
                     this.arrData.push({
-                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre_ingreso},
+                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre},
                         fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
                         centro:{codigo:e.codigo_cc,nombre:e.nombre_centro},
                         valor:e.valor
@@ -197,16 +197,35 @@ var app = new Vue({
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-        selectItem:function ({...data},type="tercero"){
+        selectItem: async function ({...data},type="tercero"){
             if(type =="tercero"){
                 this.objTercero = data;
                 this.isModalTercero = false;
             }else if(type =="ingreso"){
-                if(!data.is_status){
+                this.arrData = [];
+                const formData = new FormData();
+                formData.append("action","selectIng");
+                formData.append("codigoSearch",data.codigo);
+                this.isLoading = true;
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+
+                this.arrData = Object.entries(objData)
+                .filter(([key]) => !isNaN(key)) // Filtrar solo claves numéricas
+                .map(([_, { id_det, nombre, precio, concepto }]) => ({
+                    numeral: id_det,
+                    nombre,
+                    valor: precio,
+                    concepto
+                }));
+
+                this.getTotal();
+
+                /* if(!data.is_status){
                     Swal.fire("Atención!","Este código no está parametrizado, pruebe con otro.","warning");
                     return false;
-                }
-                this.objFuente = {codigo:"",nombre:""};
+                } */
+                /* this.objFuente = {codigo:"",nombre:""};
                 this.arrFuentes = [];
                 this.arrFuentesCopy = [];
                 this.txtResultadosFuente =0;
@@ -217,8 +236,9 @@ var app = new Vue({
                     this.txtResultadosFuente =data.fuentes.length;
                     this.isFuente = true;
                 }
-                this.objIngreso = data;
+                this.objIngreso = data; */
                 this.isModalIngreso = false;
+                this.isLoading = false;
 
             }else if(type =="fuente"){
                 this.objFuente = data;
