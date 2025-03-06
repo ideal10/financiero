@@ -16,6 +16,11 @@ var app = new Vue({
             strBuscar:"",
             strEstado:"",
             strFecha:new Date().toISOString().split("T")[0],
+            strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal: new Date().toISOString().split("T")[0],
+            strCodigo:"",
+            strPlaca:"",
+            strDocumento:"",
             selectPorPagina:25,
             selectVigencia:"",
             arrVigencias:[],
@@ -61,7 +66,8 @@ var app = new Vue({
                 "interes_mora":0,
                 "dias_mora":0,
                 "total":0
-            }
+            },
+            arrExport:[],
         }
     },
     mounted() {
@@ -69,22 +75,22 @@ var app = new Vue({
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            this.getSearch(1,"buscar");
         }else{
             this.getData();
             this.getSearch(1,"placas");
         }
     },
     methods: {
-        exportData:function(type=1){
-            /*if(app.arrData.data.length == 0){
-                Swal.fire("Atención!","Debe generar el informe.","warning");
+        exportData:function(){
+            if(app.arrImpuestos.length == 0){
+                Swal.fire("Atención!","No puede exportar sin datos.","warning");
                 return false;
             }
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=URLEXPORT;
+            form.action=URL;
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -93,14 +99,11 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action",type == 1 ? "pdf" : "excel");
-            addField("fecha_inicial",this.txtFechaInicial);
-            addField("fecha_final",this.txtFechaFinal);
-            addField("data",JSON.stringify(this.arrExportData));
-            addField("type",app.isExport);
+            addField("action","pdf");
+            addField("data",JSON.stringify(this.arrExport));
             document.body.appendChild(form);
             form.submit();
-            document.body.removeChild(form);*/
+            document.body.removeChild(form);
         },
         save: async function(){
             if(this.objAuto.placa == ""){
@@ -167,6 +170,7 @@ var app = new Vue({
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
+                this.arrExport = objData.data;
                 this.intConsecutivo = objData.data.id;
                 this.arrConsecutivos = objData.consecutivos;
                 this.strEstado = objData.data.estado;
@@ -193,6 +197,11 @@ var app = new Vue({
             formData.append("pagina",this.intPagina);
             formData.append("tipo",tipoBusqueda);
             formData.append("buscar",this.strBuscar);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
+            formData.append("codigo",this.strCodigo);
+            formData.append("placa",this.strPlaca);
+            formData.append("documento",this.strDocumento);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();

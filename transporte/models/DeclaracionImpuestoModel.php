@@ -20,8 +20,10 @@
 
         public function insertData(string $strFecha,array $arrAuto,array $arrTotales){
             $this->strFecha = $strFecha;
-            $sql = "INSERT INTO trans_impuesto_cab (fecha,id_placa,placa,propietario,total_avaluo,total_impuesto,total_descuento,total_sancion,total_interes_mora,total_pago)
-            VALUES(?,?,?,?,?,?,?,?,?,?)";
+            $intTotalMunicipio = $arrTotales['total']*0.2;
+            $intTotalDepartamento = $arrTotales['total']*0.8;
+            $sql = "INSERT INTO trans_impuesto_cab (fecha,id_placa,placa,propietario,total_avaluo,total_impuesto,total_descuento,total_sancion,total_interes_mora,total_pago,total_municipio,total_departamento)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
             $arrData = [
                 $strFecha,
                 $arrAuto['id'],
@@ -33,6 +35,8 @@
                 $arrTotales['sancion'],
                 $arrTotales['interes_mora'],
                 $arrTotales['total'],
+                $intTotalMunicipio,
+                $intTotalDepartamento
             ];
             $request = $this->insert($sql,$arrData);
             return $request;
@@ -75,7 +79,7 @@
         }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM trans_impuesto_cab WHERE id = $this->intConsecutivo";
+            $sql = "SELECT *,date_format(fecha,'%d/%m/%Y') as fecha_format FROM trans_impuesto_cab WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sqlDet = "SELECT * FROM trans_impuesto_det WHERE impuesto_id = $this->intConsecutivo ORDER BY vigencia DESC";
@@ -121,9 +125,9 @@
                 $arrTerceros = getTerceros();
                 $tercero = array_values(array_filter($arrTerceros,function($e)use($request){return $e['cedulanit'] == $request['propietario'];}))[0];
                 $arrAutomotor['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$arrAutomotor['dpto']}'")['nombre'];
-                $arrAutomotor['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$arrAutomotor['mnpio']}'")['nombre'];
+                $arrAutomotor['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$arrAutomotor['mnpio']}' and danedpto = '{$arrAutomotor['dpto']}'")['nombre'];
                 $arrAutomotor['departamento_tercero'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$tercero['depto']}'")['nombre'];
-                $arrAutomotor['municipio_tercero'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$tercero['mnpio']}'")['nombre'];
+                $arrAutomotor['municipio_tercero'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$tercero['mnpio']}' and danedpto = '{$tercero['depto']}'")['nombre'];
                 $arrAutomotor['nombre_tercero'] = $tercero['nombre'];
                 $arrAutomotor['celular'] = $tercero['celular'];
                 $request['automotor'] = $arrAutomotor;
@@ -178,7 +182,54 @@
             }
             return $valor;
         }
-        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strTipo,string $strBuscar){
+
+        public function updateStatus(int $intConsecutivo,string $estado){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE trans_descuentos SET estado = '$estado' WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,[$estado]);
+            return $request;
+        }
+        public function selectVigencias(){
+            $sql = "SELECT vigencia as nombre FROM trans_base_gravable GROUP BY vigencia ORDER BY vigencia DESC";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectSancion($intVigencia){
+            $sql = "SELECT salario FROM admfiscales WHERE vigencia = $intVigencia";
+            $request = $this->select($sql)['salario']/30;
+            return round($request*8);
+        }
+        public function selectInteres($intMesActual,$intVigencia,$intDiasMora,$intImpuesto){
+            $sql = "SELECT moratorio FROM interes WHERE mes = $intMesActual AND vigencia = $intVigencia";
+            $request = $this->select($sql);
+            $interes = 0;
+            if(!empty($request)){
+                $interesDiario = ($request['moratorio']/365)/100;
+                $interes = $interesDiario*$intImpuesto;
+                $interes = ceil($interes*$intDiasMora);
+            }
+            return $interes;
+        }
+        public function selectCartera($placa){
+            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa'";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $sqlLiquidado = "SELECT det.vigencia FROM trans_impuesto_det det
+                INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
+                $arrLiquidado = $this->select_all($sqlLiquidado);
+                $request = array_values(array_column($request,"periodo"));
+                foreach ($arrLiquidado as $data) {
+                    array_push($request,$data['vigencia']);
+                }
+            }else{
+                $sql = "SELECT det.vigencia FROM trans_impuesto_det det
+                INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
+                $request = array_values(array_column($request,"vigencia"));
+            }
+            return $request;
+        }
+        /**************************************TIPOS DE BUSQUEDA******************************************/
+        public function selectPlacas(string $intPaginas,string $intPaginaNow,string $strBuscar){
             $this->intPaginas = $intPaginas;
             $this->intPaginaNow = $intPaginaNow;
             $limit ="";
@@ -187,7 +238,7 @@
             if($this->intPaginas != 0){
                 $limit = " LIMIT $this->intInicio,$this->intPaginas";
             }
-            if($strTipo == "placas"){
+
                 $sql = "SELECT au.placa,
                 au.fecha_tramite as fecha,
                 date_format(au.fecha_tramite,'%d/%m/%Y') as fecha_format,
@@ -240,76 +291,61 @@
                 WHERE au.placa LIKE '$strBuscar%' OR au.propietario LIKE '$strBuscar%' AND au.estado = 'S'
                 ORDER BY au.id";
 
-            }
+
             $totalRecords = $this->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            if($strTipo == "placas"){
-                $total = count($request);
-                $arrTerceros = getTerceros();
-                for ($i=0; $i < $total ; $i++) {
-                    $data = $request[$i];
-                    $tercero = array_values(array_filter($arrTerceros,function($e)use($data){return $e['cedulanit'] == $data['propietario'];}))[0];
-                    $request[$i]['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$data['dpto']}'")['nombre'];
-                    $request[$i]['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$data['mnpio']}'")['nombre'];
-                    $request[$i]['departamento_tercero'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$tercero['depto']}'")['nombre'];
-                    $request[$i]['municipio_tercero'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$tercero['mnpio']}'")['nombre'];
-                    $request[$i]['nombre_tercero'] = $tercero['nombre'];
-                    $request[$i]['celular'] = $tercero['celular'];
-                }
+            $total = count($request);
+            $arrTerceros = getTerceros();
+            for ($i=0; $i < $total ; $i++) {
+                $data = $request[$i];
+                $tercero = array_values(array_filter($arrTerceros,function($e)use($data){return $e['cedulanit'] == $data['propietario'];}))[0];
+                $request[$i]['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$data['dpto']}'")['nombre'];
+                $request[$i]['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$data['mnpio']}' AND danedpto = '{$data['dpto']}'")['nombre'];
+                $request[$i]['departamento_tercero'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$tercero['depto']}'")['nombre'];
+                $request[$i]['municipio_tercero'] = $this->select("SELECT nom_mnpio as nombre FROM   WHERE danemnpio = '{$tercero['mnpio']}' AND danedpto = '{$tercero['depto']}'")['nombre'];
+                $request[$i]['nombre_tercero'] = $tercero['nombre'];
+                $request[$i]['celular'] = $tercero['celular'];
             }
-            /*
-            for ($i=0; $i < $total; $i++) {
-                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
-                $request[$i]['tipo'] = $this->arrTipos[$request[$i]['tipo']];
-            }*/
             return array("data"=>$request,"total"=>$totalPages);
         }
-        public function updateStatus(int $intConsecutivo,string $estado){
-            $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE trans_descuentos SET estado = '$estado' WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[$estado]);
-            return $request;
-        }
-        public function selectVigencias(){
-            $sql = "SELECT vigencia as nombre FROM trans_base_gravable GROUP BY vigencia ORDER BY vigencia DESC";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectSancion($intVigencia){
-            $sql = "SELECT salario FROM admfiscales WHERE vigencia = $intVigencia";
-            $request = $this->select($sql)['salario']/30;
-            return round($request*8);
-        }
-        public function selectInteres($intMesActual,$intVigencia,$intDiasMora,$intImpuesto){
-            $sql = "SELECT moratorio FROM interes WHERE mes = $intMesActual AND vigencia = $intVigencia";
-            $request = $this->select($sql);
-            $interes = 0;
-            if(!empty($request)){
-                $interesDiario = ($request['moratorio']/365)/100;
-                $interes = $interesDiario*$intImpuesto;
-                $interes = ceil($interes*$intDiasMora);
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strPlaca,string $strDocumento){
+            $this->intPaginas = $intPaginas;
+            $this->intPaginaNow = $intPaginaNow;
+            $limit ="";
+
+            $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
+            if($this->intPaginas != 0){
+                $limit = " LIMIT $this->intInicio,$this->intPaginas";
             }
-            return $interes;
-        }
-        public function selectCartera($placa){
-            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa'";
+            $sql = "SELECT cab.id,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            cab.placa,
+            cab.total_pago as total,
+            cab.propietario,
+            cab.estado,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre
+            FROM trans_impuesto_cab cab
+            LEFT JOIN terceros t ON cab.propietario = t.cedulanit
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND cab.id LIKE '$strCodigo%' AND cab.placa LIKE '$strPlaca%' AND cab.propietario LIKE '$strDocumento%'
+            ORDER BY cab.id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+                FROM trans_impuesto_cab cab
+                LEFT JOIN terceros t ON cab.propietario = t.cedulanit
+                WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND cab.id LIKE '$strCodigo%' AND cab.placa LIKE '$strPlaca%' AND cab.propietario LIKE '$strDocumento%'
+                ORDER BY cab.id DESC
+            ";
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            if(!empty($request)){
-                $sqlLiquidado = "SELECT det.vigencia FROM trans_impuesto_det det
-                INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
-                $arrLiquidado = $this->select_all($sqlLiquidado);
-                $request = array_values(array_column($request,"periodo"));
-                foreach ($arrLiquidado as $data) {
-                    array_push($request,$data['vigencia']);
-                }
-            }else{
-                $sql = "SELECT det.vigencia FROM trans_impuesto_det det
-                INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
-                $request = array_values(array_column($request,"vigencia"));
-            }
-            return $request;
+            return array("data"=>$request,"total"=>$totalPages);
         }
     }
 ?>
