@@ -73,7 +73,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Crear liquidación de impuesto</h2>
+                    <h2 class="titulos m-0">Crear declaración de impuesto vehicular</h2>
                     <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="d-flex">
                             <div class="d-flex w-50">
@@ -82,18 +82,15 @@
                                     <input type="date" v-model="strFecha" @change="getImpuesto()">
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label" for="">Periodo gravable:</label>
-                                    <select v-model="selectVigencia" @change="getImpuesto()">
-                                        <option value="">Seleccione</option>
-                                        <option v-for="(data,index) in arrVigencias" :key="index" :value="data.nombre">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
                                     <label class="form-label m-0" for="">Placa<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" readonly v-model="objAuto.placa" @dblclick="getSearch(1,'placas');isModal=true">
                                 </div>
                             </div>
                             <div class="d-flex w-50">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fecha matrícula</label>
+                                    <input type="date" v-model="objAuto.fecha" disabled>
+                                </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Departamento</label>
                                     <input type="text" v-model="objAuto.departamento" disabled>
@@ -201,29 +198,65 @@
                     </div>
                 </div>
                 <div>
-                    <h2 class="titulos m-0">Liquidación</h2>
+                    <h2 class="titulos m-0">Detalle</h2>
                     <div class="table-responsive overflow-auto" style="height:30vh">
                         <table class="table fw-normal">
                             <thead>
                                 <tr class="text-center">
+                                    <th >
+                                        <div class="d-flex justify-center">
+                                            <div class="d-flex align-items-center ">
+                                                <label for="labelCheckAll" class="form-switch">
+                                                    <input type="checkbox" id="labelCheckAll" v-model="isCheckAll" checked @change="changeAll()">
+                                                    <span></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <th>Vigencia</th>
                                     <th>Avalúo</th>
                                     <th>Tarifa</th>
                                     <th>Impuesto</th>
                                     <th>Descuento</th>
                                     <th>Sancion</th>
+                                    <th>Dias mora</th>
                                     <th>Interés mora</th>
                                     <th>Total a pagar</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <tr v-for="(data,index) in arrImpuestos" :key="index">
+                                    <td >
+                                        <div class="d-flex justify-center">
+                                            <div class="d-flex align-items-center ">
+                                                <label :for="'labelCheckName'+index" class="form-switch">
+                                                    <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.selected">
+                                                    <span></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">{{data.vigencia}}</td>
+                                    <td class="text-right">{{formatMoney(data.avaluo)}}</td>
+                                    <td class="text-center">{{data.tarifa}}%</td>
+                                    <td class="text-right">{{formatMoney(data.impuesto)}}</td>
+                                    <td class="text-right">{{formatMoney(data.impuesto_descuento)}}</td>
+                                    <td class="text-right">{{formatMoney(data.sancion)}}</td>
+                                    <td class="text-center">{{data.dias_mora}}</td>
+                                    <td class="text-right">{{formatMoney(data.interes_mora)}}</td>
+                                    <td class="text-right fw-bold">{{formatMoney(data.total)}}</td>
+                                </tr>
                                 <tr>
-                                    <td class="text-right">{{formatMoney(objTotal.avaluo)}}</td>
-                                    <td class="text-center">{{objTotal.tarifa}}%</td>
-                                    <td class="text-right">{{formatMoney(objTotal.impuesto)}}</td>
-                                    <td class="text-right">{{formatMoney(objTotal.impuesto_descuento)}}</td>
-                                    <td class="text-right">{{formatMoney(objTotal.sancion)}}</td>
-                                    <td class="text-right">{{formatMoney(objTotal.interes_mora)}}</td>
-                                    <td class="text-right fw-bold">{{formatMoney(objTotal.total)}}</td>
+                                    <td class="text-right fw-bold">Total</td>
+                                    <td></td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.avaluo)}}</td>
+                                    <td></td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.impuesto)}}</td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.impuesto_descuento)}}</td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.sancion)}}</td>
+                                    <td></td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.interes_mora)}}</td>
+                                    <td class="text-right fw-bold">{{ formatMoney(objTotal.total)}}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -265,6 +298,7 @@
                                         <tr class="text-center">
                                             <th>Id</th>
                                             <th>Placa</th>
+                                            <th>Fecha matrícula</th>
                                             <th>CC/NIT</th>
                                             <th>Nombre</th>
                                             <th>Departamento</th>
@@ -288,6 +322,7 @@
                                         <tr v-for="(data,index) in arrData" @dblclick="selectItem(data,'placas')">
                                             <td>{{data.id}}</td>
                                             <td>{{data.placa}}</td>
+                                            <td>{{data.fecha_format}}</td>
                                             <td>{{data.propietario}}</td>
                                             <td>{{data.nombre_tercero}}</td>
                                             <td>{{data.departamento}}</td>

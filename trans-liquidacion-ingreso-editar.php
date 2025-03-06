@@ -142,22 +142,20 @@
                                     <thead class="text-center">
                                         <tr>
                                             <th>Ingreso</th>
-                                            <th>Sección presupuestal</th>
-                                            <th>Fuente</th>
+                                            <th>Nombre Ingreso</th>
                                             <th>Valor</th>
                                         </tr>
                                     </thead>
                                     <tbody class="fw-normal ">
-                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="mypop=window.open('trans-recaudo-impuesto-editar?id='+data.ingreso.codigo,'',''); mypop.focus();">
-                                            <td>{{data.ingreso.codigo+"-"+data.ingreso.nombre}}</td>
-                                            <td>{{data.centro.codigo+"-"+data.centro.nombre}}</td>
-                                            <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
+                                        <tr v-for="(data,index) in arrData" :key="index">
+                                            <td>{{data.ingreso.codigo}}</td>
+                                            <td>{{data.ingreso.nombre}}</td>
                                             <td class="text-right">{{formatNum(data.valor)}}</td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="3" class="fw-bold text-right">Total</td>
+                                            <td colspan="2" class="fw-bold text-right">Total</td>
                                             <td class="text-right">{{formatNum(txtTotal)}}</td>
                                         </tr>
                                     </tfoot>

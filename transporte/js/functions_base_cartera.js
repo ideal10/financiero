@@ -109,7 +109,7 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        //await app.getInitial();
+                        app.getSearch();
                         app.isModal = false;
                     }else{
                         Swal.fire("Error",objData.msg,"error");

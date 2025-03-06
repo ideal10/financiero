@@ -41,60 +41,87 @@
             return $request;
         }
         public function selectIngresos(){
-            $sql = "SELECT * FROM trans_servicios_transito WHERE estado='S'";
+            $sql = "SELECT * FROM trans_tramites_runt WHERE estado='S'";
             $request = $this->select_all($sql);
-            if(!empty($request)){
+            /* if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
                     $arrFuentes = [];
-                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
-                        if($request[$i]['tipo']=="S"){
-                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
-                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
-                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
-                            FROM trans_servicios_transito_fuentes tf
-                            INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
-                            WHERE codigo = '$codigo' AND estado = 'S' ";
-                        }else{
-                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
-                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo' AND estado = 'S'";
-                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
-                            tf.seccion,
-                            tf.concepto,
-                            tf.cuentapres,
-                            cuenta_clasificadora
-                            FROM trans_servicios_transito_det tf
-                            INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
-                            WHERE codigo = '$codigo' AND estado = 'S' ";
-                        }
 
-                        $totalCuentas = $this->select($sqlTotalCuenta)['total'];
-                        $totalFuentes = $this->select($sqlTotalFuente)['total'];
 
-                        $arrFuentes = $this->select_all($sqlFuentes);
-                        if($request[$i]['tipo']=="S"){
-                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
-                            $cuenta = $this->select($sqlCuenta);
-                            $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
-                            $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
-                            $arrFuentes[0]['seccion'] = $cuenta['seccion'];
-                            $arrFuentes[0]['concepto'] = $cuenta['concepto'];
-                            $arrFuentes[0]['cuenta_clasificadora'] = $cuenta['cuenta_clasificadora'];
-                        }
-                        if($totalCuentas > 0 && $totalFuentes > 0){
-                            $isStatus = true;
+                    
+                    $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
 
-                        }
-                    }else if($request[$i]['is_cuenta']==1 || $request[$i]['is_tercero'] == 1){
-                        $isStatus = true;
-                        $request[$i]['concepto'] = $this->select("SELECT concepto FROM trans_servicios_transito_det WHERE codigo = '$codigo'")['concepto'];
+                    $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo' AND estado = 'S'";
+
+                    $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
+                    tf.seccion,
+                    tf.concepto,
+                    tf.cuentapres,
+                    cuenta_clasificadora
+                    FROM trans_servicios_transito_det tf
+                    INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                    WHERE codigo = '$codigo' AND estado = 'S' ";
+                    
+
+                    $totalCuentas = $this->select($sqlTotalCuenta)['total'];
+                    $totalFuentes = $this->select($sqlTotalFuente)['total'];
+
+                    $arrFuentes = $this->select_all($sqlFuentes);
+                    if($request[$i]['tipo']=="S"){
+                        $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
+                        $cuenta = $this->select($sqlCuenta);
+                        $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
+                        $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
+                        $arrFuentes[0]['seccion'] = $cuenta['seccion'];
+                        $arrFuentes[0]['concepto'] = $cuenta['concepto'];
+                        $arrFuentes[0]['cuenta_clasificadora'] = $cuenta['cuenta_clasificadora'];
                     }
+                    if($totalCuentas > 0 && $totalFuentes > 0){
+                        $isStatus = true;
+
+                    }
+                    
                     $request[$i]['is_status'] = $isStatus;
                     $request[$i]['fuentes'] = $arrFuentes;
                 }
-            }
+            } */
+            return $request;
+        }
+
+        public function searchIngreso($codigo){
+            $sql = "SELECT cab.*, det.concepto FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral group by cab.numeral";
+            $request = $this->select_all($sql);
+            /* if(!empty($request)){
+                
+                $total = count($request);
+                $arrFuentes = [];
+                for ($i=0; $i < $total ; $i++) {
+
+                    $codigoNum = $request[$i]['numeral'];
+                    $sqlConcepto = "SELECT concepto FROM trans_tramites_runt_det WHERE numeral = '$codigoNum' limit 1";
+                    $request['concepto'] = $this->select($sqlConcepto)['concepto'];
+
+                    $isStatus = false;
+                    
+                    
+                    $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
+                    tf.seccion,
+                    tf.concepto,
+                    tf.cuentapres,
+                    tf.cuenta_clasificadora,
+                    tf.numeral
+                    FROM trans_tramites_runt_det tf
+                    INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                    WHERE numeral = '$codigo' AND estado = 'S' ";
+                    $arrFuentes[$i] = $this->select_all($sqlFuentes);
+
+                }
+                $request['fuentes'] = $arrFuentes;
+            } */
+            
             return $request;
         }
         public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$comp =86,$estado = 1){
@@ -110,7 +137,7 @@
             return $request;
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-            insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
+            //insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
@@ -130,12 +157,12 @@
             $vigencia = date("Y");
             $request = 0;
             foreach ($arrData as $data) {
-                $centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
+                //$centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
+                $centroCosto = '01';
+                $ingreso = $data['numeral'];
                 if($intCausacion == 1){
-                    $ingreso = $data['ingreso'];
-                    $fuente = $data['fuente'];
-                    $indexConcepto = explode("-",$fuente['concepto'])[0];
-                    $idConcepto = $indexConcepto!="" ? $indexConcepto : $ingreso['concepto'];
+                    
+                    $idConcepto = $data['concepto'];
                     $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
@@ -147,7 +174,7 @@
                             $concepto['cuenta'],
                             $this->strTercero,
                             $centroCosto,
-                            'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
+                            'Causacion '.$data['nombre'],
                             $debito,
                             $credito,
                             1,
@@ -160,12 +187,12 @@
                 VALUES(?,?,?,?,?,?,?,?,?)";
                 $arrValues = [
                     $this->intConsecutivo,
-                    $data['ingreso']['codigo'],
+                    $ingreso,
                     $data['valor'],'S',
-                    $centroCosto,$data['fuente']['codigo'],
-                    $data['centro']['codigo'],
-                    $data['fuente']['codigo'] != "" ? $data['fuente']['cuentapres'] : "",
-                    $data['fuente']['codigo'] != "" ? $data['fuente']['cuenta_clasificadora'] : ""
+                    $centroCosto,'',
+                    '',
+                    '',
+                    ''
                 ];
                 $request = $this->insert($sql,$arrValues);
             }
@@ -285,14 +312,9 @@
                     det.valor,
                     det.estado,
                     det.seccion as codigo_cc,
-                    COALESCE(cc.nombre,'') as nombre_centro,
-                    det.fuente as codigo_fuente,
-                    COALESCE(f.nombre,'') as nombre_fuente,
-                    COALESCE(i.nombre,'') as nombre_ingreso
+                    TT.nombre
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
-                    LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    LEFT JOIN trans_servicios i ON det.ingreso = i.codigo
+                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
                     WHERE id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){
