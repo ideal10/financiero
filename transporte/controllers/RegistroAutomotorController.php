@@ -161,6 +161,58 @@
             }
             die();
         }
+
+        public function saveEdit() {
+            if(!empty($_SESSION)){
+                $data = [
+                    "id" => $_POST["id"],
+                    "fecha_tramite" => $_POST["fecha_tramite"],
+                    "placa" => strtoupper($_POST["placa"]),
+                    "dpto" => $_POST["departamento_cod"],
+                    "mnpio" => $_POST["municipio_cod"],
+                    "propietario" => $_POST["propietario_document"],
+                    "clase_id" => $_POST["clase_id"],
+                    "marca_id" => $_POST["marca_id"],
+                    "linea_id" => $_POST["linea_id"],
+                    "combustible_id" => $_POST["combustible_id"],
+                    "color" => ucfirst(strtolower($_POST["color"])),
+                    "modelo" => $_POST["modelo"],
+                    "cilindraje_id" => $_POST["cilindraje_id"],
+                    "capacidad_carga" => round($_POST["capacidad_carga"], 2),
+                    "cantidad_pasajeros" => (int) $_POST["ocupantes"],
+                    "potencia_hp" => round($_POST["potencia_hp"], 2),
+                    "publico_id" => $_POST["tipo_publico_id"],
+                    "carroceria_id" => $_POST["carroceria_id"],
+                    "vehiculo_antiguo" => $_POST["vehiculo_antiguo"],
+                    "blindaje" => $_POST["blindaje"],
+                    "fecha_blindaje" => $_POST["fecha_blindaje"],
+                    "desmonte_blindaje" => $_POST["desmonte_blindaje"],
+                    "fecha_desmonte" => $_POST["fecha_desmonte"],
+                    "numero_motor" => $_POST["numero_motor"],
+                    "numero_chasis" => $_POST["numero_chasis"],
+                    "numero_serie" => $_POST["numero_serie"],
+                    "numero_vin" => $_POST["numero_vin"],
+                    "tipo_servicio_id" => $_POST["servicio_id"],
+                    "empresa_vinculadora" => $_POST["empresa_vinculadora"],
+                ];
+
+                $id = $this->InsertEditRegistroAutomotor($data);
+
+                if ($id > 0) {
+                    $arrResponse = array(
+                        "status" => true,
+                        "msg" => "Registro automotor actualizado con exito!",
+                    );
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Error en guardado de registro automotor"
+                    );
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -181,6 +233,8 @@
             $obj->getInitialDataSearch();
         } else if ($_POST["action"] == "getDataEdit") {
             $obj->getInitialDataEdit();
+        } else if ($_POST["action"] == "saveEdit") {
+            $obj->saveEdit();
         }
     }
 

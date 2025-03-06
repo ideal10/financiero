@@ -27,6 +27,11 @@
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style>
+            [v-cloak]{
+                display : none;
+            }
+        </style>
 	</head>
 	<body>
 		<header>
@@ -51,11 +56,11 @@
                     <tr><?php menu_desplegable("trans");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='trans-registro-automotor-crear'">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='trans-registro-automotor-crear'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="saveEdit()">
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
@@ -73,17 +78,17 @@
             <article class="bg-white">
                 <div>
                     <div>
-                        <h2 class="titulos m-0">Datos basicos</h2>
+                        <h2 class="titulos m-0">Editar - Registro automotor</h2>
 
                         <div class="d-flex">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Fecha tramite<span class="text-danger fw-bolder">*</span></label>
-                                <input type="date" class="text-center" v-model="dateTramite">
+                                <input type="date" class="text-center" v-model="dateTramite" readonly>
                             </div>
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Número placa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="placa" @change="checkPlaca()" maxlength="6">
+                                <input type="text" class="text-center" v-model="placa" @change="checkPlaca()" maxlength="6" readonly>
                             </div>
 
                             <div class="form-control w-25">
@@ -104,12 +109,21 @@
 
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Propietario<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik" v-model="propietarioDocument" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
+                                <input type="number" class="colordobleclik" v-model="propietarioDocument" @dblclick="modalTerceros=true;" @change="filterArray('inputTercero')">
                             </div>
 
                             <div class="form-control justify-between">
                                 <label class="form-label m-0" for=""></label>
                                 <input type="text" v-model="propietarioName" readonly>
+                            </div>
+
+                            <div class="form-control w-15">
+                                <label class="form-label m-0" for="">Estado</label>
+                                <div class="text-center ">
+                                    <span :class="estado == 'S' ? 'badge-success' : 'badge-danger'" class="badge">
+                                        {{ estado == 'S' ? 'Activo' : 'Anulado' }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
@@ -176,7 +190,7 @@
                                 </div>     
 
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Tipo de público<span class="text-danger fw-bolder">*</span></label>
+                                    <label class="form-label m-0" for="">Tipo de público</label>
                                     <input type="text" class="colordobleclik" v-model="tipoPublicoName" @dblclick="desplegarModal('Tipo Publicos')" readonly>
                                 </div>     
                             </div>
@@ -265,7 +279,7 @@
 
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Empresa vinculadora</label>
-                                <input type="text" class="colordobleclik">
+                                <input type="text">
                             </div>
                         </div>
                     </div>     
@@ -275,14 +289,18 @@
                 <div v-show="modalTerceros" class="modal">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
-                            <div class="modal-header">
+                            <div class="modal-header m-0">
                                 <h5 class="modal-title">Terceros</h5>
                                 <button type="button" @click="modalTerceros=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
                             <div class="modal-body">
-                                <div class="d-flex flex-column">
-                                    <div class="form-control m-0 mb-3">
-                                        <input type="search" v-model="txtSearchTercero" @keyup="filterArray('modalTercero')" placeholder="Busca documento o nombre">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <input type="search" v-model="txtSearchTercero" @keyup.enter="getTerceros(txtSearchTercero)" placeholder="Busca documento o nombre">
+                                    </div>
+
+                                    <div class="form-control justify-between w-15">
+                                        <button type="button" class="btn btn-primary" @click="getTerceros(txtSearchTercero)">Buscar</button>
                                     </div>
                                 </div>
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden" >
