@@ -63,7 +63,7 @@
                     det.seccion as codigo_cc,
                     TT.nombre
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
                     WHERE id_recaudo = $id
                     ";
                     $requestDet = $this->select_all($sqlDet);
@@ -418,7 +418,7 @@
                     det.seccion as codigo_cc,
                     TT.nombre
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
                     WHERE id_recaudo = $id";
 
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor

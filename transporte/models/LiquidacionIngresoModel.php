@@ -314,7 +314,7 @@
                     det.seccion as codigo_cc,
                     TT.nombre
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON tt.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
                     WHERE id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){
