@@ -51,7 +51,7 @@ var app = new Vue({
             txtStatus:"S",
             arrExportData:[],
 
-            selectMedioPago: '',
+            selectMedioPago: 'CSF',
         }
     },
     mounted() {
