@@ -207,6 +207,7 @@
             return $this->arrTablas;
         }
         public function resetTables(){
+            $this->select("TRUNCATE TABLE trans_caracterizacion_tipo");
             $this->select("TRUNCATE TABLE trans_caracterizacion_clase");
             $this->select("TRUNCATE TABLE trans_caracterizacion_cilindraje");
             $this->select("TRUNCATE TABLE trans_caracterizacion_ocupantes");
