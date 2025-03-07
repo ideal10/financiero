@@ -133,9 +133,7 @@
                                     $intDescuento = $this->selectDescuento($strFecha);
                                     $intImpuestoDesc = round($intImpuesto*$intDescuento);
                                 }
-                                /* if($intVigencia > $intVigenciaTramite){
 
-                                } */
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
                                 $data = array(
                                     "vigencia"=>$intVigencia,
