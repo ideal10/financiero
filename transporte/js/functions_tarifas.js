@@ -13,6 +13,7 @@ var app = new Vue({
             intRangoDesde:"0",
             intRangoHasta:"0",
             intRangoPorcentaje:"0",
+            intVigencia:new Date().getFullYear(),
             intLimite:1,
             intPorcentaje:0,
             strNombre:"",
@@ -58,8 +59,12 @@ var app = new Vue({
             }else{
                 this.arrTiposElegidos = [];
             }
-            if(this.strNombre==""){
+            if(this.strNombre=="" || this.intVigencia ==""){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
+                return false;
+            }
+            if(this.intVigencia <=0){
+                Swal.fire("Atención!","La vigencia no puede ser menor o igual a cero.","warning");
                 return false;
             }
             if(app.arrTiposElegidos.length == 0){
@@ -97,6 +102,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","save");
                     formData.append("porcentaje",app.intPorcentaje);
+                    formData.append("vigencia",app.intVigencia);
                     formData.append("tipo",app.intTipo);
                     formData.append("nombre",app.strNombre);
                     formData.append("vehiculos",JSON.stringify(app.arrTiposElegidos));
@@ -143,6 +149,7 @@ var app = new Vue({
                 this.intTipo = objData.data.tipo;
                 this.strNombre = objData.data.nombre;
                 this.intPorcentaje =  objData.data.porcentaje;
+                this.intVigencia = objData.data.vigencia;
                 const tipos = objData.data.vehiculos;
                 let tipoTemp = [];
                 this.arrTipos.forEach(e => {

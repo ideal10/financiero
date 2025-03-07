@@ -92,6 +92,10 @@
                             <label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
                             <input type="text" v-model="strNombre">
                         </div>
+                        <div class="form-control">
+                            <label class="form-label" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="number" v-model="intVigencia">
+                        </div>
                         <div class="form-control w-50">
                             <label class="form-label" for="">Tipo <span class="text-danger fw-bolder">*</span>:</label>
                             <select v-model="intTipo">

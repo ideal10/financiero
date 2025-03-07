@@ -13,28 +13,30 @@
         private $intPaginas;
         private $intPaginaNow;
         private $intInicio;
+        private $intVigencia;
         function __construct(){
             parent::__construct();
         }
 
-        public function insertData(int $intTipo,float $intPorcentaje,string $strNombre,array $arrVehiculos){
+        public function insertData(int $intTipo,float $intPorcentaje,string $strNombre,array $arrVehiculos, int $intVigencia){
             $this->intTipo = $intTipo;
             $this->intPorcentaje = $intPorcentaje;
             $this->strNombre = $strNombre;
+            $this->intVigencia = $intVigencia;
             $strVehiculos = implode(",",$arrVehiculos);
             $return = "";
-            $sql = "SELECT * FROM trans_tarifas_cab WHERE nombre = '$strNombre'";
+            $sql = "SELECT * FROM trans_tarifas_cab WHERE nombre = '$strNombre' AND vigencia = $this->intVigencia";
             $request = $this->select_all($sql);
             if(empty($request)){
-                $sql = "SELECT * FROM trans_tarifas_tipos WHERE tipo IN ($strVehiculos)";
+                $sql = "SELECT * FROM trans_tarifas_tipos WHERE tipo IN ($strVehiculos) AND vigencia = $this->intVigencia";
                 $request = $this->select_all($sql);
                 if(empty($request)){
-                    $sql = "INSERT INTO trans_tarifas_cab (nombre,tipo,porcentaje,estado) VALUES(?,?,?,?)";
-                    $return = $this->insert($sql,[$this->strNombre,$this->intTipo,$this->intPorcentaje,"S"]);
+                    $sql = "INSERT INTO trans_tarifas_cab (nombre,tipo,porcentaje,estado,vigencia) VALUES(?,?,?,?,?)";
+                    $return = $this->insert($sql,[$this->strNombre,$this->intTipo,$this->intPorcentaje,"S",$this->intVigencia]);
                     $this->intConsecutivo = $return;
                     foreach ($arrVehiculos as $det) {
-                        $sql = "INSERT INTO trans_tarifas_tipos (tarifa_id,tipo) VALUES(?,?)";
-                        $this->insert($sql,[$this->intConsecutivo,$det]);
+                        $sql = "INSERT INTO trans_tarifas_tipos (tarifa_id,tipo,vigencia) VALUES(?,?,?)";
+                        $this->insert($sql,[$this->intConsecutivo,$det,$this->intVigencia]);
                     }
                 }else{
                     $return ="existe_tipo";
@@ -52,25 +54,26 @@
                 $this->insert($sql,[$this->intConsecutivo,$det['limite'],$det['porcentaje'],$det['desde'],$det['hasta']]);
             }
         }
-        public function updateData(int $intConsecutivo,int $intTipo,float $intPorcentaje,string $strNombre,array $arrVehiculos){
+        public function updateData(int $intConsecutivo,int $intTipo,float $intPorcentaje,string $strNombre,array $arrVehiculos,int $intVigencia){
             $this->intConsecutivo = $intConsecutivo;
             $this->intTipo = $intTipo;
             $this->intPorcentaje = $intPorcentaje;
             $this->strNombre = $strNombre;
+            $this->intVigencia = $intVigencia;
             $strVehiculos = implode(",",$arrVehiculos);
-            $sql = "SELECT * FROM trans_tarifas_cab WHERE nombre = '$strNombre' AND id != $this->intConsecutivo";
+            $sql = "SELECT * FROM trans_tarifas_cab WHERE nombre = '$strNombre' AND vigencia = $this->intVigencia AND id != $this->intConsecutivo";
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
-                $sql = "SELECT * FROM trans_tarifas_tipos WHERE tipo IN ($strVehiculos) AND tarifa_id != $this->intConsecutivo";
+                $sql = "SELECT * FROM trans_tarifas_tipos WHERE tipo IN ($strVehiculos) AND tarifa_id != $this->intConsecutivo AND vigencia = $this->intVigencia";
                 $request = $this->select_all($sql);
                 if(empty($request)){
                     $this->delete("DELETE FROM trans_tarifas_tipos WHERE tarifa_id = $this->intConsecutivo");
-                    $sql = "UPDATE trans_tarifas_cab SET nombre=?,tipo=?,porcentaje=? WHERE id = $this->intConsecutivo";
-                    $return = $this->update($sql,[$this->strNombre,$this->intTipo,$this->intPorcentaje]);
+                    $sql = "UPDATE trans_tarifas_cab SET nombre=?,tipo=?,porcentaje=?,vigencia=? WHERE id = $this->intConsecutivo";
+                    $return = $this->update($sql,[$this->strNombre,$this->intTipo,$this->intPorcentaje,$this->intVigencia]);
                     foreach ($arrVehiculos as $det) {
-                        $sql = "INSERT INTO trans_tarifas_tipos (tarifa_id,tipo) VALUES(?,?)";
-                        $this->insert($sql,[$this->intConsecutivo,$det]);
+                        $sql = "INSERT INTO trans_tarifas_tipos (tarifa_id,tipo,vigencia) VALUES(?,?,?)";
+                        $this->insert($sql,[$this->intConsecutivo,$det,$this->intVigencia]);
                     }
                 }else{
                     $return ="existe_tipo";

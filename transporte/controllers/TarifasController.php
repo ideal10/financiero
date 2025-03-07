@@ -19,20 +19,21 @@
             if(!empty($_SESSION)){
                 $arrRangos = json_decode($_POST['rangos'],true);
                 $arrVehiculos = json_decode($_POST['vehiculos'],true);
-                if(empty($_POST['nombre']) || empty($arrVehiculos)){
+                if(empty($_POST['nombre']) || empty($arrVehiculos) || empty($_POST['vigencia'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $intTipo = intval($_POST['tipo']);
+                    $intVigencia = intval($_POST['vigencia']);
                     $intPorcentaje = floatval($_POST['porcentaje']);
                     $strNombre = ucfirst(strtolower(replaceChar(strClean($_POST['nombre']))));
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->insertData($intTipo,$intPorcentaje,$strNombre,$arrVehiculos);
+                        $request = $this->insertData($intTipo,$intPorcentaje,$strNombre,$arrVehiculos,$intVigencia);
                     }else{
                         $opcion = 2;
-                        $request = $this->updateData($intConsecutivo,$intTipo,$intPorcentaje,$strNombre,$arrVehiculos);
+                        $request = $this->updateData($intConsecutivo,$intTipo,$intPorcentaje,$strNombre,$arrVehiculos,$intVigencia);
                     }
                     if($request > 0){
                         if($intTipo == 2){
@@ -46,7 +47,7 @@
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request == "existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, inténte con otro.");
+                        $arrResponse = array("status"=>false,"msg"=>"El nombre o la vigencia ya existe, inténte con otro.");
                     }else if($request =="existe_tipo"){
                         $arrResponse = array("status"=>false,"msg"=>"Algunos de los tipos de vehiculos seleccionados ya se encuentran asignados en otra tarifa.");
                     }else{
