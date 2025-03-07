@@ -131,7 +131,7 @@
             $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
-    class DeclaracionImpuestoControllerExport{
+    class DeclaracionImpuestoExportController{
 
         public function exportPdf(){
             if(!empty($_SESSION)){
@@ -439,7 +439,7 @@
     }
 
     if($_POST){
-        $obj = new DeclaracionImpuestoControllerExport();
+        $obj = new DeclaracionImpuestoExportController();
         if($_POST['action']=="pdf"){
             $obj->exportPdf();
         }

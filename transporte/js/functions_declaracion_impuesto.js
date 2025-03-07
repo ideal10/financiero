@@ -1,5 +1,5 @@
 const URL ='transporte/controllers/DeclaracionImpuestoController.php';
-const URLEXPORT ='transporte/controllers/DeclaracionImpuestoControllerExport.php';
+const URLEXPORT ='transporte/controllers/DeclaracionImpuestoExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
