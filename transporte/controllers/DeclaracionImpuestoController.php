@@ -262,7 +262,7 @@
                                 $intImpuestoDesc = round($intImpuesto*$intDescuento);
                             }
                             /* if($intVigencia > $intVigenciaTramite){
-                                
+
                             } */
                             $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
                             $data = array(
@@ -602,6 +602,14 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(47.5,4,formatNum($arrData['total_departamento']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->ln();
+                    $pdf->SetFont('Helvetica','',8);
+                    $pdf->MultiCell(150,4,"Presentar el formulario en BBVA","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->MultiCell(150,4,"Departamento convenio 22570","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->MultiCell(150,4,"Municipio: Cuenta de ahorro 735-001234 tránsito municipal","",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 
                     $pdf->Output('declaracion_impuesto_vehicular.pdf', 'I');
