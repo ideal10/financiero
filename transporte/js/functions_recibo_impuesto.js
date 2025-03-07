@@ -7,8 +7,16 @@ var app = new Vue({
             /* general */
             isLoading: false,
             tabs: '1',
+            /* Paginación */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
             /* Datos Basicos */
             fecha: new Date().toISOString().split("T")[0],
+            fechaMin: '',
             liquidacion_id: '',
             placa: '',
             propietarioDocument: '',
@@ -24,14 +32,12 @@ var app = new Vue({
             arrLiquidaciones: [],
             txtSearchLiquidacion: '',
             /* Modal Cuentas Bancarias */
-
-            /* Paginación */
-            arrBotones:[],
-            paginaActual: 1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            selectPorPagina:25,
+            modalCuentasBancarias: false,
+            arrCuentasBancarias: [], arrCuentasBancariasCopy: [],
+            txtSearchBanco: '',
+            /* View Buscar */
+            txtSearch: '',
+            arrDataSearch: [],
         }
     },
     mounted() {
@@ -51,15 +57,27 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.arrCuentasBancarias = this.arrCuentasBancariasCopy = objData.cuentas_bancarias;
+            this.fechaMin = objData.fecha_min;
             this.isLoading = false;
         },
 
         async getDataSearch(paginaActual=1) {
             this.paginaActual = paginaActual;
             let formData = new FormData();
+            formData.append("action", "getDataSearch");
+            formData.append("txt_search", this.txtSearch);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.arrDataSearch = objData.recaudos;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.fechaMin = objData.fecha_min;
+            this.getBotones();
             this.isLoading = false;
         },
 
@@ -93,10 +111,19 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async deployModal(opcion, item) {
+        async deployModal(opcion) {
             if (opcion == "Liquidaciones") {
                 await this.getLiquidaciones();
                 this.modalLiquidacion = true;
+            } else if (opcion == "CuentaBancaria") {
+                this.modalCuentasBancarias = true;
+            }
+        },
+
+        async arrayFilter(option) {
+            if (option == "CuentaBancaria") {
+                search = this.txtSearchBanco.toLowerCase();
+                this.arrCuentasBancarias = [...this.arrCuentasBancariasCopy.filter(e=>e.cuenta.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
             }
         },
 
@@ -110,20 +137,16 @@ var app = new Vue({
                 this.txtSearchLiquidacion = "";
                 this.selectPorPagina = 25;
                 this.paginaActual = 1;
+                this.detalleRecaudo = "Recaudo de impuesto vehicular del automotor con placa " + this.placa;
                 this.modalLiquidacion = false;
+            } else if (option == "CuentaBancaria") {
+                this.cuentaBancaria = item.cuenta_banco;
+                this.cuentaBancariaName = item.nombre;
+                this.cuentaContable = item.cuenta;  
+                this.txtSearchBanco = "";
+                this.arrCuentasBancarias = this.arrCuentasBancariasCopy;
+                this.modalCuentasBancarias = false;
             }
-        },
-
-        async arrayFilter(option) {
-            search = this.liquidacion_id.toLowerCase();
-            await this.getTerceros(search);
-            if (this.arrTerceros.length == 0 || this.arrTerceros.length > 1) {
-                Swal.fire("Atención!","Documento de propietario no encontrado","warning");
-                this.propietarioDocument = this.propietarioName = "";
-                return false;
-            }
-            
-            this.fillForm("tercero", this.arrTerceros[0]);
         },
 
         getBotones:function(){
@@ -131,6 +154,86 @@ var app = new Vue({
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
+        },
+
+        async save() {
+            if (this.fecha < this.fechaMin) {
+                Swal.fire("Atención!","La fecha de recaudo que digistaste esta bloqueada","warning");
+                return false;
+            }
+
+            if (this.fecha == "" || this.liquidacion_id == "" || this.placa == "" || this.valorLiquidacion == "" || this.medioPago == "" || this.cuentaBancaria == "" || this.cuentaBancariaName == "" || this.detalleRecaudo == "") {
+                Swal.fire("Atención!","Todos los campos con (*) son obligatorios!","warning");
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action", "save");
+            formData.append("fecha", this.fecha);
+            formData.append("liquidacion_id", this.liquidacion_id);
+            formData.append("medio_pago", this.medioPago);
+            formData.append("cuenta_bancaria", this.cuentaBancaria);
+            formData.append("cuenta_contable", this.cuentaContable);
+            formData.append("valor", this.valorLiquidacion);
+            formData.append("detalle", this.detalleRecaudo);
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.href="trans-registro-automotor-editar"+'?id='+objData.id;
+                                window.location.reload();
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        async anulaRecaudo(index, id) {
+            const formData = new FormData();
+            formData.append("action","anulaRecaudo");
+            formData.append("id",id);
+
+            Swal.fire({
+                title:"¿Estás segur@ de anular el documento?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Anulado",objData.msg,"success");
+                        app.arrDataSearch[index]["estado"] = "N";
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
         },
 
         /* Formatos */
