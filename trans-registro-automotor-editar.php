@@ -76,14 +76,19 @@
                 </div>
             </nav>
             <article class="bg-white">
-                <div>
+                <div ref="rTabs" class="nav-tabs bg-white p-1">
+                    <div class="nav-item" :class="tabs == 1 ? 'active' : ''" @click="tabs=1">Automotor</div>
+                    <div class="nav-item" :class="tabs == 2 ? 'active' : ''" @click="tabs=2">Historial</div>
+                </div>
+
+                <div v-show="tabs==1">
                     <div>
                         <h2 class="titulos m-0">Editar - Registro automotor</h2>
 
                         <div class="d-flex">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Fecha tramite<span class="text-danger fw-bolder">*</span></label>
-                                <input type="date" class="text-center" v-model="dateTramite" readonly>
+                                <input type="date" class="text-center" v-model="dateTramite">
                             </div>
 
                             <div class="form-control w-25">
@@ -285,6 +290,27 @@
                     </div>     
                 </div>
 
+                <div v-show="tabs==2">
+                    <div>
+                        <h2 class="titulos m-0">Historial - Registro automotor</h2>
+
+                        <div class="table-responsive overflow-auto" style="height:60vh">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Item</th>
+                                        <th>Fecha cambio</th>
+                                        <th>Fecha realizado</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 <!-- modales -->
                 <div v-show="modalTerceros" class="modal">
                     <div class="modal-dialog modal-lg">
