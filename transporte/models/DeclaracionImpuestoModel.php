@@ -198,10 +198,14 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectSancion($intVigencia){
+        public function selectSancion($intVigencia,$intImpuesto){
             $sql = "SELECT salario FROM admfiscales WHERE vigencia = $intVigencia";
-            $request = $this->select($sql)['salario']/30;
-            return round($request*8);
+            $request = $this->select($sql)['salario'];
+            $sancion = round($request*8);
+            if($intImpuesto < $request){
+                $sancion = $intImpuesto*2;
+            }
+            return $sancion;
         }
         public function selectInteres($intMesActual,$intVigencia,$intDiasMora,$intImpuesto){
             $sql = "SELECT moratorio FROM interes WHERE mes = $intMesActual AND vigencia = $intVigencia";
