@@ -56,11 +56,11 @@
                     <tr><?php menu_desplegable("trans");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
                         <span>Guardar</span>
                         <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href=''">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='trans-recibo-impuesto-buscar'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                     </button>
@@ -116,7 +116,7 @@
 
                         <div class="form-control w-50">
                             <label class="form-label m-0" for="">Cuenta<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="colordobleclik" v-model="cuentaBancaria" readonly>
+                            <input type="text" class="colordobleclik" v-model="cuentaBancaria" @dblclick="deployModal('CuentaBancaria')" readonly>
                         </div>
 
                         <div class="form-control justify-between">
@@ -210,6 +210,40 @@
                         </div>
                     </div>
                 </div>  
+
+                <div v-show="modalCuentasBancarias" class="modal">
+                    <div class="modal-dialog modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Cuentas bancarias</h5>
+                                <button type="button" @click="modalCuentasBancarias=false;" class="btn btn-close"><div></div><div></div></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="d-flex flex-column">
+                                    <div class="form-control m-0 mb-3">
+                                        <input type="search" v-model="txtSearchBanco" @keyup="arrayFilter('CuentaBancaria')" placeholder="Busca cuenta o nombre">
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                    <table class="table table-hover fw-normal">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center">Número cuenta</th>
+                                                <th>Nombre</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(cuenta,index) in arrCuentasBancarias" :key="index" @click="fillForm('CuentaBancaria', cuenta)">
+                                                <td class="text-center w-25">{{ cuenta.cuenta_banco }}</td>
+                                                <td>{{ cuenta.nombre }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </article>
         </section>

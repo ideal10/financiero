@@ -10,6 +10,7 @@
             if(!empty($_SESSION)){
                 $arrResponse = array(
                     "cuentas_bancarias" => $this->getCuentasBancoTransito(),
+                    "fecha_min" => getFechaBlock($_SESSION["cedulausu"])
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -37,12 +38,72 @@
             die();
         }
 
+        public function saveCreate() {
+            if(!empty($_SESSION)) {
+                $data = [
+                    "fecha" => (string) $_POST["fecha"],
+                    "liquidacion_id" => (int) $_POST["liquidacion_id"],
+                    "medio_pago" => (string) $_POST["medio_pago"],
+                    "cuenta_bancaria" => (string) $_POST["cuenta_bancaria"],
+                    "cuenta_contable" => (string) $_POST["cuenta_contable"],
+                    "valor_recaudo" => (float) $_POST["valor"],
+                    "detalle" => (string) $_POST["detalle"],
+                    "estado" => "S"
+                ];
+                $request = $this->insertRecaudo($data);
+                if ($request > 0) {
+                    $arrResponse = array(
+                        "status" => true,
+                        "msg" => "Recaudo impuesto guardado con código $request",
+                        "id" => $request
+                    );
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Error en guardado de recaudo impuesto"
+                    );
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+        }
+
         public function getInitialDataSearch() {
             if(!empty($_SESSION)){
-                
+                $txt_search = $_POST["txt_search"];
+                $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
+                $request = $this->getAllRecaudos($txt_search, $pagina_actual, $limite_pagina);
+                $total_paginas = $request['total'];
+                $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
                 $arrResponse = array(
-                    
+                    "recaudos" => $request["recaudos"],
+                    "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,
+                    "fecha_min" => getFechaBlock($_SESSION["cedulausu"])
                 );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function anulaRecaudo() {
+            if(!empty($_SESSION)){
+                $id = $_POST["id"];
+                $request = $this->anularRecaudo($id);
+                if ($request > 0) {
+                    $arrResponse = array(
+                        "status" => true,
+                        "msg" => "Recaudo $id anulado con exito",
+                    );
+                } else {
+                    $arrResponse = array(
+                        "status" => false,
+                        "msg" => "Error en anular"
+                    );
+                }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -70,6 +131,10 @@
             $obj->getInitialDataEdit();
         } else if ($_POST["action"] == "getDataLiquidaciones") {
             $obj->getDataLiquidaciones();
+        } else if ($_POST["action"] == "save") {
+            $obj->saveCreate();
+        } else if ($_POST["action"] == "anulaRecaudo") {
+            $obj->anulaRecaudo();
         }
     }
 
