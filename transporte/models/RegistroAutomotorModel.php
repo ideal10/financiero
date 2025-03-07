@@ -269,8 +269,7 @@
             $row_automotor["carroceria_id"] = $row_automotor["carroceria_id"] == "" ? "" : $row_automotor["carroceria_id"];
             $row_automotor["nombre_carroceria"] = $row_automotor["nombre_carroceria"] == "" ? "" : $row_automotor["nombre_carroceria"];
 
-            $row_automotor["tipo_servicio_id"] = $row_automotor["tipo_servicio_id"] == "" ? "" : $row_automotor["tipo_servicio_id"];
-            $row_automotor["nombre_tipo_servicio"] = $row_automotor["nombre_tipo_servicio"] == "" ? "" : $row_automotor["nombre_tipo_servicio"];
+            $row_automotor["tipo_servicio_id"] = $row_automotor["tipo_servicio_id"] == 0 ? "" : $row_automotor["tipo_servicio_id"];
 
             return $row_automotor;
         }
