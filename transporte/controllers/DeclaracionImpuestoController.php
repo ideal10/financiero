@@ -226,63 +226,67 @@
                 $strFecha = strClean($_POST['fecha']);
                 $objFechaPago = new DateTime(strClean($strFecha));
                 if(!empty($request)){
-                    $objFechaTramite = new DateTime($request['fecha_tramite']);
-                    $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y")+1;
-                    $objFechaTramite = new DateTime($intVigenciaTramite."-01-01");
-                    $arrVigencias = [];
-                    for ($i=$intVigenciaTramite; $i <= $intVigenciaActual; $i++) {
-                        array_unshift($arrVigencias,$i);
-                    }
-                    $arrCartera = $this->selectCartera($request['placa']);
-                    $arrImpuestos = [];
-                    foreach ($arrVigencias as $det) {
-                        $intVigencia = $det;
-                        $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
-                        if(empty($arrPagas)){
-                            $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
-                            $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
-                            $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
-                            $intAvaluo = round($intAvaluo);
-                            $intTarifa = $this->selectTarifa($arrData['tipo_id'],$intAvaluo);
-                            $intDescuento = 0;
-                            $intImpuesto = $intAvaluo*($intTarifa/100);
-                            $intImpuestoDesc = 0;
-                            $intSancion = 0;
-                            //Calculo de mora
-                            $intSemaforizacion = 0;
-                            $intDiasMora = 0;
-                            $intInteresMora = 0;
-                            if($intVigenciaActual != $intVigencia){
-                                $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
-                                $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                $intSancion = $this->selectSancion($intVigencia);
-                            }
-                            if($intVigenciaActual == $intVigencia){
-                                $intDescuento = $this->selectDescuento($strFecha);
-                                $intImpuestoDesc = round($intImpuesto*$intDescuento);
-                            }
-                            /* if($intVigencia > $intVigenciaTramite){
-
-                            } */
-                            $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
-                            $data = array(
-                                "vigencia"=>$intVigencia,
-                                "avaluo"=>$intAvaluo,
-                                "tarifa"=>$intTarifa,
-                                "sancion"=>$intSancion,
-                                "descuento"=>$intDescuento,
-                                "impuesto"=>$intImpuesto,
-                                "impuesto_descuento"=>$intImpuestoDesc,
-                                "semaforizacion"=>$intSemaforizacion,
-                                "interes_mora"=>$intInteresMora,
-                                "dias_mora"=>$intDiasMora,
-                                "total"=>$intTotal,
-                                "selected"=>1
-                            );
-                            array_push($arrImpuestos,$data);
+                    if($request['fecha_tramite'] != "" ){
+                        $objFechaTramite = new DateTime($request['fecha_tramite']);
+                        $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y")+1;
+                        $objFechaTramite = new DateTime($intVigenciaTramite."-01-01");
+                        $arrVigencias = [];
+                        for ($i=$intVigenciaTramite; $i <= $intVigenciaActual; $i++) {
+                            array_unshift($arrVigencias,$i);
                         }
+                        $arrCartera = $this->selectCartera($request['placa']);
+                        $arrImpuestos = [];
+                        foreach ($arrVigencias as $det) {
+                            $intVigencia = $det;
+                            $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
+                            if(empty($arrPagas)){
+                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
+                                $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
+                                $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
+                                $intAvaluo = round($intAvaluo);
+                                $intTarifa = $this->selectTarifa($arrData['tipo_id'],$intAvaluo);
+                                $intDescuento = 0;
+                                $intImpuesto = $intAvaluo*($intTarifa/100);
+                                $intImpuestoDesc = 0;
+                                $intSancion = 0;
+                                //Calculo de mora
+                                $intSemaforizacion = 0;
+                                $intDiasMora = 0;
+                                $intInteresMora = 0;
+                                if($intVigenciaActual != $intVigencia){
+                                    $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
+                                    $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
+                                    $intSancion = $this->selectSancion($intVigencia);
+                                }
+                                if($intVigenciaActual == $intVigencia){
+                                    $intDescuento = $this->selectDescuento($strFecha);
+                                    $intImpuestoDesc = round($intImpuesto*$intDescuento);
+                                }
+                                /* if($intVigencia > $intVigenciaTramite){
+
+                                } */
+                                $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
+                                $data = array(
+                                    "vigencia"=>$intVigencia,
+                                    "avaluo"=>$intAvaluo,
+                                    "tarifa"=>$intTarifa,
+                                    "sancion"=>$intSancion,
+                                    "descuento"=>$intDescuento,
+                                    "impuesto"=>$intImpuesto,
+                                    "impuesto_descuento"=>$intImpuestoDesc,
+                                    "semaforizacion"=>$intSemaforizacion,
+                                    "interes_mora"=>$intInteresMora,
+                                    "dias_mora"=>$intDiasMora,
+                                    "total"=>$intTotal,
+                                    "selected"=>1
+                                );
+                                array_push($arrImpuestos,$data);
+                            }
+                        }
+                        $arrResponse = array("status"=>true,"data"=>$arrImpuestos);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"La fecha de matrícula es incorrecta.");
                     }
-                    $arrResponse = array("status"=>true,"data"=>$arrImpuestos);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"La placa no existe, inténte de nuevo.");
                 }
@@ -580,30 +584,6 @@
                     $pdf->ln();
                     $pdf->ln();
 
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(190,4,"Distribución de recaudo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-
-                    $pdf->SetFillColor(153,221,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(47.5,4,"Municipio 20% convenio 22571","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(47.5,3.8,formatNum($arrData['total_municipio']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(47.5,4,"Departamento 80% convenio 22570","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(47.5,4,formatNum($arrData['total_departamento']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-                    $pdf->ln();
                     $pdf->SetFont('Helvetica','B',9);
                     $pdf->MultiCell(150,4,"PRESENTAR FORMULARIO EN BBVA","",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();

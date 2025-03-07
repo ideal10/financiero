@@ -138,6 +138,10 @@
             $this->strPlaca = $strPlaca;
             $sql = "SELECT * FROM trans_automotores WHERE placa = '$this->strPlaca'";
             $request = $this->select($sql);
+            $fecha = substr($request['fecha_tramite'],0,4);
+            if($fecha == "0000"){
+                $request['fecha_tramite'] ="";
+            }
             return $request;
         }
         public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia){
@@ -300,6 +304,10 @@
             $arrTerceros = getTerceros();
             for ($i=0; $i < $total ; $i++) {
                 $data = $request[$i];
+                $fecha = substr($data['fecha'],0,4);
+                if($fecha == "0000"){
+                    $request[$i]['fecha'] ="";
+                }
                 $tercero = array_values(array_filter($arrTerceros,function($e)use($data){return $e['cedulanit'] == $data['propietario'];}))[0];
                 $request[$i]['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$data['dpto']}'")['nombre'];
                 $request[$i]['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$data['mnpio']}' AND danedpto = '{$data['dpto']}'")['nombre'];

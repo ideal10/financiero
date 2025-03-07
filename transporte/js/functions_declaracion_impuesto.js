@@ -242,16 +242,20 @@ var app = new Vue({
         getImpuesto: async function(){
             if(this.objAuto.placa !="" && this.selectVigencia != ""){
                 const formData = new FormData();
-                this.isLoading = true;
                 formData.append("action","impuesto");
                 formData.append("vigencia",this.selectVigencia);
                 formData.append("fecha",this.strFecha);
                 formData.append("data",JSON.stringify(this.objAuto));
+                this.isLoading = true;
                 const response = await fetch(URL,{method:"post",body:formData});
                 const objData = await response.json();
-                this.arrImpuestos = objData.data;
                 this.isLoading = false;
-                this.getTotales();
+                if(objData.status){
+                    this.arrImpuestos = objData.data;
+                    this.getTotales();
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
             }
         },
         getTotales:function(){
