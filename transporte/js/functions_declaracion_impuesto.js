@@ -1,4 +1,5 @@
 const URL ='transporte/controllers/DeclaracionImpuestoController.php';
+const URLEXPORT ='transporte/controllers/DeclaracionImpuestoControllerExport.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -90,7 +91,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=URL;
+            form.action=URLEXPORT;
 
             function addField(name,value){
                 const input = document.createElement("input");
