@@ -1,137 +1,8 @@
 <?php
-    require_once '../../tcpdf/tcpdf_include.php';
-    require_once '../../tcpdf/tcpdf.php';
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/DeclaracionImpuestoModel.php';
 
     session_start();
-    class MYPDF extends TCPDF {
-
-		public function Header()
-		{
-			$request = configBasica();
-            $strNit = $request['nit'];
-            $strRazon = $request['razonsocial'];
-
-			//Parte Izquierda
-			$this->Image('../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
-			$this->SetFont('helvetica','B',8);
-			$this->SetY(10);
-			$this->RoundedRect(10, 10, 190, 25, 1,'');
-			$this->Cell(0.1);
-			$this->Cell(26,25,'','R',0,'L');
-			$this->SetY(8);
-			$this->SetX(40);
-			$this->SetFont('helvetica','B',9);
-			$this->Cell(140,15,strtoupper("$strRazon"),0,0,'C');
-			$this->SetFont('helvetica','B',7);
-			$this->SetY(12);
-			$this->SetX(40);
-			$this->Cell(140,15,'NIT: '.$strNit,0,0,'C');
-			//*****************************************************************************************************************************
-			$this->SetFont('helvetica','B',9);
-			$this->SetY(23);
-			$this->SetX(36);
-            $this->Cell(164,12,"DECLARACIÓN DE IMPUESTO VEHICULAR",'T',0,'C');
-
-
-            $this->SetFont('helvetica','B',7);
-			$this->SetY(10);
-			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date("d/m/Y"),"L",0,'L');
-			$this->SetY(17);
-			$this->SetX(167);
-            $this->Cell(35,6,"","L",0,'L');
-
-            $this->SetFont('helvetica','B',7);
-			$this->SetY(15);
-			$this->SetX(167);
-			$this->Cell(30,7," DECLARACION: ". ID,"L",0,'L');
-			$this->SetY(25);
-			$this->SetX(167);
-            $this->Cell(35,6,"","",0,'L');
-
-			//**********************************************************
-			$this->SetFont('times','B',10);
-			$this->ln(12);
-			//**********************************************************
-            if(MOV=="401"){
-                $img_file = './assets/img/reversado.png';
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
-            }
-		}
-		public function Footer(){
-
-			$request = configBasica();
-            $strDireccion = $request['direccion'] != "" ? "Dirección: ".strtoupper($request['direccion']) : "";
-            $strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
-            $strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
-            $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
-            $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
-			$strNick = $_SESSION['nickusu'];
-			$strFecha = date("d/m/Y H:i:s");
-			$strIp = $_SERVER['REMOTE_ADDR'];
-
-            $this->setY(230);
-            $this->setX(10);
-            $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
-            $this->cell(85,4,'Firma','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(10);
-            $this->SetFont('helvetica','',7);
-            $this->SetTextColor(0,0,0);
-            $this->SetFillColor(255,255,255);
-            $this->cell(85,20,'','LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(10);
-            $this->cell(85,4," Nombre: ".strtoupper( NOMBRE),'LRTB',0,'L',1);
-            $this->ln();
-            $this->setX(10);
-            $this->cell(85,4," CC/NIT: ".strtoupper( CC),'LRTB',0,'L',1);
-
-            $this->setY(230);
-            $this->setX(115);
-            $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
-            $this->cell(85,4,'Timbre y sello del banco','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(115);
-            $this->SetFont('helvetica','',7);
-            $this->SetTextColor(0,0,0);
-            $this->SetFillColor(255,255,255);
-            $this->cell(85,20,'','LR',0,'L',1);
-            $this->ln();
-            $this->setX(115);
-            $this->cell(85,4,"",'LR',0,'L',1);
-            $this->ln();
-            $this->setX(115);
-            $this->cell(85,4,"",'LRB',0,'L',1);
-
-            $this->ln();
-            $this->ln();
-            $this->ln();
-
-			$this->SetFont('helvetica', 'I', 8);
-			$txt = <<<EOD
-			$strDireccion $strTelefono
-			$strEmail $strWeb
-			EOD;
-			$this->SetFont('helvetica', 'I', 6);
-			$this->Cell(190,10,'','T',0,'T');
-			$this->ln(2);
-			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
-
-			$this->Cell(50, 10, 'Hecho por: '.$strUsuario, 00, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(30, 10, 'Impreso por: '.$strNick, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(30, 10, 'IP: '.$strIp, 0, false, 'C',0, '', 0, false, 'T', 'M');
-			$this->Cell(30, 10, 'Fecha: '.$strFecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
-            $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-		}
-	}
     class DeclaracionImpuestoController extends DeclaracionImpuestoModel{
 
         public function getData(){
@@ -229,7 +100,6 @@
                     if($request['fecha_tramite'] != "" ){
                         $objFechaTramite = new DateTime($request['fecha_tramite']);
                         $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y")+1;
-                        $objFechaTramite = new DateTime($intVigenciaTramite."-01-01");
                         $arrVigencias = [];
                         for ($i=$intVigenciaTramite; $i <= $intVigenciaActual; $i++) {
                             array_unshift($arrVigencias,$i);
@@ -238,6 +108,7 @@
                         $arrImpuestos = [];
                         foreach ($arrVigencias as $det) {
                             $intVigencia = $det;
+                            $objFechaTramite = new DateTime($intVigencia."-01-01");
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
                                 $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
