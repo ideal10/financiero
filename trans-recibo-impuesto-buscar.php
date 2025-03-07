@@ -64,7 +64,7 @@
             <article class="bg-white">
                 <div>
                     <div>
-                        <h2 class="titulos m-0">Buscar - Registro automotor</h2>
+                        <h2 class="titulos m-0">Buscar - Recaudo impuesto vehicular</h2>
                         
                         <div class="d-flex">
                             <div class="form-control">
