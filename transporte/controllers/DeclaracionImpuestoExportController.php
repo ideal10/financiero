@@ -432,7 +432,7 @@
                     $pdf->SetFillColor(153,221,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(47.5,4,"Municipio 20%","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(47.5,4,"Municipio 20% - Ahorro 735-001234","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
