@@ -203,7 +203,7 @@
             $request = $this->select($sql)['salario'];
             $sancion = round($request*8);
             if($intImpuesto < $request){
-                $sancion = $intImpuesto*2;
+                $sancion = $intImpuesto;
             }
             return $sancion;
         }
