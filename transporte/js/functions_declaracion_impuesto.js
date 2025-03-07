@@ -242,6 +242,7 @@ var app = new Vue({
         getImpuesto: async function(){
             if(this.objAuto.placa !="" && this.selectVigencia != ""){
                 const formData = new FormData();
+                this.isLoading = true;
                 formData.append("action","impuesto");
                 formData.append("vigencia",this.selectVigencia);
                 formData.append("fecha",this.strFecha);
@@ -249,6 +250,7 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"post",body:formData});
                 const objData = await response.json();
                 this.arrImpuestos = objData.data;
+                this.isLoading = false;
                 this.getTotales();
             }
         },
