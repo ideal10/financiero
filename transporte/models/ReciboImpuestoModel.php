@@ -43,7 +43,7 @@
                 $search = " AND recaudo.id LIKE '$txt_search' OR liquidacion.placa LIKE '$txt_search%' OR liquidacion.propietario LIKE '$txt_search%' ";
             }
 
-            $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, recaudo.liquidacion_id, liquidacion.placa, 
+            $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, recaudo.liquidacion_id, liquidacion.placa,
             liquidacion.propietario, recaudo.medio_pago, recaudo.cuenta_bancaria, recaudo.valor_recaudo, recaudo.detalle, recaudo.estado
             FROM trans_recaudo_impuesto AS recaudo INNER JOIN trans_impuesto_cab AS liquidacion ON recaudo.liquidacion_id = liquidacion.id
             WHERE recaudo.id <> 0 $search
@@ -61,9 +61,26 @@
 
             return array("recaudos"=>$row_recaudos,"total"=>$row_total);
         }
+        public function selectEdit(int $intConsecutivo){
+            $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, recaudo.liquidacion_id, liquidacion.placa,
+            liquidacion.propietario, recaudo.medio_pago, recaudo.cuenta_bancaria, recaudo.valor_recaudo, recaudo.detalle, recaudo.estado
+            FROM trans_recaudo_impuesto AS recaudo INNER JOIN trans_impuesto_cab AS liquidacion ON recaudo.liquidacion_id = liquidacion.id
+            WHERE recaudo.id <> 0  AND recaudo.id = $intConsecutivo";
+            $row_recaudos = $this->select($sql_recaudos);
+            $row_recaudos["nombre_propietario"] = getNombreTercero($row_recaudos["propietario"]);
 
+            $sqlCuenta = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2
+            ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3
+            ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S' AND TB1.ncuentaban = '{$row_recaudos['cuenta_bancaria']}'";
+            $nombreCuenta = $this->select($sqlCuenta)['nombre'];
+            $row_recaudos["nombre_cuenta"] = $nombreCuenta;
+            return $row_recaudos;
+        }
         public function getCuentasBancoTransito(){
-            $con = new Mysql();
             $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
             FROM tesobancosctas TB1
             INNER JOIN terceros TB2
@@ -71,13 +88,13 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND TB1.ncuentaban = '085030000195'";
-            $request = $con->select_all($sql);
+            $request = $this->select_all($sql);
             return $request;
         }
 
         public function insertRecaudo($data) {
             $sql_insert_recaudo = "INSERT INTO trans_recaudo_impuesto (fecha, liquidacion_id, medio_pago, cuenta_bancaria, cuenta_contable, valor_recaudo, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-    
+
             $data_recaudo = [
                 $data["fecha"],
                 $data["liquidacion_id"],
