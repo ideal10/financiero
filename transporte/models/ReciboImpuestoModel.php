@@ -62,7 +62,7 @@
             return array("recaudos"=>$row_recaudos,"total"=>$row_total);
         }
         public function selectEdit(int $intConsecutivo){
-            $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, recaudo.liquidacion_id, liquidacion.placa,
+            $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, date_format(recaudo.fecha,'%d/%m/%Y') as fecha_format, recaudo.liquidacion_id, liquidacion.placa,
             liquidacion.propietario, recaudo.medio_pago, recaudo.cuenta_bancaria, recaudo.valor_recaudo, recaudo.detalle, recaudo.estado
             FROM trans_recaudo_impuesto AS recaudo INNER JOIN trans_impuesto_cab AS liquidacion ON recaudo.liquidacion_id = liquidacion.id
             WHERE recaudo.id <> 0  AND recaudo.id = $intConsecutivo";

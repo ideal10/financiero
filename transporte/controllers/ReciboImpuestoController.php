@@ -111,10 +111,13 @@
 
         public function getInitialDataEdit() {
             if(!empty($_SESSION)){
-                $id = $_POST["id"];
-                $arrResponse = array(
-                    
-                );
+                $intId = intval($_POST['id']);
+                $request = $this->selectEdit($intId);
+                if(!empty($request)){
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_recaudo_impuesto","id"));
+                }else{
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_recaudo_impuesto","id")-1);
+                }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

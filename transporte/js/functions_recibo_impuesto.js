@@ -1,4 +1,5 @@
 const URL = "transporte/controllers/ReciboImpuestoController.php";
+const URLEXPORT ='transporte/controllers/ReciboImpuestoExportController.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -38,6 +39,7 @@ var app = new Vue({
             /* View Buscar */
             txtSearch: '',
             arrDataSearch: [],
+            arrExport:[],
         }
     },
     mounted() {
@@ -90,7 +92,41 @@ var app = new Vue({
             this.getDataCreate();
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            if(objData.status){
+                this.fecha = objData.data.fecha;
+                this.liquidacion_id = objData.data.liquidacion_id;
+                this.placa = objData.data.placa;
+                this.propietarioDocument = objData.data.propietario;
+                this.propietarioName = objData.data.nombre_propietario;
+                this.valorLiquidacion = objData.data.valor_recaudo;
+                this.medioPago = objData.data.medio_pago;
+                this.cuentaBancaria = objData.data.cuenta_bancaria;
+                this.cuentaBancariaName = objData.data.nombre_cuenta;
+                this.detalleRecaudo = objData.data.detalle;
+                this.arrExport=objData.data;
+            }else{
+                window.location.href='trans-recibo-impuesto-visualizar?id='+objData.consecutivo;
+            }
             this.isLoading = false;
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action","pdf");
+            addField("data",JSON.stringify(this.arrExport));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         async getLiquidaciones(paginaActual = 1) {
@@ -142,7 +178,7 @@ var app = new Vue({
             } else if (option == "CuentaBancaria") {
                 this.cuentaBancaria = item.cuenta_banco;
                 this.cuentaBancariaName = item.nombre;
-                this.cuentaContable = item.cuenta;  
+                this.cuentaContable = item.cuenta;
                 this.txtSearchBanco = "";
                 this.arrCuentasBancarias = this.arrCuentasBancariasCopy;
                 this.modalCuentasBancarias = false;
@@ -246,13 +282,13 @@ var app = new Vue({
             const year = parts[0];
             const month = parts[1];
             const day = parts[2];
-        
+
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },
 
         viewFormatNumber: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
     },
