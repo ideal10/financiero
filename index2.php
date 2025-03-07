@@ -340,6 +340,7 @@
 					*/
 
 					insertFuncionesAuditoria("trans_funciones",["Registro automotor"]);
+					insertFuncionesAuditoria("trans_funciones",["Recaudo impuesto"]);
 				?>
 			</form>
 		</div>

@@ -243,7 +243,6 @@
             LEFT JOIN trans_caracterizacion_publico AS publico ON publico.id = automotor.publico_id
             LEFT JOIN trans_caracterizacion_carroceria AS carroceria ON carroceria.id = automotor.carroceria_id
             LEFT JOIN trans_caracterizacion_servicio AS servicio ON servicio.id = automotor.tipo_servicio_id
-
             WHERE automotor.id = $id";
             $row_automotor = $this->select($sql_automotor);
 
@@ -268,6 +267,74 @@
             $row_automotor["tipo_servicio_id"] = $row_automotor["tipo_servicio_id"] == "" ? "" : $row_automotor["tipo_servicio_id"];
             $row_automotor["nombre_tipo_servicio"] = $row_automotor["nombre_tipo_servicio"] == "" ? "" : $row_automotor["nombre_tipo_servicio"];
 
+            return $row_automotor;
+        }
+
+        public function getHistorialAutomotor($placa) {
+            $sql_automotor = "SELECT automotor.fecha_actualizacion AS fecha_realizado,
+            automotor.fecha_cambio,
+            automotor.tipo_tramite_id,
+            automotor.fecha_tramite,
+            automotor.placa,
+            automotor.dpto,
+            dpto.nombredpto AS nombre_departamento, 
+            automotor.mnpio,
+            automotor.propietario,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            clase.nombre AS nombre_clase,
+            marca.nombre AS nombre_marca,
+            linea.nombre AS nombre_linea,
+            combustible.nombre AS nombre_combustible,
+            automotor.color,
+            automotor.modelo,
+            cilindraje.nombre AS nombre_cilindraje,
+            automotor.capacidad_carga,
+            automotor.cantidad_pasajeros,
+            automotor.potencia_hp,
+            publico.nombre AS nombre_publico,
+            carroceria.nombre AS nombre_carroceria,
+            automotor.vehiculo_antiguo,
+            automotor.blindaje,
+            automotor.fecha_blindaje,
+            automotor.desmonte_blindaje,
+            automotor.fecha_desmonte,
+            automotor.numero_motor,
+            automotor.numero_chasis,
+            automotor.numero_serie,
+            automotor.numero_vin,
+            servicio.nombre AS nombre_tipo_servicio
+            FROM trans_automotores_historial AS automotor 
+            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
+            LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
+            LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
+            LEFT JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
+            LEFT JOIN trans_caracterizacion_cilindraje AS cilindraje ON cilindraje.id = automotor.cilindraje_id
+            LEFT JOIN trans_caracterizacion_publico AS publico ON publico.id = automotor.publico_id
+            LEFT JOIN trans_caracterizacion_carroceria AS carroceria ON carroceria.id = automotor.carroceria_id
+            LEFT JOIN trans_caracterizacion_servicio AS servicio ON servicio.id = automotor.tipo_servicio_id
+            WHERE automotor.placa = '$placa'";
+            $row_automotor = $this->select_all($sql_automotor);
+        
+            if (!empty($row_automotor)) {
+                foreach ($row_automotor as $i => $automotor) {
+                    $sql_municipio = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$automotor[dpto]' AND danemnpio = '$automotor[mnpio]'";
+                    $row_municipio = $this->select($sql_municipio);
+                    $row_automotor[$i]["nombre_municipio"] = $row_municipio["nom_mnpio"];
+    
+                    $row_automotor[$i]["nombre_marca"] = $automotor["nombre_marca"] == "" ? "" : $automotor["nombre_marca"];
+                    $row_automotor[$i]["nombre_linea"] = $automotor["nombre_linea"] == "" ? "" : $automotor["nombre_linea"];
+                    $row_automotor[$i]["nombre_combustible"] = $automotor["nombre_combustible"] == "" ? "" : $automotor["nombre_combustible"];
+                    $row_automotor[$i]["nombre_cilindraje"] = $automotor["nombre_cilindraje"] == "" ? "" : $automotor["nombre_cilindraje"];
+                    $row_automotor[$i]["nombre_publico"] = $automotor["nombre_publico"] == "" ? "" : $automotor["nombre_publico"];
+                    $row_automotor[$i]["nombre_carroceria"] = $automotor["nombre_carroceria"] == "" ? "" : $automotor["nombre_carroceria"];
+                    $row_automotor[$i]["nombre_tipo_servicio"] = $automotor["nombre_tipo_servicio"] == "" ? "" : $automotor["nombre_tipo_servicio"];    
+                }
+            }
+            
             return $row_automotor;
         }
 

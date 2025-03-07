@@ -154,8 +154,10 @@
         public function getInitialDataEdit() {
             if(!empty($_SESSION)){
                 $id = $_POST["id"];
+                $data = $this->getAutomotorEdit($id);
                 $arrResponse = array(
-                    "data" => $this->getAutomotorEdit($id)
+                    "data" => $data,
+                    "historial" => $this->getHistorialAutomotor($data["placa"])
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
