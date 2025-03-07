@@ -87,7 +87,7 @@
             ON TB1.tercero = TB2.cedulanit
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
-            WHERE TB1.estado='S' AND TB1.ncuentaban = '085030000195'";
+            WHERE TB1.estado='S' AND TB1.ncuentaban = '735001234'";
             $request = $this->select_all($sql);
             return $request;
         }
