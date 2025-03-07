@@ -604,12 +604,12 @@
                     $pdf->MultiCell(47.5,4,formatNum($arrData['total_departamento']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->ln();
-                    $pdf->SetFont('Helvetica','',8);
-                    $pdf->MultiCell(150,4,"Presentar el formulario en BBVA","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFont('Helvetica','B',9);
+                    $pdf->MultiCell(150,4,"PRESENTAR FORMULARIO EN BBVA","",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(150,4,"Departamento convenio 22570","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,"DEPARTAMENTO: CONVENIO 22570","",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(150,4,"Municipio: Cuenta de ahorro 735-001234 tránsito municipal","",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,"MUNICIPIO: CUENTA DE AHORRO 735-001234 TRÁNSITO MUNICIPAL","",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 
                     $pdf->Output('declaracion_impuesto_vehicular.pdf', 'I');
