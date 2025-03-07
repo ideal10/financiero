@@ -273,7 +273,10 @@
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Tipo servicio<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="colordobleclik" v-model="servicioName" @dblclick="desplegarModal('Tipo Servicios')" readonly>
+                                <select v-model="servicioId">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="servicio in arrServicios" :value="servicio.id">{{ servicio.nombre }}</option>
+                                </select>
                             </div>
 
                             <div class="form-control">
