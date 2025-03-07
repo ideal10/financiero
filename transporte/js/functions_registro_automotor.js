@@ -16,6 +16,7 @@ var app = new Vue({
             propietarioName: '',
 
             /* Caracterizacion de vehiculo */
+            tipoId: '0',
             claseName: '',
             claseId: '',
             marcaName: '',
@@ -63,6 +64,7 @@ var app = new Vue({
             /* Arrys caracterización */
             arrDepartamentos: [],
             arrMunicipios: [],
+            arrTipos: [],
             arrClases: [],
             arrMarcas: [],
             arrLineas: [],
@@ -108,7 +110,7 @@ var app = new Vue({
             const objData = await response.json();
             this.arrDepartamentos = objData.departamentos;
             this.arrMunicipios = objData.municipios;
-            this.arrClases = objData.clases;
+            this.arrTipos = objData.tipos;
             this.arrCombustibles = objData.combustibles;
             this.arrCilindrajes = objData.cilindrajes;
             this.arrPublicos = objData.tipo_publicos;
@@ -158,6 +160,7 @@ var app = new Vue({
             this.municipioCod = objData.data.mnpio;
             this.propietarioDocument = objData.data.propietario;
             this.propietarioName = objData.data.nombre;
+            this.tipoId = objData.data.tipo_id;
             this.claseId = objData.data.clase_id;
             this.claseName = objData.data.nombre_clase;
             this.marcaId = objData.data.marca_id;
@@ -216,6 +219,15 @@ var app = new Vue({
             this.arrLineas = objData.lineas;
         },
 
+        async getDataClases(tipoId) {
+            let formData = new FormData();
+            formData.append("action", "getClases");
+            formData.append("tipo_id", tipoId);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrClases = objData.clases;
+        },
+
         async getTerceros(txtSearch) {
             if (txtSearch == "") {
                 return false;
@@ -246,6 +258,11 @@ var app = new Vue({
 
         async desplegarModal(option) {
             if (option == "Clases") {
+                if (this.tipoId == "") { 
+                    Swal.fire("Atención!","Debe seleccionar primero el tipo","warning");
+                    return false;
+                }
+                await this.getDataClases(this.tipoId);
                 this.arrCaracterizacion = this.arrClases;
             } else if (option == "Lineas") {
                 if (this.marcaId == "") { 
@@ -432,7 +449,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
+            if (this.tipoId == "" || this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Caracterización!","warning");
                 return false;
             }
@@ -454,6 +471,7 @@ var app = new Vue({
             formData.append("departamento_cod", this.departamentoCod);
             formData.append("municipio_cod", this.municipioCod);
             formData.append("propietario_document", this.propietarioDocument);
+            formData.append("tipo_id", this.tipoId);
             formData.append("clase_id", this.claseId);
             formData.append("marca_id", this.marcaId);
             formData.append("linea_id", this.lineaId);
@@ -515,7 +533,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
+            if (this.tipoId == "" || this.claseId == "" || this.marcaId == "" || this.lineaId == "" || this.combustibleName == "" || this.color == "" || this.modelo == "" || this.cilindrajeId == "" || this.capacidad < 0 || this.ocupantes < 0 || this.potencia < 0 || this.carroceriaId == "" || this.vehiculoAntiguo == "" || this.blindaje == "" || this.desmontajeBlindaje == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios en Caracterización!","warning");
                 return false;
             }
@@ -538,6 +556,7 @@ var app = new Vue({
             formData.append("departamento_cod", this.departamentoCod);
             formData.append("municipio_cod", this.municipioCod);
             formData.append("propietario_document", this.propietarioDocument);
+            formData.append("tipo_id", this.tipoId);
             formData.append("clase_id", this.claseId);
             formData.append("marca_id", this.marcaId);
             formData.append("linea_id", this.lineaId);
@@ -589,6 +608,10 @@ var app = new Vue({
                     }
                 }
             });
+        },
+
+        clearForm() {
+            this.claseId = this.claseName = this.marcaId = this.marcaName = this.lineaId = this.lineaName = "";
         },
 
         /* Formatos */

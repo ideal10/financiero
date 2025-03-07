@@ -137,6 +137,14 @@
                         <div class="d-flex">
                             <div class="d-flex w-50">
                                 <div class="form-control">
+                                    <label class="form-label m-0" for="">Tipo vehiculo<span class="text-danger fw-bolder">*</span></label>
+                                    <select v-model="tipoId" @change="clearForm">
+                                        <option value="0">Seleccione</option>
+                                        <option v-for="tipo in arrTipos" :value="tipo.id">{{ tipo.nombre }}</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control">
                                     <label class="form-label m-0" for="">Clase vehiculo<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" v-model="claseName" @dblclick="desplegarModal('Clases')" readonly>
                                 </div>
@@ -145,14 +153,14 @@
                                     <label class="form-label m-0" for="">Marca<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" v-model="marcaName" @dblclick="desplegarModal('Marcas')" readonly>
                                 </div>
+                            </div>
 
+                            <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Linea<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" v-model="lineaName" @dblclick="desplegarModal('Lineas')" readonly>
                                 </div>
-                            </div>
 
-                            <div class="d-flex w-50">
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Tipo combustible<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" v-model="combustibleName" @dblclick="desplegarModal('Combustibles')" readonly>

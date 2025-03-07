@@ -18,8 +18,14 @@
             return $row_municipios;
         }
 
-        public function getAllClases() {
-            $sql_clases = "SELECT id, nombre FROM trans_caracterizacion_clase WHERE estado = 'S' ORDER BY id ASC";
+        public function getAllTipos() {
+            $sql_tipos = "SELECT id, nombre FROM trans_caracterizacion_tipo WHERE estado = 'S' ORDER BY id ASC";
+            $row_tipos = $this->select_all($sql_tipos);
+            return $row_tipos;
+        }
+
+        public function getAllClases($tipo_id) {
+            $sql_clases = "SELECT id, nombre FROM trans_caracterizacion_clase WHERE estado = 'S' AND tipo_id = $tipo_id ORDER BY id ASC";
             $row_clases = $this->select_all($sql_clases);
             return $row_clases;
         }
@@ -202,6 +208,7 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
+            automotor.tipo_id,
             automotor.clase_id,
             clase.nombre AS nombre_clase,
             automotor.marca_id,
@@ -341,7 +348,7 @@
         /* Insertar datos */
 
         public function insertRegistroAutomotor($data) {
-            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $values = [
                 "$data[placa]",
@@ -349,6 +356,7 @@
                 "$data[municipio_cod]",
                 "$data[fecha_tramite]",
                 $data["propiertario"],
+                $data["tipo_id"],
                 $data["clase_id"],
                 $data["marca_id"],
                 $data["linea_id"],
@@ -389,7 +397,7 @@
             $sql_automotor = "SELECT * FROM trans_automotores WHERE id = $data[id]";
             $row_automotor = $this->select($sql_automotor);
         
-            $sql_insert_historial = "INSERT INTO trans_automotores_historial (placa, tipo_tramite_id, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, fecha_actualizacion, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql_insert_historial = "INSERT INTO trans_automotores_historial (placa, tipo_tramite_id, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, fecha_actualizacion, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             // Datos insert historial
             $data_historial = [
@@ -399,6 +407,7 @@
                 "$row_automotor[mnpio]", 
                 "$row_automotor[fecha_tramite]", 
                 "$row_automotor[propietario]", 
+                $row_automotor["tipo_id"], 
                 $row_automotor["clase_id"], 
                 $row_automotor["marca_id"], 
                 $row_automotor["linea_id"], 
@@ -434,7 +443,7 @@
             $sql_delete = "DELETE FROM trans_automotores WHERE id = $data[id]";
             $this->delete($sql_delete);
           
-            $sql_insert = "INSERT INTO trans_automotores (id, placa, dpto, mnpio, fecha_tramite, propietario, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql_insert = "INSERT INTO trans_automotores (id, placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $data_insert = [
                 $data["id"],
@@ -443,6 +452,7 @@
                 "$data[mnpio]",
                 "$data[fecha_tramite]",
                 "$data[propietario]",
+                $data["tipo_id"],
                 $data["clase_id"],
                 $data["marca_id"],
                 $data["linea_id"],

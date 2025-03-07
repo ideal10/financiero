@@ -11,13 +11,24 @@
                 $arrResponse = array(
                     "departamentos" => $this->getAllDepartamentos(),
                     "municipios" => $this->getAllMunicipios(),
-                    "clases" => $this->getAllClases(),
+                    "tipos" => $this->getAllTipos(),
                     "combustibles" => $this->getAllCombustibles(),
                     "cilindrajes" => $this->getAllCilindrajes(),
                     "potencias" => $this->getAllPotencias(),
                     "tipo_publicos" => $this->getAllTipoPublicos(),
                     "carrocerias" => $this->getAllCarrocerias(),
                     "servicios" => $this->getAllServicios()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDataClases() {
+            if(!empty($_SESSION)){
+                $tipo_id = $_POST["tipo_id"];
+                $arrResponse = array(
+                    "clases" => $this->getAllClases($tipo_id),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -76,6 +87,7 @@
                     "departamento_cod" => $_POST["departamento_cod"],
                     "municipio_cod" => $_POST["municipio_cod"],
                     "propiertario" => $_POST["propietario_document"],
+                    "tipo_id" => $_POST["tipo_id"],
                     "clase_id" => $_POST["clase_id"],
                     "marca_id" => $_POST["marca_id"],
                     "linea_id" => $_POST["linea_id"],
@@ -173,6 +185,7 @@
                     "dpto" => $_POST["departamento_cod"],
                     "mnpio" => $_POST["municipio_cod"],
                     "propietario" => $_POST["propietario_document"],
+                    "tipo_id" => $_POST["tipo_id"],
                     "clase_id" => $_POST["clase_id"],
                     "marca_id" => $_POST["marca_id"],
                     "linea_id" => $_POST["linea_id"],
@@ -223,6 +236,8 @@
             $obj->getInitialDataCreate();
         } else if ($_POST["action"] == "getTerceros") {
             $obj->getDataTerceros();
+        } else if ($_POST["action"] == "getClases") {
+            $obj->getDataClases();
         } else if ($_POST["action"] == "getLineas") {
             $obj->getDataLineas();
         } else if ($_POST["action"] == "getMarcas") {
