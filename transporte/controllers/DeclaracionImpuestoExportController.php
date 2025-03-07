@@ -423,6 +423,31 @@
                     $pdf->ln();
                     $pdf->ln();
 
+                    $pdf->SetFillColor(51, 153, 204);
+                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(190,4,"Distribución de recaudo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(47.5,4,"Municipio 20%","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFillColor(255,255,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','',9);
+                    $pdf->MultiCell(47.5,3.8,formatNum($arrData['total_municipio']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','b',9);
+                    $pdf->MultiCell(47.5,4,"Departamento 80% convenio 22570","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFillColor(255,255,255);
+                    $pdf->SetTextColor(0,0,0);
+                    $pdf->SetFont('Helvetica','',9);
+                    $pdf->MultiCell(47.5,4,formatNum($arrData['total_departamento']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->ln();
+
                     $pdf->SetFont('Helvetica','B',9);
                     $pdf->MultiCell(150,4,"PRESENTAR FORMULARIO EN BBVA","",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
