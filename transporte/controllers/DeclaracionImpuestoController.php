@@ -127,15 +127,13 @@
                                 if($intVigenciaActual != $intVigencia){
                                     $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                    $intSancion = $this->selectSancion($intVigencia);
+                                    $intSancion = $this->selectSancion($intVigencia,$intImpuesto);
                                 }
                                 if($intVigenciaActual == $intVigencia){
                                     $intDescuento = $this->selectDescuento($strFecha);
                                     $intImpuestoDesc = round($intImpuesto*$intDescuento);
                                 }
-                                /* if($intVigencia > $intVigenciaTramite){
 
-                                } */
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
                                 $data = array(
                                     "vigencia"=>$intVigencia,
