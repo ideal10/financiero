@@ -238,7 +238,6 @@
             automotor.numero_serie,
             automotor.numero_vin,
             automotor.tipo_servicio_id,
-            servicio.nombre AS nombre_tipo_servicio,
             automotor.estado
             FROM trans_automotores AS automotor 
             INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
@@ -249,7 +248,6 @@
             LEFT JOIN trans_caracterizacion_cilindraje AS cilindraje ON cilindraje.id = automotor.cilindraje_id
             LEFT JOIN trans_caracterizacion_publico AS publico ON publico.id = automotor.publico_id
             LEFT JOIN trans_caracterizacion_carroceria AS carroceria ON carroceria.id = automotor.carroceria_id
-            LEFT JOIN trans_caracterizacion_servicio AS servicio ON servicio.id = automotor.tipo_servicio_id
             WHERE automotor.id = $id";
             $row_automotor = $this->select($sql_automotor);
 
@@ -271,8 +269,7 @@
             $row_automotor["carroceria_id"] = $row_automotor["carroceria_id"] == "" ? "" : $row_automotor["carroceria_id"];
             $row_automotor["nombre_carroceria"] = $row_automotor["nombre_carroceria"] == "" ? "" : $row_automotor["nombre_carroceria"];
 
-            $row_automotor["tipo_servicio_id"] = $row_automotor["tipo_servicio_id"] == "" ? "" : $row_automotor["tipo_servicio_id"];
-            $row_automotor["nombre_tipo_servicio"] = $row_automotor["nombre_tipo_servicio"] == "" ? "" : $row_automotor["nombre_tipo_servicio"];
+            $row_automotor["tipo_servicio_id"] = $row_automotor["tipo_servicio_id"] == 0 ? "" : $row_automotor["tipo_servicio_id"];
 
             return $row_automotor;
         }

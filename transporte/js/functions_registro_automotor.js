@@ -190,7 +190,6 @@ var app = new Vue({
             this.numeroSerie = objData.data.numero_serie;
             this.numeroVin = objData.data.numero_vin;
             this.servicioId = objData.data.tipo_servicio_id;
-            this.servicioName = objData.data.nombre_tipo_servicio;
             this.estado = objData.data.estado;
         },
 
@@ -284,8 +283,6 @@ var app = new Vue({
                 this.arrCaracterizacion = this.arrPublicos;
             } else if (option == "Carrocerias") {
                 this.arrCaracterizacion = this.arrCarrocerias;
-            } else if (option == "Tipo Servicios") {
-                this.arrCaracterizacion = this.arrServicios;
             }
 
             this.titleCaracterizacion = option;
@@ -351,11 +348,6 @@ var app = new Vue({
                 case "Carrocerias":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrCarrocerias.filter(e=>e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                case "Tipo Servicios":
-                    search = this.txtSearchCaracterizacion.toLowerCase();
-                    this.arrCaracterizacion = [...this.arrServicios.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
                 
                 default:
@@ -430,13 +422,6 @@ var app = new Vue({
                     this.arrCaracterizacion = [];
                     break;
 
-                case "Tipo Servicios":
-                    this.servicioId = item.id;
-                    this.servicioName = item.nombre;
-                    this.txtSearchCaracterizacion = "";
-                    this.modalCaracterizacion = false;
-                    this.arrCaracterizacion = [];
-                    break;
                 default:
                     break;
             }
