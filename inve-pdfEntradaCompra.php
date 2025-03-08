@@ -251,7 +251,7 @@
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
-    $pdf->MultiCell(190,6,"Proveedor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,6,"PROVEEDOR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
@@ -265,7 +265,7 @@
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->MultiCell(190,6,"Discriminación de articulos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE ARTICULOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(20,10,"Cod articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(70,10,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
