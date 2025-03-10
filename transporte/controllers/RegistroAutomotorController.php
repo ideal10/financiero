@@ -111,6 +111,7 @@
                     "numero_vin" => $_POST["numero_vin"],
                     "servicio_id" => $_POST["servicio_id"],
                     "empresa_vinculadora" => $_POST["empresa_vinculadora"],
+                    "avaluo"=>doubleval($_POST['avaluo'])
                 ];
 
                 $resp = $this->insertRegistroAutomotor($data);
@@ -128,7 +129,7 @@
                     );
                 }
 
-                
+
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -209,6 +210,7 @@
                     "numero_vin" => $_POST["numero_vin"],
                     "tipo_servicio_id" => $_POST["servicio_id"],
                     "empresa_vinculadora" => $_POST["empresa_vinculadora"],
+                    "avaluo"=>doubleval($_POST['avaluo'])
                 ];
 
                 $id = $this->InsertEditRegistroAutomotor($data);
