@@ -197,10 +197,10 @@
             return $valor;
         }
 
-        public function updateStatus(int $intConsecutivo,string $estado){
+        public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE trans_descuentos SET estado = '$estado' WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[$estado]);
+            $sql = "UPDATE trans_impuesto_cab SET estado = ? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,["N"]);
             return $request;
         }
         public function selectVigencias(){

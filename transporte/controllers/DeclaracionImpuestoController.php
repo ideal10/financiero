@@ -83,7 +83,15 @@
         }
         public function changeData(){
             if(!empty($_SESSION)){
-
+                $id = intval($_POST['id']);
+                $request = $this->updateStatus($id);
+                if($request == 1){
+                    insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
+                    $arrResponse = array("status"=>true);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -180,7 +188,7 @@
             $obj->save();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
-        }else if($_POST['action']=="change"){
+        }else if($_POST['action']=="anular"){
             $obj->changeData();
         }else if($_POST['action']=="impuesto"){
             $obj->getImpuesto();
