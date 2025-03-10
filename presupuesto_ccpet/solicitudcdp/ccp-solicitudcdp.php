@@ -790,7 +790,7 @@
 
         $tieneCpc = '';
 
-        $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
+        $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta' AND clasificadores != '' ";
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
 
