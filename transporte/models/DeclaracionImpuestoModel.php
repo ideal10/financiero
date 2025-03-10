@@ -148,8 +148,15 @@
             $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
             WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
             AND modelo = $intModelo  AND vigencia = $intVigencia";
-            $request = $this->select($sql)['valor'];
-            return $request*1000;
+            $request = $this->select($sql);
+            if(empty($request)){
+                $intVigencia +=1;
+                $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+                WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
+                AND modelo = $intModelo  AND vigencia = $intVigencia";
+                $request = $this->select($sql);
+            }
+            return $request['valor']*1000;
         }
         public function selectTarifa($intTipo,$intAvaluo){
             $sql = "SELECT tarifa_id FROM trans_tarifas_tipos WHERE tipo = $intTipo";
