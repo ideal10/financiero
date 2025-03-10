@@ -44,7 +44,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"ENTRADA A ALMACÉN",'T',0,'C');
+            $this->Cell(164,12,"ENTRADA DE ALMACÉN",'T',0,'C');
 
 			
 			$this->SetFont('times','B',10);
@@ -153,8 +153,8 @@
     // set document information
     $pdf->SetCreator(PDF_CREATOR);
     $pdf->SetAuthor('IDEALSAS');
-    $pdf->SetTitle('OBLIGACION');
-    $pdf->SetSubject('OBLIGACION');
+    $pdf->SetTitle('ENTRADA');
+    $pdf->SetSubject('ENTRADA');
     $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
     $pdf->SetMargins(10, 38, 10);// set margins
     $pdf->SetHeaderMargin(38);// set margins
