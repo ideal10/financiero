@@ -63,7 +63,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('G2', 'Estado');
 $i = 3;
 for ($x = 0; $x < count($_POST['vigencia']); $x++) {
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['vigencia'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['vigenciaD'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['num'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['valor'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['solicita'][$x]);

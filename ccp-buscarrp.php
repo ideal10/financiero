@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
                         $is = "'$row[2]'";
                         $numfil = "'$filas'";
                         echo "
-                                <input type='hidden' name='vigencia[]' value='$row[0]' />
+                                <input type='hidden' name='vigenciaD[]' value='$row[0]' />
                                 <input type='hidden' name='numRp[]' value='$row[1]' />
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
@@ -479,7 +479,7 @@ date_default_timezone_set("America/Bogota");
                                     echo "
                                         <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\"/></td>
                                 </tr>
-                                <input type='hidden' name='vigencia[]' value='$row[0]' />
+                                <input type='hidden' name='vigenciaD[]' value='$row[0]' />
                                 <input type='hidden' name='numRp[]' value='$row[1]' />
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
@@ -501,52 +501,7 @@ date_default_timezone_set("America/Bogota");
     </form>
 
     <script>
-        jQuery(function ($) {
-            var user = "<?php echo $_SESSION['cedulausu']; ?>";
-            var bloque = '';
-            $.post('peticionesjquery/seleccionavigencia.php', { usuario: user }, selectresponse);
-
-
-            $('#cambioVigencia').change(function (event) {
-                var valor = $('#cambioVigencia').val();
-                var user = "<?php echo $_SESSION['cedulausu']; ?>";
-                var confirma = confirm('Â¿Realmente desea cambiar la vigencia?');
-                if (confirma) {
-                    var anobloqueo = bloqueo.split("-");
-                    var ano = anobloqueo[0];
-                    if (valor < ano) {
-                        if (confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")) {
-                            $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
-                        } else {
-                            location.reload();
-                        }
-
-                    } else {
-                        $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
-                    }
-
-                } else {
-                    location.reload();
-                }
-
-            });
-
-            function updateresponse(data) {
-                json = eval(data);
-                if (json[0].respuesta == '2') {
-                    alert("Vigencia modificada con exito");
-                } else if (json[0].respuesta == '3') {
-                    alert("Error al modificar la vigencia");
-                }
-                location.reload();
-            }
-            function selectresponse(data) {
-                json = eval(data);
-                $('#cambioVigencia').val(json[0].vigencia);
-                bloqueo = json[0].bloqueo;
-            }
-
-        });
+        
     </script>
 </body>
 

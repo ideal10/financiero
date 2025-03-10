@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 										<td style='text-align:center; width:7%;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
 										<td style='text-align:center; width:4%;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>
 									</tr>
-                                    <input type='hidden' name='vigencia[]' value='$row[1]' />
+                                    <input type='hidden' name='vigenciaD[]' value='$row[1]' />
                                     <input type='hidden' name='num[]' value='$row[2]' />
                                     <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
                                     <input type='hidden' name='solicita[]' value='$row[6]' />
