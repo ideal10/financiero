@@ -156,7 +156,7 @@
                 AND modelo = $intModelo  AND vigencia = $intVigencia";
                 $request = $this->select($sql);
                 if(empty($request)){
-                    $request['valor'] = $intAvaluo;
+                    $request['valor'] = $intAvaluo/1000;
                 }
             }
             return $request['valor']*1000;
