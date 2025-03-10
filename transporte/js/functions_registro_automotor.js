@@ -48,6 +48,7 @@ var app = new Vue({
             servicioName: '',
             servicioId: '',
             empresaVinculadora: '',
+            intAvaluo:0,
 
             /* Modal terceros */
             modalTerceros: false,
@@ -191,6 +192,7 @@ var app = new Vue({
             this.numeroVin = objData.data.numero_vin;
             this.servicioId = objData.data.tipo_servicio_id;
             this.estado = objData.data.estado;
+            this.intAvaluo = objData.data.avaluo;
         },
 
         getBotones:function(){
@@ -257,21 +259,21 @@ var app = new Vue({
 
         async desplegarModal(option) {
             if (option == "Clases") {
-                if (this.tipoId == "") { 
+                if (this.tipoId == "") {
                     Swal.fire("Atención!","Debe seleccionar primero el tipo","warning");
                     return false;
                 }
                 await this.getDataClases(this.tipoId);
                 this.arrCaracterizacion = this.arrClases;
             } else if (option == "Lineas") {
-                if (this.marcaId == "") { 
+                if (this.marcaId == "") {
                     Swal.fire("Atención!","Debe seleccionar primero la Marca","warning");
                     return false;
                 }
                 await this.getDataLineas(this.marcaId);
                 this.arrCaracterizacion = this.arrLineas;
             } else if (option == "Marcas") {
-                if (this.claseId == "") { 
+                if (this.claseId == "") {
                     Swal.fire("Atención!","Debe seleccionar primero la Clase","warning");
                     return false;
                 }
@@ -303,15 +305,15 @@ var app = new Vue({
                         this.propietarioDocument = this.propietarioName = "";
                         return false;
                     }
-                    
+
                     this.fillForm("tercero", this.arrTerceros[0]);
                     break;
-                
+
                 case "Clases":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrClases.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
-                
+
                 case "Marcas":
                     if (this.txtSearchCaracterizacion != "") {
                         search = this.txtSearchCaracterizacion.toLowerCase();
@@ -339,7 +341,7 @@ var app = new Vue({
                         this.arrCaracterizacion = [];
                     }
                     break;
-                
+
                 case "Tipo Publicos":
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrPublicos.filter(e=>e.nombre.toLowerCase().includes(search))];
@@ -349,7 +351,7 @@ var app = new Vue({
                     search = this.txtSearchCaracterizacion.toLowerCase();
                     this.arrCaracterizacion = [...this.arrCarrocerias.filter(e=>e.nombre.toLowerCase().includes(search))];
                     break;
-                
+
                 default:
                     console.log("Error, opción no encontrada");
                     break;
@@ -389,7 +391,7 @@ var app = new Vue({
                     this.modalCaracterizacion = false;
                     this.arrCaracterizacion = [];
                     break;
-                
+
                 case "Combustibles":
                     this.combustibleId = item.id;
                     this.combustibleName = item.nombre;
@@ -480,6 +482,7 @@ var app = new Vue({
             formData.append("numero_vin", this.numeroVin);
             formData.append("servicio_id", this.servicioId);
             formData.append("empresa_vinculadora", this.empresaVinculadora);
+            formData.append("avaluo", this.intAvaluo);
 
 
             Swal.fire({
@@ -565,7 +568,8 @@ var app = new Vue({
             formData.append("numero_vin", this.numeroVin);
             formData.append("servicio_id", this.servicioId);
             formData.append("empresa_vinculadora", this.empresaVinculadora);
-            
+            formData.append("avaluo", this.intAvaluo);
+
             Swal.fire({
                 title:"¿Estás segur@ de actualizar?",
                 text:"",
@@ -609,7 +613,7 @@ var app = new Vue({
             const year = parts[0];
             const month = parts[1];
             const day = parts[2];
-        
+
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },

@@ -72,7 +72,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    
+
                 </div>
             </nav>
             <article class="bg-white">
@@ -133,7 +133,7 @@
                         </div>
 
                         <h2 class="titulos m-0">Caracterización</h2>
-                        
+
                         <div class="d-flex">
                             <div class="d-flex w-50">
                                 <div class="form-control">
@@ -169,7 +169,7 @@
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Color<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" v-model="color">
-                                </div> 
+                                </div>
                             </div>
                         </div>
 
@@ -179,11 +179,14 @@
                                     <label class="form-label m-0" for="">Modelo<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="text-center" v-model="modelo" maxlength="4">
                                 </div>
-
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Valor comercial (opcional)</label>
+                                    <input type="number" class="text-right" v-model="intAvaluo">
+                                </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Cilindrada CC<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="colordobleclik" v-model="cilindrajeName" @dblclick="desplegarModal('Cilindrajes')" readonly>
-                                </div>  
+                                </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Capacidad de carga (Kg)<span class="text-danger fw-bolder">*</span></label>
@@ -200,12 +203,12 @@
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Potencia/HP<span class="text-danger fw-bolder">*</span></label>
                                     <input type="number" class="text-center" v-model="potencia" min="0">
-                                </div>     
+                                </div>
 
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Tipo de público</label>
                                     <input type="text" class="colordobleclik" v-model="tipoPublicoName" @dblclick="desplegarModal('Tipo Publicos')" readonly>
-                                </div>     
+                                </div>
                             </div>
                         </div>
 
@@ -283,7 +286,7 @@
                         </div>
 
                         <h2 class="titulos m-0">Tipo de uso</h2>
-        
+
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Tipo servicio<span class="text-danger fw-bolder">*</span></label>
@@ -298,7 +301,7 @@
                                 <input type="text">
                             </div>
                         </div>
-                    </div>     
+                    </div>
                 </div>
 
                 <div v-show="tabs==2">
@@ -312,11 +315,11 @@
                                         <th>Item</th>
                                         <th>Fecha cambio</th>
                                         <th>Fecha realizado</th>
-                                        
+
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    
+
                                 </tbody>
                             </table>
                         </div>

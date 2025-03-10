@@ -83,7 +83,15 @@
         }
         public function changeData(){
             if(!empty($_SESSION)){
-
+                $id = intval($_POST['id']);
+                $request = $this->updateStatus($id);
+                if($request == 1){
+                    insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
+                    $arrResponse = array("status"=>true);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -112,7 +120,7 @@
                             $objFechaMora = new DateTime($intVigencia."-01-01");
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
-                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
+                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo']);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
                                 $intAvaluo = round($intAvaluo);
@@ -180,7 +188,7 @@
             $obj->save();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
-        }else if($_POST['action']=="change"){
+        }else if($_POST['action']=="anular"){
             $obj->changeData();
         }else if($_POST['action']=="impuesto"){
             $obj->getImpuesto();

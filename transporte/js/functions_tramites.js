@@ -60,10 +60,12 @@ var app = new Vue({
 			strBuscar:"",
 			arrConceptos:[],
 			arrModalCuentas:[],
+			arrModalCuentasCopy:[],
 			arrModalServicios:[],
 			arrModalBienes:[],
 			arrModalCuin:[],
 			arrModalFuente:[],
+			arrModalFuenteCopy:[],
 			arrDetalleIngreso1:[],
 			arrDetalleIngreso2:[],
 			arrDetalleIngreso3:[],
@@ -95,6 +97,7 @@ var app = new Vue({
 			intTotalBotones:1,
 			selectPorPagina:25,
 			tipoCuenta:1,
+			txtResults:0,
 		}
 	},
 	mounted() {
@@ -119,10 +122,12 @@ var app = new Vue({
 			this.arrConceptos = objData.conceptos;
 			this.arrSecciones = objData.secciones;
 			this.arrModalCuentas = objData.modal_cuentas.data;
+			this.arrModalCuentasCopy = objData.modal_cuentas.data;
 			this.arrModalServicios = objData.modal_servicios.data;
 			this.arrModalBienes = objData.modal_bienes.data;
 			this.arrModalCuin = objData.modal_cuin.data;
 			this.arrModalFuente = objData.modal_fuente.data;
+			this.arrModalFuenteCopy = objData.modal_fuente.data;
 			this.intResults = objData.modal_cuentas.results;
 			this.intResultsServicios = objData.modal_servicios.results;
 			this.intResultsBienes = objData.modal_bienes.results;
@@ -223,7 +228,8 @@ var app = new Vue({
 				this.isLoading = true;
 				const response = await fetch(URL,{method:"POST",body:formData});
 				this[`intType${this.tipoCuenta}`] = await response.json();
-				//this.intType=1;
+				this.strSearch = '';
+				this.search('modal_cuenta');
 				this.isLoading = false;
 			}else if(type =="servicio"){
 				this[`objServicio${this.tipoCuenta}`].codigo = item.codigo;
@@ -237,9 +243,13 @@ var app = new Vue({
 			}else if(type =="fuente"){
 				this[`objFuente${this.tipoCuenta}`].codigo = item.codigo;
 				this[`objFuente${this.tipoCuenta}`].nombre = item.nombre;
+				this.strSearch = '';
+				this.search('modal_fuente');
 			}else if(type =="fuenteComp"){
 				this[`objFuenteComp${this.tipoCuenta}`].codigo = item.codigo;
 				this[`objFuenteComp${this.tipoCuenta}`].nombre = item.nombre;
+				this.strSearch = '';
+				this.search('modal_fuente');
 			}
 		},
 		addFuente: function(){
@@ -368,7 +378,6 @@ var app = new Vue({
 			}
 		},
 		save:async function(){
-
 			const camposValidos = [1, 2, 3].some(i => {
 				const nombreValido = this[`strNombre${i}`] !== "";
 				const detalleValido = Array.isArray(this[`arrDetalleIngreso${i}`]) && this[`arrDetalleIngreso${i}`].length > 0;
@@ -484,6 +493,31 @@ var app = new Vue({
 				id = this.arrConsecutivos[index--].id;
 			}
 			window.location.href='trans-recaudo-impuesto-editar?id='+id;
+		},
+		search:function(type){
+			let search;
+			switch (type){
+				case 'modal_cuenta':
+					search = this.strSearch.toLowerCase();
+					this.arrModalCuentasCopy = [...this.arrModalCuentas.filter(e=>e.nombre.toLowerCase().includes(search) || e.codigo.toLowerCase().includes(search))];
+					//this.txtResults = this.arrModalCuentasCopy.length;
+					break;
+				case 'modal_fuente':
+					search = this.strSearch.toLowerCase();
+					this.arrModalFuenteCopy = [...this.arrModalFuente.filter(e=>e.nombre.toLowerCase().includes(search) || e.codigo.toLowerCase().includes(search))];
+					//this.txtResults = this.arrModalFuenteCopy.length;
+					break;
+				case 'modal_servicio':
+					
+					break;
+				case 'modal_bienes':
+					
+					break;
+				case 'modal_cuin':
+					
+					break;
+			}
+			
 		},
 	},
 	computed:{

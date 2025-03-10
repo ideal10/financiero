@@ -666,7 +666,7 @@
 									</tr>
 									<tr>
 										<td>
-											<input type="search" v-model="strSearch" @keyup="search('modal_cuenta')"placeholder="Buscar por cuenta o descripción" style="width: 100%;">
+											<input type="search" v-model="strSearch" @keyup="search('modal_cuenta')" placeholder="Buscar por cuenta o descripción" style="width: 100%;">
 										</td>
 									</tr>
 									<tr>
@@ -685,7 +685,7 @@
 										</tr>
 									</thead>
 									<tbody>
-										<tr v-for="(data,index) in arrModalCuentas" @click="selectItem(data,'cuenta');isModal=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+										<tr v-for="(data,index) in arrModalCuentasCopy" @click="selectItem(data,'cuenta');isModal=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
 											<td style="width:25%">{{ data.codigo}}</td>
 											<td style="width:55%">{{ data.nombre}}</td>
 											<td align="center" style="width:10%">{{ data.tipo}}</td>
@@ -891,7 +891,7 @@
 										</tr>
 									</thead>
 									<tbody>
-										<tr v-for="(data,index) in arrModalFuente" @click="selectItem(data,'fuenteComp');isModalFuenteComp=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
+										<tr v-for="(data,index) in arrModalFuenteCopy" @click="selectItem(data,'fuenteComp');isModalFuenteComp=false;"  :key="index" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'">
 											<td style="width:25%">{{ data.codigo}}</td>
 											<td style="width:65%">{{ data.nombre}}</td>
 										</tr>

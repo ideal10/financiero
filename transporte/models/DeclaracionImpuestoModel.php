@@ -144,7 +144,7 @@
             }
             return $request;
         }
-        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia){
+        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo){
             $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
             WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
             AND modelo = $intModelo  AND vigencia = $intVigencia";
@@ -155,6 +155,9 @@
                 WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
                 AND modelo = $intModelo  AND vigencia = $intVigencia";
                 $request = $this->select($sql);
+                if(empty($request)){
+                    $request['valor'] = $intAvaluo/1000;
+                }
             }
             return $request['valor']*1000;
         }
@@ -194,10 +197,10 @@
             return $valor;
         }
 
-        public function updateStatus(int $intConsecutivo,string $estado){
+        public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE trans_descuentos SET estado = '$estado' WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[$estado]);
+            $sql = "UPDATE trans_impuesto_cab SET estado = ? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,["N"]);
             return $request;
         }
         public function selectVigencias(){
