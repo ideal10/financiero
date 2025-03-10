@@ -265,7 +265,7 @@
         }
 
         $pdf->SetFont('helvetica','B',8);
-        $pdf->MultiCell(160,5,"TOTAL ENTRADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(160,5,"TOTAL SALIDA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     }
 
