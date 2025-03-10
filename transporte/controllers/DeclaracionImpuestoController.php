@@ -99,6 +99,7 @@
                 if(!empty($request)){
                     if($request['fecha_tramite'] != "" ){
                         $objFechaTramite = new DateTime($request['fecha_tramite']);
+                        $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
                         $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y");
                         $arrVigencias = [];
                         for ($i=$intVigenciaTramite; $i <= $intVigenciaActual; $i++) {
@@ -108,7 +109,7 @@
                         $arrImpuestos = [];
                         foreach ($arrVigencias as $det) {
                             $intVigencia = $det;
-                            $objFechaTramite = new DateTime($intVigencia."-01-01");
+                            $objFechaMora = new DateTime($intVigencia."-01-01");
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
                                 $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia);
@@ -125,7 +126,11 @@
                                 $intDiasMora = 0;
                                 $intInteresMora = 0;
                                 if($intVigenciaActual != $intVigencia){
-                                    $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
+                                    if($intVigenciaTramite == $intVigencia){
+                                        $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
+                                    }else{
+                                        $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
+                                    }
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
                                     $intSancion = $this->selectSancion($intVigencia,$intImpuesto);
                                 }
