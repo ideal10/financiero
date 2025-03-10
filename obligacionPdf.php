@@ -311,7 +311,7 @@
         FROM tesoordenpago_cuenta 
         WHERE id_orden = $consecutivo
     ) 
-    GROUP BY cuenta, detalle 
+    GROUP BY cuenta, detalle, valdebito, valcredito
     ORDER BY cuenta ASC";
 
     $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
