@@ -203,7 +203,7 @@
         $codigo = substr($det["codigo_articulo"], 4, 5);
         $sql_articulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
         $row_articulo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_articulo));
-        $row_det[$key]["nombre_articulo"] = ucfirst(strtolower($row_articulo["nombre"]));
+        $row_det[$key]["nombre_articulo"] = ucfirst(mb_strtolower(replaceChar(strClean($row_articulo["nombre"]))));
     }
 
     $arr_det = $row_det;
@@ -239,7 +239,7 @@
     $pdf->MultiCell(25,5,"CONSECUTIVO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(15,5,$consecutivo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(20,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(20,5,$fecha,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(20,5,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"REGISTRO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(20,5,$rp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"VALOR TOTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
