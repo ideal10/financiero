@@ -186,6 +186,12 @@
                             </div>
                             <div class="d-flex">
                                 <div class="form-control">
+                                    <label class="form-label">Descargue la plantilla y llene los datos correspondientes</label>
+                                    <button type="button" class="btn btn-primary" @click="getPlantilla()">Descargar plantilla</button>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
                                     <label class="form-label">Seleccione el archivo y cargue</label>
                                     <div class="d-flex align-items-center">
                                         <input type="file" @change="getFile(this)" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">

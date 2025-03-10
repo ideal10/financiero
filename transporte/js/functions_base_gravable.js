@@ -81,6 +81,25 @@ var app = new Vue({
         getFile:function(element){
             this.inputFile = element.event.target.files;
         },
+        getPlantilla: async function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URL;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","plantilla");
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
         changeFiltro:function(tipo="marca"){
             if(tipo=="marca"){
                 this.selectLinea ="";
