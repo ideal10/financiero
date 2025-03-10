@@ -18,7 +18,7 @@
                 $search = "AND id LIKE '$txt_search' OR placa LIKE '$txt_search%' OR propietario LIKE '$txt_search%' ";
             }
 
-            $sql_liquidaciones = "SELECT id, fecha, placa, propietario, total_pago FROM trans_impuesto_cab WHERE estado = 'S' $search ORDER BY id DESC $limit";
+            $sql_liquidaciones = "SELECT id, fecha, placa, propietario, total_departamento AS total_pago FROM trans_impuesto_cab WHERE estado = 'S' $search ORDER BY id DESC $limit";
             $row_liquidaciones = $this->select_all($sql_liquidaciones);
 
             foreach ($row_liquidaciones as $i => $liquidacion) {
