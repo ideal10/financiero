@@ -99,7 +99,7 @@
                 if(!empty($request)){
                     if($request['fecha_tramite'] != "" ){
                         $objFechaTramite = new DateTime($request['fecha_tramite']);
-                        $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y")+1;
+                        $intVigenciaTramite = date_format(new DateTime($request['fecha_tramite']),"Y");
                         $arrVigencias = [];
                         for ($i=$intVigenciaTramite; $i <= $intVigenciaActual; $i++) {
                             array_unshift($arrVigencias,$i);
