@@ -1655,7 +1655,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<tr>
 										<td class='saludo2'>" . $_POST['dndescuentos'][$x] . "</td>
 										<td class='saludo2'>" . $_POST['dporcentajes'][$x] . "</td>
-										<td class='saludo2'>" . ($_POST['ddesvalores'][$x]) . "</td>
+										<td class='saludo2'>" . number_format($_POST['ddesvalores'][$x], 2) . "</td>
 										<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
 									</tr>";
 
@@ -1672,7 +1672,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								echo "<tr>
 									<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
 									<td class='saludo1'>
-										$totaldes
+										". number_format($totaldes, 2) . "
 									</td>
 									<td></td>
 								</tr>";
