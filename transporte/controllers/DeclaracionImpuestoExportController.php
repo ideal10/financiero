@@ -54,9 +54,11 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(MOV=="401"){
-                $img_file = './assets/img/reversado.png';
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
+            if(ESTADO=="N"){
+                $img_file = '../../assets/img/anulado.png';
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
             }
 		}
 		public function Footer(){
@@ -143,6 +145,7 @@
                     define("FECHA",$arrData['fecha_format']);
                     define("NOMBRE",$arrAutomotor['nombre_tercero']);
                     define("CC",$arrData['propietario']);
+                    define("ESTADO",$arrData['estado']);
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);
