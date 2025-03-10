@@ -71,8 +71,8 @@ $objPHPExcel->setActiveSheetIndex(0)
 $j=3;
 for ($x = 0; $x < count($_POST['vigencia']); $x++) {
 
-        $saldo = generaSaldoRPccpet($_POST['numRp'][$x],$_POST['vigencia'][$x]);
-        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$j,$_POST['vigencia'][$x]);
+        $saldo = generaSaldoRPccpet($_POST['numRp'][$x],$_POST['vigenciaD'][$x]);
+        $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$j,$_POST['vigenciaD'][$x]);
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$j,$_POST['numRp'][$x]);
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$j,$_POST['cdp'][$x]);
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$j,$_POST['objeto'][$x]);
