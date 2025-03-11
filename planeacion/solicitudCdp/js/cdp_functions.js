@@ -659,8 +659,9 @@ var app = new Vue({
                 codPoliticaPublica: this.codPoliticaPublica,
                 valor: this.valor
             });
-            this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
+            // this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
+            this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.cuenta = '';
             this.saldo = this.saldo - this.valor;
             this.valor = "";
@@ -678,8 +679,9 @@ var app = new Vue({
         },
 
         delDet(index) {
-            this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
+            // this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
+            this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
         },
         
         /* Metodos para guardar o actualizar información */
@@ -690,7 +692,10 @@ var app = new Vue({
                 return false;
             }
 
-            if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
+            let valorCab = parseFloat(this.valorDisponibilidad);
+            let valorDet = parseFloat(this.valorTotalDet);
+
+            if(valorCab == 0 || valorCab != valorDet){
                 Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
                 return false;
             }

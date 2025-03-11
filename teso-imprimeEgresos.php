@@ -138,6 +138,6 @@
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="tesoreria/impresion_masiva/js/egreso_functions.js"></script>
+		<script type="module" src="tesoreria/impresion_masiva/js/egreso_functions.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
