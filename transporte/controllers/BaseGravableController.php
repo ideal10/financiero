@@ -29,7 +29,7 @@
                 insertAuditoria("trans_auditoria","trans_funciones_id",100,"Crear",$intVigencia,"Base gravable","trans_funciones");
                 $this->delete("DELETE FROM trans_base_gravable WHERE tipo = $tipo AND vigencia = $intVigencia");
                 //Formatos
-                for ($i=4; $i < $lastRow ; $i++) {
+                for ($i=4; $i <= $lastRow ; $i++) {
                     $id = strClean($sheet->getCell("A$i")->getValue());
                     $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B$i")->getValue()))));
                     $clase = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("C$i")->getValue()))));
@@ -42,9 +42,9 @@
 
                     $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
                     $colModelo = "I";
-                    for ($j=$startColumnInt; $j < $lastColumnInt; $j++) {
+                    for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
                         $modelo = $sheet->getCell($colModelo."3")->getValue();
-                        $valor = $sheet->getCell($colModelo.$i)->getValue();
+                        $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
                         if($modelo!="" && $valor!=""){
                             $data = array(
                                 "id"=>$id,

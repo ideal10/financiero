@@ -105,6 +105,7 @@
         $string = str_ireplace("OR ´a´=´a","",$string);
         $string = str_ireplace("--","",$string);
         $string = str_ireplace("´","",$string);
+        $string = str_ireplace("'","",$string);
         $string = str_ireplace("^","",$string);
         $string = str_ireplace("[","",$string);
         $string = str_ireplace("]","",$string);
@@ -250,7 +251,7 @@
         }
         return $request;
     }
-    // La funcion getAllTerceros 
+    // La funcion getAllTerceros
     function getAllTerceros(string $txt_search) {
         $con = new Mysql();
         $sql_terceros = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''

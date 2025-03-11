@@ -104,7 +104,7 @@
         }
 
         public function getModelosAutomotores() {
-            $sql = "SELECT DISTINCT modelo FROM trans_automotores";
+            $sql = "SELECT DISTINCT modelo FROM trans_automotores ORDER BY modelo DESC";
             $row = $this->select_all($sql);
             return $row;
         }
