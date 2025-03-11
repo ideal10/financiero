@@ -683,6 +683,10 @@ var app = new Vue({
             this.arrayDetalles.splice(index, 1);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
         },
+
+        redondearACeroDecimales(numero) {
+            return Math.round(numero);
+        },
         
         /* Metodos para guardar o actualizar información */
         async save() {
@@ -692,8 +696,8 @@ var app = new Vue({
                 return false;
             }
 
-            let valorCab = parseFloat(this.valorDisponibilidad);
-            let valorDet = parseFloat(this.valorTotalDet);
+            let valorCab = this.redondearACeroDecimales(parseFloat(this.valorDisponibilidad));
+            let valorDet = this.redondearACeroDecimales(parseFloat(this.valorTotalDet));
 
             if(valorCab == 0 || valorCab != valorDet){
                 Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
