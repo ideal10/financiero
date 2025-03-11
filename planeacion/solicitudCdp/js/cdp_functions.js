@@ -690,7 +690,7 @@ var app = new Vue({
                 return false;
             }
 
-            if(this.valorDisponibilidad == 0 || this.valorDisponibilidad != this.valorTotalDet){
+            if(parseFloat(this.valorDisponibilidad) == 0 || parseFloat(this.valorDisponibilidad) != parseFloat(this.valorTotalDet)){
                 Swal.fire("Atención!","El valor total de la solicitud debe ser igual al valor de los detalles ","warning");
                 return false;
             }
