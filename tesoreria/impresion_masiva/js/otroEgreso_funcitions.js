@@ -43,7 +43,7 @@ var app = new Vue({
             }
 
             if (this.fechaIni != "" && this.fechaFin != "") {
-                if (parseInt(this.fechaIni) > parseInt(this.fechaFin)) {
+                if (this.fechaIni > this.fechaFin) {
                     Swal.fire("Atención", "La fecha inicial debe ser menor o igual a la fecha final", "warning");
                     return false;
                 }
