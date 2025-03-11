@@ -679,7 +679,7 @@ var app = new Vue({
         },
 
         delDet(index) {
-            this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
+            // this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
         },
