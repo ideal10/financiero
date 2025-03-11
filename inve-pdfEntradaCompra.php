@@ -89,6 +89,18 @@
 
             //Firmas
             if ($this->last_page_flag)  {
+                $id = $_GET["id"];
+                $sql_cab = "SELECT codmov, vigenciadoc FROM almginventario WHERE codigo = $id";
+                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+                $rp = $row_cab["codmov"];
+                $vigencia = $row_cab["vigenciadoc"];
+
+                $sql_tercero = "SELECT tercero FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
+                $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+                $doc_tercero = $row_tercero["tercero"];
+                $nombre_tercero = buscatercero($doc_tercero);
+
+
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
@@ -100,16 +112,16 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4,"NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: $nombre_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
+                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4,"CARGO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $doc_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4,"CARGO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);
@@ -208,7 +220,7 @@
 
     $arr_det = $row_det;
 
-    $sql_tercero = "SELECT tercero FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$consecutivo'";
+    $sql_tercero = "SELECT tercero FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
     $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
     $doc_tercero = $row_tercero["tercero"];
     $nombre_tercero = buscatercero($doc_tercero);
