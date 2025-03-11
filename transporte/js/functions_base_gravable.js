@@ -125,7 +125,7 @@ var app = new Vue({
                 return false;
             }
             if(this.intVigencia == "" || this.intVigencia <= 0){
-                Swal.fire("Error","Debe subir el archivo.","error");
+                Swal.fire("Error","Debe ingresar una vigencia.","error");
                 return false;
             }
             let file = inputFile[0];
@@ -141,7 +141,7 @@ var app = new Vue({
             formData.append("vigencia",this.intVigencia);
             Swal.fire({
                 title:"¿Estás segur@ de cargar?",
-                text:"",
+                text:"Los datos guardados serán reemplazados por los nuevos.",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',

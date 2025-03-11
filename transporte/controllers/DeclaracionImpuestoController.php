@@ -120,22 +120,33 @@
                             $objFechaMora = new DateTime($intVigencia."-01-01");
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
+
                                 $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo']);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
                                 $intAvaluo = round($intAvaluo);
                                 $intTarifa = $this->selectTarifa($arrData['tipo_id'],$intAvaluo);
                                 $intDescuento = 0;
-                                $intImpuesto = $intAvaluo*($intTarifa/100);
+                                $intImpuesto = round($intAvaluo*($intTarifa/100));
+                                $intDiasImpuesto = 1;
+
                                 $intImpuestoDesc = 0;
                                 $intSancion = 0;
                                 //Calculo de mora
                                 $intSemaforizacion = 0;
                                 $intDiasMora = 0;
                                 $intInteresMora = 0;
+
+                                if($intVigenciaTramite == $intVigencia){
+                                    $diff = $objFechaTramite->diff(new DateTime($intVigencia."-12-31"));
+                                    $intDiasImpuesto = $diff->days;
+                                    $intImpuesto = round($intImpuesto/365);
+                                    $intImpuesto = $intImpuesto*$intDiasImpuesto;
+                                }
                                 if($intVigenciaActual != $intVigencia){
                                     if($intVigenciaTramite == $intVigencia){
-                                        $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
+                                        $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
+                                        $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     }else{
                                         $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     }

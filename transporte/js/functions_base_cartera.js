@@ -55,6 +55,25 @@ var app = new Vue({
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
         },
+        getPlantilla: async function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URL;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","plantilla");
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -64,22 +83,14 @@ var app = new Vue({
         getFile:function(element){
             this.inputFile = element.event.target.files;
         },
-        changeFiltro:function(tipo="marca"){
-            if(tipo=="marca"){
-                this.arrLineasCopy = [...this.arrLineas.filter(function(e){return e.marca_id == app.selectMarca})];
-            }else if(tipo=="tipo"){
-                this.selectClase ="";
-                this.selectMarca ="";
-                this.selectLinea ="";
-                this.arrLineasCopy = [];
-                this.arrMarcasCopy = [];
-                this.arrClasesCopy = [...this.arrClases.filter(function(e){return e.tipo_id == app.selectTipo})];
-            }
-        },
         upload:async function(){
             let inputFile = this.inputFile;
             if(inputFile.length == 0){
                 Swal.fire("Error","Debe subir el archivo.","error");
+                return false;
+            }
+            if(this.intVigencia == "" || this.intVigencia <= 0){
+                Swal.fire("Error","Debe ingresar una vigencia.","error");
                 return false;
             }
             let file = inputFile[0];
@@ -89,12 +100,14 @@ var app = new Vue({
                 Swal.fire("Error","El tipo de archivo es incorrecto.","error");
                 return false;
             }
+
             let formData = new FormData();
             formData.append("action","upload");
             formData.append("file",file);
+            formData.append("vigencia",this.intVigencia);
             Swal.fire({
                 title:"¿Estás segur@ de cargar?",
-                text:"",
+                text:"Los datos guardados serán reemplazados por los nuevos.",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',

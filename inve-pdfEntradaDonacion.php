@@ -89,6 +89,14 @@
 
             //Firmas
             if ($this->last_page_flag)  {
+                $id = $_GET["id"];
+                $sql_cab = "SELECT codmov FROM almginventario WHERE codigo = $id";
+                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+                $acto_administrativo = $row_cab["codmov"];
+                $sql_tercero = "SELECT doctercero, nomtercero FROM almactoajusteent WHERE tipo_mov = '107' AND consecutivo = $acto_administrativo";
+                $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+                $doc_tercero = $row_tercero["doctercero"];
+                $nombre_tercero = $row_tercero["nomtercero"];
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
@@ -100,16 +108,16 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4,"NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: $nombre_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
+                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4,"CARGO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $doc_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4,"CARGO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);
