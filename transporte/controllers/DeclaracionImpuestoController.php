@@ -145,7 +145,8 @@
                                 }
                                 if($intVigenciaActual != $intVigencia){
                                     if($intVigenciaTramite == $intVigencia){
-                                        $intDiasMora = $objFechaTramite->diff($objFechaPago)->days;
+                                        $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
+                                        $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     }else{
                                         $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     }
