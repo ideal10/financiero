@@ -26,6 +26,7 @@
                 }else{
                     $tipo = $tipo['id'];
                 }
+                insertAuditoria("trans_auditoria","trans_funciones_id",100,"Crear",$intVigencia,"Base gravable","trans_funciones");
                 $this->delete("DELETE FROM trans_base_gravable WHERE tipo = $tipo AND vigencia = $intVigencia");
                 //Formatos
                 for ($i=4; $i < $lastRow ; $i++) {

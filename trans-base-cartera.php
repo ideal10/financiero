@@ -132,7 +132,6 @@
                                 <th>Dias de interés</th>
                                 <th>Estado</th>
                                 <th>Fecha transacción</th>
-                                <th>Fecha radicación</th>
                             </tr>
                         </thead>
                         <tbody>
