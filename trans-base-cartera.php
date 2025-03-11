@@ -84,7 +84,7 @@
                         </div>
                         <div class="form-control w-25">
                             <label class="form-label" for="">Periodo:</label>
-                            <select v-model="selectVigencia">
+                            <select v-model="selectPeriodo">
                                 <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrPeriodos" :key="index" :value="data.periodo">{{data.periodo}}</option>
                             </select>
@@ -159,13 +159,12 @@
                                 <td class="text-center">{{data.modelo}}</td>
                                 <td class="text-center">{{data.antiguo == "S" ? "Si" : "No"}}</td>
                                 <td class="text-center">{{data.blindado == "S" ? "Si" : "No"}}</td>
-                                <td class="text-center">{{data.tarifa}}%</td>
+                                <td class="text-center">{{data.tarifa*100}}%</td>
                                 <td class="text-center">{{data.dias_interes}}%</td>
                                 <td class="text-center">
                                     <span :class="[data.estado == 1? 'badge-success' : 'badge-warning']"class="badge">{{ data.estado == 1 ? "Pagado" : "Pendiente"}}</span>
                                 </td>
                                 <td class="text-center">{{data.fecha_transaccion}}</td>
-                                <td class="text-center">{{data.fecha_radicacion}}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -190,6 +189,18 @@
                             <button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Vigencia</label>
+                                    <input type="number" v-model="intVigencia">
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label">Descargue la plantilla y llene los datos correspondientes</label>
+                                    <button type="button" class="btn btn-primary" @click="getPlantilla()">Descargar plantilla</button>
+                                </div>
+                            </div>
                             <div class="d-flex">
                                 <div class="form-control">
                                     <label class="form-label">Seleccione el archivo y cargue</label>
