@@ -228,6 +228,7 @@
                 AND tesoordenpago.estado!='R'
                 AND tesoordenpago.estado!='N'
                 AND tesoordenpago.tipo_mov='201'
+                AND tesoordenpago_retenciones.valor > 0
                 ORDER BY tesoordenpago.id_orden";
             }else{
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
@@ -248,6 +249,7 @@
                 AND tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden
                 AND tesoegresos.estado='S'
                 AND tesoegresos.tipo_mov='201'
+                AND tesoordenpago_retenciones.valor > 0
                 AND tesoordenpago.tipo_mov='201' ORDER BY tesoegresos.id_egreso";
             }
             $request = $this->select_all($sql);
