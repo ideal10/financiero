@@ -35,13 +35,6 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.conseIni != "" && this.conseFin != "") {
-                if (parseInt(this.conseIni) > parseInt(this.conseFin)) {
-                    Swal.fire("Atención", "El consecutivo inicial debe ser menor o igual al consecutivo final", "warning");
-                    return false;
-                }
-            }
-
             if (this.fechaIni != "" && this.fechaFin != "") {
                 if (this.fechaIni > this.fechaFin) {
                     Swal.fire("Atención", "La fecha inicial debe ser menor o igual a la fecha final", "warning");
