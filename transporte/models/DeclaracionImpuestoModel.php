@@ -145,6 +145,12 @@
             return $request;
         }
         public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo){
+            $sql = "SELECT min(modelo) as modelo FROM trans_base_gravable WHERE vigencia = $intVigencia";
+            $intModeloMinimo = $this->select($sql)['modelo'];
+            if($intModelo<=$intModeloMinimo){
+                $intModelo = $intModeloMinimo;
+            }
+
             $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
             WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
             AND modelo = $intModelo  AND vigencia = $intVigencia";

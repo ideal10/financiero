@@ -146,7 +146,7 @@
                                 if($intVigenciaActual != $intVigencia){
                                     $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                    $intSancion = $this->selectSancion($intVigencia,$intImpuesto);
+                                    $intSancion = $this->selectSancion($intVigencia+1,$intImpuesto);
                                 }
                                 if($intVigenciaActual == $intVigencia){
                                     $intDescuento = $this->selectDescuento($strFecha);
