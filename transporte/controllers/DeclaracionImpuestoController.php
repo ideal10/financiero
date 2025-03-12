@@ -117,7 +117,7 @@
                         $arrImpuestos = [];
                         foreach ($arrVigencias as $det) {
                             $intVigencia = $det;
-                            $objFechaMora = new DateTime($intVigencia."-01-01");
+                            $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
 
@@ -144,12 +144,7 @@
                                     $intImpuesto = $intImpuesto*$intDiasImpuesto;
                                 }
                                 if($intVigenciaActual != $intVigencia){
-                                    if($intVigenciaTramite == $intVigencia){
-                                        $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
-                                        $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
-                                    }else{
-                                        $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
-                                    }
+                                    $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
                                     $intSancion = $this->selectSancion($intVigencia,$intImpuesto);
                                 }

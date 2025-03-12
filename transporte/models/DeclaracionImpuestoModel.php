@@ -211,7 +211,7 @@
         public function selectSancion($intVigencia,$intImpuesto){
             $sql = "SELECT salario FROM admfiscales WHERE vigencia = $intVigencia";
             $request = $this->select($sql)['salario'];
-            $sancion = round($request*8);
+            $sancion = round(($request/30)*8);
             if($intImpuesto < $request){
                 $sancion = $intImpuesto;
             }
