@@ -41,6 +41,7 @@
             $request = $this->insert($sql,$arrData);
             return $request;
         }
+
         public function insertDet(int $intConsecutivo,array $arrImpuestos ){
             $this->intConsecutivo = $intConsecutivo;
             $request = 0;
@@ -144,7 +145,12 @@
             }
             return $request;
         }
-        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo){
+        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo,$intVigenciaMinima){
+            //Vigencia mínima, si no se encuentra la base gravable de la vigencia correspondiente, se utiliza la más cercana.
+            $intVigencia = $intVigencia < $intVigenciaMinima ? $intVigenciaMinima : $intVigencia;
+
+
+            //Modelo mínimo, si no se encuentra en la base gravable se utiliza el modelo más antiguo de la vigencia.
             $sql = "SELECT min(modelo) as modelo FROM trans_base_gravable WHERE vigencia = $intVigencia";
             $intModeloMinimo = $this->select($sql)['modelo'];
             if($intModelo<=$intModeloMinimo){
@@ -214,7 +220,13 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectSancion($intVigencia,$intImpuesto){
+        public function selectSalarioVigencias(){
+            $sql = "SELECT vigencia FROM admfiscales WHERE salario != '' ORDER BY vigencia DESC";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectSancion($intVigencia,$intImpuesto,$intVigenciaMinima){
+            $intVigencia = $intVigenciaMinima > $intVigencia ? $intVigenciaMinima : $intVigencia;
             $sql = "SELECT salario FROM admfiscales WHERE vigencia = $intVigencia";
             $request = $this->select($sql)['salario'];
             $sancion = round(($request/30)*8);
