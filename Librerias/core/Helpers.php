@@ -231,6 +231,18 @@
         }
         return $strNombre;
     }
+    function getTercero(string $cedula){
+        $con = new Mysql();
+        $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+        ELSE razonsocial END AS nombre
+        FROM terceros WHERE cedulanit = '$cedula'";
+        $request = $con->select($sql);
+        if(!empty($request)){
+            $request['nombre'] = preg_replace("/\s+/", " ", trim($request['nombre']));
+        }
+        return $request;
+    }
     function getTerceros(){
         $con = new Mysql();
         $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
