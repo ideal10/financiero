@@ -108,6 +108,7 @@
                 $request = $this->selectPlaca($arrData['placa']);
                 $strFecha = strClean($_POST['fecha']);
                 $objFechaPago = new DateTime(strClean($strFecha));
+                $intAvaluoActual = 0;
                 if(!empty($request)){
                     if($request['fecha_tramite'] != "" ){
                         $objFechaTramite = new DateTime($request['fecha_tramite']);
@@ -125,7 +126,7 @@
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
 
-                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima);
+                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima,$intAvaluoActual);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
                                 $intAvaluo = round($intAvaluo);
@@ -156,6 +157,7 @@
                                 }
                                 //Calculo impuesto actual
                                 if($intVigenciaActual == $intVigencia){
+                                    $intAvaluoActual = $intAvaluo;
                                     $intDescuento = $this->selectDescuento($strFecha);
                                     $intImpuestoDesc = round($intImpuesto*$intDescuento);
                                 }
