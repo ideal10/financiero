@@ -532,6 +532,17 @@ date_default_timezone_set("America/Bogota");
             }
             return true;
         }
+
+        function verificarValorIva(){
+            let valorIva = document.getElementById("iva").value;
+            if(valorIva == ''){
+
+                alert("Falta digitar el iva, si no tiene iva, digitar 0 (cero).");
+                //despliegamodalm('visible', '2', 'Falta digitar el iva, si no tiene iva, digitar 0 (cero).');
+                document.form2.tabgroup1.value = 1;
+                document.form2.submit();
+            }
+        }
 	</script>
 </head>
 
@@ -1586,7 +1597,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					</div>
 				</div>
 				<div class="tab">
-					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2; ?>>
+					<input onclick="verificarValorIva();" type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2; ?>>
 					<label id="clabel" for="tab-2">Retenciones</label>
 					<div class="content" style="overflow-x:hidden;">
 						<?php
