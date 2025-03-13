@@ -1,5 +1,6 @@
 <?php
 	require_once '../../../Librerias/core/Helpers.php';
+	require_once '../../../Librerias/core/Mysql.php';
 	require_once '../../../PHPExcel/Classes/PHPExcel.php';
 	require_once '../../../tcpdf/tcpdf_include.php';
 	require_once '../../../tcpdf/tcpdf.php';
@@ -447,7 +448,10 @@
 		}
 		public function exportPdf(){
 			if(!empty($_SESSION)){
-
+				$con = new Mysql();
+				$sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='12' AND estado ='S'";
+				$arrFirmas = $con->select_all($sql);
+				define("FIRMAS",$arrFirmas);
 				$strType = $_POST['type'];
 				$arrData = json_decode($_POST['data'],true);
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
@@ -761,8 +765,7 @@
 	}
 	class MYPDF extends TCPDF {
 
-		public function Header()
-		{
+		public function Header(){
 			$request = configBasica();
 			$strNit = $request['nit'];
 			$strRazon = $request['razonsocial'];
@@ -788,7 +791,6 @@
 			$this->SetX(36);
 			$this->Cell(164,12,"CONCILIACIÓN BANCARIA",'T',0,'C');
 
-
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->SetX(167);
@@ -807,7 +809,6 @@
 			}
 		}
 		public function Footer(){
-
 			$request = configBasica();
 			$strDireccion = $request['direccion'] != "" ? "Dirección: ".strtoupper($request['direccion']) : "";
 			$strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
@@ -817,7 +818,23 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
+			 //firmas
+			$this->setY(240);
+			$this->setX(30);
+			$this->SetFont('helvetica','B',6);
+			$this->SetFillColor(255,255,255);
+			$this->MultiCell(70,4,FIRMAS[0]['nombre'],"T",'C',true,0,'','',true,0,false,true,0,'M',true);
+			$this->setX(110);
+			$this->cell(70,4,FIRMAS[1]['nombre'],'T',0,'C',1);
+			$this->ln();
+			$this->setX(30);
+			$this->SetFont('helvetica','B',6);
+			$this->SetFillColor(255,255,255);
+			$this->MultiCell(70,3,FIRMAS[0]['cargo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+			$this->setX(110);
+			$this->cell(70,3,FIRMAS[1]['cargo'],0,0,'C',1);
 
+			$this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
 			$strDireccion $strTelefono
