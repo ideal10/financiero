@@ -773,7 +773,7 @@
 
         /* Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp. */
         $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
-        return $saldoFinal;
+        return round($saldoFinal, 2);
     }
 
     function getFechaBlock (string $cedula) {
