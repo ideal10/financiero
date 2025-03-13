@@ -764,6 +764,12 @@
 
 	}
 	class MYPDF extends TCPDF {
+		protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
 
 		public function Header(){
 			$request = configBasica();
@@ -818,22 +824,22 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
-			 //firmas
-			$this->setY(240);
-			$this->setX(30);
-			$this->SetFont('helvetica','B',6);
-			$this->SetFillColor(255,255,255);
-			$this->MultiCell(70,4,FIRMAS[0]['nombre'],"T",'C',true,0,'','',true,0,false,true,0,'M',true);
-			$this->setX(110);
-			$this->cell(70,4,FIRMAS[1]['nombre'],'T',0,'C',1);
-			$this->ln();
-			$this->setX(30);
-			$this->SetFont('helvetica','B',6);
-			$this->SetFillColor(255,255,255);
-			$this->MultiCell(70,3,FIRMAS[0]['cargo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-			$this->setX(110);
-			$this->cell(70,3,FIRMAS[1]['cargo'],0,0,'C',1);
-
+			if ($this->last_page_flag) {//firmas
+				$this->setY(240);
+				$this->setX(30);
+				$this->SetFont('helvetica','B',6);
+				$this->SetFillColor(255,255,255);
+				$this->MultiCell(70,4,FIRMAS[0]['nombre'],"T",'C',true,0,'','',true,0,false,true,0,'M',true);
+				$this->setX(110);
+				$this->cell(70,4,FIRMAS[1]['nombre'],'T',0,'C',1);
+				$this->ln();
+				$this->setX(30);
+				$this->SetFont('helvetica','B',6);
+				$this->SetFillColor(255,255,255);
+				$this->MultiCell(70,3,FIRMAS[0]['cargo'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+				$this->setX(110);
+				$this->cell(70,3,FIRMAS[1]['cargo'],0,0,'C',1);
+			}
 			$this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
