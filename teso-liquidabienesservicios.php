@@ -528,7 +528,7 @@
 											$valivacal = ($valporiva + 100)/100;
 											$_POST['dporceniva'][] = $valporiva;
 											$_POST['dnombreiva'][] = $rowiva[1];
-											$_POST['dvaloriva'][] = $valoriva = floatval($_POST['valor']/$valivacal) * (floatval($valporiva) / 100);
+											$_POST['dvaloriva'][] = $valoriva = round(floatval($_POST['valor']/$valivacal) * (floatval($valporiva) / 100),2);
 										}else{
 											$_POST['dporceniva'][] = 0;
 											$_POST['dnombreiva'][] = '';
@@ -812,7 +812,7 @@
 									$resiva = mysqli_query($linkbd,$sqliva);
 									$rowiva = mysqli_fetch_row($resiva);
 									$valporiva = $rowiva[0];
-									$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
+									$valtotaliva = round(floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100),2);
 									if($valtotaliva > 0){
 										$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
 										$res2 = mysqli_query($linkbd,$sql2);
