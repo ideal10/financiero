@@ -78,7 +78,6 @@ var app = new Vue({
         }else if(intPageVal == 3){
             this.getSearch(1,"buscar");
         }else{
-            this.getData();
             this.getSearch(1,"placas");
         }
     },
@@ -152,14 +151,6 @@ var app = new Vue({
                     }
                 }
             });
-        },
-        getData: async function(){
-            let formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrVigencias = objData.vigencias;
-            this.selectVigencia = this.arrVigencias[0].nombre;
         },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
@@ -241,10 +232,9 @@ var app = new Vue({
            window.location.href='trans-declaracion-impuesto-visualizar?id='+id;
         },
         getImpuesto: async function(){
-            if(this.objAuto.placa !="" && this.selectVigencia != ""){
+            if(this.objAuto.placa !=""){
                 const formData = new FormData();
                 formData.append("action","impuesto");
-                formData.append("vigencia",this.selectVigencia);
                 formData.append("fecha",this.strFecha);
                 formData.append("data",JSON.stringify(this.objAuto));
                 this.isLoading = true;

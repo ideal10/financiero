@@ -340,14 +340,13 @@
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
             $total = count($request);
-            $arrTerceros = getTerceros();
             for ($i=0; $i < $total ; $i++) {
                 $data = $request[$i];
                 $fecha = substr($data['fecha'],0,4);
                 if($fecha == "0000"){
                     $request[$i]['fecha'] ="";
                 }
-                $tercero = array_values(array_filter($arrTerceros,function($e)use($data){return $e['cedulanit'] == $data['propietario'];}))[0];
+                $tercero = getTercero($data['propietario']);
                 $request[$i]['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$data['dpto']}'")['nombre'];
                 $request[$i]['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$data['mnpio']}' AND danedpto = '{$data['dpto']}'")['nombre'];
                 $request[$i]['departamento_tercero'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$tercero['depto']}'")['nombre'];
