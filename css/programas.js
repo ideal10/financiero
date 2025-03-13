@@ -223,34 +223,49 @@ function redirpdf(pagina,pdf)
     function llamarventanaegre(e, posicion) {
         let valoresp = document.getElementsByName('dvalores[]');
         let valorocu = document.getElementsByName('dvaloresoc[]');
-
-        let saldos = parseFloat(valorocu[posicion].value);
-        let valorActual = parseFloat(valoresp[posicion].value);
-
-        // Solicitar nuevo valor
-        let nuevoValor = prompt("Ingrese el Valor:", valorActual);
-        console.log("Nuevo valor ingresado:", nuevoValor);
-        // Si el usuario canceló, salir de la función
+    
+        // Convertir valores actuales a números correctos
+        let saldos = parseFloat(valorocu[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+        let valorActual = parseFloat(valoresp[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+    
+        console.log("🔹 Valor actual antes del prompt:", valorActual);
+        console.log("🔹 Saldo disponible:", saldos);
+    
+        // Solicitar nuevo valor, mostrando el número correctamente formateado
+        let nuevoValorStr = new Intl.NumberFormat('es-CO').format(valorActual);
+        let nuevoValor = prompt("Ingrese el Valor:", nuevoValorStr);
+    
         if (nuevoValor === null) return;
-
-        // Convertir a número
-        nuevoValor = parseFloat(nuevoValor);
-
-        // Verificar si es un número válido
-        if (isNaN(nuevoValor)) {
-            alert("Por favor, ingrese un número válido.");
+    
+        console.log("🔹 Nuevo valor ingresado (crudo):", nuevoValor);
+    
+        // Limpiar separadores de miles y convertir a número decimal correcto
+        nuevoValor = nuevoValor.replace(/\./g, '').replace(',', '.');
+        nuevoValor = parseFloat(nuevoValor) || 0;
+    
+        console.log("✅ [Parseado correctamente] Nuevo valor:", nuevoValor);
+    
+        if (isNaN(nuevoValor) || nuevoValor < 0) {
+            alert("❌ Error: Ingrese un número válido.");
             return;
         }
-
-        console.log("Nuevo valor ingresado:", nuevoValor);
-        console.log("Saldo disponible:", saldos);
-
-        if (nuevoValor <= saldos && nuevoValor >= 0) {
-            let totalActual = parseFloat(document.form2.totalc.value);
+    
+        if (nuevoValor <= saldos) {
+            let totalActual = parseFloat(document.form2.totalc.value.replace(/\./g, '').replace(',', '.')) || 0;
             let nuevoTotal = totalActual - valorActual + nuevoValor;
-
+    
+            console.log("🔹 Total actual:", totalActual);
+            console.log("🔹 Nuevo total calculado:", nuevoTotal);
+    
             if (nuevoTotal >= 0) {
                 valoresp[posicion].value = nuevoValor;
+                console.log("✅ [Después de asignar] dvalores[" + posicion + "] =", valoresp[posicion].value);
+    
+                // Actualizar la base sin modificar su formato
+                document.getElementById('base').value = nuevoValor;
+    
+                // ⚡ Recalcular sin modificar `dvalores[]`
+                recalcularBases();
                 recalcularegreso();
             } else {
                 alert(`El nuevo total ${nuevoTotal} supera el saldo disponible.`);
@@ -259,6 +274,8 @@ function redirpdf(pagina,pdf)
             alert(`El valor ingresado (${nuevoValor}) es inválido. Debe estar entre 0 y ${saldos}.`);
         }
     }
+    
+    
 function recalcularegreso()
 {
 	debs=0;

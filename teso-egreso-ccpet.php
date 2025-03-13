@@ -265,8 +265,41 @@ date_default_timezone_set("America/Bogota");
 			document.form2.valorcheque.value = valorc;
 			document.form2.valoregreso.value = valorp;
 			document.form2.valorretencion.value = descuentos;
+            recalcularBases();
 			document.form2.submit();
 		}
+        function recalcularBases() {
+            let baseInput = document.getElementById("base").value;
+            
+            // 🔥 Convertir correctamente sin errores de formato
+            let nuevaBase = parseFloat(baseInput.replace(/\./g, '').replace(',', '.')) || 0;
+
+            console.log("Base original:", baseInput);
+            console.log("Base convertida:", nuevaBase);
+
+            if (isNaN(nuevaBase) || nuevaBase <= 0) {
+                console.warn("Valor de base inválido:", baseInput);
+                return;
+            }
+
+            let inputsBases = document.querySelectorAll("[id^='input_base_']");
+            let inputsPorcentajes = document.getElementsByName("dporcentajes[]");
+
+            inputsBases.forEach((input, index) => {
+                let porcentaje = parseFloat(inputsPorcentajes[index].value) || 0;
+                let nuevaBaseRetencion = ((nuevaBase * porcentaje) / 100).toFixed(0);
+
+                // ✅ Solo actualizar bases y retenciones, NO tocar dvalores[]
+                document.getElementById('dbases_' + index).value = nuevaBase;
+                input.value = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(nuevaBase);
+                document.getElementById('ddesvalores_' + index).value = nuevaBaseRetencion;
+                document.getElementById('span_valor_' + index).innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(nuevaBaseRetencion);
+            });
+
+            actualizarTotal();
+        }
+
+
 		function pdf() {
 			document.form2.action = "pdfcxp.php";
 			document.form2.target = "_BLANK";
@@ -427,6 +460,78 @@ date_default_timezone_set("America/Bogota");
 			fecArray = fecha.split('/');
 			document.getElementById('vigencia').value = fecArray[2];
 		}
+
+        /* function calcularValor(index) {
+            let baseInput = document.getElementById('input_base_' + index);
+            let base = parseFloat(baseInput.value.replace(/\./g, '').replace(',', '.')) || 0;
+            let porcentaje = parseFloat(document.getElementsByName('dporcentajes[]')[index].value) || 0;
+            
+            // Calcular nuevo valor
+            let nuevoValor = Math.round((base * porcentaje) / 100);
+
+            // Actualizar el input hidden y mostrar valor formateado
+            document.getElementById('dbases_' + index).value = base;
+            document.getElementById('ddesvalores_' + index).value = nuevoValor;
+            document.getElementById('span_valor_' + index).innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(nuevoValor);
+
+            actualizarTotal();
+        } */
+
+        function calcularValor(index) {
+            let baseInput = document.getElementById('input_base_' + index);
+            let base = parseFloat(baseInput.value.replace(/\./g, '')) || 0;
+            let porcentaje = parseFloat(document.getElementsByName('dporcentajes[]')[index].value) || 0;
+
+            // Calcular nuevo valor y redondear al peso más cercano
+            let nuevoValor = Math.round((base * porcentaje) / 100);
+
+            // Actualizar el input hidden manteniendo la base con decimales
+            document.getElementById('dbases_' + index).value = base.toFixed(2);
+            document.getElementById('ddesvalores_' + index).value = nuevoValor;
+
+            // Mostrar valores formateados
+            document.getElementById('input_base_' + index).value = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(base);
+            document.getElementById('span_valor_' + index).innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(nuevoValor);
+
+            actualizarTotal();
+        }
+
+        /* function actualizarTotal() {
+            let total = 0;
+            let inputs = document.querySelectorAll("[id^='ddesvalores_']");
+            inputs.forEach(input => total += parseFloat(input.value) || 0);
+
+            document.form2.totaldes.value = total;
+            document.form2.valorretencion.value = total;
+            document.getElementById("total_retencion").innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(total);
+        } */
+
+        function actualizarTotal() {
+            let totalRetenciones = 0;
+            let descuentos = document.querySelectorAll("[id^='ddesvalores_']");
+
+            descuentos.forEach((descuento) => {
+                totalRetenciones += parseFloat(descuento.value.replace(',', '.')) || 0;
+            });
+
+            let valorEgreso = parseFloat(document.getElementById("valoregreso").value.replace(',', '.')) || 0;
+            let valorCheque = valorEgreso - totalRetenciones;
+
+            document.getElementById("total_retencion").innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(totalRetenciones);
+            document.getElementById("valorcheque").value = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2 }).format(valorCheque);
+
+            document.form2.totaldes.value = totalRetenciones;
+            document.form2.valorretencion.value = totalRetenciones;
+            document.form2.valorcheque.value = valorCheque;
+        }
+
+        function soloNumeros(event) {
+            let charCode = event.which ? event.which : event.keyCode;
+            if (charCode !== 44 && charCode !== 46 && (charCode < 48 || charCode > 57)) {
+                return false;
+            }
+            return true;
+        }
 	</script>
 </head>
 
@@ -1635,51 +1740,75 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							?>
 						</table>
 						<table class="inicio" style="overflow:scroll">
-							<tr>
-								<td class="titulos">Descuento</td>
-								<td class="titulos">%</td>
-								<td class="titulos">Valor</td>
-								<td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='eliminad'
-										id='eliminad'></td>
-							</tr>
-							<?php
-							$totaldes = 0;
-							if (isset($_POST['ddescuentos'])) {
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
-									echo "
-									<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
-									<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
-									<input type='hidden' name='dporcentajes[]' value='" . $_POST['dporcentajes'][$x] . "'>
-									<input type='hidden' name='ddesvalores[]' value='" . ($_POST['ddesvalores'][$x]) . "'>
-									<input type='hidden' name='dmanual[]' value='" . ($_POST['dmanual'][$x]) . "'>
-									<tr>
-										<td class='saludo2'>" . $_POST['dndescuentos'][$x] . "</td>
-										<td class='saludo2'>" . $_POST['dporcentajes'][$x] . "</td>
-										<td class='saludo2'>" . number_format($_POST['ddesvalores'][$x], 2) . "</td>
-										<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
-									</tr>";
+                            <tr>
+                                <td class="titulos">Descuento</td>
+                                <td class="titulos">%</td>
+                                <td class="titulos">Base</td>
+                                <td class="titulos">Valor</td>
+                                <td class="titulos2">
+                                    <img src="imagenes/del.png">
+                                    <input type='hidden' name='eliminad' id='eliminad'>
+                                </td>
+                            </tr>
+                            <?php
+                            $totaldes = 0;
+                            if (isset($_POST['ddescuentos'])) {
+                                for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+                                    // Obtener los valores originales
+                                    $porcentaje = $_POST['dporcentajes'][$x];
+                                    //$valorRetencion = $_POST['ddesvalores'][$x]; 
+                                    $baseOriginal = round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
+                                    $base = $_POST['dbases'][$x] ?? $baseOriginal; // Si ya fue editada, mantener el valor
+                                    $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
+                        
+                                    // Formateo de valores
+                                    $baseFormateada = number_format($base, 2, ',', '.');
+                                    $valorFormateado = number_format($valorRetencion, 2, ',', '.');
+                        
+                                    echo "
+                                    <input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
+                                    <input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "'>
+                                    <input type='hidden' name='dporcentajes[]' value='$porcentaje'>
+                                    <input type='hidden' name='ddesvalores[]' id='ddesvalores_$x' value='$valorRetencion'>
+                                    <input type='hidden' name='dmanual[]' value='" . $_POST['dmanual'][$x] . "'>
+                                    <input type='hidden' name='dbases[]' id='dbases_$x' value='$base'>
+                        
+                                    <tr>
+                                        <td class='saludo2'>" . $_POST['dndescuentos'][$x] . "</td>
+                                        <td class='saludo2'>" . $porcentaje . "%</td>
+                                        <td class='saludo2'>
+                                            <input type='text' id='input_base_$x' value='$baseFormateada' style='width:100px; text-align:right;' 
+                                                onblur='calcularValor($x)' onkeypress='return soloNumeros(event)'>
+                                        </td>
+                                        <td class='saludo2'>
+                                            <span id='span_valor_$x'>$valorFormateado</span>
+                                        </td>
+                                        <td class='saludo2'>
+                                            <a href='#' onclick='eliminard($x)'>
+                                                <img src='imagenes/del.png'>
+                                            </a>
+                                        </td>
+                                    </tr>";
+                                    
+                                    $totaldes += $valorRetencion;
+                                }
+                            }
 
-									$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
-								}
-							}
-							if (isset($totaldes)) {
-								$_POST['valorretencion'] = $totaldes;
-								echo "
-								<script>
-									document.form2.totaldes.value='$totaldes';
-									document.form2.valorretencion.value='$totaldes';
-								</script>";
-								echo "<tr>
-									<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
-									<td class='saludo1'>
-										". number_format($totaldes, 2) . "
-									</td>
-									<td></td>
-								</tr>";
-							}
-							$_POST['valorcheque'] = doubleVal($_POST['valoregreso']) - doubleVal($_POST['valorretencion']);
-							?>
-						</table>
+                            $_POST['valorretencion'] = $totaldes;
+                            echo "
+                            <script>
+                                document.form2.totaldes.value='$totaldes';
+                                document.form2.valorretencion.value='$totaldes';
+                            </script>";
+
+                            echo "<tr>
+                                <td colspan='3' style='font-size:18px; text-align: center; color:gray !important;' class='saludo1'>TOTAL:</td>
+                                <td class='saludo1' id='total_retencion'>" . number_format($totaldes, 2, ',', '.') . "</td>
+                                <td></td>
+                            </tr>";
+                            $_POST['valorcheque'] = doubleVal($_POST['valoregreso']) - doubleVal($_POST['valorretencion']);
+                            ?>
+                        </table>
 					</div>
 				</div>
 				<div class="tab">
@@ -2523,7 +2652,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$sqlr = "insert into tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) values ($idorden,'" . $_POST['ddescuentos'][$x] . "','" . $_POST['dmanual'][$x] . "')";
 							mysqli_query($linkbd_V7, $sqlr);
 
-							$sqlr = "insert into tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto) values ('" . $_POST['ddescuentos'][$x] . "',$idorden,'" . $_POST['dporcentajes'][$x] . "'," . $_POST['ddesvalores'][$x] . ",'S','$causacion','$estado')";
+							$sqlr = "insert into tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto,base) values ('" . $_POST['ddescuentos'][$x] . "',$idorden,'" . $_POST['dporcentajes'][$x] . "'," . $_POST['ddesvalores'][$x] . ",'S','$causacion','$estado', '" . $_POST['dbases'][$x] . "')";
 
 
 							if (!mysqli_query($linkbd_V7, $sqlr)) {
