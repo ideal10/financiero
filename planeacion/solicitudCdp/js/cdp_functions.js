@@ -629,7 +629,10 @@ var app = new Vue({
                 }
             } 
             
-            if (parseFloat(this.saldo) < parseFloat(this.valor)) {
+            let saldo = parseFloat(this.saldo);
+            let valor = parseFloat(this.valor);
+
+            if (saldo < valor) {
                 Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
                 return false;
             }
