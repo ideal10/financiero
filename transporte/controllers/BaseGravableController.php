@@ -30,38 +30,40 @@
                 $this->delete("DELETE FROM trans_base_gravable WHERE tipo = $tipo AND vigencia = $intVigencia");
                 //Formatos
                 for ($i=4; $i <= $lastRow ; $i++) {
-                    $id = strClean($sheet->getCell("A$i")->getValue());
-                    $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B$i")->getValue()))));
-                    $clase = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("C$i")->getValue()))));
                     $marca = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("D$i")->getValue()))));
-                    $linea = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("E$i")->getValue()))));
-                    $cilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F$i")->getValue()))));
-                    $capacidad = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("G$i")->getValue()))));
-                    $pasajeros = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("H$i")->getValue()))));
+                    if($marca !=""){
+                        $clase = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("C$i")->getValue()))));
+                        $id = strClean($sheet->getCell("A$i")->getValue());
+                        $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B$i")->getValue()))));
+                        $linea = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("E$i")->getValue()))));
+                        $cilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F$i")->getValue()))));
+                        $capacidad = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("G$i")->getValue()))));
+                        $pasajeros = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("H$i")->getValue()))));
 
 
-                    $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
-                    $colModelo = "I";
-                    for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
-                        $modelo = $sheet->getCell($colModelo."3")->getValue();
-                        $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
-                        if($modelo!="" && $valor!=""){
-                            $data = array(
-                                "id"=>$id,
-                                "tipo"=>$arrTablas[0]['id'],
-                                "clase"=>$arrTablas[1]['id'],
-                                "marca"=>$arrTablas[5]['id'],
-                                "linea"=>$arrTablas[6]['id'],
-                                "cilindraje"=>$arrTablas[2]['id'],
-                                "capacidad"=>$arrTablas[4]['id'],
-                                "pasajeros"=>$arrTablas[3]['id'],
-                                "modelo"=>$modelo,
-                                "valor"=>$valor,
-                                "vigencia"=>$intVigencia
-                            );
-                            array_push($arrData,$data);
+                        $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
+                        $colModelo = "I";
+                        for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
+                            $modelo = $sheet->getCell($colModelo."3")->getValue();
+                            $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
+                            if($modelo!="" && $valor!=""){
+                                $data = array(
+                                    "id"=>$id,
+                                    "tipo"=>$arrTablas[0]['id'],
+                                    "clase"=>$arrTablas[1]['id'],
+                                    "marca"=>$arrTablas[5]['id'],
+                                    "linea"=>$arrTablas[6]['id'],
+                                    "cilindraje"=>$arrTablas[2]['id'],
+                                    "capacidad"=>$arrTablas[4]['id'],
+                                    "pasajeros"=>$arrTablas[3]['id'],
+                                    "modelo"=>$modelo,
+                                    "valor"=>$valor,
+                                    "vigencia"=>$intVigencia
+                                );
+                                array_push($arrData,$data);
+                            }
+                            $colModelo++;
                         }
-                        $colModelo++;
                     }
 
                 }
