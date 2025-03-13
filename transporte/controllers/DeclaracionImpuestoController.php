@@ -97,6 +97,10 @@
         }
         public function getImpuesto(){
             if(!empty($_SESSION)){
+                $arrBaseVigencias = $this->selectVigencias();
+                $arrSalarioVigencias = $this->selectSalarioVigencias();
+                $intVigenciaSalarioMinima = $arrSalarioVigencias[count($arrSalarioVigencias)-1]['vigencia'];
+                $intVigenciaMinima = $arrBaseVigencias[count($arrBaseVigencias)-1]['nombre'];
                 $objFechaActual = new DateTime("now");
                 $intVigenciaActual = date_format($objFechaActual,"Y");
                 $intMesActual = date_format($objFechaActual,"n");
@@ -104,6 +108,7 @@
                 $request = $this->selectPlaca($arrData['placa']);
                 $strFecha = strClean($_POST['fecha']);
                 $objFechaPago = new DateTime(strClean($strFecha));
+                $intAvaluoActual = 0;
                 if(!empty($request)){
                     if($request['fecha_tramite'] != "" ){
                         $objFechaTramite = new DateTime($request['fecha_tramite']);
@@ -121,7 +126,7 @@
                             $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
                             if(empty($arrPagas)){
 
-                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo']);
+                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima,$intAvaluoActual);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
                                 $intAvaluo = round($intAvaluo);
@@ -132,23 +137,27 @@
 
                                 $intImpuestoDesc = 0;
                                 $intSancion = 0;
-                                //Calculo de mora
+
                                 $intSemaforizacion = 0;
                                 $intDiasMora = 0;
                                 $intInteresMora = 0;
 
+                                //Calculo impuesto vigencia de matrícula
                                 if($intVigenciaTramite == $intVigencia){
                                     $diff = $objFechaTramite->diff(new DateTime($intVigencia."-12-31"));
                                     $intDiasImpuesto = $diff->days;
                                     $intImpuesto = round($intImpuesto/365);
                                     $intImpuesto = $intImpuesto*$intDiasImpuesto;
                                 }
+                                //Calculo de sancion
                                 if($intVigenciaActual != $intVigencia){
                                     $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                    $intSancion = $this->selectSancion($intVigencia+1,$intImpuesto);
+                                    $intSancion = $this->selectSancion($intVigencia+1,$intImpuesto,$intVigenciaSalarioMinima);
                                 }
+                                //Calculo impuesto actual
                                 if($intVigenciaActual == $intVigencia){
+                                    $intAvaluoActual = $intAvaluo;
                                     $intDescuento = $this->selectDescuento($strFecha);
                                     $intImpuestoDesc = round($intImpuesto*$intDescuento);
                                 }
