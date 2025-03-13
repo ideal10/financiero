@@ -9,6 +9,7 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             txtNombre:"",
+            txtPorcentaje:0,
             txtFecha:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
             arrCentros:[],
             arrCuentas: [],
@@ -42,7 +43,7 @@ var app = new Vue({
     },
     methods: {
         save: async function(){
-            if(this.txtNombre =="" || app.arrDetalles.length == 0){
+            if(this.txtNombre == "" || this.txtPorcentaje == "" || app.arrDetalles.length == 0){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
                 return false;
             }
@@ -60,6 +61,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","set");
                     formData.append("nombre",app.txtNombre);
+                    formData.append("porcentaje",app.txtPorcentaje);
                     formData.append("data",JSON.stringify(app.arrDetalles));
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("tipo",app.txtTipo);
@@ -139,6 +141,7 @@ var app = new Vue({
                 this.selectCentro = this.arrCentros[0].codigo;
                 this.txtConsecutivo = objData.data.codigo;
                 this.txtNombre = objData.data.nombre;
+                this.txtPorcentaje = objData.data.porcentaje;
                 this.arrConsecutivos = objData.consecutivos;
                 const detalle = objData.data.detalle;
                 if(detalle.length > 0){

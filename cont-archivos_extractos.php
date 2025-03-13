@@ -86,7 +86,7 @@
 					</tr>
 					<tr>
 						<th class="tamano01" style='width:2cm;'>Saldo:</th>
-						<th style="width:20%"><input type="search" name="saldoext" id="saldoext" style="width:100%" value="<?php echo $_POST['saldoext'];?>" autocomplete="off" onchange="validarsaldo();"></th>
+						<th style="width:20%"><input type="number" name="saldoext" id="saldoext" style="width:100%" value="<?php echo $_POST['saldoext'];?>" autocomplete="off" onchange="validarsaldo();"></th>
 						<th class="tamano01" style='width:2cm;'>Extracto:</th>
 						<th><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'];?>" readonly class="tamano02"/></th>
 						<th>
