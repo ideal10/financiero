@@ -92,7 +92,7 @@
 							<label class="form-label" for="">Nombre <span class="text-danger fw-bolder">*</span>:</label>
 							<input type="text" v-model="txtNombre">
 						</div>
-						<div class="form-control">
+						<div class="form-control w-25">
 							<label class="form-label" for="">Porcentaje <span class="text-danger fw-bolder">*</span>:</label>
 							<input type="text" v-model="txtPorcentaje">
 						</div>
