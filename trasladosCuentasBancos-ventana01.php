@@ -97,6 +97,8 @@
 				$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit INNER JOIN cuentasnicsp AS T3 ON T3.cuenta = T1.cuenta WHERE T1.estado = 'S' $crit1 $crit2";
 				if($_POST['tipotras'] == 1){ 
 					$resp = mysqli_query($linkbd,$sqlr);
+				} else if($_POST['ncuenta'] == '1'){
+					$resp = mysqli_query($linkbd,$sqlr);
 				} else {
 					$sqlcx = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE codigo = '".$_POST['conex']."' ";
 					$rescx = mysqli_query($linkbd, $sqlcx);
