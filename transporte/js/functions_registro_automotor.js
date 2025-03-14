@@ -14,6 +14,8 @@ var app = new Vue({
             municipioCod: '',
             propietarioDocument: '',
             propietarioName: '',
+            facturaCompra: [],
+            urlFacturaCompra: '',
 
             /* Caracterizacion de vehiculo */
             tipoId: '0',
@@ -193,6 +195,9 @@ var app = new Vue({
             this.servicioId = objData.data.tipo_servicio_id;
             this.estado = objData.data.estado;
             this.intAvaluo = objData.data.avaluo;
+            if (objData.data.factura_compra != "") {
+                this.urlFacturaCompra = "informacion/proyectos/temp/" + objData.data.factura_compra;
+            }
         },
 
         getBotones:function(){
@@ -429,6 +434,18 @@ var app = new Vue({
             }
         },
 
+        previewImages(event) {
+            this.facturaCompra = [];
+
+            const file = event.target.files[0];
+
+            if ((file && file.type.startsWith('image/')) || (file && file.type.startsWith('application/pdf'))) {
+                this.facturaCompra = file;
+            } else {
+                Swal.fire("Atención!","El archivo seleccionado no es una imagen o pdf.","warning");
+            }
+        },
+
         async save () {
             /* Validacion datos basicos */
             if (this.dateTramite == "" || this.placa == "" || this.departamentoCod == "" || this.municipioCod == "" || this.propietarioDocument == "" || this.propietarioName == "") {
@@ -483,7 +500,7 @@ var app = new Vue({
             formData.append("servicio_id", this.servicioId);
             formData.append("empresa_vinculadora", this.empresaVinculadora);
             formData.append("avaluo", this.intAvaluo);
-
+            formData.append("factura_compra", this.facturaCompra);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -569,6 +586,7 @@ var app = new Vue({
             formData.append("servicio_id", this.servicioId);
             formData.append("empresa_vinculadora", this.empresaVinculadora);
             formData.append("avaluo", this.intAvaluo);
+            formData.append("factura_compra", this.facturaCompra);
 
             Swal.fire({
                 title:"¿Estás segur@ de actualizar?",
@@ -602,6 +620,8 @@ var app = new Vue({
         clearForm() {
             this.claseId = this.claseName = this.marcaId = this.marcaName = this.lineaId = this.lineaName = "";
         },
+
+
 
         /* Formatos */
         formatFecha: function(fecha) {

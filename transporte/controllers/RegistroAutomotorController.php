@@ -111,7 +111,8 @@
                     "numero_vin" => $_POST["numero_vin"],
                     "servicio_id" => $_POST["servicio_id"],
                     "empresa_vinculadora" => $_POST["empresa_vinculadora"],
-                    "avaluo"=>doubleval($_POST['avaluo'])
+                    "avaluo"=>doubleval($_POST['avaluo']),
+                    "factura_compra" => $_FILES["factura_compra"]
                 ];
 
                 $resp = $this->insertRegistroAutomotor($data);
@@ -210,7 +211,8 @@
                     "numero_vin" => $_POST["numero_vin"],
                     "tipo_servicio_id" => $_POST["servicio_id"],
                     "empresa_vinculadora" => $_POST["empresa_vinculadora"],
-                    "avaluo"=>doubleval($_POST['avaluo'])
+                    "avaluo"=>doubleval($_POST['avaluo']),
+                    "factura_compra" => $_FILES["factura_compra"]
                 ];
 
                 $id = $this->InsertEditRegistroAutomotor($data);
