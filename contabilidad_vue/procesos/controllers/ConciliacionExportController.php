@@ -16,7 +16,7 @@
 					$strType = $_POST['type'];
 					$arrData = json_decode($_POST['data'],true);
 					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'];});
+					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "" && !$e['is_show'] ;});
 					$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 					$arrFechaFinal = explode("-",$_POST['fecha_final']);
 					$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -455,8 +455,8 @@
 				$strType = $_POST['type'];
 				$arrData = json_decode($_POST['data'],true);
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'];});
-				$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
+				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "" && !$e['is_show'] ;});
+                $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 				$arrFechaFinal = explode("-",$_POST['fecha_final']);
 				$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 				$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
@@ -472,7 +472,7 @@
 				$floatDebitoConciliado = floatval($_POST['debito_conciliado']);
 				$floatDebitoNoConciliado = floatval($_POST['debito_noconciliado']);
 				$arrNotas = selectNotas_all($strCuenta, $_POST['fecha_inicial'], $_POST['fecha_final']);
-				
+
 				$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
 				$pdf->SetDocInfoUnicode (true);
 				// set document information
