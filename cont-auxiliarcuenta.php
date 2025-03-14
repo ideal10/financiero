@@ -44,7 +44,7 @@
 			function buscacta(e){if (document.form2.cuenta.value!=""){document.form2.bc.value='1';document.form2.submit();}}
 			function excell()
 			{
-				document.form2.action="cont-auxiliarcuentaexcel.php";
+				document.form2.action="cont-auxiliarcuentaexcel_new.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
 				document.form2.action="";
@@ -385,7 +385,8 @@
 	  						}	*/
   							echo "
 							<tr>
-								<td class='saludo3'><input type='hidden' name='cuentas[]' value='$row[4]'><input type='hidden' name='ncuentas[]' value='$nc'><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
+								<td class='saludo3'><input type='hidden' name='cuentas[]' value='$row[4]'><input type='hidden' name='ncuentas[]' value='$nc'>
+                                <input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
 								<td class='saludo3'><input type='hidden' name='tipocomps[]' value='$row2[1]'>$row2[1]</td>
 								<td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[0]'>$row[0]</td>
 								<td class='saludo3'><input type='hidden' name='ccs[]' value='$row[6]'>$row[6]</td>
