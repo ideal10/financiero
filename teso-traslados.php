@@ -27,17 +27,19 @@ date_default_timezone_set("America/Bogota");
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 		<script>
-			function despliegamodal2(_valor,_num)
-				{
-					document.getElementById("bgventanamodal2").style.visibility = _valor;
-					if(_valor == "hidden"){
-						document.getElementById('ventana2').src = "";
-					} else {
-						switch(_num){
-							case '1':	document.getElementById('ventana2').src = "trasladosSSFactivos-ventana01.php";break;
-						}
+			function despliegamodal2(_valor, _num, tt = '', ncuenta = '', cc1 = '', cc2 = '', cuenta1 = '', conex = ''){
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){
+					document.getElementById('ventana2').src = "";
+				} else {
+					switch(_num){
+						case '1':	document.getElementById('ventana2').src = "trasladosSSFactivos-ventana01.php";break;
+						case '2':	let direcc =  "trasladosCuentasBancos-ventana01.php?tt=" + tt + "&ncuenta=" + ncuenta + "&cc1=" + cc1 + "&cc2=" + cc2 + "&cuenta1=" + cuenta1 + "&conex=" + conex;
+									document.getElementById('ventana2').src = direcc;
+									break;
 					}
 				}
+			}
 			function buscacta(e) {
 				if (document.form2.cuenta.value != "") {
 					document.form2.bc.value = '1';
@@ -359,29 +361,12 @@ date_default_timezone_set("America/Bogota");
 					<input type="hidden" id="ccnombre" name="ccnombre" value="<?php echo $_POST['ccnombre'] ?>">
 					<td class="textonew01">Cuenta Origen:</td>
 					<td colspan="2">
-						<select id="banco" name="banco" onChange="validar()" onKeyUp="return tabular(event,this)"
-							style="width:98%;">
-							<option value="">Seleccione....</option>
-							<?php
-							$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1, terceros AS T2, cuentasnicsp AS T3 WHERE T1.tercero = T2.cedulanit AND T1.estado = 'S' AND T3.cuenta = T1.cuenta";
-							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
-								if ($_POST['banco'] == $row[1]) {
-									echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-									$_POST['nbanco'] = $row[4];
-									$_POST['ter'] = $row[5];
-									$_POST['cb'] = $row[2];
-								} else {
-									echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
-								}
-							}
-							?>
-						</select>
+						<input type="text" id="bancov" name="bancov" value="<?php echo $_POST['bancov'] ?>" onKeyUp="return tabular(event,this)" style="width:98%;"  class='colordobleclik' onDblClick="despliegamodal2('visible','2','<?php echo $_POST['tipotras']?>','1');" readonly>
 					</td>
-					<td colspan="3"><input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco'] ?>"
-							style="width:100%;" readonly></td>
+					<td colspan="3"><input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco'] ?>" style="width:100%;" readonly></td>
 					<input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb'] ?>">
 					<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter'] ?>">
+					<input type="hidden"id="banco" name="banco"" value="<?php echo $_POST['banco'] ?>">
 				</tr>
 				<tr>
 					<td class="textonew01">CC Destino:</td>
@@ -420,78 +405,12 @@ date_default_timezone_set("America/Bogota");
 					<input type="hidden" id="ccnombre2" name="ccnombre2" value="<?php echo $_POST['ccnombre2'] ?>">
 					<td class="textonew01">Cuenta Destino:</td>
 					<td colspan="2">
-						<select id="banco2" name="banco2" onChange="validar()" onKeyUp="return tabular(event,this)"
-							style="width:98%;">
-							<option value="">Seleccione....</option>
-							<?php
-							if ($_POST['tipotras'] == 1) {
-								$sqlr = "
-										SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
-										FROM tesobancosctas AS T1
-										INNER JOIN terceros AS T2
-										ON T1.tercero = T2.cedulanit
-										INNER JOIN cuentasnicsp AS T3
-										ON T3.cuenta = T1.cuenta
-										WHERE T1.estado = 'S' ";
-								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
-									if ($_POST['banco2'] == $row[1]) {
-										if ($_POST['cc'] == $_POST['cc2']) {
-											if ($_POST['banco'] != $row[1]) {
-												echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-												$_POST['nbanco2'] = $row[4];
-												$_POST['cb2'] = $row[2];
-												$_POST['ter2'] = $row[5];
-											} else {
-												$_POST['nbanco2'] = '';
-												$_POST['cb2'] = '';
-												$_POST['ter2'] = '';
-											}
-										} else {
-											echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-											$_POST['nbanco2'] = $row[4];
-											$_POST['cb2'] = $row[2];
-											$_POST['ter2'] = $row[5];
-										}
-
-									} elseif ($_POST['cc'] == $_POST['cc2']) {
-										if ($_POST['banco'] != $row[1]) {
-											echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
-										}
-									} else {
-										echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
-									}
-								}
-							} else {
-								$linkmulti = conectar_Multi($_POST['baseext'], $_POST['usuariobase']);
-								$linkmulti->set_charset("utf8");
-								$sqlr = "
-										SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
-										FROM tesobancosctas AS T1
-										INNER JOIN terceros AS T2
-										ON T1.tercero = T2.cedulanit
-										INNER JOIN cuentasnicsp AS T3
-										ON T3.cuenta = T1.cuenta
-										WHERE T1.estado = 'S' ";
-								$res = mysqli_query($linkmulti, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
-									if ($_POST['banco2'] == $row[1]) {
-										echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-										$_POST['nbanco2'] = $row[4];
-										$_POST['cb2'] = $row[2];
-										$_POST['ter2'] = $row[5];
-									} else {
-										echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
-									}
-								}
-							}
-							?>
-						</select>
+						<input type="text" id="bancov2" name="bancov2" value="<?php echo $_POST['bancov2'] ?>" onKeyUp="return tabular(event,this)" style="width:98%;"  class='colordobleclik' onDblClick="despliegamodal2('visible','2','<?php echo $_POST['tipotras']?>', '2', '<?php echo $_POST['cc']?>', '<?php echo $_POST['cc2']?>', '<?php echo $_POST['banco'] ?>', '<?php echo $_POST['tipotrasext']?>');" readonly>
 					</td>
-					<td colspan="3"><input type="text" id="nbanco2" name="nbanco2" value="<?php echo $_POST['nbanco2'] ?>"
-							style="width:100%;" readonly></td>
+					<td colspan="3"><input type="text" id="nbanco2" name="nbanco2" value="<?php echo $_POST['nbanco2'] ?>" style="width:100%;" readonly></td>
 					<input type="hidden" id="cb2" name="cb2" value="<?php echo $_POST['cb2'] ?>">
 					<input type="hidden" id="ter2" name="ter2" value="<?php echo $_POST['ter2'] ?>">
+					<input type="hidden" id="banco2" name="banco2" value="<?php echo $_POST['banco2'] ?>">
 				</tr>
 				<tr>
 					<td class="textonew01" >Tipo Pago:</td>
