@@ -168,7 +168,14 @@
                 AND modelo = $intModelo  AND vigencia = $vigencia";
                 $request = $this->select($sql);
                 if(empty($request)){
-                    $request['valor'] = $intAvaluo/1000;
+                    if($intAvaluo == 0){
+                        $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+                        WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
+                        AND modelo = $intModelo  AND vigencia >= $intVigencia ORDER BY vigencia";
+                        $request = $this->select($sql);
+                    }else{
+                        $request['valor'] = $intAvaluo/1000;
+                    }
                 }
             }
             if($request['valor']==0){
