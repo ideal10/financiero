@@ -146,8 +146,8 @@
                                     <input type="text" v-model="objAuto.potencia" disabled>
                                 </div>
                                 <div class="form-control">
-                                    <label class="form-label m-0" for="">Tipo de público</label>
-                                    <input type="text" v-model="objAuto.publico" disabled>
+                                    <label class="form-label m-0" for="">Tipo de servicio</label>
+                                    <input type="text" v-model="objAuto.servicio" disabled>
                                 </div>
 
                             </div>
