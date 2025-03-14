@@ -123,8 +123,7 @@
                 LEFT JOIN trans_caracterizacion_servicio se ON se.id = au.tipo_servicio_id
                 WHERE au.placa = '{$request['placa']}'";
                 $arrAutomotor = $this->select($sqlAutomotor);
-                $arrTerceros = getTerceros();
-                $tercero = array_values(array_filter($arrTerceros,function($e)use($request){return $e['cedulanit'] == $request['propietario'];}))[0];
+                $tercero = getTercero($request['propietario']);
                 $arrAutomotor['departamento'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$arrAutomotor['dpto']}'")['nombre'];
                 $arrAutomotor['municipio'] = $this->select("SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$arrAutomotor['mnpio']}' and danedpto = '{$arrAutomotor['dpto']}'")['nombre'];
                 $arrAutomotor['departamento_tercero'] = $this->select("SELECT nombredpto as nombre FROM danedpto WHERE danedpto = '{$tercero['depto']}'")['nombre'];
