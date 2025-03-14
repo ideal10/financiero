@@ -123,9 +123,7 @@
                         foreach ($arrVigencias as $det) {
                             $intVigencia = $det;
                             $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
-                            $arrPagas = array_filter($arrCartera,function($e)use($intVigencia){return $intVigencia == $e;});
-                            if(empty($arrPagas)){
-
+                            if(!in_array($intVigencia,$arrCartera)){
                                 $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima,$intAvaluoActual);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;

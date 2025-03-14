@@ -149,27 +149,26 @@
             //Vigencia mínima, si no se encuentra la base gravable de la vigencia correspondiente, se utiliza la más cercana.
             $intVigencia = $intVigencia < $intVigenciaMinima ? $intVigenciaMinima : $intVigencia;
 
-
             //Modelo mínimo, si no se encuentra en la base gravable se utiliza el modelo más antiguo de la vigencia.
-            $sql = "SELECT min(modelo) as modelo FROM trans_base_gravable WHERE vigencia = $intVigencia";
+            $sql = "SELECT modelo FROM trans_base_gravable WHERE vigencia = $intVigencia ORDER BY modelo ASC limit 1";
             $intModeloMinimo = $this->select($sql)['modelo'];
             if($intModelo<=$intModeloMinimo){
                 $intModelo = $intModeloMinimo;
             }
 
-            $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+            $sql = "SELECT valor FROM trans_base_gravable
             WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
             AND modelo = $intModelo  AND vigencia = $intVigencia";
             $request = $this->select($sql);
             if(empty($request)){
                 $vigencia =$intVigencia+1;
-                $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+                $sql = "SELECT valor FROM trans_base_gravable
                 WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
                 AND modelo = $intModelo  AND vigencia = $vigencia";
                 $request = $this->select($sql);
                 if(empty($request)){
                     if($intAvaluo == 0){
-                        $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+                        $sql = "SELECT valor FROM trans_base_gravable
                         WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
                         AND modelo = $intModelo  AND vigencia >= $intVigencia ORDER BY vigencia";
                         $request = $this->select($sql);
@@ -180,7 +179,7 @@
             }
             if($request['valor']==0){
                 $intAvaluoActual = $intAvaluoActual/1000;
-                $sql = "SELECT coalesce(valor,0) as valor FROM trans_base_gravable
+                $sql = "SELECT valor FROM trans_base_gravable
                 WHERE clase_id = $intClase AND marca_id = $intMarca AND modelo = $intModelo
                 AND vigencia = $intVigencia AND cilindraje_id = $intCilindraje AND valor <= $intAvaluoActual ORDER BY valor DESC";
                 $request = $this->select($sql);
