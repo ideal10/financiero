@@ -40,7 +40,7 @@
 			<?php if($_POST['oculto'] == ""){$_POST['numpos'] = 0;$_POST['numres'] = 10;$_POST['nummul'] = 0;}?>
 			<table  class="inicio" >
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Cargo Administrativo</td>
+					<td class="titulos" colspan="4">:: Buscar Traslados SSF</td>
 					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
 				</tr>
 				<tr>
