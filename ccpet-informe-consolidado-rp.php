@@ -81,6 +81,12 @@
                             </select>
                         </div>
                         <div class="form-control">
+                            <label class="form-label">Vigencia del gasto:</label>
+                            <select v-model="selectVigencia">
+                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data.id">{{data.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
                             <label class="form-label">Tipo:</label>
                             <select v-model="selectTipo">
                                 <option value="">Todas</option>
