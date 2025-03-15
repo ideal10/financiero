@@ -319,6 +319,7 @@ date_default_timezone_set("America/Bogota");
 			pvig = parseInt(document.form2.pvigant.value);
 			document.form2.sumarbase.value = sumar + pvig;
 			document.getElementById("sumarbase2").value = sumar + pvig;
+            
 			resumar();
 		}
 
@@ -350,6 +351,7 @@ date_default_timezone_set("America/Bogota");
 			document.form2.valor.value = sumar;
 			document.form2.valoregreso.value = sumar;
 			document.form2.valorcheque.value = document.form2.valor.value - document.form2.valorretencion.value;
+            recalcularBases();
 			document.form2.submit();
 		}
 
@@ -1767,10 +1769,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
                                     // Obtener los valores originales
                                     $porcentaje = $_POST['dporcentajes'][$x];
-                                    //$valorRetencion = $_POST['ddesvalores'][$x]; 
+                                    
+                                    $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
                                     $baseOriginal = round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
                                     $base = $_POST['dbases'][$x] ?? $baseOriginal; // Si ya fue editada, mantener el valor
-                                    $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
+                                    
                         
                                     // Formateo de valores
                                     $baseFormateada = number_format($base, 2, ',', '.');
@@ -2636,17 +2639,32 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						//}
 						//****CUENTA POR PAGAR - DESTINO COMPRA
 						/* $sqlr="insert into tesoordenpago_almacen (id_orden,destino,vigencia) values ($idorden,'".$_POST['destino']."',$vigusu)";
-											 mysqli_query($linkbd_V7, $sqlr);
-											 //****** ORDEN PAGO BASES RETENCION ****
-											 for($x=0;$x<count($_POST['pcxp']);$x++)
-											 {
-												 $ch = esta_en_array($_POST['pagos'],$_POST['pcxp'][$x]);
-												 if($ch=='1')
-												 {
-													 $sqlr="insert into tesoordenpago_bases (id_orden,id_ordenbase,valor,vigencia) values ($idorden,".$_POST['pcxp'][$x].",".$_POST['pvalores'][$x].",'".$vigusu."')";
-													 mysqli_query($linkbd_V7, $sqlr);
-												 }
-											 } */
+                        mysqli_query($linkbd_V7, $sqlr); */
+                        //****** ORDEN PAGO BASES RETENCION ****
+                        for($x=0;$x<count($_POST['pcxp']);$x++)
+                        {
+                            $sec_presu = intval($_POST['dseccion_presupuestal'][0]);
+                            $sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '" . $_POST['dseccion_presupuestal'][0] . "')";
+                            $resCc = mysqli_query($linkbd_V7, $sqlrCc);
+                            $rowCc = mysqli_fetch_row($resCc);
+                            $cc = $rowCc[0];
+                            $cuentaAmortiacion = '1906040001';
+                            $ch = esta_en_array($_POST['pagos'],$_POST['pcxp'][$x]);
+                            if($ch=='1')
+                            {
+                                $sqlr="insert into tesoordenpago_bases (id_orden,id_ordenbase,valor,vigencia) values ($idorden,".$_POST['pcxp'][$x].",".$_POST['pvalores'][$x].",'".$vigusu."')";
+                                mysqli_query($linkbd_V7, $sqlr);
+
+                                $valorCred = doubleVal($_POST['pvalores'][$x]);
+                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $cuentaAmortiacion . "','" . $_POST['tercero'] . "','" . $cc . "','Amortizacion " . $_POST['dncuentas'][$x] . "','',0,'" . $valorCred . "','1','" . $_POST['vigencia'] . "')";
+									mysqli_query($linkbd_V7, $sqlr);
+
+                                $valorDeb = doubleVal($_POST['pvalores'][$x]);
+                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $_POST['cuentaDebito'][0] . "','" . $_POST['tercero'] . "','" . $cc . "','Amortizacion " . $_POST['dncuentas'][$x] . "',''," . $valorDeb . ",0,'1','" . $_POST['vigencia'] . "')";
+                                mysqli_query($linkbd_V7, $sqlr);
+
+                            }
+                        }
 
 						$causacion = "";
 						$estado = "";

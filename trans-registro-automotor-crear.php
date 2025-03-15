@@ -287,6 +287,15 @@
                                 <input type="text">
                             </div>
                         </div>
+
+                        <h2 class="titulos m-0">Cargue documentos (opcional)</h2>
+
+                        <div class="d-flex">
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Factura de compra</label>
+                                <input type="file" id="facturaCompra" accept="image/jpeg,image/png,image/x-eps,application/pdf" @change="previewImages">
+                            </div>
+                        </div>
                     </div>
                 </div>
 

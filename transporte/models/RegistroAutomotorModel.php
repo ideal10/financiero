@@ -157,7 +157,7 @@
             FROM trans_automotores AS automotor
             INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
             INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
-            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
+            LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
             LEFT JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
             LEFT JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
@@ -174,6 +174,7 @@
                 $row_municipio = $this->select($sql_municipio);
                 $row_automotores[$i]["nombre_municipio"] = $row_municipio["nom_mnpio"];
 
+                $row_automotores[$i]["nombre_marca"] = $row_automotores[$i]["nombre_marca"] == NULL ? "NA" : $row_automotores[$i]["nombre_marca"];
                 $row_automotores[$i]["nombre_linea"] = $row_automotores[$i]["nombre_linea"] == NULL ? "NA" : $row_automotores[$i]["nombre_linea"];
                 $row_automotores[$i]["nombre_cilindraje"] = $row_automotores[$i]["nombre_cilindraje"] == NULL ? "NA" : $row_automotores[$i]["nombre_cilindraje"];
                 $row_automotores[$i]["nombre_publico"] = $row_automotores[$i]["nombre_publico"] == NULL ? "NA" : $row_automotores[$i]["nombre_publico"];
@@ -239,7 +240,8 @@
             automotor.numero_vin,
             automotor.tipo_servicio_id,
             automotor.estado,
-            automotor.avaluo
+            automotor.avaluo,
+            automotor.factura_compra
             FROM trans_automotores AS automotor
             INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
             INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
@@ -347,7 +349,18 @@
         /* Insertar datos */
 
         public function insertRegistroAutomotor($data) {
-            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado,avaluo) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $name = "";
+            $sql = "INSERT INTO trans_automotores (placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado, avaluo, factura_compra) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            if (!empty($data["factura_compra"])) {
+                $factura_compra = $data["factura_compra"];
+                $arr_type = explode("/", $factura_compra["type"]);
+                $type = $arr_type[1];
+                $tmp_name = $data["factura_compra"]["tmp_name"];
+                $name = "factura_compra_placa_".$data["placa"].".".$type;
+                $destino = '../../informacion/proyectos/temp/'.$name;
+                move_uploaded_file($tmp_name, $destino);
+            }
 
             $values = [
                 "$data[placa]",
@@ -381,6 +394,7 @@
                 "$data[empresa_vinculadora]",
                 "S",
                 "$data[avaluo]",
+                "$name"
             ];
 
             $id = $this->insert($sql, $values);
@@ -394,6 +408,7 @@
         }
 
         public function InsertEditRegistroAutomotor($data) {
+            $name = "";
             $sql_automotor = "SELECT * FROM trans_automotores WHERE id = $data[id]";
             $row_automotor = $this->select($sql_automotor);
 
@@ -441,10 +456,27 @@
                 return false;
             }
 
+            if (!empty($data["factura_compra"])) {
+                if (!empty($row_automotor["factura_compra"])) {
+                    $archivo = '../../informacion/proyectos/temp/' . $row_automotor["factura_compra"];
+                    if (file_exists($archivo)) {
+                        unlink($archivo);
+                    }
+                }
+
+                $factura_compra = $data["factura_compra"];
+                $arr_type = explode("/", $factura_compra["type"]);
+                $type = $arr_type[1];
+                $tmp_name = $data["factura_compra"]["tmp_name"];
+                $name = "factura_compra_placa_".$data["placa"].".".$type;
+                $destino = '../../informacion/proyectos/temp/'.$name;
+                move_uploaded_file($tmp_name, $destino);
+            }
+
             $sql_delete = "DELETE FROM trans_automotores WHERE id = $data[id]";
             $this->delete($sql_delete);
 
-            $sql_insert = "INSERT INTO trans_automotores (id, placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado,avaluo) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql_insert = "INSERT INTO trans_automotores (id, placa, dpto, mnpio, fecha_tramite, propietario, tipo_id, clase_id, marca_id, linea_id, combustible_id, color, modelo, cilindraje_id, capacidad_carga, cantidad_pasajeros, potencia_hp, publico_id, carroceria_id, vehiculo_antiguo, blindaje, fecha_blindaje, desmonte_blindaje, fecha_desmonte, numero_motor, numero_chasis, numero_serie, numero_vin, tipo_servicio_id, empresa_vinculadora, estado, avaluo, factura_compra) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $data_insert = [
                 $data["id"],
@@ -479,6 +511,7 @@
                 "$data[empresa_vinculadora]",
                 "S",
                 "$data[avaluo]",
+                "$name"
             ];
             $request = $this->insert($sql_insert, $data_insert);
 

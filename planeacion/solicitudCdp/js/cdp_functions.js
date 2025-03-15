@@ -665,6 +665,7 @@ var app = new Vue({
             // this.valorTotalDet = parseFloat(this.valorTotalDet) + parseFloat(this.valor); 
             this.arrayDetalles.push(dataTemp);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+            this.valorTotalDet = this.valorTotalDet.toFixed(2);
             this.cuenta = '';
             this.saldo = this.saldo - this.valor;
             this.valor = "";
@@ -685,6 +686,7 @@ var app = new Vue({
             // this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+            this.valorTotalDet = this.valorTotalDet.toFixed(2);
         },
         
         /* Metodos para guardar o actualizar información */

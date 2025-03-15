@@ -108,25 +108,25 @@
                                 </select>
                             </div>
 
-                            <div class="form-control w-25">
-                                <label class="form-label m-0" for="">Por página:</label>
-                                <select class="text-center" v-model="selectPorPagina">
-                                    <option value="25">25</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="250">250</option>
-                                    <option value="500">500</option>
-                                    <option value="1000">1000</option>
-                                    <option value="">Todo</option>
-                                </select>
-                            </div>
-
-                            <div class="form-control justify-between text-center w-25">
-                                <label class="form-label m-0" for=""></label>
-                                
-                                    <button type="button" @click="getDataSearch()" class="btn btn-primary">Buscar</button>
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Por página:</label>
+                                    <select class="text-center" v-model="selectPorPagina">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="250">250</option>
+                                        <option value="500">500</option>
+                                        <option value="1000">1000</option>
+                                        <option value="">Todo</option>
+                                    </select>
                                 </div>
-                            </div>
+
+                                <div class="form-control justify-between text-center w-25">
+                                    <label class="form-label m-0" for=""></label>
+                                    
+                                        <button type="button" @click="getDataSearch()" class="btn btn-primary">Buscar</button>
+                                    </div>
+                                </div>
                         </div>
                     </div>                       
                 </div>

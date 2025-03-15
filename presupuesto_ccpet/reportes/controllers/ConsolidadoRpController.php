@@ -23,7 +23,8 @@
                 $strArea = strClean($_POST['area']);
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
-                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo);
+                $strVigencia = strClean($_POST['vigencia']);
+                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
                 $total = count($arrDatos);
                 $totalSaldo = 0;

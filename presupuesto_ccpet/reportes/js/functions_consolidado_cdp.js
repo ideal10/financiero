@@ -10,11 +10,21 @@ var app = new Vue({
             selectDependencia:"",
             selectTipo:"",
             selectArea:"",
+            selectVigencia:"",
             arrDependencias:[],
             arrAreas:[],
             arrTipos:[],
             arrInfo:[],
             arrTotal:[],
+            arrVigencias:[
+                {id:"",nombre:"Todas"},
+                {id:1,nombre:"1 - Vigencia actual"},
+                {id:2,nombre:"2 - Reservas"},
+                {id:3,nombre:"3 - Cuentas por pagar"},
+                {id:4,nombre:"4 - Vigencias futuras - vigencia actual"},
+                {id:5,nombre:"5 - Vigencias futuras - reservas"},
+                {id:6,nombre:"6 - Vigencias futuras - cuentas por pagar"},
+            ]
         }
     },
     mounted(){
@@ -38,6 +48,7 @@ var app = new Vue({
             formData.append("area",this.selectArea);
             formData.append("dependencia",this.selectDependencia);
             formData.append("tipo",this.selectTipo);
+            formData.append("vigencia",this.selectVigencia);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -61,6 +72,7 @@ var app = new Vue({
             addField("action","excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("vigencia",this.arrVigencias[this.selectVigencia].nombre);
             addField("area",JSON.stringify(app.arrAreas.filter(function(e){return e.codigo == app.selectArea})[0]));
             addField("dependencia",JSON.stringify(app.arrDependencias.filter(function(e){return e.codigo == app.selectDependencia})[0]));
             addField("tipo",JSON.stringify(app.arrTipos.filter(function(e){return e.codigo == app.selectTipo})[0]));

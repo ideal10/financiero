@@ -310,9 +310,11 @@
         UNION SELECT cuenta_cred 
         FROM tesoordenpago_cuenta 
         WHERE id_orden = $consecutivo
+        UNION 
+        SELECT '1906040001'
     ) 
     GROUP BY cuenta, detalle
-    ORDER BY cuenta ASC";
+    ORDER BY id_det ASC";
 
     $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
 

@@ -121,7 +121,7 @@
                                 <td class="text-center">{{data.id}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
                                 <td class="text-center">{{data.placa}}</td>
-                                <td class="text-center">{{data.propietario}}</td>
+                                <td>{{data.propietario}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td class="text-right">{{formatMoney(data.total)}}</td>
                                 <td class="text-center">

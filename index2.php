@@ -341,6 +341,7 @@
 
 					insertFuncionesAuditoria("trans_funciones",["Registro automotor"]);
 					insertFuncionesAuditoria("trans_funciones",["Recaudo impuesto"]);
+					insertFuncionesAuditoria("teso_funciones",["Devolucion comision"]);
 				?>
 			</form>
 		</div>
