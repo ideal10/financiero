@@ -56,7 +56,7 @@
                     <tr><?php menu_desplegable("teso");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="teso-devolucion-comision-crear">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='teso-devolucion-comision-crear'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
@@ -130,7 +130,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrDataSearch" :key="index" class="text-center">
+                            <tr v-for="(data,index) in arrDataSearch" :key="index" class="text-center" @dblclick="window.location.href='teso-devolucion-comision-visualizar?id='+data.id">
                                 <td>{{ data.id }}</td>
                                 <td>{{ formatFecha(data.fecha) }}</td>
                                 <td>{{ data.cod_obligacion }}</td>
@@ -143,7 +143,7 @@
                                         {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Reversado") }}
                                     </span>
                                 </td>
-                                <td v-show="data.fecha > fechaBloqueo && data.estado == 'S' ">
+                                <td v-show="data.fecha > fechaBloqueo && data.estado == 'S'">
                                     <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaDoc(index, data.id, data.fecha)">Anular</button>
                                 </td>
                             </tr>

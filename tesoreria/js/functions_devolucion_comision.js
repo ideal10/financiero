@@ -1,4 +1,5 @@
 const URL = "tesoreria/controllers/DevolucionComisionController.php";
+const URLPDF = "tesoreria/controllers/DevolucionComisionExportController.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -102,13 +103,12 @@ var app = new Vue({
         async getDataView() {
             this.id = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
-            formData.append("action","visualizar");
+            formData.append("action","getDataView");
             formData.append("consecutivo",this.id);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVisualizar = objData.data;
-            this.arrDesagregacion = objData.items;
             this.arrConsecutivos = objData.consecutivos;
             this.isLoading = false;
         },
@@ -237,8 +237,8 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.reload();
-                                // window.location.href="trans-registro-automotor-editar"+'?id='+objData.id;
+                                // window.location.reload();
+                                window.location.href="teso-devolucion-comision-visualizar"+'?id='+objData.id;
                             },1500);
                         }
                     }
@@ -333,7 +333,7 @@ var app = new Vue({
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href="teso-visualizarLegalizacionComision"+'?id='+id;
+            window.location.href="teso-devolucion-comision-visualizar"+'?id='+id;
         },
 
         getBotones:function(){
@@ -358,10 +358,8 @@ var app = new Vue({
                 form.appendChild(input);
             }
 
-
             addField("action", "pdf");
             addField("data", JSON.stringify(this.arrVisualizar));
-            addField("items", JSON.stringify(this.arrDesagregacion));
             
             document.body.appendChild(form);
             form.submit();

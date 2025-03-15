@@ -55,6 +55,9 @@
                     //     throw new Exception("Error al guardar en Presupuesto.");
                     // }
             
+                    //Auditoria
+                    $this->create_auditoria("Crear", $id);
+
                     // Respuesta exitosa
                     $arrResponse = [
                         "status" => true,
@@ -104,6 +107,7 @@
                 $id = $_POST["id"];
 
                 $this->anulaDevolucion($id);
+                $this->create_auditoria("Anular", $id);
 
                 $arrResponse = [
                     "status" => true,
@@ -115,7 +119,15 @@
         }
 
         public function getInitialDataView() {
-
+            if(!empty($_SESSION)){
+                $id = $_POST["consecutivo"];
+                $arrResponse = array(
+                    "data" => $this->getDevolucionId($id),
+                    "consecutivos" => $this->getAllIds()
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
         }
     }
 
@@ -131,6 +143,8 @@
             $obj->getInitialDataSearch();   
         } else if ($accion == "anular") {
             $obj->anular();
+        } else if ($accion == "getDataView") {
+            $obj->getInitialDataView();
         }
     }
 ?>

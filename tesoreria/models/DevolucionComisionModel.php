@@ -140,5 +140,39 @@
             $this->update($sql_devolucion, ["N"]);
             $this->update($sql_contabilidad, ["0"]);
         }
+
+        public function getDevolucionId($id) {
+            $sql_devolucion = "SELECT devolucion.id, devolucion.fecha, devolucion.cod_obligacion, orden.tercero, 
+            devolucion.valor_obligacion, devolucion.valor_devolucion, devolucion.detalle, devolucion.estado, orden.conceptorden AS objeto,
+            devolucion.cuenta_bancaria
+            FROM teso_devolucion_comision AS devolucion 
+            INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
+            WHERE devolucion.id = $id";
+            $row_devolucion = $this->select($sql_devolucion);
+            
+            $row_devolucion["nombre_tercero"] = $row_devolucion["tercero"] . " - " . getNombreTercero($row_devolucion["tercero"]);
+            $row_devolucion["valor_obligacion"] = "$" . number_format($row_devolucion["valor_obligacion"], 2);
+            $row_devolucion["valor_devolucion"] = "$" . number_format($row_devolucion["valor_devolucion"], 2); 
+
+            $sql_banco = "SELECT tercero FROM tesobancosctas WHERE ncuentaban = '$row_devolucion[cuenta_bancaria]'";
+            $row_banco = $this->select($sql_banco);
+
+            $row_devolucion["nombre_banco"] = getNombreTercero($row_banco["tercero"]);
+
+            return $row_devolucion;
+        }
+
+        public function getAllIds() {
+            $sql = "SELECT id FROM teso_devolucion_comision";
+            $row = $this->select_all($sql);
+            return $row;
+        }
+
+        public function create_auditoria(string $accion, int $consecutivo) {
+            $sql_funcion = "SELECT id FROM teso_funciones WHERE nombre = 'Devolucion Comision'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("teso_auditoria","teso_funciones_id",$funcion["id"],$accion,$consecutivo);
+        }
     }
 ?>
