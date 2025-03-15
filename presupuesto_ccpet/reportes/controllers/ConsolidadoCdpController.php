@@ -21,9 +21,10 @@
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strArea = strClean($_POST['area']);
+                $strVigencia = strClean($_POST['vigencia']);
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
-                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo);
+                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
                 $total = count($arrDatos);
                 $totalCdp = 0;

@@ -14,6 +14,7 @@
         private $strVigenciaInicial;
         private $strVigenciaFinal;
         private $intVersion;
+        private $strVigencia;
 
         function __construct(){
             parent::__construct();
@@ -35,7 +36,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectData(string $strFechaInicial,string $strFechaFinal,string $strArea,string $strDependencia,string $strTipo){
+        public function selectData(string $strFechaInicial,string $strFechaFinal,string $strArea,string $strDependencia,string $strTipo,string $strVigencia){
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);
             $this->strFechaInicial = $strFechaInicial;
@@ -45,6 +46,7 @@
             $this->strArea = $strArea;
             $this->strDependencia = $strDependencia;
             $this->strTipo = $strTipo;
+            $this->strVigencia = $strVigencia;
 
             $sql = "SELECT DISTINCT cab.consvigencia as rp,
             cab.idcdp as cdp,
@@ -75,6 +77,7 @@
             WHERE COALESCE(det.area, '') LIKE '$this->strArea%'
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.cuenta LIKE '$this->strTipo%'
+            AND det.codigo_vigenciag LIKE '$this->strVigencia%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
             GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,

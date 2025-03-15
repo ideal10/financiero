@@ -34,10 +34,10 @@
 					':tipoComp' => $tipoComp
 				);
 			} else {
-				$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fechaf AND tiponota = 'G'";
+				//$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fechaf AND tiponota = 'G'";
+				$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta  AND tiponota = 'G'";
 				$params = array(
-					':cuenta' => $cuenta,
-					':fechaf' => $fechaf
+					':cuenta' => $cuenta
 				);
 			}
 			$request = $this->select_all_conParametros($sql, $params);
