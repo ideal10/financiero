@@ -263,7 +263,15 @@
 								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
 
-								$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
+                                $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
+                                $stmt->bind_param('s', $codcat);
+                                if (! $stmt->execute()) {
+                                    echo($tenant_db->error);
+                                }
+                                $result = $stmt->get_result();
+                                $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
+
+								//$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
 
 								while($rf=mysqli_fetch_row($res))
 								{
