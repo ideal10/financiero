@@ -94,6 +94,7 @@ date_default_timezone_set("America/Bogota");
 			if (document.form2.retencion.value != "" && document.form2.vporcentaje.value != "") {
 				document.form2.agregadetdes.value = 1;
 				document.form2.calculaRetencion.value = 1;
+                document.form2.agregaButton.value = 1;
 				document.form2.submit();
 			}
 			else { alert("Falta informacion para poder Agregar"); }
@@ -781,6 +782,7 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dndescuentos']);
 			unset($_POST['dporcentajes']);
 			unset($_POST['ddesvalores']);
+			unset($_POST['dbases']);
 			unset($_POST['bpim']);
 			unset($_POST['medio_pago']);
 			$_POST['cambio'] = '';
@@ -1625,6 +1627,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<?php
 										$sqlr = "select *from tesoretenciones where estado='S'";
 										$res = mysqli_query($linkbd_V7, $sqlr);
+                                        $valorB = 0;
 										while ($row = mysqli_fetch_row($res)) {
 											if ("$row[0]" == $_POST['retencion']) {
 												echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
@@ -1634,8 +1637,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 													if ($_POST['manual'] != "0") {
 														if ($row[7] != '1') {
 															$_POST['vporcentaje'] = round((doubleVal($_POST['base']) * doubleVal($_POST['porcentaje'])) / 100);
+                                                            $valorB = $_POST['base'];
 														} else {
 															$_POST['vporcentaje'] = round((doubleVal($_POST['iva']) * doubleVal($_POST['porcentaje'])) / 100);
+                                                            $valorB = $_POST['iva'];
 														}
 														$ro = 'readonly';
 													}
@@ -1654,6 +1659,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										?>
 									</select>
 									<input type="hidden" value="<?php echo $_POST['nretencion'] ?>" name="nretencion">
+                                    <input type="hidden" value="<?php echo $valorB ?>" name="variableBase">
 								</td>
 								<td style="width:8%;" class="saludo1">Automatico:</td>
 								<td style="width:8%;">
@@ -1685,6 +1691,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										value="<?php echo $_POST['calculaRetencion'] ?>">
 								</td>
 								<td style="width:10%;">
+                                    <input type="hidden" name="agregaButton" id="agregaButton" value="0">
 									<input type='hidden' class='inputnum' id="totaldes" name="totaldes" size="10"
 										value="<?php echo $_POST['totaldes'] ?>" readonly>
 									<input type="button" name="agregard" id="agregard" value="   Agregar   "
@@ -1692,14 +1699,16 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								</td>
 							</tr>
 							<?php
+                            $valorRetencion = 0;
 							if ($_POST['calculaRetencion'] == 0) {
 								$_POST['ddescuentos'] = [];
 								$_POST['dndescuentos'] = [];
 								$_POST['dporcentajes'] = [];
 								$_POST['ddesvalores'] = [];
+								$_POST['dbases'] = [];
 								$_POST['dmanual'] = [];
 
-								$valorRetencion = 0;
+								
 								$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
 								$resRetencion = mysqli_query($linkbd_V7, $sqlrRetencion);
 								while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
@@ -1708,8 +1717,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$row = mysqli_fetch_row($res);
 									if ($row[0] == 1) {
 										$valorRetencion = round((doubleVal($_POST['iva']) * doubleVal($rowRetencion[1])) / 100);
+                                        $baseCalculo = $_POST['iva'];
 									} else {
 										$valorRetencion = round((doubleVal($_POST['base']) * doubleVal($rowRetencion[1])) / 100);
+                                        $baseCalculo = $_POST['base'];
 									}
 
 
@@ -1717,7 +1728,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$_POST['dndescuentos'][] = buscaRetencionConCodigo($rowRetencion[0]);
 									$_POST['dporcentajes'][] = $rowRetencion[1];
 									$_POST['ddesvalores'][] = $valorRetencion;
-									$_POST['dmanual'][] = $_POST['manual'];
+									$_POST['dbases'][] = $baseCalculo;
+
+									$_POST['dmanual'][] = $baseCalculo;
 								}
 							}
 							$_POST['valoregreso'] = $_POST['valor'];
@@ -1729,11 +1742,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								unset($_POST['dndescuentos'][$posi]);
 								unset($_POST['dporcentajes'][$posi]);
 								unset($_POST['ddesvalores'][$posi]);
+								unset($_POST['dbases'][$posi]);
 								unset($_POST['dmanual'][$posi]);
 								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
 								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
 								$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
 								$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+								$_POST['dbases'] = array_values($_POST['dbases']);
 								$_POST['dmanual'] = array_values($_POST['dmanual']);
 							}
 							if ($_POST['agregadetdes'] == '1') {
@@ -1741,7 +1756,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['dndescuentos'][] = $_POST['nretencion'];
 								$_POST['dporcentajes'][] = $_POST['porcentaje'];
 								$_POST['ddesvalores'][] = $_POST['vporcentaje'];
-								$_POST['dmanual'][] = $_POST['manual'];
+								$_POST['dbases'][] = $_POST['variableBase'];
+								$_POST['dmanual'][] = $_POST['manual'] == '1' ? $_POST['variableBase'] : '';
 								$_POST['agregadetdes'] = '0';
 								echo "
 		 						<script>
@@ -1769,11 +1785,17 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
                                     // Obtener los valores originales
                                     $porcentaje = $_POST['dporcentajes'][$x];
-                                    
-                                    $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
-                                    $baseOriginal = round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
-                                    $base = $_POST['dbases'][$x] ?? $baseOriginal; // Si ya fue editada, mantener el valor
-                                    
+
+                                    /* if($_POST['agregaButton'] == 1){
+                                        echo "hola";
+                                        $valorRetencion = $_POST['ddesvalores'][$x];
+                                        $base = $_POST['dbases'][$x];
+                                    }else{ */
+                                        $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
+                                        $baseOriginal = round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
+                                        $base = ($_POST['dbases'][$x] > 0) ? $_POST['dbases'][$x] : $baseOriginal; // Si ya fue editada, mantener el valor
+                                        //$base = $_POST['dbases'][$x] || $_POST['dmanual'][$x] == '1' ?? $baseOriginal; // Si ya fue editada, mantener el valor
+                                    /* } */
                         
                                     // Formateo de valores
                                     $baseFormateada = number_format($base, 2, ',', '.');
