@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+    
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -264,7 +267,7 @@
 								$res=mysqli_query($linkbd,$sqlr);
 
                                 $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-                                
+
                                 $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
                                 $stmt->bind_param('s', $codcat);
                                 if (! $stmt->execute()) {
