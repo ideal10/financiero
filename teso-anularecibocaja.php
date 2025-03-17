@@ -263,6 +263,8 @@
 								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
 
+                                $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+                                
                                 $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
                                 $stmt->bind_param('s', $codcat);
                                 if (! $stmt->execute()) {
@@ -280,7 +282,7 @@
 
 									// Anular Pago Financiero AMS
 									if ($predio_id != null) {
-                                        $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+                                        
 
                                         $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
                                         $stmt->bind_param('ii', $predio_id, $rf[1]);
