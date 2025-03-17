@@ -218,7 +218,12 @@
 					$_POST['ncomp'] = $r[0];
 					$_POST['modorec'] = $r[5];
 					$_POST['vigencia'] = $r[3];
-					$_POST['cuentabanco'] = $r[7];
+					if($r[5] == 'caja'){
+						$_POST['cuentabanco'] = $r[6];
+					} else {
+						$_POST['cuentabanco'] = $r[7];
+					}
+					
 				}
 			?>
         <input type="hidden" name="cobrorecibo" value="<?php echo $_POST['cobrorecibo']?>">
