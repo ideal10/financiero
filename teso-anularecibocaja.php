@@ -272,8 +272,22 @@
 
 									// Anular Pago Financiero AMS
 									if ($predio_id != null) {
-										mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'");
-										mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]);
+                                        $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+
+                                        $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
+                                        $stmt->bind_param('ii', $predio_id, $rf[1]);
+                                        if (! $stmt->execute()) {
+                                            echo($tenant_db->error);
+                                        }
+
+										/* mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'"); */
+                                        $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', false) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
+                                        $stmt->bind_param('ii', $row[4], $row[4]);
+                                        if (! $stmt->execute()) {
+                                            echo($tenant_db->error);
+                                        }
+
+										/* mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]); */
 									}
 								}
 							}
