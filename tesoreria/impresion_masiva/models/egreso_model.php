@@ -59,6 +59,10 @@
                 } else {
                     $d["cuenta_bancaria_entidad"] = "N/A";
                 }
+
+                if ($d["forma_pago"] == "") {
+                    $d["forma_pago"] = "N/A";
+                }
                 
 
                 $dataRet = [];
