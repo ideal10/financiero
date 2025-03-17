@@ -824,7 +824,7 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
-			if ($this->last_page_flag) {//firmas
+			if ($this->last_page_flag && !empty(FIRMAS[0]['nombre'])) {//firmas
 				$this->setY(240);
 				$this->setX(30);
 				$this->SetFont('helvetica','B',6);
