@@ -2246,17 +2246,17 @@ require __DIR__ . '/vendor/autoload.php';
                                                                         $valorcred = $totalsanciones;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '".$_POST['tercero']."', '$row2[5]', 'Sanciones ICA ".$_POST['ageliquida']."', '', '0', '$valorcred', '1', '".$_POST['vigencia']."')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$row2[4]){
+                                                                        /*  if($_POST['cuentabanco']==$row2[4]){
                                                                             $valorcuentabanco = $valorcuentabanco + (0-$valorcred);
-                                                                        }
+                                                                        } */
                                                                         //********** CAJA O BANCO
                                                                         $valordeb = $totalsanciones;
                                                                         $cuentacbr = $cuentacb;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Sanciones ICA $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentacbr){
+                                                                        //if($_POST['cuentabanco']==$cuentacbr){
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                        }
+                                                                        //}
                                                                     }
                                                                 }
                                                             }
@@ -2279,17 +2279,17 @@ require __DIR__ . '/vendor/autoload.php';
                                                                         $cuentaindustria = $row2[4];
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '$codtercero', '$row2[5]', 'Industria y Comercio $codanoliqu', '', 0, '$valorcred', '1', '$codvigenci')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$row2[4]){
+                                                                        /* if($_POST['cuentabanco']==$row2[4]){
                                                                             $valorcuentabanco = $valorcuentabanco + (0-$valorcred);
-                                                                        }
+                                                                        } */
                                                                         //********** CAJA O BANCO
                                                                         $valordeb =  $totalica;
                                                                         $cuentacbr = $cuentacb;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentacbr){
+                                                                        //if($_POST['cuentabanco']==$cuentacbr){
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                        }
+                                                                        //}
 
                                                                         $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '16', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
@@ -2309,17 +2309,17 @@ require __DIR__ . '/vendor/autoload.php';
                                                                         $valorcred = $totalavisos;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[ageliquida]','','0', '$valorcred','1', '$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$row2[4]){
+                                                                        /*  if($_POST['cuentabanco']==$row2[4]){
                                                                             $valorcuentabanco = $valorcuentabanco + (0-$valorcred);
-                                                                        }
+                                                                        } */
                                                                         //********** CAJA O BANCO
                                                                         $valordeb = $totalavisos;
                                                                         $cuentacbr = $cuentacb;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentacbr){
+                                                                        //if($_POST['cuentabanco']==$cuentacbr){
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                        }
+                                                                        //}
 
                                                                         $sqlr="INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '16', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
@@ -2339,17 +2339,17 @@ require __DIR__ . '/vendor/autoload.php';
                                                                         $valorcred = $totalbombe;
                                                                         $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Bomberil $_POST[ageliquida]', '','$valordeb', '$valorcred','1', '$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$row2[4]){
+                                                                        /* if($_POST['cuentabanco']==$row2[4]){
                                                                             $valorcuentabanco = $valorcuentabanco + (0-$valorcred);
-                                                                        }
+                                                                        } */
                                                                         //********** CAJA O BANCO
                                                                         $valordeb = $totalbombe;
                                                                         $cuentacbr = $cuentacb;
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Bomberil $_POST[modorec]', '','$valordeb','0', '1','$_POST[vigencia]' )";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentacbr){
+                                                                        //if($_POST['cuentabanco']==$cuentacbr){
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                        }
+                                                                        //}
 
                                                                         $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '16', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
@@ -2369,17 +2369,17 @@ require __DIR__ . '/vendor/autoload.php';
                                                                         $cuentaica = $row2[4];
                                                                         $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$_POST[tercero]','$row2[5]','Anticipo vigencia Actual $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentaica){
+                                                                        /* if($_POST['cuentabanco']==$cuentaica){
                                                                             $valorcuentabanco = $valorcuentabanco + (0-$valorcred);
-                                                                        }
+                                                                        } */
                                                                         //********** CAJA O BANCO
                                                                         $valordeb = $totalantivigact;
                                                                         $cuentacbr = $cuentacb;
                                                                         $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Anticipo vigencia Actual $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
                                                                         mysqli_query($linkbd,$sqlr);
-                                                                        if($_POST['cuentabanco']==$cuentacbr){
+                                                                        //if($_POST['cuentabanco']==$cuentacbr){
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                        }
+                                                                        //}
                                                                     }
                                                                 }
                                                             }
@@ -2400,9 +2400,9 @@ require __DIR__ . '/vendor/autoload.php';
                                                                     $valordeb = $indinteres;
                                                                     $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','".$_POST['tercero']."', '$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
                                                                     mysqli_query($linkbd,$sqlr);
-                                                                    if($_POST['cuentabanco']==$cuentacbr){
+                                                                    //if($_POST['cuentabanco']==$cuentacbr){
                                                                         $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
-                                                                    }
+                                                                    //}
                                                                 }
                                                             }
                                                         }
