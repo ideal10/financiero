@@ -19,10 +19,6 @@ require __DIR__ . '/vendor/autoload.php';
 
     date_default_timezone_set("America/Bogota");
 
-    ini_set('display_errors', 1);
-    ini_set('display_startup_errors', 1);
-    error_reporting(E_ALL);
-
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -244,22 +240,6 @@ require __DIR__ . '/vendor/autoload.php';
                 echo "<script>verificarfecha();</script>";
             }
             $vigencia=$vigusu=$_POST['vigencia'];
-
-            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-            $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
-            $stmt->bind_param('s', '0004000000010342000000000');
-            if (! $stmt->execute()) {
-                echo($tenant_db->error);
-            }
-            $result = $stmt->get_result();
-            $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
-
-            $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
-            $stmt->bind_param('ii', 1014, 1014);
-            if (! $stmt->execute()) {
-                echo($tenant_db->error);
-            }
         ?>
         <form name="form2" method="post" action="">
             <input type="hidden" name="vguardar" id="vguardar" value="">
