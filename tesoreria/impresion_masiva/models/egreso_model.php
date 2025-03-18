@@ -3,6 +3,9 @@
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
     session_start();
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ERROR);
     
     class egresoModel extends Mysql {
         /* Read data */
@@ -50,7 +53,17 @@
             $data = $this->select_all($sql);
             foreach ($data as &$d) {
                 $d["cuenta_bancaria_beneficiario"] = $this->search_banco_beneficiario($d["vigencia"], $d["cod_rp"]);
-                $d["cuenta_bancaria_entidad"] = $this->search_banco_entidad($d["num_cuenta_entidad"]);
+
+                if ($d["num_cuenta_entidad"] != "") {
+                    $d["cuenta_bancaria_entidad"] = $this->search_banco_entidad($d["num_cuenta_entidad"]);
+                } else {
+                    $d["cuenta_bancaria_entidad"] = "N/A";
+                }
+
+                if ($d["forma_pago"] == "") {
+                    $d["forma_pago"] = "N/A";
+                }
+                
 
                 $dataRet = [];
                 $sql_det = "SELECT ret.codigo, ret.nombre, orden.porcentaje, orden.valor FROM tesoordenpago_retenciones AS orden INNER JOIN tesoretenciones AS ret ON orden.id_retencion = ret.id WHERE orden.id_orden = $d[cod_obligacion]";
