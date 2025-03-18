@@ -6,12 +6,12 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
     class ReciboImpuestoModel extends Mysql{
-        public function getAllLiquidacionImpuestos($txt_search, $pagina_actual, $paginacion) {
+        public function getAllLiquidacionImpuestos($txt_search, $pagina_actual, $limite_pagina) {
             $limit = $search = "";
 
-            if ($paginacion <> "") {
-                $inicio = ($pagina_actual - 1) * $paginacion;
-                $limit = "LIMIT $inicio, $paginacion";
+            if ($limite_pagina <> "") {
+                $inicio = ($pagina_actual - 1) * $limite_pagina;
+                $limit = "LIMIT $inicio, $limite_pagina";
             }
 
             if ($txt_search <> "") {
@@ -26,17 +26,19 @@
             }
 
             $sql_total = "SELECT COUNT(*) AS total FROM trans_impuesto_cab WHERE estado = 'S' $search";
-            $row_total = $this->select($sql_total)["total"];
+            $total_registros = $this->select($sql_total)["total"];
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("liquidaciones"=>$row_liquidaciones,"total"=>$row_total);
+            return array("liquidaciones"=>$row_liquidaciones,"total"=>$totalPages);
         }
 
-        public function getAllRecaudos($txt_search, $pagina_actual, $paginacion) {
+        public function getAllRecaudos($txt_search, $pagina_actual, $limite_pagina) {
             $limit = $search = "";
 
-            if ($paginacion <> "") {
-                $inicio = ($pagina_actual - 1) * $paginacion;
-                $limit = "LIMIT $inicio, $paginacion";
+            if ($limite_pagina <> "") {
+                $inicio = ($pagina_actual - 1) * $limite_pagina;
+                $limit = "LIMIT $inicio, $limite_pagina";
             }
 
             if ($txt_search <> "") {
@@ -57,9 +59,11 @@
             $sql_total = "SELECT COUNT(*) AS total
             FROM trans_recaudo_impuesto AS recaudo INNER JOIN trans_impuesto_cab AS liquidacion ON recaudo.liquidacion_id = liquidacion.id
             WHERE recaudo.id <> 0 $search";
-            $row_total = $this->select($sql_total)["total"];
+            $total_registros = $this->select($sql_total)["total"];
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("recaudos"=>$row_recaudos,"total"=>$row_total);
+            return array("recaudos"=>$row_recaudos,"total"=>$totalPages);
         }
         public function selectEdit(int $intConsecutivo){
             $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, date_format(recaudo.fecha,'%d/%m/%Y') as fecha_format, recaudo.liquidacion_id, liquidacion.placa,
