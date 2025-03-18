@@ -34,7 +34,7 @@
                         "sectores"=>$this->selectSectores(),
                         "vigencias"=>$arrVigencias
                     );
-                    
+
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
