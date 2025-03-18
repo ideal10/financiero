@@ -125,7 +125,7 @@
 			LEFT JOIN tipo_comprobante  tipo ON tipo.codigo = cab.tipo_comp
 			LEFT JOIN terceros t ON t.cedulanit = det.tercero
 			WHERE det.cuenta = '$this->strCuenta' AND cab.estado = '1' AND cab.tipo_comp NOT IN('7','102','103'$condicion)
-			AND cab.fecha BETWEEN '' AND '$this->strFechaFinal' GROUP BY det.tipo_comp, det.numerotipo  ORDER BY cab.fecha, cab.tipo_comp, cab.numerotipo";
+			AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' GROUP BY det.tipo_comp, det.numerotipo  ORDER BY cab.fecha, cab.tipo_comp, cab.numerotipo";
 			$request = $this->select_all($sql);
 			return $request;
 		}
