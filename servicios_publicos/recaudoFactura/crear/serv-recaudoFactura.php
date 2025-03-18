@@ -21,7 +21,7 @@
     if ($action == "datosIniciales") {
 
         $bancos = [];
-        $sqlBancos = "SELECT B.cuenta,B.tercero,B.ncuentaban,B.tipo,T.razonsocial FROM tesobancosctas B JOIN terceros T ON B.tercero = T.cedulanit";
+        $sqlBancos = "SELECT B.cuenta,B.tercero,B.ncuentaban,B.tipo,T.razonsocial FROM tesobancosctas B JOIN terceros T ON B.tercero = T.cedulanit WHERE B.estado = 'S'";
         $resBancos = mysqli_query($linkbd, $sqlBancos);
         while ($rowBancos = mysqli_fetch_row($resBancos)) {
             
