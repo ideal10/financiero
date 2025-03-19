@@ -457,7 +457,7 @@ if ($_POST['oculto'] == '2') {
                                 <input type="hidden" name="estadoc" value="<?php echo $_POST['estadoc'] ?>">
                                 <input type="hidden" name="estado" value="<?php echo $_POST['estado'] ?>">
                             </td>
-                            <td rowspan="7" colspan="2"
+                            <td rowspan="6"
                                 style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%">
                             </td>
                         </tr>
