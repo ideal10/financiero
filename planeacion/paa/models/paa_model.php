@@ -50,7 +50,7 @@
         }
 
         public function get_producto($codigo) {
-            $sql = "SELECT nombre FROM productospaa WHERE tipo = 5 AND estado = 'S' AND codigo = $codigo";
+            $sql = "SELECT nombre FROM productospaa WHERE estado = 'S' AND codigo = $codigo";
             $data = $this->select($sql);
             return $data["nombre"];
         }
