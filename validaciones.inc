@@ -295,28 +295,6 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 	return $saldo;
 }
 
-function verificaDevoluciones($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto, $detalle_sectorial=''){
-    $saldoDevolucion=0;
-
-    $linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8");
-
-    $sqlr = "SELECT * FROM tesoordenpago WHERE id_rp='$id_compro' AND vigencia='$vigencia' AND (estado != 'R' or estado != 'N')";
-    $result = mysqli_query($linkbd, $sqlr);
-    while($row = mysqli_fetch_array($result)){
-        $sqlrDev = "SELECT * FROM teso_devolucion_comision WHERE cod_obligacion = '$row[id_orden]' and estado != 'N'";
-        $resultDev = mysqli_query($linkbd, $sqlrDev);
-        while($rowDev = mysqli_fetch_array($resultDev)){
-            $sqlr = "SELECT * FROM tesoordenpago_det WHERE id_orden='$row[id_orden]' AND cuentap='$cuenta' AND fuente='$fuente' AND productoservicio='$producto' AND indicador_producto='$indicador_producto' AND bpim='$bpim' AND codigo_vigenciag='$codigo_vigenciag' AND seccion_presupuestal='$seccion_presupuestal' AND tipo_gasto='$tipo_gasto' AND detalle_sectorial='$detalle_sectorial'";
-            $result2 = mysqli_query($linkbd, $sqlr);
-            while($row2 = mysqli_fetch_array($result2)){
-                $saldoDevolucion += $rowDev['valor_devolucion'];
-            }
-        }
-    }
-    return $saldoDevolucion;
-}
-
 
 function generaSaldoCXP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
