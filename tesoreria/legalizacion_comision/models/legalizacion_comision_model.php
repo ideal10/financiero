@@ -38,6 +38,12 @@
             AND orden.estado != 'R'
             AND l.cod_obligacion IS NULL";   
             $data = $this->select_all($sql);
+
+            foreach ($data as $key => $value) {
+                $sqlr = "SELECT valor_devolucion FROM teso_devolucion_comision WHERE cod_obligacion = $value[id_orden]";
+                $row = $this->select($sqlr);
+                $data[$key]["valor"] = $data[$key]["valor"] - $row["valor_devolucion"];
+            }
             return $data;
         }
 
