@@ -1155,7 +1155,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$consec = $r[0];
 									$_POST['dcuentas'][] = $r[3];
 									if (isset($_POST['sumarauto']) && !empty($_POST['sumarauto'])) {
-										$totsaldo = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
+										$totsaldo = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]) - verificaDevoluciones($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 										$saldo = $_POST['sumarauto'];
 										if ($saldo > 0) {
 											if ($totsaldo >= $_POST['sumarauto']) {
@@ -1170,7 +1170,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										}
 
 									} else {
-										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
+										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]) - verificaDevoluciones($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									}
 
 									$_POST['dvaloresoc'][] = $r[6];
@@ -2082,8 +2082,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						while ($r = mysqli_fetch_row($res)) {
 							$consec = $r[0];
 							$_POST['dcuentas'][] = $r[3];
-							$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]);
-							$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]);
+							$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]) - verificaDevoluciones($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
+							$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18]) - verificaDevoluciones($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 							$_POST['dncuentas'][] = buscacuentaccpetgastos($r[3], $maxVersion);
 							$_POST['rubros'][] = $r[3];
 							$nfuente = buscafuenteccpet($r[5]);
