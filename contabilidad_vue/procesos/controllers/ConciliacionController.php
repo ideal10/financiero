@@ -106,11 +106,7 @@
 					$intSaldoCalculado = $intSaldoFinal-$debitoNoConciliado+$creditoNoConciliado;
 					$diferencia = $saldoExtracto - $intSaldoCalculado;
 					$diferencia = $diferencia >= 0 && $diferencia <= 1 ? 0 : $diferencia;
-					usort($arrFilterData,function($a,$b){
-						$strFecha1 = strtotime($a['fecha']);
-						$strFecha2 = strtotime($b['fecha']);
-						return $strFecha1 > $strFecha2;
-					});
+					
 					$arrData = array (
 						"saldo_extracto"=>$saldoExtracto,
 						"diferencia"=>$diferencia,
