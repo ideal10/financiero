@@ -18,6 +18,22 @@ $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];
 $altura = $_GET['altura'];
 $filtro = "'" . $_GET['filtro'] . "'";
+
+if ($_POST['oculto'] == '2') {
+    $isComision = $_POST['comision'] =="S" ? "S" : "N";
+    $sql = "UPDATE tesoordenpago SET medio_pago= $_POST[medioDePago] WHERE id_orden=$_POST[idcomp]";
+    $sqlRequest = "SELECT * FROM tesoordenpago_comision WHERE orden_id=$_POST[idcomp]";
+    $request = mysqli_fetch_all(mysqli_query($linkbd,$sqlRequest),MYSQLI_ASSOC);
+    if(empty($request)){
+        $sqlComision = "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES($_POST[idcomp],'$isComision')";
+    }else{
+        $sqlComision = "UPDATE tesoordenpago_comision SET comision = '$isComision' WHERE orden_id=$_POST[idcomp]";
+    }
+    mysqli_query($linkbd, $sql);
+    mysqli_query($linkbd, $sqlComision);
+    echo '<script>alert("Datos actualizados correctamente")</script>';
+}
+
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -79,17 +95,23 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 document.form2.submit();
             }
         }
-        /*function guardar()
-        {
-            if (document.form2.fecha.value!='')
-                {if (confirm("Esta Seguro de Guardar")){document.form2.oculto.value=2;document.form2.submit();}}
-            else
-            {
-                alert('Faltan datos para completar el registro');
-                document.form2.fecha.focus();
-                document.form2.fecha.select();
+        async function guardar(){
+
+            let selectMedioPago = document.querySelector("#medioDePago").value;
+            if(selectMedioPago == -1){
+                alert("Debe seleccionar un medio de pago");
+                return false;
             }
-        }*/
+            if (confirm("Esta Seguro de Guardar")){
+                let isChecked = document.querySelector("#comision").checked ? "S" : "N";
+                document.form2.comision.value = isChecked;
+                document.form2.oculto.value = 2;
+                document.form2.medioDePago.value = selectMedioPago;
+                document.form2.submit();
+                document.form2.oculto.value = "";
+
+            }
+        }
         function calcularpago() {
             //alert("dddadadad");
             valorp = document.form2.valor.value;
@@ -170,6 +192,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
         </button>
+        <button type="button" onclick="guardar()"
+			class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+			<span>Guardar</span>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+				<path
+					d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
+				</path>
+			</svg>
+		</button>
         <button type="button" onclick="window.location.href='teso-buscaegresoccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -199,8 +230,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 </path>
             </svg>
         </button>
-       
-        <?php 
+
+        <?php
             $sqlr = "SELECT orden FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
@@ -208,7 +239,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             if ($orden == 'Dptal') {
                 ?>
                     <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
+
                         <span>Exportar PDF</span>
                         <svg xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 512 512">
@@ -220,7 +251,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             }else{
                 ?>
                     <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
+
                         <span>Exportar PDF</span>
                         <svg xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 512 512">
@@ -242,7 +273,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <form name="form2" method="post" action="">
 
         <?php
-
         $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         $vigencia = $vigusu;
         //*********** cuenta origen va al credito y la destino al debito
@@ -372,6 +402,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 $_POST['detallegreso'] = $row1[0];
             }
             //$_POST[valorcheque]=number_format($_POST[valorcheque],2);
+            $sqlComision = "select coalesce(comision,'N') as comision from tesoordenpago_comision where orden_id=$_POST[idcomp]";
+            $_POST['comision'] = mysqli_query($linkbd, $sqlComision)->fetch_assoc()['comision'];
+            $isDisabled = "disabled";
+            if($_POST['estado']=="S"){
+                $isDisabled = "";
+            }
         }
         ?>
         <input type="hidden" name="fechaini" id="fechaini" value="<?php echo $_GET['fini']; ?>" />
@@ -383,7 +419,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 <div class="content" style="overflow-x:hidden;">
                     <table class="inicio" align="center">
                         <tr>
-                            <td class="titulos" colspan="7">Liquidacion CxP</td>
+                            <td class="titulos" colspan="9">Liquidacion CxP</td>
                             <td class="cerrar" style='width:7%'><a href="teso-principal.php">&nbsp;Cerrar</a></td>
                         </tr>
                         <tr>
@@ -411,17 +447,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
                                     style='width:100%' id="fc_1198971545" readonly></td>
                             <td class="saludo1" style="width:3cm;">Medio de pago: </td>
                             <td style="width:17%;">
-                                <select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)"
-                                    disabled style="width:80%">
-                                    <option value="-1" <?php if (($_POST['medioDePago'] == '-1'))
-                                        echo "SELECTED"; ?>>
-                                        Seleccione...</option>
-                                    <option value="1" <?php if (($_POST['medioDePago'] == '1'))
-                                        echo "SELECTED"; ?>>Con SF
-                                    </option>
-                                    <option value="2" <?php if ($_POST['medioDePago'] == '2')
-                                        echo "SELECTED"; ?>>Sin SF
-                                    </option>
+                                <select name="medioDePago" id="medioDePago"  onKeyUp="return tabular(event,this)" style="width:80%" <?=$isDisabled?>>
+                                    <option value="-1" <?= $_POST['medioDePago'] == -1 ? "selected" : ""?> >Seleccione...</option>
+                                    <option value="1" <?= $_POST['medioDePago'] == 1 ? "selected" : ""?> >Con SF</option>
+                                    <option value="2" <?= $_POST['medioDePago'] == 2 ? "selected" : ""?> >Sin SF</option>
                                 </select>
                                 <input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'] ?>"
                                     style='width:50%' readonly>
@@ -546,6 +575,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
                             <td><input type="text" id="iva" name="iva" value="<?php echo $_POST['iva'] ?>"
                                     style='width:100%' onKeyUp="return tabular(event,this)" onChange='calcularpago()'
                                     readonly> </td>
+
+                            <td class="saludo1" >Comisión:</td>
+                            <td class="saludo1" ><input style='width:100%' value="<?= $_POST['comision'] ?>" class="defaultcheckbox" type="checkbox" name="comision" id="comision"  <?= $_POST['comision'] == "S" ? "checked" : ""; ?> /></td>
                         </tr>
                     </table>
                     <?php
@@ -610,7 +642,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                         }
                         echo "
         						<script>
-        							document.form2.totaldes.value=<?php echo $totaldes;?>;
+        							document.form2.totaldes.value=$totaldes;
 									calcularpago();
 									//document.form2.valorretencion.value=$totaldes;
         						</script>";
@@ -856,6 +888,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<td >Son:</td>
 							<td colspan='8'>$_POST[letras]</td>
 						</tr>";
+
                 ?>
                 <script>
                     document.form2.valor.value = <?php echo $_POST['totalc']; ?>;
@@ -864,23 +897,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             </table>
         </div>
         <?php
-        if ($_POST['oculto'] == '2') {
-            $scdetalle = eliminar_comillas($_POST['detallegreso']);
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-            $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-            $sqlr = "update tesoordenpago set fecha='$fechaf', tercero='$_POST[tercero]', conceptorden='$scdetalle' where id_orden=$_POST[idcomp] and tipo_mov='201' ";
-            if (!mysqli_query($linkbd, $sqlr)) {
-                echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Actualizado la Orden de Pago con Exito <img src='imagenes\alert.png'></center></td></tr></table>";
-            } else {
-                $sqlr = "update comprobante_cab set fecha='$fechaf',concepto='$scdetalle' where id_comp=$_POST[compcont]";
-                mysqli_query($linkbd, $sqlr);
-                $sqlr = "update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-                mysqli_query($linkbd, $sqlr);
-                echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado la Orden de Pago con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-            }
-            //************CREACION DEL COMPROBANTE CONTABLE ************************
-//***busca el consecutivo del comprobante contable
-        }//************ FIN DE IF OCULTO************
+        //************ FIN DE IF OCULTO************
         ?>
     </form>
     </td>

@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 				if (!cuentasDeb.length) {
 					cuentasDeb = [cuentasDeb];
 				}
-				const numcuentas = cuentasDeb.length; 
+				const numcuentas = cuentasDeb.length;
 				for (var x = 0; x < numcuentas; x++) {
 					if (cuentasDeb[x].value == 'Sin Cuenta' || cuentasDeb[x].value == '') {
 						tieneCuenta = false;
@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 				else {
 					despliegamodalm('visible', '2', 'Falta atributo contable en la pestaña de contabilidad.');
 				}
-				
+
 			} else {
 
 				let fechaComp = document.form2.fechaComp.value;
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 		}
         function recalcularBases() {
             let baseInput = document.getElementById("base").value;
-            
+
             // 🔥 Convertir correctamente sin errores de formato
             let nuevaBase = parseFloat(baseInput.replace(/\./g, '').replace(',', '.')) || 0;
 
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 			pvig = parseInt(document.form2.pvigant.value);
 			document.form2.sumarbase.value = sumar + pvig;
 			document.getElementById("sumarbase2").value = sumar + pvig;
-            
+
 			resumar();
 		}
 
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
             let baseInput = document.getElementById('input_base_' + index);
             let base = parseFloat(baseInput.value.replace(/\./g, '').replace(',', '.')) || 0;
             let porcentaje = parseFloat(document.getElementsByName('dporcentajes[]')[index].value) || 0;
-            
+
             // Calcular nuevo valor
             let nuevoValor = Math.round((base * porcentaje) / 100);
 
@@ -693,6 +693,9 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['anticipo'] == 'S') {
 		$chkant = ' checked ';
 		//$_POST[reado]='readonly';
+	}
+    if ($_POST['comision'] == 'S') {
+		$isComision = ' checked ';
 	}
 
 	?>
@@ -1106,6 +1109,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<?php
 									}
 									?>
+                                <td style="width:10%;">
+									<span class="saludo3">Comisión:
+                                        <input class="defaultcheckbox" value="S" type="checkbox" name="comision" onChange="validar()" <?php echo $isComision; ?> />
+                                    </span>
+								</td>
 							</tr>
 						</table>
 						<div class="subpantallac6" style="width:99.6%; height:52%; overflow-x:hidden;">
@@ -1238,7 +1246,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<td class='titulos2' style='text-align:center;'>BPIM</td>
 									<td class="titulos2" style='text-align:center;'>Valor</td>
 									<td class="titulos2">
-										
+
 											<input type="hidden" id="todos" name="todos"
 											onClick="checktodos()" value="<?php echo $_POST['todos'] ?>" <?php echo $checkt ?> /><input type='hidden' name='elimina' id='elimina'></td>
 									<input type="hidden" name="destcompra" id="destcompra"
@@ -1708,7 +1716,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['dbases'] = [];
 								$_POST['dmanual'] = [];
 
-								
+
 								$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
 								$resRetencion = mysqli_query($linkbd_V7, $sqlrRetencion);
 								while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
@@ -1796,11 +1804,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                         $base = ($_POST['dbases'][$x] > 0) ? $_POST['dbases'][$x] : $baseOriginal; // Si ya fue editada, mantener el valor
                                         //$base = $_POST['dbases'][$x] || $_POST['dmanual'][$x] == '1' ?? $baseOriginal; // Si ya fue editada, mantener el valor
                                     /* } */
-                        
+
                                     // Formateo de valores
                                     $baseFormateada = number_format($base, 2, ',', '.');
                                     $valorFormateado = number_format($valorRetencion, 2, ',', '.');
-                        
+
                                     echo "
                                     <input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
                                     <input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "'>
@@ -1808,12 +1816,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                     <input type='hidden' name='ddesvalores[]' id='ddesvalores_$x' value='$valorRetencion'>
                                     <input type='hidden' name='dmanual[]' value='" . $_POST['dmanual'][$x] . "'>
                                     <input type='hidden' name='dbases[]' id='dbases_$x' value='$base'>
-                        
+
                                     <tr>
                                         <td class='saludo2'>" . $_POST['dndescuentos'][$x] . "</td>
                                         <td class='saludo2'>" . $porcentaje . "%</td>
                                         <td class='saludo2'>
-                                            <input type='text' id='input_base_$x' value='$baseFormateada' style='width:100px; text-align:right;' 
+                                            <input type='text' id='input_base_$x' value='$baseFormateada' style='width:100px; text-align:right;'
                                                 onblur='calcularValor($x)' onkeypress='return soloNumeros(event)'>
                                         </td>
                                         <td class='saludo2'>
@@ -1825,7 +1833,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                             </a>
                                         </td>
                                     </tr>";
-                                    
+
                                     $totaldes += $valorRetencion;
                                 }
                             }
@@ -2607,8 +2615,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						//**** ENCABEZADO ORDEN DE PAGO
 
 						$sqlr = "insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago) values($idcomp,'$fechaf'," . $_POST['vigencia'] . ",$_POST[rp],'','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','" . $_SESSION['nickusu'] . "','201','$_POST[medioDePago]')";
-						mysqli_query($linkbd_V7, $sqlr);
+                        mysqli_query($linkbd_V7, $sqlr);
 						$idorden = mysqli_insert_id($linkbd_V7);
+
+                        $isComision = $_POST['comision'] == "S" ? "S" : "N";
+                        $sqlComision = "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES($idorden,'$isComision')";
+                        mysqli_query($linkbd_V7, $sqlComision);
 						//****** DETALLE ORDEN DE PAGO
 						//for ($y=0;$y<count($_POST[rubros]);$y++)
 						//{
