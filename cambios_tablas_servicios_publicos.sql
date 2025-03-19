@@ -1,28 +1,31 @@
+-- CREATE TABLE trans_automotores (id INT NOT NULL AUTO_INCREMENT , placa VARCHAR(6) NOT NULL , dpto VARCHAR(2) NOT NULL , mnpio VARCHAR(3) NOT NULL , fecha_tramite DATE NOT NULL DEFAULT CURRENT_TIMESTAMP , propietario VARCHAR(20) NOT NULL , clase_id INT(11) NOT NULL , marca_id INT(11) NOT NULL , linea_id INT(11) NOT NULL , combustible_id INT(11) NOT NULL , color VARCHAR(30) NOT NULL , modelo VARCHAR(4) NOT NULL , cilindraje_id INT(11) NOT NULL , capacidad_carga FLOAT NOT NULL , cantidad_pasajeros INT(11) NOT NULL , potencia_hp FLOAT NOT NULL , publico_id INT(11) NOT NULL , carroceria_id INT(11) NOT NULL , vehiculo_antiguo CHAR(1) NOT NULL DEFAULT 'N' , blindaje CHAR(1) NOT NULL DEFAULT 'N' , fecha_blindaje DATE NOT NULL , desmonte_blindaje CHAR(1) NOT NULL DEFAULT 'N' , fecha_desmonte DATE NOT NULL , numero_motor VARCHAR(50) NOT NULL , numero_chasis VARCHAR(50) NOT NULL , numero_serie VARCHAR(50) NOT NULL , numero_vin VARCHAR(50) NOT NULL , tipo_servicio_id INT(11) NOT NULL , empresa_vinculadora VARCHAR(20) NOT NULL , importado CHAR(1) NOT NULL DEFAULT 'N' , fecha_actualizacion DATE NOT NULL DEFAULT CURRENT_TIMESTAMP , estado CHAR(1) NOT NULL , PRIMARY KEY (id) , UNIQUE (placa)) ENGINE = InnoDB;
 
--- Este cambio se realiza para poder imprimir la facturacion en orden de zona y lado y que los clientes que no tienen asignado ninguna de estas dos van de ultimas
-ALTER TABLE srvclientes CHANGE id_zona id_zona INT(11) NULL, CHANGE id_lado id_lado INT(5) NULL;
+CREATE TABLE trans_automotores_historial (id INT NOT NULL AUTO_INCREMENT , placa VARCHAR(6) NOT NULL , tipo_tramite_id INT(11) NOT NULL DEFAULT '1' , dpto VARCHAR(2) NOT NULL , mnpio VARCHAR(3) NOT NULL , fecha_tramite DATE NOT NULL DEFAULT CURRENT_TIMESTAMP , propietario VARCHAR(20) NOT NULL , clase_id INT(11) NOT NULL , marca_id INT(11) NOT NULL , linea_id INT(11) NOT NULL , combustible_id INT(11) NOT NULL , color VARCHAR(30) NOT NULL , modelo VARCHAR(4) NOT NULL , cilindraje_id INT(11) NOT NULL , capacidad_carga FLOAT NOT NULL , cantidad_pasajeros INT(11) NOT NULL , potencia_hp FLOAT NOT NULL , publico_id INT(11) NOT NULL , carroceria_id INT(11) NOT NULL , vehiculo_antiguo CHAR(1) NOT NULL DEFAULT 'N' , blindaje CHAR(1) NOT NULL DEFAULT 'N' , fecha_blindaje DATE NOT NULL , desmonte_blindaje CHAR(1) NOT NULL DEFAULT 'N' , fecha_desmonte DATE NOT NULL , numero_motor VARCHAR(50) NOT NULL , numero_chasis VARCHAR(50) NOT NULL , numero_serie VARCHAR(50) NOT NULL , numero_vin VARCHAR(50) NOT NULL , tipo_servicio_id INT(11) NOT NULL , empresa_vinculadora VARCHAR(20) NOT NULL , importado CHAR(1) NOT NULL DEFAULT 'N' , fecha_actualizacion DATE NOT NULL DEFAULT CURRENT_TIMESTAMP , fecha_cambio DATE NOT NULL DEFAULT CURRENT_TIMESTAMP , estado CHAR(1) NOT NULL , PRIMARY KEY (id) , INDEX (placa)) ENGINE = InnoDB;
 
--- Creación de tipos de novedades 
-CREATE TABLE srvtipo_novedades ( id INT NOT NULL AUTO_INCREMENT , nombre VARCHAR(50) NOT NULL , estado ENUM('S','N') NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
+-- INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, niv_opcion, est_opcion, orden, modulo, especial, comando, menu_principal, vinculado_menu, orden_sub_menu) VALUES (NULL, 'Registro automotor', 'trans-registro-automotor-buscar', '2', '1', '1', '14', '', 'TRA', '0', '0', '0')
 
+CREATE TABLE trans_cargue_inicial_automotor (id INT NOT NULL AUTO_INCREMENT , placa VARCHAR(6) NOT NULL , dpto VARCHAR(3) NOT NULL , mnpio VARCHAR(3) NOT NULL , fecha_tramite DATE NOT NULL , propietario VARCHAR(20) NOT NULL , clase VARCHAR(200) NOT NULL , marca VARCHAR(200) NOT NULL , linea VARCHAR(200) NOT NULL , color VARCHAR(200) NOT NULL , modelo VARCHAR(4) NOT NULL , cilindraje VARCHAR(200) NOT NULL , num_motor VARCHAR(200) NOT NULL , carroceria VARCHAR(200) NOT NULL , capacidad_carga INT(11) NOT NULL , pasajeros INT(11) NOT NULL , PRIMARY KEY (id)) ENGINE = InnoDB;
 
-CREATE TABLE srvmedidores ( id INT NOT NULL AUTO_INCREMENT , serial VARCHAR(15) NOT NULL , fabricante VARCHAR(20) NOT NULL , marca VARCHAR(15) NOT NULL , fecha_activacion DATE NOT NULL , estado ENUM('S','N') NOT NULL , PRIMARY KEY (id))) ENGINE = MyISAM;
-
--- Historial novedades clientes 
-CREATE TABLE srv_historial_clientes ( id INT NOT NULL AUTO_INCREMENT , id_cliente INT(11) NOT NULL , id_tercero INT(11) NOT NULL , cod_usuario VARCHAR(20) NOT NULL, direccion VARCHAR(200) NOT NULL , id_estrato INT(11) NOT NULL , id_zona INT(11) NOT NULL , id_lado INT(11) NOT NULL , id_ruta INT(11) NOT NULL , fecha_cambio DATE NOT NULL , usuario VARCHAR(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
+-- ALTER TABLE trans_automotores ADD tipo_tramite_id INT(11) NOT NULL DEFAULT '1' AFTER placa;
 
 
--- Cambio en tabla de srvcambiotercero agrega columna usuario para registrar quien hizo el cambio
-ALTER TABLE srvcambio_tercero ADD usuario VARCHAR(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL AFTER novedad;
-
-ALTER TABLE srv_acuerdo_cab ADD medio_pago ENUM('caja','banco') NOT NULL AFTER valor_liquidado, ADD numero_cuenta VARCHAR(25) NOT NULL AFTER medio_pago;
+-- CREATE TABLE trans_recaudo_impuesto (id INT NOT NULL AUTO_INCREMENT , fecha DATE NOT NULL , liquidacion_id INT(11) NOT NULL , medio_pago VARCHAR(20) NOT NULL , cuenta_bancaria VARCHAR(20) NOT NULL , cuenta_contable VARCHAR(20) NOT NULL , valor_recaudo FLOAT NOT NULL , detalle TEXT NOT NULL , estado CHAR(1) NOT NULL , PRIMARY KEY (id), INDEX (liquidacion_id)) ENGINE = InnoDB;
 
 
-CREATE TABLE srv_acuerdo_cab ( id INT NOT NULL AUTO_INCREMENT , numero_acuerdo INT(11) NOT NULL , id_cliente INT(11) NOT NULL , cod_usuario VARCHAR(20) NOT NULL , nombre_suscriptor VARCHAR(200) NOT NULL , documento VARCHAR(15) NOT NULL , fecha_acuerdo DATE NOT NULL , numero_factura INT(11) NOT NULL , valor_factura DOUBLE NOT NULL , valor_abono DOUBLE NOT NULL , valor_acuerdo DOUBLE NOT NULL , numero_cuotas INT(11) NOT NULL , valor_cuota DOUBLE NOT NULL , cuotas_liquidadas INT(11) NOT NULL , valor_liquidado DOUBLE NOT NULL , estado_acuerdo ENUM('ACTIVO','ANULADO') NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
+-- INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, niv_opcion, est_opcion, orden, modulo, especial, comando, menu_principal, vinculado_menu, orden_sub_menu) VALUES (NULL, 'Recaudo impuesto vehicular', 'trans-declaracion-impuesto-crear', '4', '1', '4', '14', '', 'TTTD', '0', '0', '0')
 
 
-CREATE TABLE srv_acuerdo_det ( id INT NOT NULL AUTO_INCREMENT , numero_acuerdo INT(11) NOT NULL , cuota_liquidada INT(11) NOT NULL , valor_cuota DOUBLE NOT NULL , fecha DATE NOT NULL , estado ENUM('S','N') NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
+-- ALTER TABLE trans_automotores_historial ADD tipo_id INT NOT NULL AFTER fecha_tramite;
 
-ALTER TABLE srvparametros ADD porcentaje_acuerdo_pago DOUBLE NOT NULL AFTER facturas_vencidas;
+-- ALTER TABLE trans_automotores ADD tipo_id INT NOT NULL AFTER propietario;
 
-CREATE TABLE srv_recaudo_factura ( id INT(11) NOT NULL AUTO_INCREMENT , codigo_recaudo INT(11) NOT NULL , id_cliente INT(11) NOT NULL , cod_usuario VARCHAR(20) NOT NULL , suscriptor VARCHAR(100) NOT NULL , documento VARCHAR(20) NOT NULL , fecha_recaudo DATE NOT NULL , medio_pago ENUM('caja','banco') NOT NULL , numero_cuenta VARCHAR(25) NOT NULL , concepto VARCHAR(200) NOT NULL , valor_pago DOUBLE NOT NULL , usuario VARCHAR(100) NOT NULL , estado VARCHAR(12) NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
+-- INSERT INTO opciones (id_opcion, nom_opcion, ruta_opcion, niv_opcion, est_opcion, orden, modulo, especial, comando, menu_principal, vinculado_menu, orden_sub_menu) VALUES (NULL, 'Informe movimientos', 'inve-informe-movimientos', '4', '1', '4', '5', '', 'AID', '0', '0', '0')
+
+-- ALTER TABLE trans_automotores ADD factura_compra VARCHAR(100) NOT NULL AFTER avaluo;
+
+-- CREATE TABLE teso_devolucion_comision (id INT NOT NULL AUTO_INCREMENT , fecha DATE NOT NULL , cod_obligacion INT(11) NOT NULL , valor_obligacion FLOAT NOT NULL , valor_devolucion FLOAT NOT NULL , cuenta_bancaria VARCHAR(20) NOT NULL , cuenta_contable VARCHAR(20) NOT NULL , detalle TEXT NOT NULL , estado CHAR(1) NOT NULL , PRIMARY KEY (id), INDEX (cod_obligacion)) ENGINE = MyISAM;
+
+CREATE TABLE `gobernacion_vichada`.`alm_registro_no_contable` (`id` INT NOT NULL AUTO_INCREMENT , `tipo_mov` INT(1) NOT NULL COMMENT '1.Entrada, 2.Salida' , `consecutivo` INT(11) NOT NULL , `fecha` DATE NOT NULL , `rp` INT(11) NOT NULL , `vig_rp` TEXT NOT NULL , `valor_total` FLOAT NOT NULL , `observaciones` TEXT NOT NULL , `estado` CHAR(1) NOT NULL , PRIMARY KEY (`id`), INDEX (`tipo_mov`), INDEX (`consecutivo`), INDEX (`rp`)) ENGINE = MyISAM;
+
+
+CREATE TABLE `gobernacion_vichada`.`alm_registro_no_contable_det` (`id` INT NOT NULL AUTO_INCREMENT , `registro_id` INT(11) NOT NULL , `cod_articulo` VARCHAR(9) NOT NULL , `bodega` TEXT NOT NULL , `marca` VARCHAR(200) NOT NULL , `modelo` VARCHAR(200) NOT NULL , `serie` TEXT NOT NULL , `cantidad_entrada` INT(11) NOT NULL , `cantidad_salida` INT(11) NOT NULL , `valor_unitario` FLOAT NOT NULL , `valor_total` FLOAT NOT NULL , PRIMARY KEY (`id`), INDEX (`registro_id`), INDEX (`cod_articulo`)) ENGINE = MyISAM;
