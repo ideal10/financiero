@@ -38,6 +38,61 @@
             }
             die();
         }
+
+        public function save() {
+            if(!empty($_SESSION)) {
+                $data = json_decode($_POST["items"], true);
+
+                $form = [
+                    "consecutivo" => $this->getConsecKardex(1),
+                    "fecha" => $_POST["fecha"],
+                    "rp" => (int) $_POST["rp"],
+                    "vig_rp" => $_POST["vigencia_rp"],
+                    "valor_total" => round($_POST["valor_total"], 2),
+                    "observaciones" => ucfirst(mb_strtolower(strClean(replaceChar($_POST["observaciones"]))))
+                ];
+                
+                foreach ($data as $key => $item) {
+                    $items[$key]["cod_articulo"] = $item["codigo"];
+                    $items[$key]["bodega"] = $item["codigoBodega"];
+                    $items[$key]["marca"] = strClean(replaceChar($item["marca"]));
+                    $items[$key]["modelo"] = strClean(replaceChar($item["modelo"]));
+                    $items[$key]["serie"] = strClean(replaceChar($item["serie"]));
+                    $items[$key]["cantidad_entrada"] = (int) $item["cantidad"];
+                    $items[$key]["valor_unitario"] = round($item["valorUnitario"], 2);
+                    $items[$key]["valor_total"] = round($item["valorSubTotal"], 2);
+                }
+                $id = $this->saveRegistroNoContable($form);
+                if ($id > 0) {
+                    $request = $this->saveRegistroNoContableDet($id, $items);
+                    if ($request) {
+                        $arrResponse = array('status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id);
+                    } else {
+                        $arrResponse = array('status' => false, 'msg' => 'Error al guardar el registro.');
+                    }
+                } else {
+                    $arrResponse = array('status' => false, 'msg' => 'Error al guardar el registro.');
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getInitialDataView() {
+            if(!empty($_SESSION)){
+                $id = $_POST["id"];
+                $request = $this->getDataView($id);
+
+                $arrResponse = array(
+                    "data_cab" => $request["data_cab"],
+                    "data_det" => $request["data_det"],
+                    "consecutivos" => $request["consecs"]
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -46,6 +101,10 @@
             $obj->getInitialDataCreate();
         } else if ($_POST["action"] == "getDataArticulos") {
             $obj->getDataArticulos();
+        } else if ($_POST["action"] == "save") {
+            $obj->save();
+        } else if ($_POST["action"] == "getDataView") {
+            $obj->getInitialDataView();
         }
     }
 

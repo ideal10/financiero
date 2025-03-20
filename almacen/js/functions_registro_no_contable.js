@@ -1,5 +1,5 @@
 const URL = "almacen/controllers/RegistroNoContableController.php";
-
+const URLPDF = "almacen/controllers/RegistroNoContableExportController.php";
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -43,6 +43,7 @@ var app = new Vue({
             // Detalle
             arrDetalle: [],
             floatTotalDet: 0,
+            
             /* Modal RP */
             modalRps: false,
             txtSearchRp: '',
@@ -52,6 +53,11 @@ var app = new Vue({
             modalArticulos: false,
             txtSearchArticulo: '',
             arrArticulos: [],
+
+            /* Visualizar */
+            arrViewCab: [],
+            arrViewDet: [],
+            arrConsecutivos: [],
         }
     },
     mounted() {        
@@ -61,7 +67,7 @@ var app = new Vue({
         }else if(this.intPageVal == 2){
             this.getDataSearch();
         }else if(this.intPageVal == 3){
-            this.getDataEdit();
+            this.getDataView();
         }
     },
     methods: {
@@ -160,6 +166,9 @@ var app = new Vue({
 
             this.floatTotalDet = this.arrDetalle.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
             this.floatTotalDet = this.floatTotalDet.toFixed(2);
+
+            this.intCodArticulo = this.txtNombreArticulo = this.txtUnidad = this.txtMarca = this.txtModelo = this.txtSerie = this.txtValorUnitarioFormat = this.txtValorUnitario = "";
+            this.intCantidad = this.floatValorSubTotal = 0; 
         },
 
         delItem(index) {
@@ -201,34 +210,33 @@ var app = new Vue({
             formData.append("valor_total", totalDet);            
             formData.append("items", JSON.stringify(this.arrDetalle));
 
-            // Swal.fire({
-            //     title:"¿Estás segur@ de guardar?",
-            //     text:"",
-            //     icon: 'warning',
-            //     showCancelButton:true,
-            //     confirmButtonColor: '#3085d6',
-            //     cancelButtonColor: '#d33',
-            //     confirmButtonText:"Sí, guardar",
-            //     cancelButtonText:"No, cancelar"
-            // }).then(async function(result) {
-            //     if(result.isConfirmed) {
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
 
-            //         if (objData.status) {
-            //             Swal.fire("Guardado",objData.msg,"success");
-            //             if(objData.id){
-            //                 setTimeout(function(){
-            //                     window.location.href="teso-visualizarLegalizacionComision"+'?id='+objData.id;
-            //                     // window.location.reload();
-            //                 },1500);
-            //             }
-            //         }
-            //         else {
-            //             Swal.fire("Error!",objData.msg,"warning");
-            //         }
-            //     }
-            // });
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href="inve-entrada-registro-no-contable-visualizar"+'?id='+objData.id;
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
         },
 
         async getDataSearch(intPagina=1) {
@@ -241,14 +249,18 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async getDataEdit() {
+        async getDataView() {
             this.id = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
-            formData.append("action", "getDataEdit");
+            formData.append("action", "getDataView");
             formData.append("id", this.id);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.arrViewCab = objData.data_cab;
+            this.arrViewDet = objData.data_det;
+            this.arrConsecutivos = objData.consecutivos;
+            this.isLoading = false;
         },
 
         /* Formatos */
@@ -297,6 +309,40 @@ var app = new Vue({
 
         viewFormatNumber: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+        },
+
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="inve-entrada-registro-no-contable-visualizar"+'?id='+id;
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action", "pdf");
+            addField("data_cab", JSON.stringify(this.arrViewCab));
+            addField("data_det", JSON.stringify(this.arrViewDet));
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
     computed:{

@@ -71,6 +71,11 @@
             return array("data"=>$row_articulos,"total"=>$totalPages);
         }
 
+        public function getConsecKardex($tipo_mov) {
+            $sql = "SELECT IFNULL(MAX(consecutivo), 0) + 1 AS consecutivo FROM alm_registro_no_contable WHERE tipo_mov = $tipo_mov";
+            return $this->select($sql)["consecutivo"];
+        }
+
         public function saveRegistroNoContable($form) {
             $sql = "INSERT INTO alm_registro_no_contable (tipo_mov, consecutivo, fecha, rp, vig_rp, valor_total, observaciones, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             $data = [
@@ -88,11 +93,11 @@
             return $id;
         }
 
-        public function saveRegistroNoContableDet($id, $form) {
+        public function saveRegistroNoContableDet($id, $formulario) {
             $inserciones_exitosas = 0;
             $sql = "INSERT INTO alm_registro_no_contable_det (registro_id, cod_articulo, bodega, marca, modelo, serie, cantidad_entrada, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-            foreach ($form as $form) {
+            
+            foreach ($formulario as $form) {
                 $data = [
                     $id,
                     $form["cod_articulo"],
@@ -104,18 +109,46 @@
                     $form["valor_unitario"],
                     $form["valor_total"]
                 ];
-
-                if ($id = $this->insert($sql, $data)) {
+                
+                if ($this->insert($sql, $data)) {
                     $inserciones_exitosas++;
                 }
             }
 
-            if ($inserciones_exitosas === count($form)) {
+            if ($inserciones_exitosas === count($formulario)) {
                 return true;
             } else {
-                $sql = "DELETE FROM alm_registro_no_contable WHERE registro_id = ?";
-                $this->delete($sql, $id);
+                $sql_cab = "DELETE FROM alm_registro_no_contable WHERE id = $id";
+                $sql_det = "DELETE FROM alm_registro_no_contable_det WHERE registro_id = $id";
+                $this->delete($sql_cab);
+                $this->delete($sql_det);
+                return false;
             }
+        }
+
+        public function getDataView($id) {
+            $sql_cab = "SELECT alm.consecutivo, alm.fecha, alm.rp, alm.vig_rp, alm.valor_total, alm.observaciones, alm.estado, rp.detalle as objeto
+            FROM alm_registro_no_contable AS alm
+            LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
+            WHERE alm.id = $id";
+            $row_cab = $this->select($sql_cab);
+            $row_cab["objeto"] = ucfirst(mb_strtolower($row_cab["objeto"], 'UTF-8'));
+
+            $sql_det = "SELECT det.cod_articulo, det.marca, det.modelo, det.serie, det.cantidad_entrada, det.valor_unitario, det.valor_total,
+            art.nombre AS nombre_articulo, art_det.unidad, bod.nombre AS nombre_bodega
+            FROM alm_registro_no_contable_det AS det
+            INNER JOIN almarticulos AS art ON CONCAT(grupoinven, codigo) = det.cod_articulo
+            INNER JOIN almarticulos_det AS art_det ON art_det.articulo = det.cod_articulo
+            INNER JOIN almbodegas AS bod ON bod.id_cc = det.bodega
+            WHERE det.registro_id = $id";
+            $row_det = $this->select_all($sql_det);
+            foreach ($row_det as $key => $det) {    
+                $det[$key]["nombre_articulo"] = ucfirst(mb_strtolower($det["nombre_articulo"], 'UTF-8'));
+            }
+
+            $sql_consecs = "SELECT id FROM alm_registro_no_contable WHERE tipo_mov = 1";
+            $row_consecs = $this->select_all($sql_consecs);
+            return array("data_cab"=>$row_cab, "data_det" => $row_det, "consecs" => $row_consecs);
         }
     }
 ?>

@@ -168,13 +168,13 @@
                                 <label class="form-label m-0" for="">Valor unitario<span class="text-danger fw-bolder">*</span></label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right" v-model="txtValorUnitarioFormat" @input="formatInputNumber('txtValorUnitarioFormat', 'txtValorUnitario')" @input="calcularSubTotal()"> 
+                                    <input type="text" class="text-right" v-model="txtValorUnitarioFormat" @input="formatInputNumber('txtValorUnitarioFormat', 'txtValorUnitario')" @change="calcularSubTotal()"> 
                                 </div>
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Cantidad<span class="text-danger fw-bolder">*</span></label>
-                                <input type="number" class="text-center" v-model="intCantidad" min="0" @input="calcularSubTotal()">
+                                <input type="number" class="text-center" v-model="intCantidad" min="0" @change="calcularSubTotal()">
                             </div>
 
                             <div class="form-control">
@@ -201,8 +201,8 @@
                                 <th>Modelo</th>
                                 <th>Serie</th>
                                 <th>Bodega</th>
-                                <th>Cantidad</th>
                                 <th>Valor unitario</th>
+                                <th>Cantidad</th>
                                 <th>Valor subtotal</th>
                                 <th>Opción</th>
                             </tr>
@@ -216,8 +216,8 @@
                                 <td>{{ item.modelo }}</td>
                                 <td>{{ item.serie }}</td>
                                 <td class="text-center">{{ item.nombreBodega }}</td>
-                                <td class="text-center">{{ item.cantidad }}</td>
                                 <td class="text-right">{{ viewFormatNumber(item.valorUnitario) }}</td>
+                                <td class="text-center">{{ item.cantidad }}</td>
                                 <td class="text-right">{{ viewFormatNumber(item.valorSubTotal) }}</td>
                                 <td>
                                     <div class="d-flex justify-center">
