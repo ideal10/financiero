@@ -70,5 +70,52 @@
 
             return array("data"=>$row_articulos,"total"=>$totalPages);
         }
+
+        public function saveRegistroNoContable($form) {
+            $sql = "INSERT INTO alm_registro_no_contable (tipo_mov, consecutivo, fecha, rp, vig_rp, valor_total, observaciones, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            $data = [
+                1,
+                $form["consecutivo"],
+                $form["fecha"],
+                $form["rp"],
+                $form["vig_rp"],
+                $form["valor_total"],
+                $form["observaciones"],
+                "S"
+            ];
+
+            $id = $this->insert($sql, $data);
+            return $id;
+        }
+
+        public function saveRegistroNoContableDet($id, $form) {
+            $inserciones_exitosas = 0;
+            $sql = "INSERT INTO alm_registro_no_contable_det (registro_id, cod_articulo, bodega, marca, modelo, serie, cantidad_entrada, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            foreach ($form as $form) {
+                $data = [
+                    $id,
+                    $form["cod_articulo"],
+                    $form["bodega"],
+                    $form["marca"],
+                    $form["modelo"],
+                    $form["serie"],
+                    $form["cantidad_entrada"],
+                    $form["valor_unitario"],
+                    $form["valor_total"]
+                ];
+
+                if ($id = $this->insert($sql, $data)) {
+                    $inserciones_exitosas++;
+                }
+            }
+
+            if ($inserciones_exitosas === count($form)) {
+                return true;
+            } else {
+                $sql = "DELETE FROM alm_registro_no_contable WHERE registro_id = ?";
+                $this->delete($sql, $id);
+            }
+        }
     }
 ?>
