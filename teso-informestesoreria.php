@@ -69,6 +69,7 @@
 										</td>
 										<td style="vertical-align:top">
                                             <li onClick="location.href='teso-reporteEgresos'" style="cursor:pointer;">Reporte de egresos</li>
+                                            <li onClick="location.href='teso-reporte-comision'" style="cursor:pointer;">Reporte comisiones</li>
 										</td>
 									</tr>
 								</table>
