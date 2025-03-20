@@ -162,7 +162,7 @@
                             $sql="select C.numerotipo,sum(C.valcredito),C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$row[0]' and C.tipo_comp='6' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and LEFT(cuenta,2)='11'";
 							$rs=mysqli_query($linkbd, $sql);
 							$rw=mysqli_fetch_row($rs);
-							$dif=round($row[1])-round($rw[1]);
+							$dif=round($row[1],2)-round($rw[1],2);
 							if($row[2]=='R'){
 								$stado="color:red";
 							}
@@ -200,8 +200,8 @@
                                         <td style='width:10%;' id='2'>$row[4]</td>
                                         <td style='text-align:center; width:10%;' id='2'>$medioPago</td>
                                         <td id='2'>$row[3]</td>
-										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($row[1]),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
+										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($row[1], 2),2,',','.')."</td>
+										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($rw[1], 2),2,',','.')."</td>
 										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
 
 									</tr>";
