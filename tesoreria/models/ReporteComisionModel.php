@@ -13,7 +13,24 @@
         function __construct(){
             parent::__construct();
         }
+        public function selectObligaciones(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strDocumento){
+            if($strCodigo!=""){
+                $strCodigo = "AND orden.id_orden = $strCodigo";
+            }
+            if($strDocumento!=""){
+                $strDocumento = "AND orden.tercero = $strDocumento";
+            }
 
+            $sql = "SELECT ord.id_orden as obligacion,
+            date_format(ord.fecha,'%d/%m/%Y') as fecha,ord.tercero,
+            ord.conceptorden as concepto,
+            ord.valorpagar as valor_obligacion
+            FROM tesoordenpago ord
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
+            WHERE co.comision = 'S' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo $strDocumento";
+            $request = $this->select_all($sql);
+            return $request;
+        }
         public function selectLegalizacion(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strDocumento){
             if($strCodigo!=""){
                 $strCodigo = "AND orden.id_orden = $strCodigo";
@@ -33,9 +50,9 @@
             orden.tercero,
             orden.conceptorden as concepto
             FROM teso_legalizacion AS l
-            INNER JOIN tesoordenpago AS orden
-            ON l.cod_obligacion = orden.id_orden
-            WHERE l.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND l.estado = 'S' $strCodigo $strDocumento
+            INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
+            WHERE l.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND l.estado = 'S' AND co.comision = 'S' $strCodigo $strDocumento
             ORDER BY l.consecutivo DESC";
             $request = $this->select_all($sql);
             return $request;
@@ -59,8 +76,9 @@
             devolucion.detalle
             FROM teso_devolucion_comision AS devolucion
             INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE devolucion.id != 0 AND devolucion.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND devolucion.estado = 'S'
-            $strCodigo $strDocumento
+            AND co.comision = 'S' $strCodigo $strDocumento
             ORDER BY devolucion.id DESC";
             $request = $this->select_all($sql);
             return $request;

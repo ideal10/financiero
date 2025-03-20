@@ -11,9 +11,10 @@
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['obligacion']);
                 $strDocumento = strtoupper(replaceChar(strClean($_POST['documento'])));
+                $arrObligaciones = $this->selectObligaciones($strFechaInicial,$strFechaFinal,$strCodigo,$strDocumento);
                 $arrLegalizacion = $this->selectLegalizacion($strFechaInicial,$strFechaFinal,$strCodigo,$strDocumento);
                 $arrDevolucion = $this->selectDevolucion($strFechaInicial,$strFechaFinal,$strCodigo,$strDocumento);
-                $arrData = $this->orderData($arrLegalizacion,$arrDevolucion);
+                $arrData = $this->orderData($arrLegalizacion,$arrDevolucion,$arrObligaciones);
                 $html = $this->getHtml($arrData);
                 $arrResponse = array("data"=>$arrData,"html"=>$html);
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -71,43 +72,9 @@
             }
             return $html;
         }
-        public function orderData($arrLegalizacion,$arrDevolucion){
-            $arrColLegalegalizacion = array_column($arrLegalizacion,"obligacion");
-            $arrColDevolucion = array_column($arrDevolucion,"obligacion");
-            $arrObligacion = array_unique(array_merge($arrColLegalegalizacion,$arrColDevolucion));
-            sort($arrObligacion);
+        public function orderData($arrLegalizacion,$arrDevolucion,$arrObligaciones){
             $arrNewData = [];
-            foreach ($arrObligacion as $ob) {
-                $arrFlag = array_filter($arrNewData,function($e) use($ob){return $ob == $e['obligacion'];});
-                if(empty($arrFlag)){
-                    $arrData = array_values(array_filter($arrLegalizacion,function($e) use($ob){return $ob == $e['obligacion'];}));
-                    if(!empty($arrData)){
-                        $data = array(
-                            "obligacion"=>$arrData[0]['obligacion'],
-                            "concepto"=>$arrData[0]['concepto'],
-                            "tercero"=>$arrData[0]['tercero'],
-                            "nombre_tercero"=>getNombreTercero($arrData[0]['tercero']),
-                            "valor_obligacion"=>$arrData[0]['valor_obligacion'],
-                        );
-                        array_push($arrNewData,$data);
-                    }else{
-                        $arrData = array_values(array_filter($arrDevolucion,function($e) use($ob){return $ob == $e['obligacion'];}));
-                        if(!empty($arrData)){
-                            $data = array(
-                                "obligacion"=>$arrData[0]['obligacion'],
-                                "concepto"=>$arrData[0]['concepto'],
-                                "tercero"=>$arrData[0]['tercero'],
-                                "nombre_tercero"=>getNombreTercero($arrData[0]['tercero']),
-                                "valor_obligacion"=>$arrData[0]['valor_obligacion'],
-                            );
-                            array_push($arrNewData,$data);
-                        }
-                    }
-                }
-            }
-            $arrObligacion = $arrNewData;
-            $arrNewData = [];
-            foreach ($arrObligacion as $data) {
+            foreach ($arrObligaciones as $data) {
                 $arrLega = array_values(array_filter($arrLegalizacion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
                 $arrDevo = array_values(array_filter($arrDevolucion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
                 $arrDet = [];
@@ -128,11 +95,13 @@
                     array_push($arrDet,$det);
                 }
                 $totalPorcentaje = intval(($totalValor/$data['valor_obligacion'])*100);
+                $data['nombre_tercero'] = getNombreTercero($data['tercero']);
                 $data['total_porcentaje'] = $totalPorcentaje;
                 $data['total_valor'] = $totalValor;
                 $data['detalle'] = $arrDet;
                 array_push($arrNewData,$data);
             }
+            usort($arrNewData,function($a,$b){return $a['obligacion'] > $b['obligacion'];});
             return $arrNewData;
         }
     }
