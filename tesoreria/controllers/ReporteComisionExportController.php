@@ -191,19 +191,21 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
+                    $request = configBasica();
+                    $strRazon = $request['razonsocial'];
                     $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-                    $arrDet = $arrData['data'];
+                    $strFileName = "reporte_comision_".strtolower($strRazon)."_".(rand()*1000).".pdf";
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);
                     // set document information
                     $pdf->SetCreator(PDF_CREATOR);
                     $pdf->SetAuthor('IDEALSAS');
-                    $pdf->SetTitle('DECLARACIÓN RETENCIONES');
-                    $pdf->SetSubject('DECLARACIÓN RETENCIONES');
+                    $pdf->SetTitle('REPORTE DE COMISIONES');
+                    $pdf->SetSubject('REPORTE DE COMISIONES');
                     $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
                     $pdf->SetMargins(10, 38, 10);// set margins
                     $pdf->SetHeaderMargin(38);// set margins
@@ -225,130 +227,73 @@
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(150,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(40,4,"Neto a pagar","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(150,4,"$".number_format($arrData['total_valor'],0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(40,4,"Valor en letras","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(150,4,$arrData['total_valor_letras'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-                    $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
-                    $pdf->SetFont('Helvetica','b',9);
-                    $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-                    if(!empty($arrDet)){
-                        $pdf->SetFillColor(153,221,255);
-                        $pdf->SetFont('helvetica','B',6);
-                        $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(40,4,"Retenciones/Ingresos","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(15,4,"Tercero","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    foreach ($arrData as $data) {
+                        $arrDet = $data['detalle'];
+                        $pdf->SetFillColor(51, 153, 204);
+                        $pdf->SetTextColor(255,255,255);
+                        $pdf->SetFont('Helvetica','b',9);
+                        $pdf->MultiCell(20,4,"No.obligacion","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(80,4,"Concepto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"CC/NIT","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(40,4,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(15,4,"No. documento","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(15,4,"Tipo documento","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,4,"Concepto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"Base","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
-                        $fill = true;
-                        $retencion = !empty($arrDet) ? $arrDet[0]['nombre_descuentos'] : "";
-                        $acumulador = 0;
-                        $baseTotalRete = 0;
-                        $cont = 0;
-                        $totalData = count($arrDet);
-                        foreach ($arrDet as $data) {
-                            if($retencion != $data['nombre_descuentos']){
-                                $pdf->SetFillColor(153,221,255);
-                                $pdf->SetFont('helvetica','B',6);
-                                $pdf->SetTextColor(0,0,0);
-                                $pdf->MultiCell(150,4,"Total de retencion/ingreso ".$retencion,"",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-                                $pdf->MultiCell(20,4,"$".number_format(round($baseTotalRete,0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                                $pdf->MultiCell(20,4,"$".number_format(round($acumulador,0),0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                                $acumulador = 0;
-                                $baseTotalRete = 0;
-                                $pdf->ln();
+                        $pdf->SetFillColor(255, 255, 255);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->SetFont('Helvetica','',9);
+                        $intNumLinesNombre = $pdf->getNumLines($data['nombre_tercero']);
+                        $intNumLinesConcepto = $pdf->getNumLines($data['concepto']);
+                        $intHeight = max($intNumLinesNombre,$intNumLinesConcepto)*5;
+                        $pdf->MultiCell(20,$intHeight,$data['obligacion'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(80,$intHeight,$data['concepto'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,$intHeight,$data['tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,$intHeight,$data['nombre_tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,$intHeight,formatNum($data['valor_obligacion']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+
+                        $pdf->SetFillColor(209, 240, 255);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->SetFont('Helvetica','b',9);
+                        $pdf->MultiCell(20,4,"Consecutivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(80,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"Tipo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        foreach ($arrDet as $det) {
+                            $intNumLinesConcepto = $pdf->getNumLines($det['detalle']);
+                            $intHeight = $pdf->getNumLines($det['detalle'])*5;
+                            $pdf->SetFillColor(255, 255, 255);
+                            $pdf->SetTextColor(0,0,0);
+                            $pdf->SetFont('Helvetica','',9);
+                            $pdf->MultiCell(20,$intHeight,$det['consecutivo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(80,$intHeight,$det['detalle'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$intHeight,$det['tipo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$intHeight,$det['fecha'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$intHeight,$det['porcentaje']."%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(30,$intHeight,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                            if($pdf->getY() > 240){
+                                $pdf->addPage();
                             }
-                            $pdf->SetFillColor(245,245,245);
-                            $pdf->SetFont('helvetica','',6);
-                            $nombre = $pdf->getNumLines($data['nombre'],40);
-                            $concepto = $pdf->getNumLines($data['concepto'],25);
-                            $nombreTercero = $pdf->getNumLines($data['nombre_tercero'],40);
-                            $max = max($nombre,$nombreTercero,$concepto);
-                            $height = 3*$max;
-                            $pdf->MultiCell(40,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(15,$height,$data['tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(40,$height,$data['nombre_tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(15,$height,$data['bancos'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(15,$height,$data['cuenta_bancos'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(25,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,"$".number_format($data['cuentas']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,"$".number_format($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
-
-                            $retencion = $data['nombre_descuentos'];
-                            $acumulador += round($data['valor'],0);
-                            $baseTotalRete += round($data['cuentas'],0);
-                            $cont++;
-                            if($cont == $totalData){
-                                $pdf->SetFont('helvetica','B',6);
-                                $pdf->SetFillColor(153,221,255);
-                                $pdf->SetTextColor(0,0,0);
-                                $pdf->MultiCell(150,4,"Total de retencion/ingreso ".$retencion,"",'L',true,0,'','',true,0,false,true,0,'M',true);
-
-                                $pdf->MultiCell(20,4,"$".number_format(round($baseTotalRete,0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                                $pdf->MultiCell(20,4,"$".number_format(round($acumulador,0),0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                                $acumulador = 0;
-                                $baseTotalRete = 0;
-                                $pdf->ln();
-                            }
-                            $fill = !$fill;
-                            if($pdf->GetY()>230){
-                                $pdf->AddPage();
-                            }
                         }
-                        $pdf->SetFillColor(153,221,255);
-                        $pdf->SetFont('helvetica','B',6);
+                        $pdf->SetFillColor(219, 234, 254);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->SetFont('Helvetica','b',9);
+                        $pdf->MultiCell(140,5,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,5,$data['total_porcentaje']."%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,5,formatNum($data['total_valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        if($pdf->getY() > 240){
+                            $pdf->addPage();
+                        }
 
-                        $pdf->SetFillColor(255,255,255);
-                        $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(20,4,"$".number_format($arrData['total_cuentas']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"$".number_format($arrData['total_valor']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
-                    $pdf->ln();
-                    $pdf->ln();
-                    //Campo para recibido y sello
-                    $getY = $pdf->getY();
-                    $pdf->setX(60);
-                    $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
-                    $pdf->cell(95,4,'Elaboró','LRTB',0,'C',1);
-                    $pdf->ln();
-                    $pdf->setX(60);
-                    $pdf->SetFont('helvetica','',7);
-                    $pdf->SetTextColor(0,0,0);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->cell(95,20,'','LRTB',0,'L',1);
-                    $pdf->ln();
-                    $pdf->setX(60);
-                    $pdf->cell(95,4,"Nombre: ".strtoupper( iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"],$_SESSION['usuario'])),'LRTB',0,'L',1);
-                    $pdf->ln();
-                    $pdf->Output('declaracion_retenciones.pdf', 'I');
+
+                    $pdf->Output($strFileName, 'I');
                 }
             }
             die();
@@ -364,7 +309,7 @@
             $strRazon = $request['razonsocial'];
 
 			//Parte Izquierda
-			$this->Image('../../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -382,7 +327,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"RETENCIONES E INGRESOS PARA TERCEROS",'T',0,'C');
+            $this->Cell(164,12,"REPORTE DE COMISIONES",'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);
@@ -397,10 +342,6 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(MOV=="401"){
-                $img_file = './assets/img/reversado.png';
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
-            }
 		}
 		public function Footer(){
 
