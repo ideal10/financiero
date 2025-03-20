@@ -43,7 +43,11 @@ var app = new Vue({
     },
     methods: {
         save: async function(){
-            if(this.txtNombre == "" || this.txtPorcentaje == "" || app.arrDetalles.length == 0){
+            
+            //se quita la validación de porcentaje, revisar si es necesario
+
+            //if(this.txtNombre == "" || this.txtPorcentaje == "" || app.arrDetalles.length == 0){
+            if(this.txtNombre == "" || app.arrDetalles.length == 0){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
                 return false;
             }
