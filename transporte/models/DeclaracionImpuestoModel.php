@@ -136,7 +136,9 @@
         }
         public function selectPlaca(string $strPlaca){
             $this->strPlaca = $strPlaca;
-            $sql = "SELECT * FROM trans_automotores WHERE placa = '$this->strPlaca'";
+            $sql = "SELECT aut.*, ci.nombre as cilindraje FROM trans_automotores aut
+            INNER JOIN trans_caracterizacion_cilindraje ci ON aut.cilindraje_id = ci.id
+            WHERE aut.placa = '$this->strPlaca'";
             $request = $this->select($sql);
             $fecha = substr($request['fecha_tramite'],0,4);
             if($fecha == "0000"){
@@ -144,7 +146,7 @@
             }
             return $request;
         }
-        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo,$intVigenciaMinima,$intAvaluoActual){
+        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo,$intVigenciaMinima,$intAvaluoActual,$intValorCilindraje){
             //Vigencia mínima, si no se encuentra la base gravable de la vigencia correspondiente, se utiliza la más cercana.
             $intVigencia = $intVigencia < $intVigenciaMinima ? $intVigenciaMinima : $intVigencia;
 
@@ -182,6 +184,13 @@
                 WHERE clase_id = $intClase AND marca_id = $intMarca AND modelo = $intModelo
                 AND vigencia = $intVigencia AND cilindraje_id = $intCilindraje AND valor <= $intAvaluoActual ORDER BY valor DESC";
                 $request = $this->select($sql);
+                if(empty($request)){
+                    $sql = "SELECT ga.valor FROM trans_base_gravable ga
+                    INNER JOIN trans_caracterizacion_cilindraje ci ON ga.cilindraje_id = ci.id
+                    WHERE ga.clase_id = $intClase AND ga.marca_id = $intMarca AND ga.modelo = $intModelo
+                    AND ga.vigencia = $intVigencia AND ci.nombre <= $intValorCilindraje ORDER BY CAST(ci.nombre AS UNSIGNED) DESC";
+                    $request = $this->select($sql);
+                }
             }
             return $request['valor']*1000;
         }
