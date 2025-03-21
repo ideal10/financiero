@@ -776,13 +776,13 @@ var app = new Vue({
 
                         }
                     }
-                    let formData = new FormData();
+                    /*let formData = new FormData();
                     formData.append("action","validar");
                     let response = await fetch("vue/presupuesto_ccp/ccp-rppbasico.php",{method:"POST",body:formData});
                     let objData = await response.json();
                     if(objData.status){
                         Swal.fire("Atención!","El tercero tiene cuentas por legalizar.");
-                    }
+                    }*/
                     Swal.fire({
                             title: 'Esta seguro de guardar?',
                             text: `Guardar rp en la base de datos, confirmar campos`,
