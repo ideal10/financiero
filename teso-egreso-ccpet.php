@@ -2613,7 +2613,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						}
 						//*******INCIO DE TABLAS DE TESORERIA **************
 						//**** ENCABEZADO ORDEN DE PAGO
-
+                        if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
 						$sqlr = "insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago) values($idcomp,'$fechaf'," . $_POST['vigencia'] . ",$_POST[rp],'','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','" . $_SESSION['nickusu'] . "','201','$_POST[medioDePago]')";
                         mysqli_query($linkbd_V7, $sqlr);
 						$idorden = mysqli_insert_id($linkbd_V7);

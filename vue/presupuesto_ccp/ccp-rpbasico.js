@@ -27,7 +27,7 @@ var app = new Vue({
 
 
         show_table_search: false,
-        
+
         valorTotal: 0,
 
         searchGeneral: {keywordGeneral: ''},
@@ -105,7 +105,7 @@ var app = new Vue({
         this.vigenciasDelgasto();
         this.cargarDependencias();
         this.cargarCuentasCcpet();
-        
+
     },
 
     methods: {
@@ -199,7 +199,7 @@ var app = new Vue({
             }
         },
 
-        
+
 
         seleccionarFormulario: function(){
 
@@ -229,10 +229,10 @@ var app = new Vue({
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarOrigenRp')
             .then((response) => {
                 if(response.data.origen == 'Dptal'){
-                    
+
                     this.show_cdp_basico = false;
                     this.show_registro_contrato = true;
-                    
+
                 }else{
                     this.show_cdp_basico = true;
                     this.show_registro_contrato = false;
@@ -256,7 +256,7 @@ var app = new Vue({
         },
 
         cargarFecha: function(){
-            
+
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
@@ -267,7 +267,7 @@ var app = new Vue({
 
         ventanaCdp: async function(){
 
-            
+
             this.loading = true;
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
@@ -312,7 +312,7 @@ var app = new Vue({
 
             this.buscarCdp();
             this.buscarTercero();
-            
+
         },
 
         buscarCdp: async function(){
@@ -336,16 +336,16 @@ var app = new Vue({
                                 this.fechaCdp = '';
                                 this.solicita = '';
                                 this.objeto = '';
-                                this.detallesCdp = [];  
+                                this.detallesCdp = [];
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
-                
+
             }else{
-                
+
                 this.fechaCdp = '';
                 this.solicita = '';
                 this.objeto = '';
@@ -356,16 +356,16 @@ var app = new Vue({
         },
 
         buscarTercero: async function(){
-            
-            let tercero = document.getElementById('tercero').value;
 
+            let tercero = document.getElementById('tercero').value;
             if(tercero != ''){
                 this.loading = true;
                 await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarTercero&tercero=' + tercero)
                 .then((response) => {
-                    
+
                     if(response.data.nombreTercero){
                         document.getElementById('ntercero').value = response.data.nombreTercero;
+
                     }else{
                         Swal.fire(
                             'El tercero no existe.',
@@ -376,26 +376,26 @@ var app = new Vue({
                                 document.getElementById('ntercero').value = '';
                             });
                     }
-                    
+
                 }).finally(() => {
                     this.loading =  false;
                 });
-                
+
             }else{
-                
+
                 document.getElementById('ntercero').value = '';
             }
         },
 
         /* buscarTercero: async function(){
-            
+
             let tercero = document.getElementById('tercero').value;
 
             if(tercero != ''){
-                
+
                 await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarTercero&tercero=' + tercero)
                 .then((response) => {
-                    
+
                     if(response.data.nombreTercero){
                         document.getElementById('ntercero').value = response.data.nombreTercero;
                     }else{
@@ -408,11 +408,11 @@ var app = new Vue({
                                 document.getElementById('ntercero').value = '';
                             });
                     }
-                    
+
                 });
-                
+
             }else{
-                
+
                 document.getElementById('ntercero').value = '';
             }
         }, */
@@ -427,7 +427,7 @@ var app = new Vue({
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCdps&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
             .then((response) => {
                app.cdps = response.data.cdps;
-                
+
             });
         },
 
@@ -477,16 +477,16 @@ var app = new Vue({
                     }else{
                         this.checked = '';
                     }
-                    
+
                 });
 
         },
 
         cambiarValor: function(index){
-            
+
             if(this.indicador[index] == undefined){
-                
-                this.valorRegOriginal[index] = this.valorReg[index]; 
+
+                this.valorRegOriginal[index] = this.valorReg[index];
 
             }
 
@@ -499,12 +499,12 @@ var app = new Vue({
                   autocapitalize: 'off',
                   step: 'any'
                 },
-                
+
                 showCancelButton: true,
                 confirmButtonText: 'Aceptar',
                 showLoaderOnConfirm: true,
                 preConfirm: (valorDelReg) => {
-                    
+
                     if(parseFloat(valorDelReg) > parseFloat(this.valorRegOriginal[index])){
                         Swal.showValidationMessage(
                             `El valor no puede ser mayor al disponible. `
@@ -549,7 +549,7 @@ var app = new Vue({
                     }
                 });
             }
-            
+
         },
 
         verificaCpcGuardar: async function(cuenta_buscar){
@@ -598,11 +598,11 @@ var app = new Vue({
                 this.codigo_cpc_seleccionados.splice(this.codigo_cpc_seleccionados.indexOf(cpc_sel),1);
             }
 
-            
+
             this.codigo_cpc_seleccionados.push(cpc_sel_ag);
         },
 
-        
+
 
         verificarSaldos: function(){
             if(this.codigo_cpc_seleccionados.length > 0){
@@ -627,11 +627,11 @@ var app = new Vue({
             if(this.cuentaConCpc !== ''){
                 let ultimoDigito = this.cuenta_ccpet_cpc.substr(-1,1);
                 if(this.cuentaConCpc == '3'){
-                    
+
                     this.fetchMembersServicios(ultimoDigito);
-                    
+
                 }else{
-                    
+
                     this.fetchMembersBienes(ultimoDigito);
                 }
                 this.verificaCpcsSeleccionados();
@@ -651,7 +651,7 @@ var app = new Vue({
             };
             //quitar objeto del array cpc_con_valor cuando el valor del cpc es 0
             let index = this.cpc_con_valor.findIndex(cpc => cpc.codigo_cpc === codigo_cpc && cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc);
-            
+
             if (index !== -1) {
                 this.cpc_con_valor.splice(index, 1);
             }
@@ -667,7 +667,7 @@ var app = new Vue({
             this.codigo_cpc_seleccionados = [];
             let cpc_sel_ag = [];
             this.totalCpc = 0;
-            
+
             this.cpc_con_valor.forEach((cpc) => {
                 if(cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc) {
                     const cpc_sel_ag = [cpc.codigo_cpc, cpc.nombre_cpc];
@@ -678,7 +678,7 @@ var app = new Vue({
         },
 
         eliminarCpc: function(codigo_cpc_e){
-            
+
             let index = this.cpc_con_valor.findIndex(cpc => cpc.codigo_cpc === codigo_cpc_e && cpc.cuenta_ccpet_cpc === this.cuenta_ccpet_cpc);
             if (index !== -1) {
                 this.cpc_con_valor.splice(index, 1);
@@ -744,7 +744,7 @@ var app = new Vue({
         },
 
         totalRp: function(){
-            
+
             let total = 0;
             this.valorReg.forEach (function(numero){
                 total += parseFloat(numero);
@@ -755,7 +755,7 @@ var app = new Vue({
 
 
         guardarRp: async function(){
-            
+
             if(this.tipoMovimiento == '201'){
 
                 if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
@@ -767,14 +767,21 @@ var app = new Vue({
                             let cpcDetallesCdp = this.detallesCdp[i][4];
                             if(resultCpc && cpcDetallesCdp == ''){
                                 if(this.cpc_con_valor.filter(cpc => cpc.cuenta_ccpet_cpc === this.detallesCdp[i][3]).length == 0 && this.valorReg[i] > 0){
-                                    
+
                                     Swal.fire("Atención!","Falta agregar CPC","warning");
                                     return false;
-                                    
+
                                 }
                             }
 
                         }
+                    }
+                    let formData = new FormData();
+                    formData.append("action","validar");
+                    let response = await fetch("vue/presupuesto_ccp/ccp-rppbasico.php",{method:"POST",body:formData});
+                    let objData = await response.json();
+                    if(objData.status){
+                        Swal.fire("Atención!","El tercero tiene cuentas por legalizar.");
                     }
                     Swal.fire({
                             title: 'Esta seguro de guardar?',
@@ -790,10 +797,10 @@ var app = new Vue({
 
                             let contador = 0;
                             let contador2 = 0;
-                            
+
                             for(let i=0; i <= this.detallesCdp.length-1; i++){
                                 const val = Object.values(this.detallesCdp[i]).length;
-                                
+
                                 /* console.log(Object.values(this.detallesCdp[i])[3]); */
                                 let buscarCpcAd = this.buscarCpcAgregadosGuardar(Object.values(this.detallesCdp[i])[3]);
                                 if(buscarCpcAd != ''){
@@ -803,7 +810,7 @@ var app = new Vue({
                                     for(let zz = 0; zz <= partsCpcAd.length-1; zz++){
                                         for(let x = 0; x <= val; x++){
                                             formData.append("detallesRp["+contador2+"][]", Object.values(this.detallesCdp[i])[x]);
-                                        
+
                                         }
                                         let partsValor = partsCpcAd[zz].split('-');
                                         formData.append("detallesRp["+contador2+"][]", partsValor[0]);
@@ -817,11 +824,11 @@ var app = new Vue({
                                     for(let x = 0; x <= val; x++){
 
                                         formData.append("detallesRp["+pos+"][]", Object.values(this.detallesCdp[i])[x]);
-                                    
+
                                     }
                                     formData.append("valorPorReg["+pos+"]", this.valorReg[i]);
                                 }
-                                
+
                                     /* console.log(this.cpc_con_valor);
                                     valDet = this.cpc_con_valor;
                                     console.log(valDet);
@@ -830,8 +837,8 @@ var app = new Vue({
                                             formData.append("detallesRp["+i+"][]", Object.values(this.cpc_con_valor)[y]);
                                         }
                                     } */
-                                
-                                
+
+
 
                                 /* if(this.cpc_con_valor.length > 0){
                                     for(let y = 0; y <= this.cpc_con_valor.length-1; y++){
@@ -839,16 +846,16 @@ var app = new Vue({
                                         let valCpc = Object.values(this.cpc_con_valor[y]);
 
                                         console.log(valCpc[0], Object.values(this.detallesCdp[i])[3]);
-                                        
+
                                         if(valCpc[0] == Object.values(this.detallesCdp[i])[3]){
                                             for(let zz = 0; zz < valCpc.length; zz++){
                                                 formData.append("cpcCpcet["+i+"][]", Object.values(this.cpc_con_valor[y])[zz]);
                                             }
-                                            
+
                                         }
                                     }
                                 } */
-                                
+
                             }
                             var vig = document.getElementById('vigencia').value;
                             formData.append("consecutivo", this.consecutivo);
@@ -864,7 +871,7 @@ var app = new Vue({
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
                             formData.append("cdpNomina", this.checked);
                             formData.append("reg_contrato", this.reg_contrato);
-                            
+
                             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                             .then((response) => {
                                 console.log(response.data);
@@ -879,19 +886,19 @@ var app = new Vue({
                                             app.redireccionar();
                                         });
                                 }else{
-                                    
+
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
                                         'error'
                                     );
                                 }
-                                
+
                             });
-                            
+
                         }
                     });
-                    
+
                 }else{
                     Swal.fire(
                         'Falta informaci&oacute;n para guardar el rp.',
@@ -916,15 +923,15 @@ var app = new Vue({
 
                             for(let i=0; i <= this.detallesRev.length-1; i++){
                                 const val = Object.values(this.detallesRev[i]).length;
-                                
+
                                 for(let x = 0; x <= val; x++){
                                     formData.append("detallesRp["+i+"][]", Object.values(this.detallesRev[i])[x]);
-                                    
+
                                 }
                                 formData.append("valorRev["+i+"]", this.valorRev[i]);
-                                
+
                             }
-                            
+
                             /* var vig = document.getElementById('vigencia').value; */
                             const fechat = document.getElementById('fc_1198971545').value;
                             const fechatAr = fechat.split('/');
@@ -942,10 +949,10 @@ var app = new Vue({
                             formData.append("totalRp", 0);
                             formData.append("tipoDeMovimiento", this.tipoMovimiento);
                             formData.append("cdpNomina", this.checked);
-                            
+
                             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                             .then((response) => {
-                                
+
                                 if(response.data.insertaBien){
                                     Swal.fire({
                                         position: 'top-end',
@@ -957,19 +964,19 @@ var app = new Vue({
                                             app.redireccionar();
                                         });
                                 }else{
-                                    
+
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
                                         'error'
                                     );
                                 }
-                                
+
                             });
-                            
+
                         }
                     });
-                    
+
                 }else{
                     Swal.fire(
                         'Falta informaci&oacute;n para reversar el cdp.',
@@ -978,7 +985,7 @@ var app = new Vue({
                     );
                 }
             }
-            
+
         },
 
         buscarValorInversion: function(index){
@@ -990,7 +997,7 @@ var app = new Vue({
             var keywordCuenta = app.toFormData(app.searchCuenta);
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCuentasInversion', keywordCuenta)
-            .then((response) => {   
+            .then((response) => {
                 app.cuentasCcpetInversion = response.data.cuentasInversion;
             }).finally(() => {
                 this.loading =  false;
@@ -1007,7 +1014,7 @@ var app = new Vue({
 
         redireccionar: function(){
             let rp = 0;
-            let vig = 0; 
+            let vig = 0;
             rp = this.consecutivo;
             if(this.tipoMovimiento == '201'){
                 rp = this.consecutivo;
@@ -1039,7 +1046,7 @@ var app = new Vue({
                 }).finally(() => {
                     this.loading = false;
                     this.showBancos = true;
-                });  
+                });
             }
             else {
                 Swal.fire("Error", "Seleccionar primero el tercero", "warning");
@@ -1083,7 +1090,7 @@ var app = new Vue({
         },
 
         seleccionarRpRev: function(rpRev){
-            
+
             this.numRpRev = rpRev [0];
             this.showModal_rps_rev = false;
             this.buscaInformacionRpRev();
@@ -1121,7 +1128,7 @@ var app = new Vue({
         },
 
         validarRpRev: async function(){
-            
+
             const fechat = document.getElementById('fc_1198971545').value;
             if(fechat != ''){
                 if(this.numRpRev != ''){
@@ -1170,10 +1177,10 @@ var app = new Vue({
                 this.reg_contratos = this.reg_contratosCopy;
                 return false;
             }
-        
+
             const start = new Date(this.fechaIni);
             const end = new Date(this.fechaFin);
-    
+
             this.reg_contratos = this.reg_contratosCopy.filter(registro => {
                 const cdpDate = new Date(registro.fecha);
                 return cdpDate >= start && cdpDate <= end;
