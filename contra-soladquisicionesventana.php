@@ -115,7 +115,7 @@
 				{
 					echo"
 					 	<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$row[0]','$row[4]','$row[5]')\">
+onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]','$row[4]','$row[5]')\">
 							<td>$row[0]</td>
 							<td>".str_replace("-"," ",$row[4])."</td>
 							<td colspan='2'>$row[5]</td>
