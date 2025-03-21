@@ -872,28 +872,37 @@ var app = new Vue({
                             formData.append("cdpNomina", this.checked);
                             formData.append("reg_contrato", this.reg_contrato);
 
-                            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
-                            .then((response) => {
-                                console.log(response.data);
-                                if(response.data.insertaBien){
-                                    Swal.fire({
-                                        position: 'top-end',
-                                        icon: 'success',
-                                        title: 'El rp se guard&oacute; con Exito',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    }).then((response) => {
-                                            app.redireccionar();
-                                        });
-                                }else{
-
-                                    Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
-                                        'error'
-                                    );
+                            let tercero = document.querySelector("#tercero").value;
+                            axios.get('vue/presupuesto_ccp/ccp-rppbasico.php?action=validar&tercero='+tercero).then(function(response){
+                                let objData = response.data;
+                                if(objData.status){
+                                    Swal.fire("Atención!","El tercero tiene cuentas por legalizar.","warning");
                                 }
+                                setTimeout(function(e){
+                                    axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
+                                    .then((response) => {
+                                        console.log(response.data);
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                position: 'top-end',
+                                                icon: 'success',
+                                                title: 'El rp se guard&oacute; con Exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                            }).then((response) => {
+                                                    app.redireccionar();
+                                                });
+                                        }else{
 
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
+
+                                    });
+                                },1500);
                             });
 
                         }

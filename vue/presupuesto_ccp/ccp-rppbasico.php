@@ -16,13 +16,13 @@
 
 
     $action = "show";
-    if($_POST['action']=="validar"){
-        $out['status'] = validarComision();
-    }
+
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-
+    if($action == "validar"){
+        $out['status'] = validarComision($_GET['tercero']);
+    }
     if($action == 'seleccionarConsecutivo'){
 
         $consecutivo = 0;
