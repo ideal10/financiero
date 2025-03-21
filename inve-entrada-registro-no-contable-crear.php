@@ -365,7 +365,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="almacen/js/functions_registro_no_contable.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="almacen/js/functions_entrada_no_contable.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

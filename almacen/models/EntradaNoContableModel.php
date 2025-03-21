@@ -5,7 +5,7 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    class RegistroNoContableModel extends Mysql{
+    class EntradaNoContableModel extends Mysql{
         public function getAllRps($vigencia) {
             $sql_rps = "SELECT idrp, SUM(valor) AS valor FROM ccpetdc_detalle WHERE vigencia = '$vigencia' AND destino_compra = '00' GROUP BY idrp ORDER BY idrp DESC";
             $row_rps = $this->select_all($sql_rps);
