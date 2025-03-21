@@ -15,10 +15,10 @@
         }
         public function selectObligaciones(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strDocumento){
             if($strCodigo!=""){
-                $strCodigo = "AND orden.id_orden = $strCodigo";
+                $strCodigo = "AND ord.id_orden = $strCodigo";
             }
             if($strDocumento!=""){
-                $strDocumento = "AND orden.tercero = $strDocumento";
+                $strDocumento = "AND ord.tercero = $strDocumento";
             }
 
             $sql = "SELECT ord.id_orden as obligacion,
