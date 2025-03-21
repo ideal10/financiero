@@ -206,7 +206,7 @@
 							/* if ($diferencia <= -100 || $diferencia >= 100) {
 							    $estilo = "background-color: #FE5050;";
 							} */
-                            if($diferencia != 0){
+                            if(round($diferencia,2) != 0){
                                 $estilo = "background-color: #FE5050;";
                             }
 
