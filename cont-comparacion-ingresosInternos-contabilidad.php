@@ -203,18 +203,21 @@
 
 							$estilo = "";
 
-							if ($diferencia <= -100 || $diferencia >= 100) {
+							/* if ($diferencia <= -100 || $diferencia >= 100) {
 							    $estilo = "background-color: #FE5050;";
-							}
+							} */
+                            if($diferencia != 0){
+                                $estilo = "background-color: #FE5050;";
+                            }
 
                     ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center; <?php echo $estilo; ?>" onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['id_recibos'] ?>);">
 								<td> <?php echo $rowReciboCaja['id_recibos'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($rowReciboCaja['fecha'])) ?> </td>
 								<td style="text-align: left;"> <?php echo $rowComprobanteCab['concepto'] ?> </td>
-								<td> $ <?php echo number_format(round($valorTotalRecibo),2,',','.') ?> </td>
+								<td> $ <?php echo number_format(round($valorTotalRecibo,2),2,',','.') ?> </td>
 								<td> $ <?php echo number_format($valorBanco,2,',','.') ?> </td>
-								<td> $ <?php echo number_format(round($diferencia),2,',','.') ?> </td>
+								<td> $ <?php echo number_format(round($diferencia,2),2,',','.') ?> </td>
 							</tr>
                     <?php
 							$aux=$co;
