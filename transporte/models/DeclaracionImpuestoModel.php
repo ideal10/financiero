@@ -281,6 +281,7 @@
             }else{
                 $sql = "SELECT det.vigencia FROM trans_impuesto_det det
                 INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
+                $request = $this->select_all($sql);
                 $request = array_values(array_column($request,"vigencia"));
             }
             return $request;
