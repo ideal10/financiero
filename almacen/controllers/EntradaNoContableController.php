@@ -1,10 +1,10 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/RegistroNoContableModel.php';
+    require_once '../models/EntradaNoContableModel.php';
     session_start();
     
-    class RegistroNoContableController extends RegistroNoContableModel{
+    class EntradaNoContableController extends EntradaNoContableModel{
         public function getInitialDataCreate() {
             if(!empty($_SESSION)){
                 $vigencia = strtoupper($_POST["vigencia"]);
@@ -135,7 +135,7 @@
     }
 
     if($_POST){
-        $obj = new RegistroNoContableController();
+        $obj = new EntradaNoContableController();
         if ($_POST["action"] == "getDataCreate") {
             $obj->getInitialDataCreate();
         } else if ($_POST["action"] == "getDataArticulos") {

@@ -1,5 +1,5 @@
-const URL = "almacen/controllers/RegistroNoContableController.php";
-const URLPDF = "almacen/controllers/RegistroNoContableExportController.php";
+const URL = "almacen/controllers/EntradaNoContableController.php";
+const URLPDF = "almacen/controllers/EntradaNoContableExportController.php";
 var app = new Vue({
     el:"#myapp",
     data() {
