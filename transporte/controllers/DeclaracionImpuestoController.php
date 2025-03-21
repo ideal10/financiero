@@ -124,7 +124,7 @@
                             $intVigencia = $det;
                             $objFechaMora = new DateTime(($intVigencia+1)."-01-01");
                             if(!in_array($intVigencia,$arrCartera)){
-                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima,$intAvaluoActual,$arrData['cilindraje']);
+                                $intAvaluo = $this->selectAvaluo($arrData['clase_id'],$arrData['marca_id'],$arrData['linea_id'],$arrData['modelo'],$arrData['cilindraje_id'],$intVigencia,$request['avaluo'],$intVigenciaMinima,$intAvaluoActual,$arrData['cilindraje'],$arrData['tipo_id']);
                                 $intAvaluo = $arrData['antiguo'] == "S" ? $intAvaluo/2 : $intAvaluo;
                                 $intAvaluo = $arrData['blindaje'] == "S" ? $intAvaluo*1.10 : $intAvaluo;;
                                 $intAvaluo = round($intAvaluo);
