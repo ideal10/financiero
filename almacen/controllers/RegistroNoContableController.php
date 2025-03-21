@@ -93,6 +93,45 @@
             }
             die();
         }
+
+        public function getInitialDataSearch() {
+            if(!empty($_SESSION)){
+                $txt_search = $_POST["txt_search"];
+                $fecha_ini = $_POST["fecha_ini"];
+                $fecha_fin = $_POST["fecha_fin"];
+                $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
+                $request = $this->getDataSearch($pagina_actual, $limite_pagina, $fecha_ini, $fecha_fin, $txt_search);
+
+                $total_paginas = $request['total'];
+                $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+
+                $arrResponse = array(
+                    "data" => $request["data"],
+                    "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function anular() {
+            if(!empty($_SESSION)){
+                $id = $_POST["id"];
+                $request = $this->anularRegistroNoContable($id);
+                if ($request) {
+                    $arrResponse = array('status' => true, 'msg' => 'Registro anulado correctamente.');
+                } else {
+                    $arrResponse = array('status' => false, 'msg' => 'Error al anular el registro.');
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -105,6 +144,10 @@
             $obj->save();
         } else if ($_POST["action"] == "getDataView") {
             $obj->getInitialDataView();
+        } else if ($_POST["action"] == "getDataSearch") {
+            $obj->getInitialDataSearch();
+        } else if ($_POST["action"] == "anular") {
+            $obj->anular();
         }
     }
 

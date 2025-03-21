@@ -58,6 +58,12 @@ var app = new Vue({
             arrViewCab: [],
             arrViewDet: [],
             arrConsecutivos: [],
+
+            /* Buscar */
+            txtSearch: '',
+            txtFechaIni: '',
+            txtFechaFin: '',
+            arrDataSearch: [],
         }
     },
     mounted() {        
@@ -243,10 +249,49 @@ var app = new Vue({
             this.paginaActual = intPagina;
             let formData = new FormData();
             formData.append("action", "getDataSearch");
+            formData.append("txt_search", this.txtSearch);
+            formData.append("fecha_ini", this.txtFechaIni);
+            formData.append("fecha_fin", this.txtFechaFin);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json()
+            this.arrDataSearch = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
+        },
+
+        async anularItem(id, index) {
+            const formData = new FormData();
+            formData.append("action","anular");
+            formData.append("id",id);
+
+            Swal.fire({
+                title:"¿Estás segur@ de anular el documento?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Anulado",objData.msg,"success");
+                        app.arrDataSearch[index]["estado"] = "N";
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
         },
 
         async getDataView() {

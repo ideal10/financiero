@@ -3,9 +3,9 @@
     require_once '../../tcpdf/tcpdf.php';
     require_once '../../Librerias/core/Mysql.php';
     session_start();
-    // ini_set('display_errors', '1');
-    // ini_set('display_startup_errors', '1');
-    // error_reporting(E_ERROR);
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ERROR);
     class RegistroExportController {
         public function exportPdf(){
             if(!empty($_SESSION)){
@@ -180,15 +180,21 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
-
+            $arr_cab = json_decode($_POST["data_cab"], true);
+            
             if ($this->last_page_flag)  {
-                $arr_cab = json_decode($_POST["data_cab"], true);
                 $con = new Mysql();
                 $sql_rp = "SELECT tercero FROM ccpetrp WHERE vigencia = '$arr_cab[vig_rp]' AND consvigencia = $arr_cab[rp]";
                 $row_rp = $con->select($sql_rp);
                 $doc_tercero = $row_rp["tercero"];
                 $nombre_tercero = getNombreTercero($doc_tercero);
-             
+                $sql_funcion = "SELECT id FROM alm_funciones WHERE nombre = 'Entrada No Contable'";
+                $funcion_id = $con->select($sql_funcion)["id"];
+
+                $sql_auditoria = "SELECT cedula FROM alm_auditoria WHERE alm_funciones_id = $funcion_id AND consecutivo = $arr_cab[id]";
+                $documento = $con->select($sql_auditoria)["cedula"];    
+                $nombre_hecho = getNombreTercero($documento);
+
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
@@ -230,7 +236,7 @@
 			$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
-			$this->Cell(50, 10, 'Hecho por: '.$strUsuario, 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 10, 'Hecho por: '.$nombre_hecho, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$strNick, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IP: '.$strIp, 0, false, 'C',0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Fecha: '.$strFecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
