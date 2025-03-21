@@ -27,7 +27,9 @@
             ord.valorpagar as valor_obligacion
             FROM tesoordenpago ord
             INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
-            WHERE co.comision = 'S' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo $strDocumento";
+            WHERE co.comision = 'S' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            ord.tipo_mov = '201'
+            AND ord.estado != 'R' $strCodigo $strDocumento";
             $request = $this->select_all($sql);
             return $request;
         }
