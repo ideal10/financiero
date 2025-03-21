@@ -244,7 +244,7 @@
             automotor.factura_compra
             FROM trans_automotores AS automotor
             INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
-            INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
+            LEFT JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
             LEFT JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
@@ -253,6 +253,9 @@
             LEFT JOIN trans_caracterizacion_carroceria AS carroceria ON carroceria.id = automotor.carroceria_id
             WHERE automotor.id = $id";
             $row_automotor = $this->select($sql_automotor);
+
+            $row_automotor["clase_id"] = $row_automotor["clase_id"] == "" ? "" : $row_automotor["clase_id"];
+            $row_automotor["nombre_clase"] = $row_automotor["nombre_clase"] == "" ? "" : $row_automotor["nombre_clase"];
 
             $row_automotor["marca_id"] = $row_automotor["marca_id"] == "" ? "" : $row_automotor["marca_id"];
             $row_automotor["nombre_marca"] = $row_automotor["nombre_marca"] == "" ? "" : $row_automotor["nombre_marca"];
