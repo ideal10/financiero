@@ -72,7 +72,7 @@ var app = new Vue({
             addField("action","excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
-            addField("vigencia",this.arrVigencias[this.selectVigencia].nombre);
+            addField("vigencia",this.selectVigencia == "" ? "" : this.arrVigencias[this.selectVigencia].nombre);
             addField("area",JSON.stringify(app.arrAreas.filter(function(e){return e.codigo == app.selectArea})[0]));
             addField("dependencia",JSON.stringify(app.arrDependencias.filter(function(e){return e.codigo == app.selectDependencia})[0]));
             addField("tipo",JSON.stringify(app.arrTipos.filter(function(e){return e.codigo == app.selectTipo})[0]));
