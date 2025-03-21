@@ -156,7 +156,7 @@
             ca.nombre AS nombre_carroceria
             FROM trans_automotores AS automotor
             INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
+            LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
             LEFT JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
@@ -173,7 +173,7 @@
                 $sql_municipio = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$data[dpto]' AND danemnpio = '$data[mnpio]'";
                 $row_municipio = $this->select($sql_municipio);
                 $row_automotores[$i]["nombre_municipio"] = $row_municipio["nom_mnpio"];
-
+                $row_automotores[$i]["nombre_clase"] = $row_automotores[$i]["nombre_clase"] == NULL ? "NA" : $row_automotores[$i]["nombre_clase"];
                 $row_automotores[$i]["nombre_marca"] = $row_automotores[$i]["nombre_marca"] == NULL ? "NA" : $row_automotores[$i]["nombre_marca"];
                 $row_automotores[$i]["nombre_linea"] = $row_automotores[$i]["nombre_linea"] == NULL ? "NA" : $row_automotores[$i]["nombre_linea"];
                 $row_automotores[$i]["nombre_cilindraje"] = $row_automotores[$i]["nombre_cilindraje"] == NULL ? "NA" : $row_automotores[$i]["nombre_cilindraje"];
@@ -184,8 +184,8 @@
             $sql_total = "SELECT COUNT(*) AS total
             FROM trans_automotores AS automotor
             INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
-            INNER JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
+            LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
+            LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
             LEFT JOIN trans_caracterizacion_cilindraje AS cd ON cd.id = automotor.cilindraje_id
             LEFT JOIN trans_caracterizacion_publico AS p ON p.id = automotor.publico_id
