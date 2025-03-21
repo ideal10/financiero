@@ -670,7 +670,7 @@
 						$duracion=explode("/",$row[7]);
 						$vtotal=$row[10];
 					
-						$sqlr="Select nombre_dominio from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND valor_inicial='$modalidad' LIMIT 0,1"; 
+						$sqlr="SELECT nombre FROM plan_modalidad_seleccion WHERE id = $modalidad"; 
 						$re=mysqli_query($linkbd,$sqlr);
 						$rmod=mysqli_fetch_row($re);
 						$sql="SELECT nombre FROM productospaa WHERE codigo='$arreglosoli[$i]' AND estado='S' ";
