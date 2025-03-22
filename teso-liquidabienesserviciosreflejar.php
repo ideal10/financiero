@@ -84,7 +84,7 @@
 			}
 			function guardar() {
 				ingresos2=document.getElementsByName('dcoding[]');
-				if (document.form2.fecha.value != '' && ingresos2.length > 0) {
+				if (document.form2.fecha.value != '') {
 					Swal.fire({
 						icon: 'question',
 						title: '¿Esta seguro guardar?',
@@ -462,7 +462,9 @@
 									$resdet =mysqli_query($linkbd, $sqlrdet);
 									while ($rowdet = mysqli_fetch_array($resdet)) {
 										$idrec = $rowdet[2];
-										$ni= $ningreso;
+										$sqltt = "SELECT nombre FROM tesoingresos_ventas WHERE codigo = '".$_POST['codingreso']."' AND estado='S' ORDER BY codigo";
+										$rowtt = mysqli_fetch_row(mysqli_query($linkbd, $sqltt));
+										$ni = $rowtt[0];
 										$cc = $rowdet[5].' - '.$row[1];
 										$fuente = $rowdet[6];									
 										for ($x=0; $x<count($fuente);$x++){		 	
@@ -475,7 +477,7 @@
 											$row = mysqli_fetch_row($res);
 
 											echo '
-											<input type="hidden" name="detalle['.$x.'][codigo]" value="'.$idrec.'">
+											<input type="text" name="detalle['.$x.'][codigo]" value="'.$idrec.'">
 											<input type="hidden" name="detalle['.$x.'][ingreso]" value="'.$ni.'">
 											<input type="hidden" name="detalle['.$x.'][centro_costo]" value="'.$cc.'">
 											<input type="hidden" name="detalle['.$x.'][fuente]" value="'.$fuente.'">
@@ -709,9 +711,10 @@
 						
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						if($_POST['causacion']!='2'){
-							for($x=0;$x<count($_POST['dcoding']);$x++){
+							$cantidad = count($_POST['detalle']);
+							for($x=0; $x < $cantidad; $x++){
 								$cuentaiva = '';
-								$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dvconcepto'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
+								$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][$x]."' AND codigo = '".$detalle[$x]['codigo']."'AND cuenta != '' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
 								while($row1 = mysqli_fetch_row($res1)){
 									if($row1[6] == 'S'){				 
