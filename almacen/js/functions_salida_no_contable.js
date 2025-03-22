@@ -31,6 +31,7 @@ var app = new Vue({
             floatValorUnitario: 0,
             floatValorTotal: 0,
             arrItems: [],
+            floatTotalItems: 0,
         
             /* Modal articulos */
             modalArticulos: false,
@@ -93,6 +94,60 @@ var app = new Vue({
                 this.txtSearchArticulo = "";
                 this.arrArticulos = this.arrArticulosCopy;
             }
+        },
+
+        calcularValorTotal() {
+            let cantidadSalida = parseInt(this.intCantidadSalida);
+            let valorUnitario = parseFloat(this.floatValorUnitario).toFixed(2);
+            let valorTotal = parseFloat(cantidadSalida * valorUnitario);
+            this.floatValorTotal = valorTotal.toFixed(2);
+        },
+
+        addDet() {
+            if (this.selectBodega.id == "" || this.intCodArticulo == "" || this.txtNameArticulo == "" || this.txtUnidad == "") {
+                Swal.fire("Atención!","Los campos Bodega, Cod articulo, Nombre articulo y Unidad no pueden estar vacios","warning");
+                return false;
+            }
+
+            let cantidadBodega = parseInt(this.intCantidadBodega);
+            let cantidadSalida = parseInt(this.intCantidadSalida);
+
+            if (cantidadBodega == 0) {
+                Swal.fire("Atención!","La Cantidad en bodega no puede ser cero","warning");
+                return false;
+            }
+
+            if (cantidadSalida == 0) {
+                Swal.fire("Atención!","La Cantidad salida no puede ser cero","warning");
+                return false;
+            }
+
+            if (cantidadSalida > cantidadBodega) {
+                Swal.fire("Atención!","La Cantidad de salida no puede ser mayor a la cantidad en bodega","warning");
+                return false;
+            }
+
+            let valorUnitario = parseFloat(this.floatValorUnitario);
+            let valorTotal = parseFloat(this.floatValorTotal);
+
+            if (valorUnitario == 0 || valorTotal == 0) {
+                Swal.fire("Atención!","El valor unitario, ni el valor total pueden ser cero","warning");
+                return false;
+            }
+
+            this.arrItems.push({
+                "codigo":parseInt(this.intCodArticulo),
+                "nombre":this.txtNameArticulo,
+                "unidad":this.txtUnidad,
+                "codigoBodega":this.selectBodega.id,
+                "nombreBodega":this.selectBodega.nombre,
+                "cantidad":parseInt(this.intCantidadSalida),
+                "valorUnitario":parseFloat(this.floatValorUnitario),
+                "valorSubTotal":parseFloat(this.floatValorTotal)
+            });
+
+            this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
+            this.floatTotalItems = this.arrItems.toFixed(2);
         },
 
         async getDataView() {

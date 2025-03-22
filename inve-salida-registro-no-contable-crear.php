@@ -125,7 +125,7 @@
 
                         <div class="form-control">
                             <label class="form-label m-0" for="">Cantidad salida</label>
-                            <input type="text" class="text-center" v-model="intCantidadSalida">
+                            <input type="number" class="text-center" v-model="intCantidadSalida" @change="calcularValorTotal()">
                         </div>
 
                         <div class="form-control">
@@ -140,7 +140,7 @@
 
                         <div class="form-control justify-between text-center w-50">
                             <label class="form-label m-0" for=""></label>
-                            <button type="button" @click="addDetalle()" class="btn btn-primary">Agregar articulo</button>
+                            <button type="button" @click="addDet()" class="btn btn-primary">Agregar articulo</button>
                         </div>
                     </div>
                 </div>           
@@ -160,12 +160,25 @@
                             </tr>
                         </thead>
                         <tbody>
-                            
+                            <tr v-for="item in arrItems" class="text-center">
+                                <td>{{ item.codigo }}</td>
+                                <td>{{ item.nombre }}</td>
+                                <td>{{ item.unidad }}</td>
+                                <td>{{ item.nombreBodega }}</td>
+                                <td>{{ viewFormatNumber(item.valorUnitario) }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td>{{ viewFormatNumber(item.valorSubTotal) }}</td>
+                                <td>
+                                    <div class="d-flex justify-center">
+                                        <button type="button" @click="delItem(index)" class="btn btn-danger">x</button>
+                                    </div>
+                                </td>
+                            </tr>
                         </tbody>
                         <tfoot>
                             <tr class="bg-secondary fw-bold text-right">
                                 <td colspan="6">Total</td>
-                                <td></td>
+                                <td>{{ viewFormatNumber(floatTotalItems) }}</td>
                             </tr>
                         </tfoot>
                     </table>
