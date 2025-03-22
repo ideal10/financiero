@@ -46,7 +46,7 @@
                     <tr><?php menu_desplegable("trans");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" @click="window.location.href='trans-declaracion-impuesto-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-paz-salvo-impuesto-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
@@ -54,7 +54,7 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('trans-declaracion-impuesto-buscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('trans-paz-salvo-impuesto-buscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
@@ -62,7 +62,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Buscar declaracion de impuesto vehicular</h2>
+                    <h2 class="titulos m-0">Buscar paz y salvo de impuesto vehicular</h2>
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label" for="">Por página:</label>
@@ -98,41 +98,40 @@
                         </div>
                         <div class="form-control justify-between">
                             <div></div>
-                            <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
+                            <button type="button" @click="getSearch(1,'buscar',URLPAZ)" class="btn btn-primary">Buscar</button>
                         </div>
                     </div>
                 </div>
                 <div class="table-responsive overflow-auto" style="height:50vh">
-                    <table class="table table-hover fw-normal">
+                    <table class="table fw-normal">
                         <thead>
                             <tr class="text-center">
                                 <th>Código</th>
-                                <th>Fecha Trámite</th>
+                                <th>Fecha</th>
                                 <th>Placa</th>
                                 <th>Propietario</th>
                                 <th>Nombre</th>
-                                <th>Total</th>
                                 <th>Estado</th>
                                 <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='trans-declaracion-impuesto-visualizar?id='+data.id">
+                            <tr v-for="(data,index) in arrData" :key="index">
                                 <td class="text-center">{{data.id}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
                                 <td class="text-center">{{data.placa}}</td>
                                 <td>{{data.propietario}}</td>
                                 <td>{{data.nombre}}</td>
-                                <td class="text-right">{{formatMoney(data.total)}}</td>
                                 <td class="text-center">
                                     <div>
-                                    <span :class="[data.estado == 'S' ? 'badge-success' : data.estado=='P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado=="S" ? "Activo" : data.estado=="P" ? "Pagado" : "Anulado"}}</span>
+                                        <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado=="S" ? "Activo"  : "Anulado"}}</span>
                                     </div>
                                 </td>
                                 <td>
-                                    <div class="d-flex justify-center" v-if="data.estado == 'S'">
-                                        <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                    <div class="d-flex justify-center">
+                                        <button type="button" @click="exportData(data)" class="btn btn-white btn-white-hover d-flex justify-between align-items-center">
+                                            <span>Exportar PDF</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path></svg>
                                         </button>
                                     </div>
                                 </td>
@@ -143,16 +142,16 @@
                 <div v-if="arrData.length > 0" class="list-pagination-container">
                     <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
                     <ul class="list-pagination">
-                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'buscar')"><< </li>
-                        <li v-show="intPagina > 1" @click="getSearch(--intPagina,'buscar')"><</li>
-                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'buscar')" :key="index">{{pagina}}</li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'buscar')">></li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'buscar')" >>></li>
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'buscar',URLPAZ)"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina,'buscar',URLPAZ)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'buscar',URLPAZ)" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'buscar',URLPAZ)">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'buscar',URLPAZ)" >>></li>
                     </ul>
                 </div>
             </section>
         </main>
         <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="transporte/js/functions_declaracion_impuesto.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="transporte/js/functions_paz_salvo_impuesto.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
