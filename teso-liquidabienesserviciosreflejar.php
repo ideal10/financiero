@@ -84,7 +84,7 @@
 			}
 			function guardar() {
 				ingresos2=document.getElementsByName('dcoding[]');
-				if (document.form2.fecha.value != '') {
+				if (document.form2.fecha.value != '' && ingresos2.length > 0) {
 					Swal.fire({
 						icon: 'question',
 						title: '¿Esta seguro guardar?',
@@ -462,9 +462,7 @@
 									$resdet =mysqli_query($linkbd, $sqlrdet);
 									while ($rowdet = mysqli_fetch_array($resdet)) {
 										$idrec = $rowdet[2];
-										$sqltt = "SELECT nombre FROM tesoingresos_ventas WHERE codigo = '".$_POST['codingreso']."' AND estado='S' ORDER BY codigo";
-										$rowtt = mysqli_fetch_row(mysqli_query($linkbd, $sqltt));
-										$ni = $rowtt[0];
+										$ni = $ningreso;
 										$cc = $rowdet[5].' - '.$row[1];
 										$fuente = $rowdet[6];									
 										for ($x=0; $x<count($fuente);$x++){		 	
