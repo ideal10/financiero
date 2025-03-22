@@ -210,6 +210,8 @@
         $con = new Mysql();
         $sql = "SELECT * FROM configbasica WHERE estado='S'";
         $request = $con->select($sql);
+        $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
+        $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
     }
     function searchUser(string $cedula){
