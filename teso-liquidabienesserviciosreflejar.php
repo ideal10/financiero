@@ -470,14 +470,16 @@
 											$valiva = $rowdet[7];
 											$totalgr = $valor + $valiva;
 											$total = $total + $totalgr;
+											$codIva = $rowdet[8];
 											$sqlr="SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
 											$res = mysqli_query($linkbd,$sqlr); 
 											$row = mysqli_fetch_row($res);
 
 											echo '
-											<input type="text" name="detalle['.$x.'][codigo]" value="'.$idrec.'">
+											<input type="hidden" name="detalle['.$x.'][codigo]" value="'.$idrec.'">
 											<input type="hidden" name="detalle['.$x.'][ingreso]" value="'.$ni.'">
 											<input type="hidden" name="detalle['.$x.'][centro_costo]" value="'.$cc.'">
+											<input type="hidden" name="detalle['.$x.'][codigo_iva]" value="'.$codIva.'">
 											<input type="hidden" name="detalle['.$x.'][fuente]" value="'.$fuente.'">
 											<input type="hidden" name="detalle['.$x.'][valor]" value="'.$valor.'">
 											<input type="hidden" name="detalle['.$x.'][valiva]" value="'.$valiva.'">
@@ -712,48 +714,48 @@
 							$cantidad = count($_POST['detalle']);
 							for($x=0; $x < $cantidad; $x++){
 								$cuentaiva = '';
-								$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][$x]."' AND codigo = '".$detalle[$x]['codigo']."'AND cuenta != '' ORDER BY fechainicial asc";
+								$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='".$_POST['detalle'][$x]['centro_costo']."' AND codigo = '".$_POST['detalle'][$x]['codigo']."'AND cuenta != '' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
 								while($row1 = mysqli_fetch_row($res1)){
 									if($row1[6] == 'S'){				 
-										$valordeb = $_POST['dvalores'][$x];
+										$valordeb = $_POST['detalle'][$x]['valor'];
 										$valorcred = 0;
 										$cuentaiva = $row1[4];	
 									}else{
-										$valorcred = $_POST['dvalores'][$x];
+										$valorcred = $_POST['detalle'][$x]['valor'];
 										$valordeb = 0;
 									}
-									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row1[4]."', '".$_POST['tercero']."', '".$row1[5]."', 'Causacion ".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row1[4]."', '".$_POST['tercero']."', '".$row1[5]."', 'Causacion ".strtoupper($_POST['detalle'][$x]['ingreso'])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlv);
 								}
 								//IVA
-								$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '".$_POST['dconciva'][$x]."'";
+								$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '".$_POST['detalle'][$x]['codigo_iva']."'";
 								$resiva = mysqli_query($linkbd,$sqliva);
 								$rowiva = mysqli_fetch_row($resiva);
 								$valporiva = $rowiva[0];
-								$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
+								$valtotaliva = floatval($_POST['detalle'][$x]['valor']) * (floatval($valporiva) / 100);
 								if($valtotaliva > 0){
-									$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IG' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
+									$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IG' AND fechainicial < '$fechaf' AND cc = '".$_POST['detalle'][$x]['centro_costo']."' AND codigo = '".$_POST['detalle'][$x]['codigo_iva']."'AND cuenta != '' ORDER BY fechainicial asc";
 									$res2 = mysqli_query($linkbd,$sql2);
 									$row2 = mysqli_fetch_row($res2);
 
-									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row2[4]."', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', 0, $valtotaliva, '1', '".$_POST['vigencia']."')";
+									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row2[4]."', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['detalle'][$x]['codigo_iva']." ".strtoupper($_POST['detalle'][$x]['ingreso'])."', '', 0, $valtotaliva, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlv);
 
-									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."', '', $valtotaliva, 0, '1', '".$_POST['vigencia']."')";
+									$sqlv="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row2[5]."', 'IVA ".$_POST['detalle'][$x]['codigo_iva']." ".strtoupper($_POST['detalle'][$x]['ingreso'])."', '', $valtotaliva, 0, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlv);
 								}
 								//Retenciones
 								for($xy=0;$xy<count($_POST['ddescuentos']);$xy++){
 									$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
-									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '$codrete' AND cuenta != ''";
+									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$_POST['detalle'][$x]['centro_costo']."' AND codigo = '$codrete' AND cuenta != ''";
 									$res3 = mysqli_query($linkbd,$sql3);
 									$row3 = mysqli_fetch_row($res3);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row3[4]."', '".$_POST['tercero']."', '".$row3[5]."', 'Retención $codrete ".strtoupper($_POST['dncoding'][$x])."', '', ".$_POST['ddesvalores'][$xy].", 0, '1', '".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row3[4]."', '".$_POST['tercero']."', '".$row3[5]."', 'Retención $codrete ".strtoupper($_POST['detalle'][$x]['ingreso'])."', '', ".$_POST['ddesvalores'][$xy].", 0, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row3[5]."', 'Retención $codrete ".strtoupper($_POST['dncoding'][$x])."', '', 0, ".$_POST['ddesvalores'][$xy].", '1', '".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '".$_POST['tercero']."', '".$row3[5]."', 'Retención $codrete ".strtoupper($_POST['detalle'][$x]['ingreso'])."', '', 0, ".$_POST['ddesvalores'][$xy].", '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}	
