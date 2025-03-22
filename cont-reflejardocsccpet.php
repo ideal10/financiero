@@ -60,6 +60,8 @@
 											<li onClick="location.href='cont-egreso-reflejarccpet.php'" class="mgbt3">Liquidaci&oacute;n de cuentas por pagar</li>
 											<li onClick="location.href='cont-girarcheques-reflejarccpet.php'" class="mgbt3">Egresos</li>
 											<li onClick="location.href='cont-trasladosreflejar.php'" class="mgbt3">Traslados Bancarios</li>
+											<li onClick="location.href='cont-liquidar-bienesyservicios-reflejar.php'" class="mgbt3">Traslados Bancarios</li>
+											<li onClick="location.href='teso-liquidabienesserviciosreflejar.php'" class="mgbt3">Liquidar Bienes y Servicios</li>
 										</td>
 									</tr>
 								</table>
