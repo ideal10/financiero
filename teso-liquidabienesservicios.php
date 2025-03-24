@@ -517,7 +517,7 @@
 										$_POST['dvalorestotal'][] = $_POST['valor'];
 										//IVA
 										if($_POST['iva19'] == 'S'){
-											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['conciva']."'";
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '".$_POST['conciva']."'";
 											$resiva = mysqli_query($linkbd,$sqliva);
 											$rowiva = mysqli_fetch_row($resiva);
 											if($rowiva[0] != ''){

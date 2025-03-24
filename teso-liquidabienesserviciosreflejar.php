@@ -83,8 +83,7 @@
 				)
 			}
 			function guardar() {
-				ingresos2=document.getElementsByName('dcoding[]');
-				if (document.form2.fecha.value != '' && ingresos2.length > 0) {
+				if (document.form2.fecha.value != '') {
 					Swal.fire({
 						icon: 'question',
 						title: '¿Esta seguro guardar?',
