@@ -705,12 +705,12 @@
 						if($_POST['causacion'] == '2') {
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
 						}
-						
+
 						$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 41, '$fechaf', '".strtoupper($_POST['concepto'])."', 0, $_POST[totalc], $_POST[totalc], 0, '1')";
 						mysqli_query($linkbd,$sqlr);
 						
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						if($_POST['causacion']!='2'){
+						if($_POST['causacion'] != '2'){
 							$cantidad = count($_POST['detalle']);
 							for($x=0; $x < $cantidad; $x++){
 								$cuentaiva = '';
