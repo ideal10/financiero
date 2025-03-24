@@ -690,8 +690,7 @@
 			</div>
 			<?php
 				if($_POST['oculto']=='2') {
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					$fechaf = $_POST['fecha'];
 					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
 					if($bloq>=1) {
 
@@ -706,6 +705,7 @@
 						if($_POST['causacion'] == '2') {
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
 						}
+						
 						$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 41, '$fechaf', '".strtoupper($_POST['concepto'])."', 0, $_POST[totalc], $_POST[totalc], 0, '1')";
 						mysqli_query($linkbd,$sqlr);
 						
