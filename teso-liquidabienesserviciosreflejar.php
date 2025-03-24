@@ -407,6 +407,7 @@
 								</td>
 							</tr>
 						</table>
+						<input type="hidden" value="1" name="oculto" id="oculto">
 						<?php
 							//***** busca tercero
 							if($_POST['bt'] == '1') {
