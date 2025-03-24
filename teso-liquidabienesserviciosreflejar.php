@@ -361,7 +361,7 @@
 											<td style="width:12%;" class="saludo1" >Numero Liquidación:</td>
 											<td  style="width:7%;" >
 												<button type="button" class="btn btn-primary" onClick="prev()"><</button>
-												<input type="text" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" onKeyUp="return tabular(event,this)" style="width:35%;" onchange="nuevoid()">
+												<input type="text" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" onKeyUp="return tabular(event,this)" style="width:35%;" onBlur="nuevoid()">
 												<button type="button" class="btn btn-primary" onClick="next()">></button>
 											</td>
 											<input type="hidden" name="minimo" value="<?php echo $_POST['minimo'] ?>">
@@ -372,7 +372,7 @@
 											</td>
 											<td style="width:5%;" class="saludo1">Vigencia:</td>
 											<td style="width:10%;">
-												<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $rowg[3]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();"  readonly>
+												<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $rowg[3]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly>
 											</td>
 											<td style="width:10%;" class="saludo1">Causacion Contable:</td>
 											<td style="width:0%;">
