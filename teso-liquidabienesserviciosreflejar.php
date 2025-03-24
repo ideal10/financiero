@@ -656,28 +656,26 @@
 								$totaldes = 0;
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
-								$sqlrd = "SELECT * FROM tesobienesservicios_retenciones WHERE id_orden = '$_POST[idrecaudo]'";
+								$sqlrd = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."'";
 								$result = mysqli_query($linkbd, $sqlrd);
-								$row = mysqli_fetch_row($result);
-
-								if(isset($_POST['ddescuentos'])){
-									for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
-										echo "
-										<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
-										<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' >
-										<input type='hidden' name='dporcentajes[]' value='".$_POST['dporcentajes'][$x]."'>
-										<input type='hidden' name='ddesvalores[]' value='".$_POST['ddesvalores'][$x]."'>
-										<tr class='$iter'>
-											<td>".$_POST['dndescuentos'][$x]."</td>
-											<td>".$_POST['dporcentajes'][$x]."</td>
-											<td>".$_POST['ddesvalores'][$x]."</td>
-											<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
-										</tr>";
-										$totaldes = $totaldes+($_POST['ddesvalores'][$x]);
-										$aux = $iter;
-										$iter = $iter2;
-										$iter2 = $aux;
-									}
+								while($row = mysqli_fetch_row($result)){
+									$nombredescuento = buscaRetencionConCodigo($row[0]);
+									echo "
+									<input type='hidden' name='dndescuentos[]' value='$nombredescuento'>
+									<input type='hidden' name='ddescuentos[]' value='$row[0]'>
+									<input type='hidden' name='dporcentajes[]' value='$row[1]'>
+									<input type='hidden' name='ddesvalores[]' value='$row[2]'>
+									<tr class='$iter'>
+										<td>$nombredescuento</td>
+										<td>$row[1]</td>
+										<td>$row[2]</td>
+										<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
+									</tr>";
+									$totaldes = $totaldes + $row[2];
+									$aux = $iter;
+									$iter = $iter2;
+									$iter2 = $aux;
+									
 								}
 								if(isset($totaldes)){
 									$_POST['valorretencion'] = $totaldes;
@@ -737,7 +735,7 @@
 										$valorcred = $detalle['valor'];
 										$valordeb = 0;
 									}
-									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row1[4]."', '".$_POST['tercero']."', '".$row1[5]."', 'Causacion ".strtoupper($detalle['ingreso'])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '".$row1[4]."', '".$_POST['tercero']."', '".$row1[5]."', 'Causacion ".strtoupper($detalle['ingreso'])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')"; 
 									mysqli_query($linkbd,$sqlv);
 								}
 								//IVA
