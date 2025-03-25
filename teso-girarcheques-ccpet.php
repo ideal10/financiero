@@ -1131,6 +1131,12 @@ date_default_timezone_set("America/Bogota");
                     $row = mysqli_fetch_row($res);
                     $nreg = $row[0];
                     if ($nreg == 0) {
+                        $sqlr6 = "select max(id_egreso) from  tesoegresos ";
+						$res1 = mysqli_query($linkbd_V7, $sqlr6);
+						while ($r = mysqli_fetch_row($res1)) {
+							$_POST['egreso'] = $r[0] + 1;
+						}
+
                         $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
 
                         if (!mysqli_query($linkbd, $sqlr)) {
