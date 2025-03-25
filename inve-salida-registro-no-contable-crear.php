@@ -160,9 +160,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="item in arrItems" class="text-center">
+                            <tr v-for="(item, index) in arrItems" class="text-center">
                                 <td>{{ item.codigo }}</td>
-                                <td>{{ item.nombre }}</td>
+                                <td class="text-left">{{ item.nombre }}</td>
                                 <td>{{ item.unidad }}</td>
                                 <td>{{ item.nombreBodega }}</td>
                                 <td>{{ viewFormatNumber(item.valorUnitario) }}</td>

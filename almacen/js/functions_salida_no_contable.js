@@ -69,9 +69,11 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action", "getDataArticulos");
             formData.append("bodega_id", this.selectBodega.id);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrArticulos = this.arrArticulosCopy = objData.articulos;
+            this.isLoading = false;
         },
 
         arrFilter(option) {
@@ -93,17 +95,39 @@ var app = new Vue({
                 this.modalArticulos = false;
                 this.txtSearchArticulo = "";
                 this.arrArticulos = this.arrArticulosCopy;
+                this.intCantidadSalida = this.floatValorTotal = 0;
             }
         },
 
         calcularValorTotal() {
             let cantidadSalida = parseInt(this.intCantidadSalida);
+            let cantidadBodega = parseInt(this.intCantidadBodega);
+
+            if (cantidadBodega < cantidadSalida) {
+                Swal.fire("Atención!","La Cantidad de salida no puede ser mayor a la cantidad en bodega","warning");
+                this.intCantidadSalida = 0;
+                return false;
+            }
+
             let valorUnitario = parseFloat(this.floatValorUnitario).toFixed(2);
             let valorTotal = parseFloat(cantidadSalida * valorUnitario);
+            
             this.floatValorTotal = valorTotal.toFixed(2);
         },
 
         addDet() {
+
+            if (this.arrItems.length > 0) {
+                let search = parseInt(this.intCodArticulo);
+                const result = this.arrItems.filter(e => e.codigo === search);
+
+                if (result.length > 0) {
+                    Swal.fire("Atención!","Ya has agregado este articulo al detalle!","warning");
+                return false;
+                }
+            }
+            
+
             if (this.selectBodega.id == "" || this.intCodArticulo == "" || this.txtNameArticulo == "" || this.txtUnidad == "") {
                 Swal.fire("Atención!","Los campos Bodega, Cod articulo, Nombre articulo y Unidad no pueden estar vacios","warning");
                 return false;
@@ -147,7 +171,63 @@ var app = new Vue({
             });
 
             this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
-            this.floatTotalItems = this.arrItems.toFixed(2);
+            this.floatTotalItems = this.floatTotalItems.toFixed(2);
+
+            this.intCodArticulo = this.txtNameArticulo = this.txtUnidad = "";
+            this.intCantidadBodega = this.intCantidadSalida = this.floatValorUnitario = this.floatValorTotal = 0;
+        },
+
+        delItem(index) {
+            this.arrItems.splice(index, 1);
+            this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
+            this.floatTotalItems = this.floatTotalItems.toFixed(2);
+        },
+
+        async save() {
+            if (this.txtfecha == "" || this.txtObservaciones == "") {
+                Swal.fire("Atención!","Los campos con (*) en Cabecera es obligatorio llenarlos","warning");
+                return false;
+            }
+
+            if (this.arrItems.length == 0) {
+                Swal.fire("Atención!","Debe ingresar al menos un detalle","warning");
+                return false;
+            }
+
+            const formData = new FormData();
+            formData.append("action", "save");
+            formData.append("fecha", this.txtfecha);
+            formData.append("observaciones", this.txtObservaciones);
+            formData.append("valor_total", parseFloat(this.floatTotalItems));            
+            formData.append("items", JSON.stringify(this.arrDetalle));
+
+            // Swal.fire({
+            //     title:"¿Estás segur@ de guardar?",
+            //     text:"",
+            //     icon: 'warning',
+            //     showCancelButton:true,
+            //     confirmButtonColor: '#3085d6',
+            //     cancelButtonColor: '#d33',
+            //     confirmButtonText:"Sí, guardar",
+            //     cancelButtonText:"No, cancelar"
+            // }).then(async function(result) {
+            //     if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+            //         if (objData.status) {
+            //             Swal.fire("Guardado",objData.msg,"success");
+            //             if(objData.id){
+            //                 setTimeout(function(){
+            //                     window.location.href="inve-entrada-registro-no-contable-visualizar"+'?id='+objData.id;
+            //                 },1500);
+            //             }
+            //         }
+            //         else {
+            //             Swal.fire("Error!",objData.msg,"warning");
+            //         }
+            //     }
+            // });
         },
 
         async getDataView() {
