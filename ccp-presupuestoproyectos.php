@@ -8,7 +8,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -157,7 +157,7 @@
 						<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
 						<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo"/></td>
 						<td class="tamano01" style="width:3cm">Nombre:</td>
-						<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
+						<td><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
 					</tr>
 					<tr>
 						<td class="tamano01">Valor del proyecto:</td>
@@ -193,7 +193,7 @@
 								<td>Eliminar</td>
 								<td></td>
 							</tr>
-							<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+							<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;' >
 
 								<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
@@ -280,7 +280,7 @@
 						<input type="text" v-model="nPoliticaPublica" ref="nPoliticaPublica" v-on:dblclick='toggleModal14' style="width:100%;height:30px;" class="colordobleclik" readonly>
 						<input type="hidden" v-model="codigoPoliticaPublica"/>
 					</td>
-					<td class="tamano01" style="">Vigencia del Gasto:</td>
+					<td class="tamano01">Vigencia del Gasto:</td>
 					<td >
 						<select v-model="vigenciaGasto" style="width:100%">
 							<option disabled value="">Seleccione una vigencia</option>
@@ -352,7 +352,7 @@
 							<td style="text-align: right">valor</td>
 							<td></td>
 						</tr>
-						<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+						<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;' >
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[3] }}</td>
 							<!-- <td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[6] }}</td> -->
 							<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
@@ -389,7 +389,7 @@
 								<td>valor</td>
 								<td></td>
 							</tr>
-							<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+							<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; ' >
 								<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[5] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[9] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[6] }}</td>
@@ -427,7 +427,7 @@
 								<td>Valor</td>
 								<td></td>
 							</tr>
-							<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+							<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;' >
 								<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[8] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
@@ -514,7 +514,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(proyectosradicado,index) in proyectosradicados" v-on:click="carganuevodocumento(proyectosradicado[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(proyectosradicado,index) in proyectosradicados" v-on:click="carganuevodocumento(proyectosradicado[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ proyectosradicado[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ proyectosradicado[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ proyectosradicado[2] }}</td>
@@ -554,7 +554,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[2] }}</td>
@@ -594,7 +594,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
@@ -636,7 +636,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa[0] }}</td>
 												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa[1] }}</td>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[2] }}</td>
@@ -683,7 +683,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[0] }}</td>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto[1] }}</td>
 												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto[2] }}</td>
@@ -730,7 +730,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(cuentapre,index) in cuentaspres" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(cuentapre,index) in cuentaspres" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width: 30%;">{{ cuentapre[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[1] }}</td>
 												<td  style="width: 8%; font: 120% sans-serif; padding-left:10px">{{ cuentapre[2] }}</td>
@@ -769,7 +769,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(seccion,index) in secciones" v-on:click="cargaseccion(seccion[0],seccion[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(seccion,index) in secciones" v-on:click="cargaseccion(seccion[0],seccion[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ seccion[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
 											</tr>
@@ -807,7 +807,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(division,index) in divisiones" v-on:click="cargadivision(division[0],division[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(division,index) in divisiones" v-on:click="cargadivision(division[0],division[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ division[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ division[1] }}</td>
 											</tr>
@@ -845,7 +845,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(grupo,index) in grupos" v-on:click="cargagrupo(grupo[0],grupo[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(grupo,index) in grupos" v-on:click="cargagrupo(grupo[0],grupo[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ grupo[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ grupo[1] }}</td>
 											</tr>
@@ -883,7 +883,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(clase,index) in clases" v-on:click="cargaclase(clase[0],clase[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(clase,index) in clases" v-on:click="cargaclase(clase[0],clase[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ clase[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ clase[1] }}</td>
 										</tbody>
@@ -923,7 +923,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(subclase,index) in subClases" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="cargasubclase(subclase[0],subclase[1])"  style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(subclase,index) in subClases" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="cargasubclase(subclase[0],subclase[1])"  style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
 												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
 												<td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
@@ -963,7 +963,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(result,index) in results" v-on:click="cargafuente(result[1],result[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(result,index) in results" v-on:click="cargafuente(result[1],result[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="40%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 												<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 											</tr>
@@ -1012,7 +1012,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(clacuin,index) in codigoscuin" v-on:click="cargacodigocuin(clacuin[2],clacuin[3],clacuin[4],clacuin[13])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(clacuin,index) in codigoscuin" v-on:click="cargacodigocuin(clacuin[2],clacuin[3],clacuin[4],clacuin[13])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="1%" style="font: 120% sans-serif;">{{ clacuin[1] }}</td>
 												<td width="8%" style="font: 120% sans-serif;">{{ clacuin[2] }}</td>
 												<td width="8%" style="font: 120% sans-serif;">{{ clacuin[3] }}</td>
@@ -1064,7 +1064,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(subprod,index) in subproductos" v-on:click="cargasubproducto(subprod[0],subprod[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(subprod,index) in subproductos" v-on:click="cargasubproducto(subprod[0],subprod[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[0] }}</td>
 												<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[1] }}</td>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[2] }}</td>
@@ -1106,7 +1106,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(metasvs,index) in infometas" v-on:click="cargametas(metasvs[0],metasvs[1],metasvs[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(metasvs,index) in infometas" v-on:click="cargametas(metasvs[0],metasvs[1],metasvs[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[0] }}</td>
 												<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ metasvs[2] }}</td>
@@ -1145,7 +1145,7 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(resultpp,index) in resultspp" v-on:click="cargapp(resultpp[1],resultpp[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+											<tr v-for="(resultpp,index) in resultspp" v-on:click="cargapp(resultpp[1],resultpp[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td width="30%" style="font: 160% sans-serif;">{{ resultpp[1] }}</td>
 												<td width="60%" style="font: 160% sans-serif;">{{ resultpp[2] }}</td>
 											</tr>
@@ -1166,6 +1166,11 @@
                             <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
+							<div class="d-flex flex-column">
+								<div class="form-control m-0 mb-3">
+									<input type="search" placeholder="Buscar" v-model="txtBuscar" @keyup="filter('busqueda')" id="labelInputName">
+								</div>
+							</div>
                             <div class="d-flex">
                                 <div class="form-control" >
                                     <label class="form-label m-0" for="">Sector:</label>
