@@ -166,7 +166,7 @@
                     if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
                         $request = $this->updateStatus($request['id_recibos'],$request['id_comp']);
                         if($request>0){
-                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$intConsecutivo,"Ingresos internos","trans_funciones");
+                            insertAuditoria("trans_auditoria","trans_funciones_id",45,"Anular",$intConsecutivo,"Ingresos internos","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"El ingreso se anuló correctamente.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"El ingreso no se ha podido anular, intente de nuevo.");

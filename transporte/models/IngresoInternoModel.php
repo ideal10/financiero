@@ -92,7 +92,7 @@
             return $request;
         }
         public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
-            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$id,"Ingresos internos","trans_funciones");
+            insertAuditoria("trans_auditoria","trans_funciones_id",45,"Crear",$id,"Ingresos internos","trans_funciones");
             $medio_pago = 1;
             if($isSsf == 1){
                 $this->strCuentaBanco = "";
@@ -277,7 +277,7 @@
                     $return = "recibo";
                     return $return;
                 }else{
-                    insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reversar",$requestInsert,"Ingresos internos","trans_funciones");
+                    insertAuditoria("trans_auditoria","trans_funciones_id",45,"Reversar",$requestInsert,"Ingresos internos","trans_funciones");
                     $arrDetComp = $data['comprobante']['det'];
                     foreach ($arrDetComp as $det) {
                         $debito = $det['valcredito'];
