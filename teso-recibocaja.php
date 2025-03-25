@@ -1438,6 +1438,87 @@ require __DIR__ . '/vendor/autoload.php';
                                                             }
                                                         }
                                                     }break;
+                                                    //Cobro papeleria
+                                                    case '35': //***
+                                                    {
+                                                        $cobroPapeleria = 0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd,$sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                        }
+                                                        if($cobroPapeleria > 0)
+                                                        {
+                                                            $valorcred=round($cobroPapeleria , 0);
+                                                            /* $valorcred=$valorAlumbrado; */
+                                                            $valordeb=0;
+
+                                                            if($valorcred>0)
+                                                            {
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd,$sqlrPresu);
+                                                                $sqlrPresu="";
+                                                            }
+
+                                                            //$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+                                                            $sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                                            $re=mysqli_query($linkbd,$sq);
+                                                            while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+
+
+                                                            $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='".$_POST['fechacausa']."' order by cuenta desc";
+                                                            $resc=mysqli_query($linkbd,$sqlrc);
+                                                            while($rowc=mysqli_fetch_row($resc))
+                                                            {
+                                                                $centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
+
+                                                                switch ($rowc[7]){
+
+                                                                    case 'S':
+
+                                                                        if($rowc[3]=='N'){
+
+                                                                            if($valorcred > 0){
+
+                                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','','0','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                            }
+
+                                                                        }
+
+                                                                        break;
+
+                                                                    default:
+
+                                                                        if($rowc[3]=='N'){
+
+                                                                            if($valorcred > 0){
+
+                                                                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','','".round($valorcred,0)."','0','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                                $valordeb = $valorcred;
+
+                                                                                $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                            }
+
+                                                                        }
+
+                                                                        break;
+
+                                                                }
+
+
+                                                            }
+                                                        }
+                                                    }break;
                                                 }
                                             }
                                             if($_POST['tipo']=='1')
@@ -2029,6 +2110,78 @@ require __DIR__ . '/vendor/autoload.php';
                                                                                 $valordeb=$valorcred;
 
                                                                                 $sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Ingreso Impuesto sobre el Servicio de Alumbrado Publico $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
+                                                                                mysqli_query($linkbd, $sqlr);
+                                                                            }
+                                                                        }
+
+                                                                        break;
+                                                                }
+                                                            }
+                                                        }
+                                                    }break;
+                                                    //Costo impresion de documentos
+                                                    case '35': //***
+                                                    {
+                                                        $cobroPapeleria=0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd,$sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                        }
+                                                        if($cobroPapeleria>0)
+                                                        {
+                                                            $valorcred=round($cobroPapeleria,0);
+                                                            
+                                                            if($valorcred>0)
+                                                            {
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd,$sqlrPresu);
+                                                                $sqlrPresu="";
+                                                            }
+                                                            //$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+                                                            $sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                                            $re=mysqli_query($linkbd,$sq);
+                                                            while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+
+                                                            $valordeb=0;
+
+                                                            $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='".$_POST['fechacausa']."' order by cuenta desc";
+                                                            $resc=mysqli_query($linkbd,$sqlrc);
+                                                            while($rowc=mysqli_fetch_row($resc))
+                                                            {
+                                                                $centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
+
+                                                                switch($rowc[7]){
+
+                                                                    case 'S':
+
+                                                                        if($rowc[3]=='N')
+                                                                        {
+                                                                            if($valorcred>0)
+                                                                            {
+                                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de Impresion de documentos $vig','','0','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+                                                                            }
+                                                                        }
+
+                                                                        break;
+
+                                                                    default:
+
+                                                                        if($rowc[3]=='N')
+                                                                        {
+                                                                            if($valorcred>0)
+                                                                            {
+                                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de Impresion de documentos $vig','','".round($valorcred,2)."','0','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de Impresion de documentos $vig','','".round($valordeb,2)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                                mysqli_query($linkbd, $sqlr);
+
+                                                                                $valordeb=$valorcred;
+
+                                                                                $sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros','Ingreso Impuesto sobre el Servicio de Impresion de documentos $vig','','".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
                                                                                 mysqli_query($linkbd, $sqlr);
                                                                             }
                                                                         }
