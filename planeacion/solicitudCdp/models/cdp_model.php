@@ -130,7 +130,14 @@
             if ($tipoGasto != 0) {
                 $filtro = "t1.codigo LIKE '$tipoGasto%' ";
             }
-            $sql = "SELECT t1.codigo, t1.nombre FROM cuentasccpet t1 INNER JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta WHERE t1.version = $this->versionGastos AND $filtro GROUP BY t1.codigo ORDER BY t1.codigo";
+            $sql = "SELECT t1.codigo, t1.nombre 
+                    FROM cuentasccpet t1 
+                    LEFT JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta
+                    LEFT JOIN ccpet_adiciones t3 ON t1.codigo = t3.cuenta
+                    LEFT JOIN ccpet_traslados t4 ON t1.codigo = t4.cuenta
+                    WHERE t1.version = $this->versionGastos AND $filtro
+                    AND t1.tipo = 'C'
+                    GROUP BY t1.codigo ORDER BY t1.codigo";
             //$sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
             $data = $this->select_all($sql);
             return $data;
