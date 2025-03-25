@@ -141,9 +141,43 @@
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strSearch = strClean($_POST['search']);
-                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                    $intPaginas = intval($_POST['paginas']);
+                    $intPaginaNow = intval($_POST['pagina']);
+                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                    $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strSearch);
+                    $arrData = $request['data'];
+                    $totalPaginas = $request['total'];
+                    $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+                    if ($startPage + CANT_BTNS - 1 > $totalPaginas) {
+                        $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
+                    }
+                    $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
+                    $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
+            }
+            die();
+        }
+        public function changeData(){
+            if(!empty($_SESSION)){
+                $intConsecutivo = intval($_POST['id']);
+                $request = $this->selectEdit($intConsecutivo)[0];
+                if(!empty($request)){
+                    if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
+                        $request = $this->updateStatus($request['id_recibos'],$request['id_comp']);
+                        if($request>0){
+                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$intConsecutivo,"Ingresos internos","trans_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"El ingreso se anuló correctamente.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"El ingreso no se ha podido anular, intente de nuevo.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"No existe el ingreso.");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -159,6 +193,8 @@
             $obj->getEdit();
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
+        }else if($_POST['action']=="anular"){
+            $obj->changeData();
         }
     }
 

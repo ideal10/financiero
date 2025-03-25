@@ -2,9 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class IngresoInternoModel extends Mysql{
         private $intConsecutivo;
         private $intIdComp;
@@ -17,7 +17,10 @@
         private $strFecha;
         private $strFechaFinal;
         private $isSsf;
-        
+        private $intInicio;
+        private $intPaginas;
+        private $intPaginaNow;
+
         function __construct(){
             parent::__construct();
         }
@@ -89,13 +92,13 @@
             return $request;
         }
         public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
-            //insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$id,"Ingresos internos","trans_funciones");
+            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$id,"Ingresos internos","trans_funciones");
             $medio_pago = 1;
             if($isSsf == 1){
                 $this->strCuentaBanco = "";
                 $this->strCuentaCaja = "";
                 $medio_pago = $arrBanco['medio_pago'];
-                
+
             }else{
                 $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
                 $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
@@ -335,9 +338,16 @@
             }
             return $arrRecibo;
         }
-        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
-            $this->strFecha = $strFecha;
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $search){
+            $this->strFecha = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
+            $this->intPaginas = $intPaginas;
+            $this->intPaginaNow = $intPaginaNow;
+            $limit ="";
+            $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
+            if($this->intPaginas != 0){
+                $limit = " LIMIT $this->intInicio,$this->intPaginas";
+            }
             $sql = "SELECT tr.id_recibos,
             tr.id_recaudo,
             DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
@@ -348,8 +358,18 @@
             FROM trans_sin_recibos_cab tr
             INNER JOIN trans_sin_recaudos_cab tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
-            AND tr.tipo_mov='101'
-            ORDER BY tr.id_recibos DESC";
+            AND tr.tipo_mov='101' AND (tsr.tercero like '$search%' OR tsr.concepto like '$search%' OR tr.id_recibos like '$search%')
+            ORDER BY tr.id_recibos DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM trans_sin_recibos_cab tr
+            INNER JOIN trans_sin_recaudos_cab tsr ON tsr.id_recaudo = tr.id_recaudo
+            WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
+            AND tr.tipo_mov='101' AND (tsr.tercero like '$search%' OR tsr.concepto like '$search%' OR tr.id_recibos like '$search%')";
+
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $total = count($request);
@@ -358,7 +378,7 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                 }
             }
-            return $request;
+            return array("data"=>$request,"total"=>$totalPages);
         }
         public function getCuentasBancoTransito(){
             $con = new Mysql();
@@ -375,6 +395,7 @@
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT tr.id_recibos,
+            tr.id_comp,
             tr.id_recaudo,
             tr.fecha,
             cab.concepto,
@@ -429,6 +450,14 @@
                     $request[$i]['pres'] = $this->select_all($sqlPres);
                 }
             }
+            return $request;
+        }
+        public function updateStatus(int $intConsecutivo,int $intComprobante){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intIdComp = $intComprobante;
+            $request = $this->update("UPDATE trans_sin_recibos_cab SET estado=? WHERE id_recibos='{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
             return $request;
         }
     }
