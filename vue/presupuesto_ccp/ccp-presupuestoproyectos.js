@@ -1,7 +1,6 @@
 var app = new Vue({
 	el: '#myapp',
-	data:
-	{
+	data:{
 		idproyecto:'',
 		infoproyecto:[],
 		valida_proyecto:'NO',
@@ -41,6 +40,7 @@ var app = new Vue({
 		searchfuentes:{keyword: ''},
 		searchsubproductos:{keywordsubproductos: ''},
 		searchsubclase:{keywordsubclase:''},
+		txtBuscar:'',
 		//MODULO PROYECTO
 		unidadejecutoradobleclick: 'colordobleclik',
 		sectordobleclick:'colordobleclik',
@@ -178,87 +178,77 @@ var app = new Vue({
 		codigoidentproducto:[],
 		idProducto: '',
 		preuba: 0,
-        
+		
 
-        isModalRubro:false,
-        isLoading:false,
-        selectSector:0,
-        selectPrograma:0,
-        selectProducto:0,
-        selectSectorData:0,
-        selectProgramaData:0,
-        selectProductoData:0,
-        arrBpim:[],
-        arrProgramas:[],
-        arrSectores:[],
-        arrProductos:[],
-        arrProgramasData:[],
-        arrSectoresData:[],
-        arrProductosData:[],
-        arrBpimCopy:[],
+		isModalRubro:false,
+		isLoading:false,
+		selectSector:0,
+		selectPrograma:0,
+		selectProducto:0,
+		selectSectorData:0,
+		selectProgramaData:0,
+		selectProductoData:0,
+		arrBpim:[],
+		arrProgramas:[],
+		arrSectores:[],
+		arrProductos:[],
+		arrProgramasData:[],
+		arrSectoresData:[],
+		arrProductosData:[],
+		arrBpimCopy:[],
 	},
-	created()
-	{
+	created(){
 		//this.idproyecto=3;
 	},
 	mounted:
-	async function()
-	{
-		this.fetchMembers();
-		await this.cargayears();
-		this.buscarvigencias();
-		this.idinicial(this.idproyecto);
-        this.getData();
-	},
-	computed:
-	{
+		async function(){
+			this.fetchMembers();
+			await this.cargayears();
+			this.buscarvigencias();
+			this.idinicial(this.idproyecto);
+			this.getData();
+		},
+	computed:{
 		/*years()
 		{
 			const year = new Date().getFullYear() + 50
 			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
 		}*/
 	},
-	methods:
-	{
-        getData: async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            this.isLoading = true;
-            const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrBpim = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
-            this.arrSectores = objData.sectores;
-            this.arrSectoresData = objData.sectores;
-            this.arrFuentesCopy = objData.fuentes;
-            this.arrBpimCopy = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
-            this.arrData = objData.proyectos;
-            this.arrDataCopy = objData.proyectos
-            this.txtResultadosBpim = this.arrBpim.length;
-        },
-		pholis: function()
-		{
+	methods:{
+		getData: async function(){
+			const formData = new FormData();
+			formData.append("action","get");
+			this.isLoading = true;
+			const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
+			const objData = await response.json();
+			this.isLoading = false;
+			this.arrBpim = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
+			this.arrSectores = objData.sectores;
+			this.arrSectoresData = objData.sectores;
+			this.arrFuentesCopy = objData.fuentes;
+			this.arrBpimCopy = objData.bpim.filter((item) => item.vigencia_proyecto == this.vigencia);
+			this.arrData = objData.proyectos;
+			this.arrDataCopy = objData.proyectos
+			this.txtResultadosBpim = this.arrBpim.length;
+		},
+		pholis: function(){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(this.preuba);
 		},
-		formatonumero: function(valor)
-		{
+		formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
-		cargayears: async function()
-		{
+		cargayears: async function(){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?buscar=years')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					app.years=response.data.anio;
 					this.vigencia = app.years[0][0];
 				}
 			);
 		},
-		idinicial: function(idini)
-		{
-			if (idini != 0)
-			{
+		idinicial: function(idini){
+			if (idini != 0){
 				this.inicioproyecto(idini);
 				this.iniciosector(idini);
 				this.iniciprograma(idini);
@@ -266,12 +256,10 @@ var app = new Vue({
 				this.iniciosinclasificador(idini);
 			}
 		},
-		inicioproyecto: async function(idini)
-		{
+		inicioproyecto: async function(idini){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=inicialproyecto&idproy='+idini)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.iniciaunieje(response.data.codigos[0][1]);
 					this.codigo = response.data.codigos[0][2];
 					this.nombre = response.data.codigos[0][4];
@@ -281,34 +269,28 @@ var app = new Vue({
 				}
 			);
 		},
-		iniciaunieje: async function(idunieje)
-		{
+		iniciaunieje: async function(idunieje){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=unidadejecutora&idunieje='+idunieje)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.unidadejecutora = response.data.codigos[0][0] + " - " + response.data.codigos[0][1];
 					this.cunidadejecutora = idunieje;
 				}
 			);
 		},
-		iniciosector: async function(idini)
-		{
+		iniciosector: async function(idini){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciasector&idproy='+idini)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.csector=response.data.codigos[0][0];
 					this.sector=response.data.codigos[0][0]+' - '+response.data.codigos[0][1];
 				}
 			);
 		},
-		iniciprograma: async function(idini)
-		{
+		iniciprograma: async function(idini){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaprograma&idproy='+idini)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.cprograma=response.data.codigos[0][0];
 					this.programa=response.data.codigos[0][0]+" - "+response.data.codigos[0][2];
 					this.csubprograma=response.data.codigos[0][1];
@@ -316,14 +298,11 @@ var app = new Vue({
 				}
 			);
 		},
-		inicioproductos: async function(idunieje)
-		{
+		inicioproductos: async function(idunieje){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaproductos&idunieje='+idunieje)
 			.then(
-				(response)=>
-				{
-					for(var x=0; x < response.data.codigos.length;x++)
-					{
+				(response)=>{
+					for(var x=0; x < response.data.codigos.length;x++){
 						var codproducto = response.data.codigos[x][3];
 						var nomproducto = response.data.codigos[x][3] + " - " + response.data.codigos[x][6];
 						var codindicador = response.data.codigos[x][4];
@@ -339,22 +318,18 @@ var app = new Vue({
 				}
 			);
 		},
-		iniciosinclasificador: async function(idini)
-		{
+		iniciosinclasificador: async function(idini){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciasinclasificador&idproy='+idini)
 			.then(
-				(response)=>
-				{
-					for(var x=0; x < response.data.codigos.length;x++)
-					{
+				(response)=>{
+					for(var x=0; x < response.data.codigos.length;x++){
 						var codigoFuente = response.data.codigos[x][0];
 						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][6];;
 						var tipodepago = response.data.codigos[x][1];
 						var codigorubro = response.data.codigos[x][2];
 						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][5];
 
-						if (response.data.codigos[x][12] == undefined)
-						{
+						if (response.data.codigos[x][12] == undefined){
 							var identificador = response.data.codigos[x][7];
 							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
 							var meta = response.data.codigos[x][8];
@@ -362,9 +337,7 @@ var app = new Vue({
 							var politicapublica = response.data.codigos[x][9];
 							var nombrePoliticaPublica = response.data.codigos[x][9];
 							var vigencia = response.data.codigos[x][10];
-						}
-						else
-						{
+						} else {
 							var identificador = response.data.codigos[x][7];
 							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
 							var meta = response.data.codigos[x][8];
@@ -374,12 +347,9 @@ var app = new Vue({
 							var vigencia = response.data.codigos[x][10];
 						}
 
-						if (tipodepago == 'CSF')
-						{
+						if (tipodepago == 'CSF'){
 							var valorsinclas = response.data.codigos[x][3];
-						}
-						else
-						{
+						} else {
 							var valorsinclas = response.data.codigos[x][4];
 						}
 						this.preuba = parseFloat(this.preuba) + parseFloat(valorsinclas);
@@ -392,205 +362,30 @@ var app = new Vue({
 				}
 			);
 		},
-		/*inicioclasificador1: async function(idini)
-		{
-			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaclasificador1&idproy='+idini)
-			.then(
-				(response)=>
-				{
-					for(var x=0; x < response.data.codigos.length;x++)
-					{
-						var codfuente = response.data.codigos[x][0];
-						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][9];
-						var tipodepago = response.data.codigos[x][1];
-						var codigorubro = response.data.codigos[x][2];
-						var identidad = response.data.codigos[x][3];
-						var nitentidad = response.data.codigos[x][4];
-						var nomentidad = response.data.codigos[x][8];
-						var numcuin = response.data.codigos[x][5];
-						var identificador = response.data.codigos[x][10];
-						var nombreIdentificador = response.data.codigos[x][10] + " - " + response.data.codigos[x][14];
-
-						if(response.data.codigos[x][15] == undefined)
-						{
-							var meta = response.data.codigos[x][11];
-							var nombreMeta = response.data.codigos[x][11];
-							var politicapublica = response.data.codigos[x][12];
-							var nombrePoliticaPublica = response.data.codigos[x][12];
-							var vigencia = response.data.codigos[x][13];
-						}
-						else
-						{
-							var meta = response.data.codigos[x][11];
-							var nombreMeta = response.data.codigos[x][11] + " - " + response.data.codigos[x][15];
-							var politicapublica = response.data.codigos[x][12];
-							var nombrePoliticaPublica = response.data.codigos[x][12] + " - " + response.data.codigos[x][16];
-							var vigencia = response.data.codigos[x][13];
-						}
-
-						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][6];}
-						else {var valorclas1 = response.data.codigos[x][7];}
-						//Para mostrar
-						var varauxia=[identidad,nitentidad,nomentidad,numcuin,valorclas1,nombrefuente,tipodepago,codigorubro,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
-						//Para guardar
-						var varauxib=[codigorubro,identidad,nitentidad,numcuin,valorclas1,codfuente,tipodepago,identificador,meta,politicapublica,vigencia];
-						this.selectcuetasc.push(varauxia);
-						this.selectcuetasd.push(varauxib);
-
-					}
-				}
-			);
-		},
-		inicioclasificador2: async function(idini)
-		{
-			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaclasificador2&idproy='+idini)
-			.then(
-				(response)=>
-				{
-					for(var x=0; x < response.data.codigos.length;x++)
-					{
-						var codfuente = response.data.codigos[x][0];
-						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][11];
-						var tipodepago = response.data.codigos[x][1];
-						var codigorubro = response.data.codigos[x][2];
-						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][10];
-						var codseccion = response.data.codigos[x][3];
-						var coddivicion = response.data.codigos[x][4];
-						var codgrupo = response.data.codigos[x][5];
-						var codclase = response.data.codigos[x][6];
-						var codsubclase = response.data.codigos[x][7];
-						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
-						var subproducto = response.data.codigos[x][13];
-						var identificador = response.data.codigos[x][14];
-						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
-
-						if(response.data.codigos[x][19] == undefined)
-						{
-							var meta = response.data.codigos[x][15];
-							var nombreMeta = response.data.codigos[x][15];
-							var politicapublica = response.data.codigos[x][16];
-							var nombrePoliticaPublica = response.data.codigos[x][16];
-							var vigencia = response.data.codigos[x][17];
-						}
-						else
-						{
-							var meta = response.data.codigos[x][15];
-							var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
-							var politicapublica = response.data.codigos[x][16];
-							var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
-							var vigencia = response.data.codigos[x][17];
-						}
-
-						if (tipodepago == 'CSF')
-						{
-							var valorclas1 = response.data.codigos[x][8];
-						}
-						else
-						{
-							var valorclas1 = response.data.codigos[x][9];
-						}
-
-						var unionaux = '2' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
-						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto,identificador,meta,politicapublica,vigencia];
-						var buscaraux=[unionaux];
-						this.selectcuetasa.push(varauxia);
-						this.selectcuetasb.push(varauxib);
-						this.selectbuscar.push(unionaux);
-
-					}
-				}
-			);
-		},
-		inicioclasificador3: async function(idini)
-		{
-			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaclasificador3&idproy='+idini)
-			.then(
-				(response)=>
-				{
-					for(var x=0; x < response.data.codigos.length;x++)
-					{
-						var codfuente = response.data.codigos[x][0];
-						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][11];
-						var tipodepago = response.data.codigos[x][1];
-						var codigorubro = response.data.codigos[x][2];
-						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][10];
-						var codseccion = response.data.codigos[x][3];
-						var coddivicion = response.data.codigos[x][4];
-						var codgrupo = response.data.codigos[x][5];
-						var codclase = response.data.codigos[x][6];
-						var codsubclase = response.data.codigos[x][7];
-						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
-						var subproducto = response.data.codigos[x][12];
-						var identificador = response.data.codigos[x][13];
-						var nombreIdentificador = response.data.codigos[x][13] + " - " + response.data.codigos[x][17];
-						var meta = response.data.codigos[x][14];
-
-						if(response.data.codigos[x][18] == undefined)
-						{
-							var nombreMeta = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
-							var politicapublica = response.data.codigos[x][15];
-							var nombrePoliticaPublica = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
-							var vigencia = response.data.codigos[x][16];
-						}
-						else
-						{
-							var nombreMeta = response.data.codigos[x][14];
-							var politicapublica = response.data.codigos[x][15];
-							var nombrePoliticaPublica = response.data.codigos[x][15];
-							var vigencia = response.data.codigos[x][16];
-						}
-
-
-						if (tipodepago == 'CSF')
-						{
-							var valorclas1 = response.data.codigos[x][8];
-						}
-						else
-						{
-							var valorclas1 = response.data.codigos[x][9];
-						}
-						var unionaux = '3' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['3',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
-						var varauxib=[codigorubro,'3',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto];
-						var buscaraux=[unionaux];
-						this.selectcuetasa.push(varauxia);
-						this.selectcuetasb.push(varauxib);
-						this.selectbuscar.push(unionaux);
-
-					}
-				}
-			);
-		},*/
-		validaValor: function(valor)
-		{
+		validaValor: function(valor){
 			var regural = '^[0-9]+([,][0-9]+)?$';
 			var OK = regural.exec(valor);
 			if (!OK) {
-			  console.error(phoneInput.value + ' isn\'t a phone number with area code!');
+				console.error(phoneInput.value + ' isn\'t a phone number with area code!');
 			} else {
-			  console.log('Gracias, tu número de teléfono es ' + OK[0]);}
+				console.log('Gracias, tu número de teléfono es ' + OK[0]);}
 		},
-		toggleMensajeSN:function(preg,resp)
-		{
+		toggleMensajeSN:function(preg,resp){
 			this.showMensajeSN = !this.showMensajeSN;
-			if(this.showMensajeSN==false)
-			{
-				switch (preg)
-				{
+			if(this.showMensajeSN==false){
+				switch (preg){
 					case '1':
-						if(resp=='S'){this.guardarglobal();}
-						break;
+						if(resp=='S'){
+							this.guardarglobal();
+
+						}break;
 				}
 			}
 		},
-		toggleMensaje: function()
-		{
+		toggleMensaje: function(){
 			this.showMensaje = !this.showMensaje;
-			if(this.opcionmensaje!='' && this.showMensaje== false)
-			{
-				switch (this.opcionmensaje)
-				{
+			if(this.opcionmensaje!='' && this.showMensaje== false){
+				switch (this.opcionmensaje){
 					case '1':
 						this.opcionmensaje='';
 						this.$refs.codigo.focus();
@@ -614,49 +409,37 @@ var app = new Vue({
 				}
 			}
 		},
-		toggleModalUnidadEje: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModalUnidadEje: function(){
+			if(this.selecproductosa.length==0){
 				this.sectordobleclick='colordobleclik',
 				this.showModalUnidadEj = !this.showModalUnidadEj;
 				this.fetchMembersUnidadEj();
 			}
 		},
-		toggleModalproyectoradicado: function()
-		{
+		toggleModalproyectoradicado: function(){
 			this.showModalproyectoradicado = !this.showModalproyectoradicado;
 			this.fetchMembersproyectosradicados();
 		},
-		toggleModal: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModal: function(){
+			if(this.selecproductosa.length==0){
 				this.sectordobleclick='colordobleclik',
 				this.showModal = !this.showModal;
-			}
-			else
-			{
+			} else {
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el sector';
 			}
 		},
-		toggleModal2: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModal2: function(){
+			if(this.selecproductosa.length==0){
 				this.programadobleclick='colordobleclik';
-				if(this.csector!='')
-				{
-
+				if(this.csector!=''){
 					this.showModal2 = !this.showModal2;
-					if(this.showModal2== true)
-					{this.programasp(this.csector);}
-				}
-				else
-				{
+					if(this.showModal2== true){
+						this.programasp(this.csector);
+					}
+				} else {
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
@@ -672,28 +455,23 @@ var app = new Vue({
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el Programa';
 			}
 		},
-		toggleModal3: function()
-		{
-			if(this.cprograma!='')
-			{
+		toggleModal3: function(){
+			if(this.cprograma!=''){
 				this.showModal3 = !this.showModal3;
-				if(this.showModal3== true)
-				{this.buscarProductos(this.cprograma);}
-			}
-			else
-				{
-					this.toggleMensaje();
-					this.colortitulosmensaje='crimson';
-					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Se debe ingresar primero un programa';
-					this.programadobleclick='parpadea colordobleclik';
+				if(this.showModal3== true){
+					this.buscarProductos(this.cprograma);
 				}
+			} else {
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe ingresar primero un programa';
+				this.programadobleclick='parpadea colordobleclik';
+			}
 		},
-		toggleModal4: function()
-		{
+		toggleModal4: function(){
 			this.showModal4 = !this.showModal4;
-			if(this.showModal4== true)
-			{
+			if(this.showModal4== true){
 				this.buscarcuentas('2.3');
 				this.showopcion1=false;
 				this.showopcion2=false;
@@ -701,27 +479,23 @@ var app = new Vue({
 				this.clasificador='';
 			}
 		},
-		toggleModal5: function()
-		{
+		toggleModal5: function(){
 			this.secciondobleclick='colordobleclik';
-			if(this.deshabilitar_seccion == false)
-			{
+			if(this.deshabilitar_seccion == false){
 				this.showModal5 = !this.showModal5;
-				if(this.showModal5== true)
-				{this.buscarsectores();}
+				if(this.showModal5== true){
+					this.buscarsectores();
+				}
 			}
 		},
-		toggleModal6: function()
-		{
+		toggleModal6: function(){
 			this.divisiondobleclick='colordobleclik';
-			if(this.cseccion!='')
-			{
+			if(this.cseccion!=''){
 				this.showModal6 = !this.showModal6;
-				if(this.showModal6== true)
-				{this.buscardivisiones();}
-			}
-			else
-			{
+				if(this.showModal6== true){
+					this.buscardivisiones();
+				}
+			} else {
 				this.secciondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -729,17 +503,14 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero una Secci\xf3n';
 			}
 		},
-		toggleModal7: function()
-		{
+		toggleModal7: function(){
 			this.grupodobleclick='colordobleclik';
-			if(this.cdivision!='')
-			{
+			if(this.cdivision!=''){
 				this.showModal7 = !this.showModal7;
-				if(this.showModal7== true)
-				{this.buscargrupos();}
-			}
-			else
-			{
+				if(this.showModal7== true){
+					this.buscargrupos();
+				}
+			} else {
 				this.divisiondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -747,17 +518,14 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero una Divisi\xf3n';
 			}
 		},
-		toggleModal8: function()
-		{
+		toggleModal8: function(){
 			this.clasedobleclick='colordobleclik';
-			if(this.cgrupo!='')
-			{
+			if(this.cgrupo!=''){
 				this.showModal8 = !this.showModal8;
-				if(this.showModal8== true)
-				{this.buscarclases();}
-			}
-			else
-			{
+				if(this.showModal8== true){
+					this.buscarclases();
+				}
+			} else {
 				this.grupodobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -765,78 +533,69 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero un Grupo';
 			}
 		},
-		toggleModal9: function()
-		{
+		toggleModal9: function() {
 			this.subclasedobleclick='colordobleclik';
 			this.showModal9 = !this.showModal9;
-			if(this.showModal9== true)
-			{this.buscarsubclases();}
-		},
-		toggleModal10: function()
-		{
-			this.fuentedobleclick='colordobleclik';
-			this.showModal10 = !this.showModal10;
-			if(this.showModal10== true)
-			{this.buscarfuentes()}
-		},
-		toggleModal11: function()
-		{
-			this.showModal11 = !this.showModal11;
-			if(this.showModal11== true)
-			{this.buscarcodigocuin()}
-		},
-		toggleModal12: function()
-		{
-			this.showModal12 = !this.showModal12;
-			if(this.showModal12== true)
-			{this.buscarsubproductos()}
-		},
-		toggleModal13: function()
-		{
-			this.showModal13 = !this.showModal13;
-			if(this.showModal13== true)
-			{this.buscarmetas()}
-		},
-		toggleModal14: function()
-		{
-			this.showModal14 = !this.showModal14;
-			if(this.showModal14 == true)
-			{
-				this.buscarpoliticaspublicas()
+			if(this.showModal9== true){
+				this.buscarsubclases();
 			}
 		},
-		fetchMembers: async function()
-		{
+		toggleModal10: function(){
+			this.fuentedobleclick='colordobleclik';
+			this.showModal10 = !this.showModal10;
+			if(this.showModal10== true){
+				this.buscarfuentes()
+			}
+		},
+		toggleModal11: function(){
+			this.showModal11 = !this.showModal11;
+			if(this.showModal11== true){
+				this.buscarcodigocuin();
+			}
+		},
+		toggleModal12: function(){
+			this.showModal12 = !this.showModal12;
+			if(this.showModal12== true){
+				this.buscarsubproductos();
+			}
+		},
+		toggleModal13: function(){
+			this.showModal13 = !this.showModal13;
+			if(this.showModal13== true){
+				this.buscarmetas();
+			}
+		},
+		toggleModal14: function(){
+			this.showModal14 = !this.showModal14;
+			if(this.showModal14 == true){
+				this.buscarpoliticaspublicas();
+			}
+		},
+		fetchMembers: async function(){
 			await axios.post('vue/ccp-producto.php')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.sectores = response.data.codigos;
 				}
 			);
 		},
-		fetchMembersUnidadEj: async function()
-		{
+		fetchMembersUnidadEj: async function(){
 			await axios.post('vue/ccp-producto.php?action=unidadejecutora')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.unidadesejecutoras = response.data.unidadesejecutoras;
 				}
 			);
 		},
-		fetchMembersproyectosradicados: async function()
-		{
+		fetchMembersproyectosradicados: async function(){
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=proyectosradicados&vigencia='+this.vigencia)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.proyectosradicados = response.data.proyectosradicados;
 				}
 			);
 		},
-		programasp: function(sector)
-		{
+		programasp: function(sector){
 			app.searchProgram = {keywordProgram: ''};
 			app.programas_subprogramas = [];
 			app.productos = [];
@@ -844,41 +603,33 @@ var app = new Vue({
 			app.mostrarProductos = false;
 			this.sector_p = sector;
 			axios.post('vue/ccp-producto.php?sector='+this.sector_p)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.programas_subprogramas = response.data.programas;
 			});
 
 		},
-		buscarProductos: function(programa)
-		{
+		buscarProductos: function(programa){
 			app.searchProduct = {keywordProduct: ''};
 			app.productos = [];
 			this.programa_p = programa;
 			axios.post('vue/ccp-producto.php?programa='+this.programa_p)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.productos = response.data.productos;
 			});
 		},
-		buscarcuentas: function(cpadre)
-		{
+		buscarcuentas: function(cpadre){
 			app.cuentaspres = [];
 			this.cpadre_p = cpadre;
 			axios.post('vue/presupuesto_ccp/cuentasccpet.php?padre='+this.cpadre_p)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.cuentaspres = response.data.cuentaspresu;
 			});
 		},
-		buscarclasificador: async function()
-		{
+		buscarclasificador: async function(){
 			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificador&cuenta='+this.codrubro)
-			.then((response)=>
-			{
+			.then((response)=>{
 				this.cclasificados = response.data.cuentaclasifi;
-				if(this.cclasificados == '')
-				{
+				if(this.cclasificados == ''){
 					this.tabgroup2=1;
 					this.tapheight1='60%';
 					this.tapheight2='60%';
@@ -886,15 +637,12 @@ var app = new Vue({
 					this.showopcion1=false;
 					this.showopcion2=true;
 					this.showopcion2_3=false;
-				}
-				else
-				{
+				} else {
 					this.deshacer('12');
 				}
 			});
 		},
-		buscarclasificadores: async function()
-		{
+		buscarclasificadores: async function(){
 			app.validaclabienes = false;
 			app.validaclaservi = false;
 			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificadores')
@@ -902,50 +650,40 @@ var app = new Vue({
 				app.cuentaspres = response.data.clasificadores;
 				for( i = 0; i < app.cuentaspres.length; i++ ){
 
-					if(app.cuentaspres[i] == '1')
-					{
+					if(app.cuentaspres[i] == '1'){
 						app.validacuin = true;
 					}
 
-					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3'))
-					{
-						for( x = 0; x < app.selectcuetasa.length; x++ )
-						{
+					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3')){
+						for( x = 0; x < app.selectcuetasa.length; x++ ){
 							console.log("Entro en seundo for" + app.selectcuetasa[x][0])
-							if(app.selectcuetasa[x][0] == '2')
-							{
+							if(app.selectcuetasa[x][0] == '2'){
 								console.log("Si hay datos de clasificador 2 - Clasificador bienes transportables Sec. 0 - 4");
 								app.validaclabienes = true;
 								continue;
 							}
-							if(app.selectcuetasa[x][0] == '3')
-							{
+							if(app.selectcuetasa[x][0] == '3'){
 								console.log("Si hay datos de clasificador 3 - Clasificador servicios Sec. 5 - 9");
 								app.validaclaservi = true;
 								continue;
 							}
 						}
 					}
-					else
-					{
+					else{
 						console.log("selectcuetasa no tiene datos o no hay clasificador 2 ni 3 en las cuentas de inversión");
 					}
 
 				}
 			});
 		},
-		buscarcodigocuin:function()
-		{
+		buscarcodigocuin:function(){
 			axios.post('vue/ccp-cuin.php')
-			.then(function(response)
-			{
+			.then(function(response){
 				app.codigoscuin = response.data.codigos;
 			});
 		},
-		buscarsectores: function()
-		{
-			switch (this.clasificador)
-			{
+		buscarsectores: function(){
+			switch (this.clasificador){
 				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
@@ -967,27 +705,22 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscardivisiones: function()
-		{
-
-			switch (this.clasificador)
-			{
+		buscardivisiones: function(){
+			switch (this.clasificador){
 				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
 					this.seccion_p = this.cseccion;
 					axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.divisiones = response.data.divisiones;
 					});
 					break;
 				case '3':
 					this.seccion_p = this.cseccion;
 					axios.post('vue/ccp-servicios.php?seccion='+this.seccion_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.divisiones = response.data.divisiones;
 					});
 					break;
@@ -996,26 +729,22 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscargrupos: function()
-		{
-			switch (this.clasificador)
-			{
+		buscargrupos: function(){
+			switch (this.clasificador){
 				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
 					this.division_p = this.cdivision;
 					axios.post('vue/ccp-bienestransportables.php?division='+this.division_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.grupos = response.data.grupos;
 					});
 					break;
 				case '3':
 					this.division_p = this.cdivision;
 					axios.post('vue/ccp-servicios.php?division='+this.division_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.grupos = response.data.grupos;
 					});
 					break;
@@ -1024,26 +753,22 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscarclases: function()
-		{
-			switch (this.clasificador)
-			{
+		buscarclases: function(){
+			switch (this.clasificador){
 				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
 				case '2':
 					this.grupo_p = this.cgrupo;
 					axios.post('vue/ccp-bienestransportables.php?grupo='+this.grupo_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.clases = response.data.clases;
 					});
 					break;
 				case '3':
 					this.grupo_p = this.cgrupo;
 					axios.post('vue/ccp-servicios.php?grupo='+this.grupo_p)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.clases = response.data.clases;
 					});
 					break;
@@ -1052,72 +777,52 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscarsubclases: function()
-		{
-			switch (this.clasificador)
-			{
+		buscarsubclases: function(){
+			switch (this.clasificador){
 				case '':
 					this.codrubro='Rubro Sin Clasificar';
 					break;
-				case '2':
-				{
+				case '2':{
 					var codbuscador='';
 					var nivbuscador='';
-					if (this.cclase!='')
-					{
+					if (this.cclase!=''){
 						codbuscador=this.cclase;
 						nivbuscador='4';
-					}
-					else if (this.cgrupo!='')
-					{
+					} else if (this.cgrupo!=''){
 						codbuscador=this.cgrupo;
 						nivbuscador='3';
-					}
-					else if (this.cdivision!='')
-					{
+					} else if (this.cdivision!=''){
 						codbuscador=this.cdivision;
 						nivbuscador='2';
-					}
-					else if (this.cseccion!='')
-					{
+					} else if (this.cseccion!=''){
 						codbuscador=this.cseccion;
 						nivbuscador='1';
 					}
 					var keywordsubclase = this.toFormData(this.searchsubclase);
 					axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subclaseb&seccion='+codbuscador + '&nivel='+nivbuscador,keywordsubclase)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.subClases = response.data.subClases;
 					});
 				}break;
-				case '3':
-				{
+				case '3':{
 					var codbuscador='';
 					var nivbuscador='';
-					if (this.cclase!='')
-					{
+					if (this.cclase!=''){
 						codbuscador=this.cclase;
 						nivbuscador='4';
-					}
-					else if (this.cgrupo!='')
-					{
+					} else if (this.cgrupo!=''){
 						codbuscador=this.cgrupo;
 						nivbuscador='3';
-					}
-					else if (this.cdivision!='')
-					{
+					} else if (this.cdivision!=''){
 						codbuscador=this.cdivision;
 						nivbuscador='2';
-					}
-					else if (this.cseccion!='')
-					{
+					} else if (this.cseccion!=''){
 						codbuscador=this.cseccion;
 						nivbuscador='1';
 					}
 					var keywordsubclase = this.toFormData(this.searchsubclase);
 					axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subclases&seccion='+codbuscador + '&nivel='+nivbuscador,keywordsubclase)
-					.then(function(response)
-					{
+					.then(function(response){
 						app.subClases = response.data.subClases;
 					});
 				}break;
@@ -1126,184 +831,166 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscarfuentes: async function()
-		{
+		buscarfuentes: async function(){
 			await axios.post('vue/ccp-fuentes-cuipo.php')
-			.then(function(response)
-			{
+			.then(function(response){
 				app.results = response.data.codigos;
 			});
 		},
-		buscarpoliticaspublicas: function()
-		{
+		buscarpoliticaspublicas: function(){
 			axios.post('vue/ccp-politicapublica.php')
-			.then(function(response)
-			{
+			.then(function(response){
 				app.resultspp = response.data.codigos;
 			});
 		},
-		buscarvigencias: function()
-		{
+		buscarvigencias: function(){
 			axios.post('vue/ccp-vigenciadelgasto.php')
-			.then(function(response)
-			{
+			.then(function(response){
 				app.vigenciasdeGastos = response.data.codigos;
 			});
 		},
-		buscarmetas: function()
-		{
+		buscarmetas: function(){
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?tablas=metas')
-			.then(function(response)
-			{
+			.then(function(response){
 				app.infometas = response.data.codigos;
 			});
 		},
-		buscarsubproductos: function()
-		{
+		buscarsubproductos: function(){
 			var codbuscador='';
 			var nivbuscador='';
-			if (this.csubclase!='')
-			{
+			if (this.csubclase!=''){
 				codbuscador=this.csubclase;
 				nivbuscador='5';
-			}
-			else if (this.cclase!='')
-			{
+			} else if (this.cclase!=''){
 				codbuscador=this.cclase;
 				nivbuscador='4';
-			}
-			else if (this.cgrupo!='')
-			{
+			} else if (this.cgrupo!=''){
 				codbuscador=this.cgrupo;
 				nivbuscador='3';
-			}
-			else if (this.cdivision!='')
-			{
+			} else if (this.cdivision!=''){
 				codbuscador=this.cdivision;
 				nivbuscador='2';
-			}
-			else if (this.cseccion!='')
-			{
+			} else if (this.cseccion!=''){
 				codbuscador=this.cseccion;
 				nivbuscador='1';
 			}
 			var keywordsubproductos = this.toFormData(this.searchsubproductos);
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto&seccion='+codbuscador + '&nivel='+nivbuscador,keywordsubproductos)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					app.subproductos = response.data.codigos;
 				}
 			);
 		},
-		searchMonitorPrograms: function()
-		{
+		searchMonitorPrograms: function(){
 			var keywordProgram = app.toFormData(app.searchProgram);
 			axios.post('vue/ccp-producto.php?action=searchProgram&sectorSearch='+this.sector_p, keywordProgram)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.programas_subprogramas = response.data.programas;
-				if(response.data.codigos == ''){app.noMember = true;}
-				else{app.noMember = false;}
+				if(response.data.codigos == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		searchMonitor: async function()
-		{
+		searchMonitor: async function(){
 			var keyword = this.toFormData(this.search);
 			await axios.post('vue/ccp-producto.php?action=searchSector', keyword)
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.sectores = response.data.codigos;
-					if(response.data.codigos == ''){this.noMember = true;}
-					else {this.noMember = false;}
+					if(response.data.codigos == ''){
+						this.noMember = true;
+					} else {
+						this.noMember = false;
+					}
 				}
 			);
 		},
-		searchMonitorProducts: function()
-		{
+		searchMonitorProducts: function(){
 			var keywordProduct = app.toFormData(app.searchProduct);
 			axios.post('vue/ccp-producto.php?action=searchProduct&programSearch='+this.programa_p, keywordProduct)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.productos = response.data.productos;
-				if(response.data.productos == ''){app.noMember = true;}
-				else {app.noMember = false;}
+				if(response.data.productos == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		searchMonitorCuentasPresupuestales: function()// Buscar cuentas presupuestales
-		{
+		searchMonitorCuentasPresupuestales: function(){// Buscar cuentas presupuestales
 			var keywordCuentaPresupuestal = app.toFormData(app.searchCuentaPresupuestal);
 			axios.post('vue/ccp-producto.php?action=searchCuentaPresupuestal', keywordCuentaPresupuestal)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.cuentaspres = response.data.cuentaspresu;
-				if(response.data.cuentaspresu == ''){app.noMember = true;}
-				else {app.noMember = false;}
+				if(response.data.cuentaspresu == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		searchMonitorfuentes: async function()
-		{
+		searchMonitorfuentes: async function(){
 			var keyword = this.toFormData(this.searchfuentes);
 			await axios.post('vue/ccp-fuentes.php?action=search', keyword)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.results = response.data.codigos;
-				if(response.data.codigos == ''){app.noMember = true;}
-				else {app.noMember = false;}
+				if(response.data.codigos == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		searchMonitorpp: async function()
-		{
+		searchMonitorpp: async function(){
 			var keywordpp = this.toFormData(this.searchpoliticaspublicas);
 			await axios.post('vue/ccp-politicapublica.php?action=search', keywordpp)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.resultspp = response.data.codigos;
-				if(response.data.codigos == ''){app.noMember = true;}
-				else {app.noMember = false;}
+				if(response.data.codigos == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		searchMonitorMetas: async function()
-		{
+		searchMonitorMetas: async function(){
 			var keywordmetas = this.toFormData(this.searchmetas);
 			await axios.post('vue/ccp-politicapublica.php?action=search2', keywordmetas)
-			.then(function(response)
-			{
+			.then(function(response){
 				app.infometas = response.data.codigos;
-				if(response.data.codigos == ''){app.noMember = true;}
-				else {app.noMember = false;}
+				if(response.data.codigos == ''){
+					app.noMember = true;
+				} else {
+					app.noMember = false;
+				}
 			});
 		},
-		toFormData: function(obj)
-		{
+		toFormData: function(obj){
 			var form_data = new FormData();
-			for(var key in obj)
-			{
+			for(var key in obj){
 				form_data.append(key, obj[key]);
 			}
 			return form_data;
 		},
-		carganuevodocumento: function(cod)
-		{
+		carganuevodocumento: function(cod){
 			window.open("ccp-presupuestoproyectos.php?idr=" + cod,"_self")
 		},
-		cargaunidadejecutora: function(cod,nom)
-		{
+		cargaunidadejecutora: function(cod,nom){
 			this.cunidadejecutora = cod;
 			this.unidadejecutora = cod + ' - ' + nom;
 			this.showModalUnidadEj = false;
 			this.deshacer('8');
 		},
-		cargasector: function(cod,nom)
-		{
+		cargasector: function(cod,nom){
 			this.csector=cod;
 			this.sector=cod+' - '+nom;
 			this.showModal = false;
 			this.deshacer('8');
 		},
-		cargaprograma: function(cod,nom,scod,snom)
-		{
+		cargaprograma: function(cod,nom,scod,snom){
 			this.cprograma=cod;
 			this.programa=cod+" - "+nom;
 			this.csubprograma=scod;
@@ -1311,18 +998,16 @@ var app = new Vue({
 			this.showModal2 = false;
 			this.deshacer('9');
 		},
-		cargaproducto: function(cod,nom,pcod,pnom)
-		{
+		cargaproducto: function(cod,nom,pcod,pnom){
 			this.cproducto=cod;
 			this.producto=cod+" - "+nom;
 			this.cindicadorpro=pcod;
 			this.indicadorpro=pcod+" - "+pnom;
 			this.showModal3 = false;
 		},
-		deplegar: function()
-		{
-			switch (this.clasificador)
-			{	case '1':
+		deplegar: function(){
+			switch (this.clasificador){	
+				case '1':
 					this.tapheight1='60%';
 					this.tapheight2='60%';
 					this.tapheight3='60%';
@@ -1343,12 +1028,9 @@ var app = new Vue({
 					break;
 			}
 		},
-		cargacuenta: async function(cod,nom,tip)
-		{
-			if(tip == 'C')
-			{
-				if(this.codrubro!=cod)
-				{
+		cargacuenta: async function(cod,nom,tip){
+			if(tip == 'C'){
+				if(this.codrubro!=cod){
 					this.codrubro=cod;
 					this.nrubro=cod+" - "+nom;
 					this.nombre_r=nom;
@@ -1358,25 +1040,19 @@ var app = new Vue({
 
 					this.seccion=this.cseccion = '';
 					if(codrubrorec == '2.3.2.02.01.' || codrubrorec == '2.3.5.01'){
-
 						await axios.post('vue/ccp-bienestransportables.php')
-							.then(function(response)
-							{
+							.then(function(response){
 								app.secciones = response.data.secciones;
 							});
 						for( i = 0; i <= (app.secciones.length-1); i++ ){
 							if(app.codrubro.slice(14) ==  app.secciones[i][0]){
 								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
-							}
-							else if(app.codrubro.slice(10) ==  app.secciones[i][0])
-							{
+							} else if(app.codrubro.slice(10) ==  app.secciones[i][0]){
 								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
 							}
 						}
 						this.deshabilitar_seccion = true;
-
-					}else if(codrubrorec == '2.3.2.02.02.' || codrubrorec == '2.3.5.02'){
-
+					} else if(codrubrorec == '2.3.2.02.02.' || codrubrorec == '2.3.5.02'){
 						await axios.post('vue/ccp-servicios.php')
 							.then(function(response){
 								app.secciones = response.data.secciones;
@@ -1393,14 +1069,13 @@ var app = new Vue({
 					}else{
 					}
 					this.buscarclasificador();
+				} else{
+					this.showModal4 = false;
 				}
-				else{this.showModal4 = false;}
 			}
 		},
-		cargacodigocuin:function(ident,nitent,noment,codcuin)
-		{
-			if(this.identidad!=ident)
-			{
+		cargacodigocuin:function(ident,nitent,noment,codcuin){
+			if(this.identidad!=ident){
 				this.identidad=ident;
 				this.nitentidad=nitent;
 				this.codigocuin=codcuin;
@@ -1408,105 +1083,88 @@ var app = new Vue({
 				this.showModal11 = false;
 			}
 		},
-		cargaseccion: function(cod,nom)
-		{
-			if(this.cseccion!=cod)
-			{
+		cargaseccion: function(cod,nom){
+			if(this.cseccion!=cod){
 				this.cseccion=cod;
 				this.seccion=cod+" - "+nom;
 				this.showModal5 = false;
 				this.deshacer('3');
+			} else {
+				this.showModal5 = false;
 			}
-			else{this.showModal5 = false;}
 		},
-		cargadivision: function(cod,nom)
-		{
-			if(this.cdivision!=cod)
-			{
+		cargadivision: function(cod,nom){
+			if(this.cdivision!=cod){
 				this.cdivision=cod;
 				this.division=cod+" - "+nom;
 				this.showModal6 = false;
 				this.deshacer('4');
+			} else {
+				this.showModal6 = false;
 			}
-			else{this.showModal6 = false;}
 		},
-		cargagrupo: function(cod,nom)
-		{
-			if(this.cgrupo!=cod)
-			{
+		cargagrupo: function(cod,nom){
+			if(this.cgrupo!=cod){
 				this.cgrupo=cod;
 				this.grupo=cod+" - "+nom;
 				this.showModal7 = false;
 				this.deshacer('5');
+			} else {
+				this.showModal7 = false;
 			}
-			else{this.showModal7 = false;}
 		},
-		cargaclase: function(cod,nom)
-		{
-			if(this.cclase!=cod)
-			{
+		cargaclase: function(cod,nom){
+			if(this.cclase!=cod){
 				this.cclase=cod;
 				this.clase=cod+" - "+nom;
 				this.showModal8 = false;
 				this.deshacer('6');
+			} else {
+				this.showModal8 = false;
 			}
-			else{this.showModal8 = false;}
 		},
-		cargasubclase: function(cod,nom)
-		{
-			if(this.csubclase!=cod)
-			{
+		cargasubclase: function(cod,nom){
+			if(this.csubclase!=cod){
 				this.csubclase=cod;
 				this.subclase=cod+" - "+nom;
-				if(this.clasificador=='2')
-				{
-					if(this.cseccion=='')
-					{
+				if(this.clasificador=='2'){
+					if(this.cseccion==''){
 						this.cseccion=cod.substr(0,1);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
 						.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cdivision=='')
-					{
+					if(this.cdivision==''){
 						this.cdivision=cod.substr(0,2);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
 						.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cgrupo=='')
-					{
+					if(this.cgrupo==''){
 						this.cgrupo=cod.substr(0,3);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
 						.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cclase=='')
-					{
+					if(this.cclase==''){
 						this.cclase=cod.substr(0,4);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
 						.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
 					}
-				}
-				else
-				{
-					if(this.cseccion=='')
-					{
+				} else {
+					if(this.cseccion==''){
 						this.cseccion=cod.substr(0,1);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cseccion)
 						.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cdivision=='')
-					{
+					if(this.cdivision==''){
 						this.cdivision=cod.substr(0,2);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cdivision)
 						.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cgrupo=='')
-					{
+					if(this.cgrupo==''){
 						this.cgrupo=cod.substr(0,3);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cgrupo)
 						.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 					}
-					if(this.cclase=='')
-					{
+					if(this.cclase==''){
 						this.cclase=cod.substr(0,4);
 						axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cclase)
 						.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
@@ -1514,81 +1172,67 @@ var app = new Vue({
 				}
 				this.showModal9 = false;
 				this.deshacer('7');
+			} else {
+				this.showModal9 = false;
 			}
-			else{this.showModal9 = false;}
 		},
-		cargafuente: function(cod,nom)
-		{
+		cargafuente: function(cod,nom){
 			this.cfuentef=cod;
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
-		cargapp: function(cod,nom)
-		{
+		cargapp: function(cod,nom){
 			this.codigoPoliticaPublica = cod;
 			this.nPoliticaPublica = cod + " - " + nom;
 			this.showModal14 = false;
 		},
-		cargametas: function(id,cod,nom)
-		{
+		cargametas: function(id,cod,nom){
 			this.cmetaf=id;
 			this.metaf=cod+" - "+nom;
 			this.showModal13 = false;
 		},
-		cargasubproducto: function(cod,nom)
-		{
+		cargasubproducto: function(cod,nom){
 			this.csubproducto=cod;
 			this.subproducto=cod+" - "+nom;
-			if(this.cseccion=='')
-			{
+			if(this.cseccion==''){
 				this.cseccion=cod.substr(0,1);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
 				.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 			}
-			if(this.cdivision=='')
-			{
+			if(this.cdivision==''){
 				this.cdivision=cod.substr(0,2);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
 				.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 			}
-			if(this.cgrupo=='')
-			{
+			if(this.cgrupo==''){
 				this.cgrupo=cod.substr(0,3);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
 				.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 			}
-			if(this.cclase=='')
-			{
+			if(this.cclase==''){
 				this.cclase=cod.substr(0,4);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
 				.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
 			}
-			if(this.csubclase=='')
-			{
+			if(this.csubclase==''){
 				this.csubclase=cod.substr(0,5);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.csubclase)
 				.then((response)=>{this.subclase=this.csubclase+" - "+response.data.codigos[0][0];});
 			}
 			this.showModal12 = false;
 		},
-		agregarproducto: function()
-		{
+		agregarproducto: function(){
 			var bandera01=0;
-			if(this.selecproductosb.length>0)
-			{
-				for (const auxarray in this.selecproductosb)
-				{
+			if(this.selecproductosb.length>0){
+				for (const auxarray in this.selecproductosb){
 					var auxlong=`${this.selecproductosb[auxarray]}`;
-					if(auxlong.includes(this.cindicadorpro)==true)
-					{
+					if(auxlong.includes(this.cindicadorpro)==true){
 						bandera01=1;
 					}
 				}
 			}
-			if(this.indicadorpro != '')
-			{
-				if(bandera01==0)
-				{
+			if(this.indicadorpro != ''){
+				if(bandera01==0){
 					var varauxia=[this.cproducto,this.producto,this.cindicadorpro,this.indicadorpro,this.csector,this.cprograma,this.csubprograma];
 					var varauxib=[this.cproducto,this.cindicadorpro,this.csector,this.cprograma,this.csubprograma];
 					this.selecproductosa.push(varauxia);
@@ -1597,78 +1241,55 @@ var app = new Vue({
 					this.sectordobleclick='';
 					this.programadobleclick= '';
 					this.contador++;
-				}
-				else
-				{
+				} else {
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Producto duplicado';
 				}
-			}
-			else
-			{
+			} else {
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta seleccionar un producto para agregar';
 			}
 		},
-		eliminaproducto: function(index)
-		{
+		eliminaproducto: function(index){
 			this.selecproductosa.splice(index, 1);
 			this.selecproductosb.splice(index, 1);
-			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
+			if(this.selecproductosa.length==0){
+				this.programadobleclick=this.sectordobleclick='colordobleclik';
+			}
 		},
-		guardarIdProducto: function()
-		{
+		guardarIdProducto: function(){
 			var nombre_id = this.identproducto;
-
 			var id = nombre_id.slice(0,9);
-
 			this.nomidentproducto = nombre_id;
-
 			this.idProducto = id
 		},
-		agregarcuenta: function()
-		{
+		agregarcuenta: function(){
 			var bandera01=0;
-			if(this.selectbuscar.length>0)
-			{
-				for (const auxarray in this.selectbuscar)
-				{
+			if(this.selectbuscar.length>0){
+				for (const auxarray in this.selectbuscar){
 					var auxlong=`${this.selectbuscar[auxarray]}`;
 					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' +this.nomidentproducto;
-					if(auxlong.includes(auxbusq)==true)
-					{
+					if(auxlong.includes(auxbusq)==true){
 						bandera01=1;
 					}
 				}
 			}
-			if(this.fuentef!='')
-			{
-				if(this.mediopago!='')
-				{
-					if(this.seccion!='')
-					{
-						if(this.division!='')
-						{
-							if(this.grupo!='')
-							{
-								if(this.clase!='')
-								{
-									if(this.csubclase!='')
-									{
-										if(this.valorrubro > 0 )
-										{
-											if(this.codigoPoliticaPublica != '')
-											{
-												if(this.vigenciaGasto != '')
-												{
-													if(!this.valorrubro.includes('.'))
-													{
-														if(bandera01==0)
-														{
+			if(this.fuentef!=''){
+				if(this.mediopago!=''){
+					if(this.seccion!=''){
+						if(this.division!=''){
+							if(this.grupo!=''){
+								if(this.clase!=''){
+									if(this.csubclase!=''){
+										if(this.valorrubro > 0 ){
+											if(this.codigoPoliticaPublica != ''){
+												if(this.vigenciaGasto != ''){
+													if(!this.valorrubro.includes('.')){
+														if(bandera01==0){
 															var tempidpriducto = this.identproducto;
 															var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' + tempidpriducto;
 															this.tabgroup2=3;
@@ -1681,42 +1302,32 @@ var app = new Vue({
 															this.selectbuscar.push(unionaux);
 															this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro='';
 															this.clasificador=0;
-														}
-														else
-														{
+														} else {
 															this.toggleMensaje();
 															this.colortitulosmensaje='crimson';
 															this.titulomensaje='Mensaje de Error';
 															this.contenidomensaje='Rubro duplicado';
 														}
-													}
-													else
-													{
+													} else {
 														this.parpadeovalorrubro='parpadea';
 														this.toggleMensaje();
 														this.colortitulosmensaje='crimson';
 														this.titulomensaje='Mensaje de Error';
 														this.contenidomensaje='No puede ingresar el valor en decimales!';
 													}
-												}
-												else
-												{
+												} else {
 													this.toggleMensaje();
 													this.colortitulosmensaje='crimson';
 													this.titulomensaje='Mensaje de Error';
 													this.contenidomensaje='Falta ingresar la vigencia de gasto';
 												}
-											}
-											else
-											{
+											} else {
 												this.toggleMensaje();
 												this.colortitulosmensaje='crimson';
 												this.titulomensaje='Mensaje de Error';
 												this.contenidomensaje='Falta ingresar la politica publica';
 											}
-										}
-										else
-										{
+										} else {
 											this.parpadeovalorrubro='parpadea';
 											this.opcionmensaje='4';
 											this.toggleMensaje();
@@ -1724,63 +1335,49 @@ var app = new Vue({
 											this.titulomensaje='Mensaje de Error';
 											this.contenidomensaje='Falta ingresar el valor para poder agregar';
 										}
-									}
-									else
-									{
+									} else {
 										this.subclasedobleclick='parpadea colordobleclik';
 										this.toggleMensaje();
 										this.colortitulosmensaje='crimson';
 										this.titulomensaje='Mensaje de Error';
 										this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
 									}
-								}
-								else
-								{
+								} else {
 									this.clasedobleclick='parpadea colordobleclik';
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
 									this.contenidomensaje='Falta ingresar una Clase para poder agregar';
 								}
-							}
-							else
-							{
+							} else {
 								this.grupodobleclick='parpadea colordobleclik';
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
 								this.contenidomensaje='Falta ingresar un Grupo para poder agregar';
 							}
-						}
-						else
-						{
+						} else {
 							this.divisiondobleclick='parpadea colordobleclik';
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
 							this.contenidomensaje='Falta ingresar Divisi\xf3n para poder agregar';
 						}
-					}
-					else
-					{
+					} else {
 						this.secciondobleclick='parpadea colordobleclik';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
 						this.contenidomensaje='Falta ingresar Secci\xf3n para poder agregar';
 					}
-				}
-				else
-				{
+				} else {
 					this.parpadeomediopago='parpadea'
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Falta ingresar el Medio de Pago';
 				}
-			}
-			else
-			{
+			} else {
 				this.fuentedobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -1788,44 +1385,31 @@ var app = new Vue({
 				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 			}
 		},
-		eliminacuentas: function(index,valor)
-		{
+		eliminacuentas: function(index,valor){
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto)
 			this.selectcuetasa.splice(index, 1);
 			this.selectcuetasb.splice(index, 1);
 		},
-		agregarcuenta1:function()
-		{
+		agregarcuenta1:function(){
 			var bandera01=0;
-			if(this.selectcuetasc.length>0)
-			{
-				for (const auxarray in this.selectbuscar1)
-				{
+			if(this.selectcuetasc.length>0){
+				for (const auxarray in this.selectbuscar1){
 					var auxlong=`${this.selectbuscar1[auxarray]}`;
 					var auxbusq=this.cfuentef + '<->' + this.codigocuin;
-					if(auxlong.includes(auxbusq)==true)
-					{
+					if(auxlong.includes(auxbusq)==true){
 						bandera01=1;
 					}
 				}
 			}
-			if(this.cfuentef!='')
-			{
-				if(this.mediopago!='')
-				{
-					if(this.identidad!='')
-					{
-						if(this.valorcuin>0)
-						{
-							if(this.codigoPoliticaPublica != '')
-							{
-								if(this.vigenciaGasto != '')
-								{
-									if(!this.valorcuin.includes('.'))
-									{
-										if(bandera01==0)
-										{
+			if(this.cfuentef!=''){
+				if(this.mediopago!=''){
+					if(this.identidad!=''){
+						if(this.valorcuin>0){
+							if(this.codigoPoliticaPublica != ''){
+								if(this.vigenciaGasto != ''){
+									if(!this.valorcuin.includes('.')){
+										if(bandera01==0){
 											var tempidpriducto = this.identproducto;
 											this.tabgroup2=2;
 											var unionaux = this.cfuentef + '<->' + this.codigocuin + '<->' + tempidpriducto;
@@ -1837,108 +1421,80 @@ var app = new Vue({
 											this.selectbuscar1.push(unionaux);
 											this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
 											this.clasificador=0;
-										}
-										else
-										{
+										} else {
 											this.toggleMensaje();
 											this.colortitulosmensaje='crimson';
 											this.titulomensaje='Mensaje de Error';
 											this.contenidomensaje='Rubro duplicado';
 										}
-									}
-									else
-									{
+									} else {
 										this.toggleMensaje();
 										this.colortitulosmensaje='crimson';
 										this.titulomensaje='Mensaje de Error';
 										this.contenidomensaje='No puede ingresar el valor en decimales!';
 									}
-								}
-								else
-								{
+								} else {
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
 									this.contenidomensaje='Falta ingresar la vigencia de gasto';
 								}
-							}
-							else
-							{
+							} else {
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
 								this.contenidomensaje='Falta ingresar la politica publica';
 							}
-						}
-						else
-						{
+						} else {
 							this.opcionmensaje='4';
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
 							this.contenidomensaje='Falta ingresar el valor para poder agregar';
 						}
-					}
-					else
-					{
+					} else {
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
 						this.contenidomensaje='Falta ingresar la Entidad para poder agregar';
 					}
-				}
-				else
-				{
+				} else {
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Falta ingresar el Medio de Pago para poder agregar';
 				}
-			}
-			else
-			{
+			} else {
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta ingresar Fuente para poder agregar';
 			}
 		},
-		eliminacuenta1:function(index,valor)
-		{
+		eliminacuenta1:function(index,valor){
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetasc.splice(index, 1);
 			this.selectcuetasd.splice(index, 1);
 		},
-		agregarcuenta2:function()
-		{
+		agregarcuenta2:function(){
 			var bandera01=0;
-			if(this.selectcuetasf.length>0)
-			{
-				for (const auxarray in this.selectbuscar2)
-				{
+			if(this.selectcuetasf.length>0){
+				for (const auxarray in this.selectbuscar2){
 					var auxlong=`${this.selectbuscar2[auxarray]}`;
 					var auxbusq=this.cfuentef + '<->' + this.codrubro + '<->' + this.identproducto;
 					//var auxbusq=this.cfuentef + '<->'  + this.codrubro + '<->' + this.nomidentproducto;
-					if(auxlong.includes(auxbusq)==true)
-					{
+					if(auxlong.includes(auxbusq)==true){
 						bandera01=1;
 					}
 				}
 			}
-			if(this.cfuentef!='')
-			{
-				if(this.mediopago)
-				{
-					if(this.valorsinclasifi!='')
-					{
-						if(this.codigoPoliticaPublica != '')
-						{
-							if(this.vigenciaGasto != '')
-							{
-								if(bandera01==0)
-								{
-									if(!this.valorsinclasifi.includes(','))
-									{
+			if(this.cfuentef!=''){
+				if(this.mediopago){
+					if(this.valorsinclasifi!=''){
+						if(this.codigoPoliticaPublica != ''){
+							if(this.vigenciaGasto != ''){
+								if(bandera01==0){
+									if(!this.valorsinclasifi.includes(',')){
 										this.tabgroup2=1;
 										var unionaux = this.cfuentef + '<->' + this.codrubro;
 										this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
@@ -1950,57 +1506,43 @@ var app = new Vue({
 										this.selectbuscar2.push(unionaux);
 										this.valorsinclasifi=this.nrubro=this.codrubro='';
 										this.clasificador=0;
-									}
-									else
-									{
+									} else {
 										this.toggleMensaje();
 										this.colortitulosmensaje='crimson';
 										this.titulomensaje='Mensaje de Error';
 										this.contenidomensaje='No puede ingresar el valor con separación por comas(,)!';
 									}
-								}
-								else
-								{
+								} else {
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
 									this.contenidomensaje='Rubro duplicado';
 								}
-							}
-							else
-							{
+							} else {
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
 								this.contenidomensaje='Falta ingresar la vigencia de gasto';
 							}
-						}
-						else
-						{
+						} else {
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
 							this.contenidomensaje='Falta ingresar la politica publica';
 						}
-					}
-					else
-					{
+					} else {
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
 						this.contenidomensaje='Falta ingresar el valor para poder agregar';
 					}
-				}
-				else
-				{
+				} else {
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Falta ingresar el medio de pago para poder agregar';
 				}
-			}
-			else
-			{
+			} else {
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -2008,17 +1550,14 @@ var app = new Vue({
 			}
 
 		},
-		eliminacuenta2:function(index,valor)
-		{
+		eliminacuenta2:function(index,valor){
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.preuba = parseFloat(this.preuba) - parseFloat(valor);
 			this.selectcuetase.splice(index, 1);
 			this.selectcuetasf.splice(index, 1);
 		},
-		deshacer: function(id)
-		{
-			switch (id)
-			{
+		deshacer: function(id){
+			switch (id){
 				case'0':
 					this.codrubro=this.nrubro=this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
 					this.clasificador=this.cclase=this.clase=this.csubclase=this.subclase=this.csubproducto=this.subproducto='';
@@ -2066,33 +1605,22 @@ var app = new Vue({
 					break;
 			}
 		},
-		preguntaguardar: function()
-		{
+		preguntaguardar: function(){
 			this.toggleMensajeSN();
 			this.colortitulosmensaje='darkgreen';
 			this.titulomensaje='Almacenado en el Sitema';
 			this.contenidomensaje='Desea guardar el Proyecto';
 		},
-		guardarglobal: async function()
-		{
-			//await this.validarguardar();
-			//if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI')
-			{
-				var idnum = this.idproyecto;
-				//this.guardarcabecera(idnum);
-				//this.guardarproductos(idnum);
-				//this.guardarcuin(idnum);
-				//this.guardarpresupuestob(idnum);
-				await this.guardarsinclasificador(idnum);
-				this.toggleMensaje();
-				this.colortitulosmensaje = 'darkgreen';
-				this.titulomensaje = 'Almacenado en el Sitema';
-				this.contenidomensaje = 'La informaci\xf3n del Proyecto No ' + idnum + ' se almaceno con exito';
-			}
+		guardarglobal: async function(){
+			var idnum = this.idproyecto;
+			await this.guardarsinclasificador(idnum);
+			this.toggleMensaje();
+			this.colortitulosmensaje = 'darkgreen';
+			this.titulomensaje = 'Almacenado en el Sitema';
+			this.contenidomensaje = 'La informaci\xf3n del Proyecto No ' + idnum + ' se almaceno con exito';
 			setTimeout(()=>{location.reload()}, 1000)
 		},
-		guardarcabecera: function(idnum)
-		{
+		guardarcabecera: function(idnum){
 			var formData = new FormData();
 			formData.append("idnum",idnum);
 			formData.append("idunidadej", app.cunidadejecutora);
@@ -2104,129 +1632,95 @@ var app = new Vue({
 			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=cabecera', formData)
 			.then();
 		},
-		guardarproductos: function(idnum)
-		{
+		guardarproductos: function(idnum){
 			var formData = new FormData();
 			formData.append("idnum",idnum);
-			for(i in this.selecproductosb)
-			{
+			for(i in this.selecproductosb){
 				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=productos', formData)
 			.then();
 		},
-		guardarpresupuestob: function(idnum)
-		{
+		guardarpresupuestob: function(idnum){
 			var formData = new FormData();
 			formData.append("idnum",idnum);
-			for(i in this.selectcuetasb)
-			{
+			for(i in this.selectcuetasb){
 				formData.append(`infcuentasb[${i}]`, this.selectcuetasb[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=cuentasb', formData);
 		},
-		guardarcuin: function(idnum)
-		{
+		guardarcuin: function(idnum){
 			var formData = new FormData();
 			formData.append("idnum",idnum);
-			for(i in this.selectcuetasd)
-			{
+			for(i in this.selectcuetasd){
 				formData.append(`infcuentascuin[${i}]`, this.selectcuetasd[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=ccuentascuin', formData);
 		},
-		guardarsinclasificador: async function(idnum)
-		{
+		guardarsinclasificador: async function(idnum){
 			var formData = new FormData();
 			formData.append("idnum",idnum);
-			for(i in this.selectcuetasf)
-			{
+			for(i in this.selectcuetasf){
 				formData.append(`infcuentassinclasificador[${i}]`, this.selectcuetasf[i]);
 			}
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?guardar=ccuentassinclasificador', formData)
 			.then((response) => {
-                console.log(response.data);
-            });
+				console.log(response.data);
+			});
 		},
-		validarguardar: async function()
-		{
-			if(this.codigo.trim()!='')
-			{
-				if(this.nombre.trim()!='')
-				{
-					if(this.descripcion.trim()!='')
-					{
-						if(this.selecproductosa.length > 0)
-						{
+		validarguardar: async function(){
+			if(this.codigo.trim()!=''){
+				if(this.nombre.trim()!=''){
+					if(this.descripcion.trim()!=''){
+						if(this.selecproductosa.length > 0){
 
 							this.valida_proyecto = 'SI';
-						}
-						else
-						{
+						} else {
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
 							this.contenidomensaje='Falta agregar productos para poder guardar el proyecto';
 						}
-					}
-					else
-					{
+					} else {
 						this.opcionmensaje='3';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
 						this.contenidomensaje='Falta agregar la descripci\xf3n del proyecto para poder guardar';
 					}
-				}
-				else
-				{
+				} else {
 					this.opcionmensaje='2';
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Falta agregar el nombre del proyecto para poder guardar';
 				}
-			}
-			else
-			{
+			} else {
 				this.opcionmensaje='1';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
 			}
-
-
 		},
-		validasubproducto: function(codigo)
-		{
-			if(codigo.length==7)
-			{
+		validasubproducto: function(codigo){
+			if(codigo.length==7){
 				var formData = new FormData();
 				var codbuscador='';
 				var nivbuscador='';
-				if (this.csubclase!='')
-				{
+				if (this.csubclase!=''){
 					codbuscador=this.csubclase;
 					nivbuscador='5';
-				}
-				else if (this.cclase!='')
-				{
+				} else if (this.cclase!=''){
 					codbuscador=this.cclase;
 					nivbuscador='4';
-				}
-				else if (this.cgrupo!='')
-				{
+				} else if (this.cgrupo!=''){
 					codbuscador=this.cgrupo;
 					nivbuscador='3';
-				}
-				else if (this.cdivision!='')
-				{
+				} else if (this.cdivision!=''){
 					codbuscador=this.cdivision;
 					nivbuscador='2';
-				}
-				else if (this.cseccion!='')
-				{
+				} else if (this.cseccion!=''){
 					codbuscador=this.cseccion;
 					nivbuscador='1';
 				}
@@ -2235,38 +1729,31 @@ var app = new Vue({
 				formData.append("codigo",codigo);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsubproducto',formData)
 				.then(
-					(response)=>
-					{
-						if(response.data.codigos[0][0]!='')
-						{
+					(response)=>{
+						if(response.data.codigos[0][0]!=''){
 							this.csubproducto=codigo;
 							this.subproducto=codigo+" - "+response.data.codigos[0][0];
-							if(this.cseccion=='')
-							{
+							if(this.cseccion==''){
 								this.cseccion=codigo.substr(0,1);
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
 								.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 							}
-							if(this.cdivision=='')
-							{
+							if(this.cdivision==''){
 								this.cdivision=codigo.substr(0,2);
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
 								.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 							}
-							if(this.cgrupo=='')
-							{
+							if(this.cgrupo==''){
 								this.cgrupo=codigo.substr(0,3);
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
 								.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 							}
-							if(this.cclase=='')
-							{
+							if(this.cclase==''){
 								this.cclase=codigo.substr(0,4);
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
 								.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
 							}
-							if(this.csubclase)
-							{
+							if(this.csubclase){
 								this.csubclase=codigo.substr(0,5);
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.csubclase)
 								.then((response)=>{this.subclase=this.csubclase+" - "+response.data.codigos[0][0];});
@@ -2276,66 +1763,50 @@ var app = new Vue({
 				);
 			}
 		},
-		validasubclase: function(codigo)
-		{
-			if(codigo.length==5)
-			{
+		validasubclase: function(codigo){
+			if(codigo.length==5){
 				var formData = new FormData();
 				var codbuscador='';
 				var nivbuscador='';
-				if (this.cclase!='')
-				{
+				if (this.cclase!=''){
 					codbuscador=this.cclase;
 					nivbuscador='4';
-				}
-				else if (this.cgrupo!='')
-				{
+				} else if (this.cgrupo!=''){
 					codbuscador=this.cgrupo;
 					nivbuscador='3';
-				}
-				else if (this.cdivision!='')
-				{
+				} else if (this.cdivision!=''){
 					codbuscador=this.cdivision;
 					nivbuscador='2';
-				}
-				else if (this.cseccion!='')
-				{
+				} else if (this.cseccion!=''){
 					codbuscador=this.cseccion;
 					nivbuscador='1';
 				}
 				formData.append("seccion",codbuscador);
 				formData.append("nivel",nivbuscador);
 				formData.append("codigo",codigo);
-				if(this.clasificador=='2')
-				{
+				if(this.clasificador=='2'){
 					axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsubclaseb',formData)
 					.then(
-						(response)=>
-						{
-							if(response.data.codigos[0][0]!='')
-							{
+						(response)=>{
+							if(response.data.codigos[0][0]!=''){
 								this.csubclase=codigo;
 								this.subclase=codigo+" - "+response.data.codigos[0][0];
-								if(this.cseccion=='')
-								{
+								if(this.cseccion==''){
 									this.cseccion=codigo.substr(0,1);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
 									.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cdivision=='')
-								{
+								if(this.cdivision==''){
 									this.cdivision=codigo.substr(0,2);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
 									.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cgrupo=='')
-								{
+								if(this.cgrupo==''){
 									this.cgrupo=codigo.substr(0,3);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
 									.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cclase=='')
-								{
+								if(this.cclase==''){
 									this.cclase=codigo.substr(0,4);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
 									.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
@@ -2343,37 +1814,29 @@ var app = new Vue({
 							}
 						}
 					);
-				}
-				else
-				{
+				} else {
 					axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsubclases',formData)
 					.then(
-						(response)=>
-						{
-							if(response.data.codigos[0][0]!='')
-							{
+						(response)=>{
+							if(response.data.codigos[0][0]!=''){
 								this.csubclase=codigo;
 								this.subclase=codigo+" - "+response.data.codigos[0][0];
-								if(this.cseccion=='')
-								{
+								if(this.cseccion==''){
 									this.cseccion=codigo.substr(0,1);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cseccion)
 									.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cdivision=='')
-								{
+								if(this.cdivision==''){
 									this.cdivision=codigo.substr(0,2);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cdivision)
 									.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cgrupo=='')
-								{
+								if(this.cgrupo==''){
 									this.cgrupo=codigo.substr(0,3);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cgrupo)
 									.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
 								}
-								if(this.cclase=='')
-								{
+								if(this.cclase==''){
 									this.cclase=codigo.substr(0,4);
 									axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupos&grupo='+this.cclase)
 									.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
@@ -2384,19 +1847,13 @@ var app = new Vue({
 				}
 			}
 		},
-		validaindicadorproducto:function(codigo)
-		{
+		validaindicadorproducto:function(codigo){
 			var bandera1=0;
-			if(this.selecproductosa.length!=0)
-			{
-				if(codigo.length>=4)
-				{
-					if(codigo.substr(0,4) == this.cprograma)
-					{
+			if(this.selecproductosa.length!=0){
+				if(codigo.length>=4){
+					if(codigo.substr(0,4) == this.cprograma){
 						bandera1=0;
-					}
-					else
-					{
+					} else {
 						bandera1=1;
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
@@ -2405,41 +1862,33 @@ var app = new Vue({
 					}
 				}
 			}
-			if(codigo.length == 9 && bandera1 == 0)
-			{
-
+			if(codigo.length == 9 && bandera1 == 0){
 				var formData = new FormData();
 				formData.append("codigo",codigo);
 				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valindicproducto',formData)
 				.then(
-					(response)=>
-					{
-						if(response.data.codigos[0][0]!='')
-						{
+					(response)=>{
+						if(response.data.codigos[0][0]!=''){
 							this.cindicadorpro = codigo;
 							this.indicadorpro = codigo +" - " + response.data.codigos[0][0];
 							this.cproducto = response.data.codigos[0][1];
 							this.producto = response.data.codigos[0][1] + " - " + response.data.codigos[0][2];
 							this.cprograma = codigo.substr(0,4);
 							this.csector = codigo.substr(0,2);
-							if(this.cprograma!='')
-							{
+							if(this.cprograma!=''){
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valprograma&programa='+this.cprograma)
 								.then(
-									(response)=>
-									{
+									(response)=>{
 										this.programa = this.cprograma + " - "+response.data.programas[0][0];
 										this.csubprograma=response.data.programas[0][1];
 										this.subprograma=this.csubprograma + " - " + response.data.programas[0][2];
 									}
 								);
 							}
-							if(this.csector!='')
-							{
+							if(this.csector!=''){
 								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsector&sector='+this.csector)
 								.then(
-									(response)=>
-									{
+									(response)=>{
 										this.sector = this.csector + " - "+response.data.sectores[0][0];
 									}
 								);
@@ -2449,27 +1898,35 @@ var app = new Vue({
 				);
 			}
 		},
-        filter:function(type=""){
-            console.log(type, this.selectSector);
-            if(type=="sector" && this.selectSector != 0){
-                this.arrProductos = [];
-                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
-                this.arrProgramas = Array.from(new Set(
-                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.programa,nombre:e.nombre_programa})})
-                )).map(item => JSON.parse(item));
-            }else if(type=="programa" && this.selectPrograma != 0){
-                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector && e.programa==app.selectPrograma})];
-                this.arrProductos = Array.from(new Set(
-                    app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.producto,nombre:e.nombre_producto})})
-                )).map(item => JSON.parse(item));
-            }else if(type=="producto" && this.selectProducto != 0){
-                this.arrBpimCopy = [...this.arrBpim.filter((e)=>{
-                    return e.sector==app.selectSector && e.programa==app.selectPrograma && e.producto==app.selectProducto}
-                )];
-            }else{
-                this.arrBpimCopy = [...this.arrBpim];
-            }
-        },
+		filter:function(type=""){
+			if (this.txtBuscar && this.txtBuscar.trim() !== "") {
+				const searchTerm = this.txtBuscar.toLowerCase().trim();
+				this.arrBpimCopy = [...this.arrBpim.filter((e) => {
+				  // Verificar si el rubro existe y contiene el texto de búsqueda
+					return e.rubro && e.rubro.toLowerCase().includes(searchTerm);
+				})];
+				return; // Salir de la función para no aplicar otros filtros
+			}
+			console.log(type, this.selectSector);
+			if(type=="sector" && this.selectSector != 0){
+				this.arrProductos = [];
+				this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector})];
+				this.arrProgramas = Array.from(new Set(
+					app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.programa,nombre:e.nombre_programa})})
+				)).map(item => JSON.parse(item));
+			}else if(type=="programa" && this.selectPrograma != 0){
+				this.arrBpimCopy = [...this.arrBpim.filter((e)=>{return e.sector==app.selectSector && e.programa==app.selectPrograma})];
+				this.arrProductos = Array.from(new Set(
+					app.arrBpimCopy.map(e=>{return JSON.stringify({codigo:e.producto,nombre:e.nombre_producto})})
+				)).map(item => JSON.parse(item));
+			}else if(type=="producto" && this.selectProducto != 0){
+				this.arrBpimCopy = [...this.arrBpim.filter((e)=>{
+					return e.sector==app.selectSector && e.programa==app.selectPrograma && e.producto==app.selectProducto}
+				)];
+			}else{
+				this.arrBpimCopy = [...this.arrBpim];
+			}
+		},
 	},
-    
+	
 });
