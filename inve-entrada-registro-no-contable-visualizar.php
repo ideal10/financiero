@@ -88,7 +88,7 @@
                                 <label class="form-label m-0" for="">Consecutivo:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                                    <input type="text"  style="text-align:center;" :value="arrViewCab.consecutivo" @change="nextItem()">
+                                    <input type="text"  style="text-align:center;" :value="arrViewCab.consecutivo" @change="nextItem()" readonly>
                                     <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                                 </div>
                             </div>

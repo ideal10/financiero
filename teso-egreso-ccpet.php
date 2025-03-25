@@ -2289,12 +2289,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 			if ($bloq >= 1) {
 				if ($_POST['tipomovimiento'] == '201') {
-					$sqlr = "select count(*) from tesoordenpago where id_orden=$_POST[idcomp] and tipo_mov='201' ";
+					/* $sqlr = "select count(*) from tesoordenpago where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 					$res = mysqli_query($linkbd_V7, $sqlr);
 					while ($r = mysqli_fetch_row($res)) {
 						$numerorecaudos = $r[0];
 					}
-					if ($numerorecaudos == 0) {
+					if ($numerorecaudos == 0) { */
 						//***********ACTUALIZAR PAGOS ENTRADA SERVICIO
 
 						//************CREACION DEL COMPROBANTE CONTABLE ************************
@@ -2737,7 +2737,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 
 						}
-					}
+					/* } */
 				} else {
 					$sqlrCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES('$_POST[cxp]', 2011, '$fechaf', '$_POST[descripcion]', '$_POST[valorcxp]', '$_POST[valorcxp]', 0, 1)";
 					mysqli_query($linkbd_V7, $sqlrCab);
