@@ -184,7 +184,7 @@
         $strCedula = $_SESSION['cedulausu'];
         $nombreFuncion = ucwords(strtolower($nombreFuncion));
         if($nombreFuncion != "" && $tablaFuncion != ""){
-            verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
+            $intFuncion = verificaNombreFuncion($nombreFuncion,$tablaFuncion);
         }
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
@@ -192,14 +192,17 @@
         $con->insert($sql,$arrData);
     }
 
-    function verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion){
+    function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
         $con = new Mysql();
-        $sql = "SELECT * FROM $tablaFuncion WHERE id = $intFuncion";
+        $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";
         $request = $con->select($sql);
         if(empty($request)){
-            $sqlrInsert = "INSERT INTO $tablaFuncion(id, nombre) VALUES(?,?)";
-            $con->insert($sqlrInsert,array($intFuncion,$nombreFuncion));
+            $sqlrInsert = "INSERT INTO $tablaFuncion(nombre) VALUES(?)";
+            $request = $con->insert($sqlrInsert,array($nombreFuncion));
+        }else{
+            $request = $request['id'];
         }
+        return $request;
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
