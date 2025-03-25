@@ -1490,17 +1490,18 @@ var app = new Vue({
 			}
 			if(this.cfuentef!=''){
 				if(this.mediopago){
-					if(this.valorsinclasifi!=''){
+					const dbValue = this.formatForDatabase(this.valorsinclasifi);
+					if(dbValue!=''){
 						if(this.codigoPoliticaPublica != ''){
 							if(this.vigenciaGasto != ''){
 								if(bandera01==0){
-									if(!this.valorsinclasifi.includes(',')){
+									if(!dbValue.includes(',')){
 										this.tabgroup2=1;
 										var unionaux = this.cfuentef + '<->' + this.codrubro;
-										this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-										this.preuba = parseFloat(this.preuba) + parseFloat(this.valorsinclasifi);
-										var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
-										var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
+										this.valorproyecto = Number(this.valorproyecto) + Number(dbValue);
+										this.preuba = parseFloat(this.preuba) + parseFloat(dbValue);
+										var varauxia=[this.codrubro,this.nrubro,dbValue,this.cfuentef,this.mediopago,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
+										var varauxib=[this.codrubro,dbValue,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
 										this.selectcuetase.push(varauxia);
 										this.selectcuetasf.push(varauxib);
 										this.selectbuscar2.push(unionaux);
@@ -1927,6 +1928,58 @@ var app = new Vue({
 				this.arrBpimCopy = [...this.arrBpim];
 			}
 		},
+		formatCurrency(event) {
+			let value = event.target.value.replace(/[^0-9.,]/g, '');
+			const lastComma = value.lastIndexOf(',');
+			const lastDot = value.lastIndexOf('.');
+			if ((value.match(/,/g) || []).length + (value.match(/\./g) || []).length === 1) {
+				const separatorPos = Math.max(lastComma, lastDot);
+				if (separatorPos > -1 && separatorPos >= value.length - 3) {
+					if (lastComma > -1) value = value.replace(/,/g, '.');
+				} else {
+					value = value.replace(/[,.]/g, '');
+				}
+			} else if (lastComma > -1 && lastDot > -1) {
+				if (lastComma > lastDot) {
+					value = value.replace(/\./g, '').replace(',', '.');
+				} else {
+					value = value.replace(/,/g, '');
+				}
+			} else {
+				if ((value.match(/\./g) || []).length > 1) {
+					value = value.replace(/\./g, '');
+				} else if ((value.match(/,/g) || []).length > 1) {
+					value = value.replace(/,/g, '');
+				}
+			}
+			this.valorsinclasifi = value;
+		},
+		finalizeFormat(event) {
+			let value = event.target.value;
+			const number = parseFloat(value.replace(/,/g, ''));
+			if (!isNaN(number)) {
+				this.valorsinclasifi = number.toLocaleString('en-US', {
+					minimumFractionDigits: 2,
+					maximumFractionDigits: 2
+				});
+			} else {
+				this.valorsinclasifi = '0.00';
+			}
+		},
+		validateKey(event) {
+			if ([46, 8, 9, 27, 13].includes(event.keyCode) || (event.ctrlKey && [65, 67, 86, 88].includes(event.keyCode))) {
+				return;
+			}
+			if ((event.keyCode >= 48 && event.keyCode <= 57) || 
+				(event.keyCode >= 96 && event.keyCode <= 105) ||
+				event.key === ',' || event.key === '.') {
+				return;
+			}
+			event.preventDefault();
+		},
+		formatForDatabase(displayValue) {
+			const numberValue = parseFloat(String(displayValue).replace(/,/g, ''));
+			return isNaN(numberValue) ? '0.00' : numberValue.toFixed(2);
+		},
 	},
-	
 });
