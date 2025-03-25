@@ -159,6 +159,8 @@
                         if($request>0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"La liquidación se anuló correctamente.");
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya tiene un ingreso activo, debe anular primero el ingreso.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"La liquidación no se ha podido anular, intente de nuevo.");
                         }

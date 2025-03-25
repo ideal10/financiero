@@ -71,6 +71,7 @@
 				</nav>
 				<article>
                     <div class="bg-white">
+                        <h2 class="titulos m-0">Buscar ingresos internos</h2>
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label" for="">Por página:</label>

@@ -164,7 +164,7 @@
                 $request = $this->selectEdit($intConsecutivo)[0];
                 if(!empty($request)){
                     if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
-                        $request = $this->updateStatus($request['id_recibos'],$request['id_comp']);
+                        $request = $this->updateStatus($request['id_recibos'],$request['id_comp'],$request['id_recaudo']);
                         if($request>0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",45,"Anular",$intConsecutivo,"Ingresos internos","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"El ingreso se anuló correctamente.");

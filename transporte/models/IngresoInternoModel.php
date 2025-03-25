@@ -8,6 +8,7 @@
     class IngresoInternoModel extends Mysql{
         private $intConsecutivo;
         private $intIdComp;
+        private $intIdRecaudo;
         private $strTipo;
         private $strCuentaBanco;
         private $strCuentaCaja;
@@ -452,12 +453,14 @@
             }
             return $request;
         }
-        public function updateStatus(int $intConsecutivo,int $intComprobante){
+        public function updateStatus(int $intConsecutivo,int $intComprobante,int $intIdRecaudo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdComp = $intComprobante;
+            $this->intIdRecaudo = $intIdRecaudo;
             $request = $this->update("UPDATE trans_sin_recibos_cab SET estado=? WHERE id_recibos='{$this->intConsecutivo}'",['N']);
             $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
             $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intIdRecaudo}'",['S']);
             return $request;
         }
     }
