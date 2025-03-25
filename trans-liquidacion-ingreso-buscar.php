@@ -95,7 +95,7 @@
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>
-                                    <input type="search" placeholder="Buscar por numero de reconocimiento, concepto o cedula" v-model="txtSearch">
+                                    <input type="search" placeholder="Buscar por código, concepto o cedula" v-model="txtSearch">
                                 </div>
                                 <div class="form-control justify-between">
                                     <div></div>
