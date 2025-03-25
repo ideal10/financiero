@@ -158,9 +158,9 @@
                         $request = $this->updateStatus($request['id_recaudo'],$request['id_comp']);
                         if($request>0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
-                            $arrResponse = array("status"=>true,"La liquidación se anuló correctamente.");
+                            $arrResponse = array("status"=>true,"msg"=>"La liquidación se anuló correctamente.");
                         }else{
-                            $arrResponse = array("status"=>false,"La liquidación no se ha podido anular, intente de nuevo.");
+                            $arrResponse = array("status"=>false,"msg"=>"La liquidación no se ha podido anular, intente de nuevo.");
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
