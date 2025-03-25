@@ -27,7 +27,7 @@
         }
 
         public function calculaSaldoRp($vigencia, $rp) {
-            $sql_alm = "SELECT SUM(valor_total) AS valor_total FROM alm_registro_no_contable WHERE rp = $rp AND vig_rp = '$vigencia'";
+            $sql_alm = "SELECT SUM(valor_total) AS valor_total FROM alm_registro_no_contable WHERE rp = $rp AND vig_rp = '$vigencia' AND tipo_mov = 1 AND estado = 'S'";
             $row_alm = $this->select($sql_alm);
             return round($row_alm["valor_total"], 2);
         }
@@ -176,7 +176,7 @@
             $sql_cab = "SELECT alm.consecutivo, alm.fecha, alm.rp, alm.vig_rp, alm.valor_total, alm.observaciones, alm.estado, rp.detalle as objeto, alm.id
             FROM alm_registro_no_contable AS alm
             LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
-            WHERE alm.id != 0 $fecha $search
+            WHERE alm.tipo_mov = 1 $fecha $search
             ORDER BY alm.id DESC $limit";
             $row_cab = $this->select_all($sql_cab);
 
@@ -187,7 +187,7 @@
             $sql_total = "SELECT COUNT(*) AS total_row
             FROM alm_registro_no_contable AS alm
             LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
-            WHERE alm.id != 0 $fecha $search";
+            WHERE alm.tipo_mov = 1 $fecha $search";
             $total_registros = $this->select($sql_total)["total"];
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -198,6 +198,12 @@
         public function anularRegistroNoContable($id) {
             $sql = "UPDATE alm_registro_no_contable SET estado = ? WHERE id = $id";
             $this->update($sql, ["N"]);
+
+            $sql_funcion = "SELECT id FROM alm_funciones WHERE nombre = 'Entrada No Contable'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("alm_auditoria","alm_funciones_id",$funcion["id"],"Anular",$id);
+
             return true;
         }
     }

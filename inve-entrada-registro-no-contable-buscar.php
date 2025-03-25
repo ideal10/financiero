@@ -56,7 +56,7 @@
                     <tr><?php menu_desplegable("inve");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='inve-entrada-registro-no-contable-crear  '">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='inve-entrada-registro-no-contable-crear'">
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
@@ -150,8 +150,10 @@
 
                             </tr>
                         </tbody>
+                    </table>
+                </div>
 
-                        <div v-if="getDataSearch.length > 0" class="list-pagination-container">
+                <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
                             <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                             <ul class="list-pagination">
                                 <li v-show="paginaActual > 1" @click="getDataSearch(paginaActual = 1)"><< </li>
@@ -161,8 +163,6 @@
                                 <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(paginaActual = intTotalPaginas)" >>></li>
                             </ul>
                         </div>
-                    </table>
-                </div>
             </article>
         </section>
 

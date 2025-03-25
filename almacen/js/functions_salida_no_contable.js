@@ -37,6 +37,17 @@ var app = new Vue({
             modalArticulos: false,
             arrArticulos: [], arrArticulosCopy: [],
             txtSearchArticulo: '',
+
+            /* Buscar */
+            txtSearch: '',
+            txtFechaIni: '',
+            txtFechaFin: '',
+            arrDataSearch: [],
+
+            /* Visualizar */
+            arrViewCab: [],
+            arrViewDet: [],
+            arrConsecutivos: [],
         }
     },
     mounted() {        
@@ -199,35 +210,85 @@ var app = new Vue({
             formData.append("fecha", this.txtfecha);
             formData.append("observaciones", this.txtObservaciones);
             formData.append("valor_total", parseFloat(this.floatTotalItems));            
-            formData.append("items", JSON.stringify(this.arrDetalle));
+            formData.append("items", JSON.stringify(this.arrItems));
 
-            // Swal.fire({
-            //     title:"¿Estás segur@ de guardar?",
-            //     text:"",
-            //     icon: 'warning',
-            //     showCancelButton:true,
-            //     confirmButtonColor: '#3085d6',
-            //     cancelButtonColor: '#d33',
-            //     confirmButtonText:"Sí, guardar",
-            //     cancelButtonText:"No, cancelar"
-            // }).then(async function(result) {
-            //     if(result.isConfirmed) {
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
 
-            //         if (objData.status) {
-            //             Swal.fire("Guardado",objData.msg,"success");
-            //             if(objData.id){
-            //                 setTimeout(function(){
-            //                     window.location.href="inve-entrada-registro-no-contable-visualizar"+'?id='+objData.id;
-            //                 },1500);
-            //             }
-            //         }
-            //         else {
-            //             Swal.fire("Error!",objData.msg,"warning");
-            //         }
-            //     }
-            // });
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.reload();
+                                // window.location.href="inve-salida-registro-no-contable-visualizar"+'?id='+objData.id;
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        async getDataSearch(intPagina = 1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("action", "getDataSearch");
+            formData.append("txt_search", this.txtSearch);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            formData.append("fecha_ini", this.txtFechaIni);
+            formData.append("fecha_fin", this.txtFechaFin);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDataSearch = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+        },
+
+        async anularItem(id, index) {
+            const formData = new FormData();
+            formData.append("action","anular");
+            formData.append("id",id);
+
+            Swal.fire({
+                title:"¿Estás segur@ de anular el documento?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Anulado",objData.msg,"success");
+                        app.arrDataSearch[index]["estado"] = "N";
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
         },
 
         async getDataView() {
@@ -300,7 +361,7 @@ var app = new Vue({
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href="inve-entrada-registro-no-contable-visualizar"+'?id='+id;
+            window.location.href="inve-salida-registro-no-contable-visualizar"+'?id='+id;
         },
 
         pdf: function() {
