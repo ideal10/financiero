@@ -290,7 +290,7 @@
 				</tr>
 				<tr>
 					<td class='tamano01' style="width:3cm;">Valor:</td>
-					<td><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px; text-align: right"/></td>
+					<td><input type="text" v-model="valorsinclasifi" @input="formatCurrency($event)" @blur="finalizeFormat($event)" @keydown="validateKey($event)" style="width:100%;height:30px; text-align: right" ref="currencyInput"/></td>
 					<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
 				</tr>
 			</table>

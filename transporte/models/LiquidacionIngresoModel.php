@@ -14,6 +14,9 @@
         private $strConcepto;
         private $floatTotal;
         private $intCausacion;
+        private $intInicio;
+        private $intPaginas;
+        private $intPaginaNow;
         function __construct(){
             parent::__construct();
         }
@@ -51,7 +54,7 @@
                     $arrFuentes = [];
 
 
-                    
+
                     $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo'";
 
                     $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM trans_servicios_transito_det WHERE codigo = '$codigo' AND estado = 'S'";
@@ -64,7 +67,7 @@
                     FROM trans_servicios_transito_det tf
                     INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                     WHERE codigo = '$codigo' AND estado = 'S' ";
-                    
+
 
                     $totalCuentas = $this->select($sqlTotalCuenta)['total'];
                     $totalFuentes = $this->select($sqlTotalFuente)['total'];
@@ -83,7 +86,7 @@
                         $isStatus = true;
 
                     }
-                    
+
                     $request[$i]['is_status'] = $isStatus;
                     $request[$i]['fuentes'] = $arrFuentes;
                 }
@@ -95,7 +98,7 @@
             $sql = "SELECT cab.*, det.concepto FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral group by cab.numeral";
             $request = $this->select_all($sql);
             /* if(!empty($request)){
-                
+
                 $total = count($request);
                 $arrFuentes = [];
                 for ($i=0; $i < $total ; $i++) {
@@ -105,8 +108,8 @@
                     $request['concepto'] = $this->select($sqlConcepto)['concepto'];
 
                     $isStatus = false;
-                    
-                    
+
+
                     $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
                     tf.seccion,
                     tf.concepto,
@@ -121,7 +124,7 @@
                 }
                 $request['fuentes'] = $arrFuentes;
             } */
-            
+
             return $request;
         }
         public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$comp =86,$estado = 1){
@@ -137,7 +140,7 @@
             return $request;
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-            //insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
+            insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
@@ -161,7 +164,7 @@
                 $centroCosto = '01';
                 $ingreso = $data['numeral'];
                 if($intCausacion == 1){
-                    
+
                     $idConcepto = $data['concepto'];
                     $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
                     foreach($arrConcepto as $concepto){
@@ -283,14 +286,31 @@
             }
             return $request;
         }
-        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
-            $this->strFecha = $strFecha;
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $search){
+            $this->strFecha = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
-            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM trans_sin_recaudos_cab
+            $this->intPaginas = $intPaginas;
+            $this->intPaginaNow = $intPaginaNow;
+            $limit ="";
+            $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
+            if($this->intPaginas != 0){
+                $limit = " LIMIT $this->intInicio,$this->intPaginas";
+            }
+            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
+            FROM trans_sin_recaudos_cab
             WHERE fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
-            AND (tercero like '$search%' OR concepto like '$search%' OR id_recaudo like '$search%')
-            ORDER BY id_recaudo DESC";
+            AND (tercero LIKE '$search%' OR concepto LIKE '$search%' OR id_recaudo LIKE '$search%')
+            ORDER BY id_recaudo DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM trans_sin_recaudos_cab
+            WHERE fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
+            AND (tercero LIKE '$search%' OR concepto LIKE '$search%' OR id_recaudo LIKE '$search%')";
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
+
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
@@ -298,7 +318,7 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
                 }
             }
-            return $request;
+            return array("data"=>$request,"total"=>$totalPages);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
@@ -326,6 +346,14 @@
 
                 }
             }
+            return $request;
+        }
+        public function updateStatus(int $intConsecutivo,int $intComprobante){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intIdComp = $intComprobante;
+            $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
             return $request;
         }
     }
