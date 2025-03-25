@@ -109,62 +109,40 @@
                             <tr class="text-center">
                                 <th>Vigencia</th>
                                 <th>Periodo</th>
+                                <th>CC/NIT</th>
+                                <th>Nombre</th>
                                 <th>Placa</th>
                                 <th>Avaluo</th>
-                                <th>Descuento</th>
-                                <th>Interes</th>
-                                <th>Pago</th>
-                                <th>Sin descuento</th>
-                                <th>Descuento matricula</th>
-                                <th>Sanción</th>
-                                <th>Total interés</th>
-                                <th>Total sanción</th>
-                                <th>Valor anterior</th>
-                                <th>Saldo a pagar</th>
-                                <th>Saldo a favor</th>
-                                <th>Documento</th>
-                                <th>Nombre</th>
-                                <th>Porcentaje descuento</th>
-                                <th>Porcentaje interés</th>
-                                <th>Modelo</th>
-                                <th>Antiguo</th>
-                                <th>Blindado</th>
                                 <th>Tarifa</th>
-                                <th>Dias de interés</th>
-                                <th>Estado</th>
+                                <th>Impuesto</th>
+                                <th>Descuento</th>
+                                <th>Sanción</th>
+                                <th>Dias mora</th>
+                                <th>Interés mora</th>
+                                <th>Total a pagar</th>
                                 <th>Fecha transacción</th>
+                                <th>Estado</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrData" :key="index">
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td class="text-center">{{data.periodo}}</td>
-                                <td class="text-center">{{data.placa}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_avaluo)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_descuento)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_interes)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_pago)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_sin_descuento)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_desc_matricula)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_sancion)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_interes_total)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_sancion_total)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_anterior)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_saldo_pagar)}}</td>
-                                <td class="text-right">{{formatMoney(data.valor_saldo_favor)}}</td>
                                 <td >{{data.documento}}</td>
                                 <td >{{data.nombre}}</td>
-                                <td class="text-center">{{data.porcentaje_descuento}}%</td>
-                                <td class="text-center">{{data.porcentaje_interes}}%</td>
-                                <td class="text-center">{{data.modelo}}</td>
-                                <td class="text-center">{{data.antiguo == "S" ? "Si" : "No"}}</td>
-                                <td class="text-center">{{data.blindado == "S" ? "Si" : "No"}}</td>
+                                <td class="text-center">{{data.placa}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_avaluo)}}</td>
                                 <td class="text-center">{{data.tarifa*100}}%</td>
-                                <td class="text-center">{{data.dias_interes}}%</td>
+                                <td class="text-right">{{formatMoney(data.valor_sin_descuento)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_descuento)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_sancion)}}</td>
+                                <td class="text-center">{{data.dias_interes}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_interes)}}</td>
+                                <td class="text-right">{{formatMoney(data.valor_pago)}}</td>
+                                <td class="text-center">{{data.fecha_transaccion}}</td>
                                 <td class="text-center">
                                     <span :class="[data.estado == 1? 'badge-success' : 'badge-warning']"class="badge">{{ data.estado == 1 ? "Pagado" : "Pendiente"}}</span>
                                 </td>
-                                <td class="text-center">{{data.fecha_transaccion}}</td>
                             </tr>
                         </tbody>
                     </table>
