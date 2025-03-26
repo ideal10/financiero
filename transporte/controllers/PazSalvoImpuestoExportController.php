@@ -45,7 +45,7 @@
             $this->SetFont('helvetica','B',7);
 			$this->SetY(15);
 			$this->SetX(167);
-			$this->Cell(30,7," PAZ Y SALVO: ". ID,"L",0,'L');
+			$this->Cell(30,7," CÓDIGO: ". ID,"L",0,'L');
 			$this->SetY(25);
 			$this->SetX(167);
             $this->Cell(35,6,"","",0,'L');
