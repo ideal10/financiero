@@ -75,9 +75,7 @@ var app = new Vue({
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
-        }else if(intPageVal == 3){
+        if(intPageVal == 3){
             this.getSearch(1,"buscar",URLPAZ);
         }else{
             this.getSearch(1,"placas");
@@ -147,35 +145,6 @@ var app = new Vue({
                     }
                 }
             });
-        },
-        getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
-            let formData = new FormData();
-            formData.append("action","edit");
-            formData.append("codigo",codigo);
-            this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if(objData.status){
-                this.arrExport = objData.data;
-                this.intConsecutivo = objData.data.id;
-                this.arrConsecutivos = objData.consecutivos;
-                this.strEstado = objData.data.estado;
-                this.strFecha =  objData.data.fecha;
-                this.arrImpuestos = objData.data.detalle;
-                this.objAuto = objData.data.automotor;
-                this.objTotal ={
-                    avaluo: objData.data.total_avaluo,
-                    impuesto: objData.data.total_impuesto,
-                    impuesto_descuento: objData.data.total_descuento,
-                    sancion: objData.data.total_sancion,
-                    interes_mora: objData.data.total_interes_mora,
-                    total:objData.data.total_pago,
-                }
-            }else{
-                window.location.href='trans-declaracion-impuesto-visualizar?id='+objData.consecutivo;
-            }
         },
         getSearch:async function (intPagina=1,tipoBusqueda="",url = URL){
             this.intPagina = intPagina;
@@ -264,49 +233,6 @@ var app = new Vue({
                     this.objTotal.total += e.total;
                 }
             });
-        },
-        changeStatus:function(index){
-            const vigencia = this.arrImpuestos[index];
-            vigencia.selected = !vigencia.selected;
-            this.arrImpuestos[index] = vigencia;
-            const flag = this.arrImpuestos.every((e)=>e.selected == true);
-            this.isCheckAll = flag;
-            this.getTotales();
-        },
-        anular:function(item){
-            Swal.fire({
-                title:"¿Estás segur@ de anular?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","anular");
-                    formData.append("id",item.id);
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        app.getSearch(1,"buscar");
-                        Swal.fire("Estado actualizado","","success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }else{
-                    app.getSearch(1,"buscar");
-                }
-            });
-
-        },
-        changeAll:function(){
-            this.arrImpuestos.forEach(e => {
-                e.selected = this.isCheckAll
-            });
-            this.getTotales();
         },
         selectItem:function ({...data},type=""){
             if(type=="placas"){
