@@ -75,7 +75,6 @@
             <section class="bg-white">
                 <div>
                     <h2 class="titulos m-0">Visualizar acto administrativo impuesto vehicular</h2>
-                    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label m-0" for="">Código:</label>
@@ -116,7 +115,7 @@
                     </div>
                     <div class="d-flex">
                         <div class="form-control">
-                            <label class="form-label m-0" for="">Motivo <span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Motivo</label>
                             <textarea rows="5" disabled v-model="strConcepto" style="max-height: 100px;" class="resize-vertical"></textarea>
                         </div>
                     </div>
