@@ -268,7 +268,7 @@
             return $interes;
         }
         public function selectCartera($placa){
-            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa'";
+            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa' AND estado = 1";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $sqlLiquidado = "SELECT det.vigencia FROM trans_impuesto_det det
