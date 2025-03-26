@@ -48,7 +48,7 @@
             OR nombre LIKE '$this->strBuscar%' OR periodo LIKE '$this->strBuscar%'
             OR modelo LIKE '$this->strBuscar%')
             AND placa LIKE '$this->strPlaca%' AND vigencia LIKE '$this->intVigencia%'
-            AND periodo LIKE '$this->intPeriodo%' ORDER BY id $limit";
+            AND periodo LIKE '$this->intPeriodo%' ORDER BY id DESC $limit";
 
 
             $sqlTotal = "SELECT count(*) as total FROM trans_cartera
