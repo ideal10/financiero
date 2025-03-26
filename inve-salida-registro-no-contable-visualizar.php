@@ -80,7 +80,7 @@
             </nav>
             <article class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Crear - Salida registro no contable</h2>
+                    <h2 class="titulos m-0">Visualizar - Salida registro no contable</h2>
                     
                     <div class="d-flex">
                         <div class="form-control w-25">
