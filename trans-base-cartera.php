@@ -141,7 +141,7 @@
                                 <td class="text-right">{{formatMoney(data.valor_pago)}}</td>
                                 <td class="text-center">{{data.fecha_transaccion}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 1? 'badge-success' : 'badge-warning']"class="badge">{{ data.estado == 1 ? "Pagado" : "Pendiente"}}</span>
+                                    <span :class="[data.estado == 1? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == 1 ? "Pagado" : "Anulado"}}</span>
                                 </td>
                             </tr>
                         </tbody>
