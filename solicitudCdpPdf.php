@@ -43,6 +43,23 @@
 			$this->SetX(36);
             $this->Cell(164,12,"FORMATO SOLICITUD CERTIFICADO DISPONIBILIDAD PRESUPUESTAL",'T',0,'C');
 
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(10);
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->SetY(17);
+			$this->SetX(167);
+            $this->Cell(35,6,"","L",0,'L');
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(15);
+			$this->SetX(167);
+			$this->Cell(30,7," NRO: ". CONSECUTIVO,"L",0,'L');
+			$this->SetY(25);
+			$this->SetX(167);
+            $this->Cell(35,6,"","",0,'L');
+
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
@@ -79,7 +96,7 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
-            
+
             if ($this->last_page_flag) {
                 $this->setY(240);
                 $this->setX(30);
@@ -150,7 +167,7 @@
 		}
 	}
 
-	
+
     $data = json_decode($_POST['data'],true);
     define("CONSECUTIVO", $_POST["consecutivo"]);
     define("FECHA", $_POST["fechaSolicitud"]);
@@ -213,7 +230,7 @@
         define("NOMBRE",$nombre);
         define("CARGO",$cargo);
     }
-    
+
 
     $vigencia = DateTime::createFromFormat('Y-m-d', $_POST["fechaSolicitud"])->format('Y');
     $fechaSolicitud = DateTime::createFromFormat('Y-m-d', $_POST["fechaSolicitud"])->format('d-m-Y');
@@ -232,7 +249,7 @@
         $tipoGasto = $_POST["tipoGasto"];
         $sql_tipo_gasto = "SELECT nombre FROM cuentasccpet WHERE codigo = '$tipoGasto' AND nivel = 3 AND version = $version";
         $row_tipo_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tipo_gasto));
-        $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);    
+        $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);
     } else if ($tipoPresupuesto == 2) {
         $inv = "X";
         $codSector = $_POST["codSector"];
@@ -255,10 +272,10 @@
 
     $arrCodigoSectorial = [];
     $arrCodigoSectorialGasto = [];
-    $sql = "SELECT co.codigo as codigo_sectorial, co.concepto as nombre_sectorial, 
-    ga.codigo as codigo_gasto, ga.concepto as nombre_gasto, 
+    $sql = "SELECT co.codigo as codigo_sectorial, co.concepto as nombre_sectorial,
+    ga.codigo as codigo_gasto, ga.concepto as nombre_gasto,
     det.id_detalle_sectorial as sectorial_detalle,det.id_sectorial_gasto as sectorial_gasto
-    FROM plan_solicitud_cdp_det det 
+    FROM plan_solicitud_cdp_det det
     LEFT JOIN ppto_codigos_sectoriales co ON det.id_detalle_sectorial = co.codigo
     LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
     WHERE det.id_solicitud_cdp = '$_POST[id]'";
@@ -314,7 +331,7 @@
         $pdf->MultiCell(40,5,"NOMBRE SECTOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(90,5,$nomSector,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     } else {
-        
+
     }
     $pdf->ln();
 
@@ -357,7 +374,7 @@
     $altura_texto = $pdf->getStringHeight($ancho_celda, $objeto, false, true, $tamanio_fuente);
 
     // Definir una altura mínima para evitar que se vea muy pequeño
-    $altura_minima = 10; 
+    $altura_minima = 10;
     $altura = max($altura_texto, $altura_minima);
 
     $pdf->MultiCell(30, $altura, "OBJETO:", "LRBT", 'LRBT', true, 0, '', '', true, 0, false, true, 0, 'M', true);
@@ -387,7 +404,7 @@
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        
+
         $pdf->MultiCell(25,10,"Tipo presupuesto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,10,"Tipo gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,10,"División gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -432,7 +449,7 @@
             $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
 
@@ -442,13 +459,13 @@
             }
         }
     }
-    
+
     if (!empty($cuentasInv)) {
         $pdf->SetFont('helvetica','B',8);
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        
+
         $pdf->MultiCell(21,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(21,10,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(21,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -487,7 +504,7 @@
             $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
             $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
             $nomBpin = $row_bpin["nombre"];
-            
+
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
@@ -502,8 +519,8 @@
             $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',6);
             $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(22,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);            
-            
+            $pdf->MultiCell(22,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
             $pdf->ln();
             $fill = !$fill;
 
@@ -515,7 +532,7 @@
     }
 
     $pdf->ln(5);
-    
+
     foreach ($data as $d) {
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
@@ -531,7 +548,7 @@
             $indicador = substr($codIndicador, 7, 2);
             $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
         }
-        
+
         $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(90,5,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -551,7 +568,7 @@
     $pdf->ln();
 
     foreach ($arrCodigoSectorial as $d) {
-        
+
         $pdf->MultiCell(50,5,"CÓDIGO DETALLE SECTORIAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,$d['codigo_sectorial'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"NOMBRE:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -567,7 +584,7 @@
     $pdf->ln();
 
     foreach ($arrCodigoSectorialGasto as $d) {
-        
+
         $pdf->MultiCell(50,5,"CÓDIGO SECTORIAL DE GASTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,$d['codigo_gasto'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"NOMBRE:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -579,10 +596,10 @@
             $pdf->AddPage();
         }
     }
-    
+
     $pdf->ln();
     $pdf->ln();
-    
-    
+
+
     $pdf->Output('solicitud_cdp'.'.pdf', 'I');
 ?>

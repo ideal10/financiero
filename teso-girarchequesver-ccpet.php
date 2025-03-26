@@ -200,7 +200,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                 </path>
             </svg>
         </button>
-        <?php 
+        <?php
             $sqlr = "SELECT orden FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
@@ -208,7 +208,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             if ($orden == 'Dptal') {
                 ?>
                     <button type="button" onclick="pdfDpto()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
+
                         <span>Exportar PDF</span>
                         <svg xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 512 512">
@@ -220,7 +220,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             }else{
                 ?>
                     <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
+
                         <span>Exportar PDF</span>
                         <svg xmlns="http://www.w3.org/2000/svg"
                             viewBox="0 0 512 512">
@@ -309,9 +309,11 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         <?php
         if ($_POST['orden'] != '') {
             //*** busca detalle cdp
-            $sqlr = "select *from tesoordenpago where id_orden='$_POST[orden]' ";
+            $sqlr = "select * from tesoordenpago where id_orden='$_POST[orden]' ";
             $resp = mysqli_query($linkbd, $sqlr);
             $row = mysqli_fetch_row($resp);
+            $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$row[3]' AND ccpetrp.consvigencia = '$row[4]'";
+            $intContrato = mysqli_query($linkbd,$sqlRp)->fetch_assoc()['contrato'];
             $_POST['concepto'] = $row[7];
             if ($_POST['movimiento'] == '401') {
                 $sql1 = "select concepto from tesoegresos where id_orden='$_POST[orden]' AND tipo_mov='401' ";
@@ -359,6 +361,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         <div class="tabsic" style="height:34.5%; width:99.6%;">
             <div class="tab">
                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>
+                <input type="hidden" name="contrato" value = "<?=$intContrato?>">
                 <label for="tab-1">Egreso</label>
                 <div class="content" style="overflow-x:hidden;">
                     <table class="inicio" align="center">
