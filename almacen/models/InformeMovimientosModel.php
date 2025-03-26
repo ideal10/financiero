@@ -44,7 +44,30 @@
                 $detalle = ucfirst(strtolower(replaceChar(strClean($movimiento["detalle"]))));
                 $row_movimientos[$key]["detalle"] = $detalle;
             }
-            return $row_movimientos;
+
+            $sql_movimientos_no_contables = "SELECT id AS codigo, tipo_mov AS tipo_movimiento, consecutivo, fecha, valor_total, observaciones AS detalle, estado 
+            FROM alm_registro_no_contable 
+            WHERE fecha BETWEEN '$fecha_inicial' AND '$fecha_final' 
+            ORDER BY fecha ASC, id ASC";
+            $row_movimientos_no_contables = $this->select_all($sql_movimientos_no_contables);
+
+            foreach ($row_movimientos_no_contables as $key => $movimiento) {
+                if ($movimiento["tipo_movimiento"] == "1") {
+                    $row_movimientos_no_contables[$key]["nombre_movimiento"] = "Entrada no contable";
+                    $row_movimientos_no_contables[$key]["url"] = "inve-entrada-registro-no-contable-visualizar";
+                } else if ($movimiento["tipo_movimiento"] == "2") {
+                    $row_movimientos_no_contables[$key]["nombre_movimiento"] = "Salida no contable";
+                    $row_movimientos_no_contables[$key]["url"] = "inve-salida-registro-no-contable-visualizar";
+                } 
+            }
+
+            $resultados_combinados = array_merge($row_movimientos, $row_movimientos_no_contables);
+
+            usort($resultados_combinados, function($a, $b) {
+                return strtotime($a['fecha']) - strtotime($b['fecha']);
+            });
+
+            return $resultados_combinados;
         }
     }
 ?>
