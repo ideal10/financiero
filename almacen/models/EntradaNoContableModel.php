@@ -195,6 +195,26 @@
             return array("data"=>$row_cab,"total"=>$totalPages);
         }
 
+        public function validaAnular($id) {
+            $sql_det = "SELECT cod_articulo FROM alm_registro_no_contable_det WHERE registro_id = $id";
+            $row_det = $this->select_all($sql_det);
+            foreach ($row_det as $key => $det) {
+                $sql_total = "SELECT SUM(det.cantidad_entrada) AS total_entrada, SUM(det.cantidad_salida) AS total_salida 
+                FROM alm_registro_no_contable_det AS det
+                JOIN alm_registro_no_contable AS cab
+                ON det.registro_id = cab.id
+                WHERE det.registro_id != $id AND det.cod_articulo = '$det[cod_articulo]' AND cab.estado = 'S'";
+                $row_total = $this->select($sql_total);
+
+                $total_saldo = $row_total["total_entrada"] - $row_total["total_salida"];
+                if ($total_saldo < 0) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         public function anularRegistroNoContable($id) {
             $sql = "UPDATE alm_registro_no_contable SET estado = ? WHERE id = $id";
             $this->update($sql, ["N"]);

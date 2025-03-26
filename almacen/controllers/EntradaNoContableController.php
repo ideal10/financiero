@@ -122,12 +122,20 @@
         public function anular() {
             if(!empty($_SESSION)){
                 $id = $_POST["id"];
-                $request = $this->anularRegistroNoContable($id);
-                if ($request) {
-                    $arrResponse = array('status' => true, 'msg' => 'Registro anulado correctamente.');
+
+                $validacion = $this->validaAnular($id);
+
+                if ($validacion) {
+                    $request = $this->anularRegistroNoContable($id);
+                    if ($request) {
+                        $arrResponse = array('status' => true, 'msg' => 'Registro anulado correctamente.');
+                    } else {
+                        $arrResponse = array('status' => false, 'msg' => 'Error al anular el registro.');
+                    }
                 } else {
-                    $arrResponse = array('status' => false, 'msg' => 'Error al anular el registro.');
+                    $arrResponse = array('status' => false, 'msg' => 'Debes anular primero la salida!');
                 }
+
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
