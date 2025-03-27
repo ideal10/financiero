@@ -159,7 +159,7 @@
     $data = json_decode($_POST['data'],true);
     $cantidadEgresos = count($data);
     $currentIndex = 0;
-    $intSaltoPagina = 250;
+    $intSaltoPagina = 220;
     foreach ($data as $d) {
         $currentIndex++;
         $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";

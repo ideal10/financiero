@@ -162,7 +162,7 @@
     $cantidadObligaciones = count($data);
     $currentIndex = 0;
     $i = 1;
-    $intSaltoPagina = 250;
+    $intSaltoPagina = 220;
     foreach ($data as $d) {
         $currentIndex++;
         $consecutivo = $d["consecutivo"];

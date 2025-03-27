@@ -342,7 +342,7 @@
         $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
-    $intSaltoPagina = 250;
+    $intSaltoPagina = 220;
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
     $pdf->MultiCell(190,10,"ORDEN DE PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
