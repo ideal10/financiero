@@ -552,7 +552,7 @@
 											$sqlri="Select * from tesoingresos_det where codigo=".$_POST['dcoding'][$x]." AND estado='S' AND seccion = '".$_POST['dSeccion'][$x]."' AND cuentapres = '".$_POST['dCuentaPres'][$x]."' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND seccion = '".$_POST['dSeccion'][$x]."' AND estado='S')";
 											$resi=mysqli_query($linkbd, $sqlri);
                                             $rowi=mysqli_fetch_row($resi);
-											echo "$sqlri <br>";
+											//echo "$sqlri <br>";
 											//while($rowi=mysqli_fetch_row($resi))
 											/* { */
 												//**** busqueda concepto contable*****
