@@ -1173,7 +1173,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									}
 
-									$_POST['dvaloresoc'][] = $r[6];
+									$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									$_POST['dncuentas'][] = buscacuentaccpetgastos($r[3], $maxVersion);
 									$_POST['dvigenciaGasto'][] = $r[14];
 									$_POST['dseccion_presupuestal'][] = $r[17];
