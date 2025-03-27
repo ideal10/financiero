@@ -5,10 +5,15 @@
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	session_start();
-	class MYPDF extends TCPDF {       
+	class MYPDF extends TCPDF {
         public $hechoPor = '';
+        private $intConsecutivo;
+        private $strFecha;
 
 		public function Header() {
+            $arrHeaderData = explode(",",$this->getHeaderData()['string']);
+            $this->intConsecutivo = $arrHeaderData[0];
+            $this->strFecha = $arrHeaderData[1];
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
@@ -37,6 +42,23 @@
 			$this->SetY(23);
 			$this->SetX(36);
             $this->Cell(164,12,"OBLIGACIÓN",'T',0,'C');
+
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(10);
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". $this->strFecha,"L",0,'L');
+			$this->SetY(17);
+			$this->SetX(167);
+            $this->Cell(35,6,"","L",0,'L');
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(15);
+			$this->SetX(167);
+			$this->Cell(30,7," NRO: ". $this->intConsecutivo,"L",0,'L');
+			$this->SetY(25);
+			$this->SetX(167);
+            $this->Cell(35,6,"","",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -98,16 +120,12 @@
 			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
             $this->Cell(20, 10, 'Página ' . $this->getPageNumGroupAlias() . ' de ' . $this->getPageGroupAlias(), 0, false, 'C');
 
-           
+
 		}
 	}
 
-	
+
     $data = json_decode($_POST['data'],true);
-    define("CONSECUTIVO", $_POST["consecutivo"]);
-    define("FECHA", $_POST["fechaSolicitud"]);
-    define("VENCIMIENTO", $_POST["fechaVencimiento"]);
-    define("MOV",1);
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);
     // set document information
@@ -127,7 +145,7 @@
         $pdf->setLanguageArray($l);
     }
     $pdf->SetFillColor(255,255,255);
-    $pdf->AddPage();
+
 
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
@@ -144,14 +162,17 @@
     $cantidadObligaciones = count($data);
     $currentIndex = 0;
     $i = 1;
-
+    $intSaltoPagina = 250;
     foreach ($data as $d) {
         $currentIndex++;
-        $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
-        $tipoComprobante = 11;
         $consecutivo = $d["consecutivo"];
         $vigencia = $d["vigencia"];
-        $fecha = DateTime::createFromFormat('Y-m-d', $d["fecha"])->format('d-m-Y');
+        $numeroContrato = $d['contrato'];
+        $fecha = DateTime::createFromFormat('Y-m-d', $d["fecha"])->format('d/m/Y');
+        $pdf->setHeaderData("",0,"","$consecutivo,$fecha");
+        $pdf->AddPage();
+        $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
+        $tipoComprobante = 11;
         $codRp = $d["rp"];
         $detalle = $d["detalle"];
         $valorTotal = $d["valor_total"];
@@ -205,7 +226,7 @@
             $tipoGasto = $row_solicitud_cdp["tipo_gasto"];
             $sql_tipo_gasto = "SELECT nombre FROM cuentasccpet WHERE codigo = '$tipoGasto' AND nivel = 3 AND version = $version";
             $row_tipo_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tipo_gasto));
-            $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);    
+            $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);
         } else if ($tipoPresupuesto == 2) {
             $inv = "X";
             $codSector = $row_solicitud_cdp["sector"];
@@ -222,22 +243,22 @@
             $acta = "X";
         }
 
-        $sql_comprobantes = "SELECT cuenta, detalle, 
-        SUM(valdebito) AS valdebito, 
-        SUM(valcredito) AS valcredito 
-        FROM comprobante_det 
-        WHERE tipo_comp = '$tipoComprobante' 
-        AND numerotipo = '$consecutivo' 
-        AND cuenta 
+        $sql_comprobantes = "SELECT cuenta, detalle,
+        SUM(valdebito) AS valdebito,
+        SUM(valcredito) AS valcredito
+        FROM comprobante_det
+        WHERE tipo_comp = '$tipoComprobante'
+        AND numerotipo = '$consecutivo'
+        AND cuenta
         IN (
-            SELECT cuenta_deb 
-            FROM tesoordenpago_cuenta 
+            SELECT cuenta_deb
+            FROM tesoordenpago_cuenta
             WHERE id_orden = $consecutivo
-            UNION SELECT cuenta_cred 
-            FROM tesoordenpago_cuenta 
+            UNION SELECT cuenta_cred
+            FROM tesoordenpago_cuenta
             WHERE id_orden = $consecutivo
-        ) 
-        GROUP BY cuenta, detalle 
+        )
+        GROUP BY cuenta, detalle
         ORDER BY cuenta ASC";
 
         $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
@@ -292,14 +313,16 @@
             $pdf->MultiCell(40,5,"NOMBRE SECTOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(90,5,$nomSector,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         } else {
-            
+
         }
         $pdf->ln();
         $pdf->MultiCell(50,5,"TIPO DE DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,5,$contrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"ACTO ADMINISTRATIVO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,5,$acta,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$contrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"ACTO ADMINISTRATIVO","LBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$acta,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,5,"NÚMERO CONTRATO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,$numeroContrato,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         if ($tipoDocumento == 1) {
@@ -325,7 +348,7 @@
             $pdf->MultiCell(50,5,"FECHA DE ACTO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(49.5,5,$fechaActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         }
-        
+
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
@@ -369,26 +392,26 @@
                 $pdf->MultiCell(80,$height,"$retencion[codigo] - $retencion[nombre]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(30,$height,"1","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$retencion[porcentaje]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(40,$height,"$".number_format($retencion["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->MultiCell(40,$height,"$".number_format($retencion["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 $getY = $pdf->getY();
-                if ($getY > 220) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
         }
-        
+
         if (!empty($cuentasFun)) {
             $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
             $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
             $versionCuentas = $row_version_cuentas["version"];
-    
+
             $pdf->SetFont('helvetica','B',8);
             $pdf->SetFillColor(153,221,255);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            
+
             $pdf->MultiCell(25,10,"Tipo presupuesto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,10,"Tipo gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,10,"División gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -401,7 +424,7 @@
             $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
-    
+
             foreach ($cuentasFun as $fun) {
                 $codTipoPresu = substr($fun["cuenta"], 0, 3);
                 $nomTipoPresu = search_name_cuenta($versionCuentas, $codTipoPresu);
@@ -415,7 +438,7 @@
                 $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
-    
+
                 $pdf->SetFont('helvetica','',8);
                 $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$codTipoGasto - $nomTipoGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -424,23 +447,23 @@
                 $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $fill = !$fill;
-    
+
                 $getY = $pdf->getY();
-                if ($getY > 190) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
         }
-    
+
         if (!empty($cuentasInv)) {
             $pdf->SetFont('helvetica','B',8);
             $pdf->SetFillColor(153,221,255);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            
+
             $pdf->MultiCell(20,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -454,7 +477,7 @@
             $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
-    
+
             foreach ($cuentasInv as $inv) {
                 $codSector = $nombreSector = "";
                 $codIndicador = $inv["codIndicador"];
@@ -479,12 +502,12 @@
                 $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
                 $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
                 $nomBpin = $row_bpin["nombre"];
-                
+
                 $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
                 $pdf->SetFont('helvetica','',8);
-    
+
                 $pdf->MultiCell(20,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,18,"$codSubPrograma - $nomSubPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -494,18 +517,18 @@
                 $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFont('helvetica','',7);
                 $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(23,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);            
-               
+                $pdf->MultiCell(23,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
                 $pdf->ln();
                 $fill = !$fill;
-    
+
                 $getY = $pdf->getY();
-                if ($getY > 190) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
         }
-        
+
         if (!empty($row_comprobantes)) {
             $pdf->SetFont('helvetica','B',8);
             $pdf->SetFillColor(153,221,255);
@@ -533,14 +556,14 @@
                 $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-                $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                 $totalDebito += $ValDebito;
                 $totalCredito += $ValCredito;
                 $pdf->ln();
                 $getY = $pdf->getY();
-                if ($getY > 220) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
@@ -637,12 +660,12 @@
         foreach ($firmas as $firma) {
             $pdf->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
         }
-        
+
         if ($currentIndex != $cantidadObligaciones) {
-            $pdf->startPageGroup(); 
-            $pdf->AddPage();
+            $pdf->startPageGroup();
+            //$pdf->AddPage();
         }
     }
-    
+
     $pdf->Output('obligacion'.'.pdf', 'I');
 ?>

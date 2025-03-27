@@ -14,6 +14,9 @@
         public $i = 0;
 
 		public function Header() {
+            $arrHeaderData = explode(",",$this->getHeaderData()['string']);
+            $this->intConsecutivo = $arrHeaderData[0];
+            $this->strFecha = $arrHeaderData[1];
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
@@ -42,6 +45,23 @@
 			$this->SetY(23);
 			$this->SetX(36);
             $this->Cell(164,12,"EGRESO",'T',0,'C');
+
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(10);
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". $this->strFecha,"L",0,'L');
+			$this->SetY(17);
+			$this->SetX(167);
+            $this->Cell(35,6,"","L",0,'L');
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(15);
+			$this->SetX(167);
+			$this->Cell(30,7," NRO: ". $this->intConsecutivo,"L",0,'L');
+			$this->SetY(25);
+			$this->SetX(167);
+            $this->Cell(35,6,"","",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -111,7 +131,7 @@
 		}
 	}
 
-	
+
     $data = json_decode($_POST['data'],true);
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);
@@ -132,20 +152,24 @@
         $pdf->setLanguageArray($l);
     }
     $pdf->SetFillColor(255,255,255);
-    $pdf->AddPage();
 
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
-    
+
     $data = json_decode($_POST['data'],true);
     $cantidadEgresos = count($data);
     $currentIndex = 0;
+    $intSaltoPagina = 250;
     foreach ($data as $d) {
         $currentIndex++;
         $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
         $consecutivo = $d["consecutivo"];
         $vigencia = $d["vigencia"];
+        $numeroContrato = $d['contrato'];
         $fecha = $d["fecha"];
+        $fecha = DateTime::createFromFormat('Y-m-d', $d["fecha"])->format('d/m/Y');
+        $pdf->setHeaderData("",0,"","$consecutivo,$fecha");
+        $pdf->AddPage();
         $codObligacion = $d["cod_obligacion"];
         $detalle = $d["detalle"];
         $valorTotal = $d["valortotal"];
@@ -158,7 +182,7 @@
         $cuentaBancariaEntidad = $d["cuenta_bancaria_entidad"];
         $formaPago = $d["forma_pago"];
         $estado = $d["estado"];
-        $tipoComprobante = 6;    
+        $tipoComprobante = 6;
         $sql_hecho = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$d[usuario]' LIMIT 1";
         $row_hecho = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_hecho));
         $pdf->hechoPor = $row_hecho["nom_usu"];
@@ -198,7 +222,7 @@
             $tipoGasto = $row_solicitud_cdp["tipo_gasto"];
             $sql_tipo_gasto = "SELECT nombre FROM cuentasccpet WHERE codigo = '$tipoGasto' AND nivel = 3 AND version = $version";
             $row_tipo_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tipo_gasto));
-            $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);    
+            $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);
         } else if ($tipoPresupuesto == 2) {
             $inv = "X";
             $codSector = $row_solicitud_cdp["sector"];
@@ -268,14 +292,16 @@
             $pdf->MultiCell(40,5,"NOMBRE SECTOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(90,5,$nomSector,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         } else {
-            
+
         }
         $pdf->ln();
         $pdf->MultiCell(50,5,"TIPO DE DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,5,$contrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"ACTO ADMINISTRATIVO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,5,$acta,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"TIPO DE CONTRATO","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$contrato,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"ACTO ADMINISTRATIVO","LBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$acta,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,5,"NÚMERO CONTRATO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,$numeroContrato,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         if ($tipoDocumento == 1) {
@@ -352,12 +378,12 @@
                 $pdf->MultiCell(80,$height,"$descuento[codigo] - $descuento[nombre]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(30,$height,"1","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$descuento[porcentaje]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(40,$height,"$".number_format($descuento['valor'], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-    
+                $pdf->MultiCell(40,$height,"$".number_format($descuento['valor'], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
                 $pdf->ln();
-    
+
                 $getY = $pdf->getY();
-                if ($getY > 220) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
@@ -390,14 +416,14 @@
                 $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-                $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                 $totalDebito += $ValDebito;
                 $totalCredito += $ValCredito;
                 $pdf->ln();
                 $getY = $pdf->getY();
-                if ($getY > 220) {
+                if ($getY > $intSaltoPagina) {
                     $pdf->AddPage();
                 }
             }
@@ -504,10 +530,10 @@
 
         if ($currentIndex != $cantidadEgresos) {
             $pdf->startPageGroup();
-            $pdf->AddPage();
+            //$pdf->AddPage();
         }
-    
+
     }
-    
+
     $pdf->Output('egreso'.'.pdf', 'I');
 ?>

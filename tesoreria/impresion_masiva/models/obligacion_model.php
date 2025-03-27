@@ -3,7 +3,7 @@
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
     session_start();
-    
+
     class obligacionModel extends Mysql {
         /* Read data */
         public function get_obligaciones($params) {
@@ -17,13 +17,13 @@
             }
 
             if ($params["beneficiario"]) {
-                $critBeneficiario = "AND (orden.tercero LIKE '%{$params['beneficiario']}%' 
-                OR t.razonsocial LIKE '%{$params['beneficiario']}%' 
+                $critBeneficiario = "AND (orden.tercero LIKE '%{$params['beneficiario']}%'
+                OR t.razonsocial LIKE '%{$params['beneficiario']}%'
                 OR CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) LIKE '%{$params['beneficiario']}%') ";
             }
 
-            $sql = "SELECT orden.id_orden AS consecutivo, 
-            orden.vigencia, 
+            $sql = "SELECT orden.id_orden AS consecutivo,
+            orden.vigencia,
             orden.fecha,
             orden.id_rp AS rp,
             orden.conceptorden AS detalle,
@@ -42,7 +42,7 @@
             INNER JOIN terceros AS t
             ON orden.tercero = t.cedulanit
             WHERE orden.tipo_mov = '201'
-            $critConse $critFecha $critBeneficiario";  
+            $critConse $critFecha $critBeneficiario";
             $data = $this->select_all($sql);
 
             foreach ($data as &$d) {
@@ -60,8 +60,9 @@
 
                     array_push($dataRet, $arrTemp);
                 }
-
+                $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$d[rp]' AND ccpetrp.consvigencia = '$d[vigencia]'";
                 $d["retenciones"] = $dataRet;
+                $d['contrato'] = $this->select($sqlRp);
             }
 
             return $data;
@@ -71,6 +72,6 @@
         /* Update data */
 
         /* Delate data */
-       
+
     }
 ?>
