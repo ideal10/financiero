@@ -223,10 +223,18 @@ function redirpdf(pagina,pdf)
     function llamarventanaegre(e, posicion) {
         let valoresp = document.getElementsByName('dvalores[]');
         let valorocu = document.getElementsByName('dvaloresoc[]');
-    
+        
         // Convertir valores actuales a números correctos
-        let saldos = parseFloat(valorocu[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
-        let valorActual = parseFloat(valoresp[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+        let valorActual;
+        let saldos;
+        if (typeof valorocu[posicion].value !== 'number' && isNaN(valorocu[posicion].value)) {
+            saldos = parseFloat(valorocu[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+            valorActual = parseFloat(valoresp[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+        }else{
+            saldos = parseFloat(valorocu[posicion].value) || 0;
+            valorActual = parseFloat(valoresp[posicion].value) || 0;
+        }
+        
     
         console.log("🔹 Valor actual antes del prompt:", valorActual);
         console.log("🔹 Saldo disponible:", saldos);
