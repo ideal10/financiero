@@ -237,6 +237,7 @@
 								$_POST['ntercero']=buscatercero($row[4]);
 								$_POST['encontro']=1;
 								$_POST['cc']=$row[8];
+								$_POST['medio_pago'] = $row[10] == 2 ? 'SSF' : 'CSF';
 							}
 							$sqlr="select *from tesosinreciboscaja where id_recibos=$_POST[idcomp] ";
 							$res=mysqli_query($linkbd, $sqlr);
@@ -277,6 +278,7 @@
                         <a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
                         <input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente" >
                         <input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+                        <input type="hidden" value="<?php echo $_POST['medio_pago']?>" name="medio_pago">
                   	</td>
 	  				<td class="saludo1" style="width:2.5cm;">Fecha:</td>
         			<td style="width:10%;"><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>"  onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
@@ -387,6 +389,7 @@
 		 						$_POST['dnSeccion']= array();
 		 						$_POST['dSeccion']= array();
 		 						$_POST['dCuentaPres']= array();
+		 						$_POST['dFuente']= array();
   								$res=mysqli_query($linkbd, $sqlr);
 								while ($row =mysqli_fetch_row($res))
 								{
@@ -400,6 +403,7 @@
     								$_POST['dCuentaPres'][]=$row[8];
     								$_POST['dSeccion'][]=$row[7];
     								$_POST['dnSeccion'][]=buscarNombreSeccion($row[7]);
+    								$_POST['dFuente'][]=$row[6];
 								}
 								break;
    					}
@@ -432,6 +436,7 @@
                                 <input name='dSeccion[]' value='".$_POST['dSeccion'][$x]."' type='hidden'>
                                 <input name='dnSeccion[]' value='".$_POST['dnSeccion'][$x]."' type='hidden'>
                                 <input name='dCuentaPres[]' value='".$_POST['dCuentaPres'][$x]."' type='hidden'>
+                                <input name='dFuente[]' value='".$_POST['dFuente'][$x]."' type='hidden'>
                             </td>
 							<td style='width:20%;text-align:right;'>
                                 <input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>$ ".number_format($_POST['dvalores'][$x],2,',','.')."
@@ -553,7 +558,8 @@
 													//echo "con: $sqlrpto <br>";
 													$rowpto=mysqli_fetch_row($respto);
 
-													$vi=$_POST['dvalores'][$x]*($porce/100);
+													//$vi=$_POST['dvalores'][$x]*($porce/100);
+													$vi=$_POST['dvalores'][$x];
 													$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$fechavige";
 													//mysql_query($sqlr,$linkbd);
 
@@ -561,7 +567,7 @@
 													$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
 													$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
 
-													$sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia,medio_pago, seccion_presupuestal,vigencia_gasto) values('$rowi[6]',$consec,$vi,'".$fechavige."','CSF','$rowSeccionPresupuestal[0]','1')";
+													$sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia,medio_pago, seccion_presupuestal,vigencia_gasto, fuente) values('$rowi[6]',$consec,$vi,'".$fechavige."','".$_POST['medio_pago']."','".$_POST['dSeccion'][$x]."','1', '".$_POST['dFuente'][$x]."')";
 													mysqli_query($linkbd, $sqlr);
 													//echo "ppt:$sqlr";
 													//************ FIN MODIFICACION PPTAL
