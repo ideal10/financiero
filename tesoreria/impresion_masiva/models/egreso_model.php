@@ -6,7 +6,7 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    
+
     class egresoModel extends Mysql {
         /* Read data */
         public function get_egresos($params) {
@@ -21,8 +21,8 @@
             }
 
             if ($params["beneficiario"]) {
-                $critBeneficiario = "AND (egreso.tercero LIKE '%{$params['beneficiario']}%' 
-                OR t.razonsocial LIKE '%{$params['beneficiario']}%' 
+                $critBeneficiario = "AND (egreso.tercero LIKE '%{$params['beneficiario']}%'
+                OR t.razonsocial LIKE '%{$params['beneficiario']}%'
                 OR CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2) LIKE '%{$params['beneficiario']}%') ";
             }
 
@@ -63,7 +63,7 @@
                 if ($d["forma_pago"] == "") {
                     $d["forma_pago"] = "N/A";
                 }
-                
+
 
                 $dataRet = [];
                 $sql_det = "SELECT ret.codigo, ret.nombre, orden.porcentaje, orden.valor FROM tesoordenpago_retenciones AS orden INNER JOIN tesoretenciones AS ret ON orden.id_retencion = ret.id WHERE orden.id_orden = $d[cod_obligacion]";
@@ -79,7 +79,8 @@
 
                     array_push($dataRet, $arrTemp);
                 }
-
+                $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$d[cod_rp]' AND ccpetrp.consvigencia = '$d[vigencia]'";
+                $d['contrato'] = $this->select($sqlRp);
                 $d["retenciones"] = $dataRet;
             }
             return $data;
@@ -111,6 +112,6 @@
         /* Update data */
 
         /* Delate data */
-       
+
     }
 ?>
