@@ -68,6 +68,10 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
+                    <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='inve-menu-registro-no-contable'">
+                        <span>Atrás</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+                    </button>
                 </div>
             </nav>
             <article class="bg-white">
@@ -168,13 +172,13 @@
                                 <label class="form-label m-0" for="">Valor unitario<span class="text-danger fw-bolder">*</span></label>
                                 <div class="form-number number-primary">
                                     <span></span>
-                                    <input type="text" class="text-right" v-model="txtValorUnitarioFormat" @input="formatInputNumber('txtValorUnitarioFormat', 'txtValorUnitario')" @input="calcularSubTotal()"> 
+                                    <input type="text" class="text-right" v-model="txtValorUnitarioFormat" @input="formatInputNumber('txtValorUnitarioFormat', 'txtValorUnitario')" @change="calcularSubTotal()"> 
                                 </div>
                             </div>
 
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Cantidad<span class="text-danger fw-bolder">*</span></label>
-                                <input type="number" class="text-center" v-model="intCantidad" min="0" @input="calcularSubTotal()">
+                                <input type="number" class="text-center" v-model="intCantidad" min="0" @change="calcularSubTotal()">
                             </div>
 
                             <div class="form-control">
@@ -201,8 +205,8 @@
                                 <th>Modelo</th>
                                 <th>Serie</th>
                                 <th>Bodega</th>
-                                <th>Cantidad</th>
                                 <th>Valor unitario</th>
+                                <th>Cantidad</th>
                                 <th>Valor subtotal</th>
                                 <th>Opción</th>
                             </tr>
@@ -216,8 +220,8 @@
                                 <td>{{ item.modelo }}</td>
                                 <td>{{ item.serie }}</td>
                                 <td class="text-center">{{ item.nombreBodega }}</td>
-                                <td class="text-center">{{ item.cantidad }}</td>
                                 <td class="text-right">{{ viewFormatNumber(item.valorUnitario) }}</td>
+                                <td class="text-center">{{ item.cantidad }}</td>
                                 <td class="text-right">{{ viewFormatNumber(item.valorSubTotal) }}</td>
                                 <td>
                                     <div class="d-flex justify-center">
@@ -361,7 +365,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="almacen/js/functions_registro_no_contable.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="almacen/js/functions_entrada_no_contable.js?<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>

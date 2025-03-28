@@ -868,6 +868,23 @@
 
 														}
 													}break;
+                                                    case '35':
+                                                    {
+                                                        $cobroPapeleria = 0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                        }
+                                                        if($cobroPapeleria>0)
+                                                        {
+                                                            $vi = round($cobroPapeleria,0);
+                                                            $sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+                                                            mysqli_query($linkbd_v7, $sqlr);
+
+                                                        }
+                                                    }break;
 												}
 											}
 										}
@@ -994,6 +1011,25 @@
 															}
 														}
 													}break;
+                                                    case '35':
+                                                    {
+                                                        $cobroPapeleria=0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                        }
+                                                        if($cobroPapeleria>0)
+                                                        {
+                                                            $vi=round($cobroPapeleria,0);
+                                                            if($vi>0)
+                                                            {
+                                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+                                                                mysqli_query($linkbd_v7, $sqlr);
+                                                            }
+                                                        }
+                                                    }break;
 												}
 											}
 										}

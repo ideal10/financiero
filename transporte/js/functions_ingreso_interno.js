@@ -10,6 +10,12 @@ var app = new Vue({
             isModal:false,
             isSsf:false,
             isModalReversar:false,
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrBotones:[],
             txtSearch:"",
             txtSearchReversar:"",
             txtSearchLiquidacion:"",
@@ -127,20 +133,33 @@ var app = new Vue({
                 window.location.href='trans-ingreso-interno-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda=""){
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("search",this.txtSearch);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("tipo",tipoBusqueda);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
-            this.arrSearchDataCopy = objData;
+            this.arrSearchData = objData.data;
             this.txtResultados = this.arrSearchData.length;
-            this.search('internos');
             this.isLoading = false;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         editItem:function(id){
             window.location.href='trans-ingreso-interno-editar?id='+id;
@@ -177,10 +196,6 @@ var app = new Vue({
             }else if(type=="cod_recibo"){
                 const data = [...this.arrIngresosReversar.filter(e=>e.id_recibos == search)];
                 this.objRecibo = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {id_recibos:"",valor:""};
-            }else if(type=="internos"){
-                search = this.txtSearch.toLowerCase();
-                this.arrSearchData = [...this.arrSearchDataCopy.filter(e=> e.concepto.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                
             }
         },
         formatNum: function(valor){
@@ -307,13 +322,41 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
-
         modalPago(){
             if(this.isSsf){
                 this.isModalMedioDePago = true;
             }else{
                 this.isModalCuenta = true;
             }
-        }
+        },
+        anular:function(item){
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","anular");
+                    formData.append("id",item.id_recibos);
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        app.getSearch(app.intPagina,"buscar");
+                        Swal.fire("",objData.msg,"success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    app.getSearch(app.intPagina,"buscar");
+                }
+            });
+
+        },
     },
 })

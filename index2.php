@@ -342,6 +342,8 @@
 					insertFuncionesAuditoria("trans_funciones",["Registro automotor"]);
 					insertFuncionesAuditoria("trans_funciones",["Recaudo impuesto"]);
 					insertFuncionesAuditoria("teso_funciones",["Devolucion comision"]);
+					insertFuncionesAuditoria("alm_funciones",["Entrada no contable"]);
+					insertFuncionesAuditoria("alm_funciones",["Salida no contable"]);
 				?>
 			</form>
 		</div>

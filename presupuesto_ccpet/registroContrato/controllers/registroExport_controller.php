@@ -9,10 +9,12 @@
     class RegistroExportController {
         public function exportPdf(){
             if(!empty($_SESSION)){
-                $con = new Mysql();        
+                $con = new Mysql();
                 $consecutivo = $_POST["consecutivo"];
                 $fecha = DateTime::createFromFormat('Y-m-d', $_POST["fecha"])->format('d/m/Y');
                 $vigencia = DateTime::createFromFormat('Y-m-d', $_POST["fecha"])->format('Y');
+                define("FECHA",$fecha);
+                define("CONSECUTIVO",$consecutivo);
                 $cdp = $_POST["codCdp"];
                 $valor = number_format($_POST["valor"], 2);
                 $codPaa = $_POST["codPaa"];
@@ -42,7 +44,7 @@
                 $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudId AND s.indicador != ''";
                 $cuentasInv = $con->select_all($sql_cuentas_inv);
                 // if(!empty($data)){
-                    
+
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);
                     // set document information
@@ -143,7 +145,7 @@
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->SetFillColor(153,221,255);
-               
+
                     $pdf->MultiCell(190,5,"DATOS BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFont('helvetica','',8);
                     $pdf->SetFillColor(245,245,245);
@@ -164,7 +166,7 @@
                     $altura_texto = $pdf->getStringHeight($ancho_celda, $objeto, false, true, $tamanio_fuente);
 
                     // Definir una altura mínima para evitar que se vea muy pequeño
-                    $altura_minima = 10; 
+                    $altura_minima = 10;
                     $altura = max($altura_texto, $altura_minima);
 
                     $pdf->MultiCell(30, $altura, "OBJETO:", "LRBT", 'LRBT', true, 0, '', '', true, 0, false, true, 0, 'M', true);
@@ -180,7 +182,7 @@
                     $pdf->SetFillColor(153,221,255);
                     $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                
+
                     $pdf->MultiCell(78,8,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(18,8,"Unidad de medida","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,8,"Valor unitario","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -211,12 +213,12 @@
                         $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
                         $row_version_cuentas = $con->select($sql_version_cuentas);
                         $versionCuentas = $row_version_cuentas["version"];
-                
+
                         $pdf->SetFont('helvetica','B',8);
                         $pdf->SetFillColor(153,221,255);
                         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
-                        
+
                         $pdf->MultiCell(28,8,"Tipo presupuesto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(28,8,"Tipo gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(28,8,"División gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -228,14 +230,14 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',8);
                         $fill = true;
-                
+
                         function search_name_cuenta($version, $cuenta){
                             $con = new Mysql();
                             $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
                             $row = $con->select($sql);
                             return $row["nombre"];
                         }
-                
+
                         foreach ($cuentasFun as $fun) {
                             $codTipoPresu = substr($fun["cuenta"], 0, 3);
                             $nomTipoPresu = search_name_cuenta($versionCuentas, $codTipoPresu);
@@ -249,7 +251,7 @@
                             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
-                
+
                             $height = $pdf->getNumLines($fun['nameCuenta'])*5;
 
                             $pdf->SetFont('helvetica','',8);
@@ -263,20 +265,20 @@
                             $pdf->MultiCell(28,15,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
                             $fill = !$fill;
-                
+
                             $getY = $pdf->getY();
                             if ($getY > 200) {
                                 $pdf->AddPage();
                             }
                         }
                     }
-                    
+
                     if (!empty($cuentasInv)) {
                         $pdf->SetFont('helvetica','B',8);
                         $pdf->SetFillColor(153,221,255);
                         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
-                        
+
                         $pdf->MultiCell(22,8,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(24,8,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(24,8,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -289,7 +291,7 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',8);
                         $fill = true;
-                
+
                         foreach ($cuentasInv as $inv) {
                             $codSector = $nombreSector = "";
                             $codIndicador = $inv["codIndicador"];
@@ -314,7 +316,7 @@
                             $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
                             $row_bpin = $con->select($sql_bpin);
                             $nomBpin = $row_bpin["nombre"];
-                            
+
                             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
@@ -328,11 +330,11 @@
                             $pdf->MultiCell(28,15,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(24,15,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                             $pdf->SetFont('helvetica','',6);
-                            $pdf->MultiCell(20,15,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);           
-                            
+                            $pdf->MultiCell(20,15,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+
                             $pdf->ln();
                             $fill = !$fill;
-                
+
                             $getY = $pdf->getY();
                             if ($getY > 200) {
                                 $pdf->AddPage();
@@ -345,7 +347,7 @@
                     $pdf->MultiCell(190,6,"CUMPLIMIENTO DE LOS REQUISITOS ESTABLEDICOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(245,245,245);
-                    $pdf->MultiCell(190,6,"SE CERTIFICA QUE CUMPLE CON LOS REQUISITOS PRECONTRACTUALES Y CONTRACTUALES EXIGIDOS PARA ESTE REGISTRO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);      
+                    $pdf->MultiCell(190,6,"SE CERTIFICA QUE CUMPLE CON LOS REQUISITOS PRECONTRACTUALES Y CONTRACTUALES EXIGIDOS PARA ESTE REGISTRO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
                     $strFile = 'registro_contrato_'.$consecutivo;
                     $pdf->Output($strFile.'.pdf', 'I');
@@ -389,10 +391,27 @@
 			$this->SetX(36);
             $this->Cell(164,12,"FORMATO REGISTRO DE CONTRATO",'T',0,'C');
 
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(10);
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". FECHA,"L",0,'L');
+			$this->SetY(17);
+			$this->SetX(167);
+            $this->Cell(35,6,"","L",0,'L');
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(15);
+			$this->SetX(167);
+			$this->Cell(30,7," NRO: ". CONSECUTIVO,"L",0,'L');
+			$this->SetY(25);
+			$this->SetX(167);
+            $this->Cell(35,6,"","",0,'L');
+
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
-           
+
 			//**********************************************************
             if(ESTADO=="N"){
                 $img_file = "../../../assets/img/anulado.png";
@@ -402,7 +421,7 @@
             }
 		}
 		public function Footer(){
-            $con = new Mysql();        
+            $con = new Mysql();
 			$request = configBasica();
             $_POST["consecutivo"];
             $strDireccion = $request['direccion'] != "" ? "Dirección: ".strtoupper($request['direccion']) : "";
@@ -421,7 +440,7 @@
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
-            
+
             if ($this->last_page_flag) {
                 $this->setY(240);
                 $this->setX(30);

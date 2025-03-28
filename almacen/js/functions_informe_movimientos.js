@@ -31,7 +31,7 @@ var app = new Vue({
         },
 
         async sendToView(item) {
-            if (item.tipo_movimiento == "101" || item.tipo_movimiento == "104" || item.tipo_movimiento == "107") {
+            if (item.tipo_movimiento == "101" || item.tipo_movimiento == "104" || item.tipo_movimiento == "107" || item.tipo_movimiento == "1" || item.tipo_movimiento == "2") {
                 window.open(item.url + "?id="+item.codigo);
             } else if (item.tipo_movimiento == "203") {
                 window.open(item.url + "?consecutivo="+item.consecutivo);

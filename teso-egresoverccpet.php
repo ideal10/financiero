@@ -332,6 +332,9 @@ if ($_POST['oculto'] == '2') {
             if ($_POST['medioDePago'] == '')
                 $_POST['medioDePago'] = '-1';
         }
+        $arrRequest = $res->fetch_assoc();
+        $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$arrRequest[vigencia]' AND ccpetrp.consvigencia = '$arrRequest[id_rp]'";
+        $intContrato = mysqli_query($linkbd,$sqlRp)->fetch_assoc()['contrato'];
         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
         $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
         $_POST['fecha'] = $fechaf;
@@ -412,6 +415,7 @@ if ($_POST['oculto'] == '2') {
         ?>
         <input type="hidden" name="fechaini" id="fechaini" value="<?php echo $_GET['fini']; ?>" />
         <input type="hidden" name="fechafin" id="fechafin" value="<?php echo $_GET['ffin']; ?>" />
+        <input type="hidden" name="contrato" value = "<?=$intContrato?>">
         <div class="tabs">
             <div class="tab">
                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>

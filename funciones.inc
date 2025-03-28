@@ -2,7 +2,92 @@
 	$host= $_SERVER["HTTP_HOST"];
 	$url= $_SERVER["REQUEST_URI"];
 	$url2 =$_SERVER["PHP_SELF"];
+
 //****** BLOQUEOS USUARIO Y PERIODOS
+    function validarComision($strDocumento){
+        $flag = false;
+        $linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+
+        //Obligaciones
+        $sql = "SELECT ord.id_orden as obligacion,
+        date_format(ord.fecha,'%d/%m/%Y') as fecha,ord.tercero,
+        ord.conceptorden as concepto,
+        ord.valorpagar as valor_obligacion
+        FROM tesoordenpago ord
+        INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
+        WHERE co.comision = 'S' AND ord.tercero = '$strDocumento' AND ord.tipo_mov = '201' AND ord.estado != 'R'";
+        $arrObligaciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+        if(!empty($arrObligaciones)){
+
+            //Legalizaciones
+            $sql = "SELECT
+            l.id,
+            l.consecutivo,
+            date_format(l.fecha,'%d/%m/%Y') as fecha,
+            l.cod_obligacion as obligacion,
+            l.valor_obligacion,
+            l.valor_legalizacion,
+            l.detalle,
+            l.estado,
+            orden.tercero,
+            orden.conceptorden as concepto
+            FROM teso_legalizacion AS l
+            INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
+            WHERE l.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
+            $arrLegalizacion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+            //Devoluciones
+            $sql = "SELECT
+            devolucion.id as consecutivo,
+            devolucion.fecha,
+            date_format(devolucion.fecha,'%d/%m/%Y') as fecha,
+            devolucion.cod_obligacion as obligacion,
+            orden.tercero,
+            orden.conceptorden as concepto,
+            devolucion.valor_obligacion,
+            devolucion.valor_devolucion,
+            devolucion.detalle
+            FROM teso_devolucion_comision AS devolucion
+            INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
+            WHERE devolucion.id != 0  AND devolucion.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
+            $arrDevolucion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+            $arrNewData = [];
+            foreach ($arrObligaciones as $data) {
+                $arrLega = array_values(array_filter($arrLegalizacion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrDevo = array_values(array_filter($arrDevolucion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrDet = [];
+                $totalValor = 0;
+                $totalPorcentaje = 0;
+                foreach ($arrLega as $det) {
+                    $totalValor+=$det['valor_legalizacion'];
+                    $det['tipo'] = "Legalización";
+                    $det['valor'] = $det['valor_legalizacion'];
+                    $det['porcentaje'] =  intval(($det['valor_legalizacion']/$data['valor_obligacion'])*100);
+                    array_push($arrDet,$det);
+                }
+                foreach ($arrDevo as $det) {
+                    $totalValor+=$det['valor_devolucion'];
+                    $det['tipo'] = "Devolución";
+                    $det['valor'] = $det['valor_devolucion'];
+                    $det['porcentaje'] =  intval(($det['valor_devolucion']/$data['valor_obligacion'])*100);
+                    array_push($arrDet,$det);
+                }
+                $totalPorcentaje = intval(($totalValor/$data['valor_obligacion'])*100);
+                $data['total_porcentaje'] = $totalPorcentaje;
+                $data['total_valor'] = $totalValor;
+                $data['detalle'] = $arrDet;
+                array_push($arrNewData,$data);
+            }
+            $arrNewData = array_filter($arrNewData,function($e){return $e['total_porcentaje'] < 100;});
+            $flag = empty($arrNewData) ? false : true;
+        }
+        return $flag;
+    }
 	function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");

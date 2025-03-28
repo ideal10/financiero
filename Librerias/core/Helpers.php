@@ -7,6 +7,7 @@
     use Laravel\DB;
 
     require_once BASE_URL."/Librerias/core/Mysql.php";
+    require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
     session_start();
@@ -184,7 +185,7 @@
         $strCedula = $_SESSION['cedulausu'];
         $nombreFuncion = ucwords(strtolower($nombreFuncion));
         if($nombreFuncion != "" && $tablaFuncion != ""){
-            verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion);
+            $intFuncion = verificaNombreFuncion($nombreFuncion,$tablaFuncion);
         }
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
@@ -192,14 +193,17 @@
         $con->insert($sql,$arrData);
     }
 
-    function verificaNombreFuncion($intFuncion, $nombreFuncion,$tablaFuncion){
+    function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
         $con = new Mysql();
-        $sql = "SELECT * FROM $tablaFuncion WHERE id = $intFuncion";
+        $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";
         $request = $con->select($sql);
         if(empty($request)){
-            $sqlrInsert = "INSERT INTO $tablaFuncion(id, nombre) VALUES(?,?)";
-            $con->insert($sqlrInsert,array($intFuncion,$nombreFuncion));
+            $sqlrInsert = "INSERT INTO $tablaFuncion(nombre) VALUES(?)";
+            $request = $con->insert($sqlrInsert,array($nombreFuncion));
+        }else{
+            $request = $request['id'];
         }
+        return $request;
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
@@ -210,6 +214,8 @@
         $con = new Mysql();
         $sql = "SELECT * FROM configbasica WHERE estado='S'";
         $request = $con->select($sql);
+        $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
+        $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
     }
     function searchUser(string $cedula){

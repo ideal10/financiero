@@ -1173,7 +1173,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									}
 
-									$_POST['dvaloresoc'][] = $r[6];
+									$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18],$r[22]);
 									$_POST['dncuentas'][] = buscacuentaccpetgastos($r[3], $maxVersion);
 									$_POST['dvigenciaGasto'][] = $r[14];
 									$_POST['dseccion_presupuestal'][] = $r[17];
@@ -2289,12 +2289,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 			if ($bloq >= 1) {
 				if ($_POST['tipomovimiento'] == '201') {
-					$sqlr = "select count(*) from tesoordenpago where id_orden=$_POST[idcomp] and tipo_mov='201' ";
+					/* $sqlr = "select count(*) from tesoordenpago where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 					$res = mysqli_query($linkbd_V7, $sqlr);
 					while ($r = mysqli_fetch_row($res)) {
 						$numerorecaudos = $r[0];
 					}
-					if ($numerorecaudos == 0) {
+					if ($numerorecaudos == 0) { */
 						//***********ACTUALIZAR PAGOS ENTRADA SERVICIO
 
 						//************CREACION DEL COMPROBANTE CONTABLE ************************
@@ -2613,7 +2613,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						}
 						//*******INCIO DE TABLAS DE TESORERIA **************
 						//**** ENCABEZADO ORDEN DE PAGO
-
+                        if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
 						$sqlr = "insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago) values($idcomp,'$fechaf'," . $_POST['vigencia'] . ",$_POST[rp],'','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','" . $_SESSION['nickusu'] . "','201','$_POST[medioDePago]')";
                         mysqli_query($linkbd_V7, $sqlr);
 						$idorden = mysqli_insert_id($linkbd_V7);
@@ -2737,7 +2737,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 
 						}
-					}
+					/* } */
 				} else {
 					$sqlrCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES('$_POST[cxp]', 2011, '$fechaf', '$_POST[descripcion]', '$_POST[valorcxp]', '$_POST[valorcxp]', 0, 1)";
 					mysqli_query($linkbd_V7, $sqlrCab);

@@ -146,7 +146,7 @@
             }
             return $request;
         }
-        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo,$intVigenciaMinima,$intAvaluoActual,$intValorCilindraje){
+        public function selectAvaluo($intClase,$intMarca,$intLinea,$intModelo,$intCilindraje,$intVigencia,$intAvaluo,$intVigenciaMinima,$intAvaluoActual,$intValorCilindraje,$intTipo){
             //Vigencia mínima, si no se encuentra la base gravable de la vigencia correspondiente, se utiliza la más cercana.
             $intVigencia = $intVigencia < $intVigenciaMinima ? $intVigenciaMinima : $intVigencia;
 
@@ -157,20 +157,20 @@
                 $intModelo = $intModeloMinimo;
             }
 
-            $sql = "SELECT valor FROM trans_base_gravable
-            WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
-            AND modelo = $intModelo  AND vigencia = $intVigencia";
+            $sql = "SELECT valor FROM trans_base_gravable ga
+            WHERE tipo = $intTipo AND clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
+            AND modelo = $intModelo  AND vigencia = $intVigencia ORDER BY valor DESC";
             $request = $this->select($sql);
             if(empty($request)){
                 $vigencia =$intVigencia+1;
                 $sql = "SELECT valor FROM trans_base_gravable
-                WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
+                WHERE tipo = $intTipo AND clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
                 AND modelo = $intModelo  AND vigencia = $vigencia";
                 $request = $this->select($sql);
                 if(empty($request)){
                     if($intAvaluo == 0){
                         $sql = "SELECT valor FROM trans_base_gravable
-                        WHERE clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
+                        WHERE tipo = $intTipo AND clase_id = $intClase AND marca_id = $intMarca AND linea_id = $intLinea
                         AND modelo = $intModelo  AND vigencia >= $intVigencia ORDER BY vigencia";
                         $request = $this->select($sql);
                     }else{
@@ -181,13 +181,13 @@
             if($request['valor']==0){
                 $intAvaluoActual = $intAvaluoActual/1000;
                 $sql = "SELECT valor FROM trans_base_gravable
-                WHERE clase_id = $intClase AND marca_id = $intMarca AND modelo = $intModelo
+                WHERE tipo = $intTipo AND clase_id = $intClase AND marca_id = $intMarca AND modelo = $intModelo
                 AND vigencia = $intVigencia AND cilindraje_id = $intCilindraje AND valor <= $intAvaluoActual ORDER BY valor DESC";
                 $request = $this->select($sql);
                 if(empty($request)){
                     $sql = "SELECT ga.valor FROM trans_base_gravable ga
                     INNER JOIN trans_caracterizacion_cilindraje ci ON ga.cilindraje_id = ci.id
-                    WHERE ga.clase_id = $intClase AND ga.marca_id = $intMarca AND ga.modelo = $intModelo
+                    WHERE ga.tipo = $intTipo AND ga.clase_id = $intClase AND ga.marca_id = $intMarca AND ga.modelo = $intModelo
                     AND ga.vigencia = $intVigencia AND ci.nombre <= $intValorCilindraje ORDER BY CAST(ci.nombre AS UNSIGNED) DESC";
                     $request = $this->select($sql);
                 }
@@ -268,7 +268,7 @@
             return $interes;
         }
         public function selectCartera($placa){
-            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa'";
+            $sql = "SELECT periodo FROM trans_cartera WHERE placa ='$placa' AND estado = 1";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $sqlLiquidado = "SELECT det.vigencia FROM trans_impuesto_det det
@@ -281,6 +281,7 @@
             }else{
                 $sql = "SELECT det.vigencia FROM trans_impuesto_det det
                 INNER JOIN trans_impuesto_cab cab ON det.impuesto_id = cab.id  WHERE cab.placa ='$placa' AND det.estado = 'P'";
+                $request = $this->select_all($sql);
                 $request = array_values(array_column($request,"vigencia"));
             }
             return $request;

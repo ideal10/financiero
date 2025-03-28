@@ -15,10 +15,10 @@
         }
         public function selectObligaciones(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strDocumento){
             if($strCodigo!=""){
-                $strCodigo = "AND orden.id_orden = $strCodigo";
+                $strCodigo = "AND ord.id_orden = $strCodigo";
             }
             if($strDocumento!=""){
-                $strDocumento = "AND orden.tercero = $strDocumento";
+                $strDocumento = "AND ord.tercero = $strDocumento";
             }
 
             $sql = "SELECT ord.id_orden as obligacion,
@@ -27,7 +27,8 @@
             ord.valorpagar as valor_obligacion
             FROM tesoordenpago ord
             INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
-            WHERE co.comision = 'S' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo $strDocumento";
+            WHERE co.comision = 'S' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND ord.tipo_mov = '201' AND ord.estado != 'R' $strCodigo $strDocumento";
             $request = $this->select_all($sql);
             return $request;
         }
