@@ -95,6 +95,10 @@
             <input type="hidden" name="oculto" id="oculto" value="1"/>
 			<div class="subpantalla" style="height:62%; width:99.6%; overflow-x:hidden;">
 				<?php
+                    $sqlrDigitos = "SELECT SUM(digitos) FROM nivelesctas ";
+                    $resDigitos = mysqli_query($linkbd, $sqlrDigitos);
+                    $rowDigitos = mysqli_fetch_row($resDigitos);
+                    $numdigitos = $rowDigitos[0];
   					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
  				 	if($_POST['oculto'])
   					{
@@ -107,7 +111,7 @@
 						$oculto=$_POST['oculto'];
 						$sumad=0;
 						$sumac=0;
-						$sqlr="SELECT DISTINCT comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.cuenta, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) FROM comprobante_cab,comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo AND length(comprobante_det.cuenta) != 9 AND comprobante_cab.estado='1' and comprobante_det.tipo_comp!='101' GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
+						$sqlr="SELECT DISTINCT comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.cuenta, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) FROM comprobante_cab,comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo AND length(comprobante_det.cuenta) != $numdigitos AND comprobante_cab.estado='1' and comprobante_det.tipo_comp!='101' GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 						$fechaf=$_POST['fecha'];
 						$fechaf2=$_POST['fecha2'];
   						echo "<table class='inicio' >
