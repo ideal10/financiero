@@ -146,7 +146,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="editItem(data.id_recibos)">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='ccp-rpVisualizar.php?is='+data.id_pago">
                                         <td class="text-center">{{data.vigencia}}</td>
                                         <td class="text-center">{{data.consvigencia}}</td>
                                         <td class="text-center">{{data.idcdp}}</td>

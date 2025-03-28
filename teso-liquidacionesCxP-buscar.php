@@ -70,7 +70,7 @@
 				<article>
                     <div class="bg-white">
                         <div>   
-                            <h2 class="titulos m-0">Registro Presupuestal</h2>
+                            <h2 class="titulos m-0">Buscar Liquidacion CxP</h2>
                             <div class="d-flex w-80">
                                 <div class="form-control w-75">
                                     <label class="form-label">Buscar:</label>
@@ -146,7 +146,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="editItem(data.id_recibos)">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-egresoverccpet.php?idop='+data.id_orden">
                                         <td class="text-center">{{data.id_orden}}</td>
                                         <td class="text-center">{{data.vigencia}}</td>  
                                         <td class="text-center">{{data.id_rp}}</td>

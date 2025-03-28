@@ -36,7 +36,7 @@ class LiquidacionescxpModel extends Mysql{
         }
 
         if ($Id != ""){
-            $txt_Id = "AND CONCAT(ts.tercero, tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2) LIKE '%$Id%' ";
+            $txt_Id = "AND CONCAT(ts.tercero, tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,tr.razonsocial) LIKE '%$Id%' ";
         }
 
         if ($estado_actual != ""){
