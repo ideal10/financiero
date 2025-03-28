@@ -74,25 +74,52 @@
 				</nav>
 				<article>
                     <div class="bg-white">
-                        <div>
+                        <div>   
                             <h2 class="titulos m-0">Buscar Comprobantes de ingresos</h2>
-                            <div class="d-flex w-75">
+                            <div class="d-flex w-100">
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>
                                     <input 
                                         type="search" 
-                                        placeholder="Buscar por ingreso, concepto o cedula" 
-                                        @keyup="search('internos')"
+                                        placeholder="Buscar por codigo, concepto o cedula"    
                                         v-model="txtSearch">
                                 </div>
+
                                 <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Ingresos:</label>
+                                    <input type="number" placeholder="Buscar ingresos" min= 0 v-model="txtSearchIngreso">   
+                                </div>
+
+                                <div class="form-control w-50">
                                     <label class="form-label " for="">Fecha inicial:</label>
                                     <input type="date" v-model="txtFechaInicial" >
                                 </div>
-                                <div class="form-control w-25">
+                                <div class="form-control w-50">
                                     <label class="form-label" for="">Fecha final:</label>
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Por página:</label>
+                                    <select class="text-center" v-model="selectPorPagina">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="250">250</option>
+                                        <option value="500">500</option>
+                                        <option value="1000">1000</option>
+                                        <option value="">Todo</option>
+                                    </select>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Por estado:</label>
+                                    <select class="text-center" v-model="estado">
+                                        <option value="S" class="text-success">Activo</option>
+                                        <option value="R" class="text-danger">Reservado</option>
+                                        <option value="P" class="text-primary">Pagado</option>
+                                        <option value="N" style="text-color: #444;">Nulo</option>
+                                    </select>
+                                </div>
+
                                 <div class="form-control justify-between w-25">
                                     <label class="form-label" for=""></label>
                                     <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
@@ -129,6 +156,17 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+
+                        <div v-if="arrSearchData.length > 0" class="list-pagination-container">
+                            <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
+                            <ul class="list-pagination">
+                                <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)"><< </li>
+                                <li v-show="paginaActual > 1" @click="getSearch(--paginaActual)"><</li>
+                                <li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
+                                <li v-show="paginaActual < intTotalPaginas" @click="getSearch(++paginaActual)">></li>
+                                <li v-show="paginaActual < intTotalPaginas" @click="getSearch(paginaActual = intTotalPaginas)" >>></li>
+                            </ul>
                         </div>
                     </div>
 				</article>

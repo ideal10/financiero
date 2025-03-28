@@ -11,11 +11,13 @@ var app = new Vue({
             isSsf:false,
             isModalReversar:false,
             txtSearch:"",
+            //variable de busqueda por ingreso
+            txtSearchIngreso:"",
             txtSearchReversar:"",
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
             txtSearchMediosDePago:"",
-            txtResultadosliquidacion:0,
+            txtResultadosliquidacion:0, 
             txtResultadosCuenta:0,
             txtResultadosReversar:0,
             txtResultadosMediosDePago:0,
@@ -53,6 +55,16 @@ var app = new Vue({
             selectMovimiento:"101",
             recibo:{id_recibos:""},
             reversado:{id_recibos:""},
+
+            /* variables paginacion */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+
+            estado: "",
         }
     },
     mounted() {
@@ -127,19 +139,27 @@ var app = new Vue({
                 window.location.href='teso-ingresoInternoEditar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1){
+            this.paginaActual = intPagina;
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("search",this.txtSearch);
+            formData.append("searchIngreso",this.txtSearchIngreso);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            formData.append("estado_actual",this.estado);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
-            this.arrSearchDataCopy = objData;
+            this.arrSearchData = objData.data;
+            this.arrSearchDataCopy = objData.data;
             this.txtResultados = this.arrSearchData.length;
-            this.search('internos');
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
         },
         editItem:function(id){
@@ -314,6 +334,13 @@ var app = new Vue({
             }else{
                 this.isModalCuenta = true;
             }
-        }
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
     },
 })
