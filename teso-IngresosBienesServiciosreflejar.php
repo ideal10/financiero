@@ -40,7 +40,7 @@
 				document.form2.target = "";
 			}
             function next() {
-				let codig = parseFloat(document.form2.idrecaudo.value);
+				let codig = parseFloat(document.form2.idcomp.value);
 				let maxim = parseFloat(document.form2.maximo.value)
 				codig = parseFloat(codig)+1;
 				if (codig <= maxim) {
@@ -48,7 +48,7 @@
 				}
 			}
 			function prev() {
-				let codig = parseFloat(document.form2.idrecaudo.value);
+				let codig = parseFloat(document.form2.idcomp.value);
 				let minim = parseFloat(document.form2.minimo.value);
 				codig = parseFloat(codig)-1;
 				if (codig => minim) {
@@ -56,7 +56,7 @@
 				}
 			}
 			function nuevoid(){
-				let codig = parseFloat(document.form2.idrecaudo.value);
+				let codig = parseFloat(document.form2.idcomp.value);
 				location.href =  "teso-IngresosBienesServiciosreflejar.php?pos="+codig;
 			}
             function guardar() {
