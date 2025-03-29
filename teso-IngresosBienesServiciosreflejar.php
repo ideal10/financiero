@@ -248,6 +248,8 @@
 									<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="text-align:center;width:35%;" readonly/>
                                     <button type="button" class="btn btn-primary" onClick="next()">></button>
 								</td>
+                                <input type="hidden" name="minimo" value="<?php echo $_POST['minimo'] ?>">
+								<input type="hidden" name="maximo" value="<?php echo $_POST['maximo'] ?>">
 								<td style="width:2.5cm" class="saludo1">Fecha:</td>
 								<td style="width:15%"><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" style="text-align:center;" readonly/></td>
 								<td style="width:2.5cm" class="saludo1">Vigencia:</td>
