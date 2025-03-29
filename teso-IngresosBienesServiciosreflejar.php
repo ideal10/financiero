@@ -502,6 +502,12 @@
 						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$vigencia = $fecha[3];
 						$numrecaudo = $_POST['idrecaudo'];
+
+                        $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$numrecaudo' AND tipo_comp = '42'";
+						mysqli_query($linkbd, $sqlr);
+						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='42 $numrecaudo' ";
+						mysqli_query($linkbd, $sqlr);
+
 						if($_POST['modorec'] == 'banco'){
 							$sqlban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."'";
 							$resban = mysqli_query($linkbd,$sqlban);
