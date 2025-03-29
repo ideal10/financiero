@@ -145,7 +145,7 @@
                     $_POST['maximo'] = $row[1];
                     $posicion = "";
 
-                    if($_GET['idNew']!=''){
+                    if($_GET['pos']!=''){
                         $posicion = $_GET['pos'];
                     }else {
                         $posicion = $_POST['maximo'];
