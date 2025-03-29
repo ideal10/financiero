@@ -503,11 +503,6 @@
 						$vigencia = $fecha[3];
 						$numrecaudo = $_POST['idrecaudo'];
 
-                        $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$numrecaudo' AND tipo_comp = '42'";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='42 $numrecaudo' ";
-						mysqli_query($linkbd, $sqlr);
-
 						if($_POST['modorec'] == 'banco'){
 							$sqlban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."'";
 							$resban = mysqli_query($linkbd,$sqlban);
@@ -529,7 +524,13 @@
 						}else{
 							$cuentadeb = $cuentacaja;
 						}
+
 						$codingreso = $_POST['idcomp'];
+
+                        $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$codingreso' AND tipo_comp = '42'"; echo  $sqlr;
+						mysqli_query($linkbd, $sqlr);
+						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='42 $codingreso'";
+						mysqli_query($linkbd, $sqlr);
 
 						$valorconta = 0;
 						$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($codingreso, 42, '$fechaf', '".strtoupper($nomconcepto)."', 0, 0, 0, 0, '1')";
