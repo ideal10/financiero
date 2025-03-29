@@ -206,16 +206,19 @@
                         $_POST['fuentes2'][] = $rowDet[6];
                     }
 
-					$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'I'";
-                    $resDet = mysqli_query($linkbd, $sqlDet);
-                    while ($rowDet = mysqli_fetch_row($resDet)) {
-                        
-                        $_POST['codigos3'][] = $rowDet[0];
-                        $_POST['nombres3'][] = $rowDet[1];
-                        $_POST['valores3'][] = $rowDet[4];
-                        $_POST['ccs3'][] = $rowDet[5];
-                        $_POST['fuentes3'][] = $rowDet[6];
-                    }
+					$sqld = "SELECT ingreso, valor, cc, fuente, iva FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
+					$resd = mysqli_query($linkbd,$sqld);
+					while ($rowd = mysqli_fetch_row($resd)){
+						$_POST['dcoding'][] = $rowd[0];
+						$_POST['dncc'][] = $rowd[2];
+						$_POST['dfuente'][] = $rowd[3];
+						$_POST['dvalores'][] = $rowd[1];
+						$_POST['dvalorestt'][] = $rowd[1] + $rowd[4];
+						$_POST['dvaliva'][] = $rowd[4];
+						$sqling = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowd[0]' AND estado='S' ORDER BY codigo";
+						$rowing = mysqli_fetch_row(mysqli_query($linkbd,$sqling));
+						$_POST['dncoding'][] = $rowing[1];
+					}
 				}
 				switch($_POST['tabgroup1']){
 					case 1:	$check1 = 'checked';break;
@@ -360,33 +363,43 @@
 								</thead>
 								<tbody>
 									<?php
+										$_POST['totalc'] = 0;
 										$iter='saludo1a';
 										$iter2='saludo2';
-										
-										echo "
-											<input type='hidden' name='codigos[]' value='$_POST[codigos][]'>
-											<input type='hidden' name='nombres[]' value='$_POST[nombres][]'>
-											<input type='hidden' name='valores[]' value='$_POST[valores][]'>
-											<input type='hidden' name='ccs[]' value='$_POST[ccs][]'>
-											<input type='hidden' name='fuentes[]' value='$_POST[fuentes][]'>
-										";
-										for ($x=0;$x<count($_POST['codigos']);$x++){	
-
-											$total += $_POST['valores'][$x];
-											echo "											
+										for ($x=0;$x<count($_POST['dcoding']);$x++){	
+											echo "
+											<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
+											<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
+											<input type='hidden' name='dncc[]' value='".$_POST['dncc'][$x]."'>
+											<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'>
+											<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
+											<input type='hidden' name='dvalorestt[]' value='".$_POST['dvalorestt'][$x]."'>
+											<input type='hidden' name='dvaliva[]' value='".$_POST['dvaliva'][$x]."'>
 											<tr class='$iter'>
-												<td style='width: 5%;text-align:center;''>".$_POST['codigos'][$x]."</td>
-												<td>".$_POST['nombres'][$x]."</td>
-												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores'][$x],2,".",",")."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['ccs'][$x]."</td>
-												<td style='width: 15%;text-align:center;''>".$_POST['fuentes'][$x]."</td>
-											</tr>
-											<tr>
-												<td style='width: 8%;text-align:right;'>Total</td>
-												<td style='width: 15%;text-align:center;'>".number_format($total,2,".",",")."</td>
-											</tr>
-											";
+												<td style='width: 5%;text-align:center;''>".$_POST['dcoding'][$x]."</td>
+												<td>".$_POST['dncoding'][$x]."</td>
+												<td style='width: 10%;text-align:center;''>".$_POST['dncc'][$x]."</td>
+												<td style='width: 15%;text-align:center;''>".$_POST['dfuente'][$x]."</td>
+												<td style='width: 15%;text-align:right;'>".number_format($_POST['dvalorestt'][$x],2,".",",")."</td>
+											</tr>";
+											$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalorestt'][$x];
+											$_POST['totalcf'] = number_format($_POST['totalc'],2);
 										}
+										$resultado = convertir($_POST['totalc'],"PESOS");
+										$_POST['letras'] = $resultado." PESOS M/CTE";
+										echo "
+										<input type='hidden' name='letras' value='".$_POST['letras']."'>
+										<input type='hidden' name='totalcf' value='$_POST[totalcf]'>
+										<input type='hidden' name='totalc' value='$_POST[totalc]'>
+										<tr>
+											<td></td>
+											<td style='width: 15%;text-align:right;'>Total</td>
+											<td style='width: 15%;text-align:right;'>".$_POST['totalcf']."</td>
+										</tr>
+										<tr class='$iter'>
+											<td class='titulosnew02' style='width:10%'>Son:</td>
+											<td class='titulosnew04' colspan='4' >".$_POST['letras']."</td>
+										</tr>";
 									?>
 								</tbody>
 							</table>
