@@ -342,7 +342,6 @@
 					</td>  
 				</tr>
 			</table>
-
 				<div class="tabs" style="height:38%; width:99.7%;" id="myDiv">
 					<div class="tab" >
 						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
@@ -462,51 +461,64 @@
 					<div class="tab" >
 						<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 						<label id="clabel" for="tab-3">IVA</label>
-						<div class="content" style="overflow:hidden;height:93%;">
-							<table class='tablamv3' style="height:99%;">
-								<thead>
-									<tr>
-										<th class="titulos" style="text-align:left;">Detalle Recaudo</th>
-									</tr>
-									<tr >
-										<th class="titulosnew02" style="width: 5%;">Código</th>
-										<th class="titulosnew02">Nombre</th>
-										<th class="titulosnew02" style="width: 15%;">Valor</th>
-										<th class="titulosnew02" style="width: 10%;">CC</th>
-										<th class="titulosnew02" style="width: 15%;">Fuente</th>
-									</tr>
-								</thead>
-								<tbody>
-									<?php
-										$iter='saludo1a';
-										$iter2='saludo2';
-										echo "
-											<input type='hidden' name='codigos3[]' value='$_POST[codigos3][]'>
-											<input type='hidden' name='nombres3[]' value='$_POST[nombres3][]'>
-											<input type='hidden' name='valores3[]' value='$_POST[valores3][]'>
-											<input type='hidden' name='ccs3[]' value='$_POST[ccs3][]'>
-											<input type='hidden' name='fuentes3[]' value='$_POST[fuentes3][]'>";
-										for ($x=0;$x<count($_POST['codigos3']);$x++){	
-											$total3 += $_POST['valores3'][$x];
-											echo "											
-											<tr class='$iter'>
-												<td style='width: 5%;text-align:center;''>".$_POST['codigos3'][$x]."</td>
-												<td>".$_POST['nombres3'][$x]."</td>
-												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores3'][$x],2,".",",")."</td>
-												<td style='width: 10%;text-align:center;''>".$_POST['ccs3'][$x]."</td>
-												<td style='width: 15%;text-align:center;''>".$_POST['fuentes3'][$x]."</td>
-											</tr>";
+						<div class="content" style="overflow:hidden;">
+						<table class='tablamv'>
+							<thead>
+								<tr><th class="titulos" style="text-align:left;">IVA</th></tr>
+								<tr>
+									<th class="titulosnew02" >CONCEPTO</th>
+									<th class="titulosnew02" style="width:20%" >VALOR</th>
+								</tr>
+							</thead>
+							<tbody style="resize: vertical;">
+								<?php
+									$iter='saludo1a';
+									$iter2='saludo2';
+									$granvalortotal = 0;
+									for ($x=0;$x<count($_POST['dcoding']);$x++){
+										//IVA
+										$sqlr = "SELECT concepto_iva FROM tesoingresos_ventas WHERE codigo = '".$_POST['dcoding'][$x]."'";
+										$resp = mysqli_query($linkbd,$sqlr);
+										$row = mysqli_fetch_row($resp);
+										$codiva = $row[0];
+										if($codiva != ''){
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '$codiva'";
+											$resiva = mysqli_query($linkbd,$sqliva);
+											$rowiva = mysqli_fetch_row($resiva);
+											$porceniva = $rowiva[0];
+											$valtotaliva = $_POST['dvaliva'][$x];
+											$granvalortotal += $valtotaliva;
+											if($valtotaliva > 0){
+												echo "
+												<input type='hidden' name='dcodiva[]' value='$codiva'>
+												<input type='hidden' name='ddesiva[]' value='$rowiva[1]' >
+												<input type='hidden' name='dporiva[]' value='$porceniva'>
+												
+												<tr class='$iter'>
+													<td>$rowiva[1]</td>
+													<td style='text-align:right;width:20%'>$".number_format($valtotaliva,2,".",",")."</td>
+												</tr>";
+												$aux = $iter;
+												$iter = $iter2;
+												$iter2 = $aux;
+											}
 										}
-
-										echo "
-											<tr>
-												<td style='width: 8%;text-align:right;'>Total</td>
-												<td style='width: 15%;text-align:center;'>".number_format($total3,2,".",",")."</td>
-											</tr>";
-									?>
-								</tbody>
-							</table>
-						</div>
+									}
+									echo "
+									<script>
+										document.form2.total_iva1.value ='$granvalortotal';
+										document.form2.total_iva.value ='$".number_format($granvalortotal,2,".",",")."';
+										document.form2.total_ingreso1.value = Number(document.form2.valorecaudo1.value) - Number(document.form2.total_retencion1.value) + Number(document.form2.total_iva1.value);
+										document.form2.total_ingreso.value = formatonumero(document.form2.total_ingreso1.value);
+									</script>
+									<tr class='$iter'>
+										<td style='text-align:right;font-weight:bold;'>TOTAL:</td>
+										<td style='text-align:right;font-weight:bold;width:20%'>$".number_format($granvalortotal,2,".",",")."</td>
+									</tr>";
+								?>
+							</tbody>
+						</table>
+					</div>
 					</div>
 				</div>
                 <?php
@@ -517,10 +529,11 @@
 						$numrecaudo = $_POST['idrecaudo'];
 
 						if($_POST['modorec'] == 'banco'){
-							$sqlban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."'";
+							/* $sqlban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['cb']."'";
 							$resban = mysqli_query($linkbd,$sqlban);
 							$rowban = mysqli_fetch_row($resban);
-							$cuentabanco = $rowban[0];
+							$cuentabanco = $rowban[0]; */
+							$cuentabanco = $_POST['cb'];
 							$cuentacaja = '';
 						}else{
 							$cuentabanco = '';
@@ -540,7 +553,7 @@
 
 						$codingreso = $_POST['idcomp'];
 
-                        $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$codingreso' AND tipo_comp = '42'"; echo  $sqlr;
+                        $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$codingreso' AND tipo_comp = '42'";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='42 $codingreso'";
 						mysqli_query($linkbd, $sqlr);
@@ -550,7 +563,6 @@
 						mysqli_query($linkbd,$sqlr);
 						
 						for ($x=0;$x<count($_POST['dcoding']);$x++){
-							$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det','id_det');
 							
 							$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
 							$valorconta = $_POST['dvalores'][$x] - abs($valdescuento) - $_POST['retegeneral'];

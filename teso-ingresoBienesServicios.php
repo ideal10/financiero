@@ -665,7 +665,7 @@
 										$row = mysqli_fetch_row($resp);
 										$codiva = $row[0];
 										if($codiva != ''){
-											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '$codiva'";
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '$codiva'";
 											$resiva = mysqli_query($linkbd,$sqliva);
 											$rowiva = mysqli_fetch_row($resiva);
 											$porceniva = $rowiva[0];
@@ -676,7 +676,6 @@
 												<input type='hidden' name='dcodiva[]' value='$codiva'>
 												<input type='hidden' name='ddesiva[]' value='$rowiva[1]' >
 												<input type='hidden' name='dporiva[]' value='$porceniva'>
-												
 												<tr class='$iter'>
 													<td>$rowiva[1]</td>
 													<td style='text-align:right;width:20%'>$".number_format($valtotaliva,2,".",",")."</td>
