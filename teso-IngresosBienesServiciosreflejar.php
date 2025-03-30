@@ -404,7 +404,6 @@
 							</table>
 						</div>
 					</div>
-
 					<div class="tab" >
 						<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 						<label id="clabel" for="tab-2">Retenciones</label>
@@ -455,7 +454,6 @@
 							</table>
 						</div>
 					</div>
-
 					<div class="tab" >
 						<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 						<label id="clabel" for="tab-3">IVA</label>
@@ -562,7 +560,10 @@
 						
 						for ($x=0;$x<count($_POST['dcoding']);$x++){
 							
-							$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
+							//$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
+							$valdescuento = isset($_POST['ddesvalores']) ? array_reduce($_POST['ddesvalores'], function($carry, $item) {
+								return $carry + (is_numeric($item) ? (float)$item : 0);
+							}, 0) : 0;
 							$valorconta = $_POST['dvalores'][$x] - abs($valdescuento) - $_POST['retegeneral'];
 							
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
