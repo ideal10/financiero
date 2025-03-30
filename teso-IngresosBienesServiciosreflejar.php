@@ -248,7 +248,7 @@
 								<td style="width:15%">
 									<input type="hidden" name="cuentacaja" value="<?php echo $_POST['cuentacaja']?>"/>
                                     <button type="button" class="btn btn-primary" onClick="prev()"><</button>
-									<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="text-align:center;width:35%;" readonly/>
+									<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="text-align:center;width:35%;" onBlur="nuevoid()"/>
                                     <button type="button" class="btn btn-primary" onClick="next()">></button>
 								</td>
                                 <input type="hidden" name="minimo" value="<?php echo $_POST['minimo'] ?>">
