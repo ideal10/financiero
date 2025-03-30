@@ -199,9 +199,9 @@
                     $resDet = mysqli_query($linkbd, $sqlDet);
                     while ($rowDet = mysqli_fetch_row($resDet)) {
                         
-                        $_POST['codigos2'][] = $rowDet[0];
-                        $_POST['nombres2'][] = $rowDet[1];
-                        $_POST['valores2'][] = $rowDet[4];
+                        $_POST['ddescuentos'][] = $rowDet[0];
+                        $_POST['dndescuentos'][] = $rowDet[1];
+                        $_POST['ddesvalores'][] = $rowDet[4];
                         $_POST['ccs2'][] = $rowDet[5];
                         $_POST['fuentes2'][] = $rowDet[6];
                     }
@@ -427,21 +427,19 @@
 										$iter='saludo1a';
 										$iter2='saludo2';
 										
-										echo "
-											<input type='hidden' name='codigos2[]' value='$_POST[codigos2][]'>
-											<input type='hidden' name='nombres2[]' value='$_POST[nombres2][]'>
-											<input type='hidden' name='valores2[]' value='$_POST[valores2][]'>
-											<input type='hidden' name='ccs2[]' value='$_POST[ccs2][]'>
-											<input type='hidden' name='fuentes2[]' value='$_POST[fuentes2][]'>
-										";
-										for ($x=0;$x<count($_POST['codigos2']);$x++){	
+										for ($x=0;$x<count($_POST['ddescuentos']);$x++){	
 
-											$total2 += $_POST['valores2'][$x];
-											echo "											
+											$total2 += $_POST['ddesvalores'][$x];
+											echo "		
+											<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."'>
+											<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
+											<input type='hidden' name='ddesvalores[]' value='".$_POST['ddesvalores'][$x]."'>
+											<input type='hidden' name='ccs2[]' value='".$_POST['ccs2'][$x]."'>
+											<input type='hidden' name='fuentes2[]' value='".$_POST['fuentes2'][$x]."'>
 											<tr class='$iter'>
-												<td style='width: 5%;text-align:center;''>".$_POST['codigos2'][$x]."</td>
-												<td>".$_POST['nombres2'][$x]."</td>
-												<td style='width: 15%;text-align:center;'>".number_format($_POST['valores2'][$x],2,".",",")."</td>
+												<td style='width: 5%;text-align:center;''>".$_POST['ddescuentos'][$x]."</td>
+												<td>".$_POST['dndescuentos'][$x]."</td>
+												<td style='width: 15%;text-align:center;'>".number_format($_POST['ddesvalores'][$x],2,".",",")."</td>
 												<td style='width: 10%;text-align:center;''>".$_POST['ccs2'][$x]."</td>
 												<td style='width: 15%;text-align:center;''>".$_POST['fuentes2'][$x]."</td>
 											</tr>";
@@ -589,12 +587,15 @@
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][0]."', 'Iva ".strtoupper($_POST['ddesiva'][$x])."', '', '$valorcesiva', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
 
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '".$_POST['dncc'][0]."', 'IV ".strtoupper($_POST['dncoding'][$x])."', '', '0', '$valorcesiva', '1', '$vigencia')";
+							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '".$_POST['dncc'][0]."', 'IG ".strtoupper($_POST['dncoding'][$x])."', '', '0', '$valorcesiva', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
 						}
 						for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
-							if($_POST['ddestipo'][$x]== 'N'){
-								
+							$sqlrt = "SELECT id_retencion FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '".$_POST['ddestipo'][$x]."'";
+							$resrt = mysqli_query($linkbd,$sqlrt);
+							$rowrt = mysqli_fetch_row($resrt);
+							$verificareten = $rowrt [0];
+							if($verificareten == ''){
 								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '".$_POST['ddescuentos'][$x]."' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
 								$row1 = mysqli_fetch_row($res1);
