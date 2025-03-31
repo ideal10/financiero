@@ -75,26 +75,26 @@ class GirarChequesModel extends Mysql{
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
         ORDER BY id_orden DESC $limit";
+        //dep($sql);exit;
         $request = $this->select_all($sql);
        //dep($sql);exit;
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $request[$i]['valorrp'] = formatNum($request[$i]['valorrp']);
-                $request[$i]['saldo'] = formatNum($request[$i]['saldo']);
+                $request[$i]['valorpago'] = formatNum($request[$i]['valorpago']);
             }
 
         }   
 
-        $sql_total = "SELECT COUNT(*) AS saldo
+        $sql_total = "SELECT COUNT(*) AS valorpago
         FROM tesoegresos ts
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
-        $total_registros = $this->select($sql_total)["saldo"];
+        $total_registros = $this->select($sql_total)["valorpago"];
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"saldo"=>$totalPages);
+        return array("data"=>$request,"valorpago"=>$totalPages);
     }
 }
 
