@@ -21,7 +21,6 @@
                 $estado_actual = $_POST["estado_actual"];
                 
                 $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$Search,$Id, $estado_actual,$intOrden);
-                //dep($request);exit;
                 $arrData = $request['data'];
                 $total_paginas = $request['saldo'];
                 $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
@@ -40,14 +39,38 @@
         }
         die();
     }
+
+    public function changeData(){
+        if(!empty($_SESSION)){
+            $id = intval($_POST['id_pago']);
+            $request = $this ->selectEdit($id);
+            if(!empty($request)){
+                if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                    $request = $this->updateStatus($id);
+                    if($request == 1){
+                        insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                        $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                    }
+                }else{
+                    $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                }
+            }else{
+                $arrResponse = array("status" => false, "msg" => "No existe el pago");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
     
 }
 if($_POST){
     $obj = new PagoTercerosController();
     if($_POST['action'] == "search"){
         $obj-> getSearch();
+    }else if($_POST['action']=="anular"){
+        $obj->changeData();
     }
-
 }
-
 ?>

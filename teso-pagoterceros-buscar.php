@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -52,7 +52,7 @@
 						<tr><?php menu_desplegable("teso");?></tr>
 					</table>
                     <div class="bg-white group-btn p-1" id="newNavStyle">
-                        <button type="button" @click="window.location.href='teso-buscaegresoccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <button type="button" @click="window.location.href='teso-pagoterceros.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nuevo</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                         </button>
@@ -60,7 +60,7 @@
                             <span>Nueva ventana</span>
                             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                         </button>
-                        <button type="button" @click="mypop=window.open('teso-egreso-ccpet.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <button type="button" @click="mypop=window.open('teso-pagoterceros-buscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span class="group-hover:text-white">Duplicar pantalla</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                         </button>
@@ -132,12 +132,12 @@
                                 <thead>
                                     <tr class="text-center">
                                         <th>Codigo</th>
-                                        <th>Beneficiario</th>
-                                        <th>Concepto</th>
+                                        <th>Contribuyente</th>
+                                        <th>Concepto</th>   
                                         <th>valor</th>
                                         <th>fecha</th>    
                                         <th>Estado</th>
-                                        <th>....</th>
+                                        <th>Opciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -150,7 +150,13 @@
                                         <td class="text-center">
                                             <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : 'Reversado'}}</span>
                                         </td>
-                                        <td class="text-left w-15">{{data.fecha}}</td>
+                                        <td>
+                                             <div class="d-flex justify-center" v-if="data.estado == 'S'">
+                                                <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                                </button>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -172,6 +178,6 @@
 		</form>
 
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="tesoreria/ingresos/js/functions_pago_terceros.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/ingresos/js/function_pago_terceros.js?<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

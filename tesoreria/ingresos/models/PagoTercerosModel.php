@@ -17,6 +17,22 @@ class PagoTercerosModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE tesopagoterceros SET estado = ? WHERE id_pago = $this->intConsecutivo";
+        $sqlr="UPDATE comprobante_cab SET estado=? WHERE tipo_comp='15' AND numerotipo= $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        $this->update($sqlr,[0]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo){
+        $this -> intConsecutivo = $intConsecutivo;
+        $sql = "SELECT * FROM tesopagoterceros WHERE id_pago = $this->intConsecutivo";
+        $request = $this->select($sql);
+        return $request;
+    }
     
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intOrden){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Orden="";
@@ -63,7 +79,7 @@ class PagoTercerosModel extends Mysql{
                 THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
                 ELSE tr.razonsocial
             END AS nombre
-        FROM tesopagotercerosvigant ts 
+        FROM tesopagoterceros ts 
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
         ORDER BY id_pago DESC $limit";
@@ -78,7 +94,7 @@ class PagoTercerosModel extends Mysql{
         }   
 
         $sql_total = "SELECT COUNT(*) AS saldo
-        FROM tesopagotercerosvigant ts
+        FROM tesopagoterceros ts
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
         $total_registros = $this->select($sql_total)["saldo"];
