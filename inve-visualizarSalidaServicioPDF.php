@@ -205,23 +205,26 @@ EOD;
 				$concolor=0;
 			}
 			$v = $pdf->gety();
-			if($v >= 270){ 
+			if($v >= 140){ 
 				$pdf->AddPage();
 			}
-			$pdf->SetX(15);
-			$pdf->Cell(25,$altura,$row1[0],1,0,'C',1,'',0);//codigo
-			$pdf->MultiCell(45,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);//nombre
-			$pdf->Cell(40,$altura,$row1[4],1,0,'C',1,'',0);//marca
-			$pdf->Cell(40,$altura,$row1[5],1,0,'C',1,'',0);//modelo
-			$pdf->Cell(33,$altura,$row1[6],1,0,'C',1,'',0);//serial
-			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);//cantidad
-			$pdf->Cell(41,$altura, "$".number_format($row1[3],2,',','.').' ',1,1,'R',1,'',0);//valor
 
+			$height = $pdf->getNumLines($row1[1]) * 6;
+
+			$pdf->SetX(15);
+			$pdf->MultiCell(25,$height,"$row1[0]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(45,$height,"$row1[1]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(40,$height,"$row1[4]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(40,$height,"$row1[5]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(33,$height,"$row1[6]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(20,$height,"$row1[2]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(41,$height,"$".number_format($row1[3], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->Ln();
 		}
 	}
-	$pdf->ln(12);
+	$pdf->ln();
 	$v = $pdf->gety();
-	if($v >= 251){ 
+	if($v >= 150){ 
 		$pdf->AddPage();
 	}
 	$pdf->SetFont('helvetica','',12);
@@ -258,15 +261,15 @@ EOD;
 	
 	$fulanito3 = $row[0];
 	$cargof3 = $row[1];
-	$pdf->ln(16);
+	$pdf->ln();
 	if($contador>2){
-		$pdf->ln(20);
+		$pdf->ln();
 	}
 	
 	$v = $pdf->gety();
-	if($v>=170){ 
-		$pdf->AddPage();
-		$pdf->ln(20);
+	if($v>=160){ 
+		// $pdf->AddPage();
+		$pdf->ln();
 		$v=$pdf->gety();
 	}
 	if ($row1[2] == 1) {

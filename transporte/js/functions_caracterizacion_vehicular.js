@@ -9,13 +9,29 @@ var app = new Vue({
             txtNombre:"",
             arrSearch:[],
             arrSearchCopy:[],
-            txtSearch:"",
+            strBuscar:"",
             txtResultados:0,
             arrConsecutivos:[],
             txtEstado:"",
             opcion:0,
+            arrTipos:[],
+            arrClases:[],
+            arrClasesCopy:[],
             arrMarcas:[],
+            arrMarcasCopy:[],
+            arrLineas:[],
+            arrLineasCopy:[],
+            arrBotones:[],
+            arrData:[],
             selectMarca:"",
+            selectTipo:"",
+            selectClase:"",
+            selectLinea:"",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
             arrOpciones:{
                 1:"trans-caracterizacion-servicio-editar",
                 2:"trans-caracterizacion-clase-editar",
@@ -40,7 +56,7 @@ var app = new Vue({
         }else if(intPageVal == 3){
             this.getSearch();
         }
-        if(this.opcion == 11){
+        if(this.opcion == 11 || this.opcion == 9){
             this.getData();
         }
     },
@@ -51,10 +67,12 @@ var app = new Vue({
             formData.append("opcion",this.opcion);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrMarcas = objData;
+            this.arrTipos = objData.tipos;
+            this.arrClases = objData.clases;
+            this.arrMarcas = objData.marcas;
         },
         getEdit:async function(){
-            if(this.opcion == 11){
+            if(this.opcion == 11 || this.opcion == 9){
                 await this.getData();
             }
             const codigo = new URLSearchParams(window.location.search).get('id');
@@ -69,20 +87,58 @@ var app = new Vue({
                 this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
+                this.selectTipo = objData.data.tipo_id;
+                this.changeFiltro('tipo');
+                this.selectClase = objData.data.clase_id;
+                this.changeFiltro('clase');
                 this.selectMarca = this.opcion == 11 ? objData.data.marca_id : "";
             }else{
                 window.location.href=app.arrOpciones[app.opcion]+'?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        changeFiltro:function(tipo="marca"){
+            if(tipo=="marca"){
+                this.selectLinea ="";
+                this.arrLineasCopy = [...this.arrLineas.filter(function(e){return e.marca_id == app.selectMarca})];
+            }else if(tipo=="clase"){
+                this.selectMarca ="";
+                this.selectLinea ="";
+                this.arrLineasCopy = [];
+                this.arrMarcasCopy = [...this.arrMarcas.filter(function(e){return e.clase_id == app.selectClase})];
+            }else if(tipo=="tipo"){
+                this.selectClase ="";
+                this.selectMarca ="";
+                this.selectLinea ="";
+                this.arrLineasCopy = [];
+                this.arrMarcasCopy = [];
+                this.arrClasesCopy = [...this.arrClases.filter(function(e){return e.tipo_id == app.selectTipo})];
+            }
+        },
+        getSearch:async function(intPagina=1){
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
+            formData.append("buscar",this.strBuscar);
             formData.append("opcion",this.opcion);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("tipo",this.selectTipo);
+            formData.append("clase",this.selectClase);
+            formData.append("marca",this.selectMarca);
+            formData.append("linea",this.selectLinea);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         save:async function(){
             if(this.txtNombre==""){
@@ -90,8 +146,14 @@ var app = new Vue({
                 return false;
             }
             if(this.opcion == 11){
-                if(this.selectMarca==""){
-                    Swal.fire("Atención!","Debe seleccionar la marca.","warning");
+                if(this.selectMarca=="" || this.selectTipo=="" || this.selectClase==""){
+                    Swal.fire("Atención!","Debe seleccionar el tipo, clase y marca.","warning");
+                    return false;
+                }
+            }
+            if(this.opcion == 9){
+                if(this.selectTipo=="" || this.selectClase==""){
+                    Swal.fire("Atención!","Debe seleccionar el tipo y clase.","warning");
                     return false;
                 }
             }
@@ -110,6 +172,8 @@ var app = new Vue({
                     formData.append("action","save");
                     formData.append("nombre",app.txtNombre);
                     formData.append("opcion",app.opcion);
+                    formData.append("tipo",app.selectTipo);
+                    formData.append("clase",app.selectClase);
                     formData.append("marca",app.selectMarca);
                     formData.append("consecutivo",app.txtConsecutivo);
                     app.isLoading = true;
@@ -131,16 +195,6 @@ var app = new Vue({
                 }
             });
         },
-        search:function(){
-            let search = this.txtSearch.toLowerCase();
-            if(this.opcion == 11){
-                this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search)
-                    || e.marca.toLowerCase().includes(search))];
-            }else{
-                this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-            }
-            this.txtResultados = this.arrSearchCopy.length;
-        },
         changeStatus:function(item){
             Swal.fire({
                 title:"¿Estás segur@ de cambiar el estado?",
@@ -161,16 +215,13 @@ var app = new Vue({
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        let index = app.arrSearch.findIndex(e => e.id == item.id);
-                        app.arrSearch[index].estado = item.estado =='S' ? 'N' : 'S';
-                        app.arrSearch[index].is_status = app.arrSearch[index].estado =='S' ? 1 : 0;
-                        app.search();
+                        app.getSearch(app.intPagina);
                         Swal.fire("Estado actualizado","","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.search();
+                    app.getSearch(app.intPagina);
                 }
             });
 

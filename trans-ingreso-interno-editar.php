@@ -94,7 +94,7 @@
                             <div class="form-control" >
                                 <label class="form-label">Estado:</label>
                                 <div>
-                                    <span class="badge" :class="recibo.estado == 'S' ? 'badge-success' : 'badge-danger'">{{recibo.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                    <span class="badge" :class="[recibo.estado == 'S' ? 'badge-success' : recibo.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{recibo.estado == 'S' ? 'Activo' : recibo.estado == 'P' ? 'Pagado' : recibo.estado == 'R' ? 'Reversado' : 'Anulado'}}</span>
                                 </div>
                             </div>
                         </div>

@@ -62,6 +62,8 @@
                             <li onclick="window.location.href='trans-caracterizacion-publico-buscar'">Tipo de público</li>
                             <li onclick="window.location.href='trans-caracterizacion-carroceria-buscar'">Carrocería</li>
                             <li onclick="window.location.href='trans-caracterizacion-cilindraje-buscar'">Cilindraje</li>
+                            <li onclick="window.location.href='trans-caracterizacion-marca-buscar'">Marcas</li>
+                            <li onclick="window.location.href='trans-caracterizacion-linea-buscar'">Líneas</li>
                         </ol>
                     </div>
                 </div>

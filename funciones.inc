@@ -4,6 +4,13 @@
 	$url2 =$_SERVER["PHP_SELF"];
 
 //****** BLOQUEOS USUARIO Y PERIODOS
+	function getNotificacionEmbargo($strDocumento){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sql = "SELECT * FROM teso_notificacion_embargo WHERE cedula = '$strDocumento' ORDER BY id DESC";
+		$request = mysqli_query($linkbd,$sql)->fetch_assoc();
+		return $request;
+	}
     function validarComision($strDocumento){
         $flag = false;
         $linkbd = conectar_v7();
