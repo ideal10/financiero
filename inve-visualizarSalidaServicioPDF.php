@@ -222,7 +222,7 @@ EOD;
 			$pdf->Ln();
 		}
 	}
-	$pdf->ln(12);
+	$pdf->ln();
 	$v = $pdf->gety();
 	if($v >= 150){ 
 		$pdf->AddPage();
@@ -261,15 +261,15 @@ EOD;
 	
 	$fulanito3 = $row[0];
 	$cargof3 = $row[1];
-	$pdf->ln(16);
+	$pdf->ln();
 	if($contador>2){
-		$pdf->ln(20);
+		$pdf->ln();
 	}
 	
 	$v = $pdf->gety();
 	if($v>=160){ 
-		$pdf->AddPage();
-		$pdf->ln(20);
+		// $pdf->AddPage();
+		$pdf->ln();
 		$v=$pdf->gety();
 	}
 	if ($row1[2] == 1) {
