@@ -102,9 +102,7 @@
                             <div class="form-control">
                                 <label class="form-label">Estado:</label>
                                 <div>
-                                    <span class="badge" :class="[txtStatus == 'S' ? 'badge-success' : txtStatus == 'P' ? 'badge-primary' :'badge-danger']">
-                                        {{ txtStatus == 'S' ? 'Activo' : txtStatus == 'P' ? 'Pagado' :'Reversado' }}
-                                    </span>
+                                    <span class="badge" :class="[txtStatus == 'S' ? 'badge-success' : txtStatus == 'P' ? 'badge-primary' : 'badge-danger']">{{txtStatus == 'S' ? 'Activo' : txtStatus == 'P' ? 'Pagado' : txtStatus == 'R' ? 'Reversado' : 'Anulado'}}</span>
                                 </div>
                             </div>
                         </div>

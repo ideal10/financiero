@@ -1,7 +1,6 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../../tcpdf/tcpdf_include.php';
     require_once '../../tcpdf/tcpdf.php';
     session_start();
     /*ini_set('display_errors', '1');
@@ -186,7 +185,12 @@
 			$this->ln(12);
 			//**********************************************************
             if(ESTADO=="R"){
-                $img_file = "../../../assets/img/reversado.png";
+                $img_file = "../../assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }else if(ESTADO == "N"){
+                $img_file = "../../assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
