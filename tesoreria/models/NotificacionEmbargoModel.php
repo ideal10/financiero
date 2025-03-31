@@ -45,7 +45,7 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM teso_notificacion_embargo WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
-            $request['tercero'] = getTercero($request['cedula']);
+            if(!empty($request)){$request['tercero'] = getTercero($request['cedula']);}
             return $request;
         }
         public function selectSearch(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strTercero){
