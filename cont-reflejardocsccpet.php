@@ -62,6 +62,7 @@
 											<li onClick="location.href='cont-trasladosreflejar.php'" class="mgbt3">Traslados Bancarios</li>
 											<li onClick="location.href='cont-liquidar-bienesyservicios-reflejar.php'" class="mgbt3">Traslados Bancarios</li>
 											<li onClick="location.href='teso-liquidabienesserviciosreflejar.php'" class="mgbt3">Liquidar Bienes y Servicios</li>
+											<li onClick="location.href='teso-IngresosBienesServiciosreflejar.php'" class="mgbt3">Ingresos Bienes y Servicios</li>
 										</td>
 									</tr>
 								</table>
