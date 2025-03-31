@@ -6,8 +6,8 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 
-$linkbd_v7 = conectar_v7();
-$linkbd_v7->set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
