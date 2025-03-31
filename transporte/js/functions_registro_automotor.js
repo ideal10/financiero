@@ -6,7 +6,7 @@ var app = new Vue({
         return {
             /* general */
             isLoading: false,
-            tabs: '2',
+            tabs: '1',
             /* Datos Basicos */
             dateTramite: new Date().toISOString().split("T")[0],
             placa: '',
