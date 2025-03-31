@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+
     require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -25,6 +28,8 @@
             }
         }
         public function selectData($search){
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+
             $sql="SELECT
             p.id,p.codigo_catastro,
             p.main_propietario as ord,p.total as tot,
@@ -40,9 +45,18 @@
                     SELECT MAX(vigencia) FROM predio_avaluos
                     )
             ) pa ON p.id = pa.predio_id
-            WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
-            OR pp.nombre_propietario like '$search%') GROUP BY p.id;";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            WHERE (p.codigo_catastro like '?%' OR pp.documento like '?%'
+            OR pp.nombre_propietario like '?%') GROUP BY p.id";
+
+            $stmt = $tenant_db->prepare($sql);
+            $stmt->bind_param('sss', $search, $search, $search); 
+            if (! $stmt->execute()) {
+                echo($tenant_db->error);
+            }
+            $result = $stmt->get_result();
+            $request = $result->fetch_assoc();
+
+            //$request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
 
             $sql_info = "SELECT
             tp.direccion,tp.hectareas as ha,
@@ -55,9 +69,18 @@
             LEFT JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
             LEFT JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
             LEFT JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE tp.predio_id = '$request[id]' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = '$request[id]')
+            WHERE tp.predio_id = '?' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = '?')
             GROUP BY tp.predio_id";
-            $request_info = mysqli_query($this->linkbd,$sql_info)->fetch_assoc();
+            
+            $stmt = $tenant_db->prepare($sql_info);
+            $stmt->bind_param('s', $request['id']);
+            if (! $stmt->execute()) {
+                echo($tenant_db->error);
+            }
+            $result_info = $stmt->get_result();
+            $request_info = $result_info->fetch_assoc();
+
+            //$request_info = mysqli_query($this->linkbd,$sql_info)->fetch_assoc();
 
             $request['direccion'] = $request_info['direccion'];
             $request['ha'] = $request_info['ha'];
