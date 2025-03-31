@@ -344,9 +344,31 @@
             }
             return $arrRecibo;
         }
-        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
-            $this->strFecha = $strFecha;
-            $this->strFechaFinal = $strFechaFinal;
+        public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal,string $search,$strSearchIngresos,$estado_actual){
+            $limit = $txt_fecha = $txt_search = $inicio = $txt_valorIngreso= $txtestado_actual ="";
+
+            $inicio = ($pagina_actual - 1) * $limite_pagina;
+
+            if ($limite_pagina != "") {
+                $limit = "LIMIT $inicio, $limite_pagina";
+            }
+
+            if ($strFecha != "" && $strFechaFinal != "") {
+                $txt_fecha = "AND tr.fecha BETWEEN '$strFecha' AND '$strFechaFinal' ";
+            }
+
+            if ($search != "") {
+                $txt_search = "AND tr.id_recibos = '$search' OR tsr.concepto LIKE '%$search%' OR tsr.tercero = '$search' ";
+            }
+
+            if ($strSearchIngresos != ""){
+                $txt_valorIngreso = "AND tr.valor = $strSearchIngresos";
+            }
+            if ($estado_actual != ""){
+                $txtestado_actual = "AND tr.estado = '$estado_actual'";
+            }
+    
+
             $sql = "SELECT tr.id_recibos,
             tr.id_recaudo,
             DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
@@ -356,10 +378,11 @@
             tr.estado
             FROM tesosinreciboscaja tr
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
-            WHERE tr.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal'
-            AND tr.tipo_mov='101'
-            ORDER BY tr.id_recibos DESC";
+            WHERE tr.tipo_mov='101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY tr.id_recibos DESC $limit";
+            //dep($sql);exit;
             $request = $this->select_all($sql);
+
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
@@ -367,7 +390,17 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                 }
             }
-            return $request;
+
+            $sql_total = "SELECT COUNT(*) AS total
+            FROM tesosinreciboscaja tr
+            INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+            WHERE tr.tipo_mov='101' $txt_fecha $txt_search";
+            $total_registros = $this->select($sql_total)["total"];
+            
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            return array("data"=>$request,"total"=>$totalPages);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

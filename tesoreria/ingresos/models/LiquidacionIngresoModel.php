@@ -256,14 +256,42 @@
             }
             return $request;
         }
-        public function selectSearch(string $strFecha, string $strFechaFinal,string $search){
-            $this->strFecha = $strFecha;
-            $this->strFechaFinal = $strFechaFinal;
-            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesosinrecaudos
-            WHERE fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
-            AND (tercero like '$search%' OR concepto like '$search%' OR id_recaudo like '$search%')
-            ORDER BY id_recaudo DESC";
+        public function selectSearch($limite_pagina, $pagina_actual,string $strFecha, string $strFechaFinal,string $search, $strSearchIngresos, $estado_actual){
+            $limit = $txt_fecha = $txt_search = $inicio = $txt_valorIngreso =$txtestado_actual= "";
+
+            $inicio = ($pagina_actual - 1) * $limite_pagina;
+           
+
+            if ($limite_pagina != "") {
+                $limit = "LIMIT $inicio, $limite_pagina";
+            }
+
+            if ($strFecha != "" && $strFechaFinal != "") {
+                $txt_fecha = "AND fecha BETWEEN '$strFecha' AND '$strFechaFinal' ";
+            }
+
+            if ($search != "") {
+                $txt_search = "AND id_recaudo = '$search' OR concepto LIKE '%$search%' OR tercero = '$search' ";
+            }
+
+            if ($strSearchIngresos != ""){
+                $txt_valorIngreso = "AND valortotal = $strSearchIngresos";
+            }
+            if ($estado_actual != ""){
+                $txtestado_actual = "AND estado = '$estado_actual'";
+            }
+
+            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
+            concepto,
+            valortotal,
+            tercero,
+            estado
+            FROM tesosinrecaudos
+            WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY id_recaudo DESC $limit";
+            //dep($sql);
             $request = $this->select_all($sql);
+            //dep($request);exit;
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
@@ -271,7 +299,17 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
                 }
             }
-            return $request;
+
+            $sql_total = "SELECT COUNT(*) AS total
+            FROM tesosinrecaudos
+            WHERE tipo_mov='101' $txt_fecha $txt_search";
+            $total_registros = $this->select($sql_total)["total"];
+            
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+
+            return array("data"=>$request,"total"=>$totalPages);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

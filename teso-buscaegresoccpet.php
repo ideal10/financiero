@@ -86,7 +86,7 @@
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
+        <span id="S"></span>
         <table>
             <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("teso");?></tr>

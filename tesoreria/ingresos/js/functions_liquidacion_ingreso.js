@@ -1,4 +1,4 @@
-const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
+    const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
 const URLEXPORT ='tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php';
 var app = new Vue({
     el:"#myapp",
@@ -11,8 +11,11 @@ var app = new Vue({
             isModalRev:false,
             isFuente: false,
             txtSearch:"",
-            txtSearchTercero:"",
+            // VARIABLE BUSQUEDA POR INGRESO
+            searchIngreso:"",
             txtSearchIngreso:"",
+            //------------------------------
+            txtSearchTercero:"",
             txtSearchFuente:"",
             txtSearchRev:"",
             txtResultados:0,
@@ -52,6 +55,16 @@ var app = new Vue({
             arrExportData:[],
 
             selectMedioPago: '',
+
+            /* variables paginacion */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+
+            estado: "",
         }
     },
     mounted() {
@@ -123,19 +136,29 @@ var app = new Vue({
                 window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina = 1){
+            this.paginaActual = intPagina;
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("search",this.txtSearch);
-            this.isLoading = true;
+            formData.append("searchIngreso",this.txtSearchIngreso);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            formData.append("estado_actual",this.estado);
+
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
+            this.arrSearchData = objData.data;
             this.txtResultados = this.arrSearchData.length;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
         },
+
         editItem:function(id){
             window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+id;
         },
@@ -194,6 +217,7 @@ var app = new Vue({
                 this.objRev = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",concepto:"",valor:""};
             }
         },
+
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
@@ -407,5 +431,14 @@ var app = new Vue({
             }
             window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+id;
         },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
     },
+
+    
 })

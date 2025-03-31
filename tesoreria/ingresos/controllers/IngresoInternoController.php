@@ -141,8 +141,27 @@
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strSearch = strClean($_POST['search']);
-                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                    $strSearchIngresos = strClean($_POST['searchIngreso']);
+                    $strSearchIngresos=str_replace('.','', strval($strSearchIngresos));  
+                    filter_var($strSearchIngresos,FILTER_SANITIZE_STRING) ? floatval($strSearchIngresos) : $strSearchIngresos;
+                    $limite_pagina = $_POST["limite_pagina"];
+                    $pagina_actual = $_POST["pagina_actual"];
+                    $estado_actual = $_POST["estado_actual"];
+                    $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$strSearchIngresos,$estado_actual);
+                    
+                    $total_paginas = $request['total'];
+                    $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                    if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                        $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                    }
+                    $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+
+                    $arrResponse = array(
+                        "data" => $request["data"],
+                        "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                    );
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
