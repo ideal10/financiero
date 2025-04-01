@@ -47,7 +47,7 @@
 
             foreach ($data as &$d) {
                 $dataRet = [];
-                $sql_det = "SELECT ret.codigo, ret.nombre, orden.porcentaje, orden.valor FROM tesoordenpago_retenciones AS orden INNER JOIN tesoretenciones AS ret ON orden.id_retencion = ret.id WHERE orden.id_orden = $d[consecutivo]";
+                $sql_det = "SELECT ret.codigo, ret.nombre, orden.porcentaje, orden.valor, orden.base FROM tesoordenpago_retenciones AS orden INNER JOIN tesoretenciones AS ret ON orden.id_retencion = ret.id WHERE orden.id_orden = $d[consecutivo]";
                 $retenciones = $this->select_all($sql_det);
 
                 foreach ($retenciones as $ret) {
@@ -55,7 +55,8 @@
                         "codigo" => $ret["codigo"],
                         "nombre" => $ret["nombre"],
                         "porcentaje" => $ret["porcentaje"],
-                        "valor" => $ret["valor"]
+                        "valor" => $ret["valor"],
+                        "base" => $ret["base"]
                     ];
 
                     array_push($dataRet, $arrTemp);
