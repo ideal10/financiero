@@ -592,10 +592,11 @@
 							mysqli_query($linkbd,$sqlr);
 						}
 						for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
-							$sqlrt = "SELECT id_retencion FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '".$_POST['ddestipo'][$x]."'";
-							$resrt = mysqli_query($linkbd,$sqlrt);
-							$rowrt = mysqli_fetch_row($resrt);
-							$verificareten = $rowrt [0];
+							//$sqlrt = "SELECT id_retencion FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '".$_POST['ddestipo'][$x]."'";
+							//$resrt = mysqli_query($linkbd,$sqlrt);
+							//$rowrt = mysqli_fetch_row($resrt);
+							//$verificareten = $rowrt [0];
+							$verificareten = '';
 							if($verificareten == ''){
 								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '".$_POST['ddescuentos'][$x]."' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
