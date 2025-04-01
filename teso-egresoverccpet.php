@@ -614,6 +614,7 @@ if ($_POST['oculto'] == '2') {
                     <table class="inicio" style="overflow:scroll">
                         <tr>
                             <td class="titulos">Descuento</td>
+                            <td class="titulos">Base</td>
                             <td class="titulos">%</td>
                             <td class="titulos">Valor</td>
 
@@ -632,11 +633,13 @@ if ($_POST['oculto'] == '2') {
 									<input type='hidden' name='dndescuentos[]' value='$row2[2]'/ >
 									<input type='hidden' name='ddescuentos[]' value='$row[0]'/>
 									<input type='hidden' name='dporcentajes[]' value='$row[2]'/>
+									<input type='hidden' name='dbase[]' value='$row[7]'/>
 									<input type='hidden' name='ddesvalores[]' value='$row[3]'/>
 									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td>$row2[2]</td>
+                                        <td style='text-align:right;'>$ ". number_format($row[7],2)."</td>
 										<td style='text-align:right;'>$row[2] %</td>
-										<td style='text-align:right;'>$ $row[3]</td>
+										<td style='text-align:right;'>$ ". number_format($row[3],2) ."</td>
 									</tr>";
                             //echo "<td class='saludo2'><input name='ddesvalores[]' value='".$_POST[ddesvalores][$x]."' type='text' size='15'></td><td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
                             $totaldes = $totaldes + $row[3];
