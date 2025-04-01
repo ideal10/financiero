@@ -195,7 +195,7 @@
                         $_POST['fuentes'][] = $rowDet[6];
                     }
 
-					$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'R%'";
+					$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'RN'";
                     $resDet = mysqli_query($linkbd, $sqlDet);
                     while ($rowDet = mysqli_fetch_row($resDet)) {
                         
