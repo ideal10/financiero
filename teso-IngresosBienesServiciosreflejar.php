@@ -213,17 +213,6 @@
                         $_POST['fuentes2'][] = $rowDet[6];
                     }
 
-					$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'RN'";
-                    $resDet = mysqli_query($linkbd, $sqlDet);
-                    while ($rowDet = mysqli_fetch_row($resDet)) {
-                        
-                        $_POST['ddescuentos'][] = $rowDet[0];
-                        $_POST['dndescuentos'][] = $rowDet[1];
-                        $_POST['ddesvalores'][] = $rowDet[4];
-                        $_POST['ccs2'][] = $rowDet[5];
-                        $_POST['fuentes2'][] = $rowDet[6];
-                    }
-
 					$sqld = "SELECT ingreso, valor, cc, fuente, iva FROM tesobienesservicios_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
 					$resd = mysqli_query($linkbd,$sqld);
 					while ($rowd = mysqli_fetch_row($resd)){
@@ -583,7 +572,7 @@
 							$valdescuento = isset($_POST['ddesvalores']) ? array_reduce($_POST['ddesvalores'], function($carry, $item) {
 								return $carry + (is_numeric($item) ? (float)$item : 0);
 							}, 0) : 0;
-							$valorconta = $_POST['dvalores'][$x] - abs($valdescuento) + $_POST['retencionesAB'] - $_POST['retegeneral'];
+							$valorconta = $_POST['dvalorestt'][$x] - abs($valdescuento) + $_POST['retencionesAB'] - $_POST['retegeneral'];
 							
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
