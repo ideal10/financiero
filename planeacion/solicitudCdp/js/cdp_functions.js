@@ -588,6 +588,27 @@ var app = new Vue({
         },
 
         addDet() {
+            // Validar que los datos no estén ya en el arrayDetalles
+            const existe = this.arrayDetalles.some(detalle => 
+                detalle.tipoPresupuesto === this.tipoPresupuesto &&
+                detalle.codDependencia === this.codDependencia.codigo &&
+                detalle.medioPago === this.medioPago &&
+                detalle.vigGasto === this.vigGasto.codigo &&
+                detalle.cuenta === this.cuenta &&
+                detalle.codFuente === this.codFuente &&
+                detalle.cpc === this.cpc &&
+                detalle.codIndicador === this.codIndicador &&
+                detalle.bpin === this.codBpin &&
+                detalle.codSectorial === this.codigoSectorial &&
+                detalle.codGastoSectorial === this.codGastoSectorial &&
+                detalle.codPoliticaPublica === this.codPoliticaPublica
+            );
+
+            if (existe) {
+                Swal.fire("Atención!", "Este detalle ya ha sido agregado", "warning");
+                return false;
+            }
+
             if (this.tipoPresupuesto == "") {
                 return false;
             }
