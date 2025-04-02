@@ -609,7 +609,7 @@
         $res = mysqli_query($linkbd,$sql);
         while($row = mysqli_fetch_row($res))
         {
-            $credito += $row[0] + $row[1] + $row[2] + $row[3] + $row[8] + $row[9] + $row[10] + $row[11] + $row[12] + $row[14] + $row[15] + $row[16] + $row[17];
+            $credito += $row[0] + $row[1] + $row[2] + $row[3] + $row[8] + $row[9] + $row[10] + $row[11] + $row[12] + $row[14] + $row[15] + $row[16] + $row[17] + $row[18];
             $debito += $row[4] + $row[5] + $row[6] + $row[7] + $row[13];
         }
 
