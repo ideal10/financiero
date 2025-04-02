@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class ingresosModel extends Mysql{
 
         function __construct(){
@@ -56,14 +56,14 @@
                     VALUES (?,?,?,?,?,?,?,?,?,?)";
                     $arrData = [
                         $id,
-                        $idConcepto."-",
+                        $idConcepto,
                         '4',
                         $tipoConcepto,
                         $porcentaje,
                         $nroCuenta,
                         $clasificador,
                         'S',
-                        $fuente,
+                        $fuente != "" ? $fuente :"",
                         $seccion
                     ];
                     $request = intval($this->insert($sql,$arrData));
