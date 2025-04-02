@@ -1,5 +1,9 @@
 <?php
-    require __DIR__ . '/vendor/autoload.php';
+    require_once '../../../Librerias/vendor/autoload.php';
+    require '../../../vendor/autoload.php';
+
+    use Laravel\Route;
+    use Laravel\DB;
 
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
@@ -39,7 +43,7 @@
         }
         public function selectData($search) {
             $search = "%$search%";
-            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
         
             // Main query
             $sql = "SELECT
@@ -125,7 +129,7 @@
             return $properties;
         }
         public function selectPropietarios($id, $fecha) {
-            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
             
             // Remove quotes around the parameter placeholder
             $sql = "SELECT nombre_propietario as nombre, documento, orden
