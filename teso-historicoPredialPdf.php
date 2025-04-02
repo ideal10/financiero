@@ -112,8 +112,9 @@
             $stmt->close();
             
             // Return all properties or just the first one if that's what you need
-            return $properties;
+            return $properties[0] ?? null;
         }
+
         public function selectDetalle($cedula){
             $sql = "SELECT t.idpredial,t.estado,td.vigliquidada,DATE_FORMAT(t.fecha,'%d/%m/%Y') as fechali,
             td.avaluo,td.tasav,td.predial,td.intpredial,td.bomberil,td.intbomb,
