@@ -126,7 +126,7 @@
             $stmt->close();
             
             // Return all properties or just the first one if that's what you need
-            return $properties;
+            return $properties[0] ?? null;
         }
         public function selectPropietarios($id, $fecha) {
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
