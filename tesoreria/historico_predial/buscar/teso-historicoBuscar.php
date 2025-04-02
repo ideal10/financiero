@@ -134,7 +134,7 @@
             // Remove quotes around the parameter placeholder
             $sql = "SELECT nombre_propietario as nombre, documento, orden
                     FROM predio_propietarios 
-                    WHERE predio_id = ? AND YEAR(created_at) = ? 
+                    WHERE predio_id = ? AND YEAR(updated_at) = ? 
                     ORDER BY orden ASC";
             
             $stmt = $tenant_db->prepare($sql);
