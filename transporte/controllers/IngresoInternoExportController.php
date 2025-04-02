@@ -117,7 +117,7 @@
                         }
                         $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
                     }
-                    
+
                     // Convertir el array agrupado a un array indexado
                     $arrDetAgrupado = array_values($agrupadoPorCodigo);
 
@@ -263,6 +263,11 @@
                 $this->SetAlpha(1);
             }else if(ESTADO == "N"){
                 $img_file = "../../assets/img/anulado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }else{
+                $img_file = "../../assets/img/pagado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
