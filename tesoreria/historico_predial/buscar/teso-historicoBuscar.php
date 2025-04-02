@@ -38,6 +38,8 @@
             die();
         }
         public function selectData($search){
+            $search = "%$search%";
+            
             $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
             $sql="SELECT
