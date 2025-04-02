@@ -10,6 +10,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
+$sql = "select * from tesoordenpago where id_orden='$_POST[orden]' and estado='S' and tipo_mov='201' ";
+$request = mysqli_query($linkbd,$sql)->fetch_assoc();
+$arrNotificacion = getNotificacionEmbargo($request['tercero']);
+if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -38,7 +42,7 @@ date_default_timezone_set("America/Bogota");
             else {
                 switch (_num) {
 
-                    case '1': document.getElementById('ventana2').src = "ordenpago-ventana1.php?vigencia=" + document.form2.vigencia.value; break;
+                    case '1': document.getElementById('ventana2').src = "ordenpago-ventana2.php?vigencia=" + document.form2.vigencia.value; break;
                     case '2': document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C"; break;
                     case '3':
 
@@ -1136,8 +1140,7 @@ date_default_timezone_set("America/Bogota");
 						while ($r = mysqli_fetch_row($res1)) {
 							$_POST['egreso'] = $r[0] + 1;
 						}
-                        $arrNotificacion = getNotificacionEmbargo($_POST['tercero']);
-                        if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
+
                         $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
 
                         if (!mysqli_query($linkbd, $sqlr)) {
