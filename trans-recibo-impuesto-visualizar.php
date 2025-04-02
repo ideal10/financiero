@@ -80,7 +80,7 @@
 
                     <div class="d-flex">
                         <div class="form-control w-25">
-                            <label class="form-label" for="">Código:</label>
+                            <label class="form-label m-0" for="">Código:</label>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                                 <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
@@ -108,7 +108,7 @@
                         </div>
 
                         <div class="form-control justify-between">
-                            <label class="form-label m-0" for=""></label>
+                            <label></label>
                             <input type="text" v-model="propietarioName" disabled>
                         </div>
                     </div>
