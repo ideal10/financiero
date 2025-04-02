@@ -84,12 +84,20 @@
 
                     <div class="d-flex">
                         <div class="form-control w-25">
-                            <label class="form-label m-0" for="">Fecha<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label" for="">Código:</label>
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+                                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                            </div>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Fecha</label>
                             <input type="date" class="text-center" v-model="fecha" disabled>
                         </div>
 
                         <div class="form-control w-25">
-                            <label class="form-label m-0" for="">N° liquidación<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">N° liquidación</label>
                             <input type="text"  class = "text-center" v-model="liquidacion_id" disabled>
                         </div>
 
@@ -116,14 +124,14 @@
                         </div>
 
                         <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Medio de pago</label>
                             <select v-model="medioPago" disabled>
                                 <option value="banco">Banco</option>
                             </select>
                         </div>
 
                         <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Cuenta<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Cuenta</label>
                             <input type="text"  v-model="cuentaBancaria" disabled>
                         </div>
 
@@ -134,7 +142,7 @@
                     </div>
                     <div class="d-flex">
                         <div class="form-control">
-                            <label class="form-label m-0" for="">Detalle de recuado<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Detalle de recuado</label>
                             <textarea v-model="detalleRecaudo" disabled></textarea>
                         </div>
                     </div>
