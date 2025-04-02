@@ -72,7 +72,7 @@
                 END AS nombre
             FROM teso_notificacion_embargo te
             INNER JOIN terceros tr ON tr.cedulanit = te.cedula
-            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '$strTercero%'
+            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '%$strTercero%'
             AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND te.id LIKE '$strCodigo%'
             AND te.concepto LIKE '$strBuscar%'
             ORDER BY id DESC $limit";
@@ -80,7 +80,7 @@
             $sqlTotal = "SELECT count(*) as total
             FROM teso_notificacion_embargo te
             INNER JOIN terceros tr ON tr.cedulanit = te.cedula
-            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '$strTercero%'
+            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '%$strTercero%'
             AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND te.id LIKE '$strCodigo%'
             AND te.concepto LIKE '$strBuscar%'";
 
