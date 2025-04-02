@@ -269,7 +269,7 @@ while ($con < count($_POST['dcuenta'])) {
     $con = $con + 1;
 
 }
-$pdf->ln(1);
+$pdf->ln(4);
 $pdf->SetFont('helvetica', 'B', 7);
 $pdf->Cell(223, 5, 'SON: ' . strtoupper($_POST['letras'] . " M/CTE"), 'T', 0, 'L');
 $pdf->SetFont('helvetica', '', 7);
