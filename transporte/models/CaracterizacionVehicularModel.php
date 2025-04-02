@@ -94,7 +94,8 @@
                 WHERE cl.id LIKE '$this->intClase%' AND ma.id LIKE '$this->intMarca%' AND ti.id LIKE '$this->intTipo%'
                 AND (cl.nombre LIKE '$this->strBuscar%' OR ti.nombre LIKE '$this->strBuscar%' OR ma.nombre LIKE '$this->strBuscar%')";
             }else{
-                $sql = "SELECT * FROM $this->strTabla ORDER BY id DESC";
+                $sql = "SELECT * FROM $this->strTabla WHERE nombre LIKE '$this->strBuscar%' ORDER BY id DESC $limit";
+                $sqlTotal = "SELECT count(*) as total FROM $this->strTabla ma WHERE nombre LIKE '$this->strBuscar%'";
             }
             $totalRecords = $this->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
