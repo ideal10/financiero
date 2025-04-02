@@ -32,7 +32,7 @@
                 $request = $this->selectData($search);
                 if(!empty($request)){
                     $detalle = $this->selectDetalle($request['codigo_catastro']);
-                    $propietarios = $this->selectPropietarios($request['id'],$request['created_at']);
+                    $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
                     $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 }else{
                     $arrResponse = array("status"=>false);
@@ -128,13 +128,13 @@
             // Return all properties or just the first one if that's what you need
             return $properties[0] ?? null;
         }
-        public function selectPropietarios($id, $fecha) {
+        public function selectPropietarios($id, $year) {
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
             
             // Remove quotes around the parameter placeholder
             $sql = "SELECT nombre_propietario as nombre, documento, orden
                     FROM predio_propietarios 
-                    WHERE predio_id = ? AND created_at = ? 
+                    WHERE predio_id = ? AND YEAR(created_at) = ? 
                     ORDER BY orden ASC";
             
             $stmt = $tenant_db->prepare($sql);
@@ -143,7 +143,7 @@
             }
             
             // Bind parameters - note the date parameter doesn't need quotes
-            $stmt->bind_param('is', $id, $fecha);
+            $stmt->bind_param('is', $id, $year);
             
             if (!$stmt->execute()) {
                 throw new Exception("Query execution failed: " . $stmt->error);
