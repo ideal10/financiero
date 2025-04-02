@@ -605,7 +605,7 @@
         $debito = 0;
         $valor = 0;
 
-        $sql = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado FROM srvfacturas WHERE num_factura = $numeroFactura AND id_servicio = $servicioId";
+        $sql = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, desincentivo FROM srvfacturas WHERE num_factura = $numeroFactura AND id_servicio = $servicioId";
         $res = mysqli_query($linkbd,$sql);
         while($row = mysqli_fetch_row($res))
         {

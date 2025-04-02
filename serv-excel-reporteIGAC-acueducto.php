@@ -88,13 +88,13 @@
         $sqlLecturaAnterior = "SELECT COALESCE(lectura_medidor, 0) AS lectura_medidor FROM srvlectura WHERE corte = $periodoId-1 AND id_cliente = $rowUsuarios[clienteId] AND id_servicio = 1";
         $rowLecturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnterior));
     
-        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
+        $sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago, desincentivo FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 1";
         $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
     
         $valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
         $valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
         $valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
-     
+        $otros_cobros = $rowFactura["desincentivo"];
         $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 1 AND version = $version LIMIT 1";
         $rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
     
@@ -193,7 +193,7 @@
         $datos[41] = $diasMora;
         $datos[42] = round($deudaAnterior, 2);
         $datos[43] = round($rowFactura["interes_mora"], 2);
-        $datos[44] = 0;
+        $datos[44] = $otros_cobros;
         $datos[45] = 0;
         $datos[46] = 0;
         $datos[47] = round($valorServicio, 2);
