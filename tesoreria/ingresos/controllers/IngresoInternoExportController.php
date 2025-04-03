@@ -118,7 +118,7 @@
                         }
                         $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
                     }
-                    
+
                     // Convertir el array agrupado a un array indexado
                     $arrDetAgrupado = array_values($agrupadoPorCodigo);
 
@@ -213,6 +213,108 @@
             }
             die();
         }
+        public function exportExcel(){
+            if(!empty($_SESSION)){
+                $arrData = json_decode($_POST['full_data'],true);
+                $objPHPExcel = new PHPExcel();
+                $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
+                    array(
+                        'alignment' => array(
+                            'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                            'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                        )
+                    )
+                );
+                $objPHPExcel->getProperties()
+                    ->setCreator("IDEAL 10")
+                    ->setLastModifiedBy("IDEAL 10")
+                    ->setTitle("Exportar Excel con PHP")
+                    ->setSubject("Documento de prueba")
+                    ->setDescription("Documento generado con PHPExcel")
+                    ->setKeywords("usuarios phpexcel")
+                    ->setCategory("reportes");
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->mergeCells('A1:G1')
+                    ->mergeCells('A2:G2')
+                    ->setCellValue('A1', 'TESORERÍA')
+                    ->setCellValue('A2', 'REPORTE COMPROBANTE DE INGRESOS');
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue('A3', 'Código')
+                    ->setCellValue('B3', 'Liquidación')
+                    ->setCellValue('C3', 'Concepto')
+                    ->setCellValue('D3', 'Fecha')
+                    ->setCellValue('E3', 'CC/NIT')
+                    ->setCellValue('F3', 'Nombre')
+                    ->setCellValue('G3', 'Total');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('C8C8C8');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1:A2")
+                    -> getFont ()
+                    -> setBold ( true )
+                    -> setName ( 'Verdana' )
+                    -> setSize ( 10 )
+                    -> getColor ()
+                    -> setRGB ('000000');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ('A1:A2')
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A3:G3")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                $borders = array(
+                    'borders' => array(
+                        'allborders' => array(
+                            'style' => PHPExcel_Style_Border::BORDER_THIN,
+                        'color' => array('argb' => 'FF000000'),
+                        )
+                    ),
+                );
+
+                $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
+
+                $objPHPExcel->getActiveSheet()->getStyle("A3:G3")->getFont()->setBold(true);
+                $row = 4;
+                foreach ($arrData as $data) {
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", $data['id_recibos'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("B$row", $data['id_recaudo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("C$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("D$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("E$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("F$row", getNombreTercero($data['tercero']), PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("G$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:G$row")->applyFromArray($borders);
+                    $row++;
+                }
+
+                $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(30);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+                //----Guardar documento----
+                header('Content-Type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment;filename="reporte_comprobante_ingresos.xlsx"');
+                header('Cache-Control: max-age=0');
+                $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                $objWriter->save('php://output');
+            }
+            die();
+        }
 
     }
     class MYPDF extends TCPDF {
@@ -299,6 +401,8 @@
         $obj = new IngresoInternoExportController();
         if($_POST['action'] == "pdf"){
             $obj->exportPdf();
+        }else if($_POST['action']=="excel"){
+            $obj->exportExcel();
         }
     }
 
