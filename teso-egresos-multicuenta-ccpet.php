@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			function funcionmensaje() {
 				var _cons = document.getElementById('egreso').value;
-				document.location.href = "teso-girarchequesver-ccpet.php?idegre=" + _cons + "&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
+				document.location.href = "teso-egresos-multicuentaver-ccpet.php?idegre=" + _cons + "&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
 			}
 			function respuestaconsulta(pregunta) {
 				switch (pregunta) {
@@ -1240,8 +1240,8 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='vcuentaAux[]' value='".$_POST['vcuentaAux'][$x]."'/>
 									<input type='hidden' name='vncuentaAux[]' value='".$_POST['vncuentaAux'][$x]."'/>
 									<input type='hidden' name='vbancoAux[]' value='".$_POST['vbancoAux'][$x]."'/>
-									<input type='hidden' name='tctaAux[]' value='".$_POST['tctaAux'][$x]."'/>
-									<input type='hidden' name='terAux[]' value='".$_POST['terAux'][$x]."'/>
+									<input type='hidden' name='vtctaAux[]' value='".$_POST['vtctaAux'][$x]."'/>
+									<input type='hidden' name='vterAux[]' value='".$_POST['vterAux'][$x]."'/>
 									<input type='hidden' name='vnumAuxx[]' value='".$_POST['vnumAuxx'][$x]."'/>
 									<input type='hidden' name='vvalorAux[]' value='".$_POST['vvalorAux'][$x]."'/>
 									<tr class='$co'>
@@ -1433,7 +1433,7 @@ date_default_timezone_set("America/Bogota");
 										$sqlr = "INSERT INTO tesoegresos_cheque (id_cheque,id_egreso,estado,motivo) VALUES ('$vartipos',$ideg,'S','')";
 										mysqli_query($linkbd, $sqlr);
 
-										$sqlr = "INSERT INTO tesoegresos_multicuentas (id_egreso, tercero, cuentabanco, banco, doc_banco, numero, valor, estado) VALUES ('".$_POST['egreso']."', '".$_POST['vterceroAux'][$x]."', '".$_POST['vcuentaAux'][$x]."', '".$_POST['vbancoAux'][$x]."', '".$_POST['tctaAux'][$x]."', '".$_POST['vnumAuxx'][$x]."', '".$_POST['vvalorAux'][$x]."', 'S')";
+										$sqlr = "INSERT INTO tesoegresos_multicuentas (id_egreso, tercero, cuentabanco, banco, doc_banco, numero, valor, estado) VALUES ('".$_POST['egreso']."', '".$_POST['vterceroAux'][$x]."', '".$_POST['vcuentaAux'][$x]."', '".$_POST['vbancoAux'][$x]."', '".$_POST['vtctaAux'][$x]."', '".$_POST['vnumAuxx'][$x]."', '".$_POST['vvalorAux'][$x]."', 'S')";
 										mysqli_query($linkbd, $sqlr);
 									}
 								}
