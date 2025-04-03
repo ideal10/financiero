@@ -61,6 +61,10 @@
                     
                     foreach ($arr_det as $key => $det) {
                 
+                         $getY = $pdf->getY();
+                        if ($getY > 240) {
+                            $pdf->AddPage();
+                        }
                         $estado = ($det["estado"] == 'S' ? 'Activo' : ($det["estado"] == 'N' ? 'Anulado' : 'Reversado'));
 
                         $height = $pdf->getNumLines($det["detalle"]) * 6;
@@ -71,10 +75,7 @@
                         $pdf->MultiCell(30,$height,"$". number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
-                        $getY = $pdf->getY();
-                        if ($getY > 210) {
-                            $pdf->AddPage();
-                        }
+                       
                     }
                 }
 
