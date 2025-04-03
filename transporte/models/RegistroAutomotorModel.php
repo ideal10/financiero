@@ -155,7 +155,7 @@
             p.nombre AS nombre_publico,
             ca.nombre AS nombre_carroceria
             FROM trans_automotores AS automotor
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
             LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
@@ -183,7 +183,7 @@
 
             $sql_total = "SELECT COUNT(*) AS total
             FROM trans_automotores AS automotor
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
             LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
@@ -243,7 +243,7 @@
             automotor.avaluo,
             automotor.factura_compra
             FROM trans_automotores AS automotor
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            LEFT JOIN terceros AS t ON t.cedulanit = automotor.propietario
             LEFT JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
@@ -318,7 +318,7 @@
             servicio.nombre AS nombre_tipo_servicio
             FROM trans_automotores_historial AS automotor
             LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            LEFT JOIN terceros AS t ON t.cedulanit = automotor.propietario
             LEFT JOIN trans_caracterizacion_tipo AS tipo ON tipo.id = automotor.tipo_id
             LEFT JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id

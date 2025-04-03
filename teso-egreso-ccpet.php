@@ -12,7 +12,9 @@ $linkbd_V7->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-
+$arrNotificacion = getNotificacionEmbargo($_POST['tercero']);
+if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
+if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -402,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 			else {
 				switch (_nomve) {
 					case "1": document.getElementById('ventana2').src = "registroccpet-ventana01.php?vigencia=" + _vaux; break;
-					case "2": document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso"; break;
+					case "2": document.getElementById('ventana2').src = "tercerosgral-ventana05.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso"; break;
 					case "3": document.getElementById('ventana2').src = "reversar-cxp.php?vigencia=" + _vaux; break;
 					case "4": document.getElementById('ventana2').src = "ventana-servicio.php?vigencia=" + _vaux; break;
 					case "5": document.getElementById('ventana2').src = "parametrizarCuentaccpet-ventana01.php?cuenta=" + _vaux + "&posicion=" + pos + "&sector=" + sector; break;
@@ -619,6 +621,7 @@ date_default_timezone_set("America/Bogota");
 			</svg>
 		</button></div>
 	<?php
+
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	//*********** cuenta origen va al credito y la destino al debito
 	$maxVersion = ultimaVersionGastosCCPET();
@@ -906,7 +909,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 			//$_POST[reado]='readonly';
 			$_POST['iva'] = 0;
 		}
-
 		if ($_POST['tipomovimiento'] == '201') {
 			?>
 			<div class="tabs" style="height:68%; width:99.7%">
@@ -2613,9 +2615,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						}
 						//*******INCIO DE TABLAS DE TESORERIA **************
 						//**** ENCABEZADO ORDEN DE PAGO
-						$arrNotificacion = getNotificacionEmbargo($_POST['tercero']);
-                        if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero:'.$arrNotificacion['concepto'].'")</script>';}
-						if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
+
 						$sqlr = "insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago) values($idcomp,'$fechaf'," . $_POST['vigencia'] . ",$_POST[rp],'','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','" . $_SESSION['nickusu'] . "','201','$_POST[medioDePago]')";
                         mysqli_query($linkbd_V7, $sqlr);
 						$idorden = mysqli_insert_id($linkbd_V7);

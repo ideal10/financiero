@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class LiquidacionIngresoModel extends Mysql{
         private $intConsecutivo;
         private $intIdComp;
@@ -49,7 +49,7 @@
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
                     $arrFuentes = [];
-                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
+                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2 || ($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 1 && $request[$i]['tipo']=="C")){
                         if($request[$i]['tipo']=="S"){
                             $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
                             $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
@@ -66,10 +66,9 @@
                             tf.cuentapres,
                             cuenta_clasificadora
                             FROM tesoingresos_det tf
-                            INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                            LEFT JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
                             WHERE codigo = '$codigo' AND estado = 'S' ";
                         }
-
                         $totalCuentas = $this->select($sqlTotalCuenta)['total'];
                         $totalFuentes = $this->select($sqlTotalFuente)['total'];
 
@@ -260,7 +259,7 @@
             $limit = $txt_fecha = $txt_search = $inicio = $txt_valorIngreso =$txtestado_actual= "";
 
             $inicio = ($pagina_actual - 1) * $limite_pagina;
-           
+
 
             if ($limite_pagina != "") {
                 $limit = "LIMIT $inicio, $limite_pagina";
@@ -304,7 +303,7 @@
             FROM tesosinrecaudos
             WHERE tipo_mov='101' $txt_fecha $txt_search";
             $total_registros = $this->select($sql_total)["total"];
-            
+
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
