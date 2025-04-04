@@ -332,6 +332,8 @@ if ($_POST['oculto'] == '2') {
             if ($_POST['medioDePago'] == '')
                 $_POST['medioDePago'] = '-1';
         }
+        $sqlr = "select * from tesoordenpago where id_orden=" . $_POST['ncomp'] . " and tipo_mov='201' ";
+        $res = mysqli_query($linkbd, $sqlr);
         $arrRequest = mysqli_fetch_assoc($res);
         $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$arrRequest[vigencia]' AND ccpetrp.consvigencia = '$arrRequest[id_rp]'";
         $intContrato = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlRp))['contrato'];
