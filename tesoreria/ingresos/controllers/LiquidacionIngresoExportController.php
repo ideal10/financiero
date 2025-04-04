@@ -1,4 +1,5 @@
 <?php
+    require '../../../comun.inc';
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../tcpdf/tcpdf_include.php';
@@ -101,6 +102,65 @@
                         $pdf->SetTextColor(0,0,0);
                         $pdf->MultiCell(40,4,formatNum($arrData['valortotal']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
+
+                    $linkbd = conectar_v7();
+	                $linkbd -> set_charset("utf8");
+
+                    $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '26' AND numerotipo = '".ID."' GROUP BY cuenta ORDER BY cuenta ASC";
+                    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+
+                    foreach ($row_comprobantes as $key => $comprobante) {
+                        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
+                        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+                        $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
+                    }
+                    $pdf->ln();
+                    $pdf->ln();
+                    if (!empty($row_comprobantes)) {
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(60,10,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,10,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,10,"Credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->SetFont('helvetica','',8);
+                        $pdf->SetFillColor(255,255,255);
+                        $totalDebito = $totalCredito = 0;
+                        foreach ($row_comprobantes as $comprobante) {
+                            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+                            if($saldoCuenta < 0){
+                                $ValDebito = 0;
+                                $ValCredito = $saldoCuenta*(-1);
+                            }else{
+                                $ValDebito = $saldoCuenta;
+                                $ValCredito = 0;
+                            }
+                            $height = $pdf->getNumLines($comprobante['detalle'])*7;
+                            $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                            $totalDebito += $ValDebito;
+                            $totalCredito += $ValCredito;
+                            $pdf->ln();
+                            $getY = $pdf->getY();
+                            if ($getY > 220) {
+                                $pdf->AddPage();
+                            }
+                        }
+
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    }
+
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->ln();
