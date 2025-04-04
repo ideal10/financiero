@@ -43,7 +43,7 @@ class LiquidacionescxpModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intRP != "") {
-            $txt_Rp = "AND id_rp = $intRP";
+            $txt_Rp = "AND id_rp LIKE '%$intRP%'";
             
         }
 

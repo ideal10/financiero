@@ -43,7 +43,7 @@ class RegistroPresupuestalModel extends Mysql{
             $txtestado_actual = "AND cp.estado = '$estado_actual'";
         }
         if ($intRP != "") {
-            $txt_Rp = "AND cp.consvigencia = $intRP";
+            $txt_Rp = "AND cp.consvigencia LIKE '%$intRP%' ";
             
         }
 

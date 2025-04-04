@@ -14,7 +14,6 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:"",
             txtSearchIngreso:"",
-            //variable por consecutivo
             txtId:"",
             strBuscar:"",
             intVigencia:"",
@@ -59,17 +58,34 @@ var app = new Vue({
             formData.append("pagina_actual",this.paginaActual);
             formData.append("estado_actual",this.estado);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
+
+            try {
+                const response = await fetch(URL, { method: "POST", body: formData });
+                const objData = await response.json();
+        
+                if (objData.data && objData.data.length > 0) {
+                    this.arrdata = objData.data;
+                    this.intInicioPagina = objData.start_page;
+                    this.intTotalBotones = objData.limit_page;
+                    this.intTotalPaginas = objData.total_pages;
+                    this.getBotones();
+                } else {
+                    this.arrdata = []; 
+                    this.arrBotones = [];
+                    this.intInicioPagina = 1;
+                    this.intTotalBotones = 1;
+                    this.intTotalPaginas = 1;
+                }
+            } catch (error) {
+                console.error("Error en la búsqueda:", error);
+                this.arrdata = [];
+            }
             this.isLoading = false;
-            this.arrdata = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
+            
 
         },
+
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -77,9 +93,9 @@ var app = new Vue({
             }
         },
         formatMoney:function(valor){
-            valor = new String(valor);
+            valor = String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -87,6 +103,23 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
-    }
+       
+       
+    },
+
+
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtId(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
+    
 
 })

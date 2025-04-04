@@ -59,7 +59,7 @@ class PagoTercerosModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id_pago = $intOrden";
+            $txt_Orden = "AND ts.id_pago LIKE '%$intOrden%' ";
             
         }
 
@@ -84,7 +84,7 @@ class PagoTercerosModel extends Mysql{
         $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
         ORDER BY id_pago DESC $limit";
         $request = $this->select_all($sql);
-        ///dep($sql);exit;
+        //dep($sql);exit;
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {

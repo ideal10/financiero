@@ -57,7 +57,7 @@ class RecaudoSinIdentificarModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id_recaudo = $intOrden";
+            $txt_Orden = "AND ts.id_recaudo LIKE '%$intOrden%'  ";
             
         }
 
@@ -83,8 +83,32 @@ class RecaudoSinIdentificarModel extends Mysql{
         FROM tesosinidentificar ts
         LEFT JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
-        ORDER BY id_recaudo DESC $limit";
+        ORDER BY id_recaudo ASC $limit";
 
+        $sqlFullData = "SELECT
+        ts.id_recaudo,
+        ts.idcomp,
+        date_format(ts.fecha,'%d/%m/%Y') as fecha,
+        ts.vigencia,
+        ts.banco,
+        ts.ncuentaban,
+        ts.concepto,
+        ts.tercero,
+        ts.cc,
+        ts.valortotal,
+        ts.estado,
+        ts.tipo_mov,
+        ts.usuario,
+        CASE 
+        WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+        THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+        ELSE tr.razonsocial
+        END AS nombre
+        FROM tesosinidentificar ts
+        LEFT JOIN terceros tr ON ts.tercero = tr.cedulanit
+        WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
+        ORDER BY id_recaudo ASC";
+        $requestFullData = $this ->select_all( $sqlFullData );
         $request = $this->select_all($sql);
         
 
@@ -101,10 +125,12 @@ class RecaudoSinIdentificarModel extends Mysql{
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
         $total_registros = $this->select($sql_total)["valortotal"];
+
+        
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"valortotal"=>$totalPages);
+        return array("data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData);
     }
 }
 

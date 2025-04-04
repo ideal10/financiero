@@ -271,11 +271,11 @@
             }
 
             if ($search != "") {
-                $txt_search = "AND id_recaudo = '$search' OR concepto LIKE '%$search%' OR tercero = '$search' ";
+                $txt_search = "AND id_recaudo like '%$search%' OR concepto LIKE '%$search%' OR tercero LIKE '%$search%' ";
             }
 
             if ($strSearchIngresos != ""){
-                $txt_valorIngreso = "AND valortotal = $strSearchIngresos";
+                $txt_valorIngreso = "AND valortotal LIKE '%$strSearchIngresos%' ";
             }
             if ($estado_actual != ""){
                 $txtestado_actual = "AND estado = '$estado_actual'";

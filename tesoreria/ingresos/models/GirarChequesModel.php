@@ -43,7 +43,7 @@ class GirarChequesModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id_orden = $intOrden";
+            $txt_Orden = "AND ts.id_orden LIKE '%$intOrden%'    ";
             
         }
 

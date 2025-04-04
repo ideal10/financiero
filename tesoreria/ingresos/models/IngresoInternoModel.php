@@ -358,14 +358,14 @@
             }
 
             if ($search != "") {
-                $txt_search = "AND tr.id_recibos = '$search' OR tsr.concepto LIKE '%$search%' OR tsr.tercero = '$search' ";
+                $txt_search = "AND tr.id_recibos LIKE '%$search%' OR tsr.concepto LIKE '%$search%' OR tsr.tercero like '%$search%' ";
             }
 
             if ($strSearchIngresos != ""){
-                $txt_valorIngreso = "AND tr.valor = $strSearchIngresos";
+                $txt_valorIngreso = "AND tr.valor LIKE '%$strSearchIngresos%' ";
             }
             if ($estado_actual != ""){
-                $txtestado_actual = "AND tr.estado = '$estado_actual'";
+                $txtestado_actual = "AND tr.estado LIKE '%$estado_actual%'";
             }
     
 

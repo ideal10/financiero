@@ -1,5 +1,5 @@
 const URL ='tesoreria/ingresos/controllers/RecaudoIdentificadoController.php';
-
+const URLEXPORT = 'tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php'
 var app = new Vue({
     el:"#myapp",
     data(){
@@ -34,6 +34,9 @@ var app = new Vue({
             selectPorPagina:25,
 
             estado: "",
+
+            arrFullData: [],
+
         }
     },
     mounted() {
@@ -67,10 +70,12 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
             this.getBotones();
             this.isLoading = false;
 
-        },
+        },  
+        
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -121,6 +126,42 @@ var app = new Vue({
             });
 
         },
-    }
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+			const form = document.createElement("form");
+			form.method ="post";
+			form.target="_blank";
+			form.action=URLEXPORT;
+
+			function addField(name,value){
+				const input = document.createElement("input");
+				input.type="hidden";
+				input.name=name;
+				input.value = value;
+				form.appendChild(input);
+			}
+			addField("action",type == 1 ? "pdf" : "excel");
+			addField("data",JSON.stringify(this.arrFullData));
+			document.body.appendChild(form);
+			form.submit();
+			document.body.removeChild(form);
+		},
+    },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtId(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 
 })

@@ -153,6 +153,9 @@
                                             <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : 'Reversado'}}</span>
                                         </td>
                                     </tr>
+                                    <tr v-if="arrSearchData.length === 0 && !isLoading">
+                                        <td colspan="8" class="text-center">No se encontraron resultados para tu búsqueda.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

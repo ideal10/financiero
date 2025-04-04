@@ -121,6 +121,18 @@ var app = new Vue({
             });
 
         },
-    }
+    },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtId(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 
 })
