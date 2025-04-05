@@ -8,11 +8,13 @@ var app = new Vue({
             isModalTercero:false,
             isModalPlaca:false,
             isModalIngreso:false,
+            isModalRev:false,
             intPagina:1,
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
             intConsecutivo:0,
+            intTotal:0,
             intVigencia:new Date().getFullYear(),
             intPorcentaje:"",
             strFile:"",
@@ -22,7 +24,9 @@ var app = new Vue({
             strRuta:"",
             strCodigo:"",
             strTercero:"",
+            strConceptoRev:"",
             strFecha:new Date().toISOString().split("T")[0],
+            strFechaRev:new Date().toISOString().split("T")[0],
             strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal: new Date().toISOString().split("T")[0],
             selectPorPagina:25,
@@ -30,12 +34,41 @@ var app = new Vue({
             selectMedioPago:"CSF",
             selectTramite:"",
             selectCausacion:1,
+            selectIngreso:"",
             arrData:[],
+            arrIngresoDet:[],
             arrIngresos:[],
             arrBotones:[],
             arrConsecutivos:[],
             objTercero:{nombre:"",cedulanit:""},
-            objPlaca:{placa:"",propietario:""},
+            objRev:{nombre:"",codigo:"",valor:""},
+            objAuto:{
+                id:"",
+                placa:"",
+                departamento:"",
+                municipio:"",
+                clase:"",
+                marca:"",
+                linea:"",
+                modelo:"",
+                combustible:"",
+                cilindraje:"",
+                carga:"",
+                pasajeros:"",
+                potencia:"",
+                publico:"",
+                carroceria:"",
+                antiguo:"",
+                blindaje:"",
+                nombre:"",
+                cc:"",
+                telefono:"",
+                departamento_tercero:"",
+                municipio_tercero:"",
+                direccion:"",
+                celular:"",
+                fecha:"",
+            },
         }
     },
     mounted() {
@@ -57,26 +90,24 @@ var app = new Vue({
             this.arrIngresos = objData.ingresos;
         },
         save: async function(){
-            let strFile = this.strFile;
-            let file ="";
-            let strExtension ="";
-            if(this.strConcepto == "" || this.objTercero.cedulanit == "" || this.strFecha == ""){
-                Swal.fire("Error","Todos los campos con (*) son obligatorios.","error");
-                return false;
-            }
-            if(this.intConsecutivo == 0){
-                if(strFile.length == 0 ){
-                    Swal.fire("Error","Debe subir un archivo PDF.","error");
+            if(this.selectMovimiento == "101"){
+                if(this.selectIngreso == ""){
+                    Swal.fire("Atencion!","Debe seleccionar el tipo de trámite.","warning");
                     return false;
                 }
-            }
-            if(strFile != ""){
-                file = strFile[0];
-                let arrNombre = file.name.split(".");
-                strExtension = arrNombre[arrNombre.length-1];
-                if(strExtension != "pdf" && strExtension != ""){
-                    Swal.fire("Error","El tipo de archivo es incorrecto, debe ser PDF.","error");
+                if(this.selectMedioPago == ""){
+                    Swal.fire("Atencion!","Debe escoger el medio de pago.","warning");
                     return false;
+                }
+                if(this.objAuto.placa == ""){
+                    Swal.fire("Atención!","Debe seleccionar la placa","warning");
+                    return false;
+                }
+                if(this.selectIngreso == 5 || this.selectIngreso == 4){
+                    if(this.objTercero.cedulanit == ""){
+                        Swal.fire("Atención!","Debe seleccionar el nuevo propietario","warning");
+                        return false;
+                    }
                 }
             }
             Swal.fire({
@@ -91,7 +122,23 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
+                    formData.append("data",JSON.stringify(app.arrIngresoDet));
+                    formData.append("fecha",app.strFecha);
+                    formData.append("total",app.intTotal);
+                    formData.append("causacion",app.selectCausacion);
+                    formData.append("tercero",app.objTercero.cedulanit);
+                    formData.append("auto",JSON.stringify(app.objAuto));
+                    formData.append("ingreso",app.selectIngreso);
+                    formData.append("nombre_ingreso",app.arrIngresos.filter(function(e){return e.codigo==app.selectIngreso})[0].nombre)
+                    formData.append("id_rev",app.objRev.codigo);
+                    formData.append("mov",app.selectMovimiento);
+                    formData.append("concepto_rev",app.strConceptoRev);
+                    formData.append("fecha_rev",app.strFechaRev);
+                    formData.append("mediopago", app.selectMedioPago)
                     formData.append("action","save");
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    /*formData.append("action","save");
                     formData.append("concepto",app.strConcepto);
                     formData.append("fecha",app.strFecha);
                     formData.append("documento",app.objTercero.cedulanit);
@@ -113,7 +160,7 @@ var app = new Vue({
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
-                    }
+                    }*/
                 }
             });
         },
@@ -163,9 +210,49 @@ var app = new Vue({
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {nombre:"",cedulanit:""};
             }else if(tipoBusqueda == "placas" && inputBusqueda != ""){
-                this.objPlaca = this.arrData.length > 0 ? this.arrData[0] :  {placa:"",propietario:""};
+                this.objAuto = this.arrData.length > 0 ? this.arrData[0] :  {placa:"",propietario:""};
             }
             this.getBotones();
+        },
+        getIngresoDet: async function(){
+            this.arrIngresoDet = [];
+            if(this.selectIngreso != ""){
+                const formData = new FormData();
+                formData.append("action","ingreso");
+                formData.append("codigo",this.selectIngreso);
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                if(objData.status){
+                    this.arrIngresoDet = Object.entries(objData.data)
+                    .filter(([key]) => !isNaN(key))
+                    .map(([_, { id_det, nombre, precio, concepto }]) => ({
+                        numeral: id_det,
+                        nombre,
+                        valor: precio,
+                        concepto
+                    }));
+                }else{
+                    this.arrIngresoDet = [];
+                }
+            }
+            this.getTotal();
+        },
+        getTotal:function(){
+            this.intTotal = 0;
+            this.arrIngresoDet.forEach(e => {
+                this.intTotal+=parseFloat(e.valor);
+            });
+        },
+        formatMoney:function(valor){
+            valor = new String(valor);
+            // Separar la parte entera y decimal
+            const [integerPart, decimalPart] = valor.split(",");
+
+            // Formatear la parte entera
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return decimalPart !== undefined
+            ? `$${formattedInteger},${decimalPart}`
+            : `$${formattedInteger}`;
         },
         getBotones:function(){
             this.arrBotones = [];
@@ -217,7 +304,7 @@ var app = new Vue({
                 this.objTercero = data;
                 this.isModalTercero = false;
             }else if(type=="placas"){
-                this.objPlaca = data;
+                this.objAuto = data;
                 this.isModalPlaca = false;
             }
         }
