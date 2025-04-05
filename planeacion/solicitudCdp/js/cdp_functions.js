@@ -704,10 +704,12 @@ var app = new Vue({
         },
 
         delDet(index) {
-            // this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
+            let valor = this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.valorTotalDet = this.valorTotalDet.toFixed(2);
+            let saldoNuevo = parseFloat(this.saldo) + parseFloat(valor);
+            this.saldo = saldoNuevo;
         },
         
         /* Metodos para guardar o actualizar información */
