@@ -34,7 +34,8 @@
             $limit = " LIMIT $intInicio,$intPaginas";
         }
         $con = new Mysql();
-        $sql = "SELECT au.placa,
+        $sql = "SELECT au.*,
+            au.placa,
             au.fecha_tramite as fecha,
             date_format(au.fecha_tramite,'%d/%m/%Y') as fecha_format,
             au.id,
@@ -54,6 +55,8 @@
             au.capacidad_carga as carga,
             au.cantidad_pasajeros as pasajeros,
             co.nombre as combustible,
+            au.combustible_id,
+            au.capacidad_carga,
             au.potencia_hp as potencia,
             pu.nombre as publico,
             ca.nombre as carroceria,
@@ -61,7 +64,13 @@
             au.blindaje,
             se.nombre as servicio,
             au.dpto,
-            au.mnpio
+            au.mnpio,
+            au.tipo_id,
+            au.cantidad_pasajeros,
+            au.potencia_hp,
+            au.publico_id,
+            au.carroceria_id,
+            au.tipo_servicio_id
             FROM trans_automotores au
             LEFT JOIN trans_caracterizacion_clase cl ON cl.id = au.clase_id
             LEFT JOIN trans_caracterizacion_marca ma ON ma.id = au.marca_id
