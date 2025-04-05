@@ -31,14 +31,16 @@
             $kardex_global = [];
             
             if ($data["cod_articulo"] != "") {
-                $filtroCodArticulo = " AND cod_articulo = $data[cod_articulo] ";
+                $filtroCodArticulo = " AND det.cod_articulo = $data[cod_articulo] ";
             }
 
             if ($fecha_ini != "" && $fecha_fin != "") {
                 $filtroFechas = " AND cab.fecha BETWEEN '$fecha_ini' AND '$fecha_fin' ";
             }
 
-            $sql_articulos = "SELECT DISTINCT cod_articulo FROM alm_registro_no_contable_det WHERE bodega = $bodega_id $filtroCodArticulo ORDER BY cod_articulo";
+            $sql_articulos = "SELECT DISTINCT det.cod_articulo FROM alm_registro_no_contable_det AS det
+            JOIN alm_registro_no_contable AS cab ON det.registro_id = cab.id
+            WHERE det.bodega = $bodega_id $filtroCodArticulo $filtroFechas ORDER BY det.cod_articulo";
             $row_articulos = $this->select_all($sql_articulos);
         
             foreach ($row_articulos as $key => $articulo) {
