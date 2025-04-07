@@ -146,7 +146,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="editItem(data.id_recibos)">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-girarchequesver-ccpet.php?idegre='+data.id_egreso">
                                         <td class="text-center">{{data.id_egreso}}</td>
                                         <td class="text-center">{{data.id_orden}}</td>  
                                         <td class="text-center">{{data.tercero}}{{" - "}}{{data.nombre}}</td>

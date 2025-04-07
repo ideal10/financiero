@@ -72,6 +72,7 @@ var app = new Vue({
             this.intTotalPaginas = objData.total_pages;
             this.arrFullData = objData.full_data;
             this.getBotones();
+            this.txtResultados = this.arrFullData.length;
             this.isLoading = false;
 
         },  

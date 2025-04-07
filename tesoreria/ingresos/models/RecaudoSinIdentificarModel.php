@@ -7,17 +7,7 @@ ini_set('display_errors', '1');
     error_reporting(E_ERROR);
 class RecaudoSinIdentificarModel extends Mysql{
     private $intConsecutivo;
-    private $intIdComp;
-    private $strTipo;
-    private $strCuentaBanco;
-    private $strCuentaCaja;
-    private $strTercero;
-    private $strConcepto;
-    private $floatTotal;
-    private $strFecha;
-    private $strFechaFinal;
-    private $isSsf;
-
+ 
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesosinidentificar SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
@@ -25,12 +15,13 @@ class RecaudoSinIdentificarModel extends Mysql{
         return $request;
     }
 
-        public function selectEdit(int $intConsecutivo){
-            $this -> intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM tesosinidentificar WHERE id_recaudo = $this->intConsecutivo";
-            $request = $this->select($sql);
-            return $request;
-        }
+    public function selectEdit(int $intConsecutivo){
+         $this -> intConsecutivo = $intConsecutivo;
+         $sql = "SELECT * FROM tesosinidentificar WHERE id_recaudo = $this->intConsecutivo";
+         $request = $this->select($sql);
+        return $request;
+    }
+    
         
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intOrden){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Orden="";
@@ -56,25 +47,25 @@ class RecaudoSinIdentificarModel extends Mysql{
         if ($estado_actual != ""){
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
+
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id_recaudo LIKE '%$intOrden%'  ";
+            $txt_Orden = "AND ts.id_recaudo LIKE '%$intOrden%' ";
             
         }
 
         $sql = "SELECT
-        ts.id_recaudo,
-        ts.idcomp,
-        date_format(ts.fecha,'%d/%m/%Y') as fecha,
-        ts.vigencia,
-        ts.banco,
-        ts.ncuentaban,
-        ts.concepto,
-        ts.tercero,
-        ts.cc,
-        ts.valortotal,
-        ts.estado,
-        ts.tipo_mov,
-        ts.usuario,
+            ts.id_recaudo,
+            ts.idcomp,
+            date_format(ts.fecha,'%d/%m/%Y') as fecha,
+            ts.vigencia,
+            ts.banco,
+            ts.ncuentaban,
+            ts.concepto,
+            ts.tercero,
+            ts.cc,
+            ts.valortotal,
+            ts.estado,
+            ts.tipo_mov,
          CASE 
             WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
                 THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
@@ -85,33 +76,34 @@ class RecaudoSinIdentificarModel extends Mysql{
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
         ORDER BY id_recaudo ASC $limit";
 
+        $request = $this->select_all($sql);
+
         $sqlFullData = "SELECT
-        ts.id_recaudo,
-        ts.idcomp,
-        date_format(ts.fecha,'%d/%m/%Y') as fecha,
-        ts.vigencia,
-        ts.banco,
-        ts.ncuentaban,
-        ts.concepto,
-        ts.tercero,
-        ts.cc,
-        ts.valortotal,
-        ts.estado,
-        ts.tipo_mov,
-        ts.usuario,
+            ts.id_recaudo,
+            ts.idcomp,
+            date_format(ts.fecha,'%d/%m/%Y') as fecha,
+            ts.vigencia,
+            ts.banco,
+            ts.ncuentaban,
+            ts.concepto,
+            ts.tercero,
+            ts.cc,
+            ts.valortotal,
+            ts.estado,
+            ts.tipo_mov,
         CASE 
-        WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
-        THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
-        ELSE tr.razonsocial
-        END AS nombre
+            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+                ELSE tr.razonsocial
+            END AS nombre
         FROM tesosinidentificar ts
         LEFT JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
         ORDER BY id_recaudo ASC";
-        $requestFullData = $this ->select_all( $sqlFullData );
-        $request = $this->select_all($sql);
-        
 
+        $requestFullData = $this ->select_all( $sqlFullData );
+        
+        //formato dinero
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -120,17 +112,20 @@ class RecaudoSinIdentificarModel extends Mysql{
 
         }   
 
+        //paginacion
         $sql_total = "SELECT COUNT(*) AS valortotal
         FROM tesosinidentificar ts
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
         $total_registros = $this->select($sql_total)["valortotal"];
+        
 
-        
-        
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         return array("data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData);
+
+
+
     }
 }
 

@@ -141,7 +141,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-editapagotercerosvigant.php?idpago='+data.id_pago">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-editapagoterceros.php?idpago='+data.id_pago">
                                         <td class="text-center">{{data.id_pago}}</td>
                                         <td class="text-left">{{data.tercero}}{{" - "}}{{data.nombre}}</td>  
                                         <td class="text-left">{{data.concepto}}</td>

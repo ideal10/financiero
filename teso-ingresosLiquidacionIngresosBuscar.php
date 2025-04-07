@@ -142,7 +142,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrSearchData" :key="index" @dblclick="editItem(data.id_recaudo)">
+                                    <tr v-for="(data,index) in arrSearchData" :key="index" @dblclick="window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+data.id_recaudo">
                                         <td class="text-center">{{data.id_recaudo}}</td>
                                         <td >{{data.concepto}}</td>
                                         <td class="text-center">{{data.fecha}}</td>

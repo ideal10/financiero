@@ -65,8 +65,23 @@
             $pdf->MultiCell(96,5,$data['concepto'],"LRBT",'lL',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,5,$data['fecha'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(32,5,$data['tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,5,formatNum($data['valortotal']),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(12,5,$data['estado'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,5,formatNum($data['valortotal']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $estado = '';
+            switch($data['estado']) {
+                case 'S':
+                    $estado = 'Activado';
+                    break;
+                case 'N':
+                    $estado = 'Anulado';
+                    break;
+                case 'R':
+                    $estado = 'Reservado';
+                    break;
+                default:
+                    $estado = 'Desconocido';
+                    break;
+                }
+            $pdf->MultiCell(12,5,$estado,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);           
             $pdf->ln();
         }
 
@@ -169,17 +184,25 @@
                       ->setCellValue('F3', 'Estado');
 
                   $valor=0;
+
+                  $estadosMap = array(
+                    'S' => 'Activado',
+                    'N' => 'Anulado',
+                    'R' => 'Reservado'
+                );
           
            foreach ($arrFullData as $data) {
               $valor +=  $data['valor'];
+              $estado = isset($estadosMap[$data['estado']]) ? $estadosMap[$data['estado']] : 'Desconocido';
+
 
               $objPHPExcel->setActiveSheetIndex(0)
               ->setCellValueExplicit ("A$row",$data['id_recaudo'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("B$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("C$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("D$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-    ->setCellValueExplicit ("E$row", $data['valortotal'], PHPExcel_Cell_DataType :: TYPE_STRING)
-    ->setCellValueExplicit ("F$row", $data['estado'], PHPExcel_Cell_DataType :: TYPE_STRING);
+              ->setCellValueExplicit ("E$row", $data['valortotal'], PHPExcel_Cell_DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("F$row", $estado, PHPExcel_Cell_DataType :: TYPE_STRING);
               $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
               $row ++;
           }
