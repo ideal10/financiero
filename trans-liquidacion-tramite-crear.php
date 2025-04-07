@@ -53,7 +53,7 @@
                             </path>
                         </svg>
                     </button>
-                    <button type="button" @click="window.location.href='trans-liquidacion-ingreso-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-liquidacion-tramite-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
                     </button>
@@ -61,11 +61,11 @@
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
-                    <button type="button" @click="mypop=window.open('trans-liquidacion-ingreso-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="mypop=window.open('trans-liquidacion-tramite-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="window.location.href='trans-liquidacion-ingreso-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="window.location.href='trans-liquidacion-tramite-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atras</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
@@ -149,9 +149,9 @@
                                             <th>Valor</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="fw-normal ">
+                                    <tbody class="fw-normal">
                                         <tr v-for="(data,index) in arrIngresoDet" :key="index">
-                                            <td>{{data.numeral}}</td>
+                                            <td class="text-center">{{data.numeral}}</td>
                                             <td>{{data.nombre}}</td>
                                             <td class="text-right">{{formatMoney(data.valor)}}</td>
                                         </tr>
@@ -177,7 +177,7 @@
                                 </div>
                                 <div class="form-control pb-3">
                                     <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
-                                    <input type="text" class="bg-warning cursor-pointer"  @dblclick="isModalRev=true" v-model="objRev.codigo" >
+                                    <input type="text" class="bg-warning cursor-pointer"  @change="getSearch(1,'liquidacion',objRev.id_recaudo)" @dblclick="getSearch(1,'liquidacion');isModalRev=true" v-model="objRev.id_recaudo" >
                                 </div>
                             </div>
                             <div class="d-flex">
@@ -338,6 +338,96 @@
                                     <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'placas')" :key="index">{{pagina}}</li>
                                     <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'placas')">></li>
                                     <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'placas')" >>></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalRev" class="modal">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar liquidaciones de trámites</h5>
+                            <button type="button" @click="isModalRev=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label" for="">Por página:</label>
+                                    <select v-model="selectPorPagina">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="250">250</option>
+                                        <option value="500">500</option>
+                                        <option value="1000">1000</option>
+                                        <option value="">Todo</option>
+                                    </select>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label " for="">Fecha inicial:</label>
+                                    <input type="date" v-model="strFechaInicial" >
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label" for="">Fecha final:</label>
+                                    <input type="date" v-model="strFechaFinal">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label" for="">Código:</label>
+                                    <input type="text" v-model="strCodigo">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label" for="">Placa:</label>
+                                    <input type="text" v-model="strPlaca">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label" for="">CC/NIT:</label>
+                                    <input type="text" v-model="strTercero">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label">Concepto:</label>
+                                    <input type="search" v-model="strBuscar">
+                                </div>
+                                <div class="form-control justify-between">
+                                    <div></div>
+                                    <button type="button" @click="getSearch(1,'liquidacion')" class="btn btn-primary">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Código</th>
+                                            <th>Placa</th>
+                                            <th>CC/NIT</th>
+                                            <th>Nombre</th>
+                                            <th>Concepto</th>
+                                            <th>Fecha</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'liquidacion')">
+                                            <td class="text-center">{{data.id_recaudo}}</td>
+                                            <td class="text-center">{{data.placa}}</td>
+                                            <td>{{data.tercero}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td >{{data.concepto}}</td>
+                                            <td class="text-center">{{data.fecha}}</td>
+                                            <td class="text-right">{{data.total_format}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div v-if="arrData.length > 0" class="list-pagination-container">
+                                <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                                <ul class="list-pagination">
+                                    <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'liquidacion')"><< </li>
+                                    <li v-show="intPagina > 1" @click="getSearch(--intPagina,'liquidacion')"><</li>
+                                    <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'liquidacion')" :key="index">{{pagina}}</li>
+                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'liquidacion')">></li>
+                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'liquidacion')" >>></li>
                                 </ul>
                             </div>
                         </div>

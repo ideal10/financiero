@@ -7,6 +7,7 @@
     error_reporting(E_ERROR);
     class LiquidacionTramiteModel extends Mysql{
         private $intConsecutivo;
+        private $intIngreso;
         private $intIdComp;
         private $strFecha;
         private $strFechaFinal;
@@ -24,52 +25,55 @@
             parent::__construct();
         }
 
-        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strTercero){
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strBuscar,string $strPlaca,string $strTercero,string $intConsecutivo,$strEstado=""){
+            $this->strFecha = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
             $this->intPaginas = $intPaginas;
             $this->intPaginaNow = $intPaginaNow;
             $this->strBuscar = $strBuscar;
+            $this->strPlaca = $strPlaca;
+            $this->strTercero = $strTercero;
+            $this->intConsecutivo = $intConsecutivo;
+            $strEstado = $strEstado != "" ? " AND cab.estado = 'S'" : "";
             $limit ="";
-
             $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
             if($this->intPaginas != 0){
                 $limit = " LIMIT $this->intInicio,$this->intPaginas";
             }
-            $sql = "SELECT
-            te.cedula,
-            te.id,
-            te.concepto,
-            te.ruta,
-            te.estado,
-            DATE_FORMAT(te.fecha,'%d/%m/%Y') as fecha,
-            CASE
-                WHEN tr.razonsocial IS NULL OR tr.razonsocial = ''
-                    THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1,' ',tr.apellido2)
-                    ELSE tr.razonsocial
-                END AS nombre
-            FROM teso_notificacion_embargo te
-            INNER JOIN terceros tr ON tr.cedulanit = te.cedula
-            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '%$strTercero%'
-            AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND te.id LIKE '$strCodigo%'
-            AND te.concepto LIKE '$strBuscar%'
-            ORDER BY id DESC $limit";
+            $sql = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+            FROM trans_sin_recaudos_cab cab
+            LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+            WHERE cab.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
+            AND CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$this->strTercero%' AND
+            (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%'
+            AND cab.placa LIKE '$this->strPlaca%' $strEstado ORDER BY id_recaudo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
-            FROM teso_notificacion_embargo te
-            INNER JOIN terceros tr ON tr.cedulanit = te.cedula
-            WHERE CONCAT(tr.nombre1,tr.nombre2,tr.apellido1,tr.apellido2,te.cedula) LIKE '%$strTercero%'
-            AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND te.id LIKE '$strCodigo%'
-            AND te.concepto LIKE '$strBuscar%'";
+            FROM trans_sin_recaudos_cab cab
+            LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+            WHERE cab.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
+            AND CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$this->strTercero%' AND
+            (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%' AND cab.placa LIKE '$this->strPlaca%' $strEstado";
 
             $totalRecords = $this->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
 
-            for ($i=0; $i < $total; $i++) { $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;}
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $totalPages) {$startPage = max(1, $totalPages - CANT_BTNS + 1);}
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+
+
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                }
+            }
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
@@ -81,6 +85,59 @@
         public function selectIngreso($codigo){
             $sql = "SELECT cab.*, det.concepto FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral group by cab.numeral";
             $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectRecaudo(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM trans_sin_recaudos_cab WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlAuto = "SELECT * FROM trans_automotores au WHERE au.placa = '$request[placa]'";
+                $sqlCompCab = "SELECT * FROM comprobante_cab WHERE id_comp = {$request['id_comp']}";
+                $arrComp = $this->select($sqlCompCab);
+                $sqlCompDet = "SELECT * FROM comprobante_det WHERE numerotipo = {$arrComp['numerotipo']} AND tipo_comp = {$arrComp['tipo_comp']}";
+                $arrCompDet = $this->select_all($sqlCompDet);
+                $request['comprobante']['cab'] = $arrComp;
+                $request['comprobante']['det'] = $arrCompDet;
+                $arrAuto=$this->select($sqlAuto);
+                $arrAuto['propietario'] = $request['propietario'];
+                $arrAuto['tipo_tramite_id'] = $request['tramite_id'];
+                $arrAuto['fecha'] = $arrAuto['fecha_tramite'];
+                $request['auto'] = $arrAuto;
+            }
+            return $request;
+        }
+        public function selectEdit(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM trans_sin_recaudos_cab WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $sqlDet = "SELECT
+                    det.ingreso as codigo_ingreso,
+                    det.valor,
+                    det.estado,
+                    det.seccion as codigo_cc,
+                    TT.nombre
+                    FROM trans_sin_recaudos_det det
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
+                    WHERE id_recaudo = $this->intConsecutivo";
+
+                    if($request[$i]['estado'] == "P"){
+                        $sql = "SELECT id_recibos FROM trans_sin_recibos_cab WHERE estado = 'S' AND id_recaudo = $this->intConsecutivo";
+                        $request[$i]['ingreso_interno'] = $this->select($sql)['id_recibos'];
+                    }
+                    $request[$i]['det'] = $this->select_all($sqlDet);
+                    $request[$i]['nombre_tercero'] = getNombreTercero($request[$i]['tercero']);
+                    $sqlAuto = "SELECT * FROM trans_automotores au WHERE au.placa = '{$request[$i]['placa']}'";
+                    $arrAuto=$this->select($sqlAuto);
+                    $arrAuto['propietario'] = $request[$i]['propietario'];
+                    $arrAuto['tipo_tramite_id'] = $request[$i]['tramite_id'];
+                    $arrAuto['fecha'] = $arrAuto['fecha_tramite'];
+                    $request[$i]['auto'] = $arrAuto;
+                }
+            }
             return $request;
         }
         public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$comp =86,$estado = 1){
@@ -95,7 +152,7 @@
             $request = $this->insert($sql,$arrData);
             return $request;
         }
-        public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago,string $strPropietario,string $strPlaca){
+        public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago,string $strPropietario,string $strPlaca,string $intIngreso){
             insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
@@ -104,10 +161,22 @@
             $this->strTercero = $strTercero;
             $this->strPropietario = $strPropietario;
             $this->strPlaca = $strPlaca;
+            $this->intIngreso = $intIngreso;
             $strYear = explode("-",$strFecha)[0];
-            $sql="INSERT INTO trans_sin_recaudos_cab (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,medio_pago,propietario,placa)
-            VALUES(?,?,?,?,?,?,?,?,?,?)";
-            $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S",$strMedioPago,$this->strPropietario,$this->strPlaca];
+            $sql="INSERT INTO trans_sin_recaudos_cab (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,medio_pago,propietario,placa,tramite_id)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $arrData = [
+                $this->intConsecutivo,
+                $this->strFecha,$strYear,
+                $this->strTercero,
+                $this->floatTotal,
+                $this->strConcepto,
+                "S",
+                $strMedioPago,
+                $this->strPropietario,
+                $this->strPlaca,
+                $this->intIngreso
+            ];
             $request = $this->insert($sql,$arrData);
             return $request;
         }
@@ -159,10 +228,97 @@
             }
             return $request;
         }
-        public function updateStatus(int $intConsecutivo,string $estado){
+        public function insertReversar(int $intConsecutivo,string $strFecha,string $strConcepto,array $data){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE teso_notificacion_embargo SET estado = ? WHERE id = $this->intConsecutivo";
-            $request = $this->update($sql,[$estado]);
+            $this->strFecha = $strFecha;
+            $this->strConcepto = $strConcepto;
+            $strYear = explode("-",$strFecha)[0];
+            $sqlValid  = "SELECT * FROM trans_sin_recaudos_cab WHERE tipo_mov = 101 AND estado = 'R' AND id_recaudo='{$this->intConsecutivo}'";
+            $requestValid = $this->select($sqlValid);
+            if(empty($requestValid)){
+                $this->intIdComp = $this->insertComprobanteCab(
+                    $this->intConsecutivo,
+                    $this->strFecha,
+                    $this->strConcepto,
+                    $data['valortotal'],
+                    2086
+                );
+                if($this->intIdComp > 0){
+                    $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['R']);
+                    if($request == 0){
+                        $return = "recaudo";
+                        return $return;
+                    }
+                    $sql="INSERT INTO trans_sin_recaudos_cab (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,tipo_mov,placa,propietario)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                    $arrData = [
+                        $this->intConsecutivo,
+                        $this->intIdComp,
+                        $this->strFecha,
+                        $strYear,
+                        $data['tercero'],
+                        $data['valortotal'],
+                        $this->strConcepto,
+                        "R",
+                        301,
+                        $data['placa'],
+                        $data['propietario']
+                    ];
+                    $request = $this->insert($sql,$arrData);
+                    if($request == 0){
+                        $return = "recaudo_cab";
+                        return $return;
+                    }else{
+                        insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
+                        if($data['auto']['placa'] !=""){$this->InsertEditRegistroAutomotor($data['auto']);}
+                        $arrDetComp = $data['comprobante']['det'];
+                        if(count($arrDetComp) > 0){
+                            foreach ($arrDetComp as $det) {
+                                $debito = $det['valcredito'];
+                                $credito = $det['valdebito'];
+                                $numeroTipo = $det['numerotipo'];
+                                $tipoComp = "20".$det['tipo_comp'];
+                                $idComp = $tipoComp." ".$numeroTipo;
+                                $detalle = "Reversion ".$det['detalle'];
+                                $sqlInsertDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                                $arrValues = [
+                                    $idComp,
+                                    $det['cuenta'],
+                                    $det['tercero'],
+                                    $det['centrocosto'],
+                                    $detalle,
+                                    $debito,
+                                    $credito,
+                                    1,
+                                    $strYear,
+                                    $tipoComp,
+                                    $numeroTipo
+                                ];
+                                $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
+                                if($requestInsertDet == 0){
+                                    $return = "comp_det";
+                                    return $return;
+                                }
+                            }
+                        }
+                        $return = $request;
+                    }
+                }else{
+                    $return = "comp";
+                }
+            }else{
+                $return = "existe";
+            }
+            return $return;
+        }
+        public function updateStatus(int $intConsecutivo,int $intComprobante,array $data){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intIdComp = $intComprobante;
+            $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
+            if($data['placa'] !=""){$this->InsertEditRegistroAutomotor($data);}
             return $request;
         }
         public function InsertEditRegistroAutomotor($data) {
@@ -281,5 +437,6 @@
 
             return $request;
         }
+
     }
 ?>

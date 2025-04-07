@@ -35,7 +35,7 @@
                                 $intConsecutivo = searchConsec("trans_sin_recaudos_cab", "id_recaudo");
                                 $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
                                 if($request > 0){
-                                    $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago,$strPropietario,$strPlaca);
+                                    $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago,$strPropietario,$strPlaca,$intIngreso);
                                     if($request > 0){
                                         $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
                                         if($request > 0){
@@ -57,13 +57,62 @@
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
                     }
+                }else{
+                    if(checkBlock($_SESSION['cedulausu'],$_POST['fecha_rev'])){
+                        if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
+                            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        }else{
+                            $strFechaRev = strClean($_POST['fecha_rev']);
+                            $strConceptoRev = strtoupper(strClean(replaceChar($_POST['concepto_rev'])));
+                            $intId = floatval($_POST['id_rev']);
+                            $request = $this->selectRecaudo($intId);
+                            if(!empty($request)){
+                                $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
+                                if($requestRev > 0){
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId);
+                                }else if($request == "recaudo"){
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion");
+                                }else if($request == "recaudo_cab"){
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de liquidacion");
+                                }else if($request == "comp_det"){
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                                }else if($request == "comp"){
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                                }else if($request == "existe"){
+                                    $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
+                                }
+                            }
+                        }
+
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                    }
                 }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function getEdit(){
             if(!empty($_SESSION)){
-
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->selectEdit($intId);
+                    if(!empty($request)){
+                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
+                        if(count($request) > 1){
+                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                        }
+                        $arrResponse = array(
+                            "status"=>true,
+                            "data"=>$arrData,
+                            "ingresos"=>$this->selectIngresosTramites(),
+                            "consecutivos"=>getConsecutivos("trans_sin_recaudos_cab","id_recaudo")
+                        );
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_sin_recaudos_cab ","id_recaudo")-1);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
             }
             die();
         }
@@ -99,12 +148,15 @@
                 $strCodigo = strClean($_POST['codigo']);
                 $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $strPlaca = strtoupper(replaceChar(strClean($_POST['placa'])));
                 if($strTipo == "buscar"){
-                    $request = $this->selectSearch($intPaginas,$intPaginaNow,$strBuscar,$strFechaInicial,$strFechaFinal,$strCodigo,$strTercero);
+                    $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$strPlaca,$strTercero,$strCodigo);
                 }else if($strTipo == "terceros"){
                     $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else if($strTipo == "placas"){
                     $request = getPaginacionPlacas($intPaginas,$intPaginaNow, $strBuscar);
+                }else if($strTipo == "liquidacion"){
+                    $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$strPlaca,$strTercero,$strCodigo,"S");
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -112,14 +164,24 @@
         }
         public function changeData(){
             if(!empty($_SESSION)){
-                $id = intval($_POST['id']);
-                $estado = strClean($_POST['estado']);
-                $request = $this->updateStatus($id,$estado);
-                if($request == 1){
-                    insertAuditoria("teso_auditoria","teso_funciones_id",15,"Editar estado",$id,"Notificacion de embargo","teso_funciones");
-                    $arrResponse = array("status"=>true);
+                $intConsecutivo = intval($_POST['id']);
+                $request = $this->selectEdit($intConsecutivo)[0];
+                if(!empty($request)){
+                    if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
+                        $request = $this->updateStatus($request['id_recaudo'],$request['id_comp'],$request['auto']);
+                        if($request>0){
+                            insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"La liquidación se anuló correctamente.");
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya tiene un ingreso activo, debe anular primero el ingreso.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"La liquidación no se ha podido anular, intente de nuevo.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"No existe esta liquidación de ingreso.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -135,7 +197,7 @@
             $obj->save();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
-        }else if($_POST['action']=="change"){
+        }else if($_POST['action']=="anular"){
             $obj->changeData();
         }else if($_POST['action'] =="initial"){
             $obj->getInitialData();

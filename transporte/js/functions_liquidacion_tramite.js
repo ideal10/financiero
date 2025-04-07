@@ -17,6 +17,7 @@ var app = new Vue({
             intTotal:0,
             intVigencia:new Date().getFullYear(),
             intPorcentaje:"",
+            intIngresoInterno:"",
             strFile:"",
             strBuscar:"",
             strEstado:"",
@@ -24,6 +25,7 @@ var app = new Vue({
             strRuta:"",
             strCodigo:"",
             strTercero:"",
+            strPlaca:"",
             strConceptoRev:"",
             strFecha:new Date().toISOString().split("T")[0],
             strFechaRev:new Date().toISOString().split("T")[0],
@@ -41,7 +43,7 @@ var app = new Vue({
             arrBotones:[],
             arrConsecutivos:[],
             objTercero:{nombre:"",cedulanit:""},
-            objRev:{nombre:"",codigo:"",valor:""},
+            objRev:{nombre:"",id_recaudo:"",valor:""},
             objAuto:{
                 id:"",
                 placa:"",
@@ -109,6 +111,15 @@ var app = new Vue({
                         return false;
                     }
                 }
+            }else{
+                if(this.objRev.id_recaudo ==""){
+                    Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
+                    return false;
+                }
+                if(this.strConceptoRev ==""){
+                    Swal.fire("Atención!","La descripción no puede estar vacio","warning");
+                    return false;
+                }
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -121,6 +132,8 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    let strNombreIngreso = app.arrIngresos.filter(function(e){return e.codigo==app.selectIngreso});
+                    strNombreIngreso = strNombreIngreso.length > 0 ? strNombreIngreso[0].nombre : "";
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(app.arrIngresoDet));
                     formData.append("fecha",app.strFecha);
@@ -129,22 +142,13 @@ var app = new Vue({
                     formData.append("tercero",app.objTercero.cedulanit);
                     formData.append("auto",JSON.stringify(app.objAuto));
                     formData.append("ingreso",app.selectIngreso);
-                    formData.append("nombre_ingreso",app.arrIngresos.filter(function(e){return e.codigo==app.selectIngreso})[0].nombre)
-                    formData.append("id_rev",app.objRev.codigo);
+                    formData.append("nombre_ingreso",strNombreIngreso)
+                    formData.append("id_rev",app.objRev.id_recaudo);
                     formData.append("mov",app.selectMovimiento);
                     formData.append("concepto_rev",app.strConceptoRev);
                     formData.append("fecha_rev",app.strFechaRev);
                     formData.append("mediopago", app.selectMedioPago)
                     formData.append("action","save");
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    /*formData.append("action","save");
-                    formData.append("concepto",app.strConcepto);
-                    formData.append("fecha",app.strFecha);
-                    formData.append("documento",app.objTercero.cedulanit);
-                    formData.append("file",file);
-                    formData.append("ruta",app.strRuta);
-                    formData.append("consecutivo",app.intConsecutivo);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
@@ -153,14 +157,14 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='teso-notificacion-embargo-editar?id='+objData.id;
+                                window.location.href='trans-liquidacion-tramite-editar?id='+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
-                    }*/
+                    }
                 }
             });
         },
@@ -175,15 +179,38 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
-                this.intConsecutivo = objData.data.id;
-                this.arrConsecutivos = objData.consecutivos;
-                this.strFecha = objData.data.fecha;
-                this.strEstado = objData.data.estado;
-                this.strRuta = objData.data.ruta;
-                this.strConcepto = objData.data.concepto;
-                this.objTercero = objData.data.tercero;
+                const recibo = objData.data.recibo;
+                if(recibo.estado == "R"){
+                    const reversado = objData.data.reversado;
+                    this.strFechaRev = reversado.fecha;
+                    this.strConceptoRev = reversado.concepto;
+                    this.objRev.codigo = reversado.id_recaudo;
+                }
+                this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
+                this.intIngresoInterno = recibo.id_recibos;
+                this.intConsecutivo = recibo.id_recaudo;
+                this.objAuto.placa = recibo.placa;
+                this.objTercero = {cedulanit:recibo.tercero,nombre:recibo.nombre_tercero};
+                this.strFecha = recibo.fecha;
+                this.strEstado = recibo.estado;
+                this.strConcepto = recibo.concepto;
+                this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
+                this.arrExportData = recibo;
+                const arrDet = recibo.det;
+                arrDet.forEach(e => {
+                    this.arrIngresoDet.push({
+                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre},
+                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
+                        centro:{codigo:e.codigo_cc,nombre:e.nombre_centro},
+                        valor:e.valor
+                    });
+                });
+                this.arrIngresos = objData.ingresos;
+                this.selectIngreso = recibo.tramite_id;
+                this.getTotal();
+
             }else{
-                window.location.href='teso-notificacion-embargo-editar?id='+objData.consecutivo;
+                window.location.href='trans-liquidacion-tramite-editar?id='+objData.consecutivo;
             }
         },
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -198,6 +225,7 @@ var app = new Vue({
             formData.append("codigo",this.strCodigo);
             formData.append("tipo",tipoBusqueda);
             formData.append("tercero",this.strTercero);
+            formData.append("placa",this.strPlaca);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
@@ -211,6 +239,8 @@ var app = new Vue({
                 this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {nombre:"",cedulanit:""};
             }else if(tipoBusqueda == "placas" && inputBusqueda != ""){
                 this.objAuto = this.arrData.length > 0 ? this.arrData[0] :  {placa:"",propietario:""};
+            }else if(tipoBusqueda == "liquidacion" && inputBusqueda != ""){
+                this.objRev = this.arrData.length > 0 ? this.arrData[0] :  {nombre:"",id_recaudo:"",valor:""};
             }
             this.getBotones();
         },
@@ -268,11 +298,11 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='teso-notificacion-embargo-editar?id='+id;
+            window.location.href='trans-liquidacion-tramite-editar?id='+id;
         },
-        changeStatus:function(item){
+        anular:function(item){
             Swal.fire({
-                title:"¿Estás segur@ de cambiar el estado?",
+                title:"¿Estás segur@ de anular?",
                 text:"",
                 icon: 'warning',
                 showCancelButton:true,
@@ -283,21 +313,21 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","change");
-                    formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    formData.append("action","anular");
+                    formData.append("id",item.id_recaudo);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        app.getSearch(1,"buscar");
-                        Swal.fire("Estado actualizado","","success");
+                        app.getSearch(app.intPagina,"buscar");
+                        Swal.fire("",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch(1,"buscar");
+                    app.getSearch(app.intPagina,"buscar");
                 }
             });
+
         },
         selectItem:function ({...data},type=""){
             if(type=="tercero"){
@@ -306,6 +336,9 @@ var app = new Vue({
             }else if(type=="placas"){
                 this.objAuto = data;
                 this.isModalPlaca = false;
+            }else if(type =="liquidacion"){
+                this.objRev = data;
+                this.isModalRev = false;
             }
         }
     },
