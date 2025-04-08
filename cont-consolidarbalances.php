@@ -5,7 +5,6 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
-
 	session_start();
 	$linkbd_v7 = conectar_v7();
 	$linkbd_v7 -> set_charset("utf8");
@@ -30,6 +29,14 @@
 			function pdf()
 			{
 				document.form2.action="pdfbalance.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
+            function excel()
+			{
+				document.form2.action="excel-saldos-movimientos.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
 				document.form2.action="";
@@ -84,9 +91,13 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
+
 					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" download="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
 
-					<a href="descargartxt.php?id=SALDOS_Y_MOVIMIENTOS.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
+					<a href="descargartxt.php?id=SALDOS_Y_MOVIMIENTOS.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a>
+                    <a onClick="excel()"  target="_blank" class="mgbt"><img src="imagenes/excel.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a>
+
+                    <?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -824,9 +835,10 @@
 				fputs($Descriptor2,"S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$_POST['vigencias']."\tCGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
 
 				$namearch="archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv";
-				$Descriptor1 = fopen($namearch,"w+");
+                $Descriptor1 = fopen($namearch,"w+");
 				fputs($Descriptor1,"S;".$_POST['codent'].";".$_POST['periodo'].";".$_POST['vigencias'].";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
-				for($x=0;$x<count($_POST['cuentac']);$x++)
+
+                for($x=0;$x<count($_POST['cuentac']);$x++)
 				{
 					$signo=cuenta_colocar_signo($_POST['cuentac'][$x]);
 					if(strlen($_POST['cuentac'][$x])==6)
@@ -877,7 +889,13 @@
 						{
 							$ncuentas=substr($_POST['cuentac'][$x],0,1).".".substr($_POST['cuentac'][$x],1,1).".".substr($_POST['cuentac'][$x],2,2).".".substr($_POST['cuentac'][$x],4,2);
 							fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";".round($creditos,2).";".round($salfinal,2).";0;".round($salfinal,2)."\r\n");
-
+                            array_push($arrExportExcel,[
+                                $ncuentas,round($saldoinicial,2),
+                                round($debitos,2),
+                                round($creditos,2),
+                                round($salfinal,2),
+                                round($salfinal,2)
+                            ]);
 							fputs($Descriptor2,"D\t".$ncuentas."\t".round($saldoinicial,2)."\t".round($debitos,2)."\t".round($creditos,2)."\t".round($salfinal,2)."\t0\t".round($salfinal,2)."\r\n");
 							$chk="checked";
 							//echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
@@ -889,7 +907,6 @@
 							//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000;
 							$ncuentas=substr($_POST['cuentac'][$x],0,1).".".substr($_POST['cuentac'][$x],1,1).".".substr($_POST['cuentac'][$x],2,2).".".substr($_POST['cuentac'][$x],4,2);
 							fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";". round($debitos,2).";". round($creditos,2).";".round($salfinal,2).";".round($salfinal,2).";0\r\n");
-
 							fputs($Descriptor2,"D\t".$ncuentas."\t".round($saldoinicial,2)."\t".round($debitos,2)."\t".round($creditos,2)."\t".round($salfinal,2)."\t".round($salfinal,2)."\t0\r\n");
 							$chk2="checked";
 							//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";

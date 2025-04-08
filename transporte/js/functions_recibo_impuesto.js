@@ -34,7 +34,8 @@ var app = new Vue({
             txtSearchLiquidacion: '',
             /* Modal Cuentas Bancarias */
             modalCuentasBancarias: false,
-            arrCuentasBancarias: [], arrCuentasBancariasCopy: [],
+            arrCuentasBancarias: [], arrCuentasBancariasCopy: [],arrConsecutivos:[],
+            intConsecutivo :"",
             txtSearchBanco: '',
             /* View Buscar */
             txtSearch: '',
@@ -95,6 +96,7 @@ var app = new Vue({
             if(objData.status){
                 this.fecha = objData.data.fecha;
                 this.liquidacion_id = objData.data.liquidacion_id;
+                this.intConsecutivo = objData.data.id;
                 this.placa = objData.data.placa;
                 this.propietarioDocument = objData.data.propietario;
                 this.propietarioName = objData.data.nombre_propietario;
@@ -104,6 +106,7 @@ var app = new Vue({
                 this.cuentaBancariaName = objData.data.nombre_cuenta;
                 this.detalleRecaudo = objData.data.detalle;
                 this.arrExport=objData.data;
+                this.arrConsecutivos = objData.consecutivos;
             }else{
                 window.location.href='trans-recibo-impuesto-visualizar?id='+objData.consecutivo;
             }
@@ -231,8 +234,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                // window.location.href="trans-registro-automotor-editar"+'?id='+objData.id;
-                                window.location.reload();
+                                window.location.href="trans-recibo-impuesto-visualizar"+'?id='+objData.id;
                             },1500);
                         }
                     }
@@ -289,6 +291,16 @@ var app = new Vue({
 
         viewFormatNumber: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+        nextItem:function(type){
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && app.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && app.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href='trans-recibo-impuesto-visualizar?id='+id;
         },
 
     },

@@ -66,31 +66,46 @@
                 </div>
             </nav>
             <section class="bg-white">
-                <div>
-                    <h2 class="titulos m-0">Buscar carrocería - caracterización de vehículos</h2>
-                    <div class="d-flex">
-                        <div class="form-control">
-                            <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')" >
+                <h2 class="titulos m-0">Buscar carrocería - caracterización de vehículos</h2>
+                <div class="d-flex">
+                    <div class="form-control w-25">
+                        <label class="form-label" for="">Por página:</label>
+                        <select v-model="selectPorPagina">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                            <option value="">Todo</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="">Buscar:</label>
+                        <div class="d-flex">
+                            <input type="search" v-model="strBuscar" placeholder="buscar" >
+                            <button type="button" @click="getSearch()" class="btn btn-primary">Buscar</button>
                         </div>
                     </div>
-                    <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
                 </div>
-                <div class="table-responsive overflow-auto" style="height:60vh">
+                <div class="table-responsive overflow-auto" style="height:50vh">
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
                                 <th>Código</th>
                                 <th>Nombre</th>
-                                <th class="text-center">Estado</th>
-                                <th class="text-center">Opciones</th>
+                                <th>Estado</th>
+                                <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='trans-caracterizacion-carroceria-editar?id='+data.id">
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='trans-caracterizacion-carroceria-editar?id='+data.id">
                                 <td class="text-center">{{data.id}}</td>
                                 <td>{{data.nombre}}</td>
-                                <td class="text-center">
-                                    <span :class="[data.estado =='S'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span>
+                                <td>
+                                    <div class="text-center">
+                                        <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado=="S" ? "Activo" : "Inactivo"}}</span>
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="d-flex align-items-center justify-center ">
@@ -103,6 +118,16 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div v-if="arrData.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1)"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
+                    </ul>
                 </div>
             </section>
         </main>

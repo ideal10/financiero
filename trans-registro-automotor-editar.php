@@ -335,12 +335,69 @@
                                     <tr class="text-center">
                                         <th>Item</th>
                                         <th>Fecha cambio</th>
+                                        <th>Placa</th>
+                                        <th>Dpto</th>
+                                        <th>Mnpio</th>
+                                        <th>Fecha tramite</th>
+                                        <th>Propietario</th>
+                                        <th>Tipo vehiculo</th>
+                                        <th>Clase</th>
+                                        <th>Marca</th>
+                                        <th>Linea</th>
+                                        <th>Combustible</th>
+                                        <th>Color</th>
+                                        <th>Modelo</th>
+                                        <th>Cilindraje</th>
+                                        <th>Capacidad carga</th>
+                                        <th>Cantidad pasajeros</th>
+                                        <th>Potencia</th>
+                                        <th>Tipo publico</th>
+                                        <th>Carroceria</th>
+                                        <th>Vehiculo antiguo</th>
+                                        <th>Blindaje</th>
+                                        <th>Desmonte blindaje</th>
+                                        <th>Número motor</th>
+                                        <th>Número chasis</th>
+                                        <th>Número serie</th>
+                                        <th>Número vin</th>
+                                        <th>Tipo servicio</th>
                                         <th>Fecha realizado</th>
-
+                                        <th>Avaluo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-
+                                    <tr v-for="(item, index) in arrHistorial" :key="index">
+                                        <td>{{ index+1 }}</td>
+                                        <td>{{ formatFecha(item.fecha_cambio) }}</td>
+                                        <td>{{ item.placa }}</td>
+                                        <td>{{ item.nombre_departamento }}</td>
+                                        <td>{{ item.nombre_municipio }}</td>
+                                        <td>{{ formatFecha(item.fecha_tramite) }}</td>
+                                        <td>{{ item.nombre }}</td>
+                                        <td>{{ item.nombre_tipo }}</td>
+                                        <td>{{ item.nombre_clase }}</td>
+                                        <td>{{ item.nombre_marca }}</td>
+                                        <td>{{ item.nombre_linea }}</td>
+                                        <td>{{ item.nombre_combustible }}</td>
+                                        <td>{{ item.color }}</td>
+                                        <td>{{ item.modelo }}</td>
+                                        <td>{{ item.nombre_cilindraje }}</td>
+                                        <td>{{ item.capacidad_carga }}</td>
+                                        <td>{{ item.cantidad_pasajeros }}</td>
+                                        <td>{{ item.potencia_hp }} </td>
+                                        <td>{{ item.nombre_publico }} </td>
+                                        <td>{{ item.nombre_carroceria }} </td>
+                                        <td>{{ item.vehiculo_antiguo }} </td>
+                                        <td>{{ item.blindaje }} </td>
+                                        <td>{{ item.desmonte_blindaje }} </td>
+                                        <td>{{ item.numero_motor }} </td>
+                                        <td>{{ item.numero_chasis }} </td>
+                                        <td>{{ item.numero_serie }} </td>
+                                        <td>{{ item.numero_vin }} </td>
+                                        <td>{{ item.nombre_tipo_servicio }} </td>
+                                        <td>{{ formatFecha(item.fecha_realizado) }} </td>
+                                        <td class="text-right">{{ viewFormatNumber(item.avaluo) }}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

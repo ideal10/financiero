@@ -381,7 +381,7 @@
             $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->MultiCell(80,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,"Base","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,10,"Valor retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
@@ -390,7 +390,7 @@
             foreach ($arrRetenciones as $retencion) {
                 $height = $pdf->getNumLines($retencion["nombre"])*5;
                 $pdf->MultiCell(80,$height,"$retencion[codigo] - $retencion[nombre]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"1","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format($retencion["base"], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$retencion[porcentaje]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$".number_format($retencion["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();

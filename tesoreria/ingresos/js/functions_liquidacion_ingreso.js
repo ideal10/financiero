@@ -322,6 +322,7 @@ var app = new Vue({
             });
         },
         add:function(){
+
             if(this.txtValor <= 0 || this.txtValor ==""){
                 Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
                 return false;
@@ -371,11 +372,10 @@ var app = new Vue({
                 if(this.objIngreso.tipo == "C"){
                     let fuentes = this.objIngreso.fuentes
                     fuentes.forEach(e => {
-                        //let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
                         let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                            fuente:JSON.parse(JSON.stringify(e)),
+                            fuente:e.codigo ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
                             centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                             valor:calculo
                         })
@@ -453,6 +453,10 @@ var app = new Vue({
     },
 }
 
+<<<<<<< HEAD
     
     
+=======
+
+>>>>>>> master
 })

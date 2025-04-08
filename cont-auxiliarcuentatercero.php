@@ -366,7 +366,12 @@
 									$res2=mysqli_query($linkbd, $sqlr);
 									$rowi2 =mysqli_fetch_row($res2);
 									$compini=$rowi2[1];
-								}
+								}else{
+                                    $sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$row[1]' and comprobante_det.cuenta between '$row[0]' and '$row[0]'  and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' ".$condicioninic." ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
+									$res2=mysqli_query($linkbd, $sqlr);
+									$rowi2 =mysqli_fetch_row($res2);
+									$compini=$rowi2[1];
+                                }
 							}
 							$saldant=round($compini+$saldoperant,2);
 							$compinicial=$saldant;

@@ -60,10 +60,6 @@
                         <span>Nuevo</span>
                         <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
-                        <span>Guardar</span>
-                        <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
-                    </button>
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='trans-recibo-impuesto-buscar'">
                         <span>Buscar</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
@@ -84,12 +80,20 @@
 
                     <div class="d-flex">
                         <div class="form-control w-25">
-                            <label class="form-label m-0" for="">Fecha<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Código:</label>
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+                                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                            </div>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Fecha</label>
                             <input type="date" class="text-center" v-model="fecha" disabled>
                         </div>
 
                         <div class="form-control w-25">
-                            <label class="form-label m-0" for="">N° liquidación<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">N° liquidación</label>
                             <input type="text"  class = "text-center" v-model="liquidacion_id" disabled>
                         </div>
 
@@ -104,7 +108,7 @@
                         </div>
 
                         <div class="form-control justify-between">
-                            <label class="form-label m-0" for=""></label>
+                            <label></label>
                             <input type="text" v-model="propietarioName" disabled>
                         </div>
                     </div>
@@ -116,14 +120,14 @@
                         </div>
 
                         <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Medio de pago</label>
                             <select v-model="medioPago" disabled>
                                 <option value="banco">Banco</option>
                             </select>
                         </div>
 
                         <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Cuenta<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Cuenta</label>
                             <input type="text"  v-model="cuentaBancaria" disabled>
                         </div>
 
@@ -134,7 +138,7 @@
                     </div>
                     <div class="d-flex">
                         <div class="form-control">
-                            <label class="form-label m-0" for="">Detalle de recuado<span class="text-danger fw-bolder">*</span></label>
+                            <label class="form-label m-0" for="">Detalle de recuado</label>
                             <textarea v-model="detalleRecaudo" disabled></textarea>
                         </div>
                     </div>

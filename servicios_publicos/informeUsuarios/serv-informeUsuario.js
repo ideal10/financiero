@@ -6,7 +6,7 @@ var app = new Vue({
 
         error: '',
         loading: false,
-        
+        isLoading: false,
         usuarios: [],
     },
 
@@ -40,14 +40,14 @@ var app = new Vue({
 
         datosIniciales: async function() {
             
-            this.loading = true;
+            this.isLoading = true;
 
             await axios.post(URL+'?action=datosIniciales')
             .then((response) => {
                 
                 console.log(response.data);
                 this.usuarios = response.data.usuarios;
-                this.loading = false;
+                this.isLoading = false;
             });
         },
 

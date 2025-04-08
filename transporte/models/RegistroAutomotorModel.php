@@ -155,7 +155,7 @@
             p.nombre AS nombre_publico,
             ca.nombre AS nombre_carroceria
             FROM trans_automotores AS automotor
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
             LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
@@ -183,7 +183,7 @@
 
             $sql_total = "SELECT COUNT(*) AS total
             FROM trans_automotores AS automotor
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
             LEFT JOIN trans_caracterizacion_clase AS c ON c.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS m ON m.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea as l ON l.id = automotor.linea_id
@@ -243,7 +243,7 @@
             automotor.avaluo,
             automotor.factura_compra
             FROM trans_automotores AS automotor
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            LEFT JOIN terceros AS t ON t.cedulanit = automotor.propietario
             LEFT JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
@@ -283,7 +283,6 @@
         public function getHistorialAutomotor($placa) {
             $sql_automotor = "SELECT automotor.fecha_actualizacion AS fecha_realizado,
             automotor.fecha_cambio,
-            automotor.tipo_tramite_id,
             automotor.fecha_tramite,
             automotor.placa,
             automotor.dpto,
@@ -293,6 +292,7 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
+            tipo.nombre AS nombre_tipo,
             clase.nombre AS nombre_clase,
             marca.nombre AS nombre_marca,
             linea.nombre AS nombre_linea,
@@ -317,9 +317,10 @@
             automotor.avaluo,
             servicio.nombre AS nombre_tipo_servicio
             FROM trans_automotores_historial AS automotor
-            INNER JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
-            INNER JOIN terceros AS t ON t.cedulanit = automotor.propietario
-            INNER JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
+            LEFT JOIN danedpto AS dpto ON dpto.danedpto = automotor.dpto
+            LEFT JOIN terceros AS t ON t.cedulanit = automotor.propietario
+            LEFT JOIN trans_caracterizacion_tipo AS tipo ON tipo.id = automotor.tipo_id
+            LEFT JOIN trans_caracterizacion_clase AS clase ON clase.id = automotor.clase_id
             LEFT JOIN trans_caracterizacion_marca AS marca ON marca.id = automotor.marca_id
             LEFT JOIN trans_caracterizacion_linea AS linea ON linea.id = automotor.linea_id
             LEFT JOIN trans_caracterizacion_combustible AS combustible ON combustible.id = automotor.combustible_id
