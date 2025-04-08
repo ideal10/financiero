@@ -168,9 +168,6 @@ var app = new Vue({
                 }
             });
         },
-        getFile:function(element){
-            this.strFile = element.event.target.files;
-        },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
@@ -195,7 +192,7 @@ var app = new Vue({
                 this.strEstado = recibo.estado;
                 this.strConcepto = recibo.concepto;
                 this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
-                this.arrExportData = recibo;
+
                 const arrDet = recibo.det;
                 arrDet.forEach(e => {
                     this.arrIngresoDet.push({
@@ -207,6 +204,8 @@ var app = new Vue({
                 });
                 this.arrIngresos = objData.ingresos;
                 this.selectIngreso = recibo.tramite_id;
+                recibo.nombre_ingreso = this.arrIngresos.filter(function(e){return e.codigo == app.selectIngreso})[0].nombre;
+                this.arrExportData = recibo;
                 this.getTotal();
 
             }else{
@@ -340,6 +339,25 @@ var app = new Vue({
                 this.objRev = data;
                 this.isModalRev = false;
             }
-        }
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=URLEXPORT;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("action","pdf");
+            addField("data",JSON.stringify(this.arrExportData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
 })
