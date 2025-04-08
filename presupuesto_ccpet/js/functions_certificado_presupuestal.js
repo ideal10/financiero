@@ -1,4 +1,5 @@
-const URL ='presupuesto_ccpet/controllers/CertificacdoDisponiblePresupuestalController.php';
+const URL ='presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalController.php';
+const URLEXPORT = 'presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php';
 
 var app = new Vue({
     el:"#myapp",
@@ -11,6 +12,7 @@ var app = new Vue({
             isSsf:false,
             isModalReversar:false,
             arrdata: [],  
+            arrFullData:[],
             txtSearch:"",
             txtResultados:"",
             txtSearchIngreso:"",
@@ -68,6 +70,7 @@ var app = new Vue({
                     this.intInicioPagina = objData.start_page;
                     this.intTotalBotones = objData.limit_page;
                     this.intTotalPaginas = objData.total_pages;
+                    this.arrFullData = objData.full_data;
                     this.getBotones();
                 } else {
                     this.arrdata = []; 
@@ -80,6 +83,7 @@ var app = new Vue({
                 console.error("Error en la búsqueda:", error);
                 this.arrdata = [];
             }
+            this.txtResultados = this.arrFullData.length;
             this.isLoading = false;
             
 
@@ -103,6 +107,34 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
+
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
+			const form = document.createElement("form");
+			form.method ="post";
+			form.target="_blank";
+			form.action=URLEXPORT;
+
+			function addField(name,value){
+				const input = document.createElement("input");
+				input.type="hidden";
+				input.name=name;
+				input.value = value;
+				form.appendChild(input);
+			}
+
+			addField("action",type == 1 ? "pdf" : "excel");
+			addField("data",JSON.stringify(this.arrFullData));
+			document.body.appendChild(form);
+			form.submit();
+			document.body.removeChild(form);
+		},
        
        
     },

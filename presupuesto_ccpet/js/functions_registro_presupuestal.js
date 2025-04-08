@@ -11,6 +11,7 @@ var app = new Vue({
             isSsf:false,
             isModalReversar:false,
             arrdata: [],  
+            arrFullData: [],
             txtSearch:"",
             txtResultados:"",
             txtSearchIngreso:"",
@@ -68,7 +69,9 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
             this.getBotones();
+            this.txtResultados = this.arrFullData.length;
             this.isLoading = false;
 
         },
@@ -100,7 +103,12 @@ var app = new Vue({
             if (newVal.length === 0 || newVal.length >= 1) {
                 this.getSearch(1);
             }
-    },
+        },
+        txtId(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        }
 }
 
 })

@@ -1,10 +1,10 @@
 <?php
  require_once '../../Librerias/core/Helpers.php';
- require_once '../models/CertificacdoDisponiblePresupuestalModel.php';
+ require_once '../models/CertificadoDisponiblePresupuestalModel.php';
 
  session_start();
 
- class CertificacdoDisponiblePresupuestalController extends CertificacdoDisponiblePresupuestalModel {
+ class CertificadoDisponiblePresupuestalController extends CertificadoDisponiblePresupuestalModel {
     
     public function getSearch(){
         if(!empty($_SESSION)){
@@ -22,6 +22,8 @@
                 
                 $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$intId, $estado_actual);
                 $arrData = $request['data'];
+                $arrFullData = $request['full_data'];
+
 
         
                for ($i=0; $i < count($arrData) ; $i++) { 
@@ -37,7 +39,7 @@
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas);
+                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas, "full_data"=>$arrFullData);
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -49,7 +51,7 @@
         
 }
 if($_POST){
-    $obj = new CertificacdoDisponiblePresupuestalController();
+    $obj = new CertificadoDisponiblePresupuestalController();
     if($_POST['action'] == "search"){
         $obj-> getSearch();
     }
