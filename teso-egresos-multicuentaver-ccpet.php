@@ -756,72 +756,72 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 				</div>
 			</div>
 			<?php
-			if ($_POST['tipop'] != 'caja' && $_POST['banco'] == ''){
-				if($_POST['tipop'] == 'cheque'){
-					$tipo = 'C';
-					$logos = 'Cheque';
-				} else {
-					$tipo = 'D';
-					$logos = 'Trasferencia';
-				}
-				echo"
-				<div class='tab'>
-					<input type='radio' id='tab-4' name='tabgroup1' value='4' $check4 >
-					<label for='tab-4'>Multi Cuentas</label>
-					<div class='content' style='overflow-x:hidden;'>
-						<table class='inicio ancho'>
-							<tr>
-								<td colspan='7' class='titulos'>Inegresar Cuentas y Terceros</td>
-								<td class='cerrar' style='width:7%;'><a onClick=\"location.href='teso-principal.php'\">&nbsp;Cerrar</a></td>
-							</tr>
-						</table>
-						<table class='tablamv3'>
-							<thead>
-								<tr style='text-align:Center;'>
-									<th class='titulosnew00' style='width:5%;'></th>
-									<th class='titulosnew00' style='width:10%;'>Documento</th>
-									<th class='titulosnew00' style='width:28%;'>Nombre Tercero</th>
-									<th class='titulosnew00' style='width:10%;'>Cuenta</th>
-									<th class='titulosnew00' style='width:28%;'>Nombre Cuenta</th>
-									<th class='titulosnew00' >Valor</th>
+				if ($_POST['tipop'] != 'caja' && $_POST['banco'] == ''){
+					if($_POST['tipop'] == 'cheque'){
+						$tipo = 'C';
+						$logos = 'Cheque';
+					} else {
+						$tipo = 'D';
+						$logos = 'Trasferencia';
+					}
+					echo"
+					<div class='tab'>
+						<input type='radio' id='tab-4' name='tabgroup1' value='4' $check4 >
+						<label for='tab-4'>Multi Cuentas</label>
+						<div class='content' style='overflow-x:hidden;'>
+							<table class='inicio ancho'>
+								<tr>
+									<td colspan='7' class='titulos'>Inegresar Cuentas y Terceros</td>
+									<td class='cerrar' style='width:7%;'><a onClick=\"location.href='teso-principal.php'\">&nbsp;Cerrar</a></td>
 								</tr>
-							</thead>";
-				$co = "saludo1a";
-				$co2 = "saludo2";
-				$valordiferencia = $totalegreso = $totalvsuma = 0;
-				for ($x = 0; $x < count($_POST['vterceroAux']); $x++){
-					echo "
-						<input type='hidden' name='vterceroAux[]' value='".$_POST['vterceroAux'][$x]."'/>
-						<input type='hidden' name='vnterceroAux[]' value='".$_POST['vnterceroAux'][$x]."'/>
-						<input type='hidden' name='vcuentaAux[]' value='".$_POST['vcuentaAux'][$x]."'/>
-						<input type='hidden' name='vncuentaAux[]' value='".$_POST['vncuentaAux'][$x]."'/>
-						<input type='hidden' name='vbancoAux[]' value='".$_POST['vbancoAux'][$x]."'/>
-						<input type='hidden' name='vtctaAux[]' value='".$_POST['vtctaAux'][$x]."'/>
-						<input type='hidden' name='vterAux[]' value='".$_POST['vterAux'][$x]."'/>
-						<input type='hidden' name='vnumAuxx[]' value='".$_POST['vnumAuxx'][$x]."'/>
-						<input type='hidden' name='vvalorAux[]' value='".$_POST['vvalorAux'][$x]."'/>
-						<tr class='$co'>
-							<td style='width:5%;'>".($x+1)."&nbsp;</td>
-							<td style='width:10%;'>".$_POST['vterceroAux'][$x]."&nbsp;</td>
-							<td style='width:28%;'>".$_POST['vnterceroAux'][$x]."&nbsp;</td>
-							<td style='width:10%;'>".$_POST['vcuentaAux'][$x]."&nbsp;</td>
-							<td style='width:28%;'>".$_POST['vncuentaAux'][$x]."&nbsp;</td>
-							<td style='text-align:right;'>$ ".number_format($_POST['vvalorAux'][$x],2)."&nbsp;</td>
-						</tr>";
-					$aux = $co;
-					$co = $co2;
-					$co2 = $aux;
-					
-				}
-				echo"
-							
-						</table>
+							</table>
+							<table class='tablamv3'>
+								<thead>
+									<tr style='text-align:Center;'>
+										<th class='titulosnew00' style='width:5%;'></th>
+										<th class='titulosnew00' style='width:10%;'>Documento</th>
+										<th class='titulosnew00' style='width:28%;'>Nombre Tercero</th>
+										<th class='titulosnew00' style='width:10%;'>Cuenta</th>
+										<th class='titulosnew00' style='width:28%;'>Nombre Cuenta</th>
+										<th class='titulosnew00' >Valor</th>
+									</tr>
+								</thead>";
+					$co = "saludo1a";
+					$co2 = "saludo2";
+					$valordiferencia = $totalegreso = $totalvsuma = 0;
+					for ($x = 0; $x < count($_POST['vterceroAux']); $x++){
+						echo "
+							<input type='hidden' name='vterceroAux[]' value='".$_POST['vterceroAux'][$x]."'/>
+							<input type='hidden' name='vnterceroAux[]' value='".$_POST['vnterceroAux'][$x]."'/>
+							<input type='hidden' name='vcuentaAux[]' value='".$_POST['vcuentaAux'][$x]."'/>
+							<input type='hidden' name='vncuentaAux[]' value='".$_POST['vncuentaAux'][$x]."'/>
+							<input type='hidden' name='vbancoAux[]' value='".$_POST['vbancoAux'][$x]."'/>
+							<input type='hidden' name='vtctaAux[]' value='".$_POST['vtctaAux'][$x]."'/>
+							<input type='hidden' name='vterAux[]' value='".$_POST['vterAux'][$x]."'/>
+							<input type='hidden' name='vnumAuxx[]' value='".$_POST['vnumAuxx'][$x]."'/>
+							<input type='hidden' name='vvalorAux[]' value='".$_POST['vvalorAux'][$x]."'/>
+							<tr class='$co'>
+								<td style='width:5%;'>".($x+1)."&nbsp;</td>
+								<td style='width:10%;'>".$_POST['vterceroAux'][$x]."&nbsp;</td>
+								<td style='width:28%;'>".$_POST['vnterceroAux'][$x]."&nbsp;</td>
+								<td style='width:10%;'>".$_POST['vcuentaAux'][$x]."&nbsp;</td>
+								<td style='width:28%;'>".$_POST['vncuentaAux'][$x]."&nbsp;</td>
+								<td style='text-align:right;'>$ ".number_format($_POST['vvalorAux'][$x],2)."&nbsp;</td>
+							</tr>";
+						$aux = $co;
+						$co = $co2;
+						$co2 = $aux;
+						
+					}
+					echo"
+								
+							</table>
+						</div>
 					</div>
-				</div>
-				<input type='hidden' name='totalcuentasv' id='totalcuentasv' value='".$_POST['totalcuentasv']."'/>";
-			}
-		?>
-	</div>
+					<input type='hidden' name='totalcuentasv' id='totalcuentasv' value='".$_POST['totalcuentasv']."'/>";
+				}
+			?>
+		</div>
 
 		<div class="subpantallac4" style="height:40%; width:99.6%; overflow-x:hidden;">
 			<table class="inicio">
