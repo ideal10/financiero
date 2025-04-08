@@ -66,6 +66,7 @@ var app = new Vue({
             const objData = await response.json();
 
             this.arrSearch = objData.obligaciones;
+            console.log(this.arrSearch);
         },
 
         /* metodos para procesar información */

@@ -41,7 +41,7 @@ date_default_timezone_set("America/Bogota");
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1">
-        <button type="button" onclick="location.href='ccp-buscarcdp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-cdp-buscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">

@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button></div>
-    <form name="form2" method="post" action="ccp-buscarcdp.php">
+    <form name="form2" method="post" action="ccp-cdp-buscar.php">
         <?php
         if ($_POST['oculto'] == "") {
             $_POST['iddeshff'] = 0;

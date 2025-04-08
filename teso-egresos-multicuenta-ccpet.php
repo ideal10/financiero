@@ -413,7 +413,7 @@ date_default_timezone_set("America/Bogota");
 					</path>
 				</svg>
 			</button>
-			<button type="button" onclick="location.href='teso-buscagirarcheques-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="location.href='teso-egresos-multicuentabuscar-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path
@@ -1392,7 +1392,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['tipop'] == 'caja' || $_POST['multicuenta'] == 'N') {
 								$sqlr = "INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago, tipo_propa, tipo_mov, user) VALUES ('".$_POST['egreso']."', '".$_POST['orden']."', '$fechaf', '$vigegreso', '".$_POST['valororden']."', '".$_POST['retenciones']."', '".$_POST['valorpagar']."', '".$_POST['concepto']."', '".$_POST['banco']."', '$vartipos', '".$_POST['tercero']."', '".$_POST['cb']."', 'S', '".$_POST['tipop']."', '".$_POST['codingreso']."', '201', '".$_SESSION['nickusu']."')";
 							} else {
-								$sqlr = "INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago, tipo_propa, tipo_mov, user) VALUES ('".$_POST['egreso']."', '".$_POST['orden']."', '$fechaf', '$vigegreso', '".$_POST['valororden']."', '".$_POST['retenciones']."', '".$_POST['valorpagar']."', '".$_POST['concepto']."', '', '', '".$_POST['tercero']."', '', 'S', '', '".$_POST['codingreso']."', '201', '".$_SESSION['nickusu']."')";
+								$sqlr = "INSERT INTO tesoegresos (id_egreso, id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago, tipo_propa, tipo_mov, user) VALUES ('".$_POST['egreso']."', '".$_POST['orden']."', '$fechaf', '$vigegreso', '".$_POST['valororden']."', '".$_POST['retenciones']."', '".$_POST['valorpagar']."', '".$_POST['concepto']."', '', '', '".$_POST['tercero']."', '', 'S', '".$_POST['tipop']."', '".$_POST['codingreso']."', '201', '".$_SESSION['nickusu']."')";
 							}
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "

@@ -452,11 +452,4 @@ var app = new Vue({
             }
     },
 }
-
-<<<<<<<<< Temporary merge branch 1
-
-=========
-    
-    
->>>>>>>>> Temporary merge branch 2
 })
