@@ -438,7 +438,25 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
+        
     },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtSearchIngreso(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 
+<<<<<<<<< Temporary merge branch 1
+
+=========
     
+    
+>>>>>>>>> Temporary merge branch 2
 })
