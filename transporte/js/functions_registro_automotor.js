@@ -92,6 +92,7 @@ var app = new Vue({
             /* view edit */
             estado: '',
             id: 0,
+            arrHistorial: [],
         }
     },
     mounted() {
@@ -198,6 +199,7 @@ var app = new Vue({
             if (objData.data.factura_compra != "") {
                 this.urlFacturaCompra = "informacion/proyectos/temp/" + objData.data.factura_compra;
             }
+            this.arrHistorial = objData.historial;
         },
 
         getBotones:function(){
@@ -636,6 +638,10 @@ var app = new Vue({
 
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
+        },
+
+        viewFormatNumber: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
         },
     },
     computed:{

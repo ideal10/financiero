@@ -77,7 +77,7 @@
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',11);
-                    $pdf->MultiCell(150,4,formatNum($arrData['valortotal']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,formatNum($arrData['valortotal'], 2),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
@@ -125,7 +125,7 @@
                             $pdf->SetFont('helvetica','',9);
                             $height = 5;
                             $pdf->MultiCell(150,$height,$data['codigo_ingreso']." ".$data['nombre_ingreso'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(40,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(40,$height,formatNum($data['valor'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
                             $fill = !$fill;
                             if($pdf->GetY()>230){
@@ -139,7 +139,7 @@
 
                         $pdf->SetFillColor(255,255,255);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(40,4,formatNum($arrData['valor']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,4,formatNum($arrData['valortotal'], 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
                     $pdf->ln();

@@ -17,7 +17,7 @@ var app = new Vue({
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
             txtSearchMediosDePago:"",
-            txtResultadosliquidacion:0, 
+            txtResultadosliquidacion:0,
             txtResultadosCuenta:0,
             txtResultadosReversar:0,
             txtResultadosMediosDePago:0,
@@ -155,7 +155,8 @@ var app = new Vue({
             const objData = await response.json();
             this.arrSearchData = objData.data;
             this.arrSearchDataCopy = objData.data;
-            this.txtResultados = this.arrSearchData.length;
+            this.arrExportData = objData.full_data;
+            this.txtResultados = this.arrExportData.length;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
@@ -200,7 +201,7 @@ var app = new Vue({
             }else if(type=="internos"){
                 search = this.txtSearch.toLowerCase();
                 this.arrSearchData = [...this.arrSearchDataCopy.filter(e=>e.id_recibos.toLowerCase().includes(search) || e.concepto.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                
+
             }
         },
         formatNum: function(valor){
@@ -284,7 +285,7 @@ var app = new Vue({
                 }
             });
         },
-        exportData:function(){
+        exportData:function(type=1){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -297,7 +298,8 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
+            addField("action",type == 1 ? "pdf" : "excel");
+            addField("full_data",JSON.stringify(this.arrExportData));
             addField("data",JSON.stringify(this.recibo));
             addField("banco",JSON.stringify(this.objCuenta));
             addField("pres",JSON.stringify(this.arrPres));

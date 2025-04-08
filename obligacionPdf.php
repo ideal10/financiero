@@ -258,6 +258,7 @@
 
     $arrNombreDescuentos = $_POST["dndescuentos"];
     $arrCantidadDescuentos = $_POST["ddescuentos"];
+    $arrBaseDescuentos = $_POST["dbase"];
     $arrPorcentajesDescuentos = $_POST["dporcentajes"];
     $arrValoresDescuentos = $_POST["ddesvalores"];
 
@@ -455,7 +456,7 @@
         $pdf->MultiCell(190,5,"RETENCIONES APLICADAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(80,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Base","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,10,"Porcentaje","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,10,"Valor retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -463,8 +464,8 @@
         $pdf->SetFillColor(255,255,255);
         for ($i=0; $i < count($arrNombreDescuentos); $i++) {
             $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
-            $pdf->MultiCell(80,$height,"$arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,"$arrCantidadDescuentos[$i]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(80,$height,"$arrCantidadDescuentos[$i] - $arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($arrBaseDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,$height,"$arrPorcentajesDescuentos[$i]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,$height,"$".number_format($arrValoresDescuentos[$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 

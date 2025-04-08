@@ -55,13 +55,19 @@ use Illuminate\Support\Arr;
             $sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = $rowClientes[id_estrato]";
             $rowEstrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstrato));
 
-            // array_push($datosTemp, $rowClientes['cod_usuario']);
-            // array_push($datosTemp, $rowTercero['cedulanit']);
-            // array_push($datosTemp, $rowClientes['cod_catastral']);
-            // array_push($datosTemp, $nombreSuscriptor);
-            // array_push($datosTemp, $rowDireccion['direccion']);
-            // array_push($datosTemp, $rowBarrio['nombre']);
-            // array_push($datosTemp, $rowEstrato['descripcion']);
+            //Servicios prestados
+            $sql_acueducto = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 1 AND (cargo_fijo = 'S' OR consumo = 'S')";
+            $row_acueducto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_acueducto));
+
+            $sql_alcantarillado = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 2 AND (cargo_fijo = 'S' OR consumo = 'S')";
+            $row_alcantarillado = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_alcantarillado));
+
+            $sql_aseo = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 3 AND (cargo_fijo = 'S' OR consumo = 'S')";
+            $row_aseo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_aseo));
+
+            $ac = $row_acueducto["total_row"] > 0 ? "Activo" : "No activo";
+            $alc = $row_alcantarillado["total_row"] > 0 ? "Activo" : "No activo";
+            $aseo = $row_aseo["total_row"] > 0 ? "Activo" : "No activo";
 
             $datosTemp['Codigo'] = $rowClientes['cod_usuario'];
             $datosTemp['Documento'] = $rowTercero['cedulanit'];
@@ -70,6 +76,9 @@ use Illuminate\Support\Arr;
             $datosTemp['Direccion'] = $rowDireccion['direccion'];
             $datosTemp['Barrio'] = $rowBarrio['nombre'];
             $datosTemp['Estrato'] = $rowEstrato['descripcion'];
+            $datosTemp['Acueducto'] = $ac;
+            $datosTemp['Alcantarillado'] = $alc;
+            $datosTemp['Aseo'] = $aseo;
     
             array_push($usuarios, $datosTemp);
         }

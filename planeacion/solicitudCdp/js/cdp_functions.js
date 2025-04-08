@@ -588,6 +588,27 @@ var app = new Vue({
         },
 
         addDet() {
+            // Validar que los datos no estén ya en el arrayDetalles
+            const existe = this.arrayDetalles.some(detalle => 
+                detalle.tipoPresupuesto === this.tipoPresupuesto &&
+                detalle.codDependencia === this.codDependencia.codigo &&
+                detalle.medioPago === this.medioPago &&
+                detalle.vigGasto === this.vigGasto.codigo &&
+                detalle.cuenta === this.cuenta &&
+                detalle.codFuente === this.codFuente &&
+                detalle.cpc === this.cpc &&
+                detalle.codIndicador === this.codIndicador &&
+                detalle.bpin === this.codBpin &&
+                detalle.codSectorial === this.codigoSectorial &&
+                detalle.codGastoSectorial === this.codGastoSectorial &&
+                detalle.codPoliticaPublica === this.codPoliticaPublica
+            );
+
+            if (existe) {
+                Swal.fire("Atención!", "Este detalle ya ha sido agregado", "warning");
+                return false;
+            }
+
             if (this.tipoPresupuesto == "") {
                 return false;
             }
@@ -683,10 +704,12 @@ var app = new Vue({
         },
 
         delDet(index) {
-            // this.valorTotalDet = this.valorTotalDet - this.arrayDetalles[index].valor;
+            let valor = this.arrayDetalles[index].valor;
             this.arrayDetalles.splice(index, 1);
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.valorTotalDet = this.valorTotalDet.toFixed(2);
+            let saldoNuevo = parseFloat(this.saldo) + parseFloat(valor);
+            this.saldo = saldoNuevo;
         },
         
         /* Metodos para guardar o actualizar información */
