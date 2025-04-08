@@ -1,5 +1,7 @@
 <?php
 
+require __DIR__ . '/vendor/autoload.php';
+
 if (!isset($_GET['input'])) {
     http_response_code(400);
     die('Falta argumento "input"!');
@@ -231,6 +233,8 @@ $actual = '';
 
 $now = new Carbon;
 
+$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+
 for ($v = 0; $v < count($codigo_catastros); $v++) {
     if (isset($_GET['resolucion']) && $_GET['resolucion'] != $resoluciones[$v]) {
         continue;
@@ -241,16 +245,28 @@ for ($v = 0; $v < count($codigo_catastros); $v++) {
 
         $pdf->AddPage();
 
-        $result = mysqli_query($linkdb, 'SELECT direccion, hectareas, metros_cuadrados, area_construida FROM predio_informacions WHERE predio_id = ' . $predio_ids[$v] . ' ORDER BY created_at DESC LIMIT 1');
-        $row = mysqli_fetch_row($result);
+        $sql = 'SELECT direccion, hectareas, metros_cuadrados, area_construida FROM predio_informacions WHERE predio_id = ? ORDER BY created_at DESC LIMIT 1';
+        $stmt = $tenant_db->prepare($sql);
+        $stmt->bind_param('s', $predio_ids[$v]);
+        if (! $stmt->execute()) {
+            echo($tenant_db->error);
+        }
+        $result = $stmt->get_result();
+        $row = $result->fetch_row(); 
 
         $direccion = $row[0];
         $ha = $row[1];
         $m2 = $row[2];
         $ac = $row[3];
 
-        $result = mysqli_query($linkdb, 'SELECT documento, nombre_propietario FROM predio_propietarios WHERE predio_id = ' . $predio_ids[$v] . ' ORDER BY created_at DESC LIMIT 1');
-        $row = mysqli_fetch_row($result);
+        $sql = 'SELECT documento, nombre_propietario FROM predio_propietarios WHERE predio_id = ? ORDER BY created_at DESC LIMIT 1';
+        $stmt = $tenant_db->prepare($sql);
+        $stmt->bind_param('s', $predio_ids[$v]);
+        if (! $stmt->execute()) {
+            echo($tenant_db->error);
+        }
+        $result = $stmt->get_result();
+        $row = $result->fetch_row();
 
         $tercero = $row[0];
         $ntercero = $row[1];

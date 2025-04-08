@@ -1022,6 +1022,7 @@ var app = new Vue({
 
                 this.cuenta = cuentaSelec [1];
                 this.nombreCuenta = cuentaSelec [2];
+                this.validarCpc(cuentaSelec [1]);
                 this.showModal_cuentas = false;
 
             }else{
