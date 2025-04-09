@@ -33,3 +33,7 @@
                 <?php getTemplate('navButtons',$data);?>
             </nav>
             <div class="bg-white">
+            <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
+            <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+            <h2 class="titulos m-0"><?=$data['nombre_tipo_pagina']." - ".$data['titulo_pagina']?></h2>
+
