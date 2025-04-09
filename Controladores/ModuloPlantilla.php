@@ -81,7 +81,7 @@
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites";
+                $data['titulo_pagina'] = "módulo plantilla";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "trans";
@@ -102,7 +102,7 @@
                     "pdf" => ["mostrar"=>true,"funcion"=>"exportData()"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites nro ".$params;
+                $data['titulo_pagina'] = "modulo plantilla";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
@@ -122,7 +122,7 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites";
+                $data['titulo_pagina'] = "modulo plantilla";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "trans";
