@@ -119,7 +119,7 @@
             $strRazon = $request['razonsocial'];
 
 			//Parte Izquierda
-			$this->Image('../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('../../../imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -145,7 +145,7 @@
            
 			//**********************************************************
             if(ESTADO=="N"){
-                $img_file = "../../assets/img/anulado.png";
+                $img_file = "../../../assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
