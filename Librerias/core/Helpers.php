@@ -815,8 +815,47 @@
         require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
     }
     function menuOpciones($modulo){
+        $arrModulo = [
+            "plan"=>["link"=>"linksetpl","modulo"=>9],
+            "adm"=>["link"=>"linksetad","modulo"=>0],
+            "acti"=>["link"=>"linksetac","modulo"=>6],
+            "cont"=>["link"=>"linksetco","modulo"=>1],
+            "teso"=>["link"=>"linksette","modulo"=>4],
+            "contra"=>["link"=>"linksetct","modulo"=>8],
+            "presu"=>["link"=>"linksetpr","modulo"=>3],
+            "serv"=>["link"=>"linksetser","modulo"=>10],
+            "hum"=>["link"=>"linksethu","modulo"=>2],
+            "trans"=>["link"=>"linksettrans","modulo"=>14],
+            "meci"=>["link"=>"linkset","modulo"=>7],
+            "inve"=>["link"=>"linksetin","modulo"=>5],
+            "ccpet"=>["link"=>"linksetccp","modulo"=>11],
+            "info"=>["link"=>"linksetinfo","modulo"=>12],
+            "para"=>["link"=>"linksetpara","modulo"=>13],
+            "ayuda"=>["link"=>"linksetayuda","modulo"=>""]
+        ];
+        $arrModuloSel = $arrModulo[$modulo];
+        $_SESSION[$arrModuloSel['link']] = [];
+        $con = new Mysql();
+        $sql="SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
+		FROM rol_priv AS T1
+		INNER JOIN opciones AS T2
+		ON T2.id_opcion = T1.id_opcion
+		WHERE T1.id_rol=$_SESSION[nivel] AND T2.modulo=$arrModuloSel[modulo]
+		GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
+		ORDER BY T2.orden";
+		$request = $con->select_all($sql);
+        $total = count($request);
+        for($i=0; $i < $total; $i++){
+            $data = $request[$i];
+            $intNivel = $data['niv_opcion'];
+            $strNombre = $data['nom_opcion'];
+            $strRuta = $data['ruta_opcion'];
+            $strComando = $data['comando'];
+            $strUrl = URL."/".$strRuta;
+            $_SESSION[$arrModuloSel['link']][$intNivel].='<li> <a href="'.$strUrl.'" style="cursor:pointer;">'.$strNombre.' <span style="float:right">'.$strComando.'</span></a></li>';
+        }
         $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
-        <div class="d-flex"><button type="button" onClick="location.href=\'principal.php\'" class="btn btn-dropdown">Inicio</button>';
+        <div class="d-flex"><button type="button" onClick="location.href=\''.URL.'/principal.php\'" class="btn btn-dropdown">Inicio</button>';
 		switch ($modulo){
 			case "plan":{
                 $htmlNav.= '
@@ -1614,7 +1653,7 @@
 				';
 			}break;
 		}
-        $htmlNav.='<button type="button" onClick="location.href=\'ayuda.php\'" class="btn btn-dropdown">Ayuda</button>
+        $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
 		</div>
         <div class="d-flex">
             <div class="form-control m-0">
