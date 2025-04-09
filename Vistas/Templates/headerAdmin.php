@@ -1,0 +1,35 @@
+<!DOCTYPE >
+<html lang=es>
+    <head>
+        <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title></title>
+		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
+		<link href="<?=URL?>/css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="<?=URL?>/css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="<?=URL?>/css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="<?=URL?>/css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
+        <script> const base_url = "<?=URL?>"; </script>
+		<script src="<?=URL?>/css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style> [v-cloak]{display : none;} </style>
+	</head>
+    <body>
+
+		<header>
+			<table>
+				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
+			</table>
+		</header>
+        <div id="myapp" v-cloak>
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menuOpciones($data['modulo']);?></tr>
+                </table>
+                <?php getTemplate('navButtons',$data);?>
+            </nav>
+            <div class="bg-white">
