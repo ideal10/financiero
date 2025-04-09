@@ -9,7 +9,7 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>"trans-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
                 ];
                 $data['modulo'] = "trans";
@@ -26,7 +26,7 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>"trans-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"exportData()"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
@@ -41,18 +41,17 @@
                 die();
             }
         }
-        public function crear($params){
+        public function crear(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>"trans-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
                 ];
                 $data['modulo'] = "trans";
                 $data['tipo_pagina'] = 1;
-                $data['consecutivo'] = $params;
                 $data['js'] = "trans_liquidacion_tramite.js";
                 $this->view->getView($this,"trans-liquidacion-tramite-crear",$data);
             }else{
