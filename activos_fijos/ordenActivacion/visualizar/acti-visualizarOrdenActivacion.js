@@ -1,4 +1,5 @@
 const URL = 'activos_fijos/ordenActivacion/visualizar/acti-visualizarOrdenActivacion.php';
+const URLPDF = 'activos_fijos/ordenActivacion/visualizar/ordenActivacionPdf.php';
 
 var app = new Vue({
     el: '#myapp',
@@ -68,6 +69,31 @@ var app = new Vue({
                 Swal.fire("Error", "No se tiene el consecutivo de la orden de activación", "warning");
             }
             
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action", "pdf");
+            addField("consecutivo", this.orden);
+            addField("fecha", this.fechaRegistro);
+            addField("valor", this.valor);
+            addField("data_det", JSON.stringify(this.activos));
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 });
