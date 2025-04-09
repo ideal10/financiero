@@ -1,9 +1,12 @@
 <?php
+    require '../../../comun.inc';
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
+    
     session_start();
+    
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -118,7 +121,7 @@
                         }
                         $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
                     }
-                    
+
                     // Convertir el array agrupado a un array indexado
                     $arrDetAgrupado = array_values($agrupadoPorCodigo);
 
@@ -188,6 +191,64 @@
                         $pdf->MultiCell(40,4,formatNum($totalPres, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
 
+                    $linkbd = conectar_v7();
+	                $linkbd -> set_charset("utf8");
+
+                    $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '25' AND numerotipo = '".ID."' GROUP BY cuenta ORDER BY cuenta ASC";
+                    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+
+                    foreach ($row_comprobantes as $key => $comprobante) {
+                        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
+                        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+                        $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
+                    }
+                    $pdf->ln();
+                    $pdf->ln();
+                    if (!empty($row_comprobantes)) {
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(60,10,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,10,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,10,"Credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->SetFont('helvetica','',8);
+                        $pdf->SetFillColor(255,255,255);
+                        $totalDebito = $totalCredito = 0;
+                        foreach ($row_comprobantes as $comprobante) {
+                            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+                            if($saldoCuenta < 0){
+                                $ValDebito = 0;
+                                $ValCredito = $saldoCuenta*(-1);
+                            }else{
+                                $ValDebito = $saldoCuenta;
+                                $ValCredito = 0;
+                            }
+                            $height = $pdf->getNumLines($comprobante['detalle'])*7;
+                            $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                            $totalDebito += $ValDebito;
+                            $totalCredito += $ValCredito;
+                            $pdf->ln();
+                            $getY = $pdf->getY();
+                            if ($getY > 220) {
+                                $pdf->AddPage();
+                            }
+                        }
+
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    }
+
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->ln();
@@ -210,6 +271,108 @@
                     $pdf->ln();
                     $pdf->Output('recibo_liquidacion_recaudo.pdf', 'I');
                 }
+            }
+            die();
+        }
+        public function exportExcel(){
+            if(!empty($_SESSION)){
+                $arrData = json_decode($_POST['full_data'],true);
+                $objPHPExcel = new PHPExcel();
+                $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
+                    array(
+                        'alignment' => array(
+                            'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                            'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                        )
+                    )
+                );
+                $objPHPExcel->getProperties()
+                    ->setCreator("IDEAL 10")
+                    ->setLastModifiedBy("IDEAL 10")
+                    ->setTitle("Exportar Excel con PHP")
+                    ->setSubject("Documento de prueba")
+                    ->setDescription("Documento generado con PHPExcel")
+                    ->setKeywords("usuarios phpexcel")
+                    ->setCategory("reportes");
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->mergeCells('A1:G1')
+                    ->mergeCells('A2:G2')
+                    ->setCellValue('A1', 'TESORERÍA')
+                    ->setCellValue('A2', 'REPORTE COMPROBANTE DE INGRESOS');
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue('A3', 'Código')
+                    ->setCellValue('B3', 'Liquidación')
+                    ->setCellValue('C3', 'Concepto')
+                    ->setCellValue('D3', 'Fecha')
+                    ->setCellValue('E3', 'CC/NIT')
+                    ->setCellValue('F3', 'Nombre')
+                    ->setCellValue('G3', 'Total');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('C8C8C8');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1:A2")
+                    -> getFont ()
+                    -> setBold ( true )
+                    -> setName ( 'Verdana' )
+                    -> setSize ( 10 )
+                    -> getColor ()
+                    -> setRGB ('000000');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ('A1:A2')
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A3:G3")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                $borders = array(
+                    'borders' => array(
+                        'allborders' => array(
+                            'style' => PHPExcel_Style_Border::BORDER_THIN,
+                        'color' => array('argb' => 'FF000000'),
+                        )
+                    ),
+                );
+
+                $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
+
+                $objPHPExcel->getActiveSheet()->getStyle("A3:G3")->getFont()->setBold(true);
+                $row = 4;
+                foreach ($arrData as $data) {
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValueExplicit ("A$row", $data['id_recibos'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("B$row", $data['id_recaudo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("C$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("D$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("E$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("F$row", getNombreTercero($data['tercero']), PHPExcel_Cell_DataType :: TYPE_STRING)
+                    ->setCellValueExplicit ("G$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:G$row")->applyFromArray($borders);
+                    $row++;
+                }
+
+                $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(30);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+                //----Guardar documento----
+                header('Content-Type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment;filename="reporte_comprobante_ingresos.xlsx"');
+                header('Cache-Control: max-age=0');
+                $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                $objWriter->save('php://output');
             }
             die();
         }
@@ -299,6 +462,8 @@
         $obj = new IngresoInternoExportController();
         if($_POST['action'] == "pdf"){
             $obj->exportPdf();
+        }else if($_POST['action']=="excel"){
+            $obj->exportExcel();
         }
     }
 

@@ -332,9 +332,11 @@ if ($_POST['oculto'] == '2') {
             if ($_POST['medioDePago'] == '')
                 $_POST['medioDePago'] = '-1';
         }
-        $arrRequest = $res->fetch_assoc();
+        $sqlr = "select * from tesoordenpago where id_orden=" . $_POST['ncomp'] . " and tipo_mov='201' ";
+        $res = mysqli_query($linkbd, $sqlr);
+        $arrRequest = mysqli_fetch_assoc($res);
         $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$arrRequest[vigencia]' AND ccpetrp.consvigencia = '$arrRequest[id_rp]'";
-        $intContrato = mysqli_query($linkbd,$sqlRp)->fetch_assoc()['contrato'];
+        $intContrato = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlRp))['contrato'];
         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
         $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
         $_POST['fecha'] = $fechaf;
@@ -406,7 +408,7 @@ if ($_POST['oculto'] == '2') {
             }
             //$_POST[valorcheque]=number_format($_POST[valorcheque],2);
             $sqlComision = "select coalesce(comision,'N') as comision from tesoordenpago_comision where orden_id=$_POST[idcomp]";
-            $_POST['comision'] = mysqli_query($linkbd, $sqlComision)->fetch_assoc()['comision'];
+            $_POST['comision'] = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComision))['comision'];
             $isDisabled = "disabled";
             if($_POST['estado']=="S"){
                 $isDisabled = "";

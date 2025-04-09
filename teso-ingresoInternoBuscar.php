@@ -70,24 +70,28 @@
                             <span class="group-hover:text-white">Duplicar pantalla</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                         </button>
+                        <button type="button" @click="exportData(2);" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                            <span>Exportar Excel</span>
+                            <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path></svg>
+                        </button>
                     </div>
 				</nav>
 				<article>
                     <div class="bg-white">
-                        <div>   
+                        <div>
                             <h2 class="titulos m-0">Buscar Comprobantes de ingresos</h2>
                             <div class="d-flex w-100">
                                 <div class="form-control">
                                     <label class="form-label">Buscar:</label>
-                                    <input 
-                                        type="search" 
-                                        placeholder="Buscar por codigo, concepto o cedula"    
+                                    <input
+                                        type="search"
+                                        placeholder="Buscar por codigo, concepto o cedula"
                                         v-model="txtSearch">
                                 </div>
 
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Ingresos:</label>
-                                    <input type="number" placeholder="Buscar ingresos" min= 0 v-model="txtSearchIngreso">   
+                                    <label class="form-label" for="">Ingresos:</label>
+                                    <input type="number" placeholder="Buscar ingresos" min= 0 v-model="txtSearchIngreso">
                                 </div>
 
                                 <div class="form-control w-50">
@@ -99,7 +103,7 @@
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
                                 <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Por página:</label>
+                                    <label class="form-label" for="">Por página:</label>
                                     <select class="text-center" v-model="selectPorPagina">
                                         <option value="25">25</option>
                                         <option value="50">50</option>
@@ -111,7 +115,7 @@
                                     </select>
                                 </div>
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Por estado:</label>
+                                    <label class="form-label " for="">Por estado:</label>
                                     <select class="text-center" v-model="estado">
                                         <option value="S" class="text-success">Activo</option>
                                         <option value="R" class="text-danger">Reservado</option>

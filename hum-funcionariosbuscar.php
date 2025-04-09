@@ -186,7 +186,7 @@
 					GROUP_CONCAT(T1.item ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->'), 
 					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 					FROM hum_funcionarios T1
-					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado = 'S' $crit1 $crit2
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC' OR T1.item = 'SECCIONPRESUP') AND T1.estado = 'S' $crit1 $crit2
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -198,7 +198,7 @@
 					SELECT T1.codfun, 
 					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->')
 					FROM hum_funcionarios T1
-					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado='S' $crit1 $crit2
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC' OR T1.item = 'SECCIONPRESUP') AND T1.estado='S' $crit1 $crit2
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC $cond2";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -247,7 +247,7 @@
 							<td class='titulos2' style='width:8%'>DOCUMENTO</td>
 							<td class='titulos2' style='width:23%'>NOMBRE</td>
 							<td class='titulos2'>CARGO</td>
-							<td class='titulos2' style='width:18%'>CENTRO DE COSTO</td>
+							<td class='titulos2' style='width:18%'>DEPENDENCIA - CC</td>
 							<td class='titulos2' style='width:8%'>VALOR ESCALA</td>
 							<td class='titulos2' style='width:5%'>VINCULACION</td>
 							<td class='titulos2' style='width:5%'>PRESU1</td>
@@ -284,7 +284,7 @@
 							<td>$datos[2]</td>
 							<td>$datos[3]</td>
 							<td>$datos[0]</td>
-							<td>$datos[4]</td>
+							<td>$datos[6] - $datos[4]</td>
 							<td style='text-align:right;'>$".number_format($datos[1],0,',','.')."</td>
 							<td style='text-align:center;'>$tipovincu</td>
 							<td style='text-align:center;'>$tipopres1</td>

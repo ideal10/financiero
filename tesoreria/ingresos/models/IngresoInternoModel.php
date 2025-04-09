@@ -17,7 +17,7 @@
         private $strFecha;
         private $strFechaFinal;
         private $isSsf;
-        
+
         function __construct(){
             parent::__construct();
         }
@@ -104,7 +104,7 @@
                 $this->strCuentaBanco = "";
                 $this->strCuentaCaja = "";
                 $medio_pago = $arrBanco['medio_pago'];
-                
+
             }else{
                 $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
                 $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
@@ -367,7 +367,7 @@
             if ($estado_actual != ""){
                 $txtestado_actual = "AND tr.estado = '$estado_actual'";
             }
-    
+
 
             $sql = "SELECT tr.id_recibos,
             tr.id_recaudo,
@@ -380,7 +380,19 @@
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.tipo_mov='101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
             ORDER BY tr.id_recibos DESC $limit";
-            //dep($sql);exit;
+
+            $sqlFull = "SELECT tr.id_recibos,
+            tr.id_recaudo,
+            DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
+            tsr.concepto,
+            tr.valor,
+            tsr.tercero,
+            tr.estado
+            FROM tesosinreciboscaja tr
+            INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+            WHERE tr.tipo_mov='101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY tr.id_recibos DESC";
+            $requesFull = $this->select_all($sqlFull);
             $request = $this->select_all($sql);
 
             if(!empty($request)){
@@ -396,11 +408,11 @@
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.tipo_mov='101' $txt_fecha $txt_search";
             $total_registros = $this->select($sql_total)["total"];
-            
+
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$request,"total"=>$totalPages);
+            return array("data"=>$request,"full_data"=>$requesFull,"total"=>$totalPages);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

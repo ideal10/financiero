@@ -139,7 +139,7 @@
 
                         $pdf->SetFillColor(255,255,255);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(40,4,formatNum($arrData['valor'], 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(40,4,formatNum($arrData['valortotal'], 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
                     $pdf->ln();
