@@ -8,7 +8,7 @@
         }
         public function loadModel(){
             $strModelName = get_class($this)."Model";
-            $strRouteModel = "Modelos/".$strModelName.".php";
+            $strRouteModel = "./Modelos/".$strModelName.".php";
 
             if(file_exists($strRouteModel)){
                 require_once $strRouteModel;

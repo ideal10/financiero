@@ -1,6 +1,6 @@
 <?php
 	$controller = ucwords($controller);
-	$controllerFile = "Controladores/".$controller.".php";//Ruta hacia los controladores
+	$controllerFile = "./Controladores/".$controller.".php";//Ruta hacia los controladores
 	if(file_exists($controllerFile)){//Validar si el directorio existe
 		require_once($controllerFile);
 		$controller = new $controller(); //Creo la instancia del controlador

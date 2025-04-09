@@ -1,7 +1,7 @@
 <?php
-    require_once "Librerias/core/Helpers.php";
-    require_once 'PHPExcel/Classes/PHPExcel.php';
-    require_once 'tcpdf/tcpdf.php';
+    require_once "./Librerias/core/Helpers.php";
+    require_once "./PHPExcel/Classes/PHPExcel.php";
+    require_once "./tcpdf/tcpdf.php";
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -26,8 +26,8 @@
             $params =trim($params,',');//Eliminar el ultimo carácter
         }
     }
-    require_once "Librerias/Core/Autoload.php";
-    require_once "Librerias/Core/Load.php";
+    require_once "./Librerias/Core/Autoload.php";
+    require_once "./Librerias/Core/Load.php";
 
 
 ?>
