@@ -26,15 +26,6 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script>
-            function pdf(){
-				document.form2.action = "acti-certificadoResponsablePDF.php";
-				document.form2.target = "_BLANK";
-				document.form2.submit(); 
-				document.form2.action = "";
-				document.form2.target = "";
-			}
-        </script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
 			input[type=number]::-webkit-outer-spin-button { 
@@ -83,7 +74,7 @@
 								<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<a onclick="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
+								<a @click='pdf()'><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
 								<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onclick="location.href='acti-menuCertificados'" class='mgbt'>
 							</td>
 						</tr>
@@ -206,7 +197,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="activos_fijos/certificadoResponsable/acti-certificadoResponsable.js"></script>
+		<script type="module" src="activos_fijos/certificadoResponsable/acti-certificadoResponsable.js?<?= date('d_m_Y_h_i_s');?>"></script>
         
 	</body>
 </html>
