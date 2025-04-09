@@ -289,7 +289,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/TransLiquidacionTramite/visualizar/"+id;
+            window.location.href=base_url+"/TransLiquidacionTramite/ver/"+id;
         },
         anular:function(item){
             Swal.fire({

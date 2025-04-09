@@ -3,120 +3,116 @@
     getModal("modalTerceros",$data);
     getModal("modalPlacasAutomotor",$data);
 ?>
-<input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
-<div>
-    <h2 class="titulos m-0">Crear - liquidación trámite</h2>
-    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<div class="d-flex">
+    <div class="d-flex w-50">
+        <div class="form-control">
+            <label class="form-label">Tipo de movimiento <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectMovimiento">
+                <option value="101">Crear documento</option>
+                <option value="301">Reversar documento</option>
+            </select>
+        </div>
+        <div class="form-control" v-if="selectMovimiento == '101'">
+            <label class="form-label">Tipo de trámite <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectIngreso" @change="getIngresoDet()">
+                <option value="">Seleccione</option>
+                <option v-for="(data,index) in arrIngresos" :value="data.codigo" :key="index">{{data.nombre}}</option>
+            </select>
+        </div>
+    </div>
+    <div class="d-flex w-50" v-if="selectMovimiento == '101'">
+        <div class="form-control ">
+            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="date" v-model="strFecha">
+        </div>
+        <div class="form-control ">
+            <label class="form-label">Causación contable <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectCausacion">
+                <option value="1">Si</option>
+                <option value="2">No</option>
+            </select>
+        </div>
+        <div class="form-control ">
+            <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectMedioPago">
+                <option value="CSF">Con SF</option>
+                <option value="SSF">Sin SF</option>
+            </select>
+        </div>
+    </div>
+</div>
+<div v-if="selectMovimiento == 101">
     <div class="d-flex">
-        <div class="d-flex w-50">
+        <div class="w-50 d-flex">
+            <div class="form-control w-50">
+                <label class="form-label">Placa <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="bg-warning cursor-pointer" v-model="objAuto.placa" @change="getSearch(1,'placas',objAuto.placa)" @dblclick="isModalPlaca=true;getSearch(1,'placas')">
+            </div>
             <div class="form-control">
-                <label class="form-label">Tipo de movimiento <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectMovimiento">
-                    <option value="101">Crear documento</option>
-                    <option value="301">Reversar documento</option>
-                </select>
-            </div>
-            <div class="form-control" v-if="selectMovimiento == '101'">
-                <label class="form-label">Tipo de trámite <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectIngreso" @change="getIngresoDet()">
-                    <option value="">Seleccione</option>
-                    <option v-for="(data,index) in arrIngresos" :value="data.codigo" :key="index">{{data.nombre}}</option>
-                </select>
+                <label class="form-label">Propietario:</label>
+                <div class="d-flex">
+                    <input type="text" class="w-25 " disabled v-model="objAuto.propietario">
+                    <input type="text" v-model="objAuto.nombre_tercero" disabled>
+                </div>
             </div>
         </div>
-        <div class="d-flex w-50" v-if="selectMovimiento == '101'">
-            <div class="form-control ">
-                <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="strFecha">
-            </div>
-            <div class="form-control ">
-                <label class="form-label">Causación contable <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectCausacion">
-                    <option value="1">Si</option>
-                    <option value="2">No</option>
-                </select>
-            </div>
-            <div class="form-control ">
-                <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectMedioPago">
-                    <option value="CSF">Con SF</option>
-                    <option value="SSF">Sin SF</option>
-                </select>
+        <div class="w-50 d-flex">
+            <div class="form-control" v-if="selectIngreso == 5 || selectIngreso == 4">
+                <label class="form-label">Nuevo propietario <span class="text-danger fw-bolder">*</span>:</label>
+                <div class="d-flex">
+                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
+                    <input type="text" v-model="objTercero.nombre" disabled>
+                </div>
             </div>
         </div>
     </div>
-    <div v-if="selectMovimiento == 101">
+    <div>
+        <h2 class="titulos m-0">Detalle</h2>
+        <div class="table-responsive" style="height:30vh">
+            <table class="table">
+                <thead class="text-center">
+                    <tr>
+                        <th>Ingreso</th>
+                        <th>Nombre Ingreso</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-normal">
+                    <tr v-for="(data,index) in arrIngresoDet" :key="index">
+                        <td class="text-center">{{data.numeral}}</td>
+                        <td>{{data.nombre}}</td>
+                        <td class="text-right">{{formatMoney(data.valor)}}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="fw-bold text-right">Total</td>
+                        <td class="text-right">{{formatMoney(intTotal)}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+<div v-if="selectMovimiento == 301">
+    <h2 class="titulos m-0">Reversar liquidación de trámite</h2>
+    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+    <div class="w-100">
         <div class="d-flex">
-            <div class="w-50 d-flex">
-                <div class="form-control w-50">
-                    <label class="form-label">Placa <span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="bg-warning cursor-pointer" v-model="objAuto.placa" @change="getSearch(1,'placas',objAuto.placa)" @dblclick="isModalPlaca=true;getSearch(1,'placas')">
-                </div>
-                <div class="form-control">
-                    <label class="form-label">Propietario:</label>
-                    <div class="d-flex">
-                        <input type="text" class="w-25 " disabled v-model="objAuto.propietario">
-                        <input type="text" v-model="objAuto.nombre_tercero" disabled>
-                    </div>
-                </div>
+            <div class="form-control">
+                <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="date" v-model="strFechaRev">
             </div>
-            <div class="w-50 d-flex">
-                <div class="form-control" v-if="selectIngreso == 5 || selectIngreso == 4">
-                    <label class="form-label">Nuevo propietario <span class="text-danger fw-bolder">*</span>:</label>
-                    <div class="d-flex">
-                        <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
-                        <input type="text" v-model="objTercero.nombre" disabled>
-                    </div>
-                </div>
+            <div class="form-control pb-3">
+                <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="bg-warning cursor-pointer"  @change="getSearch(1,'liquidacion',objRev.id_recaudo)" @dblclick="getSearch(1,'liquidacion');isModalRev=true" v-model="objRev.id_recaudo" >
             </div>
         </div>
-        <div>
-            <h2 class="titulos m-0">Detalle</h2>
-            <div class="table-responsive" style="height:30vh">
-                <table class="table">
-                    <thead class="text-center">
-                        <tr>
-                            <th>Ingreso</th>
-                            <th>Nombre Ingreso</th>
-                            <th>Valor</th>
-                        </tr>
-                    </thead>
-                    <tbody class="fw-normal">
-                        <tr v-for="(data,index) in arrIngresoDet" :key="index">
-                            <td class="text-center">{{data.numeral}}</td>
-                            <td>{{data.nombre}}</td>
-                            <td class="text-right">{{formatMoney(data.valor)}}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="2" class="fw-bold text-right">Total</td>
-                            <td class="text-right">{{formatMoney(intTotal)}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div v-if="selectMovimiento == 301">
-        <h2 class="titulos m-0">Reversar liquidación de trámite</h2>
-        <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-        <div class="w-100">
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="date" v-model="strFechaRev">
-                </div>
-                <div class="form-control pb-3">
-                    <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
-                    <input type="text" class="bg-warning cursor-pointer"  @change="getSearch(1,'liquidacion',objRev.id_recaudo)" @dblclick="getSearch(1,'liquidacion');isModalRev=true" v-model="objRev.id_recaudo" >
-                </div>
-            </div>
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                    <textarea rows="3" v-model="strConceptoRev"></textarea>
-                </div>
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                <textarea rows="3" v-model="strConceptoRev"></textarea>
             </div>
         </div>
     </div>
