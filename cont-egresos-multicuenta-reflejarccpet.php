@@ -215,20 +215,6 @@
 				$_POST['ncomp'] = $r[0];
 				$_POST['egreso'] = $r[0];
 				$check3 = "checked";
-				$sqlr = "SELECT * FROM tesoegresos_multicuentas WHERE id_egreso = ".$_POST['ncomp'];
-				$res = mysqli_query($linkbd_V7, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
-					$_POST['vterceroAux'][]	= $r[2];
-					$_POST['vnterceroAux'][] = buscatercero($r[2]);
-					$_POST['vcuentaAux'][] = $r[3];
-					$_POST['vncuentaAux'][] = buscacuenta($r[4]);
-					$_POST['vbancoAux'][] = $r[4];
-					$_POST['vtctaAux'][] = $r[5];
-					$_POST['vterAux'][] =  $r[5];
-					$_POST['vnumAuxx'][] = $r[6];
-					$_POST['vvalorAux'][] = $r[7];
-					$_POST['viddetorden'][] = $r[9];
-				}
 			}
 			$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso = ".$_POST['ncomp']." AND tipo_mov='201'";
 			$res = mysqli_query($linkbd_V7, $sqlr);
@@ -265,7 +251,30 @@
 					$_POST['multicuenta'] = 'N';
 				}
 			}
-			
+			$_POST['vterceroAux'] = array();
+			$_POST['vnterceroAux'] = array();
+			$_POST['vcuentaAux'] = array();
+			$_POST['vncuentaAux'] = array();
+			$_POST['vbancoAux'] = array();
+			$_POST['vtctaAux'] = array();
+			$_POST['vterAux'] = array();
+			$_POST['vnumAuxx'] = array();
+			$_POST['vvalorAux'] = array();
+			$_POST['viddetorden'] = array();
+			$sqlr = "SELECT * FROM tesoegresos_multicuentas WHERE id_egreso = ".$_POST['ncomp'];
+			$res = mysqli_query($linkbd_V7, $sqlr);
+			while ($r = mysqli_fetch_row($res)) {
+				$_POST['vterceroAux'][]	= $r[2];
+				$_POST['vnterceroAux'][] = buscatercero($r[2]);
+				$_POST['vcuentaAux'][] = $r[3];
+				$_POST['vncuentaAux'][] = buscacuenta($r[4]);
+				$_POST['vbancoAux'][] = $r[4];
+				$_POST['vtctaAux'][] = $r[5];
+				$_POST['vterAux'][] =  $r[5];
+				$_POST['vnumAuxx'][] = $r[6];
+				$_POST['vvalorAux'][] = $r[7];
+				$_POST['viddetorden'][] = $r[9];
+			}
 			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST['fecha'] = $fechaf;
