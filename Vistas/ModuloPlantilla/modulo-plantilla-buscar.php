@@ -68,10 +68,10 @@
                     <td class="text-center">{{data.fecha}}</td>
                     <td class="text-right">{{data.total_format}}</td>
                     <td class="text-center">
-                        <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'P' ? 'Pagado' : data.estado == 'R' ? 'Reversado' : 'Anulado'}}</span>
+                        <span class="badge" :class="data.estado.clase">{{data.estado.nombre}}</span>
                     </td>
                     <td>
-                        <div class="d-flex justify-center" v-if="data.estado == 'S'">
+                        <div class="d-flex justify-center" v-if="data.estado.caracter == 'S'">
                             <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
                             </button>
@@ -82,7 +82,7 @@
         </table>
     </div>
     <div v-if="arrData.length > 0" class="list-pagination-container">
-        <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+        <p>Página {{ intPagina }} de {{ intTotalPaginas }}  - Resultados: {{intTotalResultados}}</p>
         <ul class="list-pagination">
             <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'buscar')"><< </li>
             <li v-show="intPagina > 1" @click="getSearch(--intPagina,'buscar')"><</li>

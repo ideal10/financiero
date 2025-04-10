@@ -109,7 +109,7 @@
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
                 $data['consecutivo'] = $params;
-                $data['js'] = "trans_liquidacion_tramite.js";
+                $data['js'] = "modulo_plantilla.js";
                 $this->view->getView($this,"modulo-plantilla-ver",$data);
             }else{
                 header("location: ".URL);

@@ -42,14 +42,17 @@
             (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%'
             AND cab.placa LIKE '$this->strPlaca%' $strEstado ORDER BY id_recaudo DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total
+
+            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM trans_sin_recaudos_cab cab
             LEFT JOIN terceros t ON t.cedulanit = cab.tercero
             WHERE cab.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
             AND CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$this->strTercero%' AND
-            (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%' AND cab.placa LIKE '$this->strPlaca%' $strEstado";
+            (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%'
+            AND cab.placa LIKE '$this->strPlaca%' $strEstado ORDER BY id_recaudo DESC";
 
-            $totalRecords = $this->select($sqlTotal)['total'];
+            $requestFull = $this->select_all($sqlTotal);
+            $totalRecords = count($requestFull);
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
@@ -66,9 +69,10 @@
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                    $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
             }
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages,"full_data"=>$requestFull,"total_records"=>$totalRecords);
             return $arrResponse;
         }
         public function selectIngresosTramites(){

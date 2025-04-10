@@ -13,21 +13,26 @@
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     if(!empty($arrData)){
+                        $strFileName = "recibo_liquidacion_recaudo_".rand()*1000;
+                        $strModulo = "ÁREA DE MOVILIDAD";
+                        $strTitulo = "REPORTE LIQUIDACIÓN DE TRÁMITES";
                         $arrFecha = explode("-",$arrData['fecha']);
                         $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
                         define("FECHA",$strFecha);
                         define("ID",$arrData['id_recaudo']);
                         define("ESTADO",$arrData['estado']);
+                        define("TITULO",$strTitulo);
                         $arrDet = $arrData['det'];
                         $strConcepto = $arrData['concepto'];
 
                         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
+                        $pdf->setHeaderData("",0,"","$arrData[id_recaudo],$strFecha,$arrData[estado],$strTitulo,$strModulo");
                         $pdf->SetDocInfoUnicode (true);
                         // set document information
                         $pdf->SetCreator(PDF_CREATOR);
                         $pdf->SetAuthor('IDEALSAS');
-                        $pdf->SetTitle('RECIBO LIQUIDACIÓN DE TRÁMITE');
-                        $pdf->SetSubject('RECIBO LIQUIDACIÓN DE TRÁMITE');
+                        $pdf->SetTitle($strTitulo);
+                        $pdf->SetSubject($strTitulo);
                         $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
                         $pdf->SetMargins(10, 38, 10);// set margins
                         $pdf->SetHeaderMargin(38);// set margins
@@ -123,7 +128,7 @@
 
                         $pdf->ln();
                         $pdf->ln();
-                        $pdf->Output('recibo_liquidacion_recaudo.pdf', 'I');
+                        $pdf->Output($strFileName.'.pdf', 'I');
                     }
                 }
             }else{
@@ -133,7 +138,108 @@
         }
         public function exportExcel(){
             if(!empty($_SESSION)){
+                $strFileName = "reporte_liquidacion_tramites_".rand()*1000;
+                $strModulo = "ÁREA DE MOVILIDAD";
+                $strTitulo = "REPORTE LIQUIDACIÓN DE TRÁMITES";
+                $arrData = json_decode($_POST['data'],true);
+                $objPHPExcel = new PHPExcel();
+                $objPHPExcel->getActiveSheet()->getStyle('A:H')->applyFromArray(
+                    array(
+                        'alignment' => array(
+                            'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                            'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                        )
+                    )
+                );
+                $objPHPExcel->getProperties()
+                    ->setCreator("IDEAL 10")
+                    ->setLastModifiedBy("IDEAL 10")
+                    ->setTitle("Exportar Excel con PHP")
+                    ->setSubject("Documento de prueba")
+                    ->setDescription("Documento generado con PHPExcel")
+                    ->setKeywords("usuarios phpexcel")
+                    ->setCategory("reportes");
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->mergeCells('A1:H1')
+                    ->mergeCells('A2:H2')
+                    ->setCellValue('A1', $strModulo)
+                    ->setCellValue('A2', $strTitulo);
+                $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue('A3', 'Código')
+                    ->setCellValue('B3', 'Placa')
+                    ->setCellValue('C3', 'CC/NIT')
+                    ->setCellValue('D3', 'Nombre')
+                    ->setCellValue('E3', 'Concepto')
+                    ->setCellValue('F3', 'Fecha')
+                    ->setCellValue('G3', 'Total')
+                    ->setCellValue('H3', 'Estado');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('C8C8C8');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A1:A2")
+                    -> getFont ()
+                    -> setBold ( true )
+                    -> setName ( 'Verdana' )
+                    -> setSize ( 10 )
+                    -> getColor ()
+                    -> setRGB ('000000');
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ('A1:A2')
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                $objPHPExcel-> getActiveSheet ()
+                    -> getStyle ("A3:H3")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('99ddff');
+                $borders = array(
+                    'borders' => array(
+                        'allborders' => array(
+                            'style' => PHPExcel_Style_Border::BORDER_THIN,
+                        'color' => array('argb' => 'FF000000'),
+                        )
+                    ),
+                );
 
+                $objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+                $objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
+
+                $objPHPExcel->getActiveSheet()->getStyle("A3:H3")->getFont()->setBold(true);
+                $row = 4;
+                foreach ($arrData as $data) {
+                    $objPHPExcel->setActiveSheetIndex(0)
+                    ->setCellValue ("A$row", $data['id_recaudo'])
+                    ->setCellValue ("B$row", $data['placa'])
+                    ->setCellValue ("C$row", $data['tercero'])
+                    ->setCellValue ("D$row", $data['nombre'])
+                    ->setCellValue ("E$row", $data['concepto'])
+                    ->setCellValue ("F$row", $data['fecha'])
+                    ->setCellValue ("G$row", $data['valortotal'])
+                    ->setCellValue ("H$row", getEstado($data['estado'])['nombre']);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+                    $row++;
+                }
+
+                $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(30);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+                $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+                //----Guardar documento----
+                header('Content-Type: application/vnd.ms-excel');
+                header('Content-Disposition: attachment;filename="'.$strFileName.'.xlsx"');
+                header('Cache-Control: max-age=0');
+                $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                $objWriter->save('php://output');
             }else{
                 header("location: ".URL);
                 die();
@@ -141,9 +247,19 @@
         }
     }
     class MYPDF extends TCPDF {
-
+        private $intConsecutivo;
+        private $strFecha;
+        private $strTitulo;
+        private $strModulo;
+        private $strEstado;
 		public function Header()
 		{
+            $arrHeaderData = explode(",",$this->getHeaderData()['string']);
+            $this->intConsecutivo = $arrHeaderData[0];
+            $this->strFecha = $arrHeaderData[1];
+            $this->strEstado = $arrHeaderData[2];
+            $this->strTitulo = $arrHeaderData[3];
+            $this->strModulo = $arrHeaderData[4];
 			$request = configBasica();
             $strNit = $request['nit'];
             $strRazon = $request['razonsocial'];
@@ -167,27 +283,27 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"RECIBO LIQUIDACIÓN DE TRÁMITE",'T',0,'C');
+            $this->Cell(164,12,$this->strModulo." - " .$this->strTitulo,'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," NUMERO: ".ID,"L",0,'L');
+			$this->Cell(30,7," NUMERO: ".$this->intConsecutivo,"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
-            $this->Cell(35,6," FECHA: ". FECHA,"L",0,'L');
+            $this->Cell(35,6," FECHA: ". $this->strFecha,"L",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(ESTADO=="R"){
+            if($this->strEstado=="R"){
                 $img_file = media()."/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
-            }else if(ESTADO == "N"){
+            }else if($this->strEstado == "N"){
                 $img_file = media()."/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);

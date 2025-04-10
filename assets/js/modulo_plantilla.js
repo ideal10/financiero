@@ -3,14 +3,18 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
+            //Modales
             isModalTercero:false,
             isModalPlaca:false,
             isModalIngreso:false,
             isModalRev:false,
+            //Paginación
             intPagina:1,
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
+            intTotalResultados:0,
+
             intConsecutivo:0,
             intTotal:0,
             intVigencia:new Date().getFullYear(),
@@ -224,9 +228,11 @@ var app = new Vue({
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
+            this.arrExportData = objData.full_data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {nombre:"",cedulanit:""};
             }else if(tipoBusqueda == "placas" && inputBusqueda != ""){
