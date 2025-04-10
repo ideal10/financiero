@@ -286,6 +286,11 @@ var app = new Vue({
             });
         },
         exportData:function(type=1){
+            if(app.arrExportData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -298,7 +303,7 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action",type == 1 ? "pdf" : "excel");
+            addField("action",(type == 1) ? "pdf" : (type == 2) ? "excel" : "pdfBuscar");
             addField("full_data",JSON.stringify(this.arrExportData));
             addField("data",JSON.stringify(this.recibo));
             addField("banco",JSON.stringify(this.objCuenta));

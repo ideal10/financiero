@@ -149,6 +149,7 @@
                     $estado_actual = $_POST["estado_actual"];
                     $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$strSearchIngresos,$estado_actual);
 
+ 
                     $total_paginas = $request['total'];
                     $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
                     if ($startPage + CANT_BTNS - 1 > $total_paginas) {
@@ -156,11 +157,7 @@
                     }
                     $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                    $arrResponse = array(
-                        "data" => $request["data"],
-                        "full_data" => $request["full_data"],
-                        "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                    );
+                    $arrResponse = array("data" => $request["data"],"full_data" => $request["full_data"],"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas);
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -180,6 +177,7 @@
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
         }
-    }
+    }        
+
 
 ?>

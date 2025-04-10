@@ -290,6 +290,26 @@
             ORDER BY id_recaudo DESC $limit";
             //dep($sql);
             $request = $this->select_all($sql);
+
+            $sqlFullData = "SELECT *,DATE_FORMAT(ts.fecha,'%d/%m/%Y') as fecha,
+            ts.concepto,
+            ts.valortotal,
+            ts.tercero,
+            ts.estado,
+            CASE 
+            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+                ELSE tr.razonsocial
+            END AS nombre
+            FROM tesosinrecaudos ts
+            INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
+            WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY ts.id_recaudo DESC $limit";
+
+            //dep($sqlFullData);exit;
+
+            $requestFullData = $this->select_all($sqlFullData);
+
             //dep($request);exit;
             if(!empty($request)){
                 $total = count($request);
@@ -308,7 +328,7 @@
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
 
-            return array("data"=>$request,"total"=>$totalPages);
+            return array("data"=>$request,"total"=>$totalPages, "full_data" => $requestFullData);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

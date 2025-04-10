@@ -269,7 +269,7 @@
 						$resp = mysqli_query($linkbd,$sqlr);
 						$row=mysqli_fetch_row($resp);
 						//********Comprobante contable en 000000000000
-						$sqlr="update comprobante_cab set estado='0' where tipo_comp='15' and numerotipo='$_POST[var1]'";
+								
 						mysqli_query($linkbd,$sqlr);
 						/*$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='15 $row[0]'";
 						mysql_query($sqlr,$linkbd);*/

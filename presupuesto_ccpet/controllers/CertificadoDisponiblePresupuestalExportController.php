@@ -22,8 +22,8 @@
         $pdf->SetDocInfoUnicode (true);
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('IDEALSAS');
-        $pdf->SetTitle('RECAUDO SIN IDENTIFICAR');
-        $pdf->SetSubject('RECAUDO SIN IDENTIFICAR');
+        $pdf->SetTitle('CERTIFICADO PRESUPUESTAL');
+        $pdf->SetSubject('CERTIFICADO PRESUPUESTAL');
         $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
         $pdf->SetMargins(10, 38, 10);
         $pdf->SetHeaderMargin(38);

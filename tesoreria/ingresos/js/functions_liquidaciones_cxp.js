@@ -1,5 +1,5 @@
 const URL ='tesoreria/ingresos/controllers/LiquidacionescxpController.php';
-
+const URLEXPORT = 'tesoreria/ingresos/controllers/LiquidacionescxpExportController.php'
 var app = new Vue({
     el:"#myapp",
     data(){
@@ -10,7 +10,8 @@ var app = new Vue({
             isModal:false,
             isSsf:false,
             isModalReversar:false,
-            arrdata: [],  
+            arrdata: [],
+            arrFullData:[],  
             txtSearch:"",
             txtResultados:"",
             txtSearchIngreso:"",
@@ -68,7 +69,9 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
             this.getBotones();
+            this.txtResultados = this.arrFullData.length;
             this.isLoading = false;
 
         },
@@ -89,6 +92,34 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
+        
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
+			const form = document.createElement("form");
+			form.method ="post";
+			form.target="_blank";
+			form.action=URLEXPORT;
+
+			function addField(name,value){
+				const input = document.createElement("input");
+				input.type="hidden";
+				input.name=name;
+				input.value = value;
+				form.appendChild(input);
+			}
+
+			addField("action",type == 1 ? "pdf" : "excel");
+			addField("data",JSON.stringify(this.arrFullData));
+			document.body.appendChild(form);
+			form.submit();
+			document.body.removeChild(form);
+		},
     },
     watch: {
         txtSearch(newVal) {

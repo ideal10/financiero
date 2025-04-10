@@ -1,4 +1,4 @@
-    const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
+const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
 const URLEXPORT ='tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php';
 var app = new Vue({
     el:"#myapp",
@@ -46,6 +46,7 @@ var app = new Vue({
             arrTercerosCopy:[],
             arrData:[],
             arrSearchData:[],
+            arrFullData: [],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
@@ -155,6 +156,8 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
+           // console.log(arrFullData);
             this.getBotones();
             this.isLoading = false;
         },
@@ -401,7 +404,14 @@ var app = new Vue({
                 this.txtTotal+=parseFloat(e.valor);
             });
         },
-        exportData:function(){
+
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -414,12 +424,14 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
+            addField("action", (type == 1) ? "pdf" : (type == 2) ? "excel" : "pdfBuscar");
             addField("data",JSON.stringify(this.arrExportData));
+            addField("full_data",JSON.stringify(this.arrFullData));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
+
         nextItem:function(type){
             let vueContext = this;
             let id = this.txtConsecutivo
