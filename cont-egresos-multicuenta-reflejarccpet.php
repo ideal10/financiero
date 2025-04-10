@@ -1150,6 +1150,7 @@
 				$cuentaResta = 0;
 				$vigusu = $_POST['vigencia'];
 				if (!empty($_POST['viddetorden'])){
+					$con_des = 0;
 					for ($x = 0; $x < $cantCuentas; $x++) {
 						$sqlxy = "SELECT banco, valor, numero, tercero FROM tesoegresos_multicuentas WHERE id_egreso = ".$_POST['ncomp']." AND id_det_orden = ".$_POST['did_det_orden'][$x];
 						$resxy = mysqli_query($linkbd_V7, $sqlxy);
@@ -1163,7 +1164,10 @@
 							$valneto = $rxy['valor'];
 
 							if ($opcion == "1") {
-								$valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]); 
+								if($con_des == 0){
+									$valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
+									$con_des ++;
+								}
 							}
 							if ($valneto > 0) {
 								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('6 $ideg', '".$_POST['cuentaDebito'][$x]."', '".$_POST['tercero']."', '$cc', 'Pago ".$_POST['dncuentas'][$x]."', '', '".round($valneto, 2)."', 0, '1', '$vigegreso')";
@@ -1224,7 +1228,6 @@
 						$rowCc = mysqli_fetch_row($resCc);
 						$cc = $rowCc[0];
 						$valneto = $_POST['dvalores'][$x];
-
 						if ($opcion == "1") {
 							$valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
 						}
