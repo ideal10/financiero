@@ -158,6 +158,9 @@
                                             </div>
                                         </td>
                                     </tr>
+                                    <tr v-if="arrdata.length === 0 && !isLoading">
+                                        <td colspan="8" class="text-center">No se encontraron resultados para tu búsqueda.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>  

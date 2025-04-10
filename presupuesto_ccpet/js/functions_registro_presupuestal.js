@@ -89,6 +89,18 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
-    }
+    },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtRp(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 
 })

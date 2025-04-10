@@ -61,9 +61,9 @@
 
                     array_push($dataRet, $arrTemp);
                 }
-                $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$d[rp]' AND ccpetrp.consvigencia = '$d[vigencia]'";
+                $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$d[vigencia]' AND ccpetrp.consvigencia = '$d[rp]'";
                 $d["retenciones"] = $dataRet;
-                $d['contrato'] = $this->select($sqlRp);
+                $d['contrato'] = $this->select($sqlRp)['contrato'];
             }
 
             return $data;

@@ -328,6 +328,9 @@
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
+    $sql_multicuentas = "SELECT tercero, cuentabanco, banco, valor FROM tesoegresos_multicuentas WHERE id_egreso = '$consecutivo'";
+    $row_multicuentas = mysqli_fetch_all(mysqli_query($linkbd, $sql_multicuentas), MYSQLI_ASSOC);
+
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
     $pdf->MultiCell(190,10,"EGRESO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -512,6 +515,41 @@
         $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    }
+
+    if (!empty($row_multicuentas)){
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"TERCEROS Y CUENTAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->MultiCell(30,10,"Documento","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,10,"Nombre Tercero","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,10,"Nombre Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->SetFont('helvetica','',8);
+        $pdf->SetFillColor(255,255,255);
+        foreach ($row_multicuentas as $multi_cuentas) {
+            $nombre_tercero = buscatercero($multi_cuentas['tercero']);
+            $nombre_cuenta = buscacuenta($multi_cuentas['banco']);
+            $height = $pdf->getNumLines($nombre_cuenta)*7;
+            $pdf->MultiCell(30,$height, $multi_cuentas['tercero'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,$height, $nombre_tercero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height, $multi_cuentas['cuentabanco'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,$height, $nombre_cuenta,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($multi_cuentas['valor'], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+            $totalDebito += $ValDebito;
+            $totalCredito += $ValCredito;
+            $pdf->ln();
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
+        }
     }
 
     $pdf->Output('egreso'.'.pdf', 'I');

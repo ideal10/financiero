@@ -59,7 +59,7 @@ class PagoTercerosVigantModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id_pago = $intOrden";
+            $txt_Orden = "AND ts.id_pago LIKE  '%$intOrden%'";
             
         }
 

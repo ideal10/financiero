@@ -57,7 +57,7 @@ class RecaudoIdentificadoModel extends Mysql{
             $txtestado_actual = "AND ts.estado = '$estado_actual'";
         }
         if ($intOrden != "") {
-            $txt_Orden = "AND ts.id = $intOrden";
+            $txt_Orden = "AND ts.id LIKE '%$intOrden%' ";
             
         }
 
@@ -82,8 +82,33 @@ class RecaudoIdentificadoModel extends Mysql{
         FROM tesoidentificar ts
         LEFT JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
-        ORDER BY id DESC $limit";
+        ORDER BY id ASC $limit";
 
+        $sqlFullData = "SELECT
+        ts.id,
+        ts.idcomp,
+        date_format(ts.fecha,'%d/%m/%Y') as fecha,
+        ts.vigencia,
+        ts.banco,
+        ts.ncuentaban,
+        ts.concepto,
+        ts.tercero,
+        ts.cc,
+        ts.valortotal,
+        ts.estado,
+        ts.tipo_mov,
+        CASE 
+            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+                ELSE tr.razonsocial
+            END AS nombre
+        FROM tesoidentificar ts
+        LEFT JOIN terceros tr ON ts.tercero = tr.cedulanit
+        WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
+        ORDER BY id ASC";
+        //dep($sqlFullData);exit;
+
+        $requestFullData = $this ->select_all( $sqlFullData );
         $request = $this->select_all($sql);
         
 
@@ -101,9 +126,11 @@ class RecaudoIdentificadoModel extends Mysql{
         WHERE tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
         $total_registros = $this->select($sql_total)["valortotal"];
         
+
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"valortotal"=>$totalPages);
+        return array("data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData);
+
     }
 }
 

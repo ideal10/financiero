@@ -105,17 +105,11 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 				document.form2.action = "teso-egresos-multicuentaver-ccpet.php?idcta=" + idcta;
 				document.form2.submit();
 			}
-			else {
-				// alert("Balance Descuadrado"+parseFloat(document.form2.maximo.value));
-			}
 		}
 
 		function atrasc() {
-			//document.form2.oculto.value=2;
 			if (document.form2.ncomp.value > 1) {
 				document.form2.oculto.value = 1;
-				//document.form2.agregadet.value='';
-				//document.form2.elimina.value='';
 				document.form2.ncomp.value = document.form2.ncomp.value - 1;
 				document.form2.egreso.value = document.form2.egreso.value - 1;
 				var idcta = document.getElementById('egreso').value;
@@ -130,11 +124,8 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 		}
 
 		function validar2() {
-			//   alert("Balance Descuadrado");
 			document.form2.oculto.value = 1;
 			document.form2.ncomp.value = document.form2.egreso.value;
-			//document.form2.agregadet.value='';
-			//document.form2.elimina.value='';
 			document.form2.action = "teso-egresos-multicuentaver-ccpet.php";
 			document.form2.submit();
 		}
@@ -201,36 +192,25 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			</svg>
 		</button>
 		<?php
+			$funciones_pdf = [
+				'Dptal'    => 'pdfDpto()',
+				'Mnpal'    => 'pdfMunicipal()',
+				'Nacional' => 'pdfNacional()'
+			];
 			$sqlr = "SELECT orden FROM configbasica";
 			$resr = mysqli_query($linkbd, $sqlr);
 			$rowr = mysqli_fetch_array($resr);
 			$orden = $rowr['orden'];
-			if ($orden == 'Dptal') {
-				?>
-					<button type="button" onclick="pdfDpto()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-
-						<span>Exportar PDF</span>
-						<svg xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 512 512">
-							<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-							</path>
-						</svg>
-					</button>
-				<?php
-			}else{
-				?>
-					<button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-
-						<span>Exportar PDF</span>
-						<svg xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 512 512">
-							<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-							</path>
-						</svg>
-					</button>
-				<?php
-			}
+			$funcion_js = $funciones_pdf[$orden] ?? 'console.error("Tipo de orden no válido")';
 		?>
+		<button type="button" onclick="<?= $funcion_js ?>" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+			<span>Exportar PDF</span>
+			<svg xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 512 512">
+				<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+				</path>
+			</svg>
+		</button>
 		<button type="button" onclick="iratras()"
 			class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 			<span>Atras</span>
@@ -756,72 +736,72 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 				</div>
 			</div>
 			<?php
-			if ($_POST['tipop'] != 'caja' && $_POST['banco'] == ''){
-				if($_POST['tipop'] == 'cheque'){
-					$tipo = 'C';
-					$logos = 'Cheque';
-				} else {
-					$tipo = 'D';
-					$logos = 'Trasferencia';
-				}
-				echo"
-				<div class='tab'>
-					<input type='radio' id='tab-4' name='tabgroup1' value='4' $check4 >
-					<label for='tab-4'>Multi Cuentas</label>
-					<div class='content' style='overflow-x:hidden;'>
-						<table class='inicio ancho'>
-							<tr>
-								<td colspan='7' class='titulos'>Inegresar Cuentas y Terceros</td>
-								<td class='cerrar' style='width:7%;'><a onClick=\"location.href='teso-principal.php'\">&nbsp;Cerrar</a></td>
-							</tr>
-						</table>
-						<table class='tablamv3'>
-							<thead>
-								<tr style='text-align:Center;'>
-									<th class='titulosnew00' style='width:5%;'></th>
-									<th class='titulosnew00' style='width:10%;'>Documento</th>
-									<th class='titulosnew00' style='width:28%;'>Nombre Tercero</th>
-									<th class='titulosnew00' style='width:10%;'>Cuenta</th>
-									<th class='titulosnew00' style='width:28%;'>Nombre Cuenta</th>
-									<th class='titulosnew00' >Valor</th>
+				if ($_POST['tipop'] != 'caja' && $_POST['banco'] == ''){
+					if($_POST['tipop'] == 'cheque'){
+						$tipo = 'C';
+						$logos = 'Cheque';
+					} else {
+						$tipo = 'D';
+						$logos = 'Trasferencia';
+					}
+					echo"
+					<div class='tab'>
+						<input type='radio' id='tab-4' name='tabgroup1' value='4' $check4 >
+						<label for='tab-4'>Multi Cuentas</label>
+						<div class='content' style='overflow-x:hidden;'>
+							<table class='inicio ancho'>
+								<tr>
+									<td colspan='7' class='titulos'>Inegresar Cuentas y Terceros</td>
+									<td class='cerrar' style='width:7%;'><a onClick=\"location.href='teso-principal.php'\">&nbsp;Cerrar</a></td>
 								</tr>
-							</thead>";
-				$co = "saludo1a";
-				$co2 = "saludo2";
-				$valordiferencia = $totalegreso = $totalvsuma = 0;
-				for ($x = 0; $x < count($_POST['vterceroAux']); $x++){
-					echo "
-						<input type='hidden' name='vterceroAux[]' value='".$_POST['vterceroAux'][$x]."'/>
-						<input type='hidden' name='vnterceroAux[]' value='".$_POST['vnterceroAux'][$x]."'/>
-						<input type='hidden' name='vcuentaAux[]' value='".$_POST['vcuentaAux'][$x]."'/>
-						<input type='hidden' name='vncuentaAux[]' value='".$_POST['vncuentaAux'][$x]."'/>
-						<input type='hidden' name='vbancoAux[]' value='".$_POST['vbancoAux'][$x]."'/>
-						<input type='hidden' name='vtctaAux[]' value='".$_POST['vtctaAux'][$x]."'/>
-						<input type='hidden' name='vterAux[]' value='".$_POST['vterAux'][$x]."'/>
-						<input type='hidden' name='vnumAuxx[]' value='".$_POST['vnumAuxx'][$x]."'/>
-						<input type='hidden' name='vvalorAux[]' value='".$_POST['vvalorAux'][$x]."'/>
-						<tr class='$co'>
-							<td style='width:5%;'>".($x+1)."&nbsp;</td>
-							<td style='width:10%;'>".$_POST['vterceroAux'][$x]."&nbsp;</td>
-							<td style='width:28%;'>".$_POST['vnterceroAux'][$x]."&nbsp;</td>
-							<td style='width:10%;'>".$_POST['vcuentaAux'][$x]."&nbsp;</td>
-							<td style='width:28%;'>".$_POST['vncuentaAux'][$x]."&nbsp;</td>
-							<td style='text-align:right;'>$ ".number_format($_POST['vvalorAux'][$x],2)."&nbsp;</td>
-						</tr>";
-					$aux = $co;
-					$co = $co2;
-					$co2 = $aux;
-					
-				}
-				echo"
-							
-						</table>
+							</table>
+							<table class='tablamv3'>
+								<thead>
+									<tr style='text-align:Center;'>
+										<th class='titulosnew00' style='width:5%;'></th>
+										<th class='titulosnew00' style='width:10%;'>Documento</th>
+										<th class='titulosnew00' style='width:28%;'>Nombre Tercero</th>
+										<th class='titulosnew00' style='width:10%;'>Cuenta</th>
+										<th class='titulosnew00' style='width:28%;'>Nombre Cuenta</th>
+										<th class='titulosnew00' >Valor</th>
+									</tr>
+								</thead>";
+					$co = "saludo1a";
+					$co2 = "saludo2";
+					$valordiferencia = $totalegreso = $totalvsuma = 0;
+					for ($x = 0; $x < count($_POST['vterceroAux']); $x++){
+						echo "
+							<input type='hidden' name='vterceroAux[]' value='".$_POST['vterceroAux'][$x]."'/>
+							<input type='hidden' name='vnterceroAux[]' value='".$_POST['vnterceroAux'][$x]."'/>
+							<input type='hidden' name='vcuentaAux[]' value='".$_POST['vcuentaAux'][$x]."'/>
+							<input type='hidden' name='vncuentaAux[]' value='".$_POST['vncuentaAux'][$x]."'/>
+							<input type='hidden' name='vbancoAux[]' value='".$_POST['vbancoAux'][$x]."'/>
+							<input type='hidden' name='vtctaAux[]' value='".$_POST['vtctaAux'][$x]."'/>
+							<input type='hidden' name='vterAux[]' value='".$_POST['vterAux'][$x]."'/>
+							<input type='hidden' name='vnumAuxx[]' value='".$_POST['vnumAuxx'][$x]."'/>
+							<input type='hidden' name='vvalorAux[]' value='".$_POST['vvalorAux'][$x]."'/>
+							<tr class='$co'>
+								<td style='width:5%;'>".($x+1)."&nbsp;</td>
+								<td style='width:10%;'>".$_POST['vterceroAux'][$x]."&nbsp;</td>
+								<td style='width:28%;'>".$_POST['vnterceroAux'][$x]."&nbsp;</td>
+								<td style='width:10%;'>".$_POST['vcuentaAux'][$x]."&nbsp;</td>
+								<td style='width:28%;'>".$_POST['vncuentaAux'][$x]."&nbsp;</td>
+								<td style='text-align:right;'>$ ".number_format($_POST['vvalorAux'][$x],2)."&nbsp;</td>
+							</tr>";
+						$aux = $co;
+						$co = $co2;
+						$co2 = $aux;
+						
+					}
+					echo"
+								
+							</table>
+						</div>
 					</div>
-				</div>
-				<input type='hidden' name='totalcuentasv' id='totalcuentasv' value='".$_POST['totalcuentasv']."'/>";
-			}
-		?>
-	</div>
+					<input type='hidden' name='totalcuentasv' id='totalcuentasv' value='".$_POST['totalcuentasv']."'/>";
+				}
+			?>
+		</div>
 
 		<div class="subpantallac4" style="height:40%; width:99.6%; overflow-x:hidden;">
 			<table class="inicio">
@@ -879,11 +859,11 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 					$nfuente = buscafuenteccpet($row2[2]);
 					//$_POST[dvalores][]=$row2[4];
 					echo "
-		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-		 	<td><input name='iva' id='iva' value='" . $_POST['iva'] . "' type='hidden'><input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>$row2[2]</td>
-			<td><input name='dncuentas[]' value='" . $nombre . "' type='hidden' >$nombre</td>
-			<td><input name='drecursos[]' value='" . $nfuente . "' type='hidden' >$nfuente</td>
-			<td style='text-align:right;'><input name='dvalores[]' value='" . $row2[4] . "' type='hidden' readonly>$row2[4]</td>
+			<tr class='$iter'>
+				<td><input name='iva' id='iva' value='".$_POST['iva']."' type='hidden'><input name='dcuentas[]' value='".$row2[2]."' type='hidden'>$row2[2]</td>
+			<td><input name='dncuentas[]' value='".$nombre."' type='hidden' >$nombre</td>
+			<td><input name='drecursos[]' value='".$nfuente."' type='hidden' >$nfuente</td>
+			<td style='text-align:right;'><input name='dvalores[]' value='".$row2[4]."' type='hidden' readonly>$row2[4]</td>
 		</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $row2[4];
 					$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");

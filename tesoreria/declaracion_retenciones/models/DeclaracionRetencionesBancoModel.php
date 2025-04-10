@@ -215,7 +215,7 @@
             if($parametros == 1){
                 $sql="SELECT DISTINCT tr.id_retencion,
                 tr.valor,
-                tp.base,
+                tr.base,
                 tp.iva,
                 tp.id_orden,
                 tp.tercero,
@@ -235,7 +235,7 @@
                 te.banco,
                 te.cuentabanco as cuenta_banco,
                 te.id_egreso,
-                tp.base,
+                tr.base,
                 tp.iva,
                 tp.id_orden,
                 te.tercero,

@@ -1,45 +1,41 @@
 const URL ='tesoreria/ingresos/controllers/RecaudoSinIdentificarController.php';
-
+const URLEXPORT = 'tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php'
 var app = new Vue({
     el:"#myapp",
     data(){
         return {
             isLoading:false,
-            isModalCuenta:false,
-            isModalMedioDePago:false,
-            isModal:false,
-            isSsf:false,
-            isModalReversar:false,
-            arrdata: [],  
+         
+              
             txtSearch:"",
             txtResultados:"",
-            txtSearchIngreso:"",
             txtOrden:"",
             txtId:"",
-            strBuscar:"",
-            intVigencia:"",
-            intValor:"",
-            intSaldo:"",
-            strNombre:"",
-            strDocumento:"",
+            estado: "",
+
+
             strFecha:new Date().toISOString().split("T")[0],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
 
             arrBotones:[],
+            arrdata: [],
+            arrFullData: [],
+
             paginaActual: 1,
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
             selectPorPagina:25,
 
-            estado: "",
+           
+
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
+        if(intPageVal == 2){    
+            //this.getTerceros();
         }else if(intPageVal == 3){
             this.getSearch(1,"buscar");
         }else{
@@ -50,6 +46,7 @@ var app = new Vue({
         getSearch:async function (intPagina=1){
             this.paginaActual = intPagina;
             const formData = new FormData();
+
             formData.append("action","search");
             formData.append("buscar",this.txtSearch);
             formData.append("fecha_inicial",this.strFechaInicial);
@@ -59,6 +56,7 @@ var app = new Vue({
             formData.append("limite_pagina",this.selectPorPagina);
             formData.append("pagina_actual",this.paginaActual);
             formData.append("estado_actual",this.estado);
+            
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
@@ -67,10 +65,14 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
             this.getBotones();
+            this.txtResultados = this.arrFullData.length;
             this.isLoading = false;
 
-        },
+
+        },  
+        
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -79,10 +81,8 @@ var app = new Vue({
         },
         formatMoney:function(valor){
             valor = new String(valor);
-            // Separar la parte entera y decimal
             const [integerPart, decimalPart] = valor.split(",");
 
-            // Formatear la parte entera
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
@@ -102,13 +102,13 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","anular");
-                    formData.append("id_recaudo",item.id_recaudo);
-                    app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
+                        const formData = new FormData();
+                        formData.append("action","anular");
+                        formData.append("id",item.id);
+                        app.isLoading = true;
+                        const response = await fetch(URL,{method:"POST",body:formData});
+                        const objData = await response.json();
+                        app.isLoading = false;
                     if(objData.status){
                         app.getSearch(1,"buscar");
                         Swal.fire("Estado actualizado",objData.msg,"success");
@@ -121,6 +121,50 @@ var app = new Vue({
             });
 
         },
-    }
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
+			const form = document.createElement("form");
+			form.method ="post";
+			form.target="_blank";
+			form.action=URLEXPORT;
+
+			function addField(name,value){
+				const input = document.createElement("input");
+				input.type="hidden";
+				input.name=name;
+				input.value = value;
+				form.appendChild(input);
+			}
+
+			addField("action",type == 1 ? "pdf" : "excel");
+			addField("data",JSON.stringify(this.arrFullData));
+			document.body.appendChild(form);
+			form.submit();
+			document.body.removeChild(form);
+		},
+
+    
+
+    },
+    
+
+
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtId(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 
 })

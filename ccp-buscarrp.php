@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
     <script>
         function validar(formulario) {
-            document.form2.action = "ccp-buscarrp.php"; document.form2.submit();
+            document.form2.action = "ccp-rrp-buscar.php"; document.form2.submit();
         }
 
         function verUltimaPos(is, filas, filtro) {
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
         </button>
     </div>
 
-    <form name="form2" method="post" action="ccp-buscarrp.php">
+    <form name="form2" method="post" action="ccp-rrp-buscar.php">
         <?php
         if ($_POST['oculto'] == "") {
             $_POST['iddeshff'] = 0;

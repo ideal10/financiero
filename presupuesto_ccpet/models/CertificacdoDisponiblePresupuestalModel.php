@@ -3,8 +3,8 @@ require_once '../../Librerias/core/Helpers.php';
 require_once '../../Librerias/core/Mysql.php';
 session_start();
 ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ERROR);
+ini_set('display_startup_errors', '1');
+error_reporting(E_ERROR);
 class CertificacdoDisponiblePresupuestalModel extends Mysql{
     private $intConsecutivo;
     private $intIdComp;
@@ -36,7 +36,7 @@ class CertificacdoDisponiblePresupuestalModel extends Mysql{
         }
 
         if ($intId != ""){
-            $txt_Id = "AND id_cdp = $intId";
+            $txt_Id = "AND consvigencia LIKE '%$intId%'";
         }
 
         if ($estado_actual != ""){
@@ -67,16 +67,49 @@ class CertificacdoDisponiblePresupuestalModel extends Mysql{
                 $request[$i]['saldo'] = formatNum($request[$i]['saldo']);
             }
 
+            $sql_total = "SELECT COUNT(*) AS total
+            FROM ccpetcdp
+            WHERE tipo_mov='201' $txt_fecha $txt_search";
+            $total_registros = $this->select($sql_total)["total"];
+            
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            return array("data"=>$request,"total"=>$totalPages);   
         }
 
-        $sql_total = "SELECT COUNT(*) AS saldo
-        FROM ccpetcdp
-        WHERE tipo_mov='201' $txt_fecha $txt_search";
-        $total_registros = $this->select($sql_total)["saldo"];
-        
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
-        $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"saldo"=>$totalPages);
+    }
+    public function saldoCdp($consvigencia, $vigencia){
+
+        $valorCdp = 0;
+        $valorRpDet = 0;
+    
+        $sqlrDet = "SELECT SUM(valor) as total FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $resDet = $this->select($sqlrDet);
+        $valorCdp = $resDet['total'] ?? 0;
+    
+        $sqlrDetRev = "SELECT SUM(valor) as total FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
+        $resDetRev = $this->select($sqlrDetRev);
+        $valorCdp -= $resDetRev['total'] ?? 0;
+    
+        $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = '$consvigencia' AND tipo_mov = '201'";
+        $resRp = $this->select_all($sqlrRp);
+    
+        foreach ($resRp as $rowRp) {
+            $rpConsvigencia = $rowRp['consvigencia'];
+    
+            $sqlrRpDet = "SELECT SUM(valor) as total FROM ccpetrp_detalle WHERE consvigencia = '$rpConsvigencia' AND vigencia = '$vigencia' AND tipo_mov = '201'";
+            $resRpDet = $this->select($sqlrRpDet);
+            $valorRpDet += $resRpDet['total'] ?? 0;
+    
+            $sqlrRpDetRev = "SELECT SUM(valor) as total FROM ccpetrp_detalle WHERE consvigencia = '$rpConsvigencia' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
+            $resRpDetRev = $this->select($sqlrRpDetRev);
+            $valorRpDet -= $resRpDetRev['total'] ?? 0;
+        }
+    
+        $saldoCdp = $valorCdp - $valorRpDet;
+    
+        return array("saldoCdp" => [$valorCdp, $saldoCdp]);
+
     }
 }
 

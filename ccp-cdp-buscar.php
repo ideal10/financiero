@@ -52,7 +52,7 @@
 						<tr><?php menu_desplegable("ccpet");?></tr>
 					</table>
                     <div class="bg-white group-btn p-1" id="newNavStyle">
-                        <button type="button" @click="window.location.href='ccp-buscarcdp'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <button type="button" @click="window.location.href='ccp-gestioncdp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nuevo</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                         </button>
@@ -77,7 +77,7 @@
                                     <input 
                                         type="search" 
                                         placeholder="Buscar Solicita y concepto"    
-                                        v-model="txtSearch">
+                                        v-model="txtSearch" >
                                 </div>
 
                                 <div class="form-control w-25">
@@ -86,11 +86,11 @@
                                 </div>
 
                                 <div class="form-control w-50 ">
-                                    <label class="form-label " for="">Fecha inicial:</label>
+                                    <label class="form-label m-0 " for="">Fecha inicial:</label>
                                     <input type="date" v-model="strFechaInicial" >
                                 </div>
                                 <div class="form-control w-50">
-                                    <label class="form-label" for="">Fecha final:</label>
+                                    <label class="form-label m-0" for="">Fecha final:</label>
                                     <input type="date" v-model="strFechaFinal">
                                 </div>
                                 <div class="form-control w-50">
@@ -142,17 +142,20 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="editItem(data.id_recibos)">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='ccp-cdpVisualizar.php?is='+data.consvigencia">
                                         <td class="text-center">{{data.vigencia}}</td>
-                                        <td class="text-center">{{data.id_cdp}}</td>
+                                        <td class="text-center">{{data.consvigencia}}</td>
                                         <td class="text-right">{{data.valor}}</td>
-                                        <td class="text-right">{{data.saldo}}</td>
+                                        <td class="text-right">{{ formatMoney(data.saldoCdp) }}</td>
                                         <td>{{data.solicita}}</td>
                                         <td>{{data.objeto}}</td>
                                         <td class="text-center">{{data.fecha}}</td>
                                         <td class="text-center">
                                             <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
                                         </td>
+                                    </tr>
+                                    <tr v-if="arrdata.length === 0 && !isLoading">
+                                        <td colspan="8" class="text-center">No se encontraron resultados para tu búsqueda.</td>
                                     </tr>
                                 </tbody>
                             </table>

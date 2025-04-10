@@ -45,9 +45,9 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-                            <li onClick="location.href='inve-gestionEntradaCompra'" class="mgbt3">Entrada por compra</li>
-							<li onClick="location.href='inve-gestionEntradaAjuste'" class="mgbt3">Entrada por ajuste</li>
-                            <li onClick="location.href='inve-gestionEntradaDonacion'" class="mgbt3">Entrada por donación</li>
+                            <li onClick="location.href='inve-buscarGestionEntradaCompra'" class="mgbt3">Entrada por compra</li>
+							<li onClick="location.href='inve-buscarGestionEntradaAjuste'" class="mgbt3">Entrada por ajuste</li>
+                            <li onClick="location.href='inve-buscarGestionEntradaDonacion'" class="mgbt3">Entrada por donación</li>
 						</ol>
 					</td>
 				</tr>

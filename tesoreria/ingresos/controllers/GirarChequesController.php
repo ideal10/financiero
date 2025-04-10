@@ -21,9 +21,8 @@
                 $estado_actual = $_POST["estado_actual"];
                 
                 $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$Search,$Id, $estado_actual,$intOrden);
-                //dep($request);exit;
                 $arrData = $request['data'];
-                $total_paginas = $request['saldo'];
+                $total_paginas = $request['valorpago'];
                 $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
                 if ($startPage + CANT_BTNS - 1 > $total_paginas) {
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);

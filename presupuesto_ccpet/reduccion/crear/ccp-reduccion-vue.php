@@ -320,7 +320,7 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "DELETE FROM ccpet_adiciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
+        $sqlr = "DELETE FROM ccpet_reduccion WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
         mysqli_query($linkbd, $sqlr);
 
         for($x = 0; $x < count($_POST["detalles"]); $x++){

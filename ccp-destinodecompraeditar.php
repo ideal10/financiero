@@ -612,7 +612,7 @@
 									<tr><td class='titulos' colspan='12'>.: Detalle destino de comprar</td></tr>
 									<tr class='titulos2'>
 										<td style='text-align:center;'>Vigencia del Gasto</td>
-										<td style='text-align:center;'>Sec. presupuestal</td>
+										<td style='text-align:center;'>Dependencia</td>
 										<td style='text-align:center;'>BPIM</td>
 										<td style='width:10%;text-align:center;'>Cuenta</td>
 										<td style='text-align:center;'>Nombre Cuenta</td>
@@ -713,7 +713,7 @@
 								</tr>
 								<tr class='titulos2'>
 									<td style='text-align:center;'>Vigencia del Gasto</td>
-									<td style='text-align:center;'>Sec. presupuestal</td>
+									<td style='text-align:center;'>Dependencia</td>
 									<td style='text-align:center;'>BPIM</td>
 									<td style='width:10%;text-align:center;'>Cuenta</td>
 									<td style='text-align:center;'>Nombre Cuenta</td>
@@ -1137,7 +1137,7 @@
 								</tr>
 								<tr class='titulos2'>
 									<td style='text-align:center;'>Vigencia del Gasto</td>
-									<td style='text-align:center;'>Sec. presupuestal</td>
+									<td style='text-align:center;'>Dependencia</td>
 									<td style='text-align:center;'>BPIM</td>
 									<td style='width:10%;text-align:center;'>Cuenta</td>
 									<td style='text-align:center;'>Nombre Cuenta</td>

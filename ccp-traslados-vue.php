@@ -26,9 +26,9 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+        <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
-        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"> -->
 
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -345,245 +345,306 @@
                 <!--CONTENIDO TABS-->
                 <div ref="rTabsContent" class="nav-tabs-content">
                     <div class="nav-content active">
-                        <div class="row" style="margin: -6px 0px 2px 0px">
-                            <div class="col-12">
-                                <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Fecha:</label>
-                                    </div>
-                                    <div class="col-md-2" style="padding: 1px">
-                                        <div class="row">
-                                            <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                                <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="">
-                                            </div>
-                                            <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                                <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0; ">Acto adm:</label>
-                                    </div>
-                                    <div class="col-md-2" style="padding: 4px">
-                                        <select v-model="acto_administrativo" class="form-control select" v-on:change="seleccionarActoAdm()" v-on:click="actosAdministrativos" style = "font-size: 8px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
-                                            <option v-for="acto_administrativo in actos_administrativo" v-bind:value = "acto_administrativo[0]">
-                                                {{ acto_administrativo[1] }} - {{ acto_administrativo[2] }}
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Valor Acto Adm:</label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-                                        <input type="text" id="valor_acuerdo" name="valor_acuerdo" class="form-control" style = " text-align:center;" v-model="valor_acuerdo" readonly>
-                                    </div>
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Finalizar:</label>
-                                    </div>
-                                    <div class="col-md-1 c9" style="padding: 1px; padding-top:10px;">
-                                        <input type="checkbox"  id="checkbox" v-model="checked" v-on:change="puedeFinalizar">
-                                        <label for="checkbox" id="t9" >
-                                        </label>
-                                    </div>
-
+                        <div class="d-flex">
+                            <div class="d-flex w-100 m-0">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-0" for="">Fecha:</label>
+                                    <input type="text" id="fecha" name="fecha" class="bg-warning cursor-pointer" onClick="displayCalendarFor('fecha');" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="">
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Acto adm:</label>
+                                    <select v-model="acto_administrativo" class="form-control" v-on:change="seleccionarActoAdm()" v-on:click="actosAdministrativos">
+                                        <option v-for="acto_administrativo in actos_administrativo" v-bind:value = "acto_administrativo[0]">
+                                            {{ acto_administrativo[1] }} - {{ acto_administrativo[2] }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control flex-row align-items-center ">
+                                    <label class="form-label m-1 w-50" for="">Valor Acto Adm:</label>
+                                    <input type="text" id="valor_acuerdo" name="valor_acuerdo" class="form-control" style = " text-align:center;" v-model="valor_acuerdo" readonly>
+                                </div>
+                                <div class="form-control flex-row align-items-center ">
+                                    <label class="form-label m-1" for="">Finalizar:</label>
+                                    <input type="checkbox"  id="checkbox" v-model="checked" v-on:change="puedeFinalizar">
+                                    <label for="checkbox" id="t9" >
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <h2 class="titulos m-1">.: Cuenta CCPET y clasificadores complementarios.</h2>  
+                        <div class="d-flex">
+                            <div class="d-flex w-100 m-0">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Tipo traslado:</label>
+                                    <select v-model="tipo_traslado" class="form-control" v-on:change="cambiaTipoTraslado">
+                                        <option v-for="tipo_traslado in tipos_traslado" v-bind:value = "tipo_traslado.value">
+                                            {{ tipo_traslado.text }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-25" for="">Rubro Inv:</label>
+                                    <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" class="form-control colordobleclik" v-on:dblclick="ventanaRubroCredito" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off">
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="d-flex w-100 m-0">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Tipo de Gasto:</label>
+                                    <select v-model="tipoGasto" class="form-control" v-on:change="cambiaTipoDeGasto">
+                                        <option v-for="tipoDeGasto in tiposDeGasto" v-bind:value = "tipoDeGasto[0]">
+                                            {{ tipoDeGasto[1] }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Dependencia:</label>
+                                    <select v-model="selectUnidadEjecutora" class="form-control" v-on:change="parametrosCompletos">
+                                        <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
+                                            {{ unidad[0] }} - {{ unidad[1] }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Medio pago:</label>
+                                    <select v-model="selectMedioPago" class="form-control" v-on:change="parametrosCompletos">
+                                        <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
+                                            {{ option.text }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1 w-50" for="">Vig. del gasto:</label>
+                                    <select v-model="selectVigenciaGasto" class="form-control" v-on:change="parametrosCompletos">
+                                        <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
+                                            {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
+                                        </option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-12">
-                                <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #559CFC; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
-                            </div>
-                        </div>
-
-                        <div class="row" style="margin: -6px 0px 2px 0px">
-                            <div class="col-12">
-                                <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Tipo traslado: </label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-
-                                        <select v-model="tipo_traslado" v-on:change="cambiaTipoTraslado" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                            <option value="-1">Seleccione ...</option>
-                                            <option v-for="tipo_traslado in tipos_traslado" v-bind:value="tipo_traslado.value">
-                                                {{ tipo_traslado.text }}
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Rubro:</label>
-                                    </div>
-
-                                    <div class="col-md-3" style="padding: 2px" v-if = "mostrarRubroContra">
-                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaRubroCredito" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                    </div>
-
-                                    <div class="col-md-3" style="padding: 2px" v-else>
-                                        <input type="text" id="rubroPresupuestal" name="rubroPresupuestal" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaRubroCredito" v-on:change = "buscarRubroPresupuestal"  v-model="rubroPresupuestal" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                    </div>
-                                    <div class="col-md-6" style="display: grid; align-content:center; font-style: italic; color: #9D9E9D;">
-                                        <label for="" style="margin-bottom: 0;">Programático-BPIM-fuente-sección presupuestal-vigencia del gasto-medio de pago</label>
-                                    </div>
+                        <div v-show="mostrarFuncionamiento" >
+                            <div class="d-flex w-100 m-0">
+                                <div class="form-control flex-row align-items-center">
+                                    <label class="form-label m-1">Cuenta:</label>
+                                    <input 
+                                        type="text" 
+                                        id="cuenta" 
+                                        name="cuenta" 
+                                        class="form-control colordobleclik w-25" 
+                                        v-model="cuenta" 
+                                        v-on:dblclick="ventanaCuenta"
+                                        v-on:change = "buscarCta"
+                                        autocomplete = "off"
+                                    />
+                                    <input 
+                                        type = "text"
+                                        id = "nombreCuenta"
+                                        name = "nombreCuenta"
+                                        v-model = "nombreCuenta"
+                                        class = "form-control"
+                                        readonly
+                                    />
                                 </div>
-                                <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Tipo de Gasto:</label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-                                        <select v-model="tipoGasto" class="form-control select" v-on:change="cambiaTipoDeGasto" style = "font-size: 10px; margin-top:4px;">
-                                            <option v-for="tipoDeGasto in tiposDeGasto" v-bind:value = "tipoDeGasto[0]">
-                                                {{ tipoDeGasto[1] }}
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-2" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Dependencia: </label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-                                        <select v-model="selectUnidadEjecutora" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                            <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
-                                                {{ unidad[0] }} - {{ unidad[1] }}
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Medio pago: </label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-
-                                        <select v-model="selectMedioPago" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                            <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
-                                                {{ option.text }}
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0;">Vig. del gasto: </label>
-                                    </div>
-                                    <div class="col-md-1" style="padding: 1px">
-                                        <select v-model="selectVigenciaGasto" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                            <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
-                                                {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
-                                            </option>
-                                        </select>
-                                    </div>
-
+                                <div class = "form-control flex-row align-items-center">
+                                    <label class="form-label m-1" >Fuente:</label>
+                                    <input
+                                        type = "text"
+                                        id = "fuente"
+                                        name = "fuente"
+                                        class = "form-control colordobleclik w-25"
+                                        v-model = "fuente"
+                                        v-on:dblclick = "ventanaFuente"
+                                        v-on:change = "buscarFuente"
+                                        autocomplete = "off"
+                                    >
+                                    <input 
+                                        type = "text"
+                                        id = "nombreFuente"
+                                        name = "nombreFuente"
+                                        v-model = "nombreFuente"
+                                        class = "form-control"
+                                        readonly
+                                    />
                                 </div>
                             </div>
                         </div>
-
+                        <div v-show = "mostrarInversion">
+                            <div v-show = "selectOrden == 2">
+                                <div class = "d-flex w-100 m-0">
+                                    <div class = "form-control flex-row align-items-center">
+                                        <label class = "form-label m-1 w-15">Sector:</label>
+                                        <input
+                                            type = "text"
+                                            v-model = "objSector.codigo"
+                                            @change = "search('cod_sector');"
+                                            @dblclick = "isModalSector = true"
+                                            class = "form-control colordobleclik w-25"
+                                        />
+                                        <input 
+                                            type = "text"
+                                            class = "form-control"
+                                            v-model = "objSector.nombre"
+                                            readonly
+                                        />
+                                    </div>
+                                    <div class = "form-control flex-row align-items-center">
+                                        <label class = "form-control m-1 w-15">Programa:</label>
+                                        <input 
+                                            type = "text"
+                                            v-model = "objPrograma.codigo"
+                                            @change = "search('cod_programa');changePrograma()"
+                                            @dblclick = "isModalPrograma = true"
+                                            class = "form-control colordobleclik w-25"
+                                        />
+                                        <input 
+                                            type = "text"
+                                            class = "form-control"
+                                            v-model = "objPrograma.nombre"
+                                            readonly
+                                        />
+                                    </div>
+                                    <div class = "form-control flex-row align-items-center">
+                                        <label class = "form-control m-1 w-15">Producto: </label>
+                                        <input 
+                                            type = "text"
+                                            id = "programatico"
+                                            name = "programatico"
+                                            v-model = "programatico"
+                                            class = "form-control colordobleclik w-25"
+                                            v-on:dblclick = "ventanaProgramatico"
+                                            v-on:change = "buscarProgramatico"
+                                            autocomplete = "off"
+                                        />
+                                        <input 
+                                            type = "text"
+                                            id = "nombreProgramatico"
+                                            name = "nombreProgramatico"
+                                            v-model = "nombreProgramatico"
+                                            class = "form-control"
+                                            readonly
+                                        />
+                                    </div>
+                                    
+                                </div>
+                                <div class = "d-flex w-100 m-0">
+                                    <div class="form-control flex-row align-items-center">
+                                        <label class = "form-label m-1">Proyecto:</label>
+                                        <input 
+                                            type = "text"
+                                            id = "codProyecto"
+                                            name = "codProyecto"
+                                            v-model = "codProyecto"
+                                            class = "form-control colordobleclik w-15"
+                                            v-on:dblclick = "ventanaProyecto"
+                                            v-on:change = "buscarProyecto"
+                                            autocomplete = "off"
+                                        />
+                                        <input 
+                                            type = "text"
+                                            id = "nombreProyecto"
+                                            name = "nombreProyecto"
+                                            v-model = "nombreProyecto"
+                                            class = "form-control"
+                                            readonly
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-show = "selectOrden !== 2">
+                                <div class = "d-flex w-100 m-0">
+                                    <div class = "form-control flex-row align-items-center">
+                                        <label class = "form-label m-1 w-15">Proyecto:</label>
+                                        <input 
+                                            type = "text"
+                                            id = "codProyecto"
+                                            name = "codProyecto"
+                                            v-model = "codProyecto"
+                                            class = "form-control colordobleclik w-15"
+                                            v-on:dblclick = "ventanaProyecto"
+                                            v-on:change = "buscarProyecto"
+                                            autocomplete = "off"
+                                        />
+                                        <input
+                                            type = "text"
+                                            id = "nombreProyecto"
+                                            name = "nombreProyecto"
+                                            v-model = "nombreProyecto"
+                                            class = "form-control"
+                                            readonly
+                                        />
+                                    </div>
+                                </div>
+                                <div class = "d-flex w-100 m-0">
+                                    <div class = "form-control flex-wor align-items-center">
+                                        <label class = "form-label m-1 w-15">Indicador Producto:</label>
+                                        <input 
+                                            type = "text"
+                                            id = "programatico"
+                                            name = "programatico"
+                                            v-model = "programatico"
+                                            class = "form-control colordobleclik w-15"
+                                            v-on:dblclick = "ventanaProgramatico"
+                                            v-on:change = "buscarProgramatico"
+                                            autocomplete = "off"
+                                        />
+                                        <input 
+                                            type = "text"
+                                            id = "nombreProgramatico"
+                                            name = "nombreProgramatico"
+                                            v-model = "nombreProgramatico"
+                                            class = "form-control"
+                                            readonly
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class = "d-flex w-100 m-0">
+                                <div class = "form-control flex-row align-items-center">
+                                    <label class = "form-label m-1 w-15">Fuente: </label>
+                                    <input 
+                                        type = "text"
+                                        id = "fuente"
+                                        name = "fuente"
+                                        v-model = "fuente"
+                                        class = "form-control colordobleclik w-15"
+                                        v-on:dblclick = "ventanaFuente"
+                                        v-on:change = "buscarFuente"
+                                        autocomplete = "off"
+                                    />
+                                    <input 
+                                        type = "text"
+                                        id = "nombreFuente"
+                                        name = "nombreFuente"
+                                        v-model = "nombreFuente"
+                                        class = "form-control"
+                                        readonly
+                                    />
+                                </div>
+                                <div class = "form-control flex-row align-items-center">
+                                    <label class = "form-label m-1 w-15">Valor:</label>
+                                    <input
+                                        type = "text"
+                                        id = "valor"
+                                        name = "valor"
+                                        v-model = "valor"
+                                        class = ""
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                            
+                        
                         <div class="row" style="margin: -2px 0px 2px 0px">
                             <div class="col-12">
-                                <div v-show = "mostrarFuncionamiento">
-
-                                    <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Cuenta:</label>
-                                        </div>
-
-                                        <div class="col-md-1" style="padding: 2px">
-                                            <input type="text" id="cuenta" name="cuenta" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaCuenta" v-on:change = "buscarCta"  v-model="cuenta" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-5" style="padding: 2px">
-                                            <input type="text" id="nombreCuenta" name="nombreCuenta" class="form-control" v-model='nombreCuenta' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Fuente:</label>
-                                        </div>
-
-                                        <div class="col-md-1" style="padding: 2px">
-                                            <input type="text" id="fuente" name="fuente" class="form-control colordobleclik" v-on:dblclick="ventanaFuente" v-on:change = "buscarFuente" v-model="fuente" style = "height: calc(1.5em + 0.4rem + 1px);" autocomplete="off">
-                                        </div>
-                                        <div class="col-md-3" style="padding: 2px">
-                                            <input type="text" id="nombreFuente" name="nombreFuente" class="form-control" v-model='nombreFuente' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-                                    </div>
-                                </div>
-
                                 <div v-show = "mostrarInversion">
+                                    
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Sector:</label>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input type="text" v-model="objSector.codigo" @change="search('cod_sector');" @dblclick="isModalSector=true" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input type="text"  class="form-control" v-model="objSector.nombre" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Programa:</label>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true" type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-5" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input v-model="objPrograma.nombre" type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Program&aacute;tico:</label>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input type="text" id="programatico" name="programatico" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
-                                            <input type="text" id="nombreProgramatico" name="nombreProgramatico" class="form-control" v-model='nombreProgramatico' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Proyecto:</label>
-                                        </div>
-
-                                        <div class="col-md-1" style="padding: 2px">
-                                            <input type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProyecto" v-on:change = "buscarProyecto"  v-model="codProyecto" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-5" style="padding: 2px">
-                                            <input type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" v-model='nombreProyecto' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden != 2" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Program&aacute;tico:</label>
-                                        </div>
-
-                                        <div class="col-md-1" v-show="selectOrden != 2" style="padding: 2px">
-                                            <input type="text" id="programatico" name="programatico" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProgramatico" v-on:change = "buscarProgramatico"  v-model="programatico" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
-                                        </div>
-                                        <div class="col-md-3" v-show="selectOrden != 2" style="padding: 2px">
-                                            <input type="text" id="nombreProgramatico" name="nombreProgramatico" class="form-control" v-model='nombreProgramatico' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-
-
-
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
-                                            <label for="" style="margin-bottom: 0;">Fuente:</label>
-                                        </div>
-
-                                        <div class="col-md-1" style="padding: 2px">
-                                            <input type="text" id="fuente" name="fuente" class="form-control colordobleclik" v-on:dblclick="ventanaFuente" v-on:change = "buscarFuente" v-model="fuente" style = "height: calc(1.5em + 0.4rem + 1px);" autocomplete="off">
-                                        </div>
-                                        <div class="col-md-3" style="padding: 2px">
-                                            <input type="text" id="nombreFuente" name="nombreFuente" class="form-control" v-model='nombreFuente' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
-                                        </div>
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Valor:</label>
@@ -723,8 +784,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Cuentas CCPET</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -788,7 +849,7 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-xl" style = "max-width: 1200px !important;" role="document">
+                                <div class="modal-dialog modal-xl" style = "max-width: 100% !important;" role="document">
                                     <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Buscar rubros</h5>
@@ -862,7 +923,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Fuentes CUIPO</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -925,7 +986,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Proyectos de inversion </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -987,7 +1048,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Program&aacute;tico </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1042,7 +1103,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Buscar programas </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1102,7 +1163,7 @@
                         <div class="modal-mask">
                             <div class="modal-wrapper">
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Buscar sectores </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">

@@ -165,6 +165,7 @@
                     $_POST['tercero'] = $rowCab[7];
                     $_POST['ntercero'] = buscatercero($rowCab[7]);
                     $_POST['total_retencion'] = number_format($rowCab[8],2,".",",");
+					$_POST['total_retencionG'] = $rowCab[8];
                     $_POST['total_iva'] = number_format($rowCab[9],2,".",",");
                     $_POST['total_ingreso'] = number_format($rowCab[10],2,".",",");
 					$resultado = convertir($rowCab[10]);
@@ -199,13 +200,12 @@
 					$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'RN'";
                     $resDet = mysqli_query($linkbd, $sqlDet);
                     while ($rowDet = mysqli_fetch_row($resDet)) {
-						$sqlDetAB = "SELECT valor FROM teso_ingreso_bienes_servicios_det WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '$rowDet[0]'";
+						/* $sqlDetAB = "SELECT valor FROM teso_ingreso_bienes_servicios_det WHERE codigo = '$rowDet[0]' AND id_recibos = $posicion AND tipo LIKE 'RL'";
 						$resDetAB = mysqli_query($linkbd, $sqlDetAB);
 						$rowDetAB = mysqli_fetch_row($resDetAB);
 						if($rowDetAB[0] != ''){
 							$_POST['retencionesAB'] = $_POST['retencionesAB'] + $rowDetAB[0];
-						}
-                        
+						} */
                         $_POST['ddescuentos'][] = $rowDet[0];
                         $_POST['dndescuentos'][] = $rowDet[1];
                         $_POST['ddesvalores'][] = $rowDet[4];
@@ -331,6 +331,7 @@
 							<tr>
 								<td class="saludo1">Retenciones:</td>
 								<td><input type="text" id="total_retencion" name="total_retencion" value="<?php echo $_POST['total_retencion']?>" style="width:100%" readonly ></td>
+								<input type="hidden" id="total_retencionG" name="total_retencionG" value="<?php echo $_POST['total_retencionG']?>">
 								<td  class="saludo1">IVA: </td>
 								<td ><input type="text" id="total_iva" name="total_iva" value="<?php echo $_POST['total_iva']?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly></td>
 								<td class="saludo1">Total:</td>
@@ -569,10 +570,10 @@
 						for ($x=0;$x<count($_POST['dcoding']);$x++){
 							
 							//$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
-							$valdescuento = isset($_POST['ddesvalores']) ? array_reduce($_POST['ddesvalores'], function($carry, $item) {
+							/* $valdescuento = isset($_POST['ddesvalores']) ? array_reduce($_POST['ddesvalores'], function($carry, $item) {
 								return $carry + (is_numeric($item) ? (float)$item : 0);
-							}, 0) : 0;
-							$valorconta = $_POST['dvalorestt'][$x] - abs($valdescuento) + $_POST['retencionesAB'] - $_POST['retegeneral'];
+							}, 0) : 0; */
+							$valorconta = $_POST['dvalores'][$x] - abs($_POST['total_retencionG']) - $_POST['retencionesAB'] - $_POST['retegeneral'];
 							
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][$x]."', 'Causación ".strtoupper($_POST['dncoding'][$x])."', '', '$valorconta', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);

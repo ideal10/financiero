@@ -81,8 +81,8 @@
                                 </div>
                                 
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Beneficiario:</label>
-                                    <input placeholder="Buscar Beneficiario" min= 0 v-model="txtId">   
+                                    <label class="form-label m-0" for="">Contribuyente:</label>
+                                    <input placeholder="Buscar Contribuyente" min= 0 v-model="txtId">   
                                 </div>
 
                                 <div class="form-control w-25 ">
@@ -141,7 +141,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-editapagotercerosvigant.php?idpago='+data.id_pago">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='teso-editapagoterceros.php?idpago='+data.id_pago">
                                         <td class="text-center">{{data.id_pago}}</td>
                                         <td class="text-left">{{data.tercero}}{{" - "}}{{data.nombre}}</td>  
                                         <td class="text-left">{{data.concepto}}</td>
@@ -157,6 +157,9 @@
                                                 </button>
                                             </div>
                                         </td>
+                                    </tr>
+                                    <tr v-if="arrdata.length === 0 && !isLoading">
+                                        <td colspan="8" class="text-center">No se encontraron resultados para tu búsqueda.</td>
                                     </tr>
                                 </tbody>
                             </table>
