@@ -26,8 +26,8 @@
             $params =trim($params,',');//Eliminar el ultimo carácter
         }
     }
-    require_once "./Librerias/Core/Autoload.php";
-    require_once "./Librerias/Core/Load.php";
+    require_once "./Librerias/core/Autoload.php";
+    require_once "./Librerias/core/Load.php";
 
 
 ?>
