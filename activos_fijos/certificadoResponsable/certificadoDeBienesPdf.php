@@ -58,13 +58,14 @@
                     $pdf->SetFillColor(153,221,255);
                     $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE BIENES EN SERVICIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(20,10,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(65,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(9,10,"Item","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(18,10,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(57,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(22,10,"Dependencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,10,"Referencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,10,"Modelo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,10,"Serial","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(23,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(24,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
 
                     $pdf->ln();
@@ -74,13 +75,14 @@
                     
                     foreach ($arr_det as $key => $det) {
                         $height = $pdf->getNumLines($det[1]) * 8;
-                        $pdf->MultiCell(20,$height,"$det[0]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(65,$height,"$det[1]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(9,$height,$key+1,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(18,$height,"$det[0]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(57,$height,"$det[1]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(22,$height,"$det[5]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[6]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[7]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[8]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(23,$height,"$".number_format($det[9], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,$height,"$".number_format($det[9], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                         $pdf->ln();
                         $getY = $pdf->getY();
@@ -159,24 +161,32 @@
                 $nomResponsable = $_POST["nomResponsable"];
 
                 $this->setY(240);
-                $this->setX(70);
+                $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(153,221,255);
+                $this->cell(70,4,'DATOS DE JEFE DE ALMACEN','LRTB',0,'C',1);
+                $this->setX(110);
                 $this->cell(70,4,'DATOS DE RESPONSABLE','LRTB',0,'C',1);
                 $this->ln();
-                $this->setX(70);
+                $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: $nomResponsable","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->setX(110);
+                $this->cell(70,4," NOMBRE: $responsable",'LRTB',0,'L',1);
                 $this->ln();
-                $this->setX(70);
+                $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," DOCUMENTO: $responsable","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->setX(110);
+                $this->MultiCell(70,4," DOCUMENTO: $nomResponsable","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
-                $this->setX(70);
+                $this->setX(30);
                 $this->SetFont('helvetica','',6);
                 $this->SetFillColor(255,255,255);
+                $this->cell(70,20,'Firma','LRTB',0,'C',1);
+                $this->setX(110);
                 $this->cell(70,20,'Firma','LRTB',0,'C',1);
             }
 
