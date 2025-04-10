@@ -25,6 +25,10 @@
         public function __construct(){
             session_start();
             parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
         }
         /*
         //VISTAS
@@ -77,8 +81,6 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
                 $data['titulo_pagina'] = "módulo plantilla";
@@ -99,7 +101,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
                 $data['titulo_pagina'] = "modulo plantilla";
@@ -126,7 +128,7 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "trans";
-                $data['js'] = "trans_liquidacion_tramite.js";
+                $data['js'] = "modulo_plantilla.js";
                 $this->view->getView($this,"modulo-plantilla-buscar",$data);
             }else{
                 header("location: ".URL);
