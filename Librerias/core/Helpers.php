@@ -814,6 +814,15 @@
     function getModal(string $modal,$data=""){
         require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
     }
+    function getEstado($strEstado){
+        $arrData = [
+            "S"=>['nombre'=>"Activo","clase"=>"badge badge-success","caracter"=>"S"],
+            "P"=>['nombre'=>"Pagado","clase"=>"badge badge-primary","caracter"=>"P"],
+            "R"=>['nombre'=>"Reversado","clase"=>"badge badge-danger","caracter"=>"R"],
+            "N"=>['nombre'=>"Anulado","clase"=>"badge badge-danger","caracter"=>"N"],
+        ];
+        return $arrData[$strEstado];
+    }
     function menuOpciones($modulo){
         $arrModulo = [
             "plan"=>["link"=>"linksetpl","modulo"=>9],
