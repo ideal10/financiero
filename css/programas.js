@@ -1051,7 +1051,11 @@ async function shortcut(event){
         const objData = await response.json();
         if(objData.login){
             if(objData.status){
-                window.location.href=objData.route;
+                let url=objData.route;
+                if(typeof base_url != "undefined"){
+                    url = base_url+"/"+objData.route;
+                }
+                window.location.href=url;
             }
         }else{
             window.location.href="index2.php";
