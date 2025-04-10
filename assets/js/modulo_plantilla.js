@@ -202,7 +202,8 @@ var app = new Vue({
                 });
                 this.arrIngresos = objData.ingresos;
                 this.selectIngreso = recibo.tramite_id;
-                recibo.nombre_ingreso = this.arrIngresos.filter(function(e){return e.codigo == app.selectIngreso})[0].nombre;
+                let arrNombreIngreso = this.arrIngresos.filter(function(e){return e.codigo == app.selectIngreso});
+                recibo.nombre_ingreso = arrNombreIngreso.length > 0 ? arrNombreIngreso[0].nombre :"";
                 this.arrExportData = recibo;
                 this.getTotal();
 
@@ -346,6 +347,8 @@ var app = new Vue({
                 urlExport = base_url+"/ModuloPlantillaExport/exportPdf"
             }else if(type=="excel"){
                 urlExport = base_url+"/ModuloPlantillaExport/exportExcel"
+            }else if(type=="buscar"){
+                urlExport = base_url+"/ModuloPlantillaExport/exportBuscarPdf"
             }
             form.action=urlExport;
 

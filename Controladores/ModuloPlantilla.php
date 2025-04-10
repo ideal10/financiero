@@ -123,6 +123,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('buscar')"],
                 ];
                 $data['titulo_pagina'] = "modulo plantilla";
                 $data['nombre_tipo_pagina'] = "Buscar";
