@@ -35,6 +35,8 @@ var app = new Vue({
             selectTramite:"",
             selectCausacion:1,
             selectIngreso:"",
+            selectEstado:"",
+            arrEstados:[],
             arrData:[],
             arrIngresoDet:[],
             arrIngresos:[],
@@ -218,15 +220,19 @@ var app = new Vue({
             formData.append("tipo",tipoBusqueda);
             formData.append("tercero",this.strTercero);
             formData.append("placa",this.strPlaca);
+            formData.append("estado",this.selectEstado);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(base_url+"/TransLiquidacionTramite/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
+            this.arrExportData = objData.full_data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
+            this.arrEstados = objData.estados;
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {nombre:"",cedulanit:""};
             }else if(tipoBusqueda == "placas" && inputBusqueda != ""){
@@ -331,11 +337,19 @@ var app = new Vue({
                 this.isModalRev = false;
             }
         },
-        exportData:function(){
+        exportData:function(type){
+            let urlExport ="";
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=base_url+"/TransLiquidacionTramiteExport/exportPdf";
+            if(type=="pdf"){
+                urlExport = base_url+"/ModuloPlantillaExport/exportPdf"
+            }else if(type=="excel"){
+                urlExport = base_url+"/ModuloPlantillaExport/exportExcel"
+            }else if(type=="buscar"){
+                urlExport = base_url+"/ModuloPlantillaExport/exportBuscarPdf"
+            }
+            form.action=urlExport;
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -344,7 +358,6 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
             addField("data",JSON.stringify(this.arrExportData));
             document.body.appendChild(form);
             form.submit();

@@ -11,6 +11,8 @@
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('buscar')"],
                 ];
                 $data['titulo_pagina'] = "liquidación de trámites";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -181,7 +183,7 @@
         public function getInitialData(){
             if(!empty($_SESSION)){
                 $arrData = array(
-                    "ingresos"=>$this->model->selectIngresosTramites()
+                    "ingresos"=>$this->model->selectIngresosTramites(),
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
@@ -211,11 +213,12 @@
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strCodigo = strClean($_POST['codigo']);
+                    $strEstado = strtoupper(strClean($_POST['estado']));
                     $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
                     $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
                     $strPlaca = strtoupper(replaceChar(strClean($_POST['placa'])));
                     if($strTipo == "buscar"){
-                        $request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$strPlaca,$strTercero,$strCodigo);
+                        $request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$strPlaca,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "terceros"){
                         $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                     }else if($strTipo == "placas"){
