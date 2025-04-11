@@ -1,9 +1,12 @@
 <!DOCTYPE >
-<html lang=es>
+<html lang=en>
     <head>
-        <meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="">
+        <meta name="author" content="">
+        <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
 		<title></title>
 		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
 		<link href="<?=URL?>/css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
