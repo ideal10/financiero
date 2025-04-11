@@ -164,15 +164,50 @@
                         $pdf->SetFillColor(153,221,255);
                         $pdf->SetFont('helvetica','B',8);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(20,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(40,4,"CC/NIT","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,4,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(18,4,"CC/NIT","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(40,4,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(50,4,"Concepto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(17,4,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,4,"Total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(10,4,"Estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,4,"Estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
+                        $fill = true;
+                        foreach ($arrData as $data) {
+                            $pdf->SetFillColor(245,245,245);
+                            $pdf->SetFont('helvetica','',8);
+                            $data['nombre'] = getNombreTercero($data['tercero']);
+                            $nombre = $pdf->getNumLines($data['nombre'],40);
+                            $concepto = $pdf->getNumLines($data['concepto'],50);
+                            $max = max($nombre,$concepto);
+                            $height = 5*$max;
+                            $pdf->MultiCell(15,$height,$data['id_recaudo'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(15,$height,$data['placa'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(18,$height,$data['tercero'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(40,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(50,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(17,$height,$data['fecha'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$height,formatNum($data['valortotal']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(15,$height,getEstado($data['estado'])['nombre'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->ln();
+                            $fill = !$fill;
+                            if($pdf->GetY()>260){
+                                $pdf->AddPage();
+                                $pdf->SetFillColor(153,221,255);
+                                $pdf->SetFont('helvetica','B',8);
+                                $pdf->SetTextColor(0,0,0);
+                                $pdf->MultiCell(15,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(15,4,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(20,4,"CC/NIT","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(40,4,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(50,4,"Concepto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(15,4,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(20,4,"Total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->MultiCell(15,4,"Estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                                $pdf->ln();
+                            }
+                        }
                         $pdf->Output($strFileName.'.pdf', 'I');
                     }
                 }
@@ -448,7 +483,7 @@
 			$this->Cell(30,7," FECHA: ".$this->strFecha,"L",0,'L');
             $this->SetY(17);
             $this->SetX(167);
-            $this->Cell(35,6," NUMERO: ". $this->intConsecutivo,"L",0,'L');
+            $this->Cell(35,6,"","L",0,'L');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -477,20 +512,7 @@
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
 
-            $this->setY(230);
-            $this->setX(60);
-            $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
-            $this->cell(85,4,'Recibido y sello','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(60);
-            $this->SetFont('helvetica','',7);
-            $this->SetTextColor(0,0,0);
-            $this->SetFillColor(255,255,255);
-            $this->cell(85,20,'','LRTB',0,'L',1);
-
-
+            $this->setY(270);
             $this->ln();
             $this->ln();
 
