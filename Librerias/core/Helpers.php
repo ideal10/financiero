@@ -1,7 +1,14 @@
 <?php
+    define("ESTADOS", [
+        "S"=>['nombre'=>"Activo","clase"=>"badge badge-success","caracter"=>"S","texto_color"=>"text-success fw-bold"],
+        "P"=>['nombre'=>"Pagado","clase"=>"badge badge-primary","caracter"=>"P","texto_color"=>"text-primary fw-bold"],
+        "R"=>['nombre'=>"Reversado","clase"=>"badge badge-danger","caracter"=>"R","texto_color"=>"text-danger fw-bold"],
+        "N"=>['nombre'=>"Anulado","clase"=>"badge badge-danger","caracter"=>"N","texto_color"=>"text-danger fw-bold"],
+    ]);
     define("BASE_URL",dirname(__DIR__,2));
     define("CANT_BTNS",8);
     define('URL', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+
     require_once BASE_URL."/vendor/autoload.php";
 
     use Laravel\Route;
@@ -815,13 +822,19 @@
         require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
     }
     function getEstado($strEstado){
-        $arrData = [
-            "S"=>['nombre'=>"Activo","clase"=>"badge badge-success","caracter"=>"S"],
-            "P"=>['nombre'=>"Pagado","clase"=>"badge badge-primary","caracter"=>"P"],
-            "R"=>['nombre'=>"Reversado","clase"=>"badge badge-danger","caracter"=>"R"],
-            "N"=>['nombre'=>"Anulado","clase"=>"badge badge-danger","caracter"=>"N"],
-        ];
-        return $arrData[$strEstado];
+        return ESTADOS[$strEstado];
+    }
+    function getFiltroEstados($tabla,$columnaEstado="estado"){
+        $con = new Mysql();
+        $sql = "SELECT $columnaEstado as estado FROM $tabla GROUP BY $columnaEstado";
+        $request = $con->select_all($sql);
+        $total = count($request);
+        if($total > 0){
+            for ($i=0; $i < $total ; $i++) {
+                $request[$i]['estado'] = ESTADOS[$request[$i]['estado']];
+            }
+        }
+        return $request;
     }
     function menuOpciones($modulo){
         $arrModulo = [
