@@ -37,6 +37,13 @@
                 <label class="form-label">Concepto:</label>
                 <input type="search" v-model="strBuscar">
             </div>
+            <div class="form-control">
+                <label class="form-label">Estados:</label>
+                <select v-model="selectEstado">
+                    <option value="">Todo</option>
+                    <option v-for="(data,index) in arrEstados" :value="data.estado.caracter" :class="data.estado.texto_color">{{data.estado.nombre}}</option>
+                </select>
+            </div>
             <div class="form-control justify-between">
                 <div></div>
                 <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>

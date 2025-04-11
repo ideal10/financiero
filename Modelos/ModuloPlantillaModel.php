@@ -8,6 +8,7 @@
         private $strTercero;
         private $strPropietario;
         private $strPlaca;
+        private $strEstado;
         private $strConcepto;
         private $floatTotal;
         private $intCausacion;
@@ -19,7 +20,7 @@
             parent::__construct();
         }
 
-        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strBuscar,string $strPlaca,string $strTercero,string $intConsecutivo,$strEstado=""){
+        public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strBuscar,string $strPlaca,string $strTercero,string $intConsecutivo,string $strEstado){
             $this->strFecha = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->intPaginas = $intPaginas;
@@ -28,7 +29,7 @@
             $this->strPlaca = $strPlaca;
             $this->strTercero = $strTercero;
             $this->intConsecutivo = $intConsecutivo;
-            $strEstado = $strEstado != "" ? " AND cab.estado = 'S'" : "";
+            $this->strEstado = $strEstado;
             $limit ="";
             $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
             if($this->intPaginas != 0){
@@ -40,8 +41,7 @@
             WHERE cab.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
             AND CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$this->strTercero%' AND
             (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%'
-            AND cab.placa LIKE '$this->strPlaca%' $strEstado ORDER BY id_recaudo DESC $limit";
-
+            AND cab.placa LIKE '$this->strPlaca%' AND cab.estado LIKE '$this->strEstado%' ORDER BY id_recaudo DESC $limit";
 
             $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM trans_sin_recaudos_cab cab
@@ -49,7 +49,7 @@
             WHERE cab.fecha BETWEEN '$this->strFecha' AND '$this->strFechaFinal' AND tipo_mov = '101'
             AND CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$this->strTercero%' AND
             (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%'
-            AND cab.placa LIKE '$this->strPlaca%' $strEstado ORDER BY id_recaudo DESC";
+            AND cab.placa LIKE '$this->strPlaca%' AND cab.estado LIKE '$this->strEstado%' ORDER BY id_recaudo DESC";
 
             $requestFull = $this->select_all($sqlTotal);
             $totalRecords = count($requestFull);
@@ -72,7 +72,15 @@
                     $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
             }
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages,"full_data"=>$requestFull,"total_records"=>$totalRecords);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "full_data"=>$requestFull,
+                "total_records"=>$totalRecords,
+                "estados"=>getFiltroEstados("trans_sin_recaudos_cab")
+            );
             return $arrResponse;
         }
         public function selectIngresosTramites(){

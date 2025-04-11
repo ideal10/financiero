@@ -39,6 +39,8 @@ var app = new Vue({
             selectTramite:"",
             selectCausacion:1,
             selectIngreso:"",
+            selectEstado:"",
+            arrEstados:[],
             arrData:[],
             arrIngresoDet:[],
             arrIngresos:[],
@@ -223,6 +225,7 @@ var app = new Vue({
             formData.append("tipo",tipoBusqueda);
             formData.append("tercero",this.strTercero);
             formData.append("placa",this.strPlaca);
+            formData.append("estado",this.selectEstado);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(base_url+"/ModuloPlantilla/getSearch",{method:"POST",body:formData});
@@ -234,6 +237,7 @@ var app = new Vue({
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.intTotalResultados = objData.total_records;
+            this.arrEstados = objData.estados;
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {nombre:"",cedulanit:""};
             }else if(tipoBusqueda == "placas" && inputBusqueda != ""){
