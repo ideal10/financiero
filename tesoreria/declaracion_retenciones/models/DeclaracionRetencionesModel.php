@@ -215,7 +215,7 @@
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
                 tesoordenpago_retenciones.valor,
-                tesoordenpago.base,
+                tesoordenpago_retenciones.base,
                 tesoordenpago.iva,
                 tesoordenpago.id_orden,
                 tesoordenpago.tercero,
@@ -236,7 +236,7 @@
                 tesoegresos.banco,
                 tesoegresos.cuentabanco,
                 tesoegresos.id_egreso,
-                tesoordenpago.base,
+                tesoordenpago_retenciones.base,
                 tesoordenpago.iva,
                 tesoegresos.tercero,
                 tesoordenpago.conceptorden

@@ -1,0 +1,46 @@
+<?php
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+?>
+<!DOCTYPE >
+<html lang=en>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="">
+        <meta name="author" content="">
+        <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
+		<title></title>
+		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
+		<link href="<?=URL?>/css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="<?=URL?>/css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="<?=URL?>/css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="<?=URL?>/css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
+        <script> const base_url = "<?=URL?>"; </script>
+		<script src="<?=URL?>/css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style> [v-cloak]{display : none;} </style>
+	</head>
+    <body>
+
+		<header>
+			<table>
+				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
+			</table>
+		</header>
+        <div id="myapp" v-cloak>
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+            <nav>
+                <table>
+                    <tr><?php menuOpciones($data['modulo']);?></tr>
+                </table>
+                <?php getTemplate('navButtons',$data);?>
+            </nav>
+            <div class="bg-white">
+            <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
+            <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+            <h2 class="titulos m-0"><?=ucfirst($data['nombre_tipo_pagina']." - ".$data['titulo_pagina'])?></h2>
+

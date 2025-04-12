@@ -44,7 +44,9 @@
                         $det['area'],
                         $det['medio_pago'],
                         $det['vigencia_gasto'],
-                        $det['valor_cdp']
+                        $det['valor_cdp'],
+                        $det['productoservicio'],
+                        $det['detalle_sectorial']
                     );
                     $arrDatos[$i]['valor_rp'] = $this->selectSaldoRp(
                         $det['cdp'],
@@ -56,7 +58,9 @@
                         $det['dependencia'],
                         $det['area'],
                         $det['medio_pago'],
-                        $det['vigencia_gasto']
+                        $det['vigencia_gasto'],
+                        $det['productoservicio'],
+                        $det['detalle_sectorial']
                     );
                     $arrDatos[$i]['valor_obligacion'] = $this->selectSaldoObligacion(
                         $strFechaInicial,
@@ -70,7 +74,9 @@
                         $det['area'],
                         $det['medio_pago'],
                         $det['vigencia_gasto'],
-                        $det['cdp']
+                        $det['cdp'],
+                        $det['productoservicio'],
+                        $det['detalle_sectorial']
                     );
                     $arrDatos[$i]['valor_egreso'] = $this->selectSaldoPagos(
                         $strFechaInicial,
@@ -83,7 +89,10 @@
                         $det['dependencia'],
                         $det['area'],
                         $det['medio_pago'],
-                        $det['vigencia_gasto']
+                        $det['vigencia_gasto'],
+                        $det['productoservicio'],
+                        $det['detalle_sectorial'],
+                        $det['cdp']
                     );
                     $arrDatos[$i]['format_cdp'] = formatNum($arrDatos[$i]['valor_cdp']);
                     $arrDatos[$i]['format_rp'] = formatNum($arrDatos[$i]['valor_rp']);

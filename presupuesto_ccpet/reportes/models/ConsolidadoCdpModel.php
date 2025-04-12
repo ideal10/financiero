@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class ConsolidadoCdpModel extends Mysql{
         private $strFechaInicial;
         private $strFechaFinal;
@@ -53,6 +53,7 @@
             det.cuenta,
             det.fuente,
             det.productoservicio,
+            det.detalle_sectorial,
             coalesce(sum(det.valor),0) as valor_cdp,
             det.tipo_mov,
             det.indicador_producto,
@@ -78,12 +79,12 @@
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
             GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,
-            det.codigo_vigenciag,det.medio_pago,cab.consvigencia,det.productoservicio
+            det.codigo_vigenciag,det.medio_pago,cab.consvigencia,det.productoservicio,det.detalle_sectorial
             ORDER BY det.consvigencia DESC";
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectSaldoCdp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valorCdp){
+        public function selectSaldoCdp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valorCdp,$productoServicio,$detSectorial){
             $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetcdp cab
             INNER JOIN ccpetcdp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
@@ -91,12 +92,13 @@
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
-            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'";
+            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $requestRev= $this->select($sqlReversado)['valor'];
             $saldo = round($valorCdp - $requestRev, 2);
             return $saldo;
         }
-        public function selectSaldoRp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
+        public function selectSaldoRp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$productoServicio,$detSectorial){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
@@ -104,11 +106,12 @@
             AND cab.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
-            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'";
+            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $request = $this->select($sql)['valor'];
             return $request;
         }
-        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $idCdp){
+        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $idCdp,$productoServicio,$detSectorial){
             $request = 0;
             $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp";
             $arrRps = $this->select_all($sqlrRps);
@@ -121,23 +124,31 @@
                 AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
                 AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+                AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
                 ";
                 $request += $this->select($sql)['valor'];
             }
 
             return $request;
         }
-        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto){
-            $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
-            FROM tesoegresos cab
-            INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
-            WHERE cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
-            AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
-            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            ";
-            $request = $this->select($sql)['valor'];
+        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$productoServicio,$detSectorial,$idCdp){
+            $request = 0;
+            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp";
+            $arrRps = $this->select_all($sqlrRps);
+            foreach ($arrRps as $key => $value) {
+                $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+                FROM tesoegresos cab
+                INNER JOIN tesoordenpago orden ON orden.id_orden = cab.id_orden AND orden.vigencia = cab.vigencia
+                INNER JOIN tesoordenpago_det det ON orden.id_orden = det.id_orden AND orden.vigencia = det.vigencia
+                WHERE cab.vigencia = '$vigencia'  AND orden.id_rp = '{$value['idrp']}' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+                AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
+                AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+                AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+                AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
+                GROUP BY cab.id_orden";
+                $request += $this->select($sql)['valor'];
+            }
             return $request;
         }
     }
