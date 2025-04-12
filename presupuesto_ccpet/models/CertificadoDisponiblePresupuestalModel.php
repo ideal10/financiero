@@ -17,6 +17,19 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE ccpetcdp SET estado = ? WHERE id_cdp = $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo){
+         $this -> intConsecutivo = $intConsecutivo;
+         $sql = "SELECT * FROM ccpetcdp WHERE id_cdp = $this->intConsecutivo";
+         $request = $this->select($sql);
+        return $request;
+    }
     
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal,string $buscar,$intId,$estado_actual){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= "";

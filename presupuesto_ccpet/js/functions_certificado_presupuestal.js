@@ -67,6 +67,7 @@ var app = new Vue({
         
                 if (objData.data && objData.data.length > 0) {
                     this.arrdata = objData.data;
+                   //console.log(objData.data);
                     this.intInicioPagina = objData.start_page;
                     this.intTotalBotones = objData.limit_page;
                     this.intTotalPaginas = objData.total_pages;
@@ -107,6 +108,12 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+        formatSaldo: function(saldoCdp) {
+            saldoCdp = String(saldoCdp);
+            const [integerPart, decimalPart] = saldoCdp.split(".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return decimalPart !== undefined? `$${formattedInteger},${decimalPart}`: `$${formattedInteger}`;
+        },
 
 
         exportData:function(type=1){
@@ -135,6 +142,39 @@ var app = new Vue({
 			form.submit();
 			document.body.removeChild(form);
 		},
+
+        anular:function(item){
+            //console.log(item);
+                    Swal.fire({
+                    title:"¿Estás segur@ de anular?",
+                    text:"",
+                    icon: 'warning',
+                    showCancelButton:true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText:"Sí",
+                    cancelButtonText:"No, cancelar"
+                }).then(async function(result){
+                    if(result.isConfirmed){
+                            const formData = new FormData();
+                            formData.append("action","anular");
+                            formData.append("id_cdp",item.id_cdp);
+                            app.isLoading = true;
+                            const response = await fetch(URL,{method:"POST",body:formData});
+                            const objData = await response.json();
+                            app.isLoading = false;
+                        if(objData.status){
+                            app.getSearch(1,"buscar");
+                            Swal.fire("Estado actualizado",objData.msg,"success");
+                        }else{
+                            Swal.fire("Error",objData.msg,"error");
+                        }
+                        }else{
+                            app.getSearch(1,"buscar");
+                        }
+                    })
+            }
+ 
        
        
     },

@@ -17,6 +17,19 @@ class GirarChequesModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE tesoegresos SET estado = ? WHERE id_egreso = $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo){
+         $this -> intConsecutivo = $intConsecutivo;
+         $sql = "SELECT * FROM tesoegresos WHERE id_egreso = $this->intConsecutivo";
+         $request = $this->select($sql);
+        return $request;
+    }
     
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intOrden){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Orden="";

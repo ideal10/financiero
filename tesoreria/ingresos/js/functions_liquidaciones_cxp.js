@@ -120,6 +120,37 @@ var app = new Vue({
 			form.submit();
 			document.body.removeChild(form);
 		},
+
+        anular:function(item){
+            Swal.fire({
+            title:"¿Estás segur@ de anular?",
+            text:"",
+            icon: 'warning',
+            showCancelButton:true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText:"Sí",
+            cancelButtonText:"No, cancelar"
+        }).then(async function(result){
+            if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","anular");
+                    formData.append("id_orden",item.id_orden);
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                if(objData.status){
+                    app.getSearch(1,"buscar");
+                    Swal.fire("Estado actualizado",objData.msg,"success");
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
+                }else{
+                    app.getSearch(1,"buscar");
+                }
+            })
+    }
     },
     watch: {
         txtSearch(newVal) {

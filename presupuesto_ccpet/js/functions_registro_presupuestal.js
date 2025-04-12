@@ -121,6 +121,44 @@ var app = new Vue({
 			document.body.removeChild(form);
 		},
 
+        anular: function(item) {
+            if (item.puede_anular == 0) {
+                Swal.fire("Acción no permitida", "No se puede anular, ya tiene detalle relacionado", "warning");
+                return;
+            }
+        
+            Swal.fire({
+                title: "¿Estás segur@ de anular?",
+                text: "",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: "Sí",
+                cancelButtonText: "No, cancelar"
+            }).then(async function(result) {
+                if (result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("action", "anular");
+                    formData.append("consvigencia", item.consvigencia);
+                    app.isLoading = true;
+                    const response = await fetch(URL, { method: "POST", body: formData });
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if (objData.status) {
+                        app.getSearch(1, "buscar");
+                        Swal.fire("Estado actualizado", objData.msg, "success");
+                    } else {
+                        Swal.fire("Error", objData.msg, "error");
+                    }
+                } else {
+                    app.getSearch(1, "buscar");
+                }
+            });
+        }
+        
+ 
+
     },
     
     watch: {

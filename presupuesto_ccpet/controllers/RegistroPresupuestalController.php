@@ -40,12 +40,43 @@
         }
         die();
     }
+
+    public function changeData(){
+        if (!empty($_SESSION)) {
+            $id = intval($_POST['consvigencia']);
+            $request = $this->selectEdit($id);
+    
+            if (!empty($request)) {
+                if ($request['puede_anular'] != 1) {
+                    $arrResponse = array("status" => false, "msg" => "No se puede anular,   ya existe un detalle relacionado");
+                } elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                    $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
+                } else {
+                    $result = $this->updateStatus($id);
+                    if ($result == 1) {
+                        insertAuditoria("teso_auditoria", "teso_funciones_id", 41, "Anular", $id, "Pago Terceros", "teso_funciones");
+                        $arrResponse = array("status" => true, "msg" => "Se anuló correctamente");
+                    } else {
+                        $arrResponse = array("status" => false, "msg" => "No se ha podido anular, intente de nuevo");
+                    }
+                }
+            } else {
+                $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+            }
+    
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
     
 }
 if($_POST){
     $obj = new RegistroPresupuestalController();
     if($_POST['action'] == "search"){
         $obj-> getSearch();
+    }else if($_POST['action']=="anular"){
+        //dep($_POST);exit;
+        $obj->changeData();
     }
 
 }
