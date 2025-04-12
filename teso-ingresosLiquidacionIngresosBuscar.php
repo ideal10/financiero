@@ -106,6 +106,16 @@
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
 
+                                
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Por estado:</label>
+                                    <select class="text-center" v-model="estado">
+                                        <option value="S" class="text-success">Activo</option>
+                                        <option value="R" class="text-danger">Reservado</option>
+                                        <option value="P" class="text-primary">Pagado</option>
+                                        <option value="N" style="text-color: #444;">Nulo</option>
+                                    </select>
+                                </div>
                                 <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Por página:</label>
                                     <select class="text-center" v-model="selectPorPagina">
@@ -116,15 +126,6 @@
                                         <option value="500">500</option>
                                         <option value="1000">1000</option>
                                         <option value="">Todo</option>
-                                    </select>
-                                </div>
-                                <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Por estado:</label>
-                                    <select class="text-center" v-model="estado">
-                                        <option value="S" class="text-success">Activo</option>
-                                        <option value="R" class="text-danger">Reservado</option>
-                                        <option value="P" class="text-primary">Pagado</option>
-                                        <option value="N" style="text-color: #444;">Nulo</option>
                                     </select>
                                 </div>
 

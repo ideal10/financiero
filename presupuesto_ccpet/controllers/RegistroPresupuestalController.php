@@ -54,7 +54,7 @@
                 } else {
                     $result = $this->updateStatus($id);
                     if ($result == 1) {
-                        insertAuditoria("teso_auditoria", "teso_funciones_id", 41, "Anular", $id, "Pago Terceros", "teso_funciones");
+                        insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 41, "Anular", $id, "Registro Presupuestal", "ccpet_funciones");
                         $arrResponse = array("status" => true, "msg" => "Se anuló correctamente");
                     } else {
                         $arrResponse = array("status" => false, "msg" => "No se ha podido anular, intente de nuevo");

@@ -57,7 +57,7 @@
                     if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
                         $request = $this->updateStatus($id);
                         if($request == 1){
-                            insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",41,"Anular",$id,"Certificado Presupuestal","ccpet_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
