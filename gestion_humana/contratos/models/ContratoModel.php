@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class ContratoModel extends Mysql{
         private $intConsecutivo;
         private $strTercero;
@@ -47,59 +47,6 @@
             parent::__construct();
         }
 
-        public function selectCargos(){
-            $sql = "SELECT
-            c.codcargo as codigo,
-            c.nombrecargo as nombre,
-            c.clasificacion,
-            s.valor,
-            s.id_nivel as escala,
-            s.nombre as nivel_salarial
-            FROM planaccargos c
-            INNER JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-            WHERE c.estado = 'S' AND s.estado = 'S' ORDER BY c.codcargo DESC";
-            $request = $this->select_all($sql);
-            $dataRequisitos = $this->selectRequisitos();
-            if(!empty($request)){
-                $totalCargos = count($request);
-                for ($i=0; $i < $totalCargos ; $i++) {
-                    $id = $request[$i]['codigo'];
-                    $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
-                    FROM planaccargos_requisitos pr
-                    INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
-                    INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
-                    INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
-                    WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
-                    $arrCargoRequisitos = $this->select_all($sql);
-                    if(!empty($arrCargoRequisitos)){
-                        for ($j=0; $j < count($dataRequisitos) ; $j++) {
-                            $areas = $dataRequisitos[$j];
-                            $tipos = $areas['tipos'];
-                            for ($k=0; $k < count($tipos) ; $k++) {
-                                $tipo = $tipos[$k];
-                                $requisitos = $tipo['requisitos'];
-                                for ($l=0; $l < count($requisitos)  ; $l++) {
-                                    $requisito = $requisitos[$l];
-                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id'];
-                                    });
-                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
-                                    $requisito['checked'] =1;
-                                    $requisitos[$l] = $requisito;
-                                }
-                                $tipos[$k]['requisitos'] = $requisitos;
-                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
-                            }
-                            $dataRequisitos[$j]['tipos'] = $tipos;
-                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
-                        }
-                    }
-                    $request[$i]['requisitos'] = $dataRequisitos;
-                }
-            }
-            return $request;
-        }
         public function selectRequisitos(){
             $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
             $request = $this->select_all($sql);
@@ -185,6 +132,7 @@
             cab.automatico,
             cab.descuento,
             c.nombrecargo as nombre_cargo,
+            pt.cedulanit,
             s.valor as salario,
             s.id_nivel as escala,
             s.nombre as nivel_salarial,
@@ -197,6 +145,7 @@
             FROM hum_contratos cab
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+            LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
             WHERE cab.id = $this->intConsecutivo";
@@ -234,92 +183,6 @@
                 $request['ptto'] = $this->select($sqlPtto);
                 $request['seguridad']=$this->select($sqlSeguridad);
                 $request['requisitos'] = $this->select_all($sqlRequisitos);
-            }
-            return $request;
-        }
-        public function selectSearch(){
-
-            $sql = "SELECT
-            cab.id,
-            cab.tercero,
-            cab.tipo,
-            cab.periodo,
-            DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
-            DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
-            cab.banco,
-            cab.cuenta,
-            cab.cargo_id,
-            cab.estado,
-            cab.automatico,
-            c.nombrecargo as nombre_cargo,
-            s.valor as salario,
-            s.id_nivel as escala,
-            s.nombre as nivel_salarial,
-            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-            ELSE t.razonsocial END AS nombre_tercero,
-            b.nombre as nombre_banco,
-            p.nombre as nombre_periodo,
-            t.direccion,
-            t.tipodoc
-            FROM hum_contratos cab
-            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
-            LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-            LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
-            LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-            ORDER BY cab.id DESC";
-            $request = $this->select_all($sql);
-            if(!empty($request)){
-                $total = count($request);
-                for ($i=0; $i < $total ; $i++) {
-                    $contrato = $request[$i];
-                    if($contrato['estado'] =="RENOVADO"){
-                        $idContrato = $contrato['id'];
-                        $sqlRev = "SELECT
-                        cab.id,
-                        cab.tercero,
-                        cab.tipo,
-                        cab.periodo,
-                        DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
-                        DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
-                        cab.banco,
-                        cab.cuenta,
-                        cab.cargo_id,
-                        cab.novedad_id,
-                        cab.jornada,
-                        cab.contrato,
-                        c.nombrecargo as nombre_cargo,
-                        s.valor as salario,
-                        s.id_nivel as escala,
-                        s.nombre as nivel_salarial,
-                        CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                        THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-                        ELSE t.razonsocial END AS nombre_tercero,
-                        b.nombre as nombre_banco,
-                        p.nombre as nombre_periodo,
-                        t.direccion,
-                        t.tipodoc
-                        FROM hum_contratos_renovacion cab
-                        LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-                        LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
-                        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-                        LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
-                        LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-                        LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
-                        WHERE nov.contrato_id = $idContrato
-                        AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
-                        ORDER BY nov.id DESC";
-                        $arrRev = $this->select($sqlRev);
-                        $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
-                        $request[$i]['fecha_final'] = $arrRev['fecha_final'];
-                        $request[$i]['salario'] = $arrRev['salario'];
-                        $request[$i]['nombre_cargo'] = $arrRev['nombre_cargo'];
-                        $request[$i]['nombre_periodo'] = $arrRev['nombre_periodo'];
-                        $request[$i]['tipo'] = $arrRev['tipo'];
-
-                    }
-                }
             }
             return $request;
         }
@@ -492,8 +355,8 @@
             }
             return $return;
         }
-        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,
-        string $strCentro,string $strPttoPara,string $strFuente,int $intIdbpin,string $strIndicador){
+        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,string $intUnidad,string $intSeccion,
+        string $strCentro,string $strPttoPara,string $strFuente,string $intIdbpin,string $strIndicador){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;

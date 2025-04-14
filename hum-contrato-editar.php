@@ -236,7 +236,7 @@
                             </div>
                             <div class="w-50">
                                 <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
-                                <div v-if="objCargo.requisitos.length > 0">
+                                <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'd-none']">
                                     <div class="overflow-auto d-flex mt-2" style="height:30vh">
                                         <div v-for="(area,i) in objCargo.requisitos" :key="i" class="me-4">
                                             <div class="form-control" v-if="area.is_checked" >
@@ -646,29 +646,52 @@
                             <button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" placeholder="Buscar" v-model="txtSearchTercero" @keyup="search('modal_tercero')" id="labelInputName">
+                            <div class="d-flex">
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">Por página:</label>
+                                    <select v-model="selectPorPagina">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="250">250</option>
+                                        <option value="500">500</option>
+                                        <option value="1000">1000</option>
+                                        <option value="">Todo</option>
+                                    </select>
                                 </div>
-                                <div class="form-control m-0 mb-3">
-                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosTerceros}}</span></label>
+                                <div class="form-control justify-between">
+                                    <div></div>
+                                    <div class="d-flex">
+                                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar">
+                                        <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary w-25">Buscar</button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                                 <table class="table table-hover fw-normal">
                                     <thead>
                                         <tr>
-                                            <th>Código</th>
+                                            <th>CC/NIT</th>
                                             <th>Nombre</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(data,index) in arrTercerosCopy" :key="index" @dblclick="selectItem(data,'tercero')">
-                                            <td>{{data.codigo}}</td>
+                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'tercero')">
+                                            <td>{{data.cedulanit}}</td>
                                             <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>
                                 </table>
+                            </div>
+                            <div v-if="arrData.length > 0" class="list-pagination-container">
+                                <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                                <ul class="list-pagination">
+                                    <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'terceros')"><< </li>
+                                    <li v-show="intPagina > 1" @click="getSearch(--intPagina,'terceros')"><</li>
+                                    <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'terceros')" :key="index">{{pagina}}</li>
+                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'terceros')">></li>
+                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'terceros')" >>></li>
+                                </ul>
                             </div>
                         </div>
                     </div>

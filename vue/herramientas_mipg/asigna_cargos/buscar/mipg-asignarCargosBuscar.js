@@ -40,8 +40,7 @@ var app = new Vue({
 		},
 		search:function(){
 			let search = this.txtSearch.toLowerCase();
-			this.arrDataCopy = [...this.arrData.filter(e=>e.nombrecargo.toLowerCase().includes(search)
-			|| e.codestter.toLowerCase().includes(search) || e.nomFuncionario.toLowerCase().includes(search))];
+			this.arrDataCopy = [...this.arrData.filter(e=>e.nombrecargo.toLowerCase().includes(search) || e.codestter.toLowerCase().includes(search) || e.cedulanit.toLowerCase().includes(search) || e.nomFuncionario.toLowerCase().includes(search))];
 			this.txtResults = this.arrDataCopy.length;
 		},
 		editItem:function(id){

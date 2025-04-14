@@ -26,17 +26,11 @@
             $this->strTercero = $strTercero;
             $this->strId = $this->selectConsecutivo()+1;
             $return = "";
-            $sql = "SELECT * FROM humvariablesretenciones WHERE nombre = '$this->strNombre'";
-            $request = $this->select_all($sql);
-            if(empty($request)){
-                $sql = "INSERT INTO humvariablesretenciones(codigo,nombre,beneficiario,estado) VALUES(?,?,?,?)";
-                $arrData = array($this->strId,$this->strNombre,$this->strTercero,"S");
-                $this->insert($sql,$arrData);
-                $return = $this->strId;
-                insertAuditoria("cont_auditoria","cont_funciones_id",2,"Crear concepto contable retencion - tercero",$return);
-            }else{
-                $return = "existe";
-            }
+            $sql = "INSERT INTO humvariablesretenciones(codigo,nombre,beneficiario,estado) VALUES(?,?,?,?)";
+            $arrData = array($this->strId,$this->strNombre,$this->strTercero,"S");
+            $this->insert($sql,$arrData);
+            $return = $this->strId;
+            insertAuditoria("cont_auditoria","cont_funciones_id",2,"Crear concepto contable retencion - tercero",$return);
             return $return;
         }
         public function updateData(string $strId,string $strNombre,string $strTercero){
@@ -44,17 +38,10 @@
             $this->strId = $strId;
             $this->strTercero = $strTercero;
             $return = "";
-            $sql = "SELECT * FROM humvariablesretenciones
-            WHERE nombre = '$this->strNombre' AND codigo != '$this->strId'";
-            $request = $this->select_all($sql);
-            if(empty($request)){
-                $sql = "UPDATE humvariablesretenciones SET nombre =?, beneficiario=?
-                WHERE codigo = '$this->strId'";
-                $return = $this->update($sql,array($this->strNombre,$this->strTercero));
-                insertAuditoria("cont_auditoria","cont_funciones_id",2,"Editar concepto contable retencion - tercero",$strId);
-            }else{
-                $return = "existe";
-            }
+            $sql = "UPDATE humvariablesretenciones SET nombre =?, beneficiario=?
+            WHERE codigo = '$this->strId'";
+            $return = $this->update($sql,array($this->strNombre,$this->strTercero));
+            insertAuditoria("cont_auditoria","cont_funciones_id",2,"Editar concepto contable retencion - tercero",$strId);
             return $return;
         }
         public function insertDataDetalle(string $strId,array $data){
