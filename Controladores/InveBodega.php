@@ -1,0 +1,168 @@
+<?php
+    class InveBodega extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        //VISTAS
+     
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/InveBodega/buscar"],
+                ];
+                $data['titulo_pagina'] = "Bodegas";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "para";
+                $data['js'] = "inve_bodega.js";
+                $this->view->getView($this,"inve-bodega-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                ];
+                $data['titulo_pagina'] = "Bodegas";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "para";
+                $data['consecutivo'] = $params;
+                $data['js'] = "inve_bodega.js";
+                $this->view->getView($this,"inve-bodega-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveBodega/buscar"],
+                    "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
+                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
+                ];
+                $data['titulo_pagina'] = "Bodegas";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "para";
+                $data['js'] = "inve_bodega.js";
+                $this->view->getView($this,"inve-bodega-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        //MÉTODOS
+
+        public function getInitialData() {
+            if(!empty($_SESSION)){
+                $arrResponse = array(
+                   "centroCostos" => $this->model->selectAllCentroCostos(),
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getEdit() {
+            if(!empty($_SESSION)){
+                if ($_POST) {
+                    $id = $_POST["id"];
+                    $request = $this->model->selectBodegaEdit($id);
+
+                    if (!empty($request)) {
+                        $arrResponse = array(
+                            "status" => true,
+                            "data" => $request,
+                            "consecutivos" => getConsecutivos('alm_bodega', 'id')
+                        );
+                    } else {
+                        $arrResponse = array("status"=>false,"msg"=>"Información no encontrada");
+                    }
+                    
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function getSearch() {
+            if(!empty($_SESSION)){
+                $arrResponse = array(
+                   "arr_data" => $this->model->selectAllBodegas(),
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function saveBodega() {
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $params = [
+                        "id" => searchConsec('alm_bodega', 'id'),
+                        "nombre" => strClean(replaceChar($_POST["nombre"])),
+                        "cc_id" => $_POST["centro_costo"]
+                    ];
+
+                    $request = $this->model->insertBodega($params);
+
+                    if ($request > 0) {
+                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$params["id"]);
+                    } else {
+                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                    }
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function updateBodega() {
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $params = [
+                        "id" => $_POST["codigo"],
+                        "nombre" => strClean(replaceChar($_POST["nombre"])),
+                        "cc_id" => $_POST["centro_costo"]
+                    ];
+
+                    $request = $this->model->updateBodega($params);
+
+                    if ($request) {
+                        $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
+                    } else {
+                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al actualizar");
+                    }
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+    }
+
+?>
