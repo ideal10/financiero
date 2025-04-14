@@ -2,18 +2,6 @@
     <div>
         <div class="d-flex">
             <div class="form-control">
-                <label class="form-label" for="">Por página:</label>
-                <select v-model="selectPorPagina">
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                    <option value="250">250</option>
-                    <option value="500">500</option>
-                    <option value="1000">1000</option>
-                    <option value="">Todo</option>
-                </select>
-            </div>
-            <div class="form-control">
                 <label class="form-label " for="">Fecha inicial:</label>
                 <input type="date" v-model="strFechaInicial" >
             </div>
@@ -42,6 +30,18 @@
                 <select v-model="selectEstado">
                     <option value="">Todo</option>
                     <option v-for="(data,index) in arrEstados" :value="data.estado.caracter" :class="data.estado.texto_color">{{data.estado.nombre}}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="">Por página:</label>
+                <select v-model="selectPorPagina">
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="250">250</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                    <option value="">Todo</option>
                 </select>
             </div>
             <div class="form-control justify-between">
