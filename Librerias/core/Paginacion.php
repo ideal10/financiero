@@ -14,11 +14,23 @@
 
         $sqlTotal = "SELECT count(*) as total
         FROM terceros WHERE  CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%'";
+        $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
+
         $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        $request = $con->select_all($sql);
 
+        if($totalRecords > 0){
+            $total = count ($request);
+            for ($i=0; $i < $total ; $i++) {
+                $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                FROM teso_cuentas_terceros te
+                LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                WHERE id_tercero = {$request[$i]['id_tercero']}";
+                $request[$i]['cuentas']= $con->select_all($sql);
+                $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
+            }
+        }
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
         if ($startPage + CANT_BTNS - 1 > $totalPages) {
             $startPage = max(1, $totalPages - CANT_BTNS + 1);
@@ -122,5 +134,258 @@
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
+    }
+    function getPaginacionCargos(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $con = new Mysql();
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $sql = "SELECT
+        c.codcargo as codigo,
+        c.nombrecargo as nombre,
+        c.clasificacion,
+        s.valor,
+        s.id_nivel as escala,
+        s.nombre as nivel_salarial,
+        pa.nombrearea as dependencia,
+        pt.cedulanit,
+        CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+        THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+        ELSE t.razonsocial END AS nombre_tercero
+        FROM planaccargos c
+        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
+        LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
+        LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
+        WHERE c.estado = 'S' AND s.estado = 'S' AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%')
+        ORDER BY c.codcargo DESC $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM planaccargos c
+        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
+        LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
+        LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
+        WHERE c.estado = 'S' AND s.estado = 'S' AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%')";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+        if(!empty($request)){
+            //Seleccionar requisitos
+            $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
+            $arrFunciones = $con->select_all($sql);
+            $arrData = [];
+            if(!empty($arrFunciones)){
+                $total = count($arrFunciones);
+                for ($i=0; $i < $total ; $i++) {
+                    $e = $arrFunciones[$i];
+                    $idFuncion = $e['id'];
+                    $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
+                    $arrTipos = $con->select_all($sqlTipos);
+                    if(!empty($arrTipos)){
+                        $totalTipos = count($arrTipos);
+                        for ($j=0; $j < $totalTipos ; $j++) {
+                            $idTipo = $arrTipos[$j]['id'];
+                            $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
+                            $arrRequisitos = $con->select_all($sqlRequisitos);
+                            $totalRequisitos = count($arrRequisitos);
+                            for ($k=0; $k < $totalRequisitos ; $k++) {
+                                $arrRequisitos[$k]['is_checked'] = 0;
+                            }
+                            $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                            $arrTipos[$j]['is_checked'] = 1;
+                        }
+                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrFunciones[$i]['tipos'] = $arrTipos;
+                        $arrFunciones[$i]['is_checked'] = 0;
+                        array_push($arrData,$arrFunciones[$i]);
+                    }
+                }
+            }
+            $dataRequisitos = $arrData;
+            $totalCargos = count($request);
+            for ($i=0; $i < $totalCargos ; $i++) {
+                $id = $request[$i]['codigo'];
+                $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
+                FROM planaccargos_requisitos pr
+                INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
+                $arrCargoRequisitos = $con->select_all($sql);
+                if(!empty($arrCargoRequisitos)){
+                    for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                        $areas = $dataRequisitos[$j];
+                        $tipos = $areas['tipos'];
+                        for ($k=0; $k < count($tipos) ; $k++) {
+                            $tipo = $tipos[$k];
+                            $requisitos = $tipo['requisitos'];
+                            for ($l=0; $l < count($requisitos)  ; $l++) {
+                                $requisito = $requisitos[$l];
+                                $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                    return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                    && $areas['id'] == $e['funciones_id'];
+                                });
+                                $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                $requisito['checked'] =1;
+                                $requisitos[$l] = $requisito;
+                            }
+                            $tipos[$k]['requisitos'] = $requisitos;
+                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                        $dataRequisitos[$j]['tipos'] = $tipos;
+                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                    }
+                }
+                $request[$i]['requisitos'] = $dataRequisitos;
+            }
+        }
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionContratos(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strCodigo,string $strTercero,string $strTipoContrato){
+        $con = new Mysql();
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $sql = "SELECT
+        cab.id,
+        cab.tercero,
+        cab.tipo,
+        cab.periodo,
+        DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+        DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+        cab.banco,
+        cab.cuenta,
+        cab.cargo_id,
+        cab.estado,
+        cab.automatico,
+        c.nombrecargo as nombre_cargo,
+        s.valor as salario,
+        s.id_nivel as escala,
+        s.nombre as nivel_salarial,
+        CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+        THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+        ELSE t.razonsocial END AS nombre_tercero,
+        b.nombre as nombre_banco,
+        p.nombre as nombre_periodo,
+        t.direccion,
+        t.tipodoc
+        FROM hum_contratos cab
+        LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+        LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+        LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+        LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
+        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        ORDER BY cab.id DESC $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM hum_contratos cab
+        LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+        LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+        LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+        LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
+        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        ORDER BY cab.id";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+        if(!empty($request)){
+            $arrTipoContrato = [
+                1=>"INDEFINIDO",
+                2=>"FIJO",
+                3=>"OBRA O LABOR"
+            ];
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $contrato = $request[$i];
+
+                if($contrato['estado'] =="RENOVADO"){
+                    $idContrato = $contrato['id'];
+                    $sqlRev = "SELECT
+                    cab.id,
+                    cab.tercero,
+                    cab.tipo,
+                    cab.periodo,
+                    DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+                    DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+                    cab.banco,
+                    cab.cuenta,
+                    cab.cargo_id,
+                    cab.novedad_id,
+                    cab.jornada,
+                    cab.contrato,
+                    c.nombrecargo as nombre_cargo,
+                    s.valor as salario,
+                    s.id_nivel as escala,
+                    s.nombre as nivel_salarial,
+                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial END AS nombre_tercero,
+                    b.nombre as nombre_banco,
+                    p.nombre as nombre_periodo,
+                    t.direccion,
+                    t.tipodoc
+                    FROM hum_contratos_renovacion cab
+                    LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                    LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                    LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                    LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                    LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+                    LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
+                    WHERE nov.contrato_id = $idContrato
+                    AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
+                    ORDER BY nov.id DESC";
+                    $arrRev = $con->select($sqlRev);
+                    $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
+                    $request[$i]['fecha_final'] = $arrRev['fecha_final'];
+                    $request[$i]['salario'] = $arrRev['salario'];
+                    $request[$i]['nombre_cargo'] = $arrRev['nombre_cargo'];
+                    $request[$i]['nombre_periodo'] = $arrRev['nombre_periodo'];
+                    $request[$i]['tipo'] = $arrRev['tipo'];
+
+                }
+                if($request[$i]['tipo'] == 2 ){
+                    $request[$i]['automatico'] = $request[$i]['automatico'] == 1 ? "Si" : "No";
+                }else{
+                    $request[$i]['automatico'] = "N/A";
+                }
+                $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
+                $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
+                $request[$i]['estado'] = strtolower(($request[$i]['estado']));
+            }
+        }
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
     }
 ?>
