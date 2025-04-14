@@ -69,19 +69,49 @@
                 </div>
             </nav>
             <section class="bg-white">
-                <div>
-                    <h2 class="titulos m-0">Buscar contratos laborales</h2>
-                    <div class="form-control w-50">
-                        <div class="d-flex">
-                            <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="search('search')" >
-                        </div>
+                <h2 class="titulos m-0">Buscar contratos laborales</h2>
+                <div class="d-flex">
+                    <div class="form-control">
+                        <label class="form-label" for="">Código:</label>
+                        <input type="text" v-model="strCodigo">
                     </div>
-                    <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
+                    <div class="form-control">
+                        <label class="form-label" for="">Tercero:</label>
+                        <input type="text" v-model="strTercero">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="">Tipo de contrato:</label>
+                        <select v-model="selectTipoContrato">
+                            <option value="">Todo</option>
+                            <option value="1">Indefinido</option>
+                            <option value="2">Fijo</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="">Buscar:</label>
+                        <input type="text" v-model="strBuscar">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label" for="">Por página:</label>
+                        <select v-model="selectPorPagina">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                            <option value="">Todo</option>
+                        </select>
+                    </div>
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
+                    </div>
                 </div>
-                <div class="table-responsive overflow-auto" style="height:55vh">
+                <div class="table-responsive overflow-auto" style="height:50vh">
                     <table class="table table-hover fw-normal">
                         <thead>
-                            <tr>
+                            <tr class="text-center">
                                 <th>Código</th>
                                 <th>Tercero</th>
                                 <th>Nombre tercero</th>
@@ -96,21 +126,31 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-contrato-editar?id='+data.id">
-                                <td>{{data.id}}</td>
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='hum-contrato-editar?id='+data.id">
+                                <td class="text-center">{{data.id}}</td>
                                 <td>{{data.tercero}}</td>
                                 <td>{{data.nombre_tercero}}</td>
-                                <td>{{data.fecha_inicial}}</td>
-                                <td>{{data.fecha_final}}</td>
+                                <td class="text-center">{{data.fecha_inicial}}</td>
+                                <td class="text-center">{{data.fecha_final}}</td>
                                 <td>{{data.tipo}}</td>
-                                <td>{{data.automatico}}</td>
+                                <td class="text-center">{{data.automatico}}</td>
                                 <td>{{data.nombre_cargo}}</td>
-                                <td>{{formatNum(data.salario)}}</td>
+                                <td class="text-right">{{formatNum(data.salario)}}</td>
                                 <td>{{data.nombre_periodo}}</td>
                                 <td class="text-center"><span :class="[data.estado == 'activo'  ? 'badge-success' : data.estado == 'renovado' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado}}</span></td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div v-if="arrData.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1)"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina)" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
+                    </ul>
                 </div>
             </section>
         </main>

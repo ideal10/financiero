@@ -347,15 +347,12 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            if(type=="pdf"){
-                urlExport = base_url+"/ModuloPlantillaExport/exportPdf"
-            }else if(type=="excel"){
-                urlExport = base_url+"/ModuloPlantillaExport/exportExcel"
-            }else if(type=="buscar"){
-                urlExport = base_url+"/ModuloPlantillaExport/exportBuscarPdf"
+            if(type=="excel"){
+                urlExport = base_url+"/ModuloPlantilla/excelBuscar"
+            }else if(type=="pdf"){
+                urlExport = base_url+"/ModuloPlantilla/pdfBuscar"
             }
             form.action=urlExport;
-
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";
