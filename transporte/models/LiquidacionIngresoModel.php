@@ -20,6 +20,13 @@
         function __construct(){
             parent::__construct();
         }
+
+        public function anularComprobanteCab($id){
+            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+            $arrData = array($id);
+            return $this->update($sql, $arrData);   
+        }
+        
         public function selectSeccionesPresupuestales(){
             $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
             $request = $this->select_all($sql);

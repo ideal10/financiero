@@ -22,6 +22,12 @@
             parent::__construct();
         }
 
+        public function anularComprobanteCab($id){
+            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+            $arrData = array($id);
+            return $this->update($sql, $arrData);   
+        }
+
         public function selectCentroCostos(){
             $sql = "SELECT id_cc as codigo, nombre FROM centrocosto WHERE estado='S'";
             $request = $this->select_all($sql);

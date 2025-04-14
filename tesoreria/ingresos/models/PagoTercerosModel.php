@@ -18,6 +18,12 @@ class PagoTercerosModel extends Mysql{
     private $strFechaFinal;
     private $isSsf;
 
+    public function anularComprobanteCab($id){
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $arrData = array($id);
+        return $this->update($sql, $arrData);   
+    }
+    
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesopagoterceros SET estado = ? WHERE id_pago = $this->intConsecutivo";

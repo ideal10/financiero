@@ -40,29 +40,34 @@
     }
     public function changeData(){
         if(!empty($_SESSION)){
-
+    
             $id = intval($_POST['id_egreso']);
-            $request = $this ->selectEdit($id);
-
-                if(!empty($request)){
-                    if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
-                        $request = $this->updateStatus($id);
-                        if($request == 1){
-                            insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
-                        }
-                    }else{
-                        $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+            $request = $this->selectEdit($id);
+    
+            if(!empty($request)){
+                if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                    $request = $this->updateStatus($id);
+    
+                    if($request == 1){
+                        $this->anularComprobanteCab($id);
+    
+                        insertAuditoria("teso_auditoria", "teso_funciones_id", 41, "Anular", $id, "Pago Terceros", "teso_funciones");
+                        $arrResponse = array("status"=>true, "msg"=>"Se anuló correctamente");
+                    } else {
+                        $arrResponse = array("status"=>false, "msg"=>"No se ha podido anular, intente de nuevo");
                     }
-                }else{
-                    $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
                 }
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            } else {
+                $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+            }
+    
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
+    
     
 }
 if($_POST){
