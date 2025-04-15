@@ -1015,7 +1015,7 @@
 										{
 											$cx = 0;
 											$sqlreccaja="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptorecibocajappto AS prc
 											INNER JOIN tesoreciboscaja AS trc
 											ON trc.id_recibos = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1081,7 +1081,7 @@
 										{
 											$cx = 0;
 											$sqlsinreccaja="
-											SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
+											SELECT psrc.valor, SUBSTRING_INDEX(psrc.fuente, '_', 1), psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
 											FROM pptosinrecibocajappto AS psrc
 											INNER JOIN tesosinreciboscaja AS tsrc
 											ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
@@ -1205,7 +1205,7 @@
 										{
 											$cx = 0;
 											$sqlnotasban="
-											SELECT pnb.valor, pnb.idrecibo, pnb.fuente, pnb.seccion_presupuestal
+											SELECT pnb.valor, pnb.idrecibo, SUBSTRING_INDEX(pnb.fuente, '_', 1), pnb.seccion_presupuestal
 											FROM pptonotasbanppto AS pnb
 											INNER JOIN tesonotasbancarias_cab AS tnp
 											ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta LIKE '$rowcta[0]%'
@@ -1266,7 +1266,7 @@
 										{
 											$cx = 0;
 											$sqlrecatrans="
-											SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
 											FROM pptoingtranppto AS pitp
 											INNER JOIN tesorecaudotransferencia AS titp
 											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta LIKE '$rowcta[0]%'
@@ -1337,7 +1337,7 @@
 										{
 											$cx = 0;
 											$sqlretencionE="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptoretencionotrosegresos AS prc
 											INNER JOIN tesopagotercerosvigant AS trc
 											ON trc.id_pago = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1401,7 +1401,7 @@
 										{
 											$cx = 0;
 											$sqlretencionE="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptoretencionpago AS prc
 											INNER JOIN tesoegresos AS trc
 											ON trc.id_egreso = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1465,7 +1465,7 @@
 										{
 											$cx = 0;
 											$sqlretencionO="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
 											FROM pptoretencionpago AS prc
 											INNER JOIN tesoordenpago AS trc
 											ON trc.id_orden = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1635,7 +1635,7 @@
 										{
 											$cx = 0;
 											$sqlsp="
-											SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
+											SELECT TB2.valor, TB2.idrecibo, SUBSTRING_INDEX(TB2.fuente, '_', 1), TB2.productoservicio, TB2.medio_pago
 											FROM tesosinreciboscajasp AS TB1
 											INNER JOIN pptosinrecibocajaspppto AS TB2
 											ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta LIKE '$rowcta[0]%'
@@ -1761,7 +1761,7 @@
 										{
 											$cx = 0;
 											$sqlavit = "
-											SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit, tsad.seccion_presupuestal
+											SELECT tsad.valor, SUBSTRING_INDEX(tsad.fuente, '_', 1), tsad.id_tesosuperavit, tsad.seccion_presupuestal
 											FROM tesosuperavit AS tsa
 											INNER JOIN tesosuperavit_det AS tsad
 											ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro LIKE '$rowcta[0]%'
@@ -1823,7 +1823,7 @@
 										{
 											$cx = 0;
 											$sqlReservas = "
-											SELECT tsad.valor,tsad.fuente, tsa.id
+											SELECT tsad.valor, SUBSTRING_INDEX(tsad.fuente, '_', 1), tsa.id
 											FROM tesoreservas AS tsa
 											INNER JOIN tesoreservas_det AS tsad
 											ON tsa.id = tsad.id_reserva AND tsad.rubro LIKE '$rowcta[0]%'
@@ -1881,7 +1881,7 @@
 										{
 											$cx = 0;
 											$sqlrecaudosp = "
-											SELECT T2.valor, T2.fuente, T1.codigo_recaudo, T2.producto_servicio
+											SELECT T2.valor, SUBSTRING_INDEX(T2.fuente, '_', 1), T1.codigo_recaudo, T2.producto_servicio
 											FROM srv_recaudo_factura AS T1
 											INNER JOIN srv_recaudo_factura_ppto	AS T2
 											ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta LIKE '$rowcta[0]%'
@@ -1946,7 +1946,7 @@
                                         {
 											$cx = 0;
 											$sqlacuerdosp = "
-											SELECT T2.valor, T2.fuente, T1.codigo_acuerdo, T2.producto_servicio
+											SELECT T2.valor, SUBSTRING_INDEX(T2.fuente, '_', 1), T1.codigo_acuerdo, T2.producto_servicio
 											FROM srv_acuerdo_cab AS T1
 											INNER JOIN srv_acuerdo_ppto	AS T2
 											ON T1.codigo_acuerdo = T2.codigo_acuerdo AND T2.cuenta LIKE '$rowcta[0]%'
