@@ -14,6 +14,7 @@
         private $intInicio;
         private $intPaginas;
         private $intPaginaNow;
+        private $intCausacion;
         private $strBuscar;
         function __construct(){
             parent::__construct();

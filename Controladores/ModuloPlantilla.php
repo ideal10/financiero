@@ -101,7 +101,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/ModuloPlantilla/pdf/".$params."','','');mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
                 $data['titulo_pagina'] = "modulo plantilla";
@@ -123,7 +123,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('buscar')"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
                 ];
                 $data['titulo_pagina'] = "modulo plantilla";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -136,6 +136,43 @@
                 die();
             }
         }
+        public function pdf($params){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "RECIBO LIQUIDACIÓN DE TRÁMITE";
+                $data['modulo'] = "ÁREA DE MOVILIDAD";
+                $data['nombre_archivo'] ="recibo_liquidacion_recaudo_".rand()*1000;
+                $data['data'] = $this->model->selectEdit($params);
+                $this->view->getView($this,"modulo-plantilla-pdf-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function pdfBuscar(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "REPORTE LIQUIDACIÓN DE TRÁMITES";
+                $data['modulo'] = "ÁREA DE MOVILIDAD";
+                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".rand()*1000;
+                $data['data'] = $_POST['data'];
+                $this->view->getView($this,"modulo-plantilla-pdf-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function excelBuscar(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "REPORTE LIQUIDACIÓN DE TRÁMITES";
+                $data['modulo'] = "ÁREA DE MOVILIDAD";
+                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".rand()*1000;
+                $data['data'] = $_POST['data'];
+                $this->view->getView($this,"modulo-plantilla-excel-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
 
         /*
         //MÉTODOS
