@@ -169,7 +169,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/InveBodega/editar/"+id;
+            window.location.href=base_url+"/InveBodega/ver/"+id;
         },
     },
 })
