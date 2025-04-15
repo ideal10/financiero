@@ -21,7 +21,7 @@
             </thead>
             <tbody>
                 <tr v-show="arrData.length == 0">
-                    <td colspan="3">
+                    <td colspan="4">
                         <div style="text-align: center; font-size:large" class="h4 text-center">
                             No hay bodegas creadas
                         </div>
