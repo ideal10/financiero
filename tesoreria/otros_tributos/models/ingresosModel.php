@@ -49,7 +49,7 @@
                     $tipoConcepto = $cuentas[$i]['tipo_concepto'];
                     $porcentaje = $cuentas[$i]['porcentaje'];
                     $nroCuenta = $cuentas[$i]['cuenta'];
-                    $clasificador = $cuentas[$i]['cuenta_clasificadora'];
+                    $clasificador = $cuentas[$i]['cuenta_clasificadora'] != "" ? $cuentas[$i]['cuenta_clasificadora'] : "";
                     $fuente = $cuentas[$i]['fuente'];
                     $seccion = $cuentas[$i]['seccion'];
                     $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente,seccion)
