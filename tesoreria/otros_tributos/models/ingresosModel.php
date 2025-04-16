@@ -10,8 +10,9 @@
         function __construct(){
             parent::__construct();
         }
-        public function insertTesoPrecio($codigo,$precio){
+        public function insertTesoPrecio($codigo,$precio = 0){
             $fecha=date('Y-m-d h:i:s');
+            $precio = ($precio == "" || $precio == null) ? 0 : $precio;
 			//Desactiva cualquier precio antiguo con este mismo código
             $sql="UPDATE tesoingresos_precios SET estado=? WHERE ingreso='$codigo'";
             $request = $this->update($sql,['N']);
