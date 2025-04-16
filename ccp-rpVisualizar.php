@@ -31,12 +31,12 @@ date_default_timezone_set("America/Bogota");
         function guardar() {
             Swal.fire({
                 icon: 'question',
-                title: '¿Esta seguro de actualizar el Supervisor?',
+                title: '¿Esta seguro de actualizar los Datos?',
                 showDenyButton: true,
                 confirmButtonText: 'Guardar',
                 confirmButtonColor: '#01CC42',
                 denyButtonText: 'Cancelar',
-                denyButtonColor: '#FF121A',
+                denyButtonColor: '#FF121A',                
             }).then(
                 (result) => {
                     if (result.isConfirmed) {
@@ -300,8 +300,8 @@ date_default_timezone_set("America/Bogota");
             $p2 = substr($row[4], 5, 2);
             $p3 = substr($row[4], 8, 2);
             $_POST['fecha'] = $row[4];
-            preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
-            $_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
+            // preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
+            // $_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
             $_POST['objeto'] = $row[11];
             $_POST['numero'] = $row[1];
         }
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
         <input type="hidden" value="a" name="atras">
         <input type="hidden" value="s" name="siguiente" />
         <input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" />
-        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly />
+        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>"  />
         <input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" />
         <input type="hidden" value="1" name="oculto">
         <table class="inicio ancho">
@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
                 <td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
             </tr>
             <tr>
-                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
+                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td> 
                 <td style="width:8%">
                     <img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">
                     <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" />
@@ -404,12 +404,12 @@ date_default_timezone_set("America/Bogota");
                 </td>
 
                 <td class="textonew01" style="width:2.8cm">Fecha:</td>
-                <td style="width:9%"><input type="text" name="fecha" id="fc_1198971545"
+                <td style="width:9%"><input type="date" name="fecha" id="fc_1198971545"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%"
-                        readonly /></td>
+                         /></td>
                 <td class="textonew01" style="width:2.8cm">Vigencia:</td>
                 <td style="width:9%"><input type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>"
-                        style="width:100%" readonly></td>
+                        style="width:100%" ></td>
                 <td class="textonew01" style="width:2.8cm">Contrato:</td>
                 <td style="width:9%"><input type="text" id="ncontrato" name="ncontrato"
                         onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)"
@@ -451,33 +451,35 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td class="textonew01">Numero CDP:</td>
                 <td><input type="text" name="numerocdp" id="numerocdp" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['numerocdp'] ?>" style="width:100%" readonly></td>
+                        value="<?php echo $_POST['numerocdp'] ?>" style="width:100%" ></td>
                 <td class="textonew01">Fecha CDP:</td>
                 <td><input type="text" name="fechacdp" id="fc_1198971546" value="<?php echo $_POST['fechacdp']; ?>"
-                        onKeyUp="return tabular(event,this)" style="width:100%" readonly></td>
+                        onKeyUp="return tabular(event,this)" style="width:100%" ></td>
                 <td class="textonew01">Tercero:</td>
                 <td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['tercero'] ?>" style="width:100%" readonly></td>
+                        value="<?php echo $_POST['tercero'] ?>" style="width:100%"></td>
                 <td colspan="4"><input type="text" name="ntercero" value="<?php echo $_POST['ntercero'] ?>"
-                        style="width:100%" readonly></td>
+                        style="width:100%"></td>
             </tr>
             <tr>
                 <td class="textonew01">Solicita:</td>
                 <td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['solicita'] ?>" style="width:100%" readonly></td>
+                        value="<?php echo $_POST['solicita'] ?>" style="width:100%" ></td>
                 <td class="textonew01">Supervisor:</td>
                 <td><input type="text" id="supervisor" name="supervisor" onKeyUp="return tabular(event,this)"
                         onchange="buscater(event)" value="<?php echo $_POST['supervisor'] ?>" style="width:100%"
                         title="Lista de Funcionarios" onDblClick="despliegamodal2('visible','1');"
-                        class="colordobleclik" autocomplete="off" readonly></td>
+                        class="colordobleclik" autocomplete="off" ></td>
                 <td colspan="4"><input type="text" name="nsupervisor" id='nsupervisor'
-                        value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%" readonly></td>
+                        value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%" ></td>
             </tr>
             <tr>
                 <td class="textonew01">Objeto:</td>
-                <td colspan="9"><input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
-                        value="<?php echo htmlspecialchars($_POST['objeto']) ?>" style="width:100%" readonly></td>
-            <tr>
+                <td colspan="9">
+                <input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
+                    value="<?php echo htmlspecialchars($_POST['objeto'])?>" style="width:100%">
+            </td>
+            </tr>
             <tr>
                 <!-- <td class="textonew01">Versión TRD:</td>
                 <td>
@@ -584,7 +586,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 echo "
 						<input type='hidden' name='cuentagas' id='cuentagas' value='" . $_POST['cuentagas'] . "'/>
-						<input type='hidden' name='cuentagas2' id='cuentagas2' value='" . $_POST['cuentagas2'] . "'/>
+						<input type='hidden' name='cuentagas2' id='cuentagas2' value='" . $_POST['cuentagas2'] . "'/>   
 						<input type='hidden' name='letras' id='letras' value='" . $_POST['letras'] . "'/>
 						<tr class=$iter1>
 							<td colspan='8' style='text-align:right;'>Total:</td>
@@ -606,19 +608,87 @@ date_default_timezone_set("America/Bogota");
         </div>
         <?php
         if ($_POST['oculto'] == '2') {
-            $sqlr = "UPDATE ccpetrp SET supervisor = '" . $_POST['supervisor'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
-            mysqli_query($linkbd, $sqlr);
-            echo "
-					<script>
-						Swal.fire({
-							icon: 'success',
-							title: 'Se actualizo el Registro Presupuestal correctamente',
-							confirmButtonText: 'Continuar',
-							confirmButtonColor: '#FF121A',
-							timer: 3000
-						});
-					</script>";
-        }
+
+    $sqlAnterior = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'-1 ORDER BY consvigencia";
+    $sqlSiguiente = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'+1 ORDER BY consvigencia";
+    $sqlActual = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]' ORDER BY consvigencia";
+
+    $resAnterior = mysqli_query($linkbd, $sqlAnterior);
+    $rowAnterior = mysqli_fetch_assoc($resAnterior);
+    
+    $resSiguiente = mysqli_query($linkbd, $sqlSiguiente);
+    $rowSiguiente = mysqli_fetch_assoc($resSiguiente);
+
+    $resActual = mysqli_query($linkbd, $sqlActual);
+    $rowActual = mysqli_fetch_assoc( $resActual);
+
+    // var_dump( $rowAnterior);
+    // var_dump( $rowSiguiente);
+    // var_dump( $rowActual);
+
+    $fechaImput = $_POST['fecha'];
+
+    $fechaNuevo = date('Y-m-d', strtotime($fechaImput));
+
+   echo $fechaNuevo;
+    if (($rowAnterior !== null && $rowActual < $rowAnterior) || ($rowSiguiente !== null && $rowActual > $rowSiguiente)) {
+        echo " No se puede guardar: la fecha actual está fuera del rango permitido.";
+    } else {
+        echo " Fecha válida. Se puede continuar con el guardado.";
+        
+        $sqlr = "UPDATE ccpetrp 
+        SET 
+        contrato='$_POST[ncontrato]', 
+        fecha='$fechaNuevo', 
+        consvigencia='$_POST[idcomp]', 
+        idcdp ='$_POST[numerocdp]', 
+        vigencia='$_POST[vigencia]', 
+        tercero='$_POST[tercero]', 
+        supervisor='$_POST[supervisor]', 
+        detalle='$_POST[objeto]'  
+        WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+        echo $sqlr; 
+    mysqli_query($linkbd, $sqlr);
+    echo "
+            <script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Se actualizó el Registro Presupuestal correctamente',
+                    confirmButtonText: 'Continuar',
+                    confirmButtonColor: '#FF121A',
+                    timer: 3000
+                });
+            </script>";
+    }
+
+
+    // $sqlr = "UPDATE ccpetrp 
+    //         SET 
+    //         contrato='$_POST[ncontrato]', 
+    //         fecha='$_POST[fecha]', 
+    //         consvigencia='$_POST[idcomp]', 
+    //         idcdp ='$_POST[numerocdp]', 
+    //         vigencia='$_POST[vigencia]', 
+    //         tercero='$_POST[tercero]', 
+    //         supervisor='$_POST[supervisor]', 
+    //         detalle='$_POST[objeto]'  
+    //         WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+    //     mysqli_query($linkbd, $sqlr);
+
+    //     echo "
+    //         <script>
+    //             Swal.fire({
+    //                 icon: 'success',
+    //                 title: 'Se actualizó el Registro Presupuestal correctamente',
+    //                 confirmButtonText: 'Continuar',
+    //                 confirmButtonColor: '#FF121A',
+    //                 timer: 3000
+    //             });
+    //         </script>";
+
+}
+
+
         ?>
 
     </form>

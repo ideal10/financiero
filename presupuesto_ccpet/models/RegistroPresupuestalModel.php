@@ -94,6 +94,7 @@ class RegistroPresupuestalModel extends Mysql{
         WHERE cp.tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
         ORDER BY cp.consvigencia DESC $limit";
 
+        //dep($sql);exit;
         $request = $this->select_all($sql);
         
 
