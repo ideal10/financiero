@@ -64,7 +64,7 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
+                    det.cc as codigo_cc,
                     TT.nombre,
                     det.numeral
                     FROM trans_sin_recaudos_det det
@@ -584,7 +584,7 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
+                    det.cc as codigo_cc,
                     TT.nombre,
                     det.numeral
                     FROM trans_sin_recaudos_det det
