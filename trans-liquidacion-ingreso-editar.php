@@ -103,7 +103,7 @@
                                 <label class="form-label">Nro. Comprobante de Ingreso:</label>
                                 <div class="d-flex">
                                     <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
-                                    <button type="button" class="btn btn-primary" @click="mypop=window.open('trans-liquidacion-ingreso-editar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
+                                    <button type="button" class="btn btn-primary" @click="mypop=window.open('trans-ingreso-interno-editar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
                                 </div>
                             </div>
                             <div class="form-control">
