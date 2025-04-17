@@ -161,7 +161,7 @@
                                 </thead>
                                 <tbody class="fw-normal ">
                                     <tr v-for="(data,index) in arrData" :key="index">
-                                        <td>{{data.numeral}}</td>
+                                        <td>{{data.codigo}}</td>
                                         <td>{{data.nombre}}</td>
                                         <td class="text-right">{{formatNum(data.valor)}}</td>
                                         <td class="text-center"><button type="button" class="btn btn-sm btn-danger" @click="del(index)">Eliminar</button></td>

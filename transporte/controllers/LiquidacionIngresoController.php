@@ -107,6 +107,48 @@
             }
             die();
         }
+        public function reflect(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $strMov = strClean($_POST['mov']);
+                    if($strMov == "101"){
+                        if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
+                            if(empty($_POST['concepto']) || empty($_POST['tercero'])){
+                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                            }else{
+                                $arrData = json_decode($_POST['data'],true);
+                                if(!is_array($arrData) || empty($arrData)){
+                                    $arrResponse = array("status"=>false,"msg"=>"No hay ingresos para guardar.");
+                                }else{
+                                    $intCausacion = intval($_POST['causacion']);
+                                    $strFecha = strClean($_POST['fecha']);
+                                    $strConcepto = strClean(replaceChar($_POST['concepto']));
+                                    $strConcepto = $intCausacion == 2 ? "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$strConcepto : $strConcepto;
+                                    $strConcepto = strtoupper($strConcepto);
+                                    $strTercero = strClean($_POST['tercero']);
+                                    $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
+                                    $floatTotal = floatval($_POST['total']);
+                                    $intConsecutivo = searchConsec("trans_sin_recaudos_cab", "id_recaudo");
+                                    $consecutivo = $_POST['consecutivo'];
+                                    
+                                    $request = $this->insertLiquidacionDetReflect($consecutivo,$arrData,$intCausacion,$strTercero);
+                                    if($request > 0){
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos Reflejados a contabilidad correctamente","id"=>$consecutivo);
+                                    }else{
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en el detalle");
+                                    }
+                                    
+                                }
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                        }
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
         public function getEdit(){
             if(!empty($_SESSION)){
                 if($_POST){
@@ -184,6 +226,8 @@
             $obj->selectIngreso();
         }else if($_POST['action']=="save"){
             $obj->save();
+        }else if($_POST['action']=="reflect"){
+            $obj->reflect();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
         }else if($_POST['action']=="gen"){
