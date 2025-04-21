@@ -65,7 +65,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","get");
             formData.append("opcion",this.opcion);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/TransCaracterizacionVehiculos/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrTipos = objData.tipos;
             this.arrClases = objData.clases;
@@ -79,8 +79,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            formData.append("opcion",this.opcion);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/TransCaracterizacionVehiculos/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
@@ -117,7 +116,6 @@ var app = new Vue({
         getSearch:async function(intPagina=1){
             this.intPagina = intPagina;
             const formData = new FormData();
-            formData.append("action","search");
             formData.append("buscar",this.strBuscar);
             formData.append("opcion",this.opcion);
             formData.append("paginas",this.selectPorPagina);
@@ -126,7 +124,7 @@ var app = new Vue({
             formData.append("clase",this.selectClase);
             formData.append("marca",this.selectMarca);
             formData.append("linea",this.selectLinea);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/TransCaracterizacionVehiculos/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
@@ -177,7 +175,7 @@ var app = new Vue({
                     formData.append("marca",app.selectMarca);
                     formData.append("consecutivo",app.txtConsecutivo);
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/TransCaracterizacionVehiculos/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
@@ -212,7 +210,7 @@ var app = new Vue({
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
                     formData.append("opcion",app.opcion);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/TransCaracterizacionVehiculos/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch(app.intPagina);
