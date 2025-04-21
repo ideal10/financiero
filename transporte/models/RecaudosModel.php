@@ -59,7 +59,7 @@
                     VALUES (?,?,?,?,?,?,?,?,?,?)";
                     $arrData = [
                         $id,
-                        $idConcepto."-",
+                        $idConcepto,
                         '14',
                         $tipoConcepto,
                         $porcentaje,
