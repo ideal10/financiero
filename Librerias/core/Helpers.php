@@ -1753,9 +1753,9 @@
         $request = $con->insert($sql,$arrData);
         return $request;
     }
-    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1){
+    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[]){
         $con = new Mysql();
-        $arrConcepto = getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto);
+        $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         foreach($arrConcepto as $concepto){
             $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
             $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
