@@ -14,6 +14,9 @@
         private $intPaginaNow;
         private $intInicio;
         private $strPlaca;
+        private $strConcepto;
+        private $floatTotal;
+        private $intIdComp;
         function __construct(){
             parent::__construct();
         }
@@ -41,11 +44,40 @@
             $request = $this->insert($sql,$arrData);
             return $request;
         }
-
-        public function insertDet(int $intConsecutivo,array $arrImpuestos ){
+        public function insertDet(int $intConsecutivo,array $arrImpuestos,array $arrAuto,string $strVigencia){
             $this->intConsecutivo = $intConsecutivo;
+            $this->strFecha = $strVigencia;
+            $strTercero = $arrAuto['placa'];
             $request = 0;
             foreach ($arrImpuestos as $data) {
+                $arrIngresos = $data['ingresos'];
+                foreach ($arrIngresos as $ingreso) {
+                    $intValor = 0;
+                    if($ingreso == 1){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Causación impuesto vehicular vigencia actual ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 2){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Causación impuesto vehicular vigencia anterior ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 3){
+                        $intValor = $data['interes_mora'];
+                        $strDetalle = "Causación intereses sobre impuesto vehicular ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 4){
+                        $intValor = $data['impuesto_descuento'];
+                        $strDetalle = "Causación descuentos sobre impuesto vehicular ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }
+                    $arrIngresosDet = getIngresosDet($ingreso,"trans_servicios_det");
+                    foreach ($arrIngresosDet as $ingresoDet) {
+                        $strCentroCosto = getCentroCosto($ingresoDet['seccion'])['id_cc'];
+                        if($ingresoDet['seccion'] =="01"){
+                            $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
+                            $intValor = round($intValor * $intPorcentaje);
+                            $idConcepto = $ingresoDet['concepto'];
+
+                            setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI");
+                        }
+                    }
+                }
                 $sql = "INSERT INTO trans_impuesto_det (impuesto_id,vigencia,avaluo,tarifa,sancion,impuesto,impuesto_descuento,semaforizacion,interes_mora,dias_mora,total)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                 $arrData = [

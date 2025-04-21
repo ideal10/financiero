@@ -23,14 +23,21 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
+                    $strConcepto = "Liquidacion de impuesto vehicular placa ".$arrAuto['placa'];
                     $request = $this->insertData($strFecha,$arrAuto,$arrTotales);
                     if($request > 0){
-                        $requestDet = $this->insertDet($request,$arrImpuestos);
-                        if($requestDet > 0){
-                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$arrTotales['total'],87);
+                        if($requestComp > 0){
+                            $strVigencia = explode("-",$strFecha)[0];
+                            $requestDet = $this->insertDet($request,$arrImpuestos,$arrAuto,$strVigencia);
+                            if($requestDet > 0){
+                                insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
@@ -161,8 +168,10 @@
                                 }
 
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
+                                $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0];
                                 $data = array(
                                     "vigencia"=>$intVigencia,
+                                    "ingresos"=>$arrIngresos,
                                     "avaluo"=>$intAvaluo,
                                     "tarifa"=>$intTarifa,
                                     "sancion"=>$intSancion,
