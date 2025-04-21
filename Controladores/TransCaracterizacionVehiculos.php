@@ -22,18 +22,18 @@
         public function buscarServicio(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearServicio"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('buscar')"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites";
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de servicio";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['modulo'] = "trans";
                 $data['tipo_pagina'] = 3;
-                $data['js'] = "trans_liquidacion_tramite.js";
-                $this->view->getView($this,"trans-liquidacion-tramite-buscar",$data);
+                $data['tipo_opcion'] = 1;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-servicio-buscar",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -42,20 +42,20 @@
         public function editarServicio($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/crear"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearServicio"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscar"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites ".$params;
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de servicio";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['modulo'] = "trans";
                 $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 1;
                 $data['consecutivo'] = $params;
-                $data['js'] = "trans_liquidacion_tramite.js";
-                $this->view->getView($this,"trans-liquidacion-tramite-ver",$data);
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-servicio-editar",$data);
             }else{
                 header("location: ".URL);
                 die();

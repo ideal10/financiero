@@ -1,4 +1,3 @@
-const URL ='transporte/controllers/CaracterizacionVehicularController.php';
 var app = new Vue({
     el:"#myapp",
     data() {

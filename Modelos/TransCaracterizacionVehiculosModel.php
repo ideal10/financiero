@@ -1,5 +1,5 @@
 <?php
-    class TransLiquidacionTramiteModel extends Mysql{
+    class TransCaracterizacionVehiculosModel extends Mysql{
         private $intConsecutivo;
         private $strNombre;
         private $strTabla;
