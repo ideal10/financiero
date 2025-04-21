@@ -43,7 +43,7 @@
             </div>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("teso");?></tr>
+                    <tr><?php menu_desplegable("trans");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1">
                     <button type="button" @click="window.location.href='trans-recaudo-impuesto-crear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -238,7 +238,7 @@
                                         </div>
                                     </div>
                                     <div class="w-50 d-flex" v-if="selectSimple =='C'">
-                                        <div class="form-control" >
+                                        <div class="form-control" v-show="selectIsPresupuesto == 2 && selectTerceros == 2">
                                             <label class="form-label" for="">Fuentes <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
                                                 <input type="text"  class="colordobleclik w-25" v-model="objFuenteComp.codigo" @dblclick="isModalFuenteComp=true" readonly>
