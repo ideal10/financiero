@@ -168,7 +168,7 @@
                                 }
 
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
-                                $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0];
+                                $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
                                 $data = array(
                                     "vigencia"=>$intVigencia,
                                     "ingresos"=>$arrIngresos,
