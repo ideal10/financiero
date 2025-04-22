@@ -285,13 +285,13 @@
                                         SELECT 
                                             pi.direccion, 
                                             pp.documento, 
-                                            pp.nombre, 
+                                            pp.nombre_propietario, 
                                             pa.tasa_por_mil, 
                                             pa.valor_avaluo
                                         FROM predio_informacions pi
                                         LEFT JOIN predio_propietarios pp ON pi.predio_id = pp.predio_id
                                         LEFT JOIN predio_avaluos pa ON pi.predio_id = pa.predio_id AND pa.vigencia = ?
-                                        WHERE pi.predio_id = ?
+                                        WHERE pi.predio_id = ? AND pi.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = pi.predio_id) LIMIT 1
                                     ");
 
                                     $sql->bind_param('ss', $_POST['vigencias'], $value['id']);
@@ -333,11 +333,11 @@
 									if($predial>0 && $bomberil>0)
 									{
 										echo "<tr class='saludo3'>
-												<td>$row[codigo_catastro]</td>
+												<td>$value[codigo_catastro]</td>
 												<td>$row[direccion]</td>
 												<td>$row[documento]</td>
-												<td>$row[nombre]</td>
-												<td>''</td>
+												<td>$row[nombre_propietario]</td>
+												<td></td>
 												<td>$row[valor_avaluo]</td>
 												<td>$predial</td>
 												<td>$bomberil</td>
