@@ -2,6 +2,13 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
+
+    require_once '../../../Librerias/vendor/autoload.php';
+    require '../../../vendor/autoload.php';
+
+    use Laravel\Route;
+    use Laravel\DB;
+
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -117,7 +124,7 @@
             $arrPrediosCompDet = array();
 
             //Traigo información de predios
-            $sql="SELECT p.codigo_catastro,
+            /* $sql="SELECT p.codigo_catastro,
             i.direccion,
             pro.documento,
             pro.nombre_propietario,
@@ -135,9 +142,53 @@
             AND i.direccion !=''
             GROUP BY p.codigo_catastro ORDER BY  p.id";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $sql = "SELECT ambiental_predial,ambiental_tarifa,ambiental_tasa FROM estatutos WHERE vigencia_hasta = '$this->strVigencia'";
-            $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC); */
+
+            $sql = "
+            SELECT DISTINCT
+                p.codigo_catastro,
+                i.direccion,
+                pro.documento,
+                pro.nombre_propietario,
+                a.valor_avaluo,
+                a.tasa_por_mil
+            FROM predios AS p
+            INNER JOIN predio_avaluos a ON a.predio_id = p.id
+            INNER JOIN predio_informacions i ON i.predio_id = p.id
+            INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
+            WHERE p.created_at BETWEEN ? AND ?
+            AND a.vigencia BETWEEN ? AND ?
+            AND p.main_propietario = pro.orden
+            AND i.direccion != ''
+            ORDER BY p.id
+            ";
+
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare($sql);
+
+            // Crear los rangos de fecha para la vigencia
+            $inicioVigencia = $this->strVigencia . "-01-01";
+            $finVigencia = $this->strVigencia . "-12-31";
+
+            $stmt->bind_param('ssss', $inicioVigencia, $finVigencia, $inicioVigencia, $finVigencia);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $request = $result->fetch_all(MYSQLI_ASSOC);
+
+            $sql = "
+            SELECT ambiental_predial, ambiental_tarifa, ambiental_tasa 
+            FROM estatutos 
+            WHERE vigencia_hasta = ?
+            ";
+
+            $stmt = $tenant_db->prepare($sql);
+            $stmt->bind_param('s', $this->strVigencia);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $estatuto = $result->fetch_assoc();
+            /* $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc(); */
+            
             $total = count($request);
 
             //Traigo predios registrados en detalle
