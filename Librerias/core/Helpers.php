@@ -1745,8 +1745,12 @@
         ';
 		echo $html;
 	}
-    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1){
+    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false){
         $con = new Mysql();
+        if($reflejar){
+            $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+            $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+        }
         $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
         VALUES(?,?,?,?,?,?,?,?,?)";
         $arrData = [$intConsecutivo,$intIdComp,$strFecha,$strConcepto,0,$intTotal,$intTotal,0,$estado];
@@ -1756,6 +1760,7 @@
     function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[]){
         $con = new Mysql();
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
+        $request = 0;
         foreach($arrConcepto as $concepto){
             $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
             $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
@@ -1775,8 +1780,9 @@
                 $intIdComp,
                 $intConsecutivo
             ];
-            $con->insert($sql,$arrValuesDet);
+            $request = $con->insert($sql,$arrValuesDet);
         }
+        return $request;
     }
 
 ?>
