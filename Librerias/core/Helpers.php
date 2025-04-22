@@ -530,16 +530,16 @@
         $request = array_column($request,"ruta_opcion");
         return $request;
     }
-    function getIngresosDet($code){
+    function getIngresosDet($code,$tabla="tesoingresos_det"){
         $con = new Mysql();
-        $sql="SELECT * FROM tesoingresos_det where codigo='$code'AND estado='S'";
+        $sql="SELECT * FROM $tabla where codigo='$code'AND estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
 
     function getCentroCosto($code){
         $con = new Mysql();
-        $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $code";
+        $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$code'";
         $request = $con->select($sql);
         if(empty($request)){
             $request['id_cc'] = "01";
@@ -1745,5 +1745,44 @@
         ';
 		echo $html;
 	}
+    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false){
+        $con = new Mysql();
+        if($reflejar){
+            $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+            $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+        }
+        $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
+        VALUES(?,?,?,?,?,?,?,?,?)";
+        $arrData = [$intConsecutivo,$intIdComp,$strFecha,$strConcepto,0,$intTotal,$intTotal,0,$estado];
+        $request = $con->insert($sql,$arrData);
+        return $request;
+    }
+    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[]){
+        $con = new Mysql();
+        $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
+        $request = 0;
+        foreach($arrConcepto as $concepto){
+            $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
+            $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
+            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+            $strIdComp = $intIdComp.' '.$intConsecutivo;
+            $arrValuesDet = [
+                $strIdComp,
+                $concepto['cuenta'],
+                $strTercero,
+                $strCentroCosto,
+                $strConcepto,
+                $debito,
+                $credito,
+                $intEstado,
+                $strVigencia,
+                $intIdComp,
+                $intConsecutivo
+            ];
+            $request = $con->insert($sql,$arrValuesDet);
+        }
+        return $request;
+    }
 
 ?>
