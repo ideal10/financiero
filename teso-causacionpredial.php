@@ -333,20 +333,20 @@
 									if($predial>0 && $bomberil>0)
 									{
 										echo "<tr class='saludo3'>
-												<td>$rowInfo[4]</td>
-												<td>$rowInfo[0]</td>
-												<td>$rowInfo[1]</td>
-												<td>$nter</td>
-												<td>$rowInfo[3]</td>
-												<td>$row2[1]</td>
+												<td>$row[codigo_catastro]</td>
+												<td>$row[direccion]</td>
+												<td>$row[documento]</td>
+												<td>$row[nombre]</td>
+												<td>''</td>
+												<td>$row[valor_avaluo]</td>
 												<td>$predial</td>
 												<td>$bomberil</td>
 												<td>$ambiental</td>
 											";
 										echo "
 										<td>
-											<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
-											<input type='hidden' name='tercero[]' value='".$rowInfo[1]."'>
+											<input type='hidden' name='codcatastral[]' value='".$row['codigo_catastro']."'>
+											<input type='hidden' name='tercero[]' value='".$row['documento']."'>
 											<input type='hidden' name='predial[]' value='".$predial."'>
 											<input type='hidden' name='bomberil[]' value='".$bomberil."'>
 											<input type='hidden' name='ambiental[]' value='".$ambiental."'>
