@@ -39,34 +39,21 @@
 			}
 			die();
 		}
-		public function bancosTercero() {
-			if (!empty($_SESSION)) {
-				$documento = $_POST["documento"];
-				$arrResponse = array(
-					"bancos" => $this->get_bancos($documento)
-				);
-				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
-			}
-			die();
-		}
+		
 		public function save() {
 			if (!empty($_SESSION)) {
 				$cab = [
 					"fecha" => $_POST["fecha"],
-					"cdp" => $_POST["codCdp"],
-					"contrato" => $_POST["numContrato"],
-					"tercero" => $_POST["tercero"],
+					"vigencia" => $_POST["vigencia"],
+					"solicitante" => $_POST["solicitante"],
 					"objeto" => $_POST["objeto"],
-					"plazo" => $_POST["plazo"],
-					"garantias" => $_POST["garantias"],
-					"valor" => $_POST["valor"],
-					"formaPago" => $_POST["formaPago"],
-					"cuentaBanco" => $_POST["cuentaBanco"]
+					"valor" => $_POST["valor"]
 				];
 
-				$items = json_decode($_POST["items"], true);
+				$itemsR = json_decode($_POST["itemsR"], true);
+				$itemsG = json_decode($_POST["itemsG"], true);
 
-				$id = $this->insert_cab($cab, $items);
+				$id = $this->insert_cab($cab, $itemsR, $itemsG);
 
 				if ($id > 0) {
 					$arrResponse = array(
