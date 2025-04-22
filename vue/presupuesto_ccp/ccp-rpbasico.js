@@ -1042,6 +1042,8 @@ var app = new Vue({
 
             let terceroRP = document.getElementById('tercero').value;
 
+            this.tercero = terceroRP;
+
             if (terceroRP != "") {
 
                 this.loading = true;
