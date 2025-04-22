@@ -2,6 +2,8 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
+
+    require __DIR__ . '/vendor/autoload.php';
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -72,6 +74,9 @@
             $perPage = 200;
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
+
+            $search = "%$search%";
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
             $sql = "SELECT p.id,p.codigo_catastro,
             tp.documento,tp.nombrepropietario,tp.direccion

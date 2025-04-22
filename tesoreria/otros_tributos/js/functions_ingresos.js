@@ -161,7 +161,7 @@ var app = new Vue({
             formData.append("action","search");
             formData.append("search",this.strSearch);
 
-            this.isLoading = true;
+            //this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
 
@@ -182,7 +182,7 @@ var app = new Vue({
                 this.intResultsFuente = objData.modal_fuente.results;
             }
 
-            this.isLoading = false;
+            //this.isLoading = false;
         },
         selectItem: async function(item,type){
             if(type == "cuenta"){

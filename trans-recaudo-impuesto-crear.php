@@ -228,7 +228,7 @@
                                         </div>
                                     </div>
                                     <div class="w-50 d-flex" v-if="selectSimple =='C'">
-                                        <div class="form-control" >
+                                        <div class="form-control" v-show="selectIsPresupuesto == 2 && selectTerceros == 2">
                                             <label class="form-label" for="">Fuentes <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
                                                 <input type="text"  class="colordobleclik w-25" v-model="objFuenteComp.codigo" @dblclick="isModalFuenteComp=true" readonly>

@@ -279,6 +279,70 @@ var app = new Vue({
                 }
             });
         },
+        reflect:async function(){
+            if(this.selectMovimiento == "101"){
+                if(this.selectRecaudo ==  0){
+                    Swal.fire("Atención!","Debe seleccionar el método de recaudo","warning");
+                    return false;
+                }
+                if(this.objLiquidacion.codigo == ""){
+                    Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
+                    return false;
+                }
+                if(this.selectRecaudo == "banco" && this.objCuenta.cuenta_banco ==""){
+                    Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
+                    return false;
+                }
+            }else{
+                if(this.objRecibo.id_recibos ==""){
+                    Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
+                    return false;
+                }
+                if(this.txtConceptoRev ==""){
+                    Swal.fire("Atención!","La descripción no puede estar vacio","warning");
+                    return false;
+                }
+            }
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("data",JSON.stringify(app.objLiquidacion));
+                    formData.append("id_rev",app.objRecibo.id_recibos);
+                    formData.append("mov",app.selectMovimiento);
+                    formData.append("concepto_rev",app.txtConceptoRev);
+                    formData.append("tipo",app.selectRecaudo);
+                    formData.append("cuenta",JSON.stringify(app.objCuenta));
+                    formData.append("fecha",app.txtFecha);
+                    formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("is_ssf",app.isSsf);
+                    formData.append("id_recibo",app.txtConsecutivo);
+                    formData.append("action","reflect");
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href='trans-ingreso-interno-editar?id='+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
         exportData:function(){
             const form = document.createElement("form");
             form.method ="post";

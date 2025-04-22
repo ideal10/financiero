@@ -116,6 +116,54 @@
             }
             die();
         }
+        public function reflect(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $strTipoRecaudo = strClean($_POST['tipo']);
+                    $strFecha = strClean($_POST['fecha']);
+                    $arrData = json_decode($_POST['data'],true);
+                    $arrBanco = json_decode($_POST['cuenta'],true);
+                    $strMov = strClean($_POST['mov']);
+                    $isSsf = $_POST['is_ssf'] == "true" ? 1 : 2;
+
+                    if($strMov == "101"){
+                        if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
+                            if(!empty($arrData)){
+                                $flag = true;
+                                if($strTipoRecaudo == "banco"){
+                                    if(empty($arrBanco)){
+                                        $flag = false;
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en cuenta bancaria");
+                                    }
+                                }
+                                if($flag){
+                                    $intId = $_POST['id_recibo'];
+                                    $requestDet = $this->insertReflect($intId,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
+                                    
+                                    if($requestDet > 0){
+                                        //$this->updateRecaudo($arrData['codigo']);
+                                        $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intId);
+                                    }else if($requestDet == "comp"){
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo.");
+                                    }else if($requestDet == "ptto"){
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo.");
+                                    }else if($requestDet == "det"){
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
+                                    }
+                                    
+                                }
+                            } else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                        }
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
         public function getEdit(){
             if(!empty($_SESSION)){
                 if($_POST){
@@ -191,6 +239,8 @@
             $obj->save();
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
+        }else if($_POST['action']=="reflect"){
+            $obj->reflect();
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
         }else if($_POST['action']=="anular"){

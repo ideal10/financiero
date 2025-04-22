@@ -1015,7 +1015,7 @@
 										{
 											$cx = 0;
 											$sqlreccaja="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptorecibocajappto AS prc
 											INNER JOIN tesoreciboscaja AS trc
 											ON trc.id_recibos = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1081,7 +1081,7 @@
 										{
 											$cx = 0;
 											$sqlsinreccaja="
-											SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
+											SELECT psrc.valor, SUBSTRING_INDEX(psrc.fuente, '_', 1), psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
 											FROM pptosinrecibocajappto AS psrc
 											INNER JOIN tesosinreciboscaja AS tsrc
 											ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
@@ -1205,7 +1205,7 @@
 										{
 											$cx = 0;
 											$sqlnotasban="
-											SELECT pnb.valor, pnb.idrecibo, pnb.fuente, pnb.seccion_presupuestal
+											SELECT pnb.valor, pnb.idrecibo, SUBSTRING_INDEX(pnb.fuente, '_', 1), pnb.seccion_presupuestal
 											FROM pptonotasbanppto AS pnb
 											INNER JOIN tesonotasbancarias_cab AS tnp
 											ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta LIKE '$rowcta[0]%'
@@ -1266,7 +1266,7 @@
 										{
 											$cx = 0;
 											$sqlrecatrans="
-											SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
 											FROM pptoingtranppto AS pitp
 											INNER JOIN tesorecaudotransferencia AS titp
 											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta LIKE '$rowcta[0]%'
@@ -1337,7 +1337,7 @@
 										{
 											$cx = 0;
 											$sqlretencionE="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptoretencionotrosegresos AS prc
 											INNER JOIN tesopagotercerosvigant AS trc
 											ON trc.id_pago = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1401,7 +1401,7 @@
 										{
 											$cx = 0;
 											$sqlretencionE="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 											FROM pptoretencionpago AS prc
 											INNER JOIN tesoegresos AS trc
 											ON trc.id_egreso = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1465,7 +1465,7 @@
 										{
 											$cx = 0;
 											$sqlretencionO="
-											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
 											FROM pptoretencionpago AS prc
 											INNER JOIN tesoordenpago AS trc
 											ON trc.id_orden = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
@@ -1635,7 +1635,7 @@
 										{
 											$cx = 0;
 											$sqlsp="
-											SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
+											SELECT TB2.valor, TB2.idrecibo, SUBSTRING_INDEX(TB2.fuente, '_', 1), TB2.productoservicio, TB2.medio_pago
 											FROM tesosinreciboscajasp AS TB1
 											INNER JOIN pptosinrecibocajaspppto AS TB2
 											ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta LIKE '$rowcta[0]%'
@@ -1761,7 +1761,7 @@
 										{
 											$cx = 0;
 											$sqlavit = "
-											SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit, tsad.seccion_presupuestal
+											SELECT tsad.valor, SUBSTRING_INDEX(tsad.fuente, '_', 1), tsad.id_tesosuperavit, tsad.seccion_presupuestal
 											FROM tesosuperavit AS tsa
 											INNER JOIN tesosuperavit_det AS tsad
 											ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro LIKE '$rowcta[0]%'
@@ -1823,7 +1823,7 @@
 										{
 											$cx = 0;
 											$sqlReservas = "
-											SELECT tsad.valor,tsad.fuente, tsa.id
+											SELECT tsad.valor, SUBSTRING_INDEX(tsad.fuente, '_', 1), tsa.id
 											FROM tesoreservas AS tsa
 											INNER JOIN tesoreservas_det AS tsad
 											ON tsa.id = tsad.id_reserva AND tsad.rubro LIKE '$rowcta[0]%'
@@ -1881,7 +1881,7 @@
 										{
 											$cx = 0;
 											$sqlrecaudosp = "
-											SELECT T2.valor, T2.fuente, T1.codigo_recaudo, T2.producto_servicio
+											SELECT T2.valor, SUBSTRING_INDEX(T2.fuente, '_', 1), T1.codigo_recaudo, T2.producto_servicio
 											FROM srv_recaudo_factura AS T1
 											INNER JOIN srv_recaudo_factura_ppto	AS T2
 											ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta LIKE '$rowcta[0]%'
@@ -1946,7 +1946,7 @@
                                         {
 											$cx = 0;
 											$sqlacuerdosp = "
-											SELECT T2.valor, T2.fuente, T1.codigo_acuerdo, T2.producto_servicio
+											SELECT T2.valor, SUBSTRING_INDEX(T2.fuente, '_', 1), T1.codigo_acuerdo, T2.producto_servicio
 											FROM srv_acuerdo_cab AS T1
 											INNER JOIN srv_acuerdo_ppto	AS T2
 											ON T1.codigo_acuerdo = T2.codigo_acuerdo AND T2.cuenta LIKE '$rowcta[0]%'
@@ -3406,7 +3406,7 @@
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
-								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+								$sqlcta ="SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta)){
@@ -3424,16 +3424,17 @@
 									{
 										$cx = 0;
 										$sqlrp = "
-										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
+										SELECT T1.consvigencia, T1.productoservicio,SUBSTRING_INDEX(T1.fuente, '_', 1), T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip, T1.detalle_sectorial
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
-										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
+										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta LIKE '$rowcta[0]%'
 										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
 										ORDER BY consvigencia";
 										$resrp = mysqli_query($linkmulti, $sqlrp);
 										$totalcx = mysqli_num_rows($resrp);
 										while($rowrp = mysqli_fetch_row($resrp)){
 
+                                            
 											$sectorSgr = '';
 											$programaticoSgr = '';
 											$cx++;
@@ -3510,6 +3511,10 @@
 												}else{
 													$detsectorial= $rowrDetSectorial[0];
 												}
+
+                                                if($rowrp[12] != '' && $rowrp[12] != null && $rowrp[12] != 0){
+                                                    $detsectorial= $rowrp[12];
+                                                }
 											}
 											else{
 												$programatico = 'NO APLICA';
@@ -3607,16 +3612,17 @@
 									{
 										$cx = 0;
 										$sqlcxp = "
-										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
+										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , SUBSTRING_INDEX(T1.fuente, '_', 1), T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip, T1.detalle_sectorial
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoordenpago AS T2
-										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
+										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap LIKE '$rowcta[0]%'
 										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N' OR T2.estado='R') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
 										ORDER BY T1.id_orden";
 										$rescxp = mysqli_query($linkmulti, $sqlcxp);
 										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp)){
 
+                                            
 											$sectorSgr = '';
 											$programaticoSgr = '';
 
@@ -3687,6 +3693,10 @@
 													}else{
 														$detsectorial= $rowrDetSectorial[0];
 													}
+
+                                                    if($rowcxp[13] != '' && $rowcxp[13] != null && $rowcxp[13] != 0){
+                                                        $detsectorial= $rowcxp[13];
+                                                    }
 												}
 												if ($auxprogramatico != ''){
 													$programatico = $auxprogramatico;
@@ -3795,7 +3805,7 @@
 									{
 										$cx = 0;
 										$sqlcxpnom = "
-										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal, T2.chip
+										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal, T2.chip
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina_aprobado AS T3 ON T1.nomina = T3.id_nom
@@ -3920,7 +3930,7 @@
 									{
 										$cx = 0;
 										$sqlegreso ="
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, SUBSTRING_INDEX(T1.fuente, '_', 1), T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip, T1.detalle_sectorial
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
@@ -3993,6 +4003,10 @@
 													}else{
 														$detsectorial= $rowrDetSectorial[0];
 													}
+
+                                                    if($rowegreso[14] != '' && $rowegreso[14] != null && $rowegreso[14] != 0){
+                                                        $detsectorial= $rowegreso[14];
+                                                    }
 												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
@@ -4075,7 +4089,7 @@
 										$cx = 0;
 										//if ($_POST['tipodepago'] == '2'){
 											$sqlegresonom ="
-											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
+											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
 											FROM tesoegresosnomina AS T1
 											INNER JOIN tesoegresosnomina_det AS T2
 											ON T1.id_egreso = T2.id_egreso

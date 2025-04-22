@@ -10,8 +10,9 @@
         function __construct(){
             parent::__construct();
         }
-        public function insertTesoPrecio($codigo,$precio){
+        public function insertTesoPrecio($codigo,$precio = 0){
             $fecha=date('Y-m-d h:i:s');
+            $precio = ($precio == "" || $precio == null) ? 0 : $precio;
 			//Desactiva cualquier precio antiguo con este mismo código
             $sql="UPDATE tesoingresos_precios SET estado=? WHERE ingreso='$codigo'";
             $request = $this->update($sql,['N']);
@@ -49,7 +50,7 @@
                     $tipoConcepto = $cuentas[$i]['tipo_concepto'];
                     $porcentaje = $cuentas[$i]['porcentaje'];
                     $nroCuenta = $cuentas[$i]['cuenta'];
-                    $clasificador = $cuentas[$i]['cuenta_clasificadora'];
+                    $clasificador = $cuentas[$i]['cuenta_clasificadora'] != "" ? $cuentas[$i]['cuenta_clasificadora'] : "";
                     $fuente = $cuentas[$i]['fuente'];
                     $seccion = $cuentas[$i]['seccion'];
                     $sql="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente,seccion)

@@ -64,10 +64,11 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
-                    TT.nombre
+                    det.cc as codigo_cc,
+                    TT.nombre,
+                    det.numeral
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.codigo = det.ingreso AND TT.numeral = det.numeral
                     WHERE id_recaudo = $id
                     ";
                     $requestDet = $this->select_all($sqlDet);
@@ -126,37 +127,56 @@
             $this->strFecha = $strFecha;
             $this->intConsecutivo = $intConsecutivo;
             $return ="";
+
             foreach ($arrData as $data) {
                 $flagPtto = true;
                 $flagComp = true;
+
+                //Buscar el porcentaje, cuentapres, fuente y seccion en la tabla trans_tramites_runt_det filtros codigo y numeral
+                //en este se busca el los registros que encuentre, tener en cuenta la division compuesta para presupuesto.
+                $sqlPresupuesto = "SELECT porcentaje, cuentapres, fuente, seccion, cuenta_clasificadora FROM trans_tramites_runt_det WHERE numeral = '{$data['numeral']}' AND estado = 'S' AND codigo = '{$data['codigo_ingreso']}'";
+                $arrPresupuesto = $this->select_all($sqlPresupuesto);
+
+                foreach ($arrPresupuesto as $presupuesto) {
+                    
+                    
+                    $valorPtto = round($data['valor']*$presupuesto['porcentaje']/100 ,2);
+                    
+                    if($presupuesto['cuentapres'] !="" && $valorPtto > 0){
+                        //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
+                        $sqlPtto = "INSERT INTO ppto_trans_sin_recibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                        VALUES(?,?,?,?,?,?,?,?,?)";
+                        $arrValuesPtto = [
+                            $presupuesto['cuentapres'],
+                            $this->intConsecutivo,
+                            $valorPtto,
+                            $arrFecha[0],
+                            $presupuesto['fuente'],
+                            $presupuesto['cuenta_clasificadora'],
+                            $presupuesto['seccion'],
+                            $this->isSsf,
+                            1
+                        ];
+                        $resp = $this->insert($sqlPtto,$arrValuesPtto);
+                        if($resp> 0){
+                            $flagPtto = true;
+                        }else{
+                            $flagPtto = false;
+                            break;
+                        }
+                    }
+                }
+
                 //$centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
                 $centroCosto = '01';
-                $idConcepto = explode("-",$data['concepto'])[0];
-                $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
-                $valorPtto = $data['valor'];
-                /* if($data['cuentapres'] !="" && $valorPtto > 0){
-                    //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
-                    $sqlPtto = "INSERT INTO ppto_trans_sin_recibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
-                    VALUES(?,?,?,?,?,?,?,?,?)";
-                    $arrValuesPtto = [
-                        $data['cuentapres'],
-                        $this->intConsecutivo,
-                        $valorPtto,
-                        $arrFecha[0],
-                        $data['codigo_fuente'],
-                        $data['cuenta_clasificadora'],
-                        $data['codigo_cc'],
-                        $this->isSsf,
-                        1
-                    ];
-                    $resp = $this->insert($sqlPtto,$arrValuesPtto);
-                    if($resp> 0){
-                        $flagPtto = true;
-                    }else{
-                        $flagPtto = false;
-                        break;
-                    }
-                } */
+                //$idConcepto = explode("-",$data['concepto'])[0];
+                //Buscar el concepto contable en la tabla trans_tramites_runt_det filtros codigo y numeral
+                //en este solo se busca el primer registro que encuentre, no se hace la division compuesta que esta parametrizada, se asume que son todos iguales para contabilidad.
+                $sqlConcepto = "SELECT concepto FROM trans_tramites_runt_det WHERE numeral = '{$data['numeral']}' AND estado = 'S' AND codigo = '{$data['codigo_ingreso']}' limit 1";
+                $idConcepto = $this->select($sqlConcepto)['concepto'];
+
+                $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
+
                 foreach($arrConcepto as $concepto){
                     if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
                         $debito = 0;
@@ -214,8 +234,8 @@
                     $return = "ptto";
                     break;
                 }
-                $sql="INSERT into trans_sin_recibos_det (id_recibos,ingreso,valor,estado) VALUES(?,?,?,?)";
-                $arrValues = [$this->intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S"];
+                $sql="INSERT into trans_sin_recibos_det (id_recibos,ingreso,valor,estado,numeral) VALUES(?,?,?,?,?)";
+                $arrValues = [$this->intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S",$data['numeral']];
                 $respDet = $this->insert($sql,$arrValues);
                 if($respDet == 0){
                     $return = "det";
@@ -225,6 +245,133 @@
                 }
             }
             return $return;
+        }
+
+        public function insertReflect(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, int $isSsf){
+            $arrFecha = explode("-",$strFecha);
+            $this->isSsf = $isSsf == 1 ? 'SSF' : 'CSF';
+            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
+            $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
+            $this->strTercero = $strTercero;
+            $this->strFecha = $strFecha;
+            $this->intConsecutivo = $intConsecutivo;
+            $return ="";
+
+            $sqlDelete = "DELETE FROM comprobante_det WHERE tipo_comp = '85' AND numerotipo = '{$this->intConsecutivo}'";
+            $this->delete($sqlDelete);
+
+            $sqlDelete = "DELETE FROM ppto_trans_sin_recibocajappto WHERE idrecibo = '{$this->intConsecutivo}'";
+            $this->delete($sqlDelete);
+
+            foreach ($arrData as $data) {
+                $flagPtto = true;
+                $flagComp = true;
+
+                //Buscar el porcentaje, cuentapres, fuente y seccion en la tabla trans_tramites_runt_det filtros codigo y numeral
+                //en este se busca el los registros que encuentre, tener en cuenta la division compuesta para presupuesto.
+                $sqlPresupuesto = "SELECT porcentaje, cuentapres, fuente, seccion, cuenta_clasificadora FROM trans_tramites_runt_det WHERE numeral = '{$data['numeral']}' AND estado = 'S' AND codigo = '{$data['codigo_ingreso']}'";
+                $arrPresupuesto = $this->select_all($sqlPresupuesto);
+
+                foreach ($arrPresupuesto as $presupuesto) {
+                    
+                    
+                    $valorPtto = round($data['valor']*$presupuesto['porcentaje']/100 ,2);
+                    
+                    if($presupuesto['cuentapres'] !="" && $valorPtto > 0){
+                        //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
+                        $sqlPtto = "INSERT INTO ppto_trans_sin_recibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                        VALUES(?,?,?,?,?,?,?,?,?)";
+                        $arrValuesPtto = [
+                            $presupuesto['cuentapres'],
+                            $this->intConsecutivo,
+                            $valorPtto,
+                            $arrFecha[0],
+                            $presupuesto['fuente'],
+                            $presupuesto['cuenta_clasificadora'],
+                            $presupuesto['seccion'],
+                            $this->isSsf,
+                            1
+                        ];
+                        $resp = $this->insert($sqlPtto,$arrValuesPtto);
+                        if($resp> 0){
+                            $flagPtto = true;
+                        }else{
+                            $flagPtto = false;
+                            break;
+                        }
+                    }
+                }
+
+                //$centroCosto = getCentroCosto($data['codigo_cc'])['id_cc'];
+                $centroCosto = '01';
+                //$idConcepto = explode("-",$data['concepto'])[0];
+                //Buscar el concepto contable en la tabla trans_tramites_runt_det filtros codigo y numeral
+                //en este solo se busca el primer registro que encuentre, no se hace la division compuesta que esta parametrizada, se asume que son todos iguales para contabilidad.
+                $sqlConcepto = "SELECT concepto FROM trans_tramites_runt_det WHERE numeral = '{$data['numeral']}' AND estado = 'S' AND codigo = '{$data['codigo_ingreso']}' limit 1";
+                $idConcepto = $this->select($sqlConcepto)['concepto'];
+
+                $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
+
+                foreach($arrConcepto as $concepto){
+                    if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
+                        $debito = 0;
+                        $credito=$data['valor'];
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                        VALUES (?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            '85 '.$this->intConsecutivo,
+                            $concepto['cuenta'],
+                            $this->strTercero,
+                            $centroCosto,
+                            'Ingreso '.strtoupper($data['nombre_ingreso']),
+                            $debito,
+                            $credito,
+                            1,
+                            $arrFecha[0]
+                        ];
+                        $respComp = $this->insert($sql,$arrValuesDet);
+                        if($respComp > 0 ){
+                            $flagComp = true;
+                        }else{
+                            $flagComp = false;
+                            break;
+                        }
+                        $debito = $credito;
+                        $credito = 0;
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                        VALUES (?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            '85 '.$this->intConsecutivo,
+                            $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
+                            $this->strTercero,
+                            $centroCosto,
+                            'Ingreso '.strtoupper($data['nombre_ingreso']),
+                            $debito,
+                            $credito,
+                            1,
+                            $arrFecha[0]
+                        ];
+                        $respComp = $this->insert($sql,$arrValuesDet);
+                        if($respComp > 0 ){
+                            $flagComp = true;
+                        }else{
+                            $flagComp = false;
+                            break;
+                        }
+                    }
+                }
+
+                if(!$flagComp){
+                    $return = "comp";
+                    break;
+                }
+                if(!$flagPtto){
+                    $return = "ptto";
+                    break;
+                }
+                
+            }
+            return $return == "" ? $this->intConsecutivo : $return;
         }
         public function insertReversar(int $intConsecutivo, string $strFecha, string $strConcepto,array $data){
             $return ="";
@@ -437,10 +584,11 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
-                    TT.nombre
+                    det.cc as codigo_cc,
+                    TT.nombre,
+                    det.numeral
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.codigo = det.ingreso AND TT.numeral = det.numeral
                     WHERE id_recaudo = $id";
 
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
@@ -460,6 +608,7 @@
             $request = $this->update("UPDATE trans_sin_recibos_cab SET estado=? WHERE id_recibos='{$this->intConsecutivo}'",['N']);
             $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
             $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '85' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->delete("DELETE FROM ppto_trans_sin_recibocajappto WHERE idrecibo = $this->intConsecutivo");
             $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intIdRecaudo}'",['S']);
             return $request;
         }

@@ -4,7 +4,6 @@
 
     session_start();
     class DeclaracionImpuestoController extends DeclaracionImpuestoModel{
-
         public function getData(){
             if(!empty($_SESSION)){
                 $arrResponse = [
@@ -23,17 +22,41 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
-                    $request = $this->insertData($strFecha,$arrAuto,$arrTotales);
-                    if($request > 0){
-                        $requestDet = $this->insertDet($request,$arrImpuestos);
-                        if($requestDet > 0){
-                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                    $strConcepto = "Liquidacion de impuesto vehicular placa ".$arrAuto['placa'];
+                    $intConsecutivo = intval($_POST['consecutivo']);
+                    if($intConsecutivo == 0){
+                        $request = $this->insertData($strFecha,$arrAuto,$arrTotales);
+                        if($request > 0){
+                            $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$arrTotales['total'],87);
+                            if($requestComp > 0){
+                                $strVigencia = explode("-",$strFecha)[0];
+                                $requestDet = $this->insertDet($request,$arrImpuestos,$arrAuto,$strVigencia);
+                                if($requestDet > 0){
+                                    insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                                }
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                            }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$arrTotales['total'],87,1,true);
+                        if($requestComp > 0){
+                            $strVigencia = explode("-",$strFecha)[0];
+                            $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrImpuestos,$arrAuto,$strVigencia);
+                            if($requestDet > 0){
+                                insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                        }
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -45,6 +68,20 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
+                    $intVigenciaActual = date_format(date_create("now"),"Y");
+                    $arrDetalle = $request['detalle'];
+                    $total = count($arrDetalle);
+                    for ($i=0; $i < $total; $i++) {
+                        $data = $arrDetalle[$i];
+                        $intInteresMora = $data['interes_mora'];
+                        $intDescuento = $data['impuesto_descuento'];
+                        $intSancion = $data['sancion'];
+                        $intVigencia = $data['vigencia'];
+                        $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
+                        $arrDetalle[$i]['ingresos'] = $arrIngresos;
+                        $arrDetalle[$i]['selected'] = true;
+                    }
+                    $request['detalle'] = $arrDetalle;
                     $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_impuesto_cab","id"));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_impuesto_cab","id")-1);
@@ -161,8 +198,10 @@
                                 }
 
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
+                                $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
                                 $data = array(
                                     "vigencia"=>$intVigencia,
+                                    "ingresos"=>$arrIngresos,
                                     "avaluo"=>$intAvaluo,
                                     "tarifa"=>$intTarifa,
                                     "sancion"=>$intSancion,

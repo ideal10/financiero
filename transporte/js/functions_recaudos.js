@@ -179,6 +179,41 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
+        search: async function(option=""){
+            let search = "";
+            if(option=="modal_cuenta")search = this.strSearch;
+            if(option=="modal_servicio")search = this.strSearch;
+            if(option=="modal_bienes")search = this.strSearch;
+            if(option=="modal_cuin")search = this.strSearch;
+            if(option=="modal_fuente")search = this.strSearch;
+
+            let formData = new FormData();
+            formData.append("action","searchFilter");
+            formData.append("search",this.strSearch);
+
+            //this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if(option=="modal_cuenta"){
+                this.arrModalCuentas = objData.modal_cuentas.data;
+                this.intResults = objData.modal_cuentas.results;
+            }else if(option=="modal_servicio"){
+                this.arrModalServicios = objData.modal_servicios.data;
+                this.intResultsServicios = objData.modal_servicios.results;
+            }else if(option=="modal_bienes"){
+                this.arrModalBienes = objData.modal_bienes.data;
+                this.intResultsBienes = objData.modal_bienes.results;
+            }else if(option=="modal_cuin"){
+                this.arrModalCuin = objData.modal_cuin.data;
+                this.intResultsCuin = objData.modal_cuin.results;
+            }else if(option=="modal_fuente"){
+                this.arrModalFuente = objData.modal_fuente.data;
+                this.intResultsFuente = objData.modal_fuente.results;
+            }
+
+            //this.isLoading = false;
+        },
         selectItem: async function(item,type){
             if(type == "cuenta"){
                 this.objCuenta.codigo = item.codigo;
@@ -239,8 +274,13 @@ var app = new Vue({
 			}
         },
         getTotalPorcentaje:function(){
-            this.intTotalPorcentaje = 0;
-            this.arrDetalleIngreso.forEach(el=>{app.intTotalPorcentaje+=parseFloat(el.porcentaje)});
+            app.intTotalPorcentaje = 0;
+
+            this.arrDetalleIngreso.forEach(el => {
+                app.intTotalPorcentaje += parseFloat(el.porcentaje);
+            });
+
+            app.intTotalPorcentaje = parseFloat(app.intTotalPorcentaje.toFixed(2));
         },
         add: function(){
             let clasificador = "";
@@ -326,6 +366,13 @@ var app = new Vue({
                 }).then(async function(result){
                     if(!result.isConfirmed){
                         vueContext.selectIsPresupuesto = 2;
+                    }else{
+                        console.log("No afecta presupuesto");
+                        vueContext.objCuenta = {"codigo":"","nombre":""};
+                        vueContext.objCuin = {"codigo":"","nombre":""};
+                        vueContext.objBienes = {"codigo":"","nombre":""};
+                        vueContext.objServicio = {"codigo":"","nombre":""};
+                        vueContext.objFuenteComp = {"codigo":"","nombre":""};
                     }
                 });
             }

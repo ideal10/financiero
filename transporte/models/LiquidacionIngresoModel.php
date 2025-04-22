@@ -95,7 +95,7 @@
         }
 
         public function searchIngreso($codigo){
-            $sql = "SELECT cab.*, det.concepto FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral group by cab.numeral";
+            $sql = "SELECT cab.*, det.concepto, det.fuente, det.seccion, det.cuentapres, det.cuenta_clasificadora FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.codigo = det.codigo group by cab.numeral";
             $request = $this->select_all($sql);
             /* if(!empty($request)){
 
@@ -162,11 +162,12 @@
             foreach ($arrData as $data) {
                 //$centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
                 $centroCosto = '01';
-                $ingreso = $data['numeral'];
+                $ingreso = $data['codigo'];
                 if($intCausacion == 1){
 
                     $idConcepto = $data['concepto'];
-                    $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
+                    $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
+                    //dep($arrConcepto);exit();
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
@@ -186,7 +187,69 @@
                         $this->insert($sql,$arrValuesDet);
                     }
                 }
-                $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
+                $data['cuenta_clasificadora'] = $data['cuenta_clasificadora'] == "" ? '' : $data['cuenta_clasificadora'];
+                $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora,numeral)
+                VALUES(?,?,?,?,?,?,?,?,?,?)";
+                $arrValues = [
+                    $this->intConsecutivo,
+                    $ingreso,
+                    $data['valor'],
+                    'S',
+                    $centroCosto,
+                    $data['fuente'],
+                    $data['seccion'],
+                    $data['cuentapres'],
+                    $data['cuenta_clasificadora'],
+                    $data['numeral']
+                ];
+                $request = $this->insert($sql,$arrValues);
+            }
+            return $request;
+        }
+        public function insertLiquidacionDetReflect(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intCausacion = $intCausacion;
+            $this->strTercero = $strTercero;
+            $vigencia = date("Y");
+            $request = 0;
+
+            $sqlDelete = "DELETE FROM comprobante_det WHERE tipo_comp = '86' AND numerotipo = '{$this->intConsecutivo}'";
+            $this->delete($sqlDelete);
+
+            foreach ($arrData as $data) {
+                //$centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
+                $centroCosto = $data['centro_costo'];
+                $ingreso = $data['ingreso']['codigo'];
+                if($intCausacion == 1){
+                    //Buscar el concepto contable en la tabla trans_tramites_runt_det filtros codigo y numeral
+                    //en este casi solo se busca el primer registro que encuentre, no se hace la division compuesta que esta parametrizada, se asume que son todos iguales para contabilidad.
+                    $sqlConcepto = "SELECT concepto FROM trans_tramites_runt_det WHERE numeral = '{$data['numeral']}' AND estado = 'S' AND codigo = '{$ingreso}' limit 1";
+                    $idConcepto = $this->select($sqlConcepto)['concepto'];
+
+                    //buscar las cuentas contables.
+                    $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
+                    //eliminar detlles guardados
+                    
+                    foreach($arrConcepto as $concepto){
+                        $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
+                        $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                        VALUES (?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            '86 '.$this->intConsecutivo,
+                            $concepto['cuenta'],
+                            $this->strTercero,
+                            $centroCosto,
+                            'Causacion '.$data['nombre'],
+                            $debito,
+                            $credito,
+                            1,
+                            $vigencia
+                        ];
+                        $request = $this->insert($sql,$arrValuesDet);
+                    }
+                }
+                /* $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
                 VALUES(?,?,?,?,?,?,?,?,?)";
                 $arrValues = [
                     $this->intConsecutivo,
@@ -197,7 +260,7 @@
                     '',
                     ''
                 ];
-                $request = $this->insert($sql,$arrValues);
+                $request = $this->insert($sql,$arrValues); */
             }
             return $request;
         }
@@ -331,10 +394,14 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
-                    TT.nombre
+                    det.cc as codigo_cc,
+                    TT.nombre,
+                    det.numeral,
+                    det.fuente,
+                    det.seccion,
+                    det.cuentapres
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.codigo = det.ingreso AND TT.numeral = det.numeral
                     WHERE id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){

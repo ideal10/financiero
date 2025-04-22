@@ -25,7 +25,7 @@
                         $intModulo = intval(strClean($_POST['modulo']));
                         $strNombre = strtoupper(strClean(replaceChar($_POST['nombre'])));
                         $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
-                        $strPorcentaje = $_POST['porcentaje'];
+                        $strPorcentaje = $_POST['porcentaje'] ?? 0;
                         $arrData = json_decode($_POST['data'],true);
                         if(count($arrData) > 0){
                             if($intId == ""){
