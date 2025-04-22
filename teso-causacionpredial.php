@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
@@ -264,54 +267,41 @@
 					<tr><td class="titulos2">Cod Catastral</td><td class="titulos2">Direccion</td><td class="titulos2">Cedula/Nit</td><td class="titulos2">Propietario</td><td class="titulos2">Tipo Predio</td><td class="titulos2">Avaluo</td><td class="titulos2">Predial</td><td class="titulos2">Bomberil</td><td class="titulos2">Ambiental</td></tr>
 					<?php
 						$fec="";
-						/* if($_POST['fechaf']!='')
-						{
-							$fec=" AND tesoliquidapredial.fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
-						} */
+						
 						if($_POST['oculto']==1)
 						{
-							//***verificacion si ya se causo esta vigencia ******************************************
-							/* $sqlr="select count(*) from dominios where nombre_dominio='CAUSACION_PREDIAL' and valor_inicial='$vigusu'";
-							$res=mysqli_query($linkbd_v7, $sqlr);
-							while ($row =mysqli_fetch_row($res)) 
-							{ 
-								$ya=$row[0];	
-							} */
-							//***************************************************************************************
-							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
+                                $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
-							//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
+                                $sqlInfo  = $tenant_db ->prepare("SELECT id, codigo_catastro FROM predios WHERE deleted_at IS NULL");
+                                
+                                $sqlInfo->execute();
+                                $result = $sqlInfo->get_result();
+                                $data = $result->fetch_assoc();
 
-							//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos_pago as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral group by f.codigocatastral";
+                                foreach ($data as $key => $value) {
 
-							/* $sqlr = "SELECT codigocatastral FROM tesoliquidapredial WHERE fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
-							$res=mysqli_query($linkbd_v7, $sqlr);
-							$np=0;
-							$tpredial=0;
-							$tbomberil=0;
-							$tambiental=0;
-							
-							while ($row =mysqli_fetch_row($res)) 
-							{ 
-								$sqlrCodMult = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '$row[0]'";
-								$resCodMult=mysqli_query($linkbd_v7, $sqlrCodMult);
-								$rowCodMult=mysqli_fetch_row($resCodMult);*/
+                                    $sql = $tenant_db->prepare("
+                                        SELECT 
+                                            pi.direccion, 
+                                            pp.documento, 
+                                            pp.nombre, 
+                                            pa.tasa_por_mil, 
+                                            pa.valor_avaluo
+                                        FROM predio_informacions pi
+                                        LEFT JOIN predio_propietarios pp ON pi.predio_id = pp.predio_id
+                                        LEFT JOIN predio_avaluos pa ON pi.predio_id = pa.predio_id AND pa.vigencia = ?
+                                        WHERE pi.predio_id = ?
+                                    ");
 
-								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos, cedulacatastral FROM tesopredios WHERE estado = 'S' AND vigencia = '$_POST[vigencias]' ";
-								$resInfo = mysqli_query($linkbd_v7, $sqlrInfo);
-								while($rowInfo = mysqli_fetch_row($resInfo))
-								{
+                                    $sql->bind_param('ss', $_POST['vigencias'], $value['id']);
+                                    $sql->execute();
+                                    $result = $sql->get_result();
+                                    $row = $result->fetch_assoc();
 
-									$nter = buscatercero($rowInfo[1]);
-									$sqlr2 = "select tasa,avaluo from tesoprediosavaluos where vigencia='".$_POST['vigencias']."' and codigocatastral='$rowInfo[4]'";//echo $sqlr2."<br>";
-									$res2 = mysqli_query($linkbd_v7, $sqlr2);
-									$row2 = mysqli_fetch_row($res2);
-									$base = $row2[1];
-									$predial = $base*($row2[0]/1000);
+                                    $base = $row['valor_avaluo'];
+									$predial = $base*($row['tasa_por_mil']/1000);
 
-
-									/* $sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by vigencia DESC"; */
-									$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and concepto='26' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and concepto='26' and modulo='4' and  estado='S')";
+                                    $sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and concepto='26' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and concepto='26' and modulo='4' and  estado='S')";
 									//echo $sqlr2;
 									$res3=mysqli_query($linkbd_v7, $sqlr2);
 									$r3=mysqli_fetch_row($res3);
@@ -366,9 +356,8 @@
 										$tambiental+=$ambiental;										
 										
 									}
-									$np+=1;
-								}
-							//}
+
+                                }
 							echo "<tr class='saludo3'><td colspan='6'></td><td>".number_format($tpredial,2)."</td><td>".number_format($tbomberil,2)."</td><td>".number_format($tambiental,2)."</td></tr>";
 						}
 					?>
