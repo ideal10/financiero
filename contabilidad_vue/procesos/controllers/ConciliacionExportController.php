@@ -625,7 +625,7 @@
 						$pdf->SetFillColor(245,245,245);
 						$pdf->SetFont('helvetica','',6);
 						$nombre = $pdf->getNumLines($data['nombre_comp'],30);
-						$concepto = $pdf->getNumLines($data['concepto'],25);
+						$concepto = $pdf->getNumLines($data['concepto'],35);
 						$nombreTercero = $pdf->getNumLines($data['nombre_tercero'],25);
 						$max = max($nombre,$nombreTercero,$concepto);
 						$height = 3*$max;
@@ -641,7 +641,7 @@
 						$pdf->MultiCell(20,$height,formatNum($data['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->ln();
 						$fill = !$fill;
-						if($pdf->GetY()>230){
+						if($pdf->GetY()>250){
 							$pdf->AddPage();
 						}
 					}
