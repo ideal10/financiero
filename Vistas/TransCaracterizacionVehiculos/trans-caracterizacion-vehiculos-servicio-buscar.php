@@ -1,5 +1,5 @@
 <?php headerAdmin($data); ?>
-    <input type="hidden" value = "1" ref="option">
+    <input type="hidden" value = "<?=$data['tipo_opcion']?>" ref="option">
     <div>
         <div class="d-flex">
             <div class="form-control">
