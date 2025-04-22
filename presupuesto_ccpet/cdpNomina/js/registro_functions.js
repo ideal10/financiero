@@ -316,49 +316,16 @@ var app = new Vue({
 		},
 		
 		async save() {
-			if (this.tipoDocumento == 1) {
-				if (this.numeroContrato == "") {
-					Swal.fire("Atención", "El número de contrato no puede quedar vació","warning");
-					return false;
-				}
-			}
-
 			//generales
-			if (this.fecha == "" || this.codCdp == "" || this.objeto == "" || this.terceroDoc == "") {
+			if (this.fecha == "" || this.objeto == "") {
 				Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
 				return false;
 			}
 
-			if (this.codPaa != 0) {
-				if (this.duracion == "" && this.garantias == "") {
-					Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
-					return false;
-				}
-
-				if (this.arrayItems.length == 0) {
-					Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
-					return false;
-				}
-
-				if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
-					Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
-					return false;
-				}
+			if (this.arrDataCopy.length == 0) {
+				Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
+				return false;
 			}
-
-			const formData = new FormData();
-			formData.append("action","save");
-			formData.append("fecha",this.fecha);
-			formData.append("codCdp",this.codCdp);
-			formData.append("numContrato",this.numeroContrato);
-			formData.append("tercero",this.terceroDoc);
-			formData.append("objeto",this.objeto);
-			formData.append("plazo",this.duracion);
-			formData.append("garantias",this.garantias);
-			formData.append("valor",this.valor);
-			formData.append("formaPago",this.formaPago);
-			formData.append("cuentaBanco",this.numCuentaBanco);
-			formData.append("items", JSON.stringify(this.arrayItems));
 			
 			Swal.fire({
 				title:"¿Estás segur@ de guardar?",
@@ -370,7 +337,17 @@ var app = new Vue({
 				confirmButtonText:"Sí, guardar",
 				cancelButtonText:"No, cancelar"
 			}).then(async function(result) {
-				if(result.isConfirmed) {
+				if(result.isConfirmed) { 
+					const formData = new FormData();
+					formData.append("action","save");
+					formData.append("fecha",app.fecha);
+					formData.append("vigencia",app.vigencia);
+					formData.append("solicitante",app.solicitante);
+					formData.append("objeto",app.objeto);
+					formData.append("valor",app.sumaTotal );
+					formData.append("itemsR", JSON.stringify(app.arrDataCopy));
+					formData.append("itemsG", JSON.stringify(app.arrData));
+
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 

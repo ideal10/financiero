@@ -53,7 +53,7 @@
 			$data = [];
 			$maxVersion = $this->versionGastos;
 			$id = 0;
-			$sql = "SELECT cedulanit, SUM(totaldev) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago ";
+			$sql = "SELECT cedulanit, SUM(totaldev) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
 			$vliq = $this->select_all($sql);
 			foreach ($vliq as &$liq) {
 				
@@ -113,7 +113,7 @@
 				} else {
 					$vproyecto = $vprogramatico = $vfuente = $nombre_proye = $nombre_programati = '';
 				}
-
+				
 				if($liq["ssaludemp"] > 0){// SALUD EMPRESA
 					$salud = $this->codigos_parametros('salud');
 					$conceptoCuenta = $this->concepto_cuenta($salud, $tipoCuenta,'N/A');
@@ -504,78 +504,79 @@
 			return $data[$valBusqueda];
 		}
 
-		private function get_id_solicitud($codCdp) {
-			$sql = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '$codCdp' AND vigencia = '$this->vigencia'";
-			$data = $this->select($sql);
-			return $data["id_solicitud_cdp"];
-		}
-
-		private function get_paa($idPaa) {
-			$sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = $idPaa";
-			$data = $this->select($sql);
-			return $data;
-		}
-
 		private function get_search_consecutivo() {
-			$sql = "SELECT MAX(codigo) AS consecutivo FROM ccp_registro_contrato WHERE vigencia = '$this->vigencia'";
+			$sql = "SELECT MAX(consvigencia) AS consecutivo FROM ccpetcdp WHERE vigencia = '$this->vigencia'";
 			$data = $this->select($sql);
 			return $data["consecutivo"];
 		}
 
-		private function get_terceroId($documento){
-			$sql = "SELECT id_tercero FROM terceros WHERE cedulanit = '$documento'";
+		private function get_divipola(){
+			$sql = "SELECT  depto, mnpio FROM configbasica ";
 			$data = $this->select($sql);
-			return $data["id_tercero"];
-		}
-
-		public function get_bancos($documento) {
-			$terceroId = $this->get_terceroId($documento);
-			$sql = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $terceroId";
-			$data = $this->select_all($sql);
-			return $data;
+			return $data["depto"].$data["mnpio"];
 		}
 
 		/* Create data */
 		public function insert_cab($data, $items) {
 			$consecutivo = $this->get_search_consecutivo();
-			$sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			$cab = [
-				$consecutivo + 1,
-				$data["contrato"],
-				$data["fecha"],
 				$this->vigencia,
-				$data["cdp"],
-				$data["tercero"],
+				$consecutivo + 1,
+				$data["fecha"],
 				$data["valor"],
-				$data["plazo"],
-				$data["garantias"],
-				$data["objeto"],
 				"S",
-				$data["formaPago"],
-				$data["cuentaBanco"]
+				$data["solicitante"],
+				$data["objeto"],
+				$data["valor"],
+				"201",
+				$_SESSION['nickusu']
 			];
 
 			$id = $this->insert($sql, $cab);
 			if ($id > 0) {
 				$this->insert_items($items, $consecutivo + 1);
 			}
-
 			return $id;
 		}
 
 		private function insert_items($items, $consecutivo) {
-			$sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
-			
+			$divipola = $this->get_divipola();
+			$sql = "INSERT INTO ccpetcdp_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			foreach ($items as $item) {
+
+				if($item["tipoGasto"] == 'F'){
+					$tipoGasto = "Funcionamiento";
+				} else if ($item["tipoGasto"] == 'I'){
+					$tipoGasto = "Inversion";
+				} else {
+					$tipoGasto = "Gastos de opera";
+				}
+
 				$data = [
+					$this->vigencia,
 					$consecutivo, 
-					$item["descripcion"],
-					$item["unidad"],
-					$item["cantidad"],
+					$item["cuentaPresu"],
+					"",
+					$item["fuente"],
 					$item["valor"],
-					$item["subtotal"]
+					"S",
+					$item["valor"],
+					0,
+					"201",
+					$item["programatico"],
+					"CSF",
+					"",
+					"1",
+					"",
+					$item["proyecto"],
+					$item["seccionPresu"],
+					$tipoGasto,
+					$divipola,
+					"1",
+					"",
+					""
 				];    
-	
 				$this->insert($sql, $data);
 			}            
 		}
