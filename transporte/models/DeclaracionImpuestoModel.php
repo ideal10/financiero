@@ -8,15 +8,10 @@
     class DeclaracionImpuestoModel extends Mysql{
         private $intConsecutivo;
         private $strFecha;
-        private $intTipo;
-        private $floPorcentaje;
         private $intPaginas;
         private $intPaginaNow;
         private $intInicio;
         private $strPlaca;
-        private $strConcepto;
-        private $floatTotal;
-        private $intIdComp;
         function __construct(){
             parent::__construct();
         }
@@ -125,14 +120,66 @@
             }
             return $request;
         }
-        public function updateData(int $intConsecutivo,string $strFecha,int $intTipo,float $floPorcentaje){
+        public function insertComprobanteDet(int $intConsecutivo,array $arrImpuestos,array $arrAuto,string $strVigencia){
             $this->intConsecutivo = $intConsecutivo;
-            $this->strFecha = $strFecha;
-            $this->intTipo = $intTipo;
-            $this->floPorcentaje = $floPorcentaje;
-            $sql = "UPDATE trans_descuentos SET tipo=?,fecha=?,porcentaje=? WHERE id = $this->intConsecutivo";
-            $arrData = [$this->intTipo,$this->strFecha,$this->floPorcentaje];
-            $request = $this->update($sql,$arrData);
+            $this->strFecha = $strVigencia;
+            $strTercero = $arrAuto['propietario'];
+            $request = 0;
+            foreach ($arrImpuestos as $data) {
+                $arrIngresos = $data['ingresos'];
+                foreach ($arrIngresos as $ingreso) {
+                    $intValor = 0;
+                    $strTabla = "trans_servicios_det";
+                    if($ingreso == 1){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Causación impuesto vehicular vigencia actual ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 2){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Causación impuesto vehicular vigencia anterior ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 3){
+                        $intValor = $data['interes_mora'];
+                        $strDetalle = "Causación intereses sobre impuesto vehicular ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 4){
+                        $intValor = $data['impuesto_descuento'];
+                        $strDetalle = "Causación descuentos sobre impuesto vehicular ".$data['vigencia']." placa ".$arrAuto['placa'];
+                    }else if($ingreso == 5){
+                        $intValor = $data['sancion'];
+                        $strDetalle = "Causación sanción por extemporeanidad ".$data['vigencia']." placa ".$arrAuto['placa'];
+                        $ingreso = 1;
+                        $strTabla = "trans_sanciones_det";
+                    }
+                    $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
+                    foreach ($arrIngresosDet as $ingresoDet) {
+                        $strCentroCosto = getCentroCosto($ingresoDet['seccion'])['id_cc'];
+                        $strSeccion = $ingreso == 4 ? "01" : $ingresoDet['seccion'];
+                        if($strSeccion =="01"){
+                            $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
+                            $idConcepto = $ingresoDet['concepto'];
+                            if($ingreso== 4){
+                                $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
+                                //Cuenta descuento
+                                $idConcepto = $ingresoDet['concepto'];
+                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
+                                //Cuenta impuesto vigencia actual
+                                $idConcepto = $arrIngresoImpuesto['concepto'];
+                                $arrConceptoVigencia = array_values(array_filter(
+                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
+                                        return $concepto['debito'] == "S";}
+                                ))[0];
+                                $arrConceptoVigencia['debito'] = "N";
+                                $arrConceptoVigencia['credito'] = "S";
+                                array_push($arrConceptos,$arrConceptoVigencia);
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+                            }else{
+                                //dep("Ingreso: ".$ingreso." - ".$intPorcentaje." * ".$intValor." = ".round($intValor * $intPorcentaje));
+                                $valor = round($intValor * $intPorcentaje);
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI");
+                            }
+
+                        }
+                    }
+                }
+            }
             return $request;
         }
         public function selectEdit($intConsecutivo){
