@@ -1040,13 +1040,13 @@ var app = new Vue({
 
         cuentaBancariaTercero: async function() {
 
-            let terceroRp = this.tercero;
+            let terceroRP = document.getElementById('tercero').value;
 
-            if (terceroRp != "") {
+            if (terceroRP != "") {
 
                 this.loading = true;
 
-                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaBancoTercero&tercero='+terceroRp)
+                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaBancoTercero&tercero='+terceroRP)
                 .then((response) => {
                    app.listaBancos = response.data.cuentasBanco;
                 }).catch((error) => {
