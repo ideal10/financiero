@@ -6,6 +6,8 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
     class ReciboImpuestoModel extends Mysql{
+        private $intConsecutivo;
+        private $strFecha;
         public function getAllLiquidacionImpuestos($txt_search, $pagina_actual, $limite_pagina) {
             $limit = $search = "";
 
@@ -65,6 +67,16 @@
 
             return array("recaudos"=>$row_recaudos,"total"=>$totalPages);
         }
+        public function selectLiquidacion(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT *,date_format(fecha,'%d/%m/%Y') as fecha_format FROM trans_impuesto_cab WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlDet = "SELECT * FROM trans_impuesto_det WHERE impuesto_id = $this->intConsecutivo ORDER BY vigencia DESC";
+                $request['detalle'] = $this->select_all($sqlDet);
+            }
+            return $request;
+        }
         public function selectEdit(int $intConsecutivo){
             $sql_recaudos = "SELECT recaudo.id, recaudo.fecha, date_format(recaudo.fecha,'%d/%m/%Y') as fecha_format, recaudo.liquidacion_id, liquidacion.placa,
             liquidacion.propietario, recaudo.medio_pago, recaudo.cuenta_bancaria, recaudo.valor_recaudo, recaudo.detalle, recaudo.estado
@@ -95,7 +107,81 @@
             $request = $this->select_all($sql);
             return $request;
         }
-
+        public function insertComprobanteDet(int $intConsecutivo,array $arrLiquidacion,string $strVigencia,string $strCuentaContable){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strFecha = $strVigencia;
+            $strTercero = $arrLiquidacion['propietario'];
+            $request = 0;
+            foreach ($arrLiquidacion['detalle'] as $data) {
+                $arrIngresos = $data['ingresos'];
+                foreach ($arrIngresos as $ingreso) {
+                    $intValor = 0;
+                    $strTabla = "trans_servicios_det";
+                    if($ingreso == 1){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Recaudo impuesto vehicular vigencia actual ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
+                    }else if($ingreso == 2){
+                        $intValor = $data['impuesto'];
+                        $strDetalle = "Recaudo impuesto vehicular vigencia anterior ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
+                    }else if($ingreso == 3){
+                        $intValor = $data['interes_mora'];
+                        $strDetalle = "Recaudo intereses sobre impuesto vehicular ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
+                    }else if($ingreso == 4){
+                        $intValor = $data['impuesto_descuento'];
+                        $strDetalle = "Recaudo descuentos sobre impuesto vehicular ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
+                    }else if($ingreso == 5){
+                        $intValor = $data['sancion'];
+                        $strDetalle = "Recaudo sanción por extemporeanidad ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
+                        $ingreso = 1;
+                        $strTabla = "trans_sanciones_det";
+                    }
+                    $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
+                    foreach ($arrIngresosDet as $ingresoDet) {
+                        $strCentroCosto = getCentroCosto($ingresoDet['seccion'])['id_cc'];
+                        $intPorcentaje = $ingresoDet['porcentaje']/100;
+                        $idConcepto = $ingresoDet['concepto'];
+                        if($ingreso != 4){
+                            $valor = round($intValor * $intPorcentaje);
+                            $idConcepto = $ingresoDet['concepto'];
+                            if($ingresoDet['porcentaje'] == 20){
+                                //Volcar cuentas contables para el 20% y el tercero es la alcaldia de puerto carreño
+                                $strTercero = "892099305";
+                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","");
+                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","",true);
+                            }else{
+                                //Se busca la cuenta débito la cual se comportará como crédito
+                                $arrIngresoImpuesto = getIngresosDet($ingreso,$strTabla)[0];
+                                $arrConceptoVigencia = array_values(array_filter(
+                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
+                                        return $concepto['debito'] == "S";}
+                                ))[0];
+                                $arrConceptoVigencia['debito'] = "N";
+                                $arrConceptoVigencia['credito'] = "S";
+                                //Se agregan los conceptos y se agrega la cuenta contable del banco que se comporta como débito
+                                $arrConceptos = [$arrConceptoVigencia,["debito"=>"S","credito"=>"N","cuenta"=>$strCuentaContable]];
+                            }
+                            $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+                        }else if($ingreso== 4){
+                            $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
+                            //Cuenta descuento
+                            $idConcepto = $ingresoDet['concepto'];
+                            $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
+                            //Cuenta impuesto vigencia actual
+                            $idConcepto = $arrIngresoImpuesto['concepto'];
+                            $arrConceptoVigencia = array_values(array_filter(
+                                getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
+                                    return $concepto['debito'] == "S";}
+                            ))[0];
+                            $arrConceptoVigencia['debito'] = "N";
+                            $arrConceptoVigencia['credito'] = "S";
+                            array_push($arrConceptos,$arrConceptoVigencia);
+                            $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+                        }
+                    }
+                }
+            }
+            return $request;
+        }
         public function insertRecaudo($data) {
             $sql_insert_recaudo = "INSERT INTO trans_recaudo_impuesto (fecha, liquidacion_id, medio_pago, cuenta_bancaria, cuenta_contable, valor_recaudo, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
