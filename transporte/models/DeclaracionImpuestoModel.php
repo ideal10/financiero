@@ -336,6 +336,8 @@
 
         public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
+            $this->update("UPDATE comprobante_cab SET estado=? WHERE numerotipo = $intConsecutivo AND tipo_comp = 87",[0]);
+            $this->update("UPDATE comprobante_det SET estado=? WHERE numerotipo = $intConsecutivo AND tipo_comp = 87",[0]);
             $sql = "UPDATE trans_impuesto_cab SET estado = ? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
             return $request;

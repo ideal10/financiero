@@ -121,12 +121,17 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $request = $this->updateStatus($id);
-                if($request == 1){
-                    insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
-                    $arrResponse = array("status"=>true);
+                $request = $this->selectEdit($id);
+                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                    $request = $this->updateStatus($id);
+                    if($request == 1){
+                        insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
+                        $arrResponse = array("status"=>true);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                    }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
