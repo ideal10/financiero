@@ -137,7 +137,7 @@
                     }
                     $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
                     foreach ($arrIngresosDet as $ingresoDet) {
-                        $strCentroCosto = getCentroCosto($ingresoDet['seccion'])['id_cc'];
+                        $strCentroCosto = "01";
                         $intPorcentaje = $ingresoDet['porcentaje']/100;
                         $idConcepto = $ingresoDet['concepto'];
                         if($ingreso != 4){

@@ -150,7 +150,7 @@
                     }
                     $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
                     foreach ($arrIngresosDet as $ingresoDet) {
-                        $strCentroCosto = getCentroCosto($ingresoDet['seccion'])['id_cc'];
+                        $strCentroCosto = "01";
                         $strSeccion = $ingreso == 4 ? "01" : $ingresoDet['seccion'];
                         if($strSeccion =="01"){
                             $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
