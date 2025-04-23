@@ -156,8 +156,7 @@
             INNER JOIN predio_avaluos a ON a.predio_id = p.id
             INNER JOIN predio_informacions i ON i.predio_id = p.id
             INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
-            WHERE p.created_at BETWEEN ? AND ?
-            AND a.vigencia BETWEEN ? AND ?
+            WHERE YEAR(a.vigencia) = ?
             AND p.main_propietario = pro.orden
             AND i.direccion != ''
             ORDER BY p.id
@@ -168,10 +167,8 @@
             $stmt = $tenant_db->prepare($sql);
 
             // Crear los rangos de fecha para la vigencia
-            $inicioVigencia = $this->strVigencia . "-01-01";
-            $finVigencia = $this->strVigencia . "-12-31";
 
-            $stmt->bind_param('ssss', $inicioVigencia, $finVigencia, $inicioVigencia, $finVigencia);
+            $stmt->bind_param('s', $this->strVigencia);
             $stmt->execute();
             $result = $stmt->get_result();
             $request = $result->fetch_all(MYSQLI_ASSOC);
