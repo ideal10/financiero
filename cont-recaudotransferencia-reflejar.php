@@ -108,7 +108,7 @@
 				document.form2.ncomp.value=document.form2.idcomp.value;
 				let idcta = document.form2.idcomp.value;
 				location.href="cont-recaudotransferencia-reflejar.php?idrecaudo="+idcta;
-				document.form2.submit();
+				//document.form2.submit();
 			}
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
