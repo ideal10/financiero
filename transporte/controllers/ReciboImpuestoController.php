@@ -147,7 +147,7 @@
                                 break;
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante ".$requestComp);
+                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar el recaudo No. ".$intConsecutivo);
                             break;
                         }
                     }
