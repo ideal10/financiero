@@ -489,13 +489,25 @@
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Area <span style="font-size: 12px; font-weight: bold; color: red;">(Verificar)</span>: </label>
+                                        </div>
+                                        <div class="col-md-1" style="padding: 1px">
+                                            <select v-model="selectArea" class="form-control select" v-on:change="parametrosCompletos" style = "font-size: 10px; margin-top:4px">
+                                                <option value="-1">No aplica</option>
+                                                <option v-for="area in areas" v-bind:value="area[0]">
+                                                    {{ area[1] }} - {{ area[1] }}
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-1" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Cuenta:</label>
                                         </div>
 
                                         <div class="col-md-1" style="padding: 2px">
                                             <input type="text" id="cuenta" name="cuenta" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaCuenta" v-on:change = "buscarCta"  v-model="cuenta" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" style="padding: 2px">
+                                        <div class="col-md-3" style="padding: 2px">
                                             <input type="text" id="nombreCuenta" name="nombreCuenta" class="form-control" v-model='nombreCuenta' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
@@ -514,6 +526,19 @@
 
                                 <div v-show = "mostrarInversion">
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
+
+                                        <div class="col-md-1" style="display: grid; align-content:center;">
+                                            <label for="" style="margin-bottom: 0;">Area <span style="font-size: 12px; font-weight: bold; color: red;">(Verificar)</span>: </label>
+                                        </div>
+                                        <div class="col-md-1" style="padding: 1px">
+                                            <select v-model="selectArea" class="form-control select" v-on:change="parametrosCompletos" style = "font-size: 10px; margin-top:4px">
+                                                <option value="-1">No aplica</option>
+                                                <option v-for="area in areas" v-bind:value="area[0]">
+                                                    {{ area[1] }} - {{ area[1] }}
+                                                </option>
+                                            </select>
+                                        </div>
+
                                         <div class="col-md-1" v-show="selectOrden == 2" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Sector:</label>
                                         </div>
@@ -532,7 +557,7 @@
                                         <div class="col-md-1" v-show="selectOrden == 2" style="padding: 2px">
                                             <input v-model="objPrograma.codigo" @change="search('cod_programa');changePrograma()" @dblclick="isModalPrograma=true" type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" v-show="selectOrden == 2" style="padding: 2px">
+                                        <div class="col-md-3" v-show="selectOrden == 2" style="padding: 2px">
                                             <input v-model="objPrograma.nombre" type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
@@ -553,7 +578,7 @@
                                         <div class="col-md-1" style="padding: 2px">
                                             <input type="text" id="codProyecto" name="codProyecto" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="ventanaProyecto" v-on:change = "buscarProyecto"  v-model="codProyecto" autocomplete="off" style = "height: calc(1.5em + 0.4rem + 1px);">
                                         </div>
-                                        <div class="col-md-5" style="padding: 2px">
+                                        <div class="col-md-3" style="padding: 2px">
                                             <input type="text" id="nombreProyecto" name="nombreProyecto" class="form-control" v-model='nombreProyecto' style = "height: calc(1.5em + 0.4rem + 1px);" readonly>
                                         </div>
 
@@ -597,8 +622,9 @@
                                             <label for="" style="margin-bottom: 0;">Saldo:</label>
                                         </div>
 
-                                        <div v-show="mostrarSaldo" class="col-md-1" style="padding: 1px">
-                                            <input type="text" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                        <div v-show="mostrarSaldo" class="col-md-1" style="padding: 4px">
+                                            <input type="hidden" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                            <span class="p-t-5" >{{ formatonumero(saldo) }}</span>
                                         </div>
 
                                         <div class="col-md-2">
@@ -634,8 +660,9 @@
                                             <label for="" style="margin-bottom: 0;">Saldo:</label>
                                         </div>
 
-                                        <div v-show="mostrarSaldo && mostrarFuncionamiento" class="col-md-1" style="padding: 1px">
-                                            <input type="text" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                        <div v-show="mostrarSaldo && mostrarFuncionamiento" class="col-md-1" style="padding: 4px">
+                                            <input type="hidden" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px); text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                            <span class="p-t-5" >{{ formatonumero(saldo) }}</span>
                                         </div>
 
                                         <div v-show = "mostrarFuncionamiento" class="col-md-2">
@@ -723,8 +750,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Cuentas CCPET</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -861,8 +888,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Fuentes CUIPO</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -924,8 +951,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Proyectos de inversion </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -986,8 +1013,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Program&aacute;tico </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1041,8 +1068,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Buscar programas </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1101,8 +1128,8 @@
                     <transition name="modal">
                         <div class="modal-mask">
                             <div class="modal-wrapper">
-                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                <div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+                                    <div class="modal-content"  style = "width: 100% !important;" scrollable>
                                         <div class="modal-header">
                                             <h5 class="modal-title">Buscar sectores </h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">

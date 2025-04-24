@@ -23,6 +23,8 @@ var app = new Vue({
 
         selectVigenciaGasto: '',
         vigenciasdelgasto: [],
+        selectArea: '-1',
+        areas: [],
         mostrarFuncionamiento : true,
 
         cuenta:'',
@@ -92,6 +94,7 @@ var app = new Vue({
         await this.cargarFecha();
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
+        this.areasEntidad();
         this.actosAdministrativos();
         this.getData();
     },
@@ -114,13 +117,13 @@ var app = new Vue({
                 const detalle = vueContext.detalles[i];
                 let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
                 let contraCredito = isNaN (detalle[16])|| detalle[16]=="" || detalle[15] == undefined ? 0 : detalle[16];
-                credito = Math.round(parseFloat(credito));
-                contraCredito = Math.round(parseFloat(contraCredito));
+                credito = Math.round(parseFloat(credito), -2);
+                contraCredito = Math.round(parseFloat(contraCredito), -2);
                 if(vueContext.arrFuentes.length > 0){
                     let flag = false;
                     for (let j = 0; j < vueContext.arrFuentes.length; j++) {
                         const fuente = vueContext.arrFuentes[j];
-                        if(fuente.fuente == detalle[13]){
+                        if(fuente.fuente == detalle[13].split('_')[0]){
                             fuente.credito+=parseFloat(credito);
                             fuente.contra_credito+=parseFloat(contraCredito);
                             fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
@@ -131,7 +134,7 @@ var app = new Vue({
                     if(!flag){
                         vueContext.arrFuentes.push(
                             {
-                                fuente:detalle[13],
+                                fuente:detalle[13].split('_')[0],
                                 fuente_nombre:detalle[14],
                                 credito:parseFloat(credito),
                                 contra_credito:parseFloat(contraCredito),
@@ -142,7 +145,7 @@ var app = new Vue({
                 }else{
                     vueContext.arrFuentes.push(
                         {
-                            fuente:detalle[13],
+                            fuente:detalle[13].split('_')[0],
                             fuente_nombre:detalle[14],
                             credito:parseFloat(credito),
                             contra_credito:parseFloat(contraCredito),
@@ -323,6 +326,16 @@ var app = new Vue({
             );
         },
 
+        areasEntidad: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=areas')
+            .then(
+                (response) => {
+                    this.areas = response.data.areas;
+                    //this.selectArea = this.areas[0][0];
+                }
+            );
+        },
+
         agregarDetalle: function(){
             this.loading =  true;
             let difSaldo = 0;
@@ -393,6 +406,14 @@ var app = new Vue({
 
                                                         detallesAgr.push('');
                                                         detallesAgr.push(this.valor);
+
+                                                        detallesAgr.push(this.selectArea);
+                                                        this.areas.forEach(function logArrayElements(element, index, array) {
+                                                            if(element[0] == app.selectArea){
+                                                                detallesAgr.push(element[1].toLowerCase());
+                                                            }
+                                                        });
+
 
                                                         let existeDetalle = 0;
                                                         this.detalles.forEach(function(elemento){
@@ -516,7 +537,13 @@ var app = new Vue({
                                                     detallesAgr.push('');
                                                     detallesAgr.push(this.valor);
                                                 }
-
+                                                
+                                                detallesAgr.push(this.selectArea);
+                                                this.areas.forEach(function logArrayElements(element, index, array) {
+                                                    if(element[0] == app.selectArea){
+                                                        detallesAgr.push(element[1].toLowerCase());
+                                                    }
+                                                });
 
                                                 let existeDetalle = 0;
                                                 this.detalles.forEach(function(elemento){
@@ -527,6 +554,7 @@ var app = new Vue({
                                                         return false;
                                                     }
                                                 });
+                                                
 
                                                 if(existeDetalle == 0){
 
@@ -725,9 +753,20 @@ var app = new Vue({
         guardar: function(){
 
             var totDif = this.quitarPesosYComas(this.diferencia);
+            let isSaldo = this.arrFuentes.every(function(e){return e.saldo == 0});
+            if(!isSaldo){
+                this.loading =  false;
+                Swal.fire(
+                    'El saldo de cada fuente debe ser igual a cero.',
+                    'Debe verificar el crédito y contracredito de cada fuente.',
+                    'warning'
+                );
+                return false;
+            }
+            
             if(parseFloat(totDif) == 0){
 
-                if(document.getElementById('fecha').value != '' && this.acto_administrativo != '' && this.detalles.length > 0){
+                if(document.getElementById('fecha').value != '' && this.acto_administrativo != ''){
                     Swal.fire({
                         title: 'Esta seguro de guardar?',
                         text: "Guardar la reducci&oacute;n en la base de datos, confirmar campos!",
@@ -758,6 +797,7 @@ var app = new Vue({
 
                             axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=guardar', formData)
                             .then((response) => {
+                                console.log(response.data);
                                 if(response.data.insertaBien){
                                     Swal.fire({
                                         position: 'top-end',
@@ -1251,6 +1291,7 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
+            formData.append("area", this.selectArea);
             await axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
@@ -1303,6 +1344,7 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
+            formData.append("area", this.selectArea);
             await axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
@@ -1414,6 +1456,10 @@ var app = new Vue({
             }
             return form_data;
         },
+
+        formatonumero: function(valor){
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
 
     }
 });
