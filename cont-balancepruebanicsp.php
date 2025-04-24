@@ -649,7 +649,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                             <option value="">Seleccione...</option>
                             <?php
                             //$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
-                            $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
+                            $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' AND contabilidad = 'S' ORDER BY id";
                             $res = mysqli_query($linkbd_v7, $sqlr);
                             while ($row = mysqli_fetch_row($res)) {
                                 if ($_POST['cc'] == $row[0]) {
@@ -873,7 +873,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal";
+                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                     while ($rowBases = mysqli_fetch_row($resBases)) {
                         array_push($bases, $rowBases[0]);
@@ -1023,7 +1023,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal";
+                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                     while ($rowBases = mysqli_fetch_row($resBases)) {
                         array_push($bases, $rowBases[0]);
@@ -1165,7 +1165,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                     if ($_POST['consolidado'] == '1') {
                         $bases = [];
                         $usuarios = [];
-                        $sqlrBases = "SELECT base, usuario FROM redglobal";
+                        $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                         $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                         while ($rowBases = mysqli_fetch_row($resBases)) {
                             array_push($bases, $rowBases[0]);
