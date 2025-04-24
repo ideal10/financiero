@@ -58,14 +58,32 @@
                 $row_recaudos[$i]["nombre_propietario"] = getNombreTercero($recaudo["propietario"]);
             }
 
-            $sql_total = "SELECT COUNT(*) AS total
+            $sql_total = "SELECT recaudo.id, recaudo.fecha, recaudo.liquidacion_id, liquidacion.placa,
+            liquidacion.propietario, recaudo.medio_pago, recaudo.cuenta_bancaria, recaudo.valor_recaudo, recaudo.detalle, recaudo.estado
             FROM trans_recaudo_impuesto AS recaudo INNER JOIN trans_impuesto_cab AS liquidacion ON recaudo.liquidacion_id = liquidacion.id
-            WHERE recaudo.id <> 0 $search";
-            $total_registros = $this->select($sql_total)["total"];
+            WHERE recaudo.id <> 0 $search
+            ORDER BY recaudo.id DESC";
+            $requestTotal = $this->select_all($sql_total);
+            $total_registros = count($requestTotal);
+            if($total_registros > 0){
+                for ($i=0; $i < $total_registros; $i++) {
+                    $data=$requestTotal[$i];
+                    $sqlCuenta = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+                    FROM tesobancosctas TB1
+                    INNER JOIN terceros TB2
+                    ON TB1.tercero = TB2.cedulanit
+                    INNER JOIN cuentasnicsp TB3
+                    ON TB1.cuenta=TB3.cuenta
+                    WHERE TB1.estado='S' AND TB1.ncuentaban = '{$data['cuenta_bancaria']}'";
+                    $arrCuenta = $this->select($sqlCuenta);
+                    $data["cuenta_contable"] = $arrCuenta['cuenta'];
+                    $requestTotal[$i] = $data;
+                }
+            }
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("recaudos"=>$row_recaudos,"total"=>$totalPages);
+            return array("recaudos"=>$row_recaudos,"total"=>$totalPages,"full_data"=>$requestTotal);
         }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
@@ -145,50 +163,53 @@
                     foreach ($arrIngresosDet as $ingresoDet) {
                         $strTercero = $arrLiquidacion['propietario'];
                         $strCentroCosto = "01";
-                        $intPorcentaje = $ingresoDet['porcentaje']/100;
+                        $strSeccion = $ingreso == 4 ? "01" : $ingresoDet['seccion'];
                         $idConcepto = $ingresoDet['concepto'];
-                        $valor = round($intValor * $intPorcentaje);
+                        $intPorcentaje = $ingresoDet['porcentaje']/100;
                         $valorPtto = round($intValorPtto * $intPorcentaje);
                         //Afectación presupuestal
-                        if($ingresoDet['cuentapres'] !="" && $valor > 0){
+                        if($ingresoDet['cuentapres'] !="" && $valorPtto > 0){
                             setPtto("ppto_trans_impuesto_vehicular",$ingresoDet['cuentapres'],$this->intConsecutivo,$valorPtto,$this->strFecha,$ingresoDet['fuente'],$ingresoDet['cuenta_clasificadora'],$ingresoDet['seccion'],"CSF",1);
                         }
                         //Afectación contable
-                        if($ingreso != 4){
-
-                            $idConcepto = $ingresoDet['concepto'];
-                            if($ingresoDet['porcentaje'] == 20){
-                                //Volcar cuentas contables para el 20% y el tercero es la alcaldia de puerto carreño
-                                $strTercero = "892099305";
-                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","",true);
-                            }else{
-                                //Se busca la cuenta débito la cual se comportará como crédito
-                                $arrIngresoImpuesto = getIngresosDet($ingreso,$strTabla)[0];
+                        if($strSeccion =="01"){
+                            $intPorcentaje == 20 ? 0.2 : 0.8;
+                            $valor = round($intValor * $intPorcentaje);
+                            if($ingreso != 4){
+                                $idConcepto = $ingresoDet['concepto'];
+                                if($ingresoDet['porcentaje'] == 20){
+                                    //Volcar cuentas contables para el 20% y el tercero es la alcaldia de puerto carreño
+                                    $strTercero = "892099305";
+                                    $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","",true);
+                                }else{
+                                    //Se busca la cuenta débito la cual se comportará como crédito
+                                    $arrIngresoImpuesto = getIngresosDet($ingreso,$strTabla)[0];
+                                    $arrConceptoVigencia = array_values(array_filter(
+                                        getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
+                                            return $concepto['debito'] == "S";}
+                                    ))[0];
+                                    $arrConceptoVigencia['debito'] = "N";
+                                    $arrConceptoVigencia['credito'] = "S";
+                                    //Se agregan los conceptos y se agrega la cuenta contable del banco que se comporta como débito
+                                    $arrConceptos = [$arrConceptoVigencia,["debito"=>"S","credito"=>"N","cuenta"=>$strCuentaContable]];
+                                }
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+                            }else if($ingreso== 4){
+                                $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
+                                //Cuenta descuento
+                                $idConcepto = $ingresoDet['concepto'];
+                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
+                                //Cuenta impuesto vigencia actual
+                                $idConcepto = $arrIngresoImpuesto['concepto'];
                                 $arrConceptoVigencia = array_values(array_filter(
                                     getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
                                         return $concepto['debito'] == "S";}
                                 ))[0];
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
-                                //Se agregan los conceptos y se agrega la cuenta contable del banco que se comporta como débito
-                                $arrConceptos = [$arrConceptoVigencia,["debito"=>"S","credito"=>"N","cuenta"=>$strCuentaContable]];
+                                array_push($arrConceptos,$arrConceptoVigencia);
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
                             }
-                            $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
-                        }else if($ingreso== 4){
-                            $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
-                            //Cuenta descuento
-                            $idConcepto = $ingresoDet['concepto'];
-                            $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
-                            //Cuenta impuesto vigencia actual
-                            $idConcepto = $arrIngresoImpuesto['concepto'];
-                            $arrConceptoVigencia = array_values(array_filter(
-                                getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
-                                    return $concepto['debito'] == "S";}
-                            ))[0];
-                            $arrConceptoVigencia['debito'] = "N";
-                            $arrConceptoVigencia['credito'] = "S";
-                            array_push($arrConceptos,$arrConceptoVigencia);
-                            $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
                         }
                     }
                 }
@@ -236,6 +257,8 @@
             $row_anular = $this->update($sql_anular, ["N"]);
 
             if ($row_anular == 1) {
+                $this->update("UPDATE comprobante_cab SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
+                $this->update("UPDATE comprobante_det SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
                 $this->create_auditoria("Anular", $id);
             }
 

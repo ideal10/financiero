@@ -198,10 +198,36 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
+        reflejarMasivo: async function(){
+            Swal.fire({
+                title:"¿Estás segur@ de reflejar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("action", "reflejar");
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Reflejado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Atención!",objData.msg,"warning");
+                    }
+                }
+            });
 
+        },
         async save() {
             if (this.fecha < this.fechaMin) {
-                Swal.fire("Atención!","La fecha de recaudo que digistaste esta bloqueada","warning");
+                Swal.fire("Atención!","La fecha de recaudo que digitaste esta bloqueada","warning");
                 return false;
             }
 
@@ -232,9 +258,10 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result) {
                 if(result.isConfirmed) {
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-
+                    app.isLoading = false;
                     if (objData.status) {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
