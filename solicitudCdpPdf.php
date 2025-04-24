@@ -223,6 +223,15 @@
     $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
     $nombre = strtoupper($nombre);
 
+    $sqlr = "SELECT tipo_entidad FROM configbasica";
+    $resr = mysqli_query($linkbd, $sqlr);
+    $rowr = mysqli_fetch_array($resr);
+    $orden = $rowr['orden'];
+    if ($orden == 'RG') {
+        $nombre = '';
+        $cargo = 'SECRETARIO DE DESPACHO';
+    }
+
     if($_POST["tipoPresupuesto"] == 1){
         define("NOMBRE",'');
         define("CARGO",'');
