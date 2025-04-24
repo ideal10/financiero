@@ -44,6 +44,7 @@
                 $strCuentaContable = strClean($_POST["cuenta_contable"]);
                 $intValorTotal = intval($_POST["valor"]);
                 $intIdLiquidacion = intval($_POST["liquidacion_id"]);
+                $intConsecutivo = intval($_POST['consecutivo']);
                 $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
                 $intVigenciaActual = date_format(date_create("now"),"Y");
                 $arrDetalle = $arrLiquidacion['detalle'];
@@ -68,26 +69,43 @@
                     "detalle" => (string) $_POST["detalle"],
                     "estado" => "S"
                 ];
-                $request = $this->insertRecaudo($data);
-                if ($request > 0) {
+                if($intConsecutivo == 0){
+                    $request = $this->insertRecaudo($data);
+                    if ($request > 0) {
+                        $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
+                        $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$intValorTotal,88);
+                        if($requestComp > 0){
+                            $strVigencia = explode("-",$strFecha)[0];
+                            $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                            if($requestDet > 0){
+                                $arrResponse = array("status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                        }
+                    }else {
+                        $arrResponse = array(
+                            "status" => false,
+                            "msg" => "Error en guardado de recaudo impuesto"
+                        );
+                    }
+                }else{
                     $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
-                    $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$intValorTotal,88);
+                    $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intValorTotal,88,1,true);
                     if($requestComp > 0){
                         $strVigencia = explode("-",$strFecha)[0];
-                        $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                        $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable);
                         if($requestDet > 0){
-                            $arrResponse = array("status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request);
+                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo);
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
                     }
-                }else {
-                    $arrResponse = array(
-                        "status" => false,
-                        "msg" => "Error en guardado de recaudo impuesto"
-                    );
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
