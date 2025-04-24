@@ -5,6 +5,8 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require "conversor.php";
+require "funcionesSP.inc.php";
+require_once "PHPExcel/Classes/PHPExcel.php";
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -153,6 +155,14 @@ date_default_timezone_set("America/Bogota");
             }
         }
         function valtipcom() { document.getElementById('oculto').value = "6"; document.form2.submit(); }
+
+        function downloadPlantilla() {
+            document.form2.action = "cont-formato-comprobante.php";
+            document.form2.target = "_BLANK";
+            document.form2.submit();
+            document.form2.action = "";
+            document.form2.target = "";
+        }
     </Script>
 </head>
 
@@ -259,9 +269,71 @@ date_default_timezone_set("America/Bogota");
             $bloqtipo = " readonly";
         }
     }
+
+    if (isset($_FILES["excelFile"]) && !empty($_FILES["excelFile"]) && $_FILES['excelFile']['tmp_name'] != "") {
+        
+        $_POST["dcuentas"] = $_POST["dncuentas"] = $_POST["dterceros"] = $_POST["dccs"] = $_POST["ddetalles"] = $_POST["ddebitos"] = $_POST["dcreditos"] = [];
+
+        $tmpfname = $_FILES['excelFile']['tmp_name'];
+        $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+        $excelObj = $excelReader->load($tmpfname);
+        $hojaDatos = $excelObj->getSheet(0);
+        $lastRowFormatos = $hojaDatos->getHighestRow();
+        $status = true;
+
+        for ($i=4; $i <= $lastRowFormatos ; $i++) {
+            $cuenta = (int) $hojaDatos->getCell("A$i")->getValue(); //Validar si existe
+            $tercero = (int) $hojaDatos->getCell("B$i")->getValue(); //Validar si existe
+            $centroCostos = str_pad($hojaDatos->getCell("C$i")->getValue(), 2, "0", STR_PAD_LEFT); //Agregar un cero por delante y validar si existe
+            $detalle = replaceChar(strClean($hojaDatos->getCell("D$i")->getValue())); //Limpiar
+            $valorDebito = round($hojaDatos->getCell("E$i")->getValue(), 2); //redondear a dos cifras
+            $valorCredito = round($hojaDatos->getCell("F$i")->getValue(), 2); //redondear a dos cifras
+
+            $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta' AND tipo = 'Auxiliar'";
+            $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+            if ($row_cuenta["nombre"] == "" || $row_cuenta["nombre"] == null) {
+                $error = "Cuenta contable no encontrada en la posicion $i";
+                $status = false;
+                goto salir;
+            }
+
+            $sql_tercero = "SELECT COUNT(*) AS total_row
+            FROM terceros WHERE cedulanit LIKE '$tercero'";
+            $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+
+            if ($row_tercero["total_row"] == 0 || $row_tercero["total_row"] == null) {
+                $error = "Tercero no encontrado en la posicion $i";
+                $status = false;
+                goto salir;
+            }
+
+            $sql_cc = "SELECT COUNT(*) AS total_row FROM centrocosto WHERE id_cc = '$centroCostos'";
+            $row_cc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cc));
+
+            if ($row_cc["total_row"] == 0 || $row_cc["total_row"] == null) {
+                $error = "Centro de costos no encontrado en la posicion $i";
+                $status = false;
+                goto salir;
+            }
+
+            $_POST["dcuentas"][] = $cuenta;
+            $_POST["dncuentas"][] = $row_cuenta["nombre"];
+            $_POST["dterceros"][] = $tercero;
+            $_POST["dccs"][] = $centroCostos;
+            $_POST["ddetalles"][] = $detalle;
+            $_POST["ddebitos"][] = $valorDebito;
+            $_POST["dcreditos"][] = $valorCredito;
+        }
+
+        salir:
+        if ($status == false) {
+            $_POST["dcuentas"] = $_POST["dncuentas"] = $_POST["dterceros"] = $_POST["dccs"] = $_POST["ddetalles"] = $_POST["ddebitos"] = $_POST["dcreditos"] = [];
+            echo "<script>despliegamodalm('visible','2','$error');</script>";
+        }
+    }
     ?>
 
-    <form name="form2" method="post" action="">
+    <form name="form2" method="post" action="" enctype="multipart/form-data">
         <input type="hidden" name="valfocus" id="valfocus" value="1" />
         <table class="inicio">
             <tr>
@@ -313,6 +385,19 @@ date_default_timezone_set("America/Bogota");
                 <td class="saludo1">Total:</td>
                 <td><input type="text" name="total" onKeyUp="return tabular(event,this)"
                         value="<?php echo $_POST['total']; ?>" readonly></td>
+            </tr>
+
+            <tr>
+                <td class="saludo1">Cargue detalle:</td>
+                <td>
+                    <input type="file" name="excelFile" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                </td>
+                <td>
+                    <button class="button" onclick="validar()">Cargar Excel</button>
+                </td>
+                <td>
+                    <button class="button" onclick="downloadPlantilla()">Descargar plantilla</button>
+                </td>
             </tr>
         </table>
         <table class="inicio">
