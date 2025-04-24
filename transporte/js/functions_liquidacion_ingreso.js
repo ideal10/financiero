@@ -117,12 +117,17 @@ var app = new Vue({
                 this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
                 const arrDet = recibo.det;
+                /* console.log(arrDet); */
                 arrDet.forEach(e => {
                     this.arrData.push({
                         ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre},
-                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
+                        fuente:e.fuente,
                         centro:{codigo:e.codigo_cc,nombre:e.nombre_centro},
-                        valor:e.valor
+                        valor:e.valor,
+                        seccion:e.seccion,
+                        cuentapres:e.cuentapres,
+                        numeral:e.numeral,
+                        centro_costo:e.codigo_cc
                     });
                 });
                 this.getTotal();
@@ -233,14 +238,19 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 this.objDataCopy = objData;
-
+                
                 this.arrData = Object.entries(objData)
                 .filter(([key]) => !isNaN(key)) // Filtrar solo claves numéricas
-                .map(([_, { id_det, nombre, precio, concepto }]) => ({
-                    numeral: id_det,
+                .map(([_, { codigo, nombre, precio, concepto, fuente, seccion, cuentapres, cuenta_clasificadora,numeral }]) => ({
+                    codigo,
                     nombre,
                     valor: precio,
-                    concepto
+                    concepto,
+                    fuente,
+                    seccion,
+                    cuentapres,
+                    cuenta_clasificadora,
+                    numeral
                 }));
 
                 this.getTotal();
@@ -275,11 +285,16 @@ var app = new Vue({
         calcularValor: function(){
             this.arrData = Object.entries(this.objDataCopy)
             .filter(([key]) => !isNaN(key)) // Filtrar solo claves numéricas
-            .map(([_, { id_det, nombre, precio, concepto }]) => ({
-                numeral: id_det,
+            .map(([_, { codigo, nombre, precio, concepto, fuente, seccion, cuentapres, cuenta_clasificadora,numeral }]) => ({
+                codigo,
                 nombre,
                 valor: precio * this.cantidad,
-                concepto
+                concepto,
+                fuente,
+                seccion,
+                cuentapres,
+                cuenta_clasificadora,
+                numeral
             }));
             this.getTotal();
         },
@@ -335,6 +350,76 @@ var app = new Vue({
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("mediopago", app.selectMedioPago)
                     formData.append("action","save");
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href='trans-liquidacion-ingreso-editar?id='+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+        reflect:async function(){
+            if(this.selectMovimiento == "101"){
+                if(this.objTercero.codigo == ""){
+                    Swal.fire("Atencion!","Debe seleccionar el tercero.","warning");
+                    return false;
+                }
+                if(this.txtConcepto == ""){
+                    Swal.fire("Atencion!","Debe escribir el concepto.","warning");
+                    return false;
+                }
+                if(app.arrData.length == 0){
+                    Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
+                    return false;
+                }
+                if(this.selectMedioPago == ""){
+                    Swal.fire("Atencion!","Debe escoger el medio de pago.","warning");
+                    return false;
+                }
+            }else{
+                if(this.objRev.codigo ==""){
+                    Swal.fire("Atención!","Debe elegir el ingreso a reversar","warning");
+                    return false;
+                }
+                if(this.txtConceptoRev ==""){
+                    Swal.fire("Atención!","La descripción no puede estar vacio","warning");
+                    return false;
+                }
+            }
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("data",JSON.stringify(app.arrData));
+                    formData.append("fecha",app.txtFecha);
+                    formData.append("concepto",app.txtConcepto);
+                    formData.append("total",app.txtTotal);
+                    formData.append("causacion",app.selectCausacion);
+                    formData.append("tercero",app.objTercero.codigo);
+                    formData.append("id_rev",app.objRev.codigo);
+                    formData.append("mov",app.selectMovimiento);
+                    formData.append("concepto_rev",app.txtConceptoRev);
+                    formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("mediopago", app.selectMedioPago);
+                    formData.append("consecutivo", app.txtConsecutivo);
+                    formData.append("action","reflect");
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

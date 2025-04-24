@@ -8,6 +8,7 @@
     class TesoreriaModel extends Mysql{
         private $strNombre;
         private $strTipo;
+        private $strPorcentaje;
         private $strId;
         private $intModulo;
         private $arrTipo;
@@ -36,18 +37,18 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertData(string $strNombre, string $strTipo, int $intModulo, int $strPorcentaje){
+        public function insertData(string $strNombre, string $strTipo, int $intModulo, int $strPorcentaje = 0){
             $this->intModulo = $intModulo;
             $this->strNombre = $strNombre;
             $this->strTipo = $strTipo;
-            $this->$strPorcentaje = $strPorcentaje;
+            $this->strPorcentaje = $strPorcentaje;
             $this->strId = $this->selectConsecutivo($this->strTipo,$this->intModulo)+1;
             $return = "";
             $sql = "SELECT * FROM conceptoscontables WHERE nombre = '$this->strNombre' AND modulo = '$this->intModulo' AND tipo = '$this->strTipo'";
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO conceptoscontables(codigo,nombre,modulo,tipo,porcentaje) VALUES(?,?,?,?,?)";
-                $arrData = array($this->strId,$this->strNombre,$this->intModulo,$this->strTipo,$this->$strPorcentaje);
+                $arrData = array($this->strId,$this->strNombre,$this->intModulo,$this->strTipo,$this->strPorcentaje);
                 $this->insert($sql,$arrData);
                 $return = $this->strId;
                 insertAuditoria("cont_auditoria","cont_funciones_id",1,"Crear ".$this->arrTipo[$this->strTipo],$return);
@@ -56,12 +57,12 @@
             }
             return $return;
         }
-        public function updateData(string $strId,string $strNombre,string $strTipo,int $intModulo,int $strPorcentaje){
+        public function updateData(string $strId,string $strNombre,string $strTipo,int $intModulo,int $strPorcentaje = 0){
             $this->intModulo = $intModulo;
             $this->strNombre = $strNombre;
             $this->strId = $strId;
             $this->strTipo = $strTipo;
-            $this->$strPorcentaje = $strPorcentaje;
+            $this->strPorcentaje = $strPorcentaje;
             $return = "";
             $sql = "SELECT * FROM conceptoscontables
             WHERE nombre = '$this->strNombre' AND tipo = '$this->strTipo' AND modulo = '$this->intModulo' AND codigo != '$this->strId'";
@@ -69,7 +70,7 @@
             if(empty($request)){
                 $sql = "UPDATE conceptoscontables SET nombre =?, porcentaje =?
                 WHERE  tipo = '$this->strTipo'  AND modulo = '$this->intModulo' AND codigo = '$this->strId'";
-                $arrData = array($this->strNombre,$this->$strPorcentaje);
+                $arrData = array($this->strNombre,$this->strPorcentaje);
                 $return = $this->update($sql,$arrData);
                 insertAuditoria("cont_auditoria","cont_funciones_id",1,"Editar ".$this->arrTipo[$this->strTipo],$strId);
             }else{

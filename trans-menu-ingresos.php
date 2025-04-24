@@ -58,6 +58,7 @@
                     <div class="overflow-auto" style="height:70vh">
                         <ol class="list-group w-50 bg" >
                             <li onclick="window.location.href='trans-recaudo-impuesto-buscar'">Recaudo impuestos</li>
+                            <li onclick="window.location.href='trans-sanciones-buscar'">Sanciones</li>
                             <li onclick="window.location.href='trans-tramites-runt-buscar'">Tramites RUNT</li>
                             <li onclick="window.location.href='trans-servicios-transito-buscar'">Servicios de Transito</li>
                         </ol>

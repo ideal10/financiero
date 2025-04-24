@@ -248,7 +248,7 @@
             return $request;
         }
         public function selectBases(){
-            $sql = "SELECT base, usuario FROM redglobal";
+            $sql = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }

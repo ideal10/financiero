@@ -188,7 +188,7 @@
             FROM alm_registro_no_contable AS alm
             LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
             WHERE alm.tipo_mov = 1 $fecha $search";
-            $total_registros = $this->select($sql_total)["total"];
+            $total_registros = $this->select($sql_total)["total_row"];
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 

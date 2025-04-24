@@ -201,6 +201,8 @@
         $obj = new RecaudosController();
         if($_POST['action']=="search"){
             $obj->getSearch();
+        }else if($_POST['action']=="searchFilter"){
+            $obj->getData();
         }else if($_POST['action']=="get"){
             $obj->getData();
         }else if($_POST['action'] =="clasificador"){

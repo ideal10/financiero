@@ -45,8 +45,8 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-                            <li onClick="location.href='inve-buscar-salidasDirectas'" class="mgbt3">Salida directa</li>
-							<li onClick="location.href='inve-buscarSalidaActivosFijos'" class="mgbt3">Salida traslado a activos fijos</li>
+                            <li onClick="location.href='inve-buscar-salidasDirectas'" class="mgbt3">Salida de elementos de consumo</li>
+							<li onClick="location.href='inve-buscarSalidaActivosFijos'" class="mgbt3">Salida de elementos devolutivos</li>
 						</ol>
 				</td>
 				</tr>
