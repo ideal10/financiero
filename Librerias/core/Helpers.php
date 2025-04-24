@@ -546,7 +546,7 @@
         }
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center,$date="",$cuentaSector=""){
+    function getConceptoDet($code,$module,$type,$center,$date="",$cuentaSector="",$volcar=false){
         $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
         $date = $date == "" ? date("Y-m-d") : $date;
         $type = strtoupper($type);
@@ -566,6 +566,18 @@
         LIMIT 1)
         ";
         $request = $con->select_all($sql);
+        if($volcar){
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                if($request[$i]['debito'] == "S"){
+                    $request[$i]['debito'] = "N";
+                    $request[$i]['credito'] = "S";
+                }else if($request[$i]['debito'] == "N"){
+                    $request[$i]['debito'] = "S";
+                    $request[$i]['credito'] = "N";
+                }
+            }
+        }
         return $request;
     }
     function getCuentasBancos(){
@@ -1762,6 +1774,7 @@
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $request = 0;
         foreach($arrConcepto as $concepto){
+
             $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
             $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
             $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
@@ -1780,8 +1793,27 @@
                 $intIdComp,
                 $intConsecutivo
             ];
+
             $request = $con->insert($sql,$arrValuesDet);
         }
+        return $request;
+    }
+    function setPtto($tabla,$cuenta,$consecutivo,$valor,$vigencia,$fuente,$producto,$seccion,$medioPago,$vigenciaGasto){
+        $con = new Mysql();
+        $sqlPtto = "INSERT INTO $tabla (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+        VALUES(?,?,?,?,?,?,?,?,?)";
+        $arrValuesPtto = [
+            $cuenta,
+            $consecutivo,
+            $valor,
+            $vigencia,
+            $fuente,
+            $producto,
+            $seccion,
+            $medioPago,
+            $vigenciaGasto
+        ];
+        $request = $con->insert($sqlPtto,$arrValuesPtto);
         return $request;
     }
 

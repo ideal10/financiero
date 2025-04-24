@@ -41,6 +41,8 @@ var app = new Vue({
             txtSearch: '',
             arrDataSearch: [],
             arrExport:[],
+            strEstado:"",
+            id:0,
         }
     },
     mounted() {
@@ -97,12 +99,14 @@ var app = new Vue({
                 this.fecha = objData.data.fecha;
                 this.liquidacion_id = objData.data.liquidacion_id;
                 this.intConsecutivo = objData.data.id;
+                this.strEstado = objData.data.estado;
                 this.placa = objData.data.placa;
                 this.propietarioDocument = objData.data.propietario;
                 this.propietarioName = objData.data.nombre_propietario;
                 this.valorLiquidacion = objData.data.valor_recaudo;
                 this.medioPago = objData.data.medio_pago;
                 this.cuentaBancaria = objData.data.cuenta_bancaria;
+                this.cuentaContable = objData.data.cuenta_contable;
                 this.cuentaBancariaName = objData.data.nombre_cuenta;
                 this.detalleRecaudo = objData.data.detalle;
                 this.arrExport=objData.data;
@@ -215,6 +219,7 @@ var app = new Vue({
             formData.append("cuenta_contable", this.cuentaContable);
             formData.append("valor", this.valorLiquidacion);
             formData.append("detalle", this.detalleRecaudo);
+            formData.append("consecutivo",this.id);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
