@@ -1798,5 +1798,23 @@
         }
         return $request;
     }
+    function setPtto($tabla,$cuenta,$consecutivo,$valor,$vigencia,$fuente,$producto,$seccion,$medioPago,$vigenciaGasto){
+        $con = new Mysql();
+        $sqlPtto = "INSERT INTO $tabla (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+        VALUES(?,?,?,?,?,?,?,?,?)";
+        $arrValuesPtto = [
+            $cuenta,
+            $consecutivo,
+            $valor,
+            $vigencia,
+            $fuente,
+            $producto,
+            $seccion,
+            $medioPago,
+            $vigenciaGasto
+        ];
+        $request = $con->insert($sqlPtto,$arrValuesPtto);
+        return $request;
+    }
 
 ?>
