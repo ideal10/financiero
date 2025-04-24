@@ -226,7 +226,7 @@
     $sqlr = "SELECT tipo_entidad FROM configbasica";
     $resr = mysqli_query($linkbd, $sqlr);
     $rowr = mysqli_fetch_array($resr);
-    $orden = $rowr['orden'];
+    $orden = $rowr['tipo_entidad'];
     if ($orden == 'RG') {
         $nombre = '';
         $cargo = 'SECRETARIO DE DESPACHO';
