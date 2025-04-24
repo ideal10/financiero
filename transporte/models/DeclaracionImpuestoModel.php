@@ -154,6 +154,7 @@
                         $strSeccion = $ingreso == 4 ? "01" : $ingresoDet['seccion'];
                         if($strSeccion =="01"){
                             $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
+                            $valor = round($intValor * $intPorcentaje);
                             $idConcepto = $ingresoDet['concepto'];
                             if($ingreso== 4){
                                 $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
@@ -168,11 +169,12 @@
                                 ))[0];
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
+                                //Se agrega
                                 array_push($arrConceptos,$arrConceptoVigencia);
-                                $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
+
+                                $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,round($intValor * 0.20),$strTercero,$strDetalle,$this->strFecha,14,"TI",1,getConceptoDet(2,14,"TI",$strCentroCosto,"","",true));
                             }else{
-                                //dep("Ingreso: ".$ingreso." - ".$intPorcentaje." * ".$intValor." = ".round($intValor * $intPorcentaje));
-                                $valor = round($intValor * $intPorcentaje);
                                 $request = setComprobanteDet($idConcepto,$strCentroCosto,87,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI");
                             }
 
@@ -501,18 +503,31 @@
             AND cab.id LIKE '$strCodigo%' AND cab.placa LIKE '$strPlaca%' AND cab.propietario LIKE '$strDocumento%'
             ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total
+            $sqlTotal = "SELECT cab.id,
+                cab.fecha,
+                cab.placa,
+                cab.total_pago as total,
+                cab.propietario,
+                cab.estado
                 FROM trans_impuesto_cab cab
                 LEFT JOIN terceros t ON cab.propietario = t.cedulanit
                 WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND cab.id LIKE '$strCodigo%' AND cab.placa LIKE '$strPlaca%' AND cab.propietario LIKE '$strDocumento%'
                 ORDER BY cab.id DESC
             ";
-            $totalRecords = $this->select($sqlTotal)['total'];
+            $requestTotal = $this->select_all($sqlTotal);
+            $totalRecords = count($requestTotal);
+            if($totalRecords > 0){
+                for ($i=0; $i < $totalRecords ; $i++) {
+                    $this->intConsecutivo = $requestTotal[$i]['id'];
+                    $sqlDet = "SELECT * FROM trans_impuesto_det WHERE impuesto_id = $this->intConsecutivo ORDER BY vigencia DESC";
+                    $requestTotal[$i]['detalle'] = $this->select_all($sqlDet);
+                }
+            }
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            return array("data"=>$request,"total"=>$totalPages);
+            return array("data"=>$request,"total"=>$totalPages,"full_data"=>$requestTotal);
         }
     }
 ?>
