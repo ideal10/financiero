@@ -149,9 +149,6 @@
                         $intValorPtto = $data['interes_mora'];
                         $intValor = $data['interes_mora'];
                         $strDetalle = "Recaudo intereses sobre impuesto vehicular ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
-                    }else if($ingreso == 4){
-                        $intValor = $data['impuesto_descuento'];
-                        $strDetalle = "Recaudo descuentos sobre impuesto vehicular ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
                     }else if($ingreso == 5){
                         $intValorPtto = $data['sancion'];
                         $intValor = $data['sancion'];
@@ -183,7 +180,6 @@
                                     $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","",true);
                                 }else{
                                     //Se busca la cuenta débito la cual se comportará como crédito
-                                    $arrIngresoImpuesto = getIngresosDet($ingreso,$strTabla)[0];
                                     $arrConceptoVigencia = array_values(array_filter(
                                         getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
                                             return $concepto['debito'] == "S";}
@@ -194,21 +190,6 @@
                                     $arrConceptos = [$arrConceptoVigencia,["debito"=>"S","credito"=>"N","cuenta"=>$strCuentaContable]];
                                 }
                                 $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
-                            }else if($ingreso== 4){
-                                $arrIngresoImpuesto = getIngresosDet(1,$strTabla)[0];
-                                //Cuenta descuento
-                                $idConcepto = $ingresoDet['concepto'];
-                                $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
-                                //Cuenta impuesto vigencia actual
-                                $idConcepto = $arrIngresoImpuesto['concepto'];
-                                $arrConceptoVigencia = array_values(array_filter(
-                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
-                                        return $concepto['debito'] == "S";}
-                                ))[0];
-                                $arrConceptoVigencia['debito'] = "N";
-                                $arrConceptoVigencia['credito'] = "S";
-                                array_push($arrConceptos,$arrConceptoVigencia);
-                                $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$intValor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
                             }
                         }
                     }
