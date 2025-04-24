@@ -114,40 +114,42 @@
             if(!empty($_SESSION)) {
                 $request = $this->getAllRecaudos("", 1, 1)['full_data'];
                 foreach ($request as $data) {
-                    $strFecha = $data['fecha'];
-                    $strCuentaContable = $data['cuenta_contable'];
-                    $intValorTotal = $data['valor_recaudo'];
-                    $intIdLiquidacion = $data['liquidacion_id'];
-                    $intConsecutivo = $data['id'];
-                    $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
-                    $intVigenciaActual = date_format(date_create("now"),"Y");
-                    $arrDetalle = $arrLiquidacion['detalle'];
-                    $total = count($arrDetalle);
-                    for ($i=0; $i < $total; $i++) {
-                        $data = $arrDetalle[$i];
-                        $intInteresMora = $data['interes_mora'];
-                        $intDescuento = $data['impuesto_descuento'];
-                        $intSancion = $data['sancion'];
-                        $intVigencia = $data['vigencia'];
-                        $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
-                        $arrDetalle[$i]['ingresos'] = $arrIngresos;
-                    }
-                    $arrLiquidacion['detalle'] = $arrDetalle;
-                    $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
-                    $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intValorTotal,88,1,true);
-                    if($requestComp > 0){
-                        $strVigencia = explode("-",$strFecha)[0];
-                        $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable);
-                        if($requestDet > 0){
-                            insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
+                    if($data['estado'] =="S"){
+                        $strFecha = $data['fecha'];
+                        $strCuentaContable = $data['cuenta_contable'];
+                        $intValorTotal = $data['valor_recaudo'];
+                        $intIdLiquidacion = $data['liquidacion_id'];
+                        $intConsecutivo = $data['id'];
+                        $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
+                        $intVigenciaActual = date_format(date_create("now"),"Y");
+                        $arrDetalle = $arrLiquidacion['detalle'];
+                        $total = count($arrDetalle);
+                        for ($i=0; $i < $total; $i++) {
+                            $data = $arrDetalle[$i];
+                            $intInteresMora = $data['interes_mora'];
+                            $intDescuento = $data['impuesto_descuento'];
+                            $intSancion = $data['sancion'];
+                            $intVigencia = $data['vigencia'];
+                            $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
+                            $arrDetalle[$i]['ingresos'] = $arrIngresos;
+                        }
+                        $arrLiquidacion['detalle'] = $arrDetalle;
+                        $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
+                        $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intValorTotal,88,1,true);
+                        if($requestComp > 0){
+                            $strVigencia = explode("-",$strFecha)[0];
+                            $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                            if($requestDet > 0){
+                                insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                                break;
+                            }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante ".$requestComp);
                             break;
                         }
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante ".$requestComp);
-                        break;
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

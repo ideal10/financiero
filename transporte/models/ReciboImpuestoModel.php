@@ -139,7 +139,7 @@
                     $strTabla = "trans_servicios_det";
                     if($ingreso == 1){
                         $intValorPtto = $data['impuesto']-$data['impuesto_descuento'];
-                        $intValor = $data['impuesto'];
+                        $intValor = $data['impuesto']-$data['impuesto_descuento'];
                         $strDetalle = "Recaudo impuesto vehicular vigencia actual ".$data['vigencia']." placa ".$arrLiquidacion['placa'];
                     }else if($ingreso == 2){
                         $intValor = $data['impuesto'];
@@ -173,7 +173,7 @@
                         }
                         //Afectación contable
                         if($strSeccion =="01"){
-                            $intPorcentaje == 20 ? 0.2 : 0.8;
+                            $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
                             $valor = round($intValor * $intPorcentaje);
                             if($ingreso != 4){
                                 $idConcepto = $ingresoDet['concepto'];
