@@ -193,7 +193,8 @@
                                 if($intVigenciaActual != $intVigencia){
                                     $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                    $intSancion = $this->selectSancion($intVigencia+1,$intImpuesto,$intVigenciaSalarioMinima);
+                                    //Se comenta sanción a petición de vichada por estatuto
+                                    //$intSancion = $this->selectSancion($intVigencia+1,$intImpuesto,$intVigenciaSalarioMinima);
                                 }
                                 //Calculo impuesto actual
                                 if($intVigenciaActual == $intVigencia){
