@@ -1118,7 +1118,7 @@
 													$varfuentes[] = 'NO APLICA';
 													$varfuentes2[] = 'NO APLICA';
 												}
-												$vartercerochip[] = busca_tercero_chip($rowrecatrans[6]);
+												$vartercerochip[] = busca_tercero_chip($totalcx[6]);
 												$varpolpublicas[] = '';
 												if($rowsinreccaja[4] == "SSF"){
 													$valrecactualscf[] = round($rowsinreccaja[0]);
