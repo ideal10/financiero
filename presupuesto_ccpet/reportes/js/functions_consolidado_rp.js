@@ -56,7 +56,7 @@ var app = new Vue({
             this.arrInfo = objData.datos;
             this.arrTotal = objData.totales;
         },
-        exportData:function(){
+        exportData:function(type=""){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -69,7 +69,7 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","excel");
+            addField("action",type != "" ? "inv" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
             addField("area",JSON.stringify(app.arrAreas.filter(function(e){return e.codigo == app.selectArea})[0]));
