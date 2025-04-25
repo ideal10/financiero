@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class ConsolidadoRpModel extends Mysql{
         private $strFechaInicial;
         private $strFechaFinal;
@@ -87,11 +87,14 @@
             $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){
-                $arrProyectos = $this->select_all("SELECT * FROM ccpproyectospresupuesto");
+                $intVersionFuente = getVersionFuentesCcpet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $request[$i];
-                    $data = array_values(array_filter($arrProyectos,function($e)use($det){return $e['codigo'] == $det['bpin'];}))[0];
-                    $det['nombre_proyecto'] = $data['nombre'];
+                    $strPrograma = substr($det['indicador_producto'],0,4);
+                    $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
+                    $det['programa'] = $strPrograma;
+                    $det['nombre_fuente'] = $this->select("SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = $intVersionFuente AND codigo_fuente = '$det[fuente]'")['nombre'];
+                    $det['nombre_detalle_sectorial'] = $this->select("SELECT concepto as nombre FROM ppto_codigos_sectoriales WHERE codigo = '$det[detalle_sectorial]'")['nombre'];
                     $request[$i] = $det;
                 }
             }

@@ -44,6 +44,7 @@ var app = new Vue({
             arrConsecutivos:[],
             objTercero:{nombre:"",cedulanit:""},
             objRev:{nombre:"",id_recaudo:"",valor:""},
+            objIngreso:{codigo:""},
             objAuto:{
                 id:"",
                 placa:"",
@@ -193,15 +194,7 @@ var app = new Vue({
                 this.strConcepto = recibo.concepto;
                 this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
 
-                const arrDet = recibo.det;
-                arrDet.forEach(e => {
-                    this.arrIngresoDet.push({
-                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre},
-                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
-                        centro:{codigo:e.codigo_cc,nombre:e.nombre_centro},
-                        valor:e.valor
-                    });
-                });
+                this.arrIngresoDet = recibo.det;
                 this.arrIngresos = objData.ingresos;
                 this.selectIngreso = recibo.tramite_id;
                 recibo.nombre_ingreso = this.arrIngresos.filter(function(e){return e.codigo == app.selectIngreso})[0].nombre;
@@ -245,6 +238,7 @@ var app = new Vue({
         },
         getIngresoDet: async function(){
             this.arrIngresoDet = [];
+            this.objIngreso={codigo:""};
             if(this.selectIngreso != ""){
                 const formData = new FormData();
                 formData.append("action","ingreso");
@@ -252,14 +246,8 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 if(objData.status){
-                    this.arrIngresoDet = Object.entries(objData.data)
-                    .filter(([key]) => !isNaN(key))
-                    .map(([_, { id_det, nombre, precio, concepto }]) => ({
-                        numeral: id_det,
-                        nombre,
-                        valor: precio,
-                        concepto
-                    }));
+                    this.objIngreso = [...this.arrIngresos.filter(function(e){return e.codigo == app.selectIngreso})][0];
+                    this.arrIngresoDet = objData.data;
                 }else{
                     this.arrIngresoDet = [];
                 }

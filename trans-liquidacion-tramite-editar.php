@@ -163,8 +163,8 @@
                                     </thead>
                                     <tbody class="fw-normal ">
                                         <tr v-for="(data,index) in arrIngresoDet" :key="index">
-                                            <td class="text-center">{{data.ingreso.codigo}}</td>
-                                            <td>{{data.ingreso.nombre}}</td>
+                                            <td class="text-center">{{data.codigo_ingreso}}</td>
+                                            <td>{{data.nombre}}</td>
                                             <td class="text-right">{{formatMoney(data.valor)}}</td>
                                         </tr>
                                     </tbody>

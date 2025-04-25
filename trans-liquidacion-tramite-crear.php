@@ -129,7 +129,7 @@
                                 </div>
                             </div>
                             <div class="w-50 d-flex">
-                                <div class="form-control" v-if="selectIngreso == 5 || selectIngreso == 4">
+                                <div class="form-control" v-if="objIngreso.codigo != '' && objIngreso.es_tercero == 'S'">
                                     <label class="form-label">Nuevo propietario <span class="text-danger fw-bolder">*</span>:</label>
                                     <div class="d-flex">
                                         <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
@@ -151,9 +151,9 @@
                                     </thead>
                                     <tbody class="fw-normal">
                                         <tr v-for="(data,index) in arrIngresoDet" :key="index">
-                                            <td class="text-center">{{data.numeral}}</td>
+                                            <td class="text-center">{{data.codigo}}</td>
                                             <td>{{data.nombre}}</td>
-                                            <td class="text-right">{{formatMoney(data.valor)}}</td>
+                                            <td class="text-right">{{formatMoney(data.precio)}}</td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
