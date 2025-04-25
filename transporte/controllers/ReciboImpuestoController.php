@@ -76,7 +76,7 @@
                         $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$intValorTotal,88);
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
-                            $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                            $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                             if($requestDet > 0){
                                 $arrResponse = array("status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request);
                             }else{
@@ -96,7 +96,7 @@
                     $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intValorTotal,88,1,true);
                     if($requestComp > 0){
                         $strVigencia = explode("-",$strFecha)[0];
-                        $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                        $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                         if($requestDet > 0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo);
@@ -138,7 +138,7 @@
                         $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intValorTotal,88,1,true);
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
-                            $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable);
+                            $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                             if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
