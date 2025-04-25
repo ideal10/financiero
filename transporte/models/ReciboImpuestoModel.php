@@ -126,13 +126,20 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertComprobanteDet(int $intConsecutivo,array $arrLiquidacion,string $strVigencia,string $strCuentaContable){
+        public function insertComprobanteDet(int $intConsecutivo,array $arrLiquidacion,string $strVigencia,string $strCuentaContable,$intValorTotal = 0){
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strVigencia;
             $request = 0;
             $this->delete("DELETE FROM ppto_trans_impuesto_vehicular WHERE idrecibo = $this->intConsecutivo");
-            foreach ($arrLiquidacion['detalle'] as $data) {
+            $totalContabilidad = 0;
+            $totalPtto = 0;
+            $arrDetalle = $arrLiquidacion['detalle'];
+            $intTotalDetalle = count($arrDetalle)-1;
+            $intContador = 0;
+            foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
+                $totalIngresos = count($arrIngresos)-1;
+                $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;
                     $intValorPtto = 0;
@@ -157,6 +164,7 @@
                         $strTabla = "trans_sanciones_det";
                     }
                     $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
+
                     foreach ($arrIngresosDet as $ingresoDet) {
                         $strTercero = $arrLiquidacion['propietario'];
                         $strCentroCosto = "01";
@@ -170,15 +178,24 @@
                         }
                         //Afectación contable
                         if($strSeccion =="01"){
-                            $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
-                            $valor = round($intValor * $intPorcentaje);
                             if($ingreso != 4){
+                                $intPorcentaje = $ingresoDet['porcentaje'] == 20 ? 0.2 : 0.8;
+                                $valor = round($intValor * $intPorcentaje);
+
                                 $idConcepto = $ingresoDet['concepto'];
                                 if($ingresoDet['porcentaje'] == 20){
                                     //Volcar cuentas contables para el 20% y el tercero es la alcaldia de puerto carreño
                                     $strTercero = "892099305";
                                     $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto,"","",true);
                                 }else{
+                                    //Se corrige la diferencia entre el valor total del recaudo y contabilidad
+                                    $totalContabilidad+=$valor;
+                                    if($intContador == $intTotalDetalle){
+                                        if($totalIngresos == $intContadorIngreso){
+                                            $diferencia = $intValorTotal-$totalContabilidad;
+                                            $valor+=$diferencia;
+                                        }
+                                    }
                                     //Se busca la cuenta débito la cual se comportará como crédito
                                     $arrConceptoVigencia = array_values(array_filter(
                                         getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
@@ -191,9 +208,12 @@
                                 }
                                 $request = setComprobanteDet($idConcepto,$strCentroCosto,88,$this->intConsecutivo,$valor,$strTercero,$strDetalle,$this->strFecha,14,"TI",1,$arrConceptos);
                             }
+
                         }
                     }
+                    $intContadorIngreso++;
                 }
+                $intContador++;
             }
             return $request;
         }
