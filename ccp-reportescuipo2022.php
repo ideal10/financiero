@@ -942,7 +942,7 @@
 
 											$politcaPublica = 0;
 											if($rowrParamPoliticaSGR[0] != '' && $rowrParamPoliticaSGR[0] != null && $rowrParamPoliticaSGR[0] != 1000){
-												$politcaPublica = $rowrParamPoliticaSGR[0];
+												$politcaPublica = $rowrParamPoliticaSGR[0] == '1' ? 0 : $rowrParamPoliticaSGR[0];
 											}
 
 											$situcacionFondos = '';
