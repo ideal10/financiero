@@ -25,7 +25,7 @@
        //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fecha"], $f);
        $vigencia = explode("-", $_GET["fecha"])[0];
 
-       $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia'";
+       $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia' AND estado != 'N'";
        $resValidacion = mysqli_query($linkbd, $sqlValidacion);
        $valida = mysqli_num_rows($resValidacion);
 
