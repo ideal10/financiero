@@ -256,12 +256,8 @@
             $programatico = substr($_POST["rubros"][$x], 0, 4);
             $bpim = $partsRubro[1];
 
-            if($partsRubro[3] != ''){
-                $opcion = $partsRubro[3];
-            }
-
             if($partsRubro[2] != ''){
-                $tipo = $partsRubro[2];
+                $opcion = $partsRubro[2];
             }
 
             $sqlrInsert = "INSERT INTO rubros_cuentasingsgr(rubro, cuentasgr, fuente, user, fecha_mod, opcion) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($fuente)."', '".$user."', '".$fecha_mod."', '".$opcion."')";
