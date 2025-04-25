@@ -1254,6 +1254,18 @@
 
                             $recaudoAcumulado += $rowSinReciboCajaPptoAcu[0];
 
+                            //ppto_trans_sin_recibocajappto
+                            $sqlSinReciboCajaPptoAcu = "SELECT COALESCE(SUM(psrc.valor),0) FROM ppto_trans_sin_recibocajappto psrc,trans_sin_recibos_cab tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.seccion_presupuestal LIKE '$seccionPresupuestal' AND psrc.medio_pago LIKE '$medioDePago' AND psrc.vigencia_gasto LIKE '$vigenciaGasto' AND psrc.fuente LIKE '$fuente'";
+                            $rowSinReciboCajaPptoAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlSinReciboCajaPptoAcu));
+
+                            $recaudoAcumulado += $rowSinReciboCajaPptoAcu[0];
+
+                            //ppto_trans_impuesto_vehicular
+                            $sqlSinReciboCajaPptoAcu = "SELECT COALESCE(SUM(psrc.valor),0) FROM ppto_trans_impuesto_vehicular psrc,trans_recaudo_impuesto tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.seccion_presupuestal LIKE '$seccionPresupuestal' AND psrc.medio_pago LIKE '$medioDePago' AND psrc.vigencia_gasto LIKE '$vigenciaGasto' AND psrc.fuente LIKE '$fuente'";
+                            $rowSinReciboCajaPptoAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlSinReciboCajaPptoAcu));
+
+                            $recaudoAcumulado += $rowSinReciboCajaPptoAcu[0];
+
                             //pptonotasbanppto
                             $sqlPptoNotasBanPptoAcu = "SELECT COALESCE(SUM(pnb.valor),0) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin') AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin') AND tnp.fecha between '$fechaIni' AND '$fechaFin' AND pnb.seccion_presupuestal LIKE '$seccionPresupuestal' AND pnb.medio_pago LIKE '$medioDePago' AND pnb.vigencia_gasto LIKE '$vigenciaGasto' AND pnb.fuente LIKE '$fuente'";
                             $rowPptoNotasBanPptoAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlPptoNotasBanPptoAcu));
