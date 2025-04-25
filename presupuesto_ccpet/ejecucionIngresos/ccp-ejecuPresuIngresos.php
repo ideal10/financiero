@@ -1265,7 +1265,7 @@
                             $datosBase[$i][18] = "";
                         }
 
-                        if ($datosBase[$i][11] > 0 || $datosBase[$i][14] > 0) {
+                        if ($datosBase[$i][11] > 0 || $datosBase[$i][14] > 0 || $datosBase[$i][8] > 0 || $datosBase[$i][9] > 0) {
                             array_push($detalles, $datosBase[$i]);
                         }
                     }

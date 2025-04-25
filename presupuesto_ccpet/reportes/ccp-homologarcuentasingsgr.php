@@ -231,6 +231,42 @@
         $out['id_cab'] =  $id_cab;
     }
 
+    if($action == 'guardarRubroSGR'){
+
+        $sqlrVaciar = "TRUNCATE TABLE rubros_cuentasingsgr";
+        mysqli_query($linkbd, $sqlrVaciar);
+
+        $user = $_SESSION['nickusu'];
+        $fecha_mod = date("Y-m-d");
+
+        $tam = count($_POST["cuentasSGR"]);
+
+        for($x = 0; $x < $tam; $x++){
+            
+            $sector = '';
+            $fuente = '';
+            $programatico = '';
+            $bpim = '';
+            $opcion = '';
+            $tipo = '';
+
+            $partsRubro = explode("-", $_POST["rubros"][$x]);
+
+            $fuente = $partsRubro[1];
+            $programatico = substr($_POST["rubros"][$x], 0, 4);
+            $bpim = $partsRubro[1];
+
+            if($partsRubro[2] != ''){
+                $opcion = $partsRubro[2];
+            }
+
+            $sqlrInsert = "INSERT INTO rubros_cuentasingsgr(rubro, cuentasgr, fuente, user, fecha_mod, opcion) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($fuente)."', '".$user."', '".$fecha_mod."', '".$opcion."')";
+            mysqli_query($linkbd, $sqlrInsert);
+
+        }
+        $out['insertaBien'] = true;
+    }
+
 
     header("Content-type: application/json");
     echo json_encode($out);
