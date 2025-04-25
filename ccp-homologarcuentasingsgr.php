@@ -143,7 +143,7 @@
 
                             <tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
                                 <td width="20%" style="font: 160% sans-serif; padding: 5px;">{{ result[0].split('-')[0] }}</td>
-                                <td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
+                                <td style="font: 160% sans-serif;">{{ result[1] }}</td>
 
                                 <td width="10%" style="text-align: center;">
                                     <div v-on:dblclick="agregarTipoRecursoSGR(result[0],result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
