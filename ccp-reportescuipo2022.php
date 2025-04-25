@@ -670,7 +670,7 @@
 										$resPoliticaSGR = mysqli_query($linkbd, $sqlrPoliticaSGR);
 										$rowPoliticaSGR = mysqli_fetch_row($resPoliticaSGR);
 										if($rowPoliticaSGR[0] != '' && $rowPoliticaSGR[0] != '1000'){
-											$politica_pub = $rowPoliticaSGR[0];
+											$politica_pub = $rowPoliticaSGR[0] == '1' ? 0 : $rowPoliticaSGR[0];
 										}else{
 											$politica_pub = 0;
 										}
