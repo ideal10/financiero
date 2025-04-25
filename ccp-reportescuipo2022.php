@@ -1081,10 +1081,12 @@
 										{
 											$cx = 0;
 											$sqlsinreccaja="
-											SELECT psrc.valor, SUBSTRING_INDEX(psrc.fuente, '_', 1), psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
+											SELECT psrc.valor, SUBSTRING_INDEX(psrc.fuente, '_', 1), psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal, t.tercero
 											FROM pptosinrecibocajappto AS psrc
 											INNER JOIN tesosinreciboscaja AS tsrc
 											ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
+                                            LEFT JOIN tesosinrecaudos t 
+											ON t.id_recaudo = tsrc.id_recaudo
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
 											$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 											$totalcx = mysqli_num_rows($ressinreccaja);
@@ -1116,7 +1118,7 @@
 													$varfuentes[] = 'NO APLICA';
 													$varfuentes2[] = 'NO APLICA';
 												}
-												$vartercerochip[] = 1;
+												$vartercerochip[] = busca_tercero_chip($rowrecatrans[6]);
 												$varpolpublicas[] = '';
 												if($rowsinreccaja[4] == "SSF"){
 													$valrecactualscf[] = round($rowsinreccaja[0]);
