@@ -112,13 +112,13 @@
                     if(strlen($data['comprobante']) < $intNivel){
                         $data['tercero']="";
                     }
-                    if(strlen($data['comprobante']>=$arrNiveles[$i-1]['posiciones'])){
+                    if(strlen($data['comprobante'])>=$arrNiveles[$i-1]['posiciones']){
                         $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-2]['posiciones']);
                         if($strComprobante!=""){
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante'] && $arrNewData[$k]['tercero'] == $data['tercero']){
+                                if($strComprobante == $arrNewData[$k]['comprobante']){
                                     $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
