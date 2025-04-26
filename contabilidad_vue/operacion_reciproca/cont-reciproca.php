@@ -112,7 +112,7 @@
                     if(strlen($data['comprobante']) < $intNivel){
                         $data['tercero']="";
                     }
-                    if(strlen($data['comprobante'])>=$arrNiveles[$i-1]['posiciones']){
+                    if(strlen($data['comprobante']>=$arrNiveles[$i-1]['posiciones'])){
                         $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-2]['posiciones']);
                         if($strComprobante!=""){
                             $totalDataTemp = count($arrNewData);
