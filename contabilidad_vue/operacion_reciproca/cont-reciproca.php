@@ -79,7 +79,7 @@
                     $result[] = $value; // los de 5 o más dígitos los dejamos tal cual
                 }
             }
-            $arrComp = array_values($result);
+            $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
             $totalData = count($data);
             $totalSaldo = 0;
