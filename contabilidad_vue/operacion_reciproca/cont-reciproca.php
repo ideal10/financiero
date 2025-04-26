@@ -60,7 +60,7 @@
             die();
         }
         public function orderData($data,$nivel){
-            $arrComp = array_column($data,"comprobante");
+            $arrComp = array_column($data,"tercero");
             $arrChip = [2,3,4,9];
             $arrNoCorriente = [3,4,5,6,7,8,9];
             $arrNoCorriente2 = [16,17,18,27];
@@ -73,7 +73,7 @@
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['comprobante']){
+                    if($arrComp[$i] == $data[$j]['tercero']){
                         $comprobante = $arrComp[$i];
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
@@ -118,7 +118,7 @@
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante']){
+                                if($strComprobante == $arrNewData[$k]['comprobante'] && $data['tercero'] == $arrNewData[$k]['tercero']){
                                     $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
@@ -128,6 +128,7 @@
                             }
                             if(!$flag){
                                 $data['comprobante'] = $strComprobante;
+                                $data['tercero'] = $data['tercero'];
                                 array_push($arrNewData,$data);
                             }
                         }
