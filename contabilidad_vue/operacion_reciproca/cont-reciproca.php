@@ -60,7 +60,7 @@
             die();
         }
         public function orderData($data,$nivel){
-            $arrComp = array_column($data,"tercero");
+            $arrComp = array_column($data,"comprobante");
             $arrChip = [2,3,4,9];
             $arrNoCorriente = [3,4,5,6,7,8,9];
             $arrNoCorriente2 = [16,17,18,27];
@@ -73,8 +73,8 @@
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['tercero']){
-                        $comprobante = $data[$j]['comprobante'];
+                    if($arrComp[$i] == $data[$j]['comprobante']){
+                        $comprobante = $arrComp[$i];
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
                         $arrInfo['saldo_chip'] = $saldo;
