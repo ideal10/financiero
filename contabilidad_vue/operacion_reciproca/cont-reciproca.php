@@ -166,7 +166,7 @@
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                AND comprobante_det.tercero = '$reciproca[tercero]'
+                AND comprobante_det.tercero = '$reciproca[nit]'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
 
@@ -183,7 +183,7 @@
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                AND comprobante_det.tercero = '$reciproca[tercero]'  $strCriterioCostos
+                AND comprobante_det.tercero = '$reciproca[nit]'  $strCriterioCostos
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
 
                 //Periodos
@@ -199,7 +199,7 @@
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' 
-                AND comprobante_det.tercero = '$reciproca[tercero]'
+                AND comprobante_det.tercero = '$reciproca[nit]'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
