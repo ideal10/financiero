@@ -166,6 +166,7 @@
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                AND comprobante_det.tercero = '$reciproca[tercero]'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
 
@@ -181,7 +182,8 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'  $strCriterioCostos
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                AND comprobante_det.tercero = '$reciproca[tercero]'  $strCriterioCostos
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
 
                 //Periodos
@@ -196,7 +198,8 @@
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
-                AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' 
+                AND comprobante_det.tercero = '$reciproca[tercero]'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
@@ -258,8 +261,14 @@
             return $request;
         }
         public function selectReciprocas(){
-            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
-            WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
+            $sql = "
+                    SELECT DISTINCT 
+                    cuenta, tercero, sum(valor) as valor, SUBSTRING_INDEX(cc.nit, ':', 1) as nit FROM cuentasreciprocas
+                    INNER JOIN
+                    ccpet_chip cc
+                        ON
+                        tercero = cc.codigo
+                    WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
