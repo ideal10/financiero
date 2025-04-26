@@ -259,7 +259,7 @@
         }
         public function selectReciprocas(){
             $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
-            WHERE estado ='S' GROUP BY cuenta ORDER BY cuenta";
+            WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
