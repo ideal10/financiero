@@ -66,7 +66,20 @@
             $arrNoCorriente2 = [16,17,18,27];
             $arrData = [];
             usort($arrComp, 'strcmp');
-            $arrComp = array_values(array_unique($arrComp));
+            $result = [];
+            $temp = [];
+
+            foreach ($arrComp as $value) {
+                if (strlen((string)$value) < $nivel) { // solo si el largo es menor a 5
+                    if (!in_array($value, $temp)) {
+                        $temp[] = $value;
+                        $result[] = $value;
+                    }
+                } else {
+                    $result[] = $value; // los de 5 o más dígitos los dejamos tal cual
+                }
+            }
+            $arrComp = array_values($result);
             $totalComp = count($arrComp);
             $totalData = count($data);
             $totalSaldo = 0;
