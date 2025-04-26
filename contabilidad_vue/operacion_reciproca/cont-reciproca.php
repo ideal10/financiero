@@ -66,19 +66,6 @@
             $arrNoCorriente2 = [16,17,18,27];
             $arrData = [];
             usort($arrComp, 'strcmp');
-            $result = [];
-            $temp = [];
-
-            foreach ($arrComp as $value) {
-                if (strlen((string)$value) < $nivel) { // solo si el largo es menor a 5
-                    if (!in_array($value, $temp)) {
-                        $temp[] = $value;
-                        $result[] = $value;
-                    }
-                } else {
-                    $result[] = $value; // los de 5 o más dígitos los dejamos tal cual
-                }
-            }
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
             $totalData = count($data);
@@ -131,7 +118,7 @@
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante'] && $data['tercero'] == $arrNewData[$k]['tercero']){
+                                if($strComprobante == $arrNewData[$k]['comprobante']){
                                     $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
@@ -141,7 +128,6 @@
                             }
                             if(!$flag){
                                 $data['comprobante'] = $strComprobante;
-                                $data['tercero'] = $data['tercero'];
                                 array_push($arrNewData,$data);
                             }
                         }
@@ -180,8 +166,7 @@
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                AND comprobante_det.tercero = '$reciproca[nit]'
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
 
 
@@ -196,9 +181,8 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
-                AND comprobante_det.tercero = '$reciproca[nit]'  $strCriterioCostos
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel),  comprobante_det.tercero ORDER BY comprobante_det.cuenta";
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'  $strCriterioCostos
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero ORDER BY comprobante_det.cuenta";
 
                 //Periodos
                 $sqlPeriodo="SELECT DISTINCT
@@ -212,9 +196,8 @@
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
-                AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' 
-                AND comprobante_det.tercero = '$reciproca[nit]'
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel),  comprobante_det.tercero
+                AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
@@ -242,7 +225,7 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {
-                        if($data['comprobante'] == $arrData[$i]['comprobante'] && $data['tercero'] == $arrData[$i]['tercero']){
+                        if($data['comprobante'] == $arrData[$i]['comprobante']){
                             $arrData[$i]['saldo']+=$data['saldo'];
                             $arrData[$i]['debito']+=$data['debito'];
                             $arrData[$i]['credito']+=$data['credito'];
