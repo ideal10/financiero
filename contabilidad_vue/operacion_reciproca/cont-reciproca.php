@@ -74,7 +74,7 @@
                 for ($j=0; $j < $totalData; $j++) {
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['tercero']){
-                        $comprobante = $arrComp[$i];
+                        $comprobante = $data[$j]['comprobante'];
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
                         $arrInfo['saldo_chip'] = $saldo;
