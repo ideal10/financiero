@@ -228,7 +228,7 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {
-                        if($data['comprobante'] == $arrData[$i]['comprobante']){
+                        if($data['comprobante'] == $arrData[$i]['comprobante'] && $data['tercero'] == $arrData[$i]['tercero']){
                             $arrData[$i]['saldo']+=$data['saldo'];
                             $arrData[$i]['debito']+=$data['debito'];
                             $arrData[$i]['credito']+=$data['credito'];
