@@ -118,7 +118,7 @@
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante']){
+                                if($strComprobante == $arrNewData[$k]['comprobante'] && $arrNewData[$k]['tercero'] == $data['tercero']){
                                     $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
