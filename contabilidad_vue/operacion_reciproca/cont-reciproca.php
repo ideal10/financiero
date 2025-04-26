@@ -167,7 +167,7 @@
                 AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
                 AND comprobante_det.tercero = '$reciproca[nit]'
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero
                 ORDER BY comprobante_det.cuenta";
 
 
@@ -184,7 +184,7 @@
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
                 AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
                 AND comprobante_det.tercero = '$reciproca[nit]'  $strCriterioCostos
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel) ORDER BY comprobante_det.cuenta";
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel),  comprobante_det.tercero ORDER BY comprobante_det.cuenta";
 
                 //Periodos
                 $sqlPeriodo="SELECT DISTINCT
@@ -200,7 +200,7 @@
                 AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' 
                 AND comprobante_det.tercero = '$reciproca[nit]'
-                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
+                GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel),  comprobante_det.tercero
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
