@@ -239,12 +239,12 @@
 				$_POST['fecha'] = $r[3];
 				$_POST['codingreso'] = $r[15];
 				$nombreCodigo = buscaingreso($r[15]);
-				if ($nombreCodigo != '') {
+				/* if ($nombreCodigo != '') {
 					$_POST['ningreso'] = $nombreCodigo;
-				} else {
+				} else { */
 					$_POST['ningreso'] = buscaEntidadAdministradora($r[15]);
 					$_POST['entidadAdministradora'] = 'S';
-				}
+				/* } */
 				if($_POST['banco'] == ''){
 					$_POST['multicuenta'] = 'S';
 				} else {
