@@ -210,6 +210,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Este código no está parametrizado, pruebe con otro.","warning");
                     return false;
                 }
+                this.selectCausacion = data.gravado == 'S' ? 1 : 2;
                 this.objFuente = {codigo:"",nombre:""};
                 this.arrFuentes = [];
                 this.arrFuentesCopy = [];
