@@ -263,16 +263,41 @@
 					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 					$informes[6] = "TODAS_LAS_CATEGORIAS";
 				?>
-				<td colspan="3" class="cinta">
+				<!-- <td colspan="3" class="cinta">
 					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<img src="imagenes/csv.png" title="cs" onclick="cargarcsv('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
 
 					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
-				</td>
+				</td> -->
 			</tr>
+            
 		</table>
+
+            <div class="bg-white group-btn p-1" id="newNavStyle">
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="window.location.href='ccp-reportescuipo2022.php'">
+                    <span>Nuevo</span>
+                    <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                </button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="mypop=window.open('info-principal.php','',''); mypop.focus();">
+                    <span>Nueva ventana</span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                </button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="cargarcsv('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
+                    <span>Exportar csv</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"/></svg>
+                </button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="cargararchivo()">
+                    <span>Exportar txt</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" height="24px" width="24px" fill="#5f6368"><path d="M288 248v28c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-28c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm-12 72H108c-6.6 0-12 5.4-12 12v28c0 6.6 5.4 12 12 12h168c6.6 0 12-5.4 12-12v-28c0-6.6-5.4-12-12-12zm108-188.1V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V48C0 21.5 21.5 0 48 0h204.1C264.8 0 277 5.1 286 14.1L369.9 98c9 8.9 14.1 21.2 14.1 33.9zm-128-80V128h76.1L256 51.9zM336 464V176H232c-13.3 0-24-10.7-24-24V48H48v416h288z"/></svg>
+                </button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="location.href='ccp-menucuipo.php'">
+                    <span>Atras</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+                </button>
+            </div>
+
 		<form name="form2" method="post" action="">
 			<?php
 				$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";
@@ -2592,7 +2617,7 @@
 										$fuente = $rowProyectos[7];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
-										$uniejecuaux = $rowredglobal[0];
+										$uniejecuaux = $rowProyectos[6];
 
 										if($_POST['tipoentidad'] == 'RS' ){
 
