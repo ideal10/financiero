@@ -2829,9 +2829,9 @@
 											}
 
 											if($rowProyectos[0] > 0){
-												$vigenciagasto[] = 'S';
-											}else{
 												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
 											}
 
 
