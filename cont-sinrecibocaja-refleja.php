@@ -523,7 +523,7 @@
 								for($x=0;$x<count($_POST['dcoding']);$x++)
 								{
 									//***** BUSQUEDA INGRESO ********
-									$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' AND estado='S' AND seccion = '".$_POST['dSeccion'][$x]."' AND cuentapres = '".$_POST['dCuentaPres'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND seccion = '".$_POST['dSeccion'][$x]."' AND estado='S')";
+									$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' AND estado='S' AND seccion = '".$_POST['dSeccion'][$x]."' AND cuentapres LIKE '%".$_POST['dCuentaPres'][$x]."%' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND seccion = '".$_POST['dSeccion'][$x]."' AND estado='S')";
 									$resi=mysqli_query($linkbd, $sqlri);
                                     $rowi=mysqli_fetch_row($resi);
 									//	echo "$sqlri <br>";
