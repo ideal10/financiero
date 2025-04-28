@@ -581,7 +581,7 @@ var app = new Vue({
     
                     if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
 
-                        if ((this.origen == 7) || (this.origen == 1 && this.totalActivos <= this.valor) || (this.origen == 4 && this.totalActivos <= this.valor)) {
+                        if ((this.origen >= 5) || (this.origen == 1 && this.totalActivos <= this.valor) || (this.origen == 4 && this.totalActivos <= this.valor)) {
 
                             Swal.fire({
                                 icon: 'question',
