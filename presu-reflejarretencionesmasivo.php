@@ -163,7 +163,7 @@
 					$linkbd -> set_charset("utf8");
 
 					$totalRetenciones = 0;
-					$sqlrRetenciones = "SELECT TB1.id_retencion, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND TB2.terceros = ''";
+					$sqlrRetenciones = "SELECT TB1.id_retencion, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0) AND TB1.valor > 0";
 					$resRetenciones=mysqli_query($linkbd, $sqlrRetenciones);
 
 					while ($rowRetenciones = mysqli_fetch_row($resRetenciones))
