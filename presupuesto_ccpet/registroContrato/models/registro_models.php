@@ -2,8 +2,11 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ERROR);
     session_start();
-    
+
     class cdpModel extends Mysql {
         private $cedula;
         private $vigencia;
@@ -21,11 +24,11 @@
         /* Read data */
         public function get_cdps() {
             $data = [];
-            $sql = "SELECT consvigencia, fecha, objeto, valor 
-            FROM ccpetcdp 
+            $sql = "SELECT consvigencia, fecha, objeto, valor
+            FROM ccpetcdp
             ORDER BY consvigencia DESC";
             $cdps = $this->select_all($sql);
-    
+
             foreach ($cdps as &$cdp) {
                 if ($this->valida_exist_cdp($cdp["consvigencia"]) == 0) {
                     $dataArray = array(
@@ -125,16 +128,73 @@
             return $acto_adm;
         }
 
-        public function get_data_search() {
-            $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id FROM ccp_registro_contrato WHERE vigencia = '$this->vigencia' ORDER BY codigo DESC";
-            $data = $this->select_all($sql);
+        public function get_data_search($intPaginas,$intPaginaNow,$strCdp,$strContrato,$strBuscar,$strTercero,$strCodigo) {
+            $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id
+            FROM ccp_registro_contrato
+            WHERE vigencia = '$this->vigencia'
+            ORDER BY codigo DESC";
+             $limit ="";
+             $intInicio = ($intPaginaNow-1)*$intPaginas;
+             if($intPaginas != 0){
+                 $limit = " LIMIT $intInicio,$intPaginas";
+             }
+             $sql = "SELECT
+                cab.vigencia,
+                cab.codigo,
+                cab.cdp,
+                cab.contrato,
+                cab.tercero,
+                cab.objeto,
+                cab.valor,
+                cab.estado,
+                cab.id,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+                FROM ccp_registro_contrato cab
+                LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+                WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' AND
+                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato'
+                AND cab.cdp LIKE '$strCdp%' ORDER BY id DESC $limit";
 
+             $sqlTotal = "SELECT
+                cab.vigencia,
+                cab.codigo,
+                cab.cdp,
+                cab.contrato,
+                cab.tercero,
+                cab.objeto,
+                cab.valor,
+                cab.estado,
+                cab.id,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+                FROM ccp_registro_contrato cab
+                LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+                WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' AND
+                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato'
+                AND cab.cdp LIKE '$strCdp%' ORDER BY id DESC";
+
+             $requestFull = $this->select_all($sqlTotal);
+             $totalRecords = count($requestFull);
+             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+             $totalPages = $totalPages == 0 ? 1 : $totalPages;
+             $data = $this->select_all($sql);
+
+             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+             if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
+             }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
             foreach ($data as &$d) {
                 $d["acto_adm"] = $this->get_acto_adm($d["cdp"]);
                 $d["beneficiario"] = getNombreTercero($d["tercero"]);
             }
 
-            return $data;
+            $arrResponse = array(
+                "data"=>$data,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "full_data"=>$requestFull,
+                "total_records"=>$totalRecords,
+            );
+            return $arrResponse;
         }
 
         public function get_data_edit($id) {
@@ -157,7 +217,7 @@
 
             return $data;
         }
-        
+
         public function get_data_edit_det($codigo) {
             $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
             $data = $this->select_all($sql);
@@ -202,19 +262,19 @@
 
         private function insert_items($items, $consecutivo) {
             $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
-            
+
             foreach ($items as $item) {
                 $data = [
-                    $consecutivo, 
+                    $consecutivo,
                     $item["descripcion"],
                     $item["unidad"],
                     $item["cantidad"],
                     $item["valor"],
                     $item["subtotal"]
-                ];    
-    
+                ];
+
                 $this->insert($sql, $data);
-            }            
+            }
         }
 
         private function create_auditoria(string $accion, int $consecutivo) {
@@ -229,7 +289,7 @@
             $sql_consecutivo = "SELECT codigo FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql_consecutivo);
             $consecutivo = $data["codigo"];
-            
+
             $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE id = $id";
             $result = $this->update($sql, ["N"]);
             $this->create_auditoria("Anular", $consecutivo);
@@ -237,6 +297,6 @@
         }
 
         /* Delate data */
-       
+
     }
 ?>

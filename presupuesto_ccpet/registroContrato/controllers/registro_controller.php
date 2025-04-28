@@ -6,14 +6,14 @@
     class registroController extends cdpModel {
         /* crear */
         public function get() {
-            
+
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "cdps" => $this->get_cdps(),
                     "areas" => $this->get_areas(),
                     "terceros" => getTerceros()
                 );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -24,7 +24,7 @@
                 $arrResponse = array(
                     "dataSolicitud" => $this->get_data_solicitud($cdp)
                 );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -35,7 +35,7 @@
                 $arrResponse = array(
                     "bancos" => $this->get_bancos($documento)
                 );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -72,8 +72,8 @@
                         "msg" => "Error en guardado!"
                     );
                 }
-                
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -81,10 +81,15 @@
         /* buscar */
         public function search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
-                    "arrSearch" => $this->get_data_search()
-                );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strCodigo = strClean($_POST['codigo']);
+                $strCdp = strClean($_POST['cdp']);
+                $strContrato = strClean($_POST['contrato']);
+                $strTercero = strClean($_POST['tercero']);
+                $arrResponse = $this->get_data_search($intPaginas,$intPaginaNow,$strCdp,$strContrato,$strBuscar,$strTercero,$strCodigo);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -105,7 +110,7 @@
                     );
                 }
 
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -122,7 +127,7 @@
                     "arrDet" => $dataDet,
                     "arrIds" => $this->get_consecutivos()
                 );
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
