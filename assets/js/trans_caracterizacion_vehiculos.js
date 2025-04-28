@@ -11,6 +11,9 @@ var app = new Vue({
             strBuscar:"",
             strResultados:0,
             arrConsecutivos:[],
+            selectEstado:"",
+            arrEstados:[],
+            intTotalResultados:0,
             txtEstado:"",
             opcion:0,
             arrTipos:[],
@@ -32,18 +35,18 @@ var app = new Vue({
             intTotalBotones:1,
             selectPorPagina:25,
             arrOpciones:{
-                1:"trans-caracterizacion-servicio-editar",
-                2:"trans-caracterizacion-clase-editar",
-                3:"trans-caracterizacion-combustible-editar",
-                4:"trans-caracterizacion-cilindraje-editar",
-                5:"trans-caracterizacion-publico-editar",
-                6:"trans-caracterizacion-ocupantes-editar",
-                7:"trans-caracterizacion-capacidad-editar",
-                8:"trans-caracterizacion-potencia-editar",
-                9:"trans-caracterizacion-marca-editar",
-                10:"trans-caracterizacion-color-editar",
-                11:"trans-caracterizacion-linea-editar",
-                12:"trans-caracterizacion-carroceria-editar",
+                1:base_url+"/TransCaracterizacionVehiculos/editarServicio",
+                2:base_url+"/TransCaracterizacionVehiculos/editarClase",
+                3:base_url+"/TransCaracterizacionVehiculos/editarCombustible",
+                4:base_url+"/TransCaracterizacionVehiculos/editarCilindraje",
+                5:base_url+"/TransCaracterizacionVehiculos/editarPublico",
+                6:base_url+"/TransCaracterizacionVehiculos/editarOcupantes",
+                7:base_url+"/TransCaracterizacionVehiculos/editarCapacidad",
+                8:base_url+"/TransCaracterizacionVehiculos/editarPotencia",
+                9:base_url+"/TransCaracterizacionVehiculos/editarMarca",
+                10:base_url+"/TransCaracterizacionVehiculos/editarColor",
+                11:base_url+"/TransCaracterizacionVehiculos/editarLinea",
+                12:base_url+"/TransCaracterizacionVehiculos/editarCarroceria",
             }
         }
     },
@@ -69,15 +72,17 @@ var app = new Vue({
             this.arrTipos = objData.tipos;
             this.arrClases = objData.clases;
             this.arrMarcas = objData.marcas;
+            this.arrLineas = objData.lineas;
         },
         getEdit:async function(){
             if(this.opcion == 11 || this.opcion == 9){
                 await this.getData();
             }
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
+            formData.append("opcion",this.opcion);
             const response = await fetch(base_url+"/TransCaracterizacionVehiculos/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -129,6 +134,7 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
             this.getBotones();
         },
         getBotones:function(){
@@ -181,7 +187,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=app.arrOpciones[app.opcion]+'?id='+objData.id;
+                                window.location.href=app.arrOpciones[app.opcion]+'/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -207,7 +213,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.id);
-                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    formData.append("estado",item.estado.caracter =='S' ? 'N' : 'S');
                     formData.append("opcion",app.opcion);
                     const response = await fetch(base_url+"/TransCaracterizacionVehiculos/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
@@ -231,7 +237,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=app.arrOpciones[app.opcion]+'?id='+id;
+           window.location.href=app.arrOpciones[app.opcion]+'/'+id;
         },
     },
 })

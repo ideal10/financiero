@@ -30,6 +30,11 @@
             $request = $this->select_all($sql);
             return $request;
         }
+        public function selectLineas(){
+            $sql = "SELECT * FROM trans_caracterizacion_linea WHERE estado = 'S' ORDER BY nombre";
+            $request = $this->select_all($sql);
+            return $request;
+        }
         public function selectSearch( $strTabla, $intTipoOpcion, $intPaginas, $intPaginaNow, $strBuscar, $intClase, $intMarca,$intTipo,$intLinea){
             $this->strTabla = $strTabla;
             $this->intPaginas = $intPaginas;
@@ -95,11 +100,21 @@
             $request = $this->select_all($sql);
             $total =count($request);
 
-            for ($i=0; $i < $total; $i++) { $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;}
+            for ($i=0; $i < $total; $i++) {
+                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+                $request[$i]['estado'] = getEstado($request[$i]['estado']);
+            }
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
             if ($startPage + CANT_BTNS - 1 > $totalPages) {$startPage = max(1, $totalPages - CANT_BTNS + 1);}
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "total_records"=>$totalRecords,
+                "estados"=>getFiltroEstados($this->strTabla)
+            );
             return $arrResponse;
         }
         public function insertData(string $strNombre,string $strTabla,string $intMarca,string $intClase,string $intTipo){
