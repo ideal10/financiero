@@ -115,12 +115,12 @@
                                 </select>
                             </div>
 
-                            <div class="form-control" v-show="origen >= 5">
+                            <div class="form-control" v-show="origen <= 4">
                                 <label class="form-label m-0" for="">Documento<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="documento" @dblclick="buscarDocumentos" readonly>
                             </div>
                             
-                            <div class="form-control" v-show="origen != 7">
+                            <div class="form-control" v-show="origen <= 4">
                                 <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center" v-model="formatonumero(valor)" readonly>
                             </div>
