@@ -274,7 +274,7 @@
                 $opcion = $partsRubro[3];
             }
 
-            $sqlrInsert = "INSERT INTO rubros_cuentasing(rubro, cuenta, fuente, seccion_presupuestal, user, fecha, opcion) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."','".trim($seccion)."', '".trim($fuente)."', '".$user."', '".$fecha_mod."', '".$opcion."')";
+            $sqlrInsert = "INSERT INTO rubros_cuentasing(rubro, cuenta, fuente, seccion_presupuestal, user, fecha, opcion) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($fuente)."', '".trim($seccion)."', '".$user."', '".$fecha_mod."', '".$opcion."')";
             mysqli_query($linkbd, $sqlrInsert);
 
         }
