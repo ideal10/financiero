@@ -396,7 +396,7 @@
 			</div>
 		</div>
 
-        <script type="module" src="./presupuesto_ccpet/reportes/ccp-parametrizacionIngresoCuipo.js"></script>
+        <script type="module" src="./presupuesto_ccpet/reportes/ccp-parametrizacionIngresoCuipo.js?<?= date('d_m_Y_h_i_s');?>"></script>
         <script src="Librerias/vue/axios.min.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
