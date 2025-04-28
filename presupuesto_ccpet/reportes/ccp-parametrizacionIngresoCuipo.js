@@ -100,16 +100,18 @@ const app = Vue.createApp({
         },
 
         cargarSecPresup: async function(){
-			await axios.post('vue/presupuesto_ccp/ccp-reportecuipo.php?buscar=secpresu')
+			await axios.post(URL + '?action=secpresu')
 			.then(
 				(response)=>{
+                    console.log(response.data);
 					this.SecPresup =  response.data.Secpre;
-					let idSecPresu = response.data.Secpre.length;
-					for(var x = 0; x < idSecPresu; x++){
-						if(response.data.Secpre[x][4] == 'IN'){
-							this.SecPresupuestal = response.data.Secpre[x][0];
-						}
-					}
+                    
+					/* let idSecPresu = response.data.Secpre.length; */
+					/* for(var x = 0; x < idSecPresu; x++){ */
+						/* if(response.data.Secpre[x][4] == 'IN'){ */
+							this.SecPresupuestal = response.data.Secpre[0][0];
+						/* } */
+					/* } */
 				}
 
 			);

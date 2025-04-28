@@ -281,6 +281,17 @@
         $out['insertaBien'] = true;
     }
 
+    if($action == 'secpresu'){
+        $Secpre = [];
+        $sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($Secpre, $row);
+        }
+        $out['Secpre'] = $Secpre;
+
+    }
+
 
     header("Content-type: application/json");
     echo json_encode($out);
