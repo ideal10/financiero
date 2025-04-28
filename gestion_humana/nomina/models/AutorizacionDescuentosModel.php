@@ -32,31 +32,22 @@
             $this->strModoPago = $strModoPago;
             $this->strVariableRetencion = $strVariableRetencion;
             $this->strTercero = $strTercero;
-            $sql = "SELECT * FROM humretenempleados WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-            $request = $this->select_all($sql);
-            $return ="";
-            if(empty($request)){
-                $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-                estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[
-                    $this->strDescripcion,
-                    $this->strVariableRetencion,
-                    $this->strFecha,
-                    $this->strTercero,
-                    $this->intValorDeuda,
-                    $this->intCuotas,
-                    "S",
-                    $this->intContrato,
-                    $this->strModoPago,
-                    "H",
-                    "01"
-                ]);
-                $return = $request;
-            }else{
-                $return ="existe";
-            }
-
-            return $return;
+            $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
+            estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $request = $this->insert($sql,[
+                $this->strDescripcion,
+                $this->strVariableRetencion,
+                $this->strFecha,
+                $this->strTercero,
+                $this->intValorDeuda,
+                $this->intCuotas,
+                "S",
+                $this->intContrato,
+                $this->strModoPago,
+                "H",
+                "01"
+            ]);
+            return $request;
         }
         public function insertDet(int $intConsecutivo,array $data){
             $this->intConsecutivo = $intConsecutivo;
