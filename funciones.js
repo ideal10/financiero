@@ -59,6 +59,44 @@ function buscaNombreRubros(arrRubros = [], arrNombres = []){
     return rubrosConNombre;
 }
 
+/* Buesca nombre de cuentas ccpet y fuentes, 
+// arrRubros => es el array de rubros (ccpet-fuente), sin nombre.
+//arrNombresRubro => nombre de cuentas.
+*/
+
+function buscaNombreRubrosIng(arrRubros = [], arrNombres = []){
+    
+    const rubrosConNombre = arrRubros.map((element) => {
+        let partesRubro = typeof element == 'string' ? element.split('_') : element[0].split('_');
+        let rubro = [];
+        /* let fuente = []; */
+        let nombreRubro = '';
+        let tamPartes = partesRubro.length;
+        for(let i = 0; i < tamPartes; i++){
+            if(arrNombres.length > 0){
+                rubro = arrNombres.find( e => e[0] == partesRubro[i]);
+            }
+            rubro = rubro == undefined ? ['0','NO EXISTE'] : rubro
+
+            nombreRubro += i == tamPartes-1 ? rubro[1] : rubro[1]+'-' 
+        }
+        
+        /* if(arrNombresFuente.length > 0){
+            fuente = arrNombresFuente.find( e => e[0] == partesRubro[1]);
+        } */
+        /* rubro = rubro == undefined ? 'NO EXISTE' : rubro
+        fuente = fuente == undefined ? 'NO EXISTE' : fuente */
+        let elementRubro = typeof element == 'string' ? element : element[0];
+        return  { 
+                    0: elementRubro, 
+                    1: nombreRubro,
+                    2: 'C'
+                }
+    })
+    
+    return rubrosConNombre;
+}
+
 
 //funcion para filtrar en un array de objetos (BUSCADORES)
 function filtroEnArrayDeObjetos({data: data, text: text}){
@@ -130,4 +168,4 @@ function divideRubro(rubro){
 }
 
 
-export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos, traeParametros, divideRubro};
+export {ordenarArbol, buscaNombreRubros, buscaNombreRubrosIng, filtroEnArrayDeObjetos, traeParametros, divideRubro};
