@@ -763,7 +763,7 @@
 												{
 													case '21': case '20': //***  VALOR PREDIAL
 													{
-														$valorcred=$row[4]*$row[5]/100;
+														$valorcred=$row[4]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -797,7 +797,7 @@
 													}break;
 													case '24': case '25':
 													{
-														$valorcred=$row[8]*$row[5]/100;
+														$valorcred=$row[8]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -814,7 +814,7 @@
 													}break;
 													case '26': case '27':
 													{
-														$valorcred=$row[6]*$row[5]/100;
+														$valorcred=$row[6]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -856,7 +856,7 @@
 
 
 
-														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$row[5]/100;
+														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -875,7 +875,7 @@
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
-														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$row[5]/100;
+														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -895,7 +895,7 @@
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
-															$siAlumbrado = $rowDesc['val_alumbrado']*$row[5]/100;
+															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
 
                                                             if($row[11] != '' && $row[11] != null){
                                                                 $seccion_presupuestal = $row[11];
@@ -916,7 +916,7 @@
                                                         $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
                                                         while ($rowDesc =mysqli_fetch_assoc($resDesc))
                                                         {
-                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$row[5]/100;
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
 
                                                             if($row[11] != '' && $row[11] != null){
                                                                 $seccion_presupuestal = $row[11];
@@ -961,7 +961,7 @@
 													//IMPUESTO PREDIAL
 													case '22': case '23':
 													{
-														$valorcred=$row[4]*$row[5]/100;
+														$valorcred=$row[4]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -983,7 +983,7 @@
 													//IMPUEST SOBRETASA AMBIENTAL
 													case '24': case '25': //***
 													{
-														$valorcred=$row[8]*$row[5]/100;
+														$valorcred=$row[8]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -999,7 +999,7 @@
 													//IMPUESTO SOBRETASA BOMBERIL
 													case '26': case '27':
 													{
-														$valorcred=$row[6]*$row[5]/100;
+														$valorcred=$row[6]*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -1019,7 +1019,7 @@
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
-														$valorcred=($row[5]-$rowcDescIntPredial[0])*$row[5]/100;
+														$valorcred=($row[5]-$rowcDescIntPredial[0])*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -1038,7 +1038,7 @@
                                                         $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
-														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$row[5]/100;
+														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -1058,7 +1058,7 @@
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
-														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$row[5]/100;
+														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
 
                                                         if($row[11] != '' && $row[11] != null){
                                                             $seccion_presupuestal = $row[11];
@@ -1077,7 +1077,7 @@
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
-															$siAlumbrado = $rowDesc['val_alumbrado']*$row[5]/100;
+															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
 
                                                             if($row[11] != '' && $row[11] != null){
                                                                 $seccion_presupuestal = $row[11];
@@ -1100,7 +1100,7 @@
                                                         $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
                                                         while ($rowDesc =mysqli_fetch_assoc($resDesc))
                                                         {
-                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$row[5]/100;
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
 
                                                             if($row[11] != '' && $row[11] != null){
                                                                 $seccion_presupuestal = $row[11];
