@@ -744,7 +744,7 @@
 												$codigoIng = '01';
 											}
 
-                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
                                             $count = mysqli_num_rows($res2);
 
@@ -944,7 +944,7 @@
 												$codigoIng = '02';
 											}
 
-                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
                                             $count = mysqli_num_rows($res2);
 
