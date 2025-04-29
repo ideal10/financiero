@@ -390,7 +390,7 @@
 					echo "<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>";
 
 					switch ($_POST['reporte']){
-						//PROGRAMACIÓN DE INGRESOS
+						//PROGRAMACION DE INGRESOS
 						case 1:{
 							$numid = $c = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
@@ -610,14 +610,23 @@
 										}
 
 									}else{
-                                        $sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
-										$ressector = mysqli_query($linkbd,$sqlsector);
-										$rowsector = mysqli_fetch_row($ressector);
-										if($rowsector[0] == ''){
-											$nomsector = 0;
-										}else{
-											$nomsector = $rowsector[0];
-										}
+
+                                        $sqlrDetalleSec = "SELECT cuenta FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND cuenta IS NOT NULL AND opcion = 2";
+                                        $resrDetalleSec = mysqli_query($linkmulti,$sqlrDetalleSec);
+                                        $rowrDetalleSec = mysqli_fetch_row($resrDetalleSec);
+                                        if($rowrDetalleSec[0] != ''){
+                                            $nomsector = $rowrDetalleSec[0];
+                                        }else{
+
+                                            $sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+                                            $ressector = mysqli_query($linkbd,$sqlsector);
+                                            $rowsector = mysqli_fetch_row($ressector);
+                                            if($rowsector[0] == ''){
+                                                $nomsector = 0;
+                                            }else{
+                                                $nomsector = $rowsector[0];
+                                            }
+                                        }
 										$numid++;
 										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
@@ -1025,17 +1034,26 @@
 									else{
 										$numid++;
 										$c++;
+
 										$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta LIKE '$rowcta[0]%' AND estado='W'";
 										$resnormas = mysqli_query($linkmulti,$sqlnormas);
 										$rownormas = mysqli_fetch_row($resnormas);
-										$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
-										$ressector = mysqli_query($linkbd,$sqlsector);
-										$rowsector = mysqli_fetch_row($ressector);
-										if($rowsector[0] == ''){
-											$nomsector = 0;
-										}else{
-											$nomsector = $rowsector[0];
-										}
+
+                                        $sqlrDetalleSec = "SELECT cuenta FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND cuenta IS NOT NULL AND opcion = 2";
+                                        $resrDetalleSec = mysqli_query($linkmulti,$sqlrDetalleSec);
+                                        $rowrDetalleSec = mysqli_fetch_row($resrDetalleSec);
+                                        if($rowrDetalleSec[0] != ''){
+                                            $nomsector = $rowrDetalleSec[0];
+                                        }else{
+                                            $sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+                                            $ressector = mysqli_query($linkbd,$sqlsector);
+                                            $rowsector = mysqli_fetch_row($ressector);
+                                            if($rowsector[0] == ''){
+                                                $nomsector = 0;
+                                            }else{
+                                                $nomsector = $rowsector[0];
+                                            }
+                                        }
 										//RECIBOS DE CAJA
 										{
 											$cx = 0;
@@ -1061,10 +1079,34 @@
 												$auxcpc = trim($rowreccaja[2]);
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
-												$varnorma1[] = $rownormas[0];
+
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowreccaja[1]%' AND seccion_presupuestal LIKE '$rowreccaja[4]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
+												/* $varnorma1[] = $rownormas[0];
 												$varnorma2[] = $rownormas[1];
 												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+												$varnorma4[] = $rownormas[3]; */
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreccaja[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowreccaja[1] != ''){
@@ -1127,10 +1169,29 @@
 												$auxcpc = trim($rowsinreccaja[2]);
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsinreccaja[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowsinreccaja[1] != ''){
@@ -1249,10 +1310,29 @@
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
 												$varcpc[] = 'NO APLICA';
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rownotasban[2]%' AND seccion_presupuestal LIKE '$rownotasban[3]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
 												else {$valdestiesp[] = 0;}
 												if(trim($rownotasban[2]) == ''){
@@ -1312,10 +1392,29 @@
 												$auxcpc = trim($rowrecatrans[2]);
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowrecatrans[1]%' AND seccion_presupuestal LIKE '$rowrecatrans[6]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrecatrans[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowrecatrans[1] != ''){
@@ -1383,10 +1482,30 @@
 												$auxcpc = trim($rowretencionE[2]);
 												if($auxcpc!=''){$varcpc[] = $auxcpc;}
 												else {$varcpc[]='NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionE[1]%' AND seccion_presupuestal LIKE '$rowretencionE[4]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
+												
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionE[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowretencionE[1] != ''){
@@ -1447,10 +1566,30 @@
 												$auxcpc = trim($rowretencionE[2]);
 												if($auxcpc!=''){$varcpc[] = $auxcpc;}
 												else {$varcpc[]='NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionE[1]%' AND seccion_presupuestal LIKE '$rowretencionE[4]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
+												
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionE[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowretencionE[1] != ''){
@@ -1511,10 +1650,29 @@
 												$auxcpc = trim($rowretencionO[2]);
 												if($auxcpc!=''){$varcpc[] = $auxcpc;}
 												else {$varcpc[]='NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionO[1]%' AND seccion_presupuestal LIKE '$rowretencionO[5]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionO[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowretencionO[1] != ''){
@@ -1575,6 +1733,7 @@
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
 												$varcpc[] = 'NO APLICA';
+                                                
 												$varnorma1[] = $rownormas[0];
 												$varnorma2[] = $rownormas[1];
 												$varnorma3[] = $rownormas[2];
@@ -1805,10 +1964,30 @@
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
 												$varcpc[] = 'NO APLICA';
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
+                                                $sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowavit[1]%' AND seccion_presupuestal LIKE '$rowavit[3]%' AND cuenta IS NOT NULL AND opcion != 2";
+                                                $resrNormaIng = mysqli_query($linkmulti,$sqlrNormaIng);
+                                                $countNormaIng = mysqli_num_rows($resrNormaIng);
+                                                while($rowrNormaIng = mysqli_fetch_row($resrNormaIng)){
+                                                    switch($rowrNormaIng[1]){
+                                                        case 3:
+                                                            $varnorma1[] = 'SI';
+                                                            $varnorma2[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 5:
+                                                            $varnorma3[] = $rowrNormaIng[0];
+                                                        break;
+                                                        case 6:
+                                                            $varnorma4[] = $rowrNormaIng[0];
+                                                        break;
+                                                    }
+                                                }
+                                                if($countNormaIng == 0){
+                                                    $varnorma1[] = $rownormas[0];
+                                                    $varnorma2[] = $rownormas[1];
+                                                    $varnorma3[] = $rownormas[2];
+                                                    $varnorma4[] = $rownormas[3];
+                                                }
+												
 												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowavit[0]);}
 												else {$valdestiesp[] = 0;}
 												if($rowavit[1] != ''){
@@ -2088,12 +2267,15 @@
 							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
+                                $tiponorma = "";
+                                $rowver[5] = $rowver[5] == "" ? 0 : $rowver[5];
 								switch ($rowver[5]){
-									case "0":	$tiponorma = "No Aplica"; break;
-									case "1":	$tiponorma = "Decreto"; break;
-									case "2":	$tiponorma = "Acuerdo"; break;
-									case "3":	$tiponorma = "Ordenanza"; break;
-									case "4":	$tiponorma = "Resolución";
+									case "0":	$tiponorma = $rowver[5]." No Aplica"; break;
+									case "1":	$tiponorma = $rowver[5]." Decreto"; break;
+									case "2":	$tiponorma = $rowver[5]." Acuerdo"; break;
+									case "3":	$tiponorma = $rowver[5]." Ordenanza"; break;
+									case "4":	$tiponorma = $rowver[5]." Resolución";
+									case "5":	$tiponorma = $rowver[5]." Ley";
 								}
 								$fechapartes = explode('-', $rowver[7]);
 								$fechainforme = "$fechapartes[2]-$fechapartes[1]-$fechapartes[0]";
@@ -2148,6 +2330,7 @@
 										<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
 									</tr>";
 								}elseif($_POST['tipoentidad'] == 'RG' ){
+                                    $rowver[8] = 0;
 									echo "
 									<tr class=$iter >
 										<td class='titulos2'>
@@ -2270,7 +2453,8 @@
 									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$valornumnorma.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
 								}
 								//fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$valornumnorma.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$valornumnorma."\t0\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$valornumnorma."\t".$rowver[5]."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+
 								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$caltotal5."\r\n");
 								fputs($Descriptor5, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".round($rowver[8],2)."\r\n");
@@ -2646,9 +2830,9 @@
 											}
 
 											if($rowProyectos[0] > 0){
-												$vigenciagasto[] = 'S';
-											}else{
 												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
 											}
 
 
