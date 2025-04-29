@@ -3052,7 +3052,7 @@
                                         }
 
                                         if($detsectorial == '' || $detsectorial == '0'){
-                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowProyectos[4]' AND vigencia = '$vigusu'";
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowProyectos[3]' AND vigencia = '$vigusu'";
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
