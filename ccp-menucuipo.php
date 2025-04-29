@@ -47,7 +47,7 @@
 						<ol id="lista2">
 							<li class='mgbt3' onClick="location.href='ccp-parametrizaringresoscuipo.php'">Parametrizar Ingresos</li>
 							<li class='mgbt3' onClick="location.href='ccp-parametrizacionIngresoCuipo.php'">Parametrizar Ingresos (NUEVO)</li>
-                            <li class='mgbt3' onClick="location.href='ccp-homologardetallesectorialprogastos.php'">Detalle sectorial Programaci&oacute;n gastos</li>
+                            <li class='mgbt3' onClick="location.href='ccp-homologardetallesectorialprogastos.php'">Sectorial gastos</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorial.php'">Detalle sectorial Ejecuci&oacute;n gastos</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingsgr.php'">Parametrizar, Programaci&oacute;n de ingresos SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingejecusgr.php'">Parametrizar, Ejecuci&oacute;n de ingresos SGR</li>
