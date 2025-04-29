@@ -386,7 +386,6 @@ var app = new Vue({
                 && this.cuentaContable != '' 
                 && this.cuenta != '' 
                 && this.ccDestino != ''
-                && this.codunspsc != ''
                 && this.cuentaContableArticulo != ''
             ) {
               
