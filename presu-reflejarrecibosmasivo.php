@@ -765,8 +765,8 @@
 													{
 														$valorcred=$row[4]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -799,8 +799,8 @@
 													{
 														$valorcred=$row[8]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -816,8 +816,8 @@
 													{
 														$valorcred=$row[6]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -838,8 +838,8 @@
 
 														$valorcred=$row[5]-$rowcDescIntPredial[0];
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -858,8 +858,8 @@
 
 														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -877,8 +877,8 @@
 
 														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -897,8 +897,8 @@
 														{
 															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
 
-                                                            if($row[11] != '' && $row[11] != null){
-                                                                $seccion_presupuestal = $row[11];
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
                                                             }
 														}
 														if($siAlumbrado>0)
@@ -918,8 +918,8 @@
                                                         {
                                                             $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
 
-                                                            if($row[11] != '' && $row[11] != null){
-                                                                $seccion_presupuestal = $row[11];
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
                                                             }
                                                         }
                                                         if($cobroPapeleria>0)
@@ -963,8 +963,8 @@
 													{
 														$valorcred=$row[4]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -985,8 +985,8 @@
 													{
 														$valorcred=$row[8]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -1001,8 +1001,8 @@
 													{
 														$valorcred=$row[6]*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -1021,8 +1021,8 @@
 
 														$valorcred=($row[5]-$rowcDescIntPredial[0])*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -1040,8 +1040,8 @@
 
 														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 
 														if($valorcred>0)
@@ -1060,8 +1060,8 @@
 
 														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
 
-                                                        if($row[11] != '' && $row[11] != null){
-                                                            $seccion_presupuestal = $row[11];
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
                                                         }
 														if($valorcred>0)
 														{
@@ -1079,8 +1079,8 @@
 														{
 															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
 
-                                                            if($row[11] != '' && $row[11] != null){
-                                                                $seccion_presupuestal = $row[11];
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
                                                             }
 														}
 														if($siAlumbrado>0)
@@ -1102,8 +1102,8 @@
                                                         {
                                                             $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
 
-                                                            if($row[11] != '' && $row[11] != null){
-                                                                $seccion_presupuestal = $row[11];
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
                                                             }
                                                         }
                                                         if($cobroPapeleria>0)
@@ -1583,6 +1583,8 @@
 												$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 												$rowSec = mysqli_fetch_row($respSec);
 
+                                                $rowSec[0] = $rowi[11] != '' && $rowi[11] != null ? $rowi[11] : $rowSec[0];
+
 												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$consec,$vi,'$vigusu','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
 												mysqli_query($linkbd_v7, $sqlr);
 												$sqlr="";
@@ -1594,6 +1596,8 @@
 												$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
 												$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 												$rowSec = mysqli_fetch_row($respSec);
+
+                                                $rowSec[0] = $rowi[11] != '' && $rowi[11] != null ? $rowi[11] : $rowSec[0];
 
 												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$consec,$vi,'$vigusu','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
 												mysqli_query($linkbd_v7, $sqlr);
