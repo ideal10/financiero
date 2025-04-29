@@ -137,7 +137,7 @@
                                         <div class="d-flex">
                                             <div class="form-control">
                                                 <label class="form-label">Cargo <span class="text-danger fw-bolder">*</span>:</label>
-                                                <input type="text" class="bg-warning cursor-pointer" :value="objCargo.nombre" @dblclick="isModalCargo=true;getSearch(1,'cargos');" >
+                                                <input type="text" class="bg-warning cursor-pointer" :value="objCargo.nombre" @dblclick="isModalCargo=true;getSearch(1,'cargos');terceroType=1;" >
                                             </div>
                                             <div class="form-control w-25">
                                                 <label class="form-label">Escala</label>
@@ -161,7 +161,7 @@
                                     <div class="form-control">
                                         <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=1">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="terceroType=1;getSearch(1,'terceros',objTercero.cedulanit);" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=1">
                                             <input type="text" v-model="objTercero.nombre" disabled>
                                         </div>
                                     </div>
@@ -366,7 +366,7 @@
                                     <div class="form-control">
                                         <label class="form-label">EPS <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objEps.codigo" @change="getSearch(1,'terceros',objTercero.codigo)" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=2">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objEps.cedulanit" @change="getSearch(1,'terceros',objEps.cedulanit);terceroType=2;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=2">
                                             <input type="text" v-model="objEps.nombre" disabled>
                                         </div>
                                     </div>
@@ -379,7 +379,7 @@
                                     <div class="form-control">
                                         <label class="form-label">ARL <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objArl.codigo" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=3">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objArl.cedulanit" @change="getSearch(1,'terceros',objArl.cedulanit);terceroType=3;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=3">
                                             <input type="text" v-model="objArl.nombre" disabled>
                                         </div>
                                     </div>
@@ -392,7 +392,7 @@
                                     <div class="form-control">
                                         <label class="form-label">AFP <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objAfp.codigo" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=4">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objAfp.cedulanit" @change="getSearch(1,'terceros',objAfp.cedulanit);terceroType=4;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=4">
                                             <input type="text" v-model="objAfp.nombre" disabled>
                                         </div>
                                     </div>
@@ -405,7 +405,7 @@
                                     <div class="form-control">
                                         <label class="form-label">Fondo de censantías <span class="text-danger fw-bolder">*</span>:</label>
                                         <div class="d-flex">
-                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFondo.codigo" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=5">
+                                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFondo.cedulanit" @change="getSearch(1,'terceros',objFondo.cedulanit);terceroType=5;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=5">
                                             <input type="text" v-model="objFondo.nombre" disabled>
                                         </div>
                                     </div>

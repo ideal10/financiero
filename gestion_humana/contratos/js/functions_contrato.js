@@ -194,7 +194,6 @@ var app = new Vue({
             if(objData.status){
                 await this.getProyectos();
                 const data = objData.data;
-                const arrTerceros = objData.terceros;
                 this.arrCentros = objData.centros;
                 this.arrSecciones = objData.secciones;
                 this.arrUnidades = objData.unidades;
@@ -217,8 +216,17 @@ var app = new Vue({
                 this.selectBancos = data.banco;
                 this.selectJornada = data.jornada.jornada;
                 this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc,cuentas:data.cuentas};
-                this.getSearch(1,"terceros",data.tercero);
-                this.getSearch(1,"cargos",data.cedulanit);
+                this.terceroType=1;
+                await this.getSearch(1,"terceros",data.tercero);
+                await this.getSearch(1,"cargos",data.cedulanit);
+                this.terceroType=2;
+                await this.getSearch(1,"terceros",data.seguridad.tercero_eps);
+                this.terceroType=3;
+                await this.getSearch(1,"terceros",data.seguridad.tercero_arl);
+                this.terceroType=4;
+                await this.getSearch(1,"terceros",data.seguridad.tercero_afp);
+                this.terceroType=5;
+                await this.getSearch(1,"terceros",data.seguridad.tercero_fondo);
                 this.txtJornadaLvInicio = data.jornada.horario.inicio;
                 this.txtJornadaLvFinal = data.jornada.horario.final;
                 this.txtJornadaLsInicio = data.jornada.horario.inicio_sabado;
@@ -253,10 +261,7 @@ var app = new Vue({
                 this.selectRiesgo = data.seguridad.riesgo_id;
                 this.txtParaPensionFuncionario = parseFloat(data.seguridad.pension);
                 this.txtParaSaludFuncionario = parseFloat(data.seguridad.salud);
-                this.objEps = JSON.parse(JSON.stringify([...arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_eps)][0]));
-                this.objArl = JSON.parse(JSON.stringify([...arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_arl)][0]));
-                this.objAfp = JSON.parse(JSON.stringify([...arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_afp)][0]));
-                this.objFondo = JSON.parse(JSON.stringify([...arrTerceros.filter(e=>e.codigo == data.seguridad.tercero_fondo)][0]));
+
                 this.txtFechaEps = data.seguridad.fecha_eps;
                 this.txtFechaArl = data.seguridad.fecha_arl;
                 this.txtFechaAfp = data.seguridad.fecha_afp;
@@ -291,7 +296,18 @@ var app = new Vue({
                 if(this.arrData.length > 0){
                     let data = this.arrData[0];
                     data.codigo = data.cedulanit;
-                    this.objTercero = data;
+                    console.log(this.terceroType);
+                    if(this.terceroType==1){
+                        this.objTercero = data;
+                    }else if(this.terceroType==2){
+                        this.objEps = data;
+                    }else if(this.terceroType==3){
+                        this.objArl = data;
+                    }else if(this.terceroType==4){
+                        this.objAfp = data;
+                    }else if(this.terceroType==5){
+                        this.objFondo = data;
+                    }
                 }else{this.objTercero = {nombre:"",codigo:""}}
             }else if(tipoBusqueda == "cargos" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
@@ -532,7 +548,6 @@ var app = new Vue({
         changeUnidad:function(type="unidad"){
             if(type=="seccion"){
                 this.selectCentro = -1;
-                console.log(this.selectSeccion);
                 this.arrCentrosCopy = [...this.arrCentros.filter(e=>e.seccion == app.selectSeccion)];
             }else{
                 this.arrSeccionesCopy = [...this.arrSecciones.filter(e=>e.unidad == app.selectUnidad)];

@@ -171,7 +171,6 @@
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>getConsecutivos("hum_contratos","id"),
-                        "terceros"=>getTerceros(),
                         "unidades"=>$this->selectUnidades(),
                         "secciones"=>$this->selecSecciones(),
                         "periodos"=>$this->selectPeriodos(),
