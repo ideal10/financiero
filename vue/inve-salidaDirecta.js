@@ -381,7 +381,6 @@ var app = new Vue({
 
             if (this.articulo2 != '' 
                 && this.nombreArticulo != ''
-                && this.unidadMedida != '' 
                 && this.cantidadBodega 
                 && this.cantidadSalida != '' 
                 && this.cuentaContable != '' 
