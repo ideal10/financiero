@@ -3051,6 +3051,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowProyectos[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE indicador LIKE '$sectorProyecto%' AND fuente = '$fuente' AND id_pin = '$rowrPro[0]' AND indicador = '$programatico2'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3142,6 +3153,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE indicador LIKE '$sectorProyecto%' AND fuente = '$fuente' AND id_pin = '$rowrPro[0]' AND indicador = '$programatico2'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3230,6 +3252,17 @@
                                             $detsectorial = 0;
                                         }else{
                                             $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE indicador LIKE '$sectorProyecto%' AND fuente = '$fuente' AND id_pin = '$rowrPro[0]' AND indicador = '$programatico2'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
                                         }
 
                                         $sectorial[] = $detsectorial;
@@ -3325,6 +3358,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE indicador LIKE '$sectorProyecto%' AND fuente = '$fuente' AND id_pin = '$rowrPro[0]' AND indicador = '$programatico2'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3413,6 +3457,17 @@
                                             $detsectorial = 0;
                                         }else{
                                             $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE indicador LIKE '$sectorProyecto%' AND fuente = '$fuente' AND id_pin = '$rowrPro[0]' AND indicador = '$programatico2'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
                                         }
 
                                         $sectorial[] = $detsectorial;
