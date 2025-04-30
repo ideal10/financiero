@@ -1556,10 +1556,12 @@
 										{
 											$cx = 0;
 											$sqlrecatrans="
-											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, tnp.mediopago, titp.tercero, pitp.seccion_presupuestal
 											FROM pptoingtranppto AS pitp
 											INNER JOIN tesorecaudotransferencia AS titp
 											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta LIKE '$rowcta[0]%'
+                                            LEFT JOIN  tesorecaudotransferencialiquidar AS tnp
+                                            ON tnp.id_recaudo = titp.idcomp
 											WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 											$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 											$totalcx = mysqli_num_rows($resrecatrans);
@@ -4053,7 +4055,7 @@
 											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											$idtemporal++;
-                                            
+
                                             $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 											if($_POST['tipoentidad'] == 'RG' ){
