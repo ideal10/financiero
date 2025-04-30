@@ -3889,6 +3889,8 @@
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
+                                            $detsectorial = 0;
+
 											if($rowrp[10] != ''){
 												$uniejecuaux = $rowrp[10];
 											}
@@ -4086,7 +4088,7 @@
 										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp)){
 
-                                            
+                                            $detsectorial = 0; 
 											$sectorSgr = '';
 											$programaticoSgr = '';
 
@@ -4222,7 +4224,7 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowcxp[11]' AND dependencia != '01'";
+                                                $sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowcxp[11]'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
@@ -4416,6 +4418,9 @@
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
 										$totalcx = mysqli_num_rows($resegreso);
 										while($rowegreso = mysqli_fetch_row($resegreso)){
+
+                                            $detsectorial = 0;
+
 											$sectorSgr = '';
 											$programaticoSgr = '';
 											$cx++;
@@ -4736,7 +4741,7 @@
 								$sqlver="
 								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
 								FROM ".$_SESSION['tablatemporal']."
-								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos, codsectorial, politicapublica
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
