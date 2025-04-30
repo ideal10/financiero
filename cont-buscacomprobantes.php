@@ -376,11 +376,6 @@ date_default_timezone_set("America/Bogota");
         $consulta = "";
         $estadoFijo = 'S';
 
-        if ($_POST["movAnular"]) {
-            $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$_POST[ncomp]'";
-            mysqli_query($linkbd, $sql_update_status);
-        }
-
         if (isset($_GET['idCat'])) {
             $_POST['catcompro'] = $_GET['idCat'];
             $_POST['categoria'] = $_GET['idCat'];
@@ -536,6 +531,17 @@ date_default_timezone_set("America/Bogota");
                 }
             }
         }
+
+        if ($_POST["movAnular"]) {
+            if ($_POST['estadoc'] != "ANULADO") {
+                $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$_POST[ncomp]'";
+                mysqli_query($linkbd, $sql_update_status);
+            } else {
+                echo "<script>despliegamodalm('visible','2','Comprobante ya ha sido anulado');</script>";
+            }
+            
+        }
+
         ?>
         <form name="form2" method="post" action="">
             <input type="hidden" name="estadoFijo" id="estadoFijo" value="<?php echo $_POST['estadoFijo'] ?>">
