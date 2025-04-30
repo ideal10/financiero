@@ -1556,10 +1556,12 @@
 										{
 											$cx = 0;
 											$sqlrecatrans="
-											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, tnp.medio_pago, titp.tercero, pitp.seccion_presupuestal
 											FROM pptoingtranppto AS pitp
 											INNER JOIN tesorecaudotransferencia AS titp
 											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta LIKE '$rowcta[0]%'
+                                            LEFT JOIN  tesorecaudotransferencialiquidar AS tnp
+                                            ON tnp.id_recaudo = titp.idcomp
 											WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 											$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 											$totalcx = mysqli_num_rows($resrecatrans);
@@ -3051,6 +3053,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowProyectos[3]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$fuente' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowProyectos[6]'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3142,6 +3155,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE AND fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3230,6 +3254,17 @@
                                             $detsectorial = 0;
                                         }else{
                                             $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
                                         }
 
                                         $sectorial[] = $detsectorial;
@@ -3325,6 +3360,17 @@
                                             $detsectorial= $rowrDetSectorial[0];
                                         }
 
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
+                                        }
+
                                         $sectorial[] = $detsectorial;
 
 										if($codm1 == ''){$programatico[] = 0;}
@@ -3413,6 +3459,17 @@
                                             $detsectorial = 0;
                                         }else{
                                             $detsectorial= $rowrDetSectorial[0];
+                                        }
+
+                                        if($detsectorial == '' || $detsectorial == '0'){
+                                            $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
+                                            $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                            $rowrPro = mysqli_fetch_row($resrPro);
+                                            
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
+                                            $resr = mysqli_query($linkmulti,$sqlr);
+                                            $rowr = mysqli_fetch_row($resr);
+                                            $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
                                         }
 
                                         $sectorial[] = $detsectorial;
@@ -3834,6 +3891,8 @@
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
+                                            $detsectorial = 0;
+
 											if($rowrp[10] != ''){
 												$uniejecuaux = $rowrp[10];
 											}
@@ -3932,6 +3991,11 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowrp[2] != '' && $rowrp[2] != null && $rowrp[2] != 0){
 												$varfuentes2 = $rowrp[2];
 												$auxfuente = $rowrp[2];
@@ -3956,7 +4020,22 @@
 												$politicapublica = $rowrp[5];
 											}
 											else{
-												$politicapublica = 'NO APLICA';
+                                                
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowrp[6]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowrp[10]' AND dependencia != '01'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
+                                                
+                                                
+												//$politicapublica = 'NO APLICA';
 											}
 											if($rowrp[11] != '' && $rowrp[11] != 0){
 												$terceroschip = $rowrp[11];
@@ -3976,6 +4055,9 @@
 											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											$idtemporal++;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+
 											if($_POST['tipoentidad'] == 'RG' ){
 
 												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4016,7 +4098,7 @@
 										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp)){
 
-                                            
+                                            $detsectorial = 0; 
 											$sectorSgr = '';
 											$programaticoSgr = '';
 
@@ -4123,6 +4205,10 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowcxp[4] != '' && $rowcxp[4] != null && $rowcxp[4] != 0){
 												$varfuentes2 = $rowcxp[4];
 												$auxfuente = $rowcxp[4];
@@ -4147,7 +4233,20 @@
 												$politicapublica = $rowcxp[6];
 											}
 											else{
-												$politicapublica = 'NO APLICA';
+
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowcxp[2]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowcxp[11]'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
+												//$politicapublica = 'NO APLICA';
 											}
 											if($rowcxp[12] != '' && $rowcxp[12] != 0){
 												$terceroschip = $rowcxp[12];
@@ -4166,6 +4265,8 @@
 											$numero_rp = $rowcxp[9];
 											$tablasinfo = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 											$idtemporal++;
 											if($_POST['tipoentidad'] == 'RG' ){
@@ -4270,6 +4371,11 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0){
 												$varfuentes2 = $rowcxpnom[4];
 												$auxfuente = $rowcxpnom[4];
@@ -4297,6 +4403,8 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4333,6 +4441,9 @@
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
 										$totalcx = mysqli_num_rows($resegreso);
 										while($rowegreso = mysqli_fetch_row($resegreso)){
+
+                                            $detsectorial = 0;
+
 											$sectorSgr = '';
 											$programaticoSgr = '';
 											$cx++;
@@ -4421,6 +4532,12 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
+
 											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0){
 												$varfuentes2 = $rowegreso[5];
 												$auxfuente = $rowegreso[5];
@@ -4434,7 +4551,21 @@
 											if($rowegreso[6] == 'CSF'){$situaciondondos = 'C';}
 											else {$situaciondondos = 'S';}
 											if($rowegreso[7]!=''){$politicapublica = $rowegreso[7];}
-											else {$politicapublica = 'NO APLICA';}
+											else {
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowegreso[3]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowegreso[12]' AND dependencia != '01'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
+                                                //$politicapublica = 'NO APLICA';
+                                            }
 											if($rowegreso[13] != '' && $rowegreso[13] != 0){
 												$terceroschip = $rowegreso[13];
 											}
@@ -4448,6 +4579,8 @@
 											$numero_rp = $rowegreso[10];
 											$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 											$idtemporal++;
 											if($_POST['tipoentidad'] == 'RG' ){
@@ -4563,6 +4696,12 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
+
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0){
 												$varfuentes2 = $rowegresonom[5];
 												$auxfuente = $rowegresonom[5];
@@ -4588,6 +4727,8 @@
 											$numero_rp = $rowrpnom[0];
 											$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 											$idtemporal++;
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4639,7 +4780,7 @@
 								$sqlver="
 								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
 								FROM ".$_SESSION['tablatemporal']."
-								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos, codsectorial, politicapublica
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							}
 							$resver = mysqli_query($linkbd,$sqlver);

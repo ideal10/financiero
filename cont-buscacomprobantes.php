@@ -302,6 +302,11 @@ date_default_timezone_set("America/Bogota");
             document.form2.catcompro.value = document.form2.categoria.value;
             document.form2.submit();
         }
+        function anularDocumento() {
+            document.form2.movAnular.value = "1";
+            document.form2.oculto.value = "1";
+            document.form2.submit();
+        }
         var ctrlPressed = false;
         var tecla01 = 17, tecla02 = 37, tecla03 = 39;
         $(document).keydown(function (e) {
@@ -526,6 +531,17 @@ date_default_timezone_set("America/Bogota");
                 }
             }
         }
+
+        if ($_POST["movAnular"]) {
+            if ($_POST['estadoc'] != "ANULADO") {
+                $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$_POST[ncomp]'";
+                mysqli_query($linkbd, $sql_update_status);
+            } else {
+                echo "<script>despliegamodalm('visible','2','Comprobante ya ha sido anulado');</script>";
+            }
+            
+        }
+
         ?>
         <form name="form2" method="post" action="">
             <input type="hidden" name="estadoFijo" id="estadoFijo" value="<?php echo $_POST['estadoFijo'] ?>">
@@ -544,17 +560,15 @@ date_default_timezone_set("America/Bogota");
                             $sql = "SELECT * FROM categoria_compro WHERE estado='S' ORDER BY id";
                             $result = mysqli_query($linkbd, $sql);
                             while ($row = mysqli_fetch_array($result)) {
-                                if ($_POST['catcompro'] == $row[0]) {
-                                    echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-                                } else {
-                                    echo "<option value='$row[0]'>$row[1]</option>";
-                                }
-
+                                // Verifica si el valor coincide con 'categoria' (nombre del select) o 'catcompro' (hidden)
+                                $selected = ($_POST['categoria'] == $row[0] || $_POST['catcompro'] == $row[0]) ? 'SELECTED' : '';
+                                echo "<option value='$row[0]' $selected>$row[1]</option>";
                             }
                             ?>
                         </select>
-                        <input type="hidden" name="catcompro" id="catcompro" />
-                    </td>
+                        <input type="hidden" name="catcompro" id="catcompro" value="<?php echo isset($_POST['categoria']) ? htmlspecialchars($_POST['categoria']) : ''; ?>" />
+                    </td>    
+
                     <td class="saludo1" style="width:4%;" >No:</td>
                     <td style="width:12%;">
                         <input type="hidden" name="ntipocomp" value="<?php echo $_POST['ntipocomp'] ?>"><a onClick="atrasc()" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>&nbsp;<input type="text" name="ncomp" onKeyPress="javascript:return solonumeros(event)" value="<?php echo $_POST['ncomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()"  style="width:60%;text-align:center"><input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente" ><input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">&nbsp;<a onClick="adelante()" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
@@ -604,24 +618,34 @@ date_default_timezone_set("America/Bogota");
                             $sqlr = "SELECT * FROM tipo_comprobante WHERE estado = 'S' AND id_cat = '" . $_POST['categoria'] . "' ORDER BY id_tipo";
                             $resp = mysqli_query($linkbd, $sqlr);
                             while ($row = mysqli_fetch_row($resp)) {
-                                if ($_POST['tipcomp'] == $row[3]) {
+                                $selected = ($_POST['tipocomprobante'] == $row[3] || $_POST['tipcomp'] == $row[3]) ? 'SELECTED' : '';
+                                if ($selected) {
                                     $_POST['ntipocomp'] = $row[1];
                                     $estadoFijo = $row[4];
-                                    echo "<option value=$row[3] SELECTED>$row[1]</option>";
-                                } else {
-                                    echo "<option value=$row[3]>$row[1]</option>";
                                 }
+                                echo "<option value='$row[3]' $selected>$row[1]</option>";
                             }
                             ?>
                         </select>
-                        <input type="hidden" name="tipcomp" id="tipcomp" />
+                        <input type="hidden" name="tipcomp" id="tipcomp" value="<?php echo isset($_POST['tipocomprobante']) ? htmlspecialchars($_POST['tipocomprobante']) : ''; ?>" />
                     </td>
+
                     <td class="saludo1" colspan="3">Concepto:</td>
                     <td colspan="2"><input type="text" name="concepto" id="concepto"  style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['concepto']; ?>"></td>
                     <td class="saludo1">Reversi&oacute;n:</td>
                     <td>
                         <input type="text" name="estadoRev" id="estadoRev"  value="<?php echo $_POST['estadoRev']; ?>" ondblclick="redirect()" readonly>
                     </td>
+                    <?php
+                        if ($estadoFijo != 'S') {
+                    ?>
+                        <td>
+                            <input type="button" name="anular" value="Anular" onclick="anularDocumento();">
+                            <input type="hidden" name="movAnular">
+                        </td>
+                    <?php
+                        }
+                    ?>
                 </tr>
             </table>
             <?php
