@@ -153,27 +153,6 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-                                        <div class="d-flex">
-                                            <input type="text" class="w-25" disabled v-model="objTercero.codigo">
-                                            <input type="text" v-model="objTercero.nombre" disabled>
-                                        </div>
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
-                                        <div class="d-flex">
-                                            <select v-model="selectBancos" @change="changeCuenta()" disabled>
-                                                <option value="">Seleccione</option>
-                                                <option v-for="(data,index) in objTercero.cuentas" :key="index" :value="data.codigo">
-                                                    {{ data.nombre }}
-                                                </option>
-                                            </select>
-                                            <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria" disabled>
-                                        </div>
-                                    </div>
-                                </div>
                                 <div class="w-100 d-flex">
                                     <div class="w-50">
                                         <div class="d-flex">
@@ -196,6 +175,27 @@
                                         <div class="form-control">
                                             <label class="form-label">Nivel salarial</label>
                                             <input type="text" :value="objCargo.nivel_salarial"  disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <input type="text" class="w-25" disabled v-model="objTercero.codigo">
+                                            <input type="text" v-model="objTercero.nombre" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Cuenta bancaria <span class="text-danger fw-bolder">*</span>:</label>
+                                        <div class="d-flex">
+                                            <select v-model="selectBancos" @change="changeCuenta()" disabled>
+                                                <option value="">Seleccione</option>
+                                                <option v-for="(data,index) in objTercero.cuentas" :key="index" :value="data.codigo">
+                                                    {{ data.nombre }}
+                                                </option>
+                                            </select>
+                                            <input type="text" placeholder="Número de cuenta" v-model="txtCuentaBancaria" disabled>
                                         </div>
                                     </div>
                                 </div>
