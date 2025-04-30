@@ -1556,7 +1556,7 @@
 										{
 											$cx = 0;
 											$sqlrecatrans="
-											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, tnp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											SELECT pitp.valor, SUBSTRING_INDEX(pitp.fuente, '_', 1), pitp.productoservicio, pitp.idrecibo, tnp.medio_pago, titp.tercero, pitp.seccion_presupuestal
 											FROM pptoingtranppto AS pitp
 											INNER JOIN tesorecaudotransferencia AS titp
 											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta LIKE '$rowcta[0]%'
