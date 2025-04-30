@@ -4053,6 +4053,9 @@
 											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											$idtemporal++;
+                                            
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+
 											if($_POST['tipoentidad'] == 'RG' ){
 
 												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4261,6 +4264,8 @@
 											$tablasinfo = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+
 											$idtemporal++;
 											if($_POST['tipoentidad'] == 'RG' ){
 
@@ -4396,6 +4401,8 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4571,6 +4578,8 @@
 											$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+
 											$idtemporal++;
 											if($_POST['tipoentidad'] == 'RG' ){
 
@@ -4690,7 +4699,7 @@
                                                 $varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
                                             }
-                                            
+
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0){
 												$varfuentes2 = $rowegresonom[5];
 												$auxfuente = $rowegresonom[5];
@@ -4716,6 +4725,8 @@
 											$numero_rp = $rowrpnom[0];
 											$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+                                            $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
 
 											$idtemporal++;
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
