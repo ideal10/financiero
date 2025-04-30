@@ -4016,10 +4016,15 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
+
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
+                                                
                                                 
 												//$politicapublica = 'NO APLICA';
 											}
@@ -4217,11 +4222,14 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
 
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
 												//$politicapublica = 'NO APLICA';
 											}
 											if($rowcxp[12] != '' && $rowcxp[12] != 0){
@@ -4514,10 +4522,14 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
+
+                                                if($detsectorial == 0){
+                                                    $detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
+                                                }
                                                 //$politicapublica = 'NO APLICA';
                                             }
 											if($rowegreso[13] != '' && $rowegreso[13] != 0){
