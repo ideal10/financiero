@@ -3056,7 +3056,7 @@
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
-                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$fuente' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%'";
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$fuente' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowProyectos[6]'";
                                             $resr = mysqli_query($linkmulti,$sqlr);
                                             $rowr = mysqli_fetch_row($resr);
                                             $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
@@ -3158,7 +3158,7 @@
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
-                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE AND fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%'";
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE AND fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
                                             $resr = mysqli_query($linkmulti,$sqlr);
                                             $rowr = mysqli_fetch_row($resr);
                                             $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
@@ -3259,7 +3259,7 @@
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
-                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%'";
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
                                             $resr = mysqli_query($linkmulti,$sqlr);
                                             $rowr = mysqli_fetch_row($resr);
                                             $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
@@ -3363,7 +3363,7 @@
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
-                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%'";
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
                                             $resr = mysqli_query($linkmulti,$sqlr);
                                             $rowr = mysqli_fetch_row($resr);
                                             $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
@@ -3464,7 +3464,7 @@
                                             $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                             $rowrPro = mysqli_fetch_row($resrPro);
                                             
-                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%'";
+                                            $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
                                             $resr = mysqli_query($linkmulti,$sqlr);
                                             $rowr = mysqli_fetch_row($resr);
                                             $detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
