@@ -3989,6 +3989,11 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowrp[2] != '' && $rowrp[2] != null && $rowrp[2] != 0){
 												$varfuentes2 = $rowrp[2];
 												$auxfuente = $rowrp[2];
@@ -4195,6 +4200,10 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowcxp[4] != '' && $rowcxp[4] != null && $rowcxp[4] != 0){
 												$varfuentes2 = $rowcxp[4];
 												$auxfuente = $rowcxp[4];
@@ -4355,6 +4364,11 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0){
 												$varfuentes2 = $rowcxpnom[4];
 												$auxfuente = $rowcxpnom[4];
@@ -4509,6 +4523,12 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
+
 											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0){
 												$varfuentes2 = $rowegreso[5];
 												$auxfuente = $rowegreso[5];
@@ -4665,6 +4685,12 @@
 												$varcpc = 'NO APLICA';
 												$varcpc2 = 'NO APLICA';
 											}
+
+                                            if($rowcta[0] == '2.1.1.01.01.001.10'){
+                                                $varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
+                                            }
+                                            
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0){
 												$varfuentes2 = $rowegresonom[5];
 												$auxfuente = $rowegresonom[5];
