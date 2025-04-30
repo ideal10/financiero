@@ -4016,7 +4016,7 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowrp[10]'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
@@ -4222,7 +4222,7 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' LIKE indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowcxp[11]'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
@@ -4522,7 +4522,7 @@
                                                 $resrPro = mysqli_query($linkmulti,$sqlrPro);
                                                 $rowrPro = mysqli_fetch_row($resrPro);
                                                 
-                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%'";
+                                                $sqlr = "SELECT id_politica_publica, id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowegreso[12]'";
                                                 $resr = mysqli_query($linkmulti,$sqlr);
                                                 $rowr = mysqli_fetch_row($resr);
                                                 $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
