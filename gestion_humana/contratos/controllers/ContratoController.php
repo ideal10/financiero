@@ -193,12 +193,20 @@
                 $strCodigo = strClean($_POST['codigo']);
                 $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $strSector = strClean($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
+                $strProducto = strClean($_POST['producto']);
+                $strIndicador = strClean($_POST['indicador']);
                 if($strTipo == "buscar"){
                     $request = getPaginacionContratos($intPaginas,$intPaginaNow,$strBuscar,$strCodigo,$strTercero,$strTipoContrato);
                 }else if($strTipo == "terceros"){
                     $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else if($strTipo == "cargos"){
                     $request = getPaginacionCargos($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo == "rubros"){
+                    $request = getPaginacionRubros($intPaginas,$intPaginaNow,$strBuscar,$strSector,$strPrograma,$strProducto,$strIndicador);
+                }else if($strTipo == "fuentes"){
+                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

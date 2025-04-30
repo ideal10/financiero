@@ -4,6 +4,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+    require_once 'Librerias/core/Helpers.php';
 	session_start();
     if(empty($_SESSION)){
         header("location: index.php");
@@ -41,6 +42,10 @@
 		</header>
 
         <main id="myapp" v-cloak>
+            <?php
+                getModal("modalRubros");
+                getModal("modalFuentes");
+            ?>
             <input type="hidden" value = "2" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
@@ -80,7 +85,6 @@
                 </div>
             </nav>
             <section class="bg-white">
-
                 <!--TABS-->
                 <div ref="rTabs" class="nav-tabs p-1">
                     <div class="nav-item active" @click="showTab(1)">Información general</div>
@@ -335,7 +339,7 @@
                                 <div class="d-flex w-50">
                                     <div class="form-control" >
                                         <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                        <input type="text" class="text-center colordobleclik" v-model="objProyecto.sector" @dblclick="isModalRubro = true" readonly>
+                                        <input type="text" class="text-center colordobleclik" v-model="objProyecto.sector" @dblclick="isModalRubro = true;getSearch(1,'rubros');" readonly>
                                     </div>
                                     <div class="form-control" >
                                         <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
@@ -368,7 +372,7 @@
                                     <div class="form-control">
                                         <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
                                         <div class="d-flex">
-                                            <input type="text" class="text-center w-25 colordobleclik" v-model="objFuente.codigo" @change="search('cod_fuente')" @dblclick="isModalFuente=true;">
+                                            <input type="text" class="text-center w-25 colordobleclik" v-model="objFuente.codigo" @change="getSearch(1,'fuentes',objFuente.codigo);" @dblclick="isModalFuente=true;getSearch(1,'fuentes')">
                                             <input type="text" v-model="objFuente.nombre" disabled>
                                         </div>
                                     </div>
@@ -519,184 +523,6 @@
                     </div>
                 </div>
             </section>
-
-            <!-- MODALES-->
-            <div v-show="isModalFuente" class="modal">
-                <div class="modal-dialog modal-xl">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar fuentes</h5>
-                            <button type="button" @click="isModalFuente=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" v-model="txtSearchFuente" @keyup="search('modal_fuentes')" placeholder="Busca código o nombre">
-                                </div>
-                                <div class="form-control m-0 mb-3">
-                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosFuentes}}</span></label>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                <table class="table table-hover fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center">Código</th>
-                                            <th>Nombre</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrFuentesCopy" :key="index" @dblclick="selectItem(data,'fuente')">
-                                            <td class="text-center">{{data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-show="isModalRubro" class="modal">
-                <div class="modal-dialog modal-xl" >
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar proyectos</h5>
-                            <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex flex-column">
-                                <div class="form-control m-0 mb-3">
-                                    <input type="search" v-model="txtSearchProyecto" @keyup="search('modal_proyectos')" placeholder="Busca por proyecto, nombre o fuente">
-                                </div>
-                            </div>
-                            <div class="d-flex">
-                                <div class="form-control" >
-                                    <label class="form-label m-0" for="">Sector:</label>
-                                    <select @change="filter('sector')" v-model="selectSector">
-                                        <option value="0"  selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrSectores" :key="index" :value="data.codigo">
-                                            {{data.codigo+"-"+data.nombre}}
-                                        </option>
-                                    </select>
-                                </div>
-                                <div class="form-control" >
-                                    <label class="form-label m-0" for="">Programa:</label>
-                                    <select @change="filter('programa')"  v-model="selectPrograma">
-                                        <option value="0"  selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrProgramas" :key="index" :value="data.codigo">
-                                            {{data.codigo+"-"+data.nombre}}
-                                        </option>
-                                    </select>
-                                </div>
-                                <div class="form-control" >
-                                    <label class="form-label m-0" for="">Producto:</label>
-                                    <select @change="filter('producto')"  v-model="selectProducto">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrProductos" :key="index" :value="data.codigo">
-                                            {{data.codigo+"-"+data.nombre}}
-                                        </option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal p-2">
-                                    <thead>
-                                        <tr>
-                                            <th>Sector</th>
-                                            <th>Nombre sector</th>
-                                            <th>Programa</th>
-                                            <th>Nombre programa</th>
-                                            <th>Producto</th>
-                                            <th>Nombre producto</th>
-                                            <th>Indicador producto</th>
-                                            <th>Proyecto</th>
-                                            <th>Nombre</th>
-                                            <th>Fuente</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrBpimCopy" :key="index" @dblclick="selectItem(data,'proyecto')">
-                                            <td>{{data.sector}}</td>
-                                            <td>{{data.nombre_sector}}</td>
-                                            <td>{{data.programa}}</td>
-                                            <td>{{data.nombre_programa}}</td>
-                                            <td>{{data.producto}}</td>
-                                            <td>{{data.nombre_producto}}</td>
-                                            <td>{{data.indicador}}</td>
-                                            <td>{{data.codigo}}</td>
-                                            <td>{{data.nombre}}</td>
-                                            <td>{{data.fuente}} - {{data.nombre_fuente}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary"  @click="isModalRubro=false;">Cerrar</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-show="isModalTercero" class="modal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar terceros</h5>
-                            <button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex">
-                                <div class="form-control w-25">
-                                    <label class="form-label" for="">Por página:</label>
-                                    <select v-model="selectPorPagina">
-                                        <option value="25">25</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="250">250</option>
-                                        <option value="500">500</option>
-                                        <option value="1000">1000</option>
-                                        <option value="">Todo</option>
-                                    </select>
-                                </div>
-                                <div class="form-control justify-between">
-                                    <div></div>
-                                    <div class="d-flex">
-                                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar">
-                                        <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary w-25">Buscar</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>CC/NIT</th>
-                                            <th>Nombre</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'tercero')">
-                                            <td>{{data.cedulanit}}</td>
-                                            <td>{{data.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div v-if="arrData.length > 0" class="list-pagination-container">
-                                <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
-                                <ul class="list-pagination">
-                                    <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'terceros')"><< </li>
-                                    <li v-show="intPagina > 1" @click="getSearch(--intPagina,'terceros')"><</li>
-                                    <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'terceros')" :key="index">{{pagina}}</li>
-                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'terceros')">></li>
-                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'terceros')" >>></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </main>
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
