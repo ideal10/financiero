@@ -7,9 +7,13 @@
             </div>
             <div class="modal-body">
                 <div class="d-flex">
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar" @keyup="getSearch(1,'terceros')" >
+                    </div>
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
-                        <select v-model="selectPorPagina">
+                        <select v-model="selectPorPagina"  @change="getSearch(1,'terceros')">
                             <option value="25">25</option>
                             <option value="50">50</option>
                             <option value="100">100</option>
@@ -18,13 +22,6 @@
                             <option value="1000">1000</option>
                             <option value="">Todo</option>
                         </select>
-                    </div>
-                    <div class="form-control justify-between">
-                        <div></div>
-                        <div class="d-flex">
-                            <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar">
-                            <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary w-25">Buscar</button>
-                        </div>
                     </div>
                 </div>
                 <div class="overflow-auto max-vh-50 overflow-x-hidden " >
@@ -43,16 +40,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div v-if="arrData.length > 0" class="list-pagination-container">
-                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
-                    <ul class="list-pagination">
-                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'terceros')"><< </li>
-                        <li v-show="intPagina > 1" @click="getSearch(--intPagina,'terceros')"><</li>
-                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'terceros')" :key="index">{{pagina}}</li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'terceros')">></li>
-                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'terceros')" >>></li>
-                    </ul>
-                </div>
+                <?php getComponent("paginacion","terceros")?>
             </div>
         </div>
     </div>

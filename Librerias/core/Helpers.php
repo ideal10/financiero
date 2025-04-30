@@ -827,11 +827,14 @@
     function media(){
         return URL."/assets";
     }
-    function getTemplate(string $template,$data=""){
-        require_once BASE_URL."/Vistas/Templates/{$template}.php";
+    function getTemplate(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/{$name}.php";
     }
-    function getModal(string $modal,$data=""){
-        require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
+    function getModal(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/Modal/{$name}.php";
+    }
+    function getComponent(string $name,$data=""){
+        require BASE_URL."/Vistas/Templates/Components/{$name}.php";
     }
     function getEstado($strEstado){
         return ESTADOS[$strEstado];
