@@ -4011,7 +4011,17 @@
 												$politicapublica = $rowrp[5];
 											}
 											else{
-												$politicapublica = 'NO APLICA';
+                                                
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowrp[6]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$rowrp[2]' AND id_bpin = '$rowrPro[0]' AND indicador = '$rowrp[7]%'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
+                                                
+												//$politicapublica = 'NO APLICA';
 											}
 											if($rowrp[11] != '' && $rowrp[11] != 0){
 												$terceroschip = $rowrp[11];
@@ -4202,7 +4212,17 @@
 												$politicapublica = $rowcxp[6];
 											}
 											else{
-												$politicapublica = 'NO APLICA';
+
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowcxp[2]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$rowcxp[4]' AND id_bpin = '$rowrPro[0]' AND indicador = '$rowcxp[1]%'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
+
+												//$politicapublica = 'NO APLICA';
 											}
 											if($rowcxp[12] != '' && $rowcxp[12] != 0){
 												$terceroschip = $rowcxp[12];
@@ -4489,7 +4509,17 @@
 											if($rowegreso[6] == 'CSF'){$situaciondondos = 'C';}
 											else {$situaciondondos = 'S';}
 											if($rowegreso[7]!=''){$politicapublica = $rowegreso[7];}
-											else {$politicapublica = 'NO APLICA';}
+											else {
+                                                $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowegreso[3]' AND vigencia = '$vigusu'";
+                                                $resrPro = mysqli_query($linkmulti,$sqlrPro);
+                                                $rowrPro = mysqli_fetch_row($resrPro);
+                                                
+                                                $sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$rowegreso[5]' AND id_bpin = '$rowrPro[0]' AND indicador = '$rowegreso[2]%'";
+                                                $resr = mysqli_query($linkmulti,$sqlr);
+                                                $rowr = mysqli_fetch_row($resr);
+                                                $politicapublica = $rowr[0] == '' ? 'NO APLICA' : $rowr[0];
+                                                //$politicapublica = 'NO APLICA';
+                                            }
 											if($rowegreso[13] != '' && $rowegreso[13] != 0){
 												$terceroschip = $rowegreso[13];
 											}
