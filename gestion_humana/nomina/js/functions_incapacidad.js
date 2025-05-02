@@ -109,6 +109,7 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
+                const det = data.det;
                 this.txtConsecutivo = codigo;
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrContratos = objData.contratos;
@@ -131,7 +132,18 @@ var app = new Vue({
                 this.txtFechaInicial = data.fecha_ini;
                 this.txtFechaFinal = data.fecha_fin;
                 this.selectLicencia = data.tipo_inca;
-                this.calcularDias();
+                det.forEach(e => {
+                    this.arrDetalle.push({
+                        "mes":e.mes,
+                        "nombre":app.arrMeses.filter(function(m){return e.mes == m.id})[0].nombre,
+                        "vigencia":e.vigencia,
+                        "porcentaje":e.porcentaje,
+                        "dias":e.dias,
+                        "valor_dia":e.valor_dia,
+                        "valor_total":e.valor_total
+                    });
+                });
+                this.recalDias();
             }else{
                 window.location.href='hum-nomina-incapacidad-editar?id='+objData.consecutivo;
             }
@@ -185,8 +197,10 @@ var app = new Vue({
                     formData.append("check_arl",app.checkArl == true ? "S" : "N");
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
                     formData.append("data",JSON.stringify(app.arrDetalle));
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(app.txtConsecutivo == 0){
@@ -253,6 +267,21 @@ var app = new Vue({
         },
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+        recalDias: function(){
+            this.txtDias = 0;
+            this.txtTotal = 0;
+            for (let i = 0; i < app.arrDetalle.length; i++) {
+                const e = app.arrDetalle[i];
+                const intDias = parseInt(e.dias);
+                const intValorDia = parseInt(e.valor_dia);
+                const intValorTotal = intDias*intValorDia;
+                e.dias = intDias;
+                e.valor_total = intValorTotal;
+                this.txtDias += intDias;
+                this.txtTotal += intValorTotal;
+                app.arrDetalle[i] = e;
+            }
         },
         calcularDias: async function(){
             if(app.objContrato.codigo == ""){

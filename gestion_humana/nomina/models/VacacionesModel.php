@@ -122,7 +122,8 @@
             FROM hum_vacaciones WHERE num_vaca = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT id_det,mes,dias_vaca as dias,valor_dia,valor_total FROM hum_vacaciones_det WHERE num_vaca = $this->intConsecutivo AND estado != 'D'";
+                $sql = "SELECT id_det,mes,dias_vaca as dias,valor_dia,valor_total,vigencia FROM hum_vacaciones_det
+                 WHERE num_vaca = $this->intConsecutivo AND estado != 'D' ORDER BY mes";
                 $request['det'] = $this->select_all($sql);
             }
             return $request;

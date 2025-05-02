@@ -137,6 +137,10 @@
             meses,dias_total,estado,cod_fun,tipo_inca
             FROM hum_incapacidades WHERE num_inca = $this->intConsecutivo";
             $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT *,dias_inca as dias FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo";
+                $request['det'] = $this->select_all($sql);
+            }
             return $request;
         }
         public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strTercero){
