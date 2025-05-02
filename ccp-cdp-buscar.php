@@ -142,7 +142,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='ccp-cdpVisualizar.php?is='+data.consvigencia">
+                                    <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='ccp-cdpVisualizar.php?is='+data.consvigencia&vig='+data.vigencia">
                                         <td class="text-center">{{data.vigencia}}</td>
                                         <td class="text-center">{{data.consvigencia}}</td>
                                         <td class="text-right">{{data.valor}}</td>
