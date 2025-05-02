@@ -449,7 +449,7 @@
                                         <label for="" style="margin-bottom: 0;">Dependencia: </label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
-                                        <select v-model="selectUnidadEjecutora" class="form-control select" style = "font-size: 10px; margin-top:4px">
+                                        <select v-model="selectUnidadEjecutora" class="form-control select" v-on:change="parametrosCompletos" style = "font-size: 10px; margin-top:4px">
                                             <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
                                                 {{ unidad[0] }} - {{ unidad[1] }}
                                             </option>
@@ -460,7 +460,7 @@
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
 
-                                        <select v-model="selectMedioPago" class="form-control select" style = "font-size: 10px; margin-top:4px">
+                                        <select v-model="selectMedioPago" class="form-control select" v-on:change="parametrosCompletos" style = "font-size: 10px; margin-top:4px">
                                             <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
                                                 {{ option.text }}
                                             </option>
@@ -471,7 +471,7 @@
                                         <label for="" style="margin-bottom: 0;">Vig. del gasto: </label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
-                                        <select v-model="selectVigenciaGasto" class="form-control select" style = "font-size: 10px; margin-top:4px">
+                                        <select v-model="selectVigenciaGasto" class="form-control select" v-on:change="parametrosCompletos" style = "font-size: 10px; margin-top:4px">
                                             <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
                                                 {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
                                             </option>
