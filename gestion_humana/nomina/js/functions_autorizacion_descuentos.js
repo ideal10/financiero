@@ -84,35 +84,37 @@ var app = new Vue({
             this.txtResultadosContrato = this.arrContratosCopy.length;
         },
         getCuotas:function(){
-            this.arrCuotas = [];
+            let arrTempCuotas = this.txtConsecutivo != "" ? this.arrCuotas : [];
             let mesActual = new Date();
             let intCuota = Math.round(this.txtValor/this.txtCuotas);
             let totalCuotas = 0;
             const cuotas = this.txtCuotas > 1 ? (this.txtCuotas-1) : 1;
-            for (let i = 0; i < cuotas; i++) {
-                this.arrCuotas.push(
-                    {
-                        cuota:i+1,
-                        valor:intCuota,
+            if(this.txtConsecutivo != ""){
+                for (let i = 0; i < cuotas; i++) {
+                    arrTempCuotas.push({
+                            cuota:i+1,
+                            valor:intCuota,
+                            valor_formateado:app.formatMoney(intCuota),
+                            mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + i).toISOString().split("T")[0].slice(0,7),
+                            tipo_pago:app.arrVariablesPago[0].codigo,
+                            estado:"S",
+                        }
+                    );
+                }
+                if(this.txtCuotas > 1){
+                    arrTempCuotas.forEach(e=>{ totalCuotas+=e.valor});
+                    let lastCuota = this.txtValor-totalCuotas;
+                    arrTempCuotas.push({
+                        cuota:arrTempCuotas.length+1,
+                        valor:lastCuota,
                         valor_formateado:app.formatMoney(intCuota),
-                        mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + i).toISOString().split("T")[0].slice(0,7),
+                        mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + arrTempCuotas.length).toISOString().split("T")[0].slice(0,7),
                         tipo_pago:app.arrVariablesPago[0].codigo,
                         estado:"S",
-                    }
-                );
+                    });
+                }
             }
-            if(this.txtCuotas > 1){
-                this.arrCuotas.forEach(e=>{ totalCuotas+=e.valor});
-                let lastCuota = this.txtValor-totalCuotas;
-                this.arrCuotas.push({
-                    cuota:this.arrCuotas.length+1,
-                    valor:lastCuota,
-                    valor_formateado:app.formatMoney(intCuota),
-                    mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + this.arrCuotas.length).toISOString().split("T")[0].slice(0,7),
-                    tipo_pago:app.arrVariablesPago[0].codigo,
-                    estado:"S",
-                });
-            }
+            this.arrCuotas = arrTempCuotas;
         },
         updateCuotas:function(){
             let lastCuota = 0;
