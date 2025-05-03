@@ -234,11 +234,12 @@
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
                 $data["fecha"],
-                $this->vigencia,
+                $vigencia,
                 $data["cdp"],
                 $data["tercero"],
                 $data["valor"],
