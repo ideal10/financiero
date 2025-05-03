@@ -1,4 +1,5 @@
 const URL ='gestion_humana/nomina/controllers/IncapacidadController.php';
+console.log("hola");
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -6,9 +7,14 @@ var app = new Vue({
             isLoading:false,
             isModalContrato:false,
             intPageVal: "",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
             txtConsecutivo:0,
-            arrSearch:[],
-            arrSearchCopy:[],
             txtSearch:"",
             txtResultados:0,
             txtSearchContrato:"",
@@ -49,7 +55,7 @@ var app = new Vue({
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            this.getSearch(1,"buscar");
         }else{
             this.getData();
         }
@@ -148,20 +154,33 @@ var app = new Vue({
                 window.location.href='hum-nomina-incapacidad-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
             formData.append("tercero",this.searchTercero);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         save:async function(){
             if(app.objContrato.codigo == "" || app.objContrato.salario == "" || app.objContrato.salario <=0 || this.txtFechaFinal == "" ){
@@ -234,12 +253,12 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Estado actualizado","","success");
-                        app.getSearch();
+                        app.getSearch(1,"buscar");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch();
+                    app.getSearch(1,"buscar");
                 }
             });
 
