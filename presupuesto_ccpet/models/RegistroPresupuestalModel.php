@@ -17,7 +17,26 @@ class RegistroPresupuestalModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
-    
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE ccpetrp SET estado = ? WHERE consvigencia = $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        return $request;
+    }
+
+    public function selectEdit($id){
+        $sql = "SELECT 
+                    cp.*, 
+                    CASE
+                        WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia THEN 0
+                        ELSE 1
+                    END AS puede_anular
+                FROM ccpetrp cp
+                LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
+                WHERE cp.consvigencia = $id";
+        $request = $this->select($sql);
+        return $request;
+    }  
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal,string $buscar,$Id,$estado_actual,$intRP){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Rp="";
 
@@ -64,13 +83,20 @@ class RegistroPresupuestalModel extends Mysql{
             WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
                 THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
                 ELSE tr.razonsocial
-            END AS nombre
+        END AS nombre,
+        CASE
+            WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia THEN 0
+            ELSE 1
+        END AS puede_anular
         FROM ccpetrp cp
         INNER JOIN terceros tr ON cp.tercero = tr.cedulanit
-        WHERE cp.tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
+        LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
+        WHERE cp.tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
         ORDER BY cp.consvigencia DESC $limit";
+
+        //dep($sql);exit;
         $request = $this->select_all($sql);
-       //dep($sql);exit;
+        
 
        $sqlFullData = "SELECT
        cp.vigencia,
