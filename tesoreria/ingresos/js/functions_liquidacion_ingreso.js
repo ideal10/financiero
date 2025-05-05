@@ -151,7 +151,7 @@ var app = new Vue({
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData.data;
+            this.arrSearchData = objData.full_data;
             console.log(objData.data);
             this.txtResultados = this.arrSearchData.length;
             this.intInicioPagina  = objData.start_page;
