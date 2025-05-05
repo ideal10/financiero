@@ -52,7 +52,7 @@
                             <?php
                                 $sqlr = "SELECT version FROM configbasica";
                                 $resr = mysqli_query($linkbd, $sqlr);
-                                $rowr = mysqli_fetch_array($resr);
+                                $rowr = mysqli_fetch_assoc($resr);
                                 $orden = $rowr['version'];
                                 if ($orden == 2) {
                                     ?>
