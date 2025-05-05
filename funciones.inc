@@ -1783,11 +1783,11 @@
 		$nombre = $valor2;
 		return $nombre;
 	}
-	function buscacuentaccpetgastos($cuenta,$maxVersion){
+	function buscacuentaccpetgastos($cuenta,$maxVersion = '%'){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version='$maxVersion'";
+		$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version like '$maxVersion'";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){
 			$valor2 = $r[0];

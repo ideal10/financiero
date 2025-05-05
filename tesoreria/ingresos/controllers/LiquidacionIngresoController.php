@@ -132,6 +132,7 @@
                     $estado_actual = $_POST["estado_actual"];
                     $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch, $strSearchIngresos,$estado_actual);
                     
+                    $arrFullData = $request['full_data'];
                     $total_paginas = $request['total'];
                     $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
                     if ($startPage + CANT_BTNS - 1 > $total_paginas) {
@@ -139,11 +140,7 @@
                     }
                     $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
                     //dep($request["data"]);exit;
-                    $arrResponse = array(
-                        "data" => $request["data"],
-                        "start_page"=>$startPage,
-                        "limit_page"=>$limitPages,
-                        "total_pages"=>$total_paginas
+                    $arrResponse = array("data" => $request["data"],"start_page"=>$startPage, "limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data" =>$arrFullData
                     );
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -151,6 +148,41 @@
             }
             die();
         }
+        public function changeData(){
+            if(!empty($_SESSION)){
+                $id = intval($_POST['id_recaudo']);
+                $request = $this->selectEditBuscar($id);
+        
+                if(!empty($request)){
+                    $sqlCaja = "SELECT estado FROM tesosinreciboscaja WHERE id_recaudo = $id";
+                    $estadoCaja = $this->select($sqlCaja);
+        
+                    if($estadoCaja && $estadoCaja['estado'] == "N") {
+                        if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                            $request = $this->updateStatusBuscar($id);
+                            if($request == 1){
+                                $this->anularComprobanteCab($id, 26);
+                                insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Se anuló correctamente");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                            }
+                        }else{
+                            $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
+                        }
+                    } else {
+                        $arrResponse = array("status" => false, "msg" => "No se puede anular porque el estado en recibo de caja no es 'Anulado'");
+                    }
+        
+                }else{
+                    $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                }
+        
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
     }
 
     if($_POST){
@@ -163,6 +195,8 @@
             $obj->getEdit();
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
+        }else if($_POST['action']=="anular"){
+            $obj->changeData();
         }
     }
 

@@ -22,6 +22,13 @@
             parent::__construct();
         }
 
+        public function anularComprobanteCab($id, $tipo_comp = 25){
+            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? AND tipo_comp = ?";
+            $arrData = array($id, $tipo_comp);
+            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
+            return $this->update($sql, $arrData);   
+        }
+
         public function selectCentroCostos(){
             $sql = "SELECT id_cc as codigo, nombre FROM centrocosto WHERE estado='S'";
             $request = $this->select_all($sql);
@@ -323,9 +330,10 @@
         public function updateRecaudo(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=$this->intConsecutivo";
-            $request = $this->update($sql,["P"]);
+            $request = $this->update($sql,["N"]);
             return $request;
         }
+      
         public function selectIngreso(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesosinreciboscaja WHERE id_recibos = $this->intConsecutivo";
@@ -344,6 +352,7 @@
             }
             return $arrRecibo;
         }
+
         public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal,string $search,$strSearchIngresos,$estado_actual){
             $limit = $txt_fecha = $txt_search = $inicio = $txt_valorIngreso= $txtestado_actual ="";
 
@@ -387,13 +396,24 @@
             tsr.concepto,
             tr.valor,
             tsr.tercero,
-            tr.estado
+            tr.estado,
+             CASE 
+                WHEN tp.razonsocial IS NULL OR tp.razonsocial = '' 
+                    THEN CONCAT(tp.nombre1,' ',tp.nombre2,' ',tp.apellido1, ' ',tp.apellido2)
+                    ELSE tp.razonsocial
+                END AS nombre
             FROM tesosinreciboscaja tr
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+            INNER JOIN terceros tp ON tsr.tercero = tp.cedulanit
             WHERE tr.tipo_mov='101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
             ORDER BY tr.id_recibos DESC";
+            //dep($sqlFull);exit;
+
+
             $requesFull = $this->select_all($sqlFull);
             $request = $this->select_all($sql);
+
+   
 
             if(!empty($request)){
                 $total = count($request);
@@ -461,6 +481,32 @@
                     $request[$i]['pres'] = $this->select_all($sqlPres);
                 }
             }
+            return $request;
+        }
+        public function updateStatusBuscar(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE tesosinreciboscaja SET estado = ? WHERE id_recibos = $this->intConsecutivo";
+            $request = $this->update($sql,["N"]);
+            if($request == 1){
+                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$this->intConsecutivo);
+            }
+            return $request;
+        }
+
+        public function changeLiquidacion(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE tesosinrecaudos SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->update($sql,["S"]);
+            if($request == 1){
+                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Cambiar estado",$this->intConsecutivo);
+            }
+            return $request;
+        }
+    
+        public function selectEditBuscar(int $intConsecutivo){
+             $this -> intConsecutivo = $intConsecutivo;
+             $sql = "SELECT * FROM tesosinreciboscaja WHERE id_recibos = $this->intConsecutivo";
+             $request = $this->select($sql);
             return $request;
         }
     }

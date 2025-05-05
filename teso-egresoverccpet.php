@@ -232,11 +232,11 @@ if ($_POST['oculto'] == '2') {
         </button>
 
         <?php
-            $sqlr = "SELECT orden FROM configbasica";
+            $sqlr = "SELECT version FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['orden'];
-            if ($orden == 'Dptal') {
+            $orden = $rowr['version'];
+            if ($orden == 2) {
                 ?>
                     <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
 

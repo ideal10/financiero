@@ -149,6 +149,7 @@
                     $estado_actual = $_POST["estado_actual"];
                     $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$strSearchIngresos,$estado_actual);
 
+ 
                     $total_paginas = $request['total'];
                     $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
                     if ($startPage + CANT_BTNS - 1 > $total_paginas) {
@@ -156,17 +157,42 @@
                     }
                     $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                    $arrResponse = array(
-                        "data" => $request["data"],
-                        "full_data" => $request["full_data"],
-                        "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                    );
+                    $arrResponse = array("data" => $request["data"],"full_data" => $request["full_data"],"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas);
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
+        public function changeData(){
+            if(!empty($_SESSION)){
+    
+                $id = intval($_POST['id_recibos']);
+                $id_liquidacion = intval($_POST['id_liquidacion']);
+                $request = $this ->selectEditBuscar($id);
+    
+                    if(!empty($request)){
+                        if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                            $request = $this->updateStatusBuscar($id);
+                            if($request == 1){
+                                $this->anularComprobanteCab($id);
+                                $this->changeLiquidacion($id_liquidacion);
+                                insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                            }
+                        }else{
+                            $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                        }
+                    }else{
+                        $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                    }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+    
     }
 
     if($_POST){
@@ -179,7 +205,10 @@
             $obj->getEdit();
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
+        }else if($_POST['action']=="anular"){
+            $obj->changeData();
         }
-    }
+    }        
+
 
 ?>

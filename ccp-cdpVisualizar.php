@@ -208,11 +208,11 @@ date_default_timezone_set("America/Bogota");
             </svg>
         </button>
         <?php 
-            $sqlr = "SELECT orden FROM configbasica";
+            $sqlr = "SELECT version FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['orden'];
-            if ($orden == 'Dptal') {
+            $orden = $rowr['version'];
+            if ($orden == 2) {
                 ?>
                     <button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
             

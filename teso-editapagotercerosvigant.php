@@ -273,11 +273,11 @@
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
 					<?php 
-					$sqlr = "SELECT orden FROM configbasica";
+					$sqlr = "SELECT version FROM configbasica";
 					$resr = mysqli_query($linkbd, $sqlr);
 					$rowr = mysqli_fetch_array($resr);
-					$orden = $rowr['orden'];
-					if ($orden == 'Dptal') {
+					$orden = $rowr['version'];
+					if ($orden == 2) {
 					?>
 						<a onClick="pdfDepartamental()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
 					<?php
