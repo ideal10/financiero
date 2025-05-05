@@ -393,7 +393,7 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    array_push($arrNovedades,[
+                    /*array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrVacaciones['salario'],
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
@@ -414,11 +414,11 @@
                         "novedad"=>2,
                         "tipo"=>"01",
                         "contrato_id"=>$idFuncionario
-                    ]);
+                    ]);*/
                 }
                 if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
                     $totalDiasNovedad += $arrIncapacidad['dias'];
-                    array_push($arrNovedades,[
+                    /*array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrIncapacidad['salario'],
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
@@ -439,7 +439,7 @@
                         "novedad"=>1,
                         "tipo"=>"01",
                         "contrato_id"=>$idFuncionario
-                    ]);
+                    ]);*/
                 }
                 $totalNovedades = count($arrNovedades);
                 for ($j=0; $j < $totalNovedades; $j++) {

@@ -246,6 +246,7 @@
             }
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
+                    $intBasico = $det['total'];
                     $intBaseIBC = ($det['salario']/$det['periodo'])*$det['dias'];
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpleado = $intBaseIBC*$det['salud'];
