@@ -228,7 +228,7 @@ var app = new Vue({
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarOrigenRp')
             .then((response) => {
-                if(response.data.origen == 'Dptal'){
+                if(response.data.origen == 2){
 
                     this.show_cdp_basico = false;
                     this.show_registro_contrato = true;

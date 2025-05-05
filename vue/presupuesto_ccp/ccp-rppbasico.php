@@ -43,10 +43,10 @@
 
     if($action == 'seleccionarOrigenRp'){
         $origen = '';
-        $sqlr = "SELECT orden FROM configbasica";
+        $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
         $rowr = mysqli_fetch_array($resr);
-        $origen = $rowr['orden'];
+        $origen = $rowr['version'];
         $out['origen'] = $origen;
     }
 
