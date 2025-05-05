@@ -151,6 +151,13 @@
                                             <option value="Mnpal">MUNICIPAL</option>
                                         </select>
                                     </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Versión Ideal<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectVersion">
+                                            <option value="1">Version 1</option>
+                                            <option value="2">Version 2</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control w-25">
