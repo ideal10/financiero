@@ -48,7 +48,10 @@
             if(!empty($arrCriterios['data'])){
                 $strCriterioCostos = "AND comprobante_det.centrocosto NOT IN (".implode(",",$arrCriterios['data']).")";
             }
-            $arrBases = getBases();
+            //$arrBases = getBases();
+            $sql = "SELECT codigo,base, usuario FROM redglobal WHERE tipo = 'IN'";
+            $request = $this->select_all($sql);
+            $arrBases = $request;
             $arrConexiones = [];
             $arrData = [];
             $arrTempData=[];
