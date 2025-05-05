@@ -259,6 +259,15 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinrecaudos  SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
+            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$this->intConsecutivo,"Liquidacion Ingreso","teso_funciones");
+            
+            return $request;
+        }
+
+        public function anularComprobanteCab(int $intConsecutivo, int $tipoComp){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?";
+            $request = $this->update($sql,["0",$this->intConsecutivo,$tipoComp]);
             return $request;
         }
     

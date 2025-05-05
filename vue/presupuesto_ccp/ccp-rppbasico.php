@@ -350,6 +350,22 @@
 
         $user = $_SESSION['nickusu'];
         $estado = '';
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201'";
+        $res = mysqli_query($linkbd, $sqlr);
+        $row = mysqli_fetch_row($res);
+        $fechaMax = $row[0];
+        $fechaMax = date("Y-m-d", strtotime($fechaMax));
+
+        if($fechaf < $fechaMax){
+            $out['error'] = true;
+            $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
+            echo json_encode($out);
+            exit();
+        }
+        
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
             $sqlrUpdateSolicitud = "UPDATE ccp_registro_contrato SET estado = 'A' WHERE codigo = '".$_POST["reg_contrato"]."'";
@@ -360,8 +376,7 @@
             mysqli_query($linkbd, $sqlr);
         }
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        
 
         if($_POST["cdpNomina"] == 'checked'){
             $sqlrRp ="UPDATE hum_nom_cdp_rp SET rp='$_POST[consecutivo]' WHERE cdp='$_POST[cdp]' AND vigencia='$_POST[vigencia]'";

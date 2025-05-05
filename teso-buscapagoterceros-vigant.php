@@ -136,7 +136,7 @@
 			//***************************************
 			function eliminar(idr)
 			{
-				if (confirm("Esta Seguro de Eliminar el Recibo de Caja"))
+				if (confirm("Esta Seguro de anular el egreso no presupuestal "+idr))
 				{
 				document.form2.oculto.value=2;
 				document.form2.var1.value=idr;
@@ -271,8 +271,11 @@
 						//********Comprobante contable en 000000000000
 								
 						mysqli_query($linkbd,$sqlr);
-						/*$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='15 $row[0]'";
-						mysql_query($sqlr,$linkbd);*/
+						/* $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='15 $row[0]'";
+						mysqli_query($linkbd, $sqlr); */
+
+                        $sqlr="update comprobante_cab set estado='0' where tipo_comp='15' and numerotipo=$row[0]";
+                        mysqli_query($linkbd, $sqlr);
 						
 						//******** RECIBO DE CAJA ANULAR 'N'	 
 						$sqlr="update tesopagotercerosvigant set estado='N' where id_pago=$row[0]";
@@ -435,6 +438,11 @@
 							{
 								$estilo="";
 							}
+
+                            $bloq = bloqueos($_SESSION['cedulausu'], $row[10]);
+                            if($bloq == 0){
+                                $row[9] = "N";
+                            }
 							$idcta="'".$row[0]."'";
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

@@ -755,122 +755,130 @@
 						//  echo "oculto".$_POST[oculto];
 						if($_POST['oculto'] == '2')
 						{
-							//**verificacion de guardado anteriormente *****
-							$sqlr = "SELECT COUNT(*) FROM tesopagotercerosvigant  WHERE id_pago = $_POST[idcomp]";
-							$res = mysqli_query($linkbd, $sqlr);
-							$r = mysqli_fetch_row($res);
-							$numerorecaudos = $r[0];
+                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+                            $bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
+
+                            if ($bloq >= 1) {
+                                //**verificacion de guardado anteriormente *****
+                                $sqlr = "SELECT COUNT(*) FROM tesopagotercerosvigant  WHERE id_pago = $_POST[idcomp]";
+                                $res = mysqli_query($linkbd, $sqlr);
+                                $r = mysqli_fetch_row($res);
+                                $numerorecaudos = $r[0];
 
 
-							if($numerorecaudos == 0)
-							{
-								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+                                if($numerorecaudos == 0)
+                                {
+                                    
 
-								//************CREACION DEL COMPROBANTE CONTABLE ************************
-								$sqlr = "INSERT INTO tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`, `fecha`) VALUES ($_POST[idcomp], '$_POST[tercero]', '$_POST[banco]', '$_POST[ncheque]', '$_POST[ntransfe]', $totalpagar, '$_POST[mes]', '".$_POST['concepto']."', '$_POST[cc]', 'S', '$fechaf')";
-								mysqli_query($linkbd, $sqlr);
+                                    //************CREACION DEL COMPROBANTE CONTABLE ************************
+                                    $sqlr = "INSERT INTO tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`, `fecha`) VALUES ($_POST[idcomp], '$_POST[tercero]', '$_POST[banco]', '$_POST[ncheque]', '$_POST[ntransfe]', $totalpagar, '$_POST[mes]', '".$_POST['concepto']."', '$_POST[cc]', 'S', '$fechaf')";
+                                    mysqli_query($linkbd, $sqlr);
 
-								//***busca el consecutivo del comprobante contable
-								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ($_POST[idcomp], 15, '$fechaf', '$_POST[concepto]', 0, $totalpagar, $totalpagar, 0, 1)";
-								mysqli_query($linkbd, $sqlr);
-								$cuentaDebRete = '';
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++)
-								{
+                                    //***busca el consecutivo del comprobante contable
+                                    $sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ($_POST[idcomp], 15, '$fechaf', '$_POST[concepto]', 0, $totalpagar, $totalpagar, 0, 1)";
+                                    mysqli_query($linkbd, $sqlr);
+                                    $cuentaDebRete = '';
+                                    for ($x = 0; $x < count($_POST['ddescuentos']); $x++)
+                                    {
 
-                                    $valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x]/$_POST['totalpago2']) * $_POST['totalDescuentos']) , 2) : round($_POST['dvalores'][$x] , 2);
+                                        $valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x]/$_POST['totalpago2']) * $_POST['totalDescuentos']) , 2) : round($_POST['dvalores'][$x] , 2);
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', ".$valorEgreso.", 0, '1', '".$_POST['vigencia']."')";
-									mysqli_query($linkbd, $sqlr);
+                                        $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', ".$valorEgreso.", 0, '1', '".$_POST['vigencia']."')";
+                                        mysqli_query($linkbd, $sqlr);
 
-									//*** Cuenta BANCO **
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$valorEgreso.", '1', '".$_POST['vigencia']."')";
-									mysqli_query($linkbd, $sqlr);
+                                        //*** Cuenta BANCO **
+                                        $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['concepto']." - ".$_POST['dndescuentos'][$x]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$valorEgreso.", '1', '".$_POST['vigencia']."')";
+                                        mysqli_query($linkbd, $sqlr);
 
-									$tm = strlen($_POST['ddescuentos'][$x]);
-									$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ($_POST[idcomp], '".substr($_POST['ddescuentos'][$x],2,$tm-2)."', '".$_POST['dtdescuentos'][$x]."', ".$_POST['dvalores'][$x].", '".$_POST['dcontable'][$x]."','S')";
-									mysqli_query($linkbd, $sqlr);
+                                        $tm = strlen($_POST['ddescuentos'][$x]);
+                                        $sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ($_POST[idcomp], '".substr($_POST['ddescuentos'][$x],2,$tm-2)."', '".$_POST['dtdescuentos'][$x]."', ".$_POST['dvalores'][$x].", '".$_POST['dcontable'][$x]."','S')";
+                                        mysqli_query($linkbd, $sqlr);
 
-									$cuentaDebRete = $_POST['dcontable'][$x];
-								}
-								// Retenciones
-								$cc = $_POST['cc'];
-								$cantDescuentos = count($_POST['ddescuentosRet']);
-								for($x = 0; $x<$cantDescuentos; $x++)
-								{
-									$dd = $_POST['ddescuentosRet'][$x];
-									$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."' ORDER BY porcentaje DESC";
+                                        $cuentaDebRete = $_POST['dcontable'][$x];
+                                    }
+                                    // Retenciones
+                                    $cc = $_POST['cc'];
+                                    $cantDescuentos = count($_POST['ddescuentosRet']);
+                                    for($x = 0; $x<$cantDescuentos; $x++)
+                                    {
+                                        $dd = $_POST['ddescuentosRet'][$x];
+                                        $sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."' ORDER BY porcentaje DESC";
 
-									$resdes = mysqli_query($linkbd, $sqlr);
-									$valordes = 0;
-									$valorProcentaje = 0;
-									$idRetencion = '';
+                                        $resdes = mysqli_query($linkbd, $sqlr);
+                                        $valordes = 0;
+                                        $valorProcentaje = 0;
+                                        $idRetencion = '';
 
-									while($rowdes = mysqli_fetch_assoc($resdes))
-									{
-										$valordes = 0;
-										if($idRetencion == $rowdes['codigo']){
-											$valorProcentaje = $val2 + $rowdes['porcentaje'];
-										}else{
-											$valorProcentaje = $rowdes['porcentaje'];
-											$idRetencion = $rowdes['codigo'];
-										}
-										$nomDescuento = $_POST['dndescuentosRet'][$x];
+                                        while($rowdes = mysqli_fetch_assoc($resdes))
+                                        {
+                                            $valordes = 0;
+                                            if($idRetencion == $rowdes['codigo']){
+                                                $valorProcentaje = $val2 + $rowdes['porcentaje'];
+                                            }else{
+                                                $valorProcentaje = $rowdes['porcentaje'];
+                                                $idRetencion = $rowdes['codigo'];
+                                            }
+                                            $nomDescuento = $_POST['dndescuentosRet'][$x];
 
-										$codigoIngreso = $rowdes['conceptoingreso'];
-										if($codigoIngreso != "-1")
-										{
-											$codigoRetencion = $rowdes['conceptoingreso'];
-											$rest = substr($rowdes['tipoconce'],-2);
-											$val2 = $rowdes['porcentaje'];
-										}
+                                            $codigoIngreso = $rowdes['conceptoingreso'];
+                                            if($codigoIngreso != "-1")
+                                            {
+                                                $codigoRetencion = $rowdes['conceptoingreso'];
+                                                $rest = substr($rowdes['tipoconce'],-2);
+                                                $val2 = $rowdes['porcentaje'];
+                                            }
 
-										$val2 = 0;
-										$val2 = $rowdes['porcentaje'];
+                                            $val2 = 0;
+                                            $val2 = $rowdes['porcentaje'];
 
-										$val3 = $_POST['ddesvaloresRet'][$x];
-										$valordes = round((doubleVal($val2)/100)*doubleVal($val3),0);
+                                            $val3 = $_POST['ddesvaloresRet'][$x];
+                                            $valordes = round((doubleVal($val2)/100)*doubleVal($val3),0);
 
 
-										$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-										$re = mysqli_query($linkbd, $sq);
-										while($ro = mysqli_fetch_assoc($re))
-										{
-											$_POST['fechacausa'] = $ro["fechainicial"];
-										}
+                                            $sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                            $re = mysqli_query($linkbd, $sq);
+                                            while($ro = mysqli_fetch_assoc($re))
+                                            {
+                                                $_POST['fechacausa'] = $ro["fechainicial"];
+                                            }
 
-										$sqlr="select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='".$cc."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
-										//echo $sqlr."<br>";
-										$rst = mysqli_query($linkbd, $sqlr);
-										$row1 = mysqli_fetch_assoc($rst);
+                                            $sqlr="select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='".$cc."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
+                                            //echo $sqlr."<br>";
+                                            $rst = mysqli_query($linkbd, $sqlr);
+                                            $row1 = mysqli_fetch_assoc($rst);
 
-										if($row1['cuenta']!='' && doubleVal($valordes)>0)
-										{
-											if($valorProcentaje <= 100){
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST['vigencia']."')";
-												//echo $sqlr."<br>";
-												mysqli_query($linkbd, $sqlr);
+                                            if($row1['cuenta']!='' && doubleVal($valordes)>0)
+                                            {
+                                                if($valorProcentaje <= 100){
+                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST['vigencia']."')";
+                                                    //echo $sqlr."<br>";
+                                                    mysqli_query($linkbd, $sqlr);
 
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$cuentaDebRete."','$_POST[tercero]','".$cc."','Descuento ".$nomDescuento."','','".$valordes."','0','1', '$_POST[vigencia]')";
-												mysqli_query($linkbd, $sqlr);
-											}
-										}
-									}
-									$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, ".$_POST['idcomp'].", '".$_POST['ddesvaloresRet'][$x]."', 'S')";
-									mysqli_query($linkbd, $sqlrRet);
-								}
-								$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-								$row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
-								$conse = $_POST["idcomp"];
-								$intFuncion = $row_funcion_auditoria["id"];
-								insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
-								echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
-								//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
-							}//*** if de guardado
-							else
-							{
-								echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";
-							}
+                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$cuentaDebRete."','$_POST[tercero]','".$cc."','Descuento ".$nomDescuento."','','".$valordes."','0','1', '$_POST[vigencia]')";
+                                                    mysqli_query($linkbd, $sqlr);
+                                                }
+                                            }
+                                        }
+                                        $sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, ".$_POST['idcomp'].", '".$_POST['ddesvaloresRet'][$x]."', 'S')";
+                                        mysqli_query($linkbd, $sqlrRet);
+                                    }
+                                    $sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
+                                    $row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
+                                    $conse = $_POST["idcomp"];
+                                    $intFuncion = $row_funcion_auditoria["id"];
+                                    insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
+                                    echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+                                    //echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
+                                }//*** if de guardado
+                                else
+                                {
+                                    echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";
+                                }
+                            }else{
+                                echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>El mes se encuentra bloqueado</center></td></tr></table>";
+                            }
 						}
 						?>
 					</div>

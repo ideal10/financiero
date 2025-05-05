@@ -158,7 +158,8 @@ var app = new Vue({
                     if(result.isConfirmed){
                             const formData = new FormData();
                             formData.append("action","anular");
-                            formData.append("id_cdp",item.id_cdp);
+                            formData.append("consvigencia",item.consvigencia);
+                            formData.append("vigencia",item.vigencia);
                             app.isLoading = true;
                             const response = await fetch(URL,{method:"POST",body:formData});
                             const objData = await response.json();

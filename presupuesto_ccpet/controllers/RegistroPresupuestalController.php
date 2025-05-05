@@ -44,7 +44,8 @@
     public function changeData(){
         if (!empty($_SESSION)) {
             $id = intval($_POST['consvigencia']);
-            $request = $this->selectEdit($id);
+            $vigencia = intval($_POST['vigencia']);
+            $request = $this->selectEdit($id, $vigencia);
     
             if (!empty($request)) {
                 if ($request['puede_anular'] != 1) {
@@ -52,7 +53,7 @@
                 } elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
                     $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
                 } else {
-                    $result = $this->updateStatus($id);
+                    $result = $this->updateStatus($id, $vigencia);
                     if ($result == 1) {
                         insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 41, "Anular", $id, "Registro Presupuestal", "ccpet_funciones");
                         $arrResponse = array("status" => true, "msg" => "Se anuló correctamente");

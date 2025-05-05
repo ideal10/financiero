@@ -161,7 +161,7 @@
                         if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
                             $request = $this->updateStatusBuscar($id);
                             if($request == 1){
-                                $this->anularComprobanteCab($id);
+                                $this->anularComprobanteCab($id, 26);
                                 insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Se anuló correctamente");
                             }else{

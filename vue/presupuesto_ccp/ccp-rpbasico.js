@@ -882,25 +882,33 @@ var app = new Vue({
                                     axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                                     .then((response) => {
                                         console.log(response.data);
-                                        if(response.data.insertaBien){
-                                            Swal.fire({
-                                                position: 'top-end',
-                                                icon: 'success',
-                                                title: 'El rp se guard&oacute; con Exito',
-                                                showConfirmButton: false,
-                                                timer: 1500
-                                            }).then((response) => {
-                                                    app.redireccionar();
-                                                });
-                                        }else{
-
+                                        if(response.data.error){
                                             Swal.fire(
                                                 'Error!',
-                                                'No se pudo guardar.',
+                                                response.data.msg,
                                                 'error'
                                             );
-                                        }
+                                        }else{
+                                           
+                                            if(response.data.insertaBien){
+                                                Swal.fire({
+                                                    position: 'top-end',
+                                                    icon: 'success',
+                                                    title: 'El rp se guard&oacute; con Exito',
+                                                    showConfirmButton: false,
+                                                    timer: 1500
+                                                }).then((response) => {
+                                                        app.redireccionar();
+                                                    });
+                                            }else{
 
+                                                Swal.fire(
+                                                    'Error!',
+                                                    'No se pudo guardar.',
+                                                    'error'
+                                                );
+                                            }
+                                        }
                                     });
                                 },1500);
                             });

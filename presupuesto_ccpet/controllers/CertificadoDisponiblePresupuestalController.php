@@ -50,12 +50,15 @@
     public function changeData(){
         if(!empty($_SESSION)){
 
-            $id = intval($_POST['id_cdp']);
-            $request = $this ->selectEdit($id);
+            $id = intval($_POST['consvigencia']);
+            $vigencia = intval($_POST['vigencia']);
+            $request = $this ->selectEdit($id, $vigencia);
+            $id_solicitud_cdp = $this ->selectSolicitud($vigencia, $id);
 
                 if(!empty($request)){
                     if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
-                        $request = $this->updateStatus($id);
+                        $request = $this->updateStatus($id, $vigencia);
+                        $request = $this->updateStatusIdSolicitud($id_solicitud_cdp['id_solicitud_cdp'], $vigencia);
                         if($request == 1){
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",41,"Anular",$id,"Certificado Presupuestal","ccpet_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");

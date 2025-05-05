@@ -365,6 +365,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","anular");
                     formData.append("id_recibos",item.id_recibos);
+                    formData.append("id_liquidacion",item.id_recaudo);
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();

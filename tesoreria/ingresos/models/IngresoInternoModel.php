@@ -22,9 +22,10 @@
             parent::__construct();
         }
 
-        public function anularComprobanteCab($id){
-            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
-            $arrData = array($id);
+        public function anularComprobanteCab($id, $tipo_comp = 25){
+            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? AND tipo_comp = ?";
+            $arrData = array($id, $tipo_comp);
+            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
             return $this->update($sql, $arrData);   
         }
 
@@ -486,6 +487,19 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinreciboscaja SET estado = ? WHERE id_recibos = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
+            if($request == 1){
+                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$this->intConsecutivo);
+            }
+            return $request;
+        }
+
+        public function changeLiquidacion(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE tesosinrecaudos SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->update($sql,["S"]);
+            if($request == 1){
+                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Cambiar estado",$this->intConsecutivo);
+            }
             return $request;
         }
     

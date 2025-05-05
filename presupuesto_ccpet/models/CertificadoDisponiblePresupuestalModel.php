@@ -17,17 +17,35 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
-    public function updateStatus(int $intConsecutivo){
+    public function updateStatus(int $intConsecutivo, $vigencia = ''){
         $this->intConsecutivo = $intConsecutivo;
-        $sql = "UPDATE ccpetcdp SET estado = ? WHERE id_cdp = $this->intConsecutivo";
-        $request = $this->update($sql,["N"]);
+        $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
+        $request = $this->update($sql,["N", $this->intConsecutivo, $vigencia]);
+        if($request == 1){
+            $sql = "UPDATE ccpetcdp_detalle SET valor = ? WHERE consvigencia = ? AND vigencia = ?";
+            $request = $this->update($sql,["0", $this->intConsecutivo, $vigencia]);
+
+        }
         return $request;
     }
 
-    public function selectEdit(int $intConsecutivo){
+    public function updateStatusIdSolicitud(int $intConsecutivo, $vigencia = ''){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE consecutivo = ? AND vigencia = ?";
+        $request = $this->update($sql,["S", $this->intConsecutivo, $vigencia]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo, $vigencia = ''){
          $this -> intConsecutivo = $intConsecutivo;
-         $sql = "SELECT * FROM ccpetcdp WHERE id_cdp = $this->intConsecutivo";
+         $sql = "SELECT * FROM ccpetcdp WHERE consvigencia = $this->intConsecutivo AND vigencia = $vigencia";
          $request = $this->select($sql);
+        return $request;
+    }
+
+    public function selectSolicitud($vigencia, $consvigencia){
+        $sql = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE vigencia = $vigencia AND consecutivo = $consvigencia";
+        $request = $this->select($sql);
         return $request;
     }
     
@@ -45,7 +63,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
         }
 
         if ($buscar != "") {
-            $txt_search = "AND id_cdp= '$buscar' OR objeto LIKE '%$buscar%' OR solicita = '$buscar' ";
+            $txt_search = "AND consvigencia = '$buscar' OR objeto LIKE '%$buscar%' OR solicita = '$buscar' ";
         }
 
         if ($intId != ""){
@@ -93,7 +111,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $request[$i]['valor'] = formatNum($request[$i]['valor']);
+                $request[$i]['valor'] = round($request[$i]['valor'],2);
                 $request[$i]['saldo'] = formatNum($request[$i]['saldo']);
             }
 

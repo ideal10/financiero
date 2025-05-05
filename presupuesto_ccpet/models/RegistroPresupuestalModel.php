@@ -17,14 +17,20 @@ class RegistroPresupuestalModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
-    public function updateStatus(int $intConsecutivo){
+    public function updateStatus(int $intConsecutivo, $vigencia = ''){
         $this->intConsecutivo = $intConsecutivo;
-        $sql = "UPDATE ccpetrp SET estado = ? WHERE consvigencia = $this->intConsecutivo";
-        $request = $this->update($sql,["N"]);
+        $sql = "UPDATE ccpetrp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
+        $request = $this->update($sql,["N", $this->intConsecutivo, $vigencia]);
+        if($request == 1){
+            $sql = "UPDATE ccpetrp_detalle SET valor = ? WHERE consvigencia = ? AND vigencia = ?";
+            $request = $this->update($sql,["0", $this->intConsecutivo, $vigencia]);
+            //$request = $this->update($sql,["N"], $vigencia);
+        }
+
         return $request;
     }
 
-    public function selectEdit($id){
+    public function selectEdit($id, $vigencia = ''){
         $sql = "SELECT 
                     cp.*, 
                     CASE
@@ -33,8 +39,9 @@ class RegistroPresupuestalModel extends Mysql{
                     END AS puede_anular
                 FROM ccpetrp cp
                 LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
-                WHERE cp.consvigencia = $id";
+                WHERE cp.consvigencia = $id AND cp.vigencia = $vigencia ";
         $request = $this->select($sql);
+        //$request = $this->select($sql);
         return $request;
     }  
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal,string $buscar,$Id,$estado_actual,$intRP){
@@ -79,6 +86,7 @@ class RegistroPresupuestalModel extends Mysql{
         cp.vigenciacdp,    
         cp.tipo_mov,
         cp.detalle,
+        cd.estado as estado_cdp,
         CASE 
             WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
                 THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)

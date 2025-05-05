@@ -110,7 +110,7 @@
                                         <option value="S" class="text-success">Activo</option>
                                         <option value="R" class="text-danger">Reservado</option>
                                         <option value="P" class="text-primary">Pagado</option>
-                                        <option value="N" style="text-color: #444;">Nulo</option>
+                                        <option value="N" style="color: #444;">Nulo</option>
                                         <option value="">Todo</option>
 
                                     </select>
@@ -156,16 +156,16 @@
                                     <tr v-for="(data,index) in arrdata" :key="index" @dblclick="window.location.href='ccp-cdpVisualizar.php?is='+data.consvigencia+'&vig='+data.vigencia">
                                         <td class="text-center">{{data.vigencia}}</td>
                                         <td class="text-center">{{data.consvigencia}}</td>
-                                        <td class="text-right">{{data.valor}}</td>
+                                        <td class="text-right">{{formatMoney (data.valor) }}</td>
                                         <td class="text-right">{{ formatMoney(data.saldoCdp) }}</td>
                                         <td>{{data.solicita}}</td>
                                         <td>{{data.objeto}}</td>
                                         <td class="text-center">{{data.fecha}}</td>
                                         <td class="text-center">
-                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : 'Reversado'}}</span>
+                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' : 'Reversado'}}</span>
                                         </td>
                                         <td>
-                                             <div class="d-flex justify-center" v-if="data.valor && data.saldoCdp != 0">
+                                             <div class="d-flex justify-center" v-if="Number(data.valor) == Number(data.saldoCdp) && Number(data.saldoCdp) > 0 && data.estado == 'S'">
                                                 <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
                                                 </button>

@@ -63,6 +63,7 @@ var app = new Vue({
             formData.append("pagina_actual",this.paginaActual);
             formData.append("estado_actual",this.estado);
             this.isLoading = true;
+            console.log(URL);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
@@ -141,6 +142,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action", "anular");
                     formData.append("consvigencia", item.consvigencia);
+                    formData.append("vigencia", item.vigencia);
                     app.isLoading = true;
                     const response = await fetch(URL, { method: "POST", body: formData });
                     const objData = await response.json();

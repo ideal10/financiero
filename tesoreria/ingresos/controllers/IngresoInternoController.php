@@ -168,6 +168,7 @@
             if(!empty($_SESSION)){
     
                 $id = intval($_POST['id_recibos']);
+                $id_liquidacion = intval($_POST['id_liquidacion']);
                 $request = $this ->selectEditBuscar($id);
     
                     if(!empty($request)){
@@ -175,6 +176,7 @@
                             $request = $this->updateStatusBuscar($id);
                             if($request == 1){
                                 $this->anularComprobanteCab($id);
+                                $this->changeLiquidacion($id_liquidacion);
                                 insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
                             }else{
