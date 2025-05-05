@@ -503,10 +503,10 @@
         $fechaUltimo = mysqli_fetch_row($resFecha)[0];
 
         if ($fechaUltimo) {
-            $fechaNueva = date_create($_POST["fecha"]);
-            $fechaAnterior = date_create($fechaUltimo);
+            /* $fechaNueva = date_create($_POST["fecha"]);
+            $fechaAnterior = date_create($fechaUltimo); */
 
-            if ($fechaNueva < $fechaAnterior) {
+            if ($fechaf < $fechaUltimo) {
                 $out['error'] = "La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado (".$fechaUltimo.")";
                 echo json_encode($out); 
                 return;
