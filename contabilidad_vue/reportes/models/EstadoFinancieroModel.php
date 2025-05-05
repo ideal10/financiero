@@ -49,7 +49,7 @@
                 $strCriterioCostos = "AND comprobante_det.centrocosto NOT IN (".implode(",",$arrCriterios['data']).")";
             }
             //$arrBases = getBases();
-            $sql = "SELECT codigo,base, usuario FROM redglobal WHERE tipo = 'IN'";
+            $sql = "SELECT codigo,base, usuario FROM redglobal WHERE contabilidad = 'S'";
             $request = $this->select_all($sql);
             $arrBases = $request;
             $arrConexiones = [];
