@@ -519,7 +519,7 @@
                     ) VALUES (
                         '".$_POST["vigencia"]."',
                         '".$_POST["consecutivo"]."',
-                        '".$_POST["fecha"]."',
+                        '".$fechaf."',
                         '".$_POST["totalCdp"]."',
                         '$estado',
                         '".$_POST["solicita"]."',
