@@ -42,7 +42,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->SetFont('helvetica','B',10);
-			$this->Cell(100,7,'BPPIM','T',0,'C',false,0,1); 
+			$this->Cell(100,7,'BPIN','T',0,'C',false,0,1); 
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(100,7,"",0,0,'L',false,0,1);
