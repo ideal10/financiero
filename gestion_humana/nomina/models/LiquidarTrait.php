@@ -205,12 +205,12 @@
             $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
 
             if($det['pse'] == "S"){
-                $intBaseIBC = $det['total'];
+                $intBaseIBC = $det['tipo'] == "40" ? ($det['salario']/$det['periodo'])*$det['dias'] :  $det['total'];
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
             }
             if($det['psr']=="S"){
-                $intBaseIBC = $det['total'];
+                $intBaseIBC = $det['tipo'] == "40" ? ($det['salario']/$det['periodo'])*$det['dias'] :  $det['total'];
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
             }
@@ -246,7 +246,6 @@
             }
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
-                    $intBasico = $det['total'];
                     $intBaseIBC = ($det['salario']/$det['periodo'])*$det['dias'];
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpleado = $intBaseIBC*$det['salud'];
@@ -288,10 +287,10 @@
                 "valor_arl"=>ceil($intArl/100)*100,
                 "valor_salud_empleado"=>ceil($intSaludEmpleado/100)*100,
                 "valor_salud_empresa"=>ceil($intSaludEmpresa/100)*100,
-                "valor_total_salud"=>ceil($intTotalSalud/100)*100,
+                "valor_total_salud"=>ceil(($intSaludEmpleado+$intSaludEmpresa)/100)*100,
                 "valor_pension_empleado"=>ceil($intPensionEmpleado/100)*100,
                 "valor_pension_empresa"=>ceil($intPensionEmpresa/100)*100,
-                "valor_total_pension"=>ceil($intTotalPension/100)*100,
+                "valor_total_pension"=>ceil(($intPensionEmpleado+$intPensionEmpresa)/100)*100,
                 "valor_fondo"=>ceil($intFondoSolidario/100)*100,
                 "valor_aporte_ccf"=>ceil($intAporteCcf/100)*100,
                 "valor_aporte_sena"=>ceil($intAporteSena/100)*100,

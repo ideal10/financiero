@@ -224,7 +224,10 @@
                                     <th>Total a pagar</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody v-if="objAuto.placa != '' && arrImpuestos.length > 0">
+                                <tr>
+                                    <td colspan="10" class="fw-bold text-danger text-center">Esta placa no se encuentra al día con los impuestos, debe las siguientes vigencias:</td>
+                                </tr>
                                 <tr v-for="(data,index) in arrImpuestos" :key="index">
                                     <td >
                                         <div class="d-flex justify-center">
@@ -257,6 +260,11 @@
                                     <td></td>
                                     <td class="text-right fw-bold">{{ formatMoney(objTotal.interes_mora)}}</td>
                                     <td class="text-right fw-bold">{{ formatMoney(objTotal.total)}}</td>
+                                </tr>
+                            </tbody>
+                            <tbody v-if="objAuto.placa != '' && arrImpuestos.length == 0">
+                                <tr>
+                                    <td colspan="10" class="fw-bold text-center">Esta placa se encuentra al día con los impuestos</td>
                                 </tr>
                             </tbody>
                         </table>

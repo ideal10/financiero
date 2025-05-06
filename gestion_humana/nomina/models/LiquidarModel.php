@@ -487,6 +487,7 @@
                     $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
                     $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
+                    $arrNovedades[$j]['periodo'] = $contrato['dias'];
                 }
                 sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));
