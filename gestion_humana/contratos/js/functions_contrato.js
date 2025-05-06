@@ -98,10 +98,10 @@ var app = new Vue({
             arrRiesgos:[],
             terceroType:1,
             objTercero:{codigo:"",nombre:""},
-            objEps:{codigo:"",nombre:""},
-            objArl:{codigo:"",nombre:""},
-            objAfp:{codigo:"",nombre:""},
-            objFondo:{codigo:"",nombre:""},
+            objEps:{codigo:"",nombre:"",cedulanit:""},
+            objArl:{codigo:"",nombre:"",cedulanit:""},
+            objAfp:{codigo:"",nombre:"",cedulanit:""},
+            objFondo:{codigo:"",nombre:"",cedulanit:""},
             objCargo:{codigo:"",nombre:"",valor:0,requisitos:""},
             objFuente:{codigo:"",nombre:""},
             objProyecto:{id:"",sector:"",programa:"",producto:"",indicador:"",bpin:"",nombre:""},
@@ -204,14 +204,22 @@ var app = new Vue({
                 await this.getSearch(1,"terceros",data.tercero);
                 await this.getSearch(1,"cargos",data.tercero);
 
-                this.terceroType=2;
-                await this.getSearch(1,"terceros",data.seguridad.tercero_eps);
-                this.terceroType=3;
-                await this.getSearch(1,"terceros",data.seguridad.tercero_arl);
-                this.terceroType=4;
-                await this.getSearch(1,"terceros",data.seguridad.tercero_afp);
-                this.terceroType=5;
-                await this.getSearch(1,"terceros",data.seguridad.tercero_fondo);
+                if(data.seguridad.tercero_eps != ""){
+                    this.terceroType=2;
+                    await this.getSearch(1,"terceros",data.seguridad.tercero_eps);
+                }
+                if(data.seguridad.tercero_arl != ""){
+                    this.terceroType=3;
+                    await this.getSearch(1,"terceros",data.seguridad.tercero_arl);
+                }
+                if(data.seguridad.tercero_afp != ""){
+                    this.terceroType=4;
+                    await this.getSearch(1,"terceros",data.seguridad.tercero_afp);
+                }
+                if(data.seguridad.tercero_fondo != ""){
+                    this.terceroType=5;
+                    await this.getSearch(1,"terceros",data.seguridad.tercero_fondo);
+                }
                 await this.getSearch(1,"fuentes",data.ptto.fuente);
                 if(data.ptto.indicador != ""){
                     await this.getSearch(1,"rubros");
