@@ -307,10 +307,12 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -322,8 +324,21 @@
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar estado",$id,"Preliquidaciones de nomina","hum_funciones");
-
                     $arrResponse = array("status"=>true);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function delData(){
+            if(!empty($_SESSION)){
+                $id = intval($_POST['id']);
+                $request = $this->deleteData($id);
+                if($request == "ok"){
+                    insertAuditoria("hum_auditoria","hum_funciones_id",2,"Eliminar",$id,"Preliquidaciones de nomina","hum_funciones");
+                    $arrResponse = array("status"=>true,"msg"=>"Se ha eliminado correctamente.");
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
                 }
@@ -345,6 +360,8 @@
             $obj->changeData();
         }else if($_POST['action']=="get"){
             $obj->getData();
+        }else if($_POST['action']=="delete"){
+            $obj->delData();
         }
     }
 
