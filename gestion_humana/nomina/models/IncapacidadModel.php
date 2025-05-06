@@ -168,19 +168,7 @@
             WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
             ORDER BY cab.num_inca DESC $limit";
 
-            $sqlTotal = "SELECT cab.num_inca,
-            cab.valor_total,
-            cab.estado,
-            cab.tipo_inca as licencia,
-            cab.meses,
-            cab.doc_funcionario as tercero,
-            cab.dias_total as dias,
-            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-            ELSE t.razonsocial END AS nombre,
-            DATE_FORMAT(cab.fecha_ini,'%d/%m/%Y') as fecha_inicial,
-            DATE_FORMAT(cab.fecha_fin,'%d/%m/%Y') as fecha_final,
-            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+            $sqlTotal = "SELECT count(*) as total
             FROM hum_incapacidades cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
             WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
