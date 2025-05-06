@@ -4,6 +4,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+    require_once 'Librerias/core/Helpers.php';
 	session_start();
     if(empty($_SESSION)){
         header("location: index.php");
@@ -84,6 +85,18 @@
                             <label class="form-label">Código:</label>
                             <input type="text" v-model="searchCodigo">
                         </div>
+                        <div class="form-control w-25">
+                            <label class="form-label" for="">Por página:</label>
+                            <select v-model="selectPorPagina">
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="250">250</option>
+                                <option value="500">500</option>
+                                <option value="1000">1000</option>
+                                <option value="">Todo</option>
+                            </select>
+                        </div>
                         <div class="form-control justify-between w-25">
                             <label class="form-label"></label>
                             <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
@@ -105,8 +118,8 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='hum-nomina-novedades-editar?id='+data.id">
-                                <td class="text-center">{{data.id}}</td>
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='hum-nomina-novedades-editar?id='+data.id">
+                                <td class="text-center">{{data.id}} </td>
                                 <td>{{data.fecha}}</td>
                                 <td>{{data.mes}}</td>
                                 <td class="text-center">{{data.vigencia}}</td>
@@ -115,22 +128,26 @@
                                     <span :class="[data.estado == 'S' && data.prenomina == 0  ? 'badge-success' : data.estado == 'S' && data.prenomina > 0 ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.prenomina == 0  ? 'Activo' : data.estado == 'S' && data.prenomina > 0 ? 'Liquidado' : 'Inactivo' }}</span>
                                 </td>
                                 <td>
-                                    <div class="d-flex justify-center" v-if="data.prenomina == 0">
-                                        <div class="d-flex align-items-center" >
+                                    <div class="d-flex justify-center" >
+                                        <div class="d-flex align-items-center ms-1 me-1" v-if="data.prenomina == 0">
                                             <label :for="'labelCheckName'+index" class="form-switch">
                                                 <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
                                                 <span></span>
                                             </label>
                                         </div>
+                                        <button v-if="data.prenomina == 0 && arrData[0].id == data.id" type="button" @click="delData(data)" class="ms-1 me-1 btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <?php getComponent("paginacion")?>
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="gestion_humana/nomina/js/functions_novedades.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="gestion_humana/nomina/js/functions_novedades.js?v=<?= date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

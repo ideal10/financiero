@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class NovedadesModel extends Mysql{
         private $intConsecutivo;
         private $strDescripcion;
@@ -152,6 +152,16 @@
             $request = $this->update($sql,[$estado]);
             return $request;
         }
+        public function deleteData(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->delete("DELETE FROM hum_novedadespagos WHERE codigo = $this->intConsecutivo");
+            $this->delete("DELETE FROM hum_novedadextras WHERE cab_id = $this->intConsecutivo");
+            $sql = "DELETE FROM hum_novedadespagos_cab WHERE id = $this->intConsecutivo;SET @new_id = 0;
+            UPDATE hum_novedadespagos_cab SET id = (@new_id := @new_id + 1) ORDER BY id;
+            ALTER TABLE hum_novedadespagos_cab AUTO_INCREMENT = 1";
+            $request = $this->delete($sql);
+            return $request;
+        }
         public function selectEdit($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT id,fecha_nueva as fecha, mes, descripcion, vigencia, estado, prenomina
@@ -167,7 +177,12 @@
             }
             return $request;
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
             $sql = "SELECT cab.id,
             cab.descripcion,
             cab.vigencia,
@@ -177,13 +192,31 @@
             DATE_FORMAT(cab.fecha_nueva,'%d/%m/%Y') as fecha
             FROM hum_novedadespagos_cab cab
             LEFT JOIN meses m ON m.id = cab.mes
-            WHERE cab.estado != '' AND cab.fecha_nueva BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%' ORDER BY cab.id DESC";
+            WHERE cab.estado != '' AND cab.fecha_nueva BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%'
+            ORDER BY cab.id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM hum_novedadespagos_cab cab
+            LEFT JOIN meses m ON m.id = cab.mes
+            WHERE cab.estado != '' AND cab.fecha_nueva BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%'
+            ORDER BY cab.id DESC $limit";
+
             $request = $this->select_all($sql);
+            $totalRecords = $this->select($sqlTotal)['total'];
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
-            return $request;
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectGenerales(){
             $sql = "SELECT salario,transporte,alimentacion FROM admfiscales ORDER BY vigencia DESC";
