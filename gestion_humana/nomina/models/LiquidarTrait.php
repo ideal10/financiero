@@ -247,15 +247,13 @@
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
                     $intBaseIBC = ($det['salario']/$det['periodo'])*$det['dias'];
+                    $intSaludEmpleado = 0;
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                    $intSaludEmpleado = $intBaseIBC*$det['salud'];
-                    $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                    $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
+                    $intSaludEmpresa = $intTotalSalud;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpleado = $intBaseIBC*$det['pension'];
+                    $intPensionEmpleado = 0;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                    $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
+                    $intPensionEmpresa = $intTotalPension;
 
                     //Fondo Solidario
                     $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){

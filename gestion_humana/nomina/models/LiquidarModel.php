@@ -393,32 +393,35 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    /*array_push($arrNovedades,[
-                        "documento"=>$tercero,
-                        "salario"=>$arrVacaciones['salario'],
-                        "nombre_tercero"=>$arrComun['nombre_tercero'],
-                        "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
-                        "dias"=>$arrVacaciones['dias'],
-                        "total"=>round($arrVacaciones['total']),
-                        "pse"=>$arrVacaciones['paga_ibc'],
-                        "psr"=>$arrVacaciones['paga_ibc'],
-                        "ppe"=>$arrVacaciones['paga_ibc'],
-                        "ppr"=>$arrVacaciones['paga_ibc'],
-                        "parl"=>$arrVacaciones['paga_arl'],
-                        "pccf"=>$arrVacaciones['paga_para'],
-                        "psena"=>$arrVacaciones['paga_para'],
-                        "picbf"=>$arrVacaciones['paga_para'],
-                        "pitec"=>$arrVacaciones['paga_para'],
-                        "pesap"=>$arrVacaciones['paga_para'],
-                        "periodo"=>$contrato['dias'],
-                        "novedad"=>2,
-                        "tipo"=>"01",
-                        "contrato_id"=>$idFuncionario
-                    ]);*/
+                    $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
+                    if(empty($tipoVacaciones)){
+                        array_push($arrNovedades,[
+                            "documento"=>$tercero,
+                            "salario"=>$arrVacaciones['salario'],
+                            "nombre_tercero"=>$arrComun['nombre_tercero'],
+                            "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
+                            "dias"=>$arrVacaciones['dias'],
+                            "total"=>round($arrVacaciones['total']),
+                            "pse"=>$arrVacaciones['paga_ibc'],
+                            "psr"=>$arrVacaciones['paga_ibc'],
+                            "ppe"=>$arrVacaciones['paga_ibc'],
+                            "ppr"=>$arrVacaciones['paga_ibc'],
+                            "parl"=>$arrVacaciones['paga_arl'],
+                            "pccf"=>$arrVacaciones['paga_para'],
+                            "psena"=>$arrVacaciones['paga_para'],
+                            "picbf"=>$arrVacaciones['paga_para'],
+                            "pitec"=>$arrVacaciones['paga_para'],
+                            "pesap"=>$arrVacaciones['paga_para'],
+                            "periodo"=>$contrato['dias'],
+                            "novedad"=>2,
+                            "tipo"=>"01",
+                            "contrato_id"=>$idFuncionario
+                        ]);
+                    }
                 }
                 if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
                     $totalDiasNovedad += $arrIncapacidad['dias'];
-                    /*array_push($arrNovedades,[
+                    array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrIncapacidad['salario'],
                         "nombre_tercero"=>$arrComun['nombre_tercero'],
@@ -439,7 +442,7 @@
                         "novedad"=>1,
                         "tipo"=>"01",
                         "contrato_id"=>$idFuncionario
-                    ]);*/
+                    ]);
                 }
                 $totalNovedades = count($arrNovedades);
                 for ($j=0; $j < $totalNovedades; $j++) {
