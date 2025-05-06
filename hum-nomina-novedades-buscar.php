@@ -102,7 +102,6 @@
                             <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
                         </div>
                     </div>
-                    <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
                 </div>
                 <div class="table-responsive overflow-auto" style="height:55vh">
                     <table class="table table-hover fw-normal">
