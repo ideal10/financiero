@@ -178,7 +178,7 @@
                                     </div>
                                     <div class="form-control">
                                         <label class="form-label" for="">Ppto. Por Areas<span class="text-danger fw-bolder">*</span>:</label>
-                                        <select id="labelSelectName2" v-model="selectArea>
+                                        <select id="labelSelectName2" v-model="selectArea">
                                             <option value="S">S</option>
                                             <option value="N">N</option>
                                         </select>
