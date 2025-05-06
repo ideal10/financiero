@@ -176,6 +176,13 @@
                                         <label class="form-label" for="">Nombre Representante Legal<span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="text" v-model="objTercero.nombre" disabled readonly>
                                     </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Ppto. Por Areas<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectArea>
+                                            <option value="S">S</option>
+                                            <option value="N">N</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                             </div>
