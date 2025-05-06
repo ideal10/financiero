@@ -371,53 +371,53 @@
                             <div class="w-50">
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">EPS <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">EPS:</label>
                                         <div class="d-flex">
                                             <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objEps.cedulanit" @change="getSearch(1,'terceros',objEps.cedulanit);terceroType=2;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=2">
                                             <input type="text" v-model="objEps.nombre" disabled>
                                         </div>
                                     </div>
                                     <div class="form-control w-25">
-                                        <label class="form-label">Fecha EPS <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Fecha EPS:</label>
                                         <input type="date" v-model="txtFechaEps">
                                     </div>
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">ARL <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">ARL:</label>
                                         <div class="d-flex">
                                             <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objArl.cedulanit" @change="getSearch(1,'terceros',objArl.cedulanit);terceroType=3;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=3">
                                             <input type="text" v-model="objArl.nombre" disabled>
                                         </div>
                                     </div>
                                     <div class="form-control w-25">
-                                        <label class="form-label">Fecha ARL <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Fecha ARL:</label>
                                         <input type="date" v-model="txtFechaArl">
                                     </div>
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">AFP <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">AFP:</label>
                                         <div class="d-flex">
                                             <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objAfp.cedulanit" @change="getSearch(1,'terceros',objAfp.cedulanit);terceroType=4;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=4">
                                             <input type="text" v-model="objAfp.nombre" disabled>
                                         </div>
                                     </div>
                                     <div class="form-control w-25">
-                                        <label class="form-label">Fecha AFP <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Fecha AFP:</label>
                                         <input type="date" v-model="txtFechaAfp">
                                     </div>
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Fondo de censantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Fondo de censantías:</label>
                                         <div class="d-flex">
                                             <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFondo.cedulanit" @change="getSearch(1,'terceros',objFondo.cedulanit);terceroType=5;" @dblclick="isModalTercero=true;getSearch(1,'terceros');terceroType=5">
                                             <input type="text" v-model="objFondo.nombre" disabled>
                                         </div>
                                     </div>
                                     <div class="form-control w-25">
-                                        <label class="form-label">Fecha cesantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Fecha cesantías:</label>
                                         <input type="date" v-model="txtFechaCesantias">
                                     </div>
                                 </div>
@@ -425,7 +425,7 @@
                             <div class="w-50">
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Pago de cesantías <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Pago de cesantías:</label>
                                         <select v-model="selectPagoCesantias">
                                             <option value="A">Anual</option>
                                             <option value="M">Mensual</option>
@@ -434,7 +434,7 @@
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Nivel de riesgo <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Nivel de riesgo:</label>
                                         <select v-model="selectRiesgo">
                                             <option v-for="(data,index) in arrRiesgos" :value="data.codigo">{{data.codigo+" - "+data.tarifa+" - "+data.nombre}}</option>
                                         </select>
@@ -442,13 +442,13 @@
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Porcentaje salud <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Porcentaje salud:</label>
                                         <input type="number" v-model="txtParaSaludFuncionario">
                                     </div>
                                 </div>
                                 <div class="d-flex">
                                     <div class="form-control">
-                                        <label class="form-label">Porcentaje pensión <span class="text-danger fw-bolder">*</span>:</label>
+                                        <label class="form-label">Porcentaje pensión:</label>
                                         <input type="number" v-model="txtParaPensionFuncionario">
                                     </div>
                                 </div>

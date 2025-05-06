@@ -103,6 +103,7 @@
         public function selectRiesgos(){
             $sql = "SELECT id as codigo, tarifa, detalle as nombre FROM hum_nivelesarl WHERE estado = 'S' ORDER BY id";
             $request = $this->select_all($sql);
+            array_unshift($request,array("codigo"=>0,"tarifa"=>0,"nombre"=>"No aplica"));
             return $request;
         }
         public function selectCentros(){

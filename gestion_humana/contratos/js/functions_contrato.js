@@ -344,13 +344,14 @@ var app = new Vue({
                 Swal.fire("Atención","Todos los campos de afectación presupuestal son obligatorios.","warning");
                 return false;
             }
+            /*
             if(this.objAfp.codigo =="" || this.objArl.codigo=="" || this.objEps.codigo=="" || this.objFondo.codigo=="" || this.selectPagoCesantias==""
                 || this.selectRiesgo =="" || this.txtParaSaludFuncionario == "" || this.txtParaSaludFuncionario <= 0
                 || this.txtParaPensionFuncionario == "" || this.txtParaPensionFuncionario <= 0
             ){
                 Swal.fire("Atención","Todos los campos de seguridad social son obligatorios.","warning");
                 return false;
-            }
+            }*/
             if(this.selectPttoSalario == "I"){
                 if(this.objProyecto.id ==""){
                     Swal.fire("Atención","Debe seleccionar el proyecto.","warning");
@@ -446,10 +447,10 @@ var app = new Vue({
                     formData.append("unidad",app.selectUnidad);
                     formData.append("seccion",app.selectSeccion);
                     formData.append("centro",app.selectCentro);
-                    formData.append("tercero_eps",app.objEps.codigo);
-                    formData.append("tercero_arl",app.objArl.codigo);
-                    formData.append("tercero_afp",app.objAfp.codigo);
-                    formData.append("tercero_fondo",app.objFondo.codigo);
+                    formData.append("tercero_eps",app.objEps.cedulanit);
+                    formData.append("tercero_arl",app.objArl.cedulanit);
+                    formData.append("tercero_afp",app.objAfp.cedulanit);
+                    formData.append("tercero_fondo",app.objFondo.cedulanit);
                     formData.append("fecha_eps",app.txtFechaEps);
                     formData.append("fecha_arl",app.txtFechaArl);
                     formData.append("fecha_afp",app.txtFechaAfp);
