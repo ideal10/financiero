@@ -98,6 +98,12 @@
 			else{$varpagiw="";}
 
             if ($this->last_page_flag) {
+				$sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+				$nombre = strtoupper($row_firma["funcionario"]);
+				$cargo = strtoupper($row_firma["nomcargo"]);
+
                 $this->setY(240);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',6);
@@ -107,12 +113,12 @@
                 $this->setX(70);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: " . $nombre,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(70);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," CARGO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," CARGO: " . $cargo,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(70);
                 $this->SetFont('helvetica','',6);
@@ -172,7 +178,7 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
-	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon FROM contraplancompras AS paa 
+	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado FROM contraplancompras AS paa 
 	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad 
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
@@ -182,6 +188,7 @@
 	$codMes = $año = date("m", strtotime($row_paa["fecharegistro"])); 
 	$duracionEstimada = $row_paa["duracionest"];
 	$responsable = strtoupper($row_paa["contacto_respon"]);
+	$valorEstimado = $row_paa["valor_estimado"];
 
 	$sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
 	$row_mes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_mes));
@@ -201,12 +208,14 @@
 	$pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
     $pdf->SetFont('Helvetica','',8);
-    $pdf->MultiCell(35,5,"CERTIFICADO N°:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(25,5,$consecutivo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,5,"FECHA CERTIFICADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(30,5,date_format(date_create(FECHA),'d/m/Y'),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(35,5,"CODIGO PAA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(25,5,CODPAA,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"CERTIFICADO N°:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(15,5,$consecutivo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"FECHA CERTIFICADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(20,5,date_format(date_create(FECHA),'d/m/Y'),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"CODIGO PAA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(15,5,CODPAA,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(25,5,"VALOR ESTIMADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(40,5,"$".number_format($valorEstimado, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 	$pdf->MultiCell(35,5,"MODALIDAD SELECCIÓN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(55,5,$nombreModalidad,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -221,7 +230,7 @@
 	$pdf->MultiCell(75,8,$responsable,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 	$pdf->ln();
-	$pdf->MultiCell(35, 20, "OBJETO:", "LRBT", 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+	$pdf->MultiCell(35, 20, "CERTIFICA:", "LRBT", 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(155, 20, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->ln();
     $pdf->SetFont('helvetica','B',9);
@@ -240,7 +249,7 @@
 
 	foreach ($arr_codigos as $key => $codigo) {
 		$getY = $pdf->getY();
-		if ($getY > 190) {
+		if ($getY > 220) {
 			$pdf->AddPage();
 		}
 
