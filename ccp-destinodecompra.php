@@ -1004,8 +1004,8 @@
 													}
 												}
 											} else {
-												if ($row[6] == '1')//Tercero si (1)
-												{
+												/* if ($row[6] == '1')//Tercero si (1)
+												{ */
 													$sipi = 0;
 													$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 													$res1 = mysqli_query($linkbd, $sqlr1);
@@ -1049,11 +1049,11 @@
 														$_POST['permisoac'] = 1;
 														$_POST['vporcentaje'] = 0;
 													} */
-												} else {
+												/* } else {
 													echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos es del tipo ');</script>";
 													$_POST['permisoac'] = 1;
 													$_POST['vporcentaje'] = 0;
-												}
+												} */
 											}
 											if ($_POST['permisoac'] != 1) {
 												$_POST['vporcentaje'] = $_POST['valorrp'] * ($_POST['porcentaje'] / 100);
