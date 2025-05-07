@@ -498,7 +498,7 @@
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
         
-        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."'";
+        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND (estado = 'S' OR estado = 'C') AND tipo_mov = '201'";
         $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
         $fechaUltimo = mysqli_fetch_row($resFecha)[0];
 
