@@ -43,7 +43,9 @@
 
         <main id="myapp" v-cloak>
             <?php
+                getModal("modalTerceros");
                 getModal("modalRubros");
+                getModal("modalCargos");
                 getModal("modalFuentes");
             ?>
             <input type="hidden" value = "2" ref="pageType">
