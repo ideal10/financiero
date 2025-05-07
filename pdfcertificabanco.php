@@ -140,7 +140,8 @@ EOD;
 	$pdf->SetY(70);	
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper($_POST['nombre']).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', de fecha '.$_POST['fecha'].' cuyo objeto es " '.strtoupper($_POST['descripcion']).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	//$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper($_POST['nombre']).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', de fecha '.$_POST['fecha'].' cuyo objeto es " '.strtoupper($_POST['descripcion']).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+    $pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper($_POST['nombre']).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', cuyo objeto es " '.strtoupper($_POST['descripcion']).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	//---
 	$pdf->ln(10);
 	$pdf->SetFont('times','',9);
@@ -247,7 +248,8 @@ EOD;
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
 	$hoy=getdate();
-	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$hoy['mday'].' dias del mes de Agosto de '.$hoy['year'].' en el despacho de la Secretaría de Planeación e infraestructura en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+    $explodeFecha=explode("/",$_POST['fecha']);
+	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$explodeFecha[0].' dias del mes '.$explodeFecha[1].' de '.$explodeFecha[2].' en el despacho de la Secretaría de Planeación y desarrollo económico, en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 			//Termina cuerpo
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->ln(15);

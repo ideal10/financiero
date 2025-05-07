@@ -97,38 +97,70 @@
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
 
+            $sqlr = "SELECT orden FROM configbasica";
+            $resr = mysqli_query($linkbd, $sqlr);
+            $rowr = mysqli_fetch_array($resr);
+            
+            $tipoEntidad = $rowr['orden'];
+
             if ($this->last_page_flag) {
-                $this->setY(240);
-                $this->setX(30);
-                $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(153,221,255);
-                $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
-                $this->setX(110);
-                $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(30);
-                $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $this->setX(110);
-                $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(30);
-                $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $this->setX(110);
-                $this->cell(70,4,'CARGO: ','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(110);
-                $this->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(30);
-                $this->SetFont('helvetica','',6);
-                $this->SetFillColor(255,255,255);
-                $this->cell(70,15,'Firma','LRTB',0,'C',1);
-                $this->setX(110);
-                $this->cell(70,15,'Firma','LRTB',0,'C',1);
+                if($tipoEntidad == 'Mnpal'){
+
+                    $this->setY(240);
+                    $this->setX(70);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(153,221,255);
+                    $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
+                    $this->ln();
+                    $this->setX(70);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $this->ln();
+                    $this->setX(70);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $this->ln();
+                    $this->setX(70);
+                    $this->SetFont('helvetica','',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->cell(70,15,'Firma','LRTB',0,'C',1);
+
+                }else{
+                    $this->setY(240);
+                    $this->setX(30);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(153,221,255);
+                    $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
+                    $this->setX(110);
+                    $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
+                    $this->ln();
+                    $this->setX(30);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $this->setX(110);
+                    $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
+                    $this->ln();
+                    $this->setX(30);
+                    $this->SetFont('helvetica','B',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $this->setX(110);
+                    $this->cell(70,4,'CARGO: ','LRTB',0,'L',1);
+                    $this->ln();
+                    $this->setX(110);
+                    $this->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
+                    $this->ln();
+                    $this->setX(30);
+                    $this->SetFont('helvetica','',6);
+                    $this->SetFillColor(255,255,255);
+                    $this->cell(70,15,'Firma','LRTB',0,'C',1);
+                    $this->setX(110);
+                    $this->cell(70,15,'Firma','LRTB',0,'C',1);
+                }
+                
             } else {
             // ... footer for the normal page ...
             }
@@ -223,13 +255,28 @@
     $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
     $nombre = strtoupper($nombre);
 
-    $sqlr = "SELECT tipo_entidad FROM configbasica";
+    $sqlr = "SELECT tipo_entidad, orden FROM configbasica";
     $resr = mysqli_query($linkbd, $sqlr);
     $rowr = mysqli_fetch_array($resr);
     $orden = $rowr['tipo_entidad'];
     if ($orden == 'RG') {
         $nombre = '';
         $cargo = 'SECRETARIO DE DESPACHO';
+    }
+    $tipoEntidad = $rowr['orden'];
+    if($rowr['orden'] == 'Mnpal'){
+        $sqlr = "SELECT * FROM planaccargos WHERE nombrecargo LIKE '%ALCALDE%' AND estado = 'S'";
+        $resr = mysqli_query($linkbd, $sqlr);
+        $rowr = mysqli_fetch_array($resr);
+        $codCargo = $rowr['codcargo'];
+        $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
+        $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+        $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
+        $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
+        $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+        $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
+        $nombre = strtoupper($nombre);
+        $cargo = 'ALCALDE';
     }
 
     if($_POST["tipoPresupuesto"] == 1){

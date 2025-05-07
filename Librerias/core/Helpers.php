@@ -702,6 +702,13 @@
         $request = $con->select($sql);
         return $request["id"];
     }
+
+    function toogleArea(){
+        $con = new Mysql();
+        $sqlr = "SELECT area FROM configbasica WHERE estado = 'S'";
+        $request = $con->select($sqlr);
+        return $request["area"];
+    }
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
         cuenta => cuentas ccpet
@@ -724,6 +731,9 @@
         $contracredito = 0;
         $saldoCdp = 0;
         $saldoFinal = 0;
+
+        $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
+
         $bpinId = search_id_bpin($parametros["bpin"], $parametros["vigencia"]); /* se busca el id para realizar busqueda en tabla de solicitud de cdp */
         $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
 
