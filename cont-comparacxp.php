@@ -141,10 +141,10 @@
 							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
 							$rowdet = mysqli_fetch_row($respdet);
-							$totdet = $rowdet[0];
+							$totdet = $rowdet[0] - $row[5];
 							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]' AND tipo_mov = '201' ";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
-							while ($rowcuenta = mysqli_fetch_row($rescienta)){
+							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
 								$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
