@@ -149,7 +149,7 @@
                     $estado_actual = $_POST["estado_actual"];
                     $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$strSearchIngresos,$estado_actual);
 
- 
+
                     $total_paginas = $request['total'];
                     $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
                     if ($startPage + CANT_BTNS - 1 > $total_paginas) {
@@ -166,18 +166,18 @@
         }
         public function changeData(){
             if(!empty($_SESSION)){
-    
+
                 $id = intval($_POST['id_recibos']);
                 $id_liquidacion = intval($_POST['id_liquidacion']);
                 $request = $this ->selectEditBuscar($id);
-    
+
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
                             $request = $this->updateStatusBuscar($id);
                             if($request == 1){
                                 $this->anularComprobanteCab($id);
                                 $this->changeLiquidacion($id_liquidacion);
-                                insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
                                 $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
@@ -192,7 +192,7 @@
             }
             die();
         }
-    
+
     }
 
     if($_POST){
@@ -208,7 +208,7 @@
         }else if($_POST['action']=="anular"){
             $obj->changeData();
         }
-    }        
+    }
 
 
 ?>

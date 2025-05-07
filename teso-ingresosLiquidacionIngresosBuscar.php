@@ -86,34 +86,35 @@
                             <h2 class="titulos m-0">Buscar Reconocimiento de ingresos</h2>
                             <div class="d-flex w-100">
                                 <div class="form-control">
-                                    <label class="form-label">Buscar:</label>
+                                    <label class="form-label m-0">Buscar:</label>
                                     <input type="search" placeholder="Buscar por numero de reconocimiento, concepto o cedula" v-model="txtSearch">
                                 </div>
 
 
                                 <div class="form-control w-25">
-                                    <label class="form-label m-0" for="">Ingresos:</label>
-                                    <input type="number" placeholder="Buscar ingresos" min= 0 v-model="txtSearchIngreso">   
+                                    <label class="form-label m-0" for="">Código:</label>
+                                    <input type="number" v-model="txtSearchIngreso">
                                 </div>
 
 
                                 <div class="form-control w-50">
-                                    <label class="form-label " for="">Fecha inicial:</label>
+                                    <label class="form-label m-0" for="">Fecha inicial:</label>
                                     <input type="date" v-model="txtFechaInicial" >
                                 </div>
                                 <div class="form-control w-50">
-                                    <label class="form-label" for="">Fecha final:</label>
+                                    <label class="form-label m-0" for="">Fecha final:</label>
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
 
-                                
+
                                 <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Por estado:</label>
                                     <select class="text-center" v-model="estado">
+                                        <option value="">Todo</option>
                                         <option value="S" class="text-success">Activo</option>
-                                        <option value="R" class="text-danger">Reservado</option>
+                                        <option value="R" class="text-danger">Reversado</option>
                                         <option value="P" class="text-primary">Pagado</option>
-                                        <option value="N" style="color: #444;">Nulo</option>
+                                        <option value="N" class="text-success">Anulado</option>
                                     </select>
                                 </div>
                                 <div class="form-control w-50">
@@ -153,7 +154,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrSearchData" :key="index" @dblclick="window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+data.id_recaudo">
+                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+data.id_recaudo">
                                         <td class="text-center">{{data.id_recaudo}}</td>
                                         <td >{{data.concepto}}</td>
                                         <td class="text-center">{{data.fecha}}</td>
@@ -171,13 +172,13 @@
                                             </div>
                                         </td>
                                     </tr>
-                                    <tr v-if="arrSearchData.length === 0 && !isLoading">
+                                    <tr v-if="arrData.length === 0 && !isLoading">
                                         <td colspan="8" class="text-center">No se encontraron resultados para tu búsqueda.</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div v-if="arrSearchData.length > 0" class="list-pagination-container">
+                        <div v-if="arrData.length > 0" class="list-pagination-container">
                             <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                             <ul class="list-pagination">
                                 <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)"><< </li>
