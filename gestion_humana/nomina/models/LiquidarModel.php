@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class LiquidarModel extends Mysql{
         private $intConsecutivo;
         private $intIdNovedad;
@@ -292,7 +292,9 @@
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre_tercero,
             cab.mes,
-            cab.vigencia
+            cab.vigencia,
+            det.dias_vacaciones,
+            det.dias_incapacidad
             FROM hum_novedadespagos det
             LEFT JOIN hum_novedadespagos_cab cab ON det.codigo = cab.id
             LEFT JOIN terceros t ON det.documento = t.cedulanit
@@ -461,9 +463,9 @@
                         $novedad['descuento'] = $totalDescuentos;
                     }
                     if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
-                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                        $novedad['dias'] = $novedad['dias_laborados'];
                     }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
-                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                        $novedad['dias'] = $novedad['dias_laborados'];
                     }
                     $arrNovedades[$j] = $novedad;
                     $arrNovedades[$j]['pension'] = $floatPension/100;
@@ -643,7 +645,7 @@
                     $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo,
                     seg.cesantias,seg.tercero_eps,seg.tercero_arl,seg.tercero_afp,seg.tercero_fondo
                     FROM hum_contratos_seguridad seg
-                    INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
+                    LEFT JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC LIMIT 1";
 

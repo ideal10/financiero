@@ -203,14 +203,21 @@
             $intArl = 0;
             $totalPorcentajeSalud = $det['salud']+$det['salud_empresa'];
             $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
-
+            $intDias = $det['dias'];
+            if(($det['tipo'] == "01" || $det['tipo'] == "05" || $det['tipo'] == "04") && $det['dias_vacaciones']>0 && !isset($det['novedad'])){
+                $intDiasMes = date('t', mktime(0, 0, 0, $det['mes'], 1, $det['vigencia']));
+                if($intDiasMes > 30){
+                    $intDias++;
+                }
+            }
             if($det['pse'] == "S"){
-                $intBaseIBC = $det['tipo'] == "40" ? ($det['salario']/$det['periodo'])*$det['dias'] :  $det['total'];
+                $intBaseIBC = $det['salario']/$det['periodo']*$intDias;
+
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
             }
             if($det['psr']=="S"){
-                $intBaseIBC = $det['tipo'] == "40" ? ($det['salario']/$det['periodo'])*$det['dias'] :  $det['total'];
+                $intBaseIBC = $det['salario']/$det['periodo']*$intDias;
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
             }
@@ -246,7 +253,7 @@
             }
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
-                    $intBaseIBC = ($det['salario']/$det['periodo'])*$det['dias'];
+                    $intBaseIBC = ($det['salario']/$det['periodo'])*$intDias;
                     $intSaludEmpleado = 0;
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpresa = $intTotalSalud;
@@ -264,11 +271,11 @@
                     }
                 }
                 if($det['parl']=="S"){
-                    $intBaseArl = ($det['salario']/$det['periodo'])*$det['dias'];
+                    $intBaseArl = ($det['salario']/$det['periodo'])*$intDias;
                     $intArl = $det['parl']*$intBaseArl;
                 }
                 if($det['pccf']=="S"){
-                    $intBasePara = ($det['salario']/$det['periodo'])*$det['dias'];
+                    $intBasePara = ($det['salario']/$det['periodo'])*$intDias;
                     //Parafiscales
                     $intAporteCcf = $intBasePara*$det['aporte_ccf'];
                     $intAporteIcbf = $intBasePara*$det['aporte_icbf'];

@@ -288,6 +288,7 @@
             $netoTotalDescuentos = 0;
             $netoTotalPagado = 0;
             $total = count($arrNovedades);
+            //dep($arrNovedades);exit;
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
                 $totalBaseIBC = 0;

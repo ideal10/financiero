@@ -440,6 +440,8 @@ var app = new Vue({
             this.indexOtros = indexPago;
         },
         generarEmpleados(){
+            let intDiasMes = this.arrMeses.filter(function(e){return e.id == app.selectMes})[0].dias;
+            console.log(intDiasMes);
             if(this.tipoPago != ""){
                 const arrPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
@@ -455,6 +457,9 @@ var app = new Vue({
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
+                                if(vacaciones > 0 && intDiasMes > 30){
+                                    diasLaborados = diasLaborados-1;
+                                }
                                 transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
@@ -526,6 +531,9 @@ var app = new Vue({
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
+                                if(vacaciones > 0 && intDiasMes > 30){
+                                    diasLaborados = diasLaborados-1;
+                                }
                                 transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
