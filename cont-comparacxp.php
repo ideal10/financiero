@@ -52,26 +52,21 @@
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
-        <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("cont");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
+		<table>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
 				<a class="mgbt"><img src="imagenes/add2.png"/></a>
 				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 				<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-         	</tr>
+			</tr>
 		</table>
- 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
-                <?php
-					$iter='saludo1b';
-                    $iter2='saludo2b';
-					$filas=1;
-				?>
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
                     <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - CXP Tesoreria </td>
@@ -93,68 +88,86 @@
 					</td>
                 </tr>
 			</table>
-
 			<?php
-			if($_POST['oculto']==3)
-			{
-						echo "
-						<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
-							<table class='inicio' align='center'>
-								<tr>
-								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
-										</tr>
-								<tr class='titulos ' style='text-align:center;'>
-									<td ></td>
-                               	 	<td ></td>
-                                	<td ></td>
-									<td >Tesoreria</td>
-									<td colspan='2' >Contabilidad</td>
-								</tr>
-								<tr class='titulos' style='text-align:center;'>
-									<td id='col1' style='width:7%;'>Id Recaudo</td>
-									<td id='col1' style='width:10%;'>Fecha</td>
-									<td id='col2'>Concepto</td>
-									<td id='col3' style='width:10%;'>Valor Total</td>
-									<td id='col6' style='width:10%;'>Valor Total</td>
-									<td id='col7' style='width:10%;'>Diferencia</td>
-								</tr>
-							</table>
-						</div>";
-		?>
-
-
-					<?php
+				$iter = 'saludo1b';
+				$iter2 = 'saludo2b';
+				$filas = 1;
+				if($_POST['oculto']==3){
+					echo "
+					<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
+						<table class='inicio' align='center'>
+							<tr>
+							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+									</tr>
+							<tr class='titulos ' style='text-align:center;'>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td>Tesoreria</td>
+								<td colspan='2' >Contabilidad</td>
+							</tr>
+							<tr class='titulos' style='text-align:center;'>
+								<td id='col1' style='width:7%;'>Id Recaudo</td>
+								<td id='col1' style='width:10%;'>Fecha</td>
+								<td id='col2'>Concepto</td>
+								<td id='col3' style='width:10%;'>Valor Total</td>
+								<td id='col6' style='width:10%;'>Valor Total</td>
+								<td id='col7' style='width:10%;'>Diferencia</td>
+							</tr>
+						</table>
+					</div>";
 					echo "<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
 
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
-								$fechaInicial=date('Y-m-d',strtotime($_POST['fechaini']));
-								$fechaFinal=date('Y-m-d',strtotime($_POST['fechafin']));
-								$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
+								$fechaInicial = date('Y-m-d',strtotime($_POST['fechaini']));
+								$fechaFinal = date('Y-m-d',strtotime($_POST['fechafin']));
+								$queryDate = "AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr="select T.id_orden, T.estado,T.conceptorden,T.fecha,T.vigencia from tesoordenpago T where T.tipo_mov='201' $queryDate ";
-                        //echo $sqlr;
+                        $sqlr = "SELECT id_orden, estado, conceptorden, fecha, vigencia, valorretenciones FROM tesoordenpago WHERE T.tipo_mov = '201' $queryDate ";
 						$resp = mysqli_query($linkbd, $sqlr);
-                        $arreglo=Array();
-                        $co="zebra1";
-						$co2="zebra2";
-                        while ($row = mysqli_fetch_row($resp))
-                        {
-                            $estilo="";
-                            $stado="";
-							$sqldet="SELECT cuentap,valor FROM tesoordenpago_det WHERE id_orden='$row[0]' AND tipo_mov='201' and valor>'0'";
-							//echo $sqldet."<br>";
+                        $arreglo = Array();
+                        $co = "zebra1";
+						$co2 = "zebra2";
+                        while ($row = mysqli_fetch_row($resp)){
+                            $estilo = "";
+                            $stado = "";
+							$totdet = 0;
+							$totcontabilidad = 0;
+							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
-							$cont = mysqli_num_rows($respdet);
-							if ($cont > '1')
-							{
-								$totcontabilidad = 0;
-								$totdet = 0;
+							$rowdet = mysqli_fetch_row($respdet);
+							$totdet = $rowdet[0];
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]' AND tipo_mov = '201' ";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							while ($rowcuenta = mysqli_fetch_row($rescienta)){
+								$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$rescomp = mysqli_query($linkbd, $sqlcomp);
+								$rowcomp = mysqli_fetch_row($rescomp);
+								$totcontabilidad = $totcontabilidad + ($rowcomp[1] - $rowcomp[0]);
+							}
+							$dif = $totdet - $totcontabilidad;
+							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
+										<td style='width:7%;' id='1'>$row[0]</td>
+										<td style='width:10%;' id='2'>$row[3]</td>
+										<td id='2'>$row[2]</td>
+										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
+										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
+										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
+									</tr>";
+								$aux=$co;
+								$co=$co2;
+								$co2=$aux;
+
+
+
+							/* if ($cont > '1'){
+								
+								
 								$estadoconta = '';
 								$codigoconta = 0;
 								$numerotipo = 0;
@@ -303,7 +316,6 @@
 
                                                 </tr>";
 
-
                                             $aux=$co;
                                             $co=$co2;
                                             $co2=$aux;
@@ -312,10 +324,12 @@
                                         }
                                     }
                                 }
-                            }
+                            } */
                         }
-						echo "</table></tbody>
-            </div>";
+						echo "
+							</table>
+						</tbody>
+					</div>";
 }
 
 					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
