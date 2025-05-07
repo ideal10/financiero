@@ -233,6 +233,12 @@
         public function selectMeses(): array{
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $intMes = $request[$i]['id'];
+                $intDias = date('t', mktime(0, 0, 0, $intMes, 1, date("Y")));
+                $request[$i]['dias'] = $intDias;
+            }
             return $request;
         }
         public function selectVariablesPago(){

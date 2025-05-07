@@ -60,11 +60,12 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $intMes = intval($_POST['mes']);
-                $intAnio = intval($_POST['anio']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-
+                    $intMes = $request['mes'];
+                    $intAnio = $request['vigencia'];
+                    $arrMeses = $this->selectMeses();
+                    //$intDiasMes = array_values(array_filter($arrMeses,function($e) use($request){return $request['mes'] == $e['id'];}))[0]['dias'];
                     $arrGenerales = $this->selectGenerales();
                     $horaMensual = $this->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
@@ -291,7 +292,7 @@
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "meses"=>$this->selectMeses(),
+                        "meses"=>$arrMeses,
                         "contratos"=>$arrContratos,
                         "hora"=>$horaMensual,
                         "variables"=>$arrVariables,
