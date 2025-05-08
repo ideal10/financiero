@@ -385,6 +385,11 @@ var app = new Vue({
                 this.cuentasccpet = this.cuentasccpetCopy = objData.cuentas;
                 this.modalCuentasCcpet = true;
             } else if (option == "cpc") {
+                let ultDigito = this.cuenta.substr(this.cuenta.length - 1);
+                if(ultDigito !== "0"){
+                    objData.cpc = objData.cpc.filter(e=> e.codigo.substr(0,1) == ultDigito);
+                }
+                
                 this.arrayCpc = this.arrayCpcCopy = objData.cpc;
                 this.modalCpc = true;
             } else if (option == "rubroPresupuestal") {
@@ -732,8 +737,8 @@ var app = new Vue({
                 Swal.fire("Atención!","Por favor selecciona un código de plan anual de adquisiciones","warning");
                 return false;
             }
-
-            if (this.idPaa == 0 && this.tipoDocumento != 2) {
+            console.log(this.vigGasto)
+            if (this.idPaa == 0 && this.tipoDocumento != 2 && this.vigGasto.codigo == 1) {
                 Swal.fire("Atención!","Si el plan de compras no es aplicable para esta solicitud, selecciona el acto administrativo correspondiente.","warning");
                 return false;
             }
