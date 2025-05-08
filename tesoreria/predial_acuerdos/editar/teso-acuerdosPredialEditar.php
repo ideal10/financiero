@@ -6,8 +6,6 @@
 
     require __DIR__ . '/vendor/autoload.php';
 
-    use Laravel\Route;
-    use Laravel\DB;
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -84,7 +82,8 @@
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                
-                $tenant_db = DB::connectWithDomain(Route::currentDomain());
+                //$tenant_db = DB::connectWithDomain(Route::currentDomain());
+                $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
                 $sql = "
                     SELECT id, valor_avaluo 
                     FROM predio_avaluos 
@@ -118,7 +117,8 @@
         }
         public function selectInfoPredio($codcatastral,$tercero){
             
-            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+            //$tenant_db = DB::connectWithDomain(Route::currentDomain());
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
             $stmt = $tenant_db->prepare(<<<EOF
             SELECT
