@@ -153,14 +153,14 @@
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totdec = $totdec + $rowcomp[0];
-
-								$sqlcomp = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
-								$rescomp = mysqli_query($linkbd, $sqlcomp);
-								$rowcomp = mysqli_fetch_row($rescomp);
-								$totcontabilidad = $totcontabilidad + $rowcomp[0];
 							}
+
+							$sqlcomp = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND (cuenta LIKE '2%' OR cuenta LIKE '4%')";
+							$rescomp = mysqli_query($linkbd, $sqlcomp);
+							$rowcomp = mysqli_fetch_row($rescomp);
+							$totcontabilidad = $totcontabilidad + $rowcomp[0];
 							if($totcontabilidad > 0){
-								$totcontabilidad = $totdec - $totcontabilidad;
+								$totcontabilidad = $totcontabilidad - $totdec ;
 							}
 							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
