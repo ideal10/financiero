@@ -159,7 +159,9 @@
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totcontabilidad = $totcontabilidad + $rowcomp[0];
 							}
-							$totcontabilidad = $totdec - $totcontabilidad;
+							if($totcontabilidad > 0){}
+								$totcontabilidad = $totdec - $totcontabilidad;
+							}
 							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
 										<td style='width:10%;' id='2'>$row[3]</td>
