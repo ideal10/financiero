@@ -160,9 +160,6 @@
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totcontabilidad = $totcontabilidad + $rowcomp[0];
 							}
-							if($totcontabilidad > 0){
-								$totcontabilidad = $totcontabilidad - $totdec ;
-							}
 							if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
 									$estilo = 'background-color:yellow';
 							} else {
