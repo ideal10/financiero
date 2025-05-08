@@ -3,6 +3,11 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
     date_default_timezone_set("America/Bogota");
+
+    require __DIR__ . '/vendor/autoload.php';
+
+    use Laravel\Route;
+    use Laravel\DB;
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -98,7 +103,11 @@
             return $request;
         }
         public function selectInfoPredio($codcatastral,$tercero){
-            $sql="SELECT
+            
+            $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+            $stmt = $tenant_db->prepare(<<<EOF
+            SELECT
             p.id,
             p.codigo_catastro,
             p.total,
@@ -116,18 +125,30 @@
             pt.nombre as predio_tipo,
             pt.codigo as predio_tipo_codigo
             FROM predios p
-            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND (pp.documento = '$tercero' OR pp.predio_id = p.id)
+            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND (pp.documento = ? OR pp.predio_id = p.id)
             INNER JOIN predio_avaluos pa ON p.id = pa.predio_id
             INNER JOIN predio_informacions tp ON p.id = tp.predio_id
             INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
             INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
             INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = '$codcatastral'
+            WHERE p.codigo_catastro = ?
             AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
             AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
-            GROUP BY p.id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            return $request;
+            GROUP BY p.id
+            EOF);
+
+            $stmt->bind_param('ss', $tercero, $codcatastral);
+
+            if (! $stmt->execute()) {
+                $tenant_db->close();
+                return [];
+            }
+
+            $result = $stmt->get_result();
+            $data = $result->fetch_assoc();
+
+            //$request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            return $data;
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(idacuerdo) as id FROM tesoacuerdopredial";
