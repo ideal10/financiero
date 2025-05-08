@@ -2487,9 +2487,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$realizaCausacion = 0;
 										if (doubleVal($rowdes['terceros']) != 1 || $rowdes['tipo'] == 'C') {
 											$realizaCausacion = 1;
-											if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
+											/* if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
 												$realizaCausacion = 0;
-											}
+											} */
 										}
 
 										if ($rowdes['conceptocausa'] != '-1' && $_POST['medioDePago'] == '1' && doubleVal($realizaCausacion) == 1) {
