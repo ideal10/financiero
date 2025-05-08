@@ -146,7 +146,7 @@
 							$respdet = mysqli_query($linkbd, $sqldet);
 							$rowdet = mysqli_fetch_row($respdet);
 							$totdet = $rowdet[0];
-							$sqlcuenta = "SELECT DISTINCT cuenta_cred, cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]' AND tipo_mov = '201' ";
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred, cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
 								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
