@@ -147,15 +147,18 @@
 							$totdet = $rowdet[0];
 							$totdec = 0;
 							$totcontabilidad = 0;
-							$sqlcuenta = "SELECT DISTINCT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
 								$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
 								$rowcomp1 = mysqli_fetch_row($rescomp1);
 								$totdec = $totdec + $rowcomp1[0];
-
-								$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
+							}
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
+								$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
 								$rowcomp2 = mysqli_fetch_row($rescomp2);
 								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
