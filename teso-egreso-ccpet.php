@@ -1795,14 +1795,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
                                     // Obtener los valores originales
                                     $porcentaje = $_POST['dporcentajes'][$x];
-
+                                    
                                     /* if($_POST['agregaButton'] == 1){
                                         echo "hola";
                                         $valorRetencion = $_POST['ddesvalores'][$x];
                                         $base = $_POST['dbases'][$x];
                                     }else{ */
                                         $valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
-                                        $baseOriginal = round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
+                                        $baseOriginal = $porcentaje == 0 ? $_POST['base'] : round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
                                         $base = ($_POST['dbases'][$x] > 0) ? $_POST['dbases'][$x] : $baseOriginal; // Si ya fue editada, mantener el valor
                                         //$base = $_POST['dbases'][$x] || $_POST['dmanual'][$x] == '1' ?? $baseOriginal; // Si ya fue editada, mantener el valor
                                     /* } */
