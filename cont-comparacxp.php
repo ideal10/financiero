@@ -119,9 +119,10 @@
 							</tr>
 						</table>
 					</div>";
-					echo "<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
-				<table class='inicio' align='center' id='valores' >
-				<tbody>";
+					echo "
+					<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+						<table class='inicio' align='center' id='valores' >
+							<tbody>";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
 
@@ -146,19 +147,19 @@
 							$totdet = $rowdet[0];
 							$totdec = 0;
 							$totcontabilidad = 0;
-							$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$sqlcuenta = "SELECT DISTINCT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
 								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totdec = $totdec + $rowcomp[0];
-							}
 
-							$sqlcomp = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND (cuenta LIKE '2%' OR cuenta LIKE '4%')";
-							$rescomp = mysqli_query($linkbd, $sqlcomp);
-							$rowcomp = mysqli_fetch_row($rescomp);
-							$totcontabilidad = $totcontabilidad + $rowcomp[0];
+								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
+								$rescomp = mysqli_query($linkbd, $sqlcomp);
+								$rowcomp = mysqli_fetch_row($rescomp);
+								$totcontabilidad = $totcontabilidad + $rowcomp[0];
+							}
 							if($totcontabilidad > 0){
 								$totcontabilidad = $totcontabilidad - $totdec ;
 							}
@@ -184,12 +185,8 @@
 							</table>
 						</tbody>
 					</div>";
-}
-
-					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
-
-                ?>
-
+				}
+            ?>
         </form>
         <script type="text/javascript">
         	jQuery(function($){
@@ -220,7 +217,7 @@
 
         				});
         				$(window).resize(function() {
-						   location.reload();
+							location.reload();
 						});
         			}
 
