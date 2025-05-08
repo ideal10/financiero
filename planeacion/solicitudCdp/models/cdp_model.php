@@ -33,7 +33,7 @@
         public function get_config_basica() {
             $sql = "SELECT * FROM configbasica WHERE estado = 'S'";
             $data = $this->select_all($sql);
-            return $data;
+            return $data[0];
         }
 
         public function get_responsables_paa() {
