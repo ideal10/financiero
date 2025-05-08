@@ -2661,7 +2661,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								echo "<pre>";
 								echo "</pre></center></td></tr></table>";
 							} else {
-								//echo "<script>despliegamodalm('visible','1','Se ha almacenado la Orden de Pago con Exito');</script>";
+								echo "<script>despliegamodalm('visible','1','Se ha almacenado la Orden de Pago con Exito');</script>";
 
 								echo "
 												<script>
