@@ -83,8 +83,22 @@
 
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
-                $sql = "SELECT valor_avaluo FROM predio_avaluos WHERE predio_id = $idPredio AND vigencia = '{$request[$i]['vigencia']}'";
-                $request[$i]['valor_avaluo'] = intval(mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor_avaluo']);
+               
+                $tenant_db = DB::connectWithDomain(Route::currentDomain());
+                $sql = "
+                    SELECT id, valor_avaluo 
+                    FROM predio_avaluos 
+                    WHERE predio_id = ? AND vigencia = ?
+                ";
+
+                $stmt = $tenant_db->prepare($sql);
+                // Vincular parámetros
+                $stmt->bind_param('ii', $idPredio, $request[$i]['vigencia']);
+                $result = $stmt->get_result();
+                // Obtener resultado
+                $request_avaluo = $result->fetch_assoc();
+
+                $request[$i]['valor_avaluo'] = intval($request_avaluo['valor_avaluo']);
                 $request[$i]['predial'] = intval($request[$i]['predial']);
                 $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
                 $request[$i]['predial_intereses'] = intval($request[$i]['predial_intereses']);
