@@ -125,7 +125,6 @@
 							<tbody>";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
-
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
 								$fechaInicial = date('Y-m-d',strtotime($_POST['fechaini']));
 								$fechaFinal = date('Y-m-d',strtotime($_POST['fechafin']));
@@ -163,12 +162,20 @@
 								$rowcomp2 = mysqli_fetch_row($rescomp2);
 								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
 							}
-							if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
+							
+							if ($row[1] == 'R')
+							{
+								$estilo = 'background-color:red';
+								$stado = "color:black";
+							}else{
+								$stado = '';
+								if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
 									$estilo = 'background-color:yellow';
-							} else {
-								$estilo = "";
+								} else {
+									$estilo = "";
+								}
 							}
-							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
+							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo; $stado;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[3]</td>
 									<td id='2'>$row[2]</td>
