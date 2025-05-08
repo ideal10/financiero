@@ -140,16 +140,16 @@
                             $estilo = "";
                             $stado = "";
 							$totdet = 0;
-							$totdec = 0;
-							$totcontabilidad = 0;
 							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
 							$rowdet = mysqli_fetch_row($respdet);
 							$totdet = $rowdet[0];
-							$sqlcuenta = "SELECT DISTINCT cuenta_cred, cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$totdec = 0;
+							$totcontabilidad = 0;
+							$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
-								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
+								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totdec = $totdec + $rowcomp[0];
