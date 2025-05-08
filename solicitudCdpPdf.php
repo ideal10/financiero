@@ -602,7 +602,15 @@
             $subPrograma = $row_programa["codigo_subprograma"];
             $producto = substr($codIndicador, 4, 3);
             $indicador = substr($codIndicador, 7, 2);
-            $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
+            $sqlConfig = "SELECT * FROM configbasica WHERE estado = 'S'";
+            $resConfig = mysqli_query($linkbd, $sqlConfig);
+            $dConfig = mysqli_fetch_assoc($resConfig);
+            if($dConfig["orden"] == 'Mnpal'){
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+            }else{
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
+            }
+            
         }
 
         $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
