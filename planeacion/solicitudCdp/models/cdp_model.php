@@ -30,6 +30,12 @@
             return $data["fecha"];
         }
 
+        public function get_config_basica() {
+            $sql = "SELECT * FROM configbasica WHERE estado = 'S'";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         public function get_responsables_paa() {
             $sql = "SELECT DISTINCT contacto_respon AS responsable FROM contraplancompras";
             $data = $this->select_all($sql);

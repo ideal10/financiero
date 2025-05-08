@@ -19,7 +19,8 @@
                     "fuentes" => $this->get_fuentes_ccpet(),
                     "detalleSectorial" => $this->selectCodigosSectoriales(),
                     "politicasPublicas" => $this->get_politicas_publicas(),
-                    "sectorial_gasto"=>$this->get_detalles_sectorial()
+                    "sectorial_gasto"=>$this->get_detalles_sectorial(),
+                    "configBasica"=>$this->get_config_basica(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }

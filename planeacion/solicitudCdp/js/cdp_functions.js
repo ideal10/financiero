@@ -128,6 +128,8 @@ var app = new Vue({
             modalDetalleSectorialGasto:false,
             bpimSeleccionado: '',
             nombreBpinSeleccionado: '',
+
+            configBasica: []
         }
     },
     watch: {
@@ -169,6 +171,7 @@ var app = new Vue({
             this.arrData = objData.proyectos;
             this.arrDataCopy = objData.proyectos
             this.txtResultadosBpim = this.arrBpim.length;
+            
         },
 
         filter:function(type=""){
@@ -214,6 +217,7 @@ var app = new Vue({
             this.arrSectorialGasto = objData.sectorial_gasto;
             this.arrSectorialGastoCopy = objData.sectorial_gasto;
             this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
+            this.configBasica = objData.configBasica;
             this.isLoading = false;
         },
 
@@ -635,7 +639,8 @@ var app = new Vue({
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
-                if(app.codSector == "22" || app.codSector == "19"){
+                
+                if((app.codSector == "22" || app.codSector == "19") && this.configBasica.orden != 'Mnpal'){
                     if(app.codSectorial == ""){
                         Swal.fire("Atención!","Debe seleccionar el detalle sectorial","warning");
                         return false;
