@@ -165,17 +165,15 @@
 							
 							if ($row[1] == 'R')
 							{
-								$estilo = 'background-color:red';
-								$stado = "color:black";
+								$estilo = 'background-color:#FFB6C1';
 							}else{
-								$stado = '';
 								if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
 									$estilo = 'background-color:yellow';
 								} else {
 									$estilo = "";
 								}
 							}
-							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo; $stado;' >
+							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[3]</td>
 									<td id='2'>$row[2]</td>
