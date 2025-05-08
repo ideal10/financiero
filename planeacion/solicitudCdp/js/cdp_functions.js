@@ -639,7 +639,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
-                if((app.codSector == "22" || app.codSector == "19") && this.configBasica.orden !== 'Mnpal'){
+                if((app.codSector == "22" || app.codSector == "19") && this.configBasica.orden == 'Dptal'){
                     if(app.codSectorial == ""){
                         Swal.fire("Atención!","Debe seleccionar el detalle sectorial","warning");
                         return false;
