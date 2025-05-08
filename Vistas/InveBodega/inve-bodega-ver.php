@@ -1,7 +1,7 @@
 <?php headerAdmin($data);?>
 <div>
     <div class="d-flex">
-    <div class="form-control w-15">
+        <div class="form-control w-15">
             <label class="form-label m-0" for="">Código:</label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
