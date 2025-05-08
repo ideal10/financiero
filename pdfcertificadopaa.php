@@ -152,7 +152,6 @@
     define("FECHA", $_POST["fecha"]);
 	$consecutivo = $_POST["codigosol"];
 	$codPaa = CODPAA;
-	$descripcion = strtoupper($_POST["nadquisicion"]);
 	$vigencia = date("Y", strtotime(FECHA));
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);
@@ -178,7 +177,7 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
-	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado FROM contraplancompras AS paa 
+	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa 
 	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad 
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
@@ -189,7 +188,7 @@
 	$duracionEstimada = $row_paa["duracionest"];
 	$responsable = strtoupper($row_paa["contacto_respon"]);
 	$valorEstimado = $row_paa["valor_estimado"];
-
+	$descripcion = $row_paa["descripcion"];
 	$sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
 	$row_mes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_mes));
 
@@ -199,7 +198,7 @@
 	$arr_codigos = explode("-", $row_codigos["codigosaprob"]);
 
 	$nombreMes = $row_mes["nombre"];
-	$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO" . CODPAA . " CUYO OBJETO ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
+	$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO " . CODPAA . " CUYO OBJETO ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
 
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
@@ -230,8 +229,8 @@
 	$pdf->MultiCell(75,8,$responsable,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 	$pdf->ln();
-	$pdf->MultiCell(35, 20, "CERTIFICA:", "LRBT", 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(155, 20, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+	$pdf->MultiCell(35, 25, "CERTIFICA:", "LRBT", 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(155, 25, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->ln();
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
