@@ -158,7 +158,7 @@ var app = new Vue({
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.arrFullData = objData.full_data;
-           // console.log(arrFullData);
+            this.arrData = objData.data;
             this.getBotones();
             this.isLoading = false;
         },
@@ -472,17 +472,17 @@ var app = new Vue({
                     const objData = await response.json();
                     app.isLoading = false;
                 if(objData.status){
-                    app.getSearch(1,"buscar");
+                    app.getSearch(app.intPagina,"buscar");
                     Swal.fire("Estado actualizado",objData.msg,"success");
                 }else{
                     Swal.fire("Error",objData.msg,"error");
                 }
-                }else{
-                    app.getSearch(1,"buscar");
-                }
-            })
+            }else{
+                app.getSearch(app.intPagina,"buscar");
+            }
+        })
     }
-        
+
     },
     watch: {
         txtSearch(newVal) {

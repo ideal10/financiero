@@ -260,7 +260,7 @@
             $sql = "UPDATE tesosinrecaudos  SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
             insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$this->intConsecutivo,"Liquidacion Ingreso","teso_funciones");
-            
+
             return $request;
         }
 
@@ -270,7 +270,7 @@
             $request = $this->update($sql,["0",$this->intConsecutivo,$tipoComp]);
             return $request;
         }
-    
+
         public function selectEditBuscar(int $intConsecutivo){
              $this -> intConsecutivo = $intConsecutivo;
              $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
@@ -310,40 +310,19 @@
             ts.tercero,
             ts.estado
             FROM tesosinrecaudos ts
-            INNER JOIN tesosinreciboscaja tp ON ts.id_recaudo = tp.id_recaudo
             WHERE ts.tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
             ORDER BY ts.id_recaudo DESC $limit";
             $request = $this->select_all($sql);
-
-
-
-
-
-
-
 
             $sqlFullData = "SELECT *,DATE_FORMAT(ts.fecha,'%d/%m/%Y') as fecha,
             ts.concepto,
             ts.valortotal,
             ts.tercero,
-            ts.estado,
-            CASE 
-            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
-                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
-                ELSE tr.razonsocial
-            END AS nombre
+            ts.estado
             FROM tesosinrecaudos ts
-            INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
             WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
-            ORDER BY ts.id_recaudo DESC $limit";
+            ORDER BY ts.id_recaudo";
             $requestFullData = $this->select_all($sqlFullData);
-
-
-
-
-
-
-
 
             if(!empty($request)){
                 $total = count($request);
@@ -353,21 +332,10 @@
                 }
             }
 
-
-
-            $sql_total = "SELECT COUNT(*) AS total
-            FROM tesosinrecaudos ts
-            INNER JOIN tesosinreciboscaja tp
-            WHERE ts.tipo_mov='101' $txt_fecha $txt_search";
-            $total_registros = $this->select($sql_total)["total"];
-
-
-
-
+            $total_registros = count($requestFullData);
 
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
-
 
             return array("data"=>$request,"total"=>$totalPages, "full_data" => $requestFullData);
         }

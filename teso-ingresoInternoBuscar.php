@@ -94,8 +94,8 @@
                                 </div>
 
                                 <div class="form-control w-25">
-                                    <label class="form-label" for="">Ingresos:</label>
-                                    <input type="number" placeholder="Buscar ingresos" min= 0 v-model="txtSearchIngreso">
+                                    <label class="form-label" for="">Código:</label>
+                                    <input type="number" v-model="txtSearchIngreso">
                                 </div>
 
                                 <div class="form-control w-50">
@@ -106,7 +106,7 @@
                                     <label class="form-label" for="">Fecha final:</label>
                                     <input type="date" v-model="txtFechaFinal">
                                 </div>
-                               
+
                                 <div class="form-control w-25">
                                     <label class="form-label " for="">Por estado:</label>
                                     <select class="text-center" v-model="estado">
@@ -115,7 +115,7 @@
                                         <option value="P" class="text-primary">Pagado</option>
                                         <option value="N" style="text-color: #444;">Nulo</option>
                                     </select>
-                                </div> 
+                                </div>
                                 <div class="form-control w-50">
                                     <label class="form-label" for="">Por página:</label>
                                     <select class="text-center" v-model="selectPorPagina">
@@ -153,7 +153,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(data,index) in arrSearchData" :key="index" @dblclick="window.location.href='teso-ingresoInternoEditar?id='+data.id_recibos">
+                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='teso-ingresoInternoEditar?id='+data.id_recibos">
                                         <td class="text-center">{{data.id_recibos}}</td>
                                         <td class="text-center">{{data.id_recaudo}}</td>
                                         <td >{{data.concepto}}</td>
@@ -179,7 +179,7 @@
                             </table>
                         </div>
 
-                        <div v-if="arrSearchData.length > 0" class="list-pagination-container">
+                        <div v-if="arrData.length > 0" class="list-pagination-container">
                             <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                             <ul class="list-pagination">
                                 <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)"><< </li>

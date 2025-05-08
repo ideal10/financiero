@@ -124,14 +124,14 @@
                     $strSearch = strClean($_POST['search']);
                     //llamado a busqueda por ingresos y filtros
                     $strSearchIngresos = strClean($_POST['searchIngreso']);
-                    $strSearchIngresos=str_replace('.','', strval($strSearchIngresos)); 
+                    $strSearchIngresos=str_replace('.','', strval($strSearchIngresos));
                     filter_var($strSearchIngresos,FILTER_SANITIZE_STRING) ? floatval($strSearchIngresos) : $strSearchIngresos;
                     //-----------------------------------------------------------------------------------------------------------------------------------
                     $limite_pagina = $_POST["limite_pagina"];
                     $pagina_actual = $_POST["pagina_actual"];
                     $estado_actual = $_POST["estado_actual"];
                     $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch, $strSearchIngresos,$estado_actual);
-                    
+
                     $arrFullData = $request['full_data'];
                     $total_paginas = $request['total'];
                     $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
@@ -152,17 +152,16 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id_recaudo']);
                 $request = $this->selectEditBuscar($id);
-        
+
                 if(!empty($request)){
                     $sqlCaja = "SELECT estado FROM tesosinreciboscaja WHERE id_recaudo = $id";
                     $estadoCaja = $this->select($sqlCaja);
-        
                     if($estadoCaja && $estadoCaja['estado'] == "N") {
                         if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
                             $request = $this->updateStatusBuscar($id);
                             if($request == 1){
                                 $this->anularComprobanteCab($id, 26);
-                                insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                                insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$id);
                                 $arrResponse = array("status"=>true,"msg"=>"Se anuló correctamente");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
@@ -173,11 +172,11 @@
                     } else {
                         $arrResponse = array("status" => false, "msg" => "No se puede anular porque el estado en recibo de caja no es 'Anulado'");
                     }
-        
+
                 }else{
                     $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
                 }
-        
+
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
             die();
