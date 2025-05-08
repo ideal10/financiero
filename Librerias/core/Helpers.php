@@ -214,7 +214,7 @@
         return $request;
     }
 
-    function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+    function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
