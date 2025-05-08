@@ -114,8 +114,8 @@
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width:10%;'>Valor Total</td>
 								<td id='col6' style='width:10%;'>Valor Total</td>
-								<td id='col3' style='width:10%;'>Valor Total</td>
-								<td id='col6' style='width:10%;'>Valor Total</td>
+								<td id='col3' style='width:10%;'>Retenciones</td>
+								<td id='col6' style='width:10%;'>Retenciones</td>
 							</tr>
 						</table>
 					</div>";
@@ -154,11 +154,12 @@
 								$rowcomp = mysqli_fetch_row($rescomp);
 								$totdec = $totdec + $rowcomp[0];
 
-								$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$sqlcomp = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
-								$totcontabilidad = $totcontabilidad + $rowcomp[1];
+								$totcontabilidad = $totcontabilidad + $rowcomp[0];
 							}
+							$totcontabilidad = $totdec - $totcontabilidad;
 							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
 										<td style='width:10%;' id='2'>$row[3]</td>
