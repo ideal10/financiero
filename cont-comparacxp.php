@@ -104,7 +104,9 @@
 								<td></td>
 								<td></td>
 								<td>Tesoreria</td>
-								<td colspan='2' >Contabilidad</td>
+								<td>Contabilidad</td>
+								<td>Tesoreria</td>
+								<td>Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
 								<td id='col1' style='width:7%;'>Id Recaudo</td>
@@ -112,7 +114,8 @@
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width:10%;'>Valor Total</td>
 								<td id='col6' style='width:10%;'>Valor Total</td>
-								<td id='col7' style='width:10%;'>Diferencia</td>
+								<td id='col3' style='width:10%;'>Valor Total</td>
+								<td id='col6' style='width:10%;'>Valor Total</td>
 							</tr>
 						</table>
 					</div>";
@@ -137,27 +140,33 @@
                             $estilo = "";
                             $stado = "";
 							$totdet = 0;
+							$totdec = 0;
 							$totcontabilidad = 0;
 							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
 							$rowdet = mysqli_fetch_row($respdet);
-							$totdet = $rowdet[0] - $row[5];
-							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]' AND tipo_mov = '201' ";
+							$totdet = $rowdet[0];
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred, cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]' AND tipo_mov = '201' ";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
+								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
+								$rescomp = mysqli_query($linkbd, $sqlcomp);
+								$rowcomp = mysqli_fetch_row($rescomp);
+								$totdec = $totdec + $rowcomp[0];
+
 								$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp = mysqli_query($linkbd, $sqlcomp);
 								$rowcomp = mysqli_fetch_row($rescomp);
-								$totcontabilidad = $totcontabilidad + ($rowcomp[1] - $rowcomp[0]);
+								$totcontabilidad = $totcontabilidad + $rowcomp[1];
 							}
-							$dif = $totdet - $totcontabilidad;
 							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
 										<td style='width:10%;' id='2'>$row[3]</td>
 										<td id='2'>$row[2]</td>
 										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
+										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
+										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[5]),2,',','.')."</td>
 										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
 									</tr>";
 								$aux=$co;
 								$co=$co2;
