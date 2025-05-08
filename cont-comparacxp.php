@@ -162,7 +162,7 @@
 							if($totcontabilidad > 0){
 								$totcontabilidad = $totcontabilidad - $totdec ;
 							}
-							if (($totdet != $totdec) && ($row[5] != $totcontabilidad)){
+							if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
 									$estilo = 'background-color:yellow';
 							} else {
 								$estilo = "";
