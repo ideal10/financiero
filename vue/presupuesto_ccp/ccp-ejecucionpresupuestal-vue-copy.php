@@ -253,7 +253,7 @@
                 $critFuenteInv = $tamFuentes>0 ? $_POST["fuentes"][$x] : '';
 
                 //PRESUPUESTO INICIAL DE FUNCIONAMIENTO
-                $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor), area, producto_servicio FROM ccpetinicialgastosfun WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3 $critArea $critFuente $crit_vig_gasto GROUP BY cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, producto_servicio ORDER BY cuenta ASC";
+                $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor), area, producto_servicio FROM ccpetinicialgastosfun WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3 $critArea $critFuente $crit_vig_gasto GROUP BY cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, producto_servicio,area ORDER BY cuenta ASC";
                 $resp = mysqli_query($linkmulti, $sqlr);
                 while($row = mysqli_fetch_row($resp)){
                     $inicial = [];
