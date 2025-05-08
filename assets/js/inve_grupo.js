@@ -6,8 +6,10 @@ var app = new Vue({
             intConsecutivo: 0,
             intCodigo: '',
             txtNombre: '',
-            arrConceptosContables: [],
-            txtSelectConceptoContable: 0,
+            arrConceptoEntrada: [],
+            txtSelectConceptoEntrada: '',
+            arrConceptoSalida: [],
+            txtSelectConceptoSalida: '',
             arrConsecutivos: [],
             arrData: [], arrDataCopy: [],
             txtSearch: '',
@@ -29,7 +31,8 @@ var app = new Vue({
             const response = await fetch(base_url+"/InveGrupo/getInitialData");
             const objData = await response.json();
             this.intCodigo = objData.codigo;
-            this.arrConceptosContables = objData.conceptos_contables;
+            this.arrConceptoEntrada = objData.conceptos_entrada;
+            this.arrConceptoSalida = objData.conceptos_salida;
             this.isLoading = false;
         },
 
@@ -46,7 +49,8 @@ var app = new Vue({
                 this.intConsecutivo = objData.data.id;
                 this.intCodigo = objData.data.codigo;
                 this.txtNombre = objData.data.nombre;
-                this.txtSelectConceptoContable = objData.data.concepto_cont_cod;
+                this.txtSelectConceptoEntrada = objData.data.concepto_entrada;
+                this.txtSelectConceptoSalida = objData.data.concepto_salida;
                 this.arrConsecutivos = objData.consecutivos;
             } else {
                 Swal.fire(objData.msg,"","warning");
@@ -73,8 +77,8 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.txtSelectConceptoContable == "") {
-                Swal.fire("Atención!","Debe seleccionar un concepto contable","warning");
+            if (this.txtSelectConceptoEntrada == "" || this.txtSelectConceptoSalida == "") {
+                Swal.fire("Atención!","Debe seleccionar un concepto contable de entrada y salida","warning");
                 return false;
             }
 
@@ -92,8 +96,8 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("codigo", app.intCodigo);
                     formData.append("nombre", app.txtNombre);
-                    formData.append("concepto_contable", app.txtSelectConceptoContable);
-
+                    formData.append("concepto_entrada", app.txtSelectConceptoEntrada);
+                    formData.append("concepto_salida", app.txtSelectConceptoSalida);
                     app.isLoading = true;
                     const response = await fetch(base_url+"/InveGrupo/saveGrupo",{method:"POST",body:formData});
                     const objData = await response.json();
@@ -115,18 +119,13 @@ var app = new Vue({
         },
     
         async update () {
-            if (this.intConsecutivo == "") {
-                Swal.fire("Atención!","No se encuentra consecutivo","warning");
-                return false;
-            }
-            
             if (this.intCodigo == "" || this.txtNombre == "") {
                 Swal.fire("Atención!","El codigo y nombre no pueden estar vacios","warning");
                 return false;
             }
 
-            if (this.txtSelectConceptoContable == "") {
-                Swal.fire("Atención!","Debe seleccionar un concepto contable","warning");
+            if (this.txtSelectConceptoEntrada == "" || this.txtSelectConceptoSalida == "") {
+                Swal.fire("Atención!","Debe seleccionar un concepto contable de entrada y salida","warning");
                 return false;
             }
 
@@ -145,7 +144,8 @@ var app = new Vue({
                     formData.append("id", app.intConsecutivo);
                     formData.append("codigo", app.intCodigo);
                     formData.append("nombre", app.txtNombre);
-                    formData.append("concepto_contable", app.txtSelectConceptoContable);
+                    formData.append("concepto_entrada", app.txtSelectConceptoEntrada);
+                    formData.append("concepto_salida", app.txtSelectConceptoSalida);
                     app.isLoading = true;
                     const response = await fetch(base_url+"/InveGrupo/updateGrupo",{method:"POST",body:formData});
                     const objData = await response.json();
@@ -161,8 +161,35 @@ var app = new Vue({
             });
         },
 
-        delate() {
-            Swal.fire("Se hara hasta que esten listos los kardex","","info");
+        delate(item, index) {
+            Swal.fire({
+                title:"¿Estás segur@ de eliminar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, eliminar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("id", item.id);
+                    formData.append("codigo", item.codigo);
+                    app.isLoading = true;
+                    const response = await fetch(base_url+"/InveGrupo/deleteGrupo",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+
+                    if (objData.status) {
+                        Swal.fire(objData.msg,"","success");
+                        app.getSearch();
+                    }
+                    else {
+                        Swal.fire(objData.msg,"","warning");
+                    }
+                }
+            });
         },
 
         //formatos

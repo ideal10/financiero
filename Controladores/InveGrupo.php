@@ -83,7 +83,8 @@
                 $codigo = $codigo == 1 ? 1000 : $codigo;
                 $arrResponse = array(
                     "codigo" => $codigo,
-                    "conceptos_contables" => $this->model->selectAllConceptosContables(5, "AE"),
+                    "conceptos_entrada" => $this->model->selectAllConceptosContables(5, "AE"),
+                    "conceptos_salida" => $this->model->selectAllConceptosContables(5, "AT"),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -128,7 +129,8 @@
                     $params = [
                         "codigo" => (int) $_POST["codigo"],
                         "nombre" => strClean(replaceChar($_POST["nombre"])),
-                        "concepto_cont_cod" => $_POST["concepto_contable"]
+                        "concepto_entrada" => $_POST["concepto_entrada"],
+                        "concepto_salida" => $_POST["concepto_salida"],
                     ];
 
                     $request = $this->model->insertGrupo($params);
@@ -152,7 +154,8 @@
                         "id" => (int) $_POST["id"],
                         "codigo" => (int) $_POST["codigo"],
                         "nombre" => strClean(replaceChar($_POST["nombre"])),
-                        "concepto_cont_cod" => $_POST["concepto_contable"]
+                        "concepto_entrada" => $_POST["concepto_entrada"],
+                        "concepto_salida" => $_POST["concepto_salida"]
                     ];
 
                     $request = $this->model->updateGrupo($params);
@@ -161,6 +164,28 @@
                         $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
                     } else {
                         $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al actualizar");
+                    }
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function deleteGrupo() {
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $id = (int) $_POST["id"];
+                    $grupo = (int) $_POST["grupo"];
+
+                    if ($this->model->existGrupo($grupo) == false) {
+                        if ($this->model->deleteGrupo($id) == "ok") {
+                            $arrResponse = array("status"=>true,"msg"=>"Grupo ha sido eliminado");
+                        } else {
+                            $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al eliminar");
+                        }
+                    } else {
+                        $arrResponse = array("status"=>false,"msg"=>"Ya existen articulos creados con este grupo");    
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
