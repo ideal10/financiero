@@ -103,9 +103,8 @@
                                     <input type="search" placeholder="buscar" v-model="txtSearch" @keyup="searchData">
                                 </div>
                             </div>
-                            <h2 class="titulos m-0">Resultados: {{ txtResultados }} </h2>
                         </div>
-                        <div class="table-responsive">
+                        <div class="table-responsive" style="height:60vh">
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr>
@@ -149,7 +148,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="tesoreria/retenciones_pagos/teso-retencionesPagos.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="tesoreria/retenciones_pagos/teso-retencionesPagos.js?v=<?= date('d_m_Y_h_i_s');?>"></script>
 
 	</body>
 </html>
