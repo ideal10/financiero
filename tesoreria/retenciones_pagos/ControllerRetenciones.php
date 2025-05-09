@@ -35,7 +35,7 @@
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "consecutivos"=>$this->selectConsecutivos(),
+                        "consecutivos"=>getConsecutivos("tesoretenciones","codigo"),
                         "conceptos"=>$this->selectConceptos(),
                         "clasificadores"=>$this->selectClasificadores(),
                         "servicios"=>$this->selectServicios(),
@@ -44,7 +44,7 @@
                         "secciones"=>getSeccionesPresupuestales(),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
+                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoretenciones","codigo")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
