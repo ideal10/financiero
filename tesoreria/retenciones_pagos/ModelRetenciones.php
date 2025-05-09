@@ -192,6 +192,13 @@
                         $arrData = !empty($arrData) ? $arrData : ["codigo"=>"","nombre"=>""];
                         $det['cuentapres'] = $arrData;
                     }
+                    if($det['seccion'] != ""){
+                        $sqlSeccion = "SELECT id_seccion_presupuestal as codigo, nombre
+                        FROM pptoseccion_presupuestal WHERE estado='S' AND id_seccion_presupuestal = $det[seccion]";
+                        $arrData = mysqli_query($this->linkbd,$sqlSeccion)->fetch_assoc();
+                        $arrData = !empty($arrData) ? $arrData : ["codigo"=>"","nombre"=>""];
+                        $det['seccion'] = $arrData;
+                    }
                     $arrDet[$i] = $det;
                 }
                 $request['detalle'] = $arrDet;

@@ -204,7 +204,7 @@ var app = new Vue({
                 this.checkIva = objData.data.iva == 1 ? true : false;
                 const detalle = objData.data.detalle;
 
-                if(objData.data.tipo == "C" && detalle.length > 0){
+                if(detalle.length > 0){
                     detalle.forEach(f => {
                         let nombreDestino = "Otros";
                         if(f.destino == "M"){
@@ -217,7 +217,7 @@ var app = new Vue({
 
                         let cuentaClasificadora ={"nombre":"","codigo":""};
                         let cuentaPres = f.cuentapres;
-                        if(f.cuentapres != ""){
+                        if(cuentaPres != ""){
                             if(f.cuenta_clasificadora != ""){
                                 const arrClasificador = this.arrClasificadores.filter(function(e){return e.cuenta == cuentaPres.codigo});
                                 this.selectClasificadores(arrClasificador);
@@ -232,7 +232,7 @@ var app = new Vue({
                                 ingreso:f.conceptoingreso != -1 ? app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso})[0]:{codigo:"",nombre:"",tipo:""},
                                 sgr:f.conceptosgr != -1 ? app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr})[0]:{codigo:"",nombre:"",tipo:""},
                                 cuenta:cuentaPres,
-                                seccion:app.selectSeccion != "" ? app.arrSecciones.filter(function(e){return e.codigo == f.seccion})[0]:{codigo:"",nombre:""},
+                                seccion:f.seccion,
                                 fuente:f.fuente,
                                 cuenta_clasificadora:cuentaClasificadora,
                                 destino:{
@@ -353,32 +353,43 @@ var app = new Vue({
                 nombreDestino = "Departamental";
             }
             this.getTotalPorcentaje();
-            if(app.intTotalPorcentaje == 100){
-                Swal.fire("Error","La suma de porcentajes no debe ser mayor a 100","error");
+            let totalPorcentaje = parseFloat(app.intTotalPorcentaje)+parseFloat(app.txtCompRetencion)
+
+            if(totalPorcentaje > 100){
+                Swal.fire("Atención!","La suma de porcentajes no debe ser mayor a 100","warning");
                 return false;
             }
-            if(app.arrDetalles.length>0){
-                if(!this.checkTerceros){
-                    const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
-                    if(!flag){
-                        Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
-                        return false;
-                    }
-                    if(app.selectConceptoCausa == "" || app.selectConceptoIngreso==""){
-                        Swal.fire("Atención!","Los conceptos contables de causación e ingresos son obligatorios.","warning");
-                        return false;
-                    }
-                    if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0 || app.objFuente.codigo ==""){
-                        Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                        return false;
-                    }
-                    if(app.isClasificador){
-                        if(app.objClasificador.codigo == ""){
-                            Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                            return false;
-                        }
-                    }
+            if(app.txtCompRetencion < 0 || app.txtCompRetencion > 100){
+                Swal.fire("Atención!","La división de la retención no puede ser mayor a 100 ni menor a 0.","warning");
+                return false;
+            }
+            if(!this.checkTerceros){
+                if(app.selectConceptoCausa == "" || app.selectConceptoIngreso==""){
+                    Swal.fire("Atención!","Los conceptos contables de causación e ingresos son obligatorios.","warning");
+                    return false;
                 }
+                const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
+                if(!flag){
+                    Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
+                    return false;
+                }
+                if(app.objCuenta.codigo == "" || app.objFuente.codigo ==""){
+                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
+            }else{
+                if(app.selectConceptoIngreso==""){
+                    Swal.fire("Atención!","El concepto de ingreso es obligatorios.","warning");
+                    return false;
+                }
+            }
+            if(app.isClasificador){
+                if(app.objClasificador.codigo == ""){
+                    Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+                    return false;
+                }
+            }
+            if(app.arrDetalles.length>0){
                 let flag = true;
                 for (let i = 0; i < app.arrDetalles.length; i++) {
                     const element = app.arrDetalles[i];
@@ -428,27 +439,6 @@ var app = new Vue({
                     return false;
                 }
             }else{
-                if(!this.checkTerceros){
-                    const flag = app.arrDetalles.every(function(e){return e.cuenta.codigo !=""});
-                    if(!flag){
-                        Swal.fire("Atención!","El detalle debe tener cuentas presupuestales.","warning");
-                        return false;
-                    }
-                    if(app.selectConceptoCausa == "" || app.selectConceptoIngreso==""){
-                        Swal.fire("Atención!","Los conceptos contables de causación e ingresos son obligatorios.","warning");
-                        return false;
-                    }
-                    if(app.objCuenta.codigo == "" || app.txtCompRetencion < 0 || app.objFuente.codigo ==""){
-                        Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                        return false;
-                    }
-                    if(app.isClasificador){
-                        if(app.objClasificador.codigo == ""){
-                            Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
-                            return false;
-                        }
-                    }
-                }
                 this.arrDetalles.push(
                     {
                         causacion:app.selectConceptoCausa != "" ? app.arrConceptosCausa.filter(function(e){return e.codigo == app.selectConceptoCausa})[0]:{codigo:"",nombre:"",tipo:""},
