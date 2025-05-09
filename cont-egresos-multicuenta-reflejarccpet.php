@@ -1116,9 +1116,9 @@
 								if ($rowdes['terceros'] != 1 || $rowdes['tipo'] == 'C') {
 									$realizaCausacion = 1;
 
-									if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
+									/* if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
 										$realizaCausacion = 0;
-									}
+									} */
 								}
 								if ($rowdes['conceptocausa'] != '-1' && $_POST['medioDePago'] == '1' && $realizaCausacion == 1) {
 									//concepto contable //********************************************* */

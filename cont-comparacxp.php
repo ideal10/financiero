@@ -119,12 +119,12 @@
 							</tr>
 						</table>
 					</div>";
-					echo "<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
-				<table class='inicio' align='center' id='valores' >
-				<tbody>";
+					echo "
+					<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+						<table class='inicio' align='center' id='valores' >
+							<tbody>";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
-
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
 								$fechaInicial = date('Y-m-d',strtotime($_POST['fechaini']));
 								$fechaFinal = date('Y-m-d',strtotime($_POST['fechafin']));
@@ -140,214 +140,58 @@
                             $estilo = "";
                             $stado = "";
 							$totdet = 0;
-							$totdec = 0;
-							$totcontabilidad = 0;
 							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
 							$rowdet = mysqli_fetch_row($respdet);
 							$totdet = $rowdet[0];
-							$sqlcuenta = "SELECT DISTINCT cuenta_cred, cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$totdec = 0;
+							$totcontabilidad = 0;
+							$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
-								$sqlcomp = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[1]'";
-								$rescomp = mysqli_query($linkbd, $sqlcomp);
-								$rowcomp = mysqli_fetch_row($rescomp);
-								$totdec = $totdec + $rowcomp[0];
-
-								$sqlcomp = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
-								$rescomp = mysqli_query($linkbd, $sqlcomp);
-								$rowcomp = mysqli_fetch_row($rescomp);
-								$totcontabilidad = $totcontabilidad + $rowcomp[0];
+								$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
+								$rowcomp1 = mysqli_fetch_row($rescomp1);
+								$totdec = $totdec + $rowcomp1[0];
 							}
-							if($totcontabilidad > 0){
-								$totcontabilidad = $totdec - $totcontabilidad;
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
+								$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
+								$rowcomp2 = mysqli_fetch_row($rescomp2);
+								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
 							}
-							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
-										<td style='width:7%;' id='1'>$row[0]</td>
-										<td style='width:10%;' id='2'>$row[3]</td>
-										<td id='2'>$row[2]</td>
-										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
-										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[5]),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
-									</tr>";
-								$aux=$co;
-								$co=$co2;
-								$co2=$aux;
-
-
-
-							/* if ($cont > '1'){
-								
-								
-								$estadoconta = '';
-								$codigoconta = 0;
-								$numerotipo = 0;
-								$cuent=array();
-								while ($rowdet = mysqli_fetch_row($respdet))
-								{
-									$sqlrreg = "select regalias from pptocuentas where cuenta='$rowdet[0]' GROUP BY cuenta";
-									$resprega = mysqli_query($linkbd, $sqlrreg);
-									$rowrega = mysqli_fetch_row($resprega);
-									if($rowrega[0] == 'S')
-										$numvigencia="(vigencia='$row[4]' OR vigencia='".($row[4] - 1)."')";
-									else
-										$numvigencia="vigencia='$row[4]'";
-									$sqlrcon="select codconcepago from pptocuentas where cuenta='$rowdet[0]' and $numvigencia";
-									//echo "hola".$sqlrcon."<br>";
-									$respcon = mysqli_query($linkbd, $sqlrcon);
-									while($rowcon = mysqli_fetch_row($respcon))
-									{
-										$cuentas=concepto_cuentas($rowcon[0],'P',3,'01',$row[3]);
-										$tam=count($cuentas);
-										for($cta=0;$cta<$tam;$cta++)
-										{
-											if($cuentas[$cta][0]!='' && $rowdet[1]>'0')
-											{
-												$sql="select C.numerotipo,sum(C.valcredito),C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$row[0]' and C.tipo_comp='11' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and C.cuenta='".$cuentas[$cta][0]."'";
-												$rs=mysqli_query($linkbd, $sql);
-												$rw=mysqli_fetch_row($rs);
-
-												$cuent[]=$cuentas[$cta][0];
-												if($cta=='0')
-													$posi = $cta;
-												else
-													$posi = $cta-1;
-												if ($cuentas[$cta][0]==$cuent[$posi])
-												{
-													$totcontabilidad = $rw[1];
-												}
-
-												else
-												{
-													$totcontabilidad += $rw[1];
-												}
-
-												$totdet += round($rowdet[1]);
-
-												$estadoconta = $rw[4];
-												$codigoconta = $rw[3];
-												$numerotipo = $rw[0];
-
-											}
-										}
-									}
+							
+							if ($row[1] == 'R')
+							{
+								$estilo = 'background-color:#FFB6C1';
+							}else{
+								if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
+									$estilo = 'background-color:yellow';
+								} else {
+									$estilo = "";
 								}
-
-								$dif=round($totcontabilidad)-round($totdet);
-								if($row[1]=='R'){
-									$stado="color:red";
-								}
-								if ($dif!=0 && $row[1]!='R')
-								{
-									$estilo='background-color:yellow';
-								}
-								if ($estadoconta==1 && $row[1]=='R')
-								{
-									$estilo='background-color:red';
-									$stado="color:black";
-								}
-								if($estadoconta=='1')
-								{
-									$estadoCont = 'S';
-								}
-								else
-								{
-									$estadoCont = 'N';
-								}
-								if ($row[1]!= $estadoCont)
-								{
-									$estilo='background-color:#9F33FF';
-								}
-								$sqlr1="SELECT * FROM tipo_comprobante WHERE codigo='$codigoconta'";
-								$res2=mysqli_query($linkbd, $sqlr1);
-								$row2=mysqli_fetch_row($res2);
-								echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$numerotipo)' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
-										<td style='width:7%;' id='1'>$row[0]</td>
-										<td style='width:10%;' id='2'>$row[3]</td>
-										<td id='2'>$row[2]</td>
-										<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
-										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
-									</tr>";
-								$aux=$co;
-								$co=$co2;
-								$co2=$aux;
-								$filas++;
-								$resultadoSuma=0.0;
 							}
-                            while($rowdet = mysqli_fetch_row($respdet))
-                            {
-								$sqlrreg = "select regalias from pptocuentas where cuenta='$rowdet[0]' GROUP BY cuenta";
-								$resprega = mysqli_query($linkbd, $sqlrreg);
-								$rowrega = mysqli_fetch_row($resprega);
-								if($rowrega[0] == 'S')
-									$numvigencia="(vigencia='$row[4]' OR vigencia='".($row[4] - 1)."')";
-								else
-									$numvigencia="vigencia='$row[4]'";
-                                $sqlrcon="select codconcepago from pptocuentas where cuenta='$rowdet[0]' and $numvigencia";
-                                //echo "hola".$sqlrcon."<br>";
-                                $respcon = mysqli_query($linkbd, $sqlrcon);
-                                while($rowcon = mysqli_fetch_row($respcon))
-                                {
-                                    $cuentas=concepto_cuentas($rowcon[0],'P',3,'01',$row[3]);
-                                    $tam=count($cuentas);
-                                    for($cta=0;$cta<$tam;$cta++)
-                                    {
-                                        if($cuentas[$cta][0]!='')
-                                        {
-                                            $sql="select C.numerotipo,C.valcredito,C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$row[0]' and C.tipo_comp='11' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and C.cuenta='".$cuentas[$cta][0]."'";
-
-                                            $rs=mysqli_query($linkbd, $sql);
-                                            $rw=mysqli_fetch_row($rs);
-
-                                            $dif=round($rowdet[1])-round($rw[1]);
-                                            if($row[1]=='R'){
-                                                $stado="color:red";
-                                            }
-                                            if ($dif!=0 && $row[1]!='R')
-                                            {
-                                                $estilo='background-color:yellow';
-                                            }
-                                            if ($rw[4]==1 && $row[1]=='R')
-                                            {
-                                                $estilo='background-color:red';
-                                                $stado="color:black";
-											}
-
-											$sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$rw[3]";
-                                            $res2=mysqli_query($linkbd, $sqlr1);
-											$row2=mysqli_fetch_row($res2);
-                                            echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rw[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
-                                                    <td style='width:7%;' id='1'>$row[0]</td>
-                                                    <td style='width:7%;' id='2'>$row[3]</td>
-                                                    <td style='width:32%;' id='2'>$row[2]</td>
-                                                    <td style='text-align:right;width:3%;' id='3'>$".number_format(round($rowdet[1]),2,',','.')."</td>
-                                                    <td  style='text-align:right;width:4.5%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
-                                                    <td  style='text-align:right;width:4.5%;' id='7'>$".number_format($dif,2,',','.')."</td>
-
-                                                </tr>";
-
-                                            $aux=$co;
-                                            $co=$co2;
-                                            $co2=$aux;
-                                            $filas++;
-                                            $resultadoSuma=0.0;
-                                        }
-                                    }
-                                }
-                            } */
+							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
+									<td style='width:7%;' id='1'>$row[0]</td>
+									<td style='width:10%;' id='2'>$row[3]</td>
+									<td id='2'>$row[2]</td>
+									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
+									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
+									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[5]),2,',','.')."</td>
+									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
+								</tr>";
+							$aux=$co;
+							$co=$co2;
+							$co2=$aux;
                         }
 						echo "
 							</table>
 						</tbody>
 					</div>";
-}
-
-					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
-
-                ?>
-
+				}
+            ?>
         </form>
         <script type="text/javascript">
         	jQuery(function($){
@@ -378,7 +222,7 @@
 
         				});
         				$(window).resize(function() {
-						   location.reload();
+							location.reload();
 						});
         			}
 
