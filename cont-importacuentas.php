@@ -155,6 +155,9 @@
 						{
 							$buffer = fgets($contenido,4096);
 							$datos = explode(";",$buffer);
+                            if($datos[1]==''){
+                                $datos = explode(",",$buffer);
+                            }
 							$tama=count($datos);
 							$cuentaSinPuntos = str_replace('.', '', $datos[0]);
 							$cuentaSinPuntos = str_replace(',', '', $cuentaSinPuntos);
