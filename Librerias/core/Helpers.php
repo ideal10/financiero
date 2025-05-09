@@ -613,6 +613,12 @@
         }
         return $request;
     }
+    function getSeccionesPresupuestales(){
+        $con = new Mysql();
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getMeses(){
         return array(
             "01"=>"Enero",
@@ -687,6 +693,12 @@
     function getVersionGastosCcpet() {
         $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM cuentasccpet";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
+    function getVersionIngresosCcpet(){
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";
         $request = $con->select($sql);
         return $request["version"];
     }

@@ -77,7 +77,7 @@ date_default_timezone_set("America/Bogota");
 					Swal.fire({
 						icon: 'error',
 						title: 'Error!',
-						text: 'Fecha de documento menor que fecha de bloqueo', 
+						text: 'Fecha de documento menor que fecha de bloqueo',
 						confirmButtonText: 'Continuar',
 						confirmButtonColor: '#FF121A',
 						timer: 3500
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 							Swal.fire({
 								icon: 'error',
 								title: 'Error!',
-								text: 'No hay saldo en dicha orden de pago', 
+								text: 'No hay saldo en dicha orden de pago',
 								confirmButtonText: 'Continuar',
 								confirmButtonColor: '#FF121A',
 								timer: 3500
@@ -99,11 +99,11 @@ date_default_timezone_set("America/Bogota");
 							if (medioDePago1 != '') {
 								if ((validacion01.trim() != '') && document.form2.fecha.value != '') {
 									despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
-								} else { 
+								} else {
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
-										text: 'Falta informacion para Crear la Cuenta', 
+										text: 'Falta informacion para Crear la Cuenta',
 										confirmButtonText: 'Continuar',
 										confirmButtonColor: '#FF121A',
 										timer: 3500
@@ -117,13 +117,13 @@ date_default_timezone_set("America/Bogota");
 										valida_multi = document.getElementById('multicuenta').value
 										if(valida_multi == 'N'){
 											var validacion02 = document.getElementById('ncheque').value;
-											if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { 
-												despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); 
-											} else { 
+											if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
+												despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+											} else {
 												Swal.fire({
 													icon: 'error',
 													title: 'Error!',
-													text: 'Falta informacion para Crear la Cuenta', 
+													text: 'Falta informacion para Crear la Cuenta',
 													confirmButtonText: 'Continuar',
 													confirmButtonColor: '#FF121A',
 													timer: 3500
@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 												Swal.fire({
 													icon: 'error',
 													title: 'Error!',
-													text: 'Faltan crear las cuentas bancarias', 
+													text: 'Faltan crear las cuentas bancarias',
 													confirmButtonText: 'Continuar',
 													confirmButtonColor: '#FF121A',
 													timer: 3500
@@ -147,7 +147,7 @@ date_default_timezone_set("America/Bogota");
 													Swal.fire({
 														icon: 'error',
 														title: 'Error!',
-														text: 'la suma de las cuentas debe ser igual al valor por pagar', 
+														text: 'la suma de las cuentas debe ser igual al valor por pagar',
 														confirmButtonText: 'Continuar',
 														confirmButtonColor: '#FF121A',
 														timer: 3500
@@ -158,7 +158,7 @@ date_default_timezone_set("America/Bogota");
 											Swal.fire({
 												icon: 'error',
 												title: 'Error!',
-												text: 'Falta seleccionar si tiene multiples cuentas bancarias', 
+												text: 'Falta seleccionar si tiene multiples cuentas bancarias',
 												confirmButtonText: 'Continuar',
 												confirmButtonColor: '#FF121A',
 												timer: 3500
@@ -169,13 +169,13 @@ date_default_timezone_set("America/Bogota");
 										valida_multi = document.getElementById('multicuenta').value
 										if(valida_multi == 'N'){
 											var validacion02 = document.getElementById('ntransfe').value;
-											if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { 
-												despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); 
-											} else { 
+											if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
+												despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+											} else {
 												Swal.fire({
 													icon: 'error',
 													title: 'Error!',
-													text: 'Falta informacion para Crear la Cuenta', 
+													text: 'Falta informacion para Crear la Cuenta',
 													confirmButtonText: 'Continuar',
 													confirmButtonColor: '#FF121A',
 													timer: 3500
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 												Swal.fire({
 													icon: 'error',
 													title: 'Error!',
-													text: 'Faltan crear las cuentas bancarias', 
+													text: 'Faltan crear las cuentas bancarias',
 													confirmButtonText: 'Continuar',
 													confirmButtonColor: '#FF121A',
 													timer: 3500
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 													Swal.fire({
 														icon: 'error',
 														title: 'Error!',
-														text: 'la suma de las cuentas debe ser igual al valor por pagar', 
+														text: 'la suma de las cuentas debe ser igual al valor por pagar',
 														confirmButtonText: 'Continuar',
 														confirmButtonColor: '#FF121A',
 														timer: 3500
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 											Swal.fire({
 												icon: 'error',
 												title: 'Error!',
-												text: 'Falta seleccionar si tiene multiples cuentas bancarias', 
+												text: 'Falta seleccionar si tiene multiples cuentas bancarias',
 												confirmButtonText: 'Continuar',
 												confirmButtonColor: '#FF121A',
 												timer: 3500
@@ -219,13 +219,13 @@ date_default_timezone_set("America/Bogota");
 									}
 									else if (document.getElementById('tipop').value == 'caja') {
 										var validacion02 = document.getElementById('banco').value;
-										if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { 
+										if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
 											despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
 										} else {
 											Swal.fire({
 												icon: 'error',
 												title: 'Error!',
-												text: 'Falta informacion para Crear la Cuenta', 
+												text: 'Falta informacion para Crear la Cuenta',
 												confirmButtonText: 'Continuar',
 												confirmButtonColor: '#FF121A',
 												timer: 3500
@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 										Swal.fire({
 											icon: 'error',
 											title: 'Error!',
-											text: 'Falta informacion para Crear la Cuenta', 
+											text: 'Falta informacion para Crear la Cuenta',
 											confirmButtonText: 'Continuar',
 											confirmButtonColor: '#FF121A',
 											timer: 3500
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
-										text: 'Falta informacion para Crear la Cuenta', 
+										text: 'Falta informacion para Crear la Cuenta',
 										confirmButtonText: 'Continuar',
 										confirmButtonColor: '#FF121A',
 										timer: 3500
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 							Swal.fire({
 								icon: 'error',
 								title: 'Error!',
-								text: 'La fecha de reversión no puede ser menor a la fecha de creación del documento.', 
+								text: 'La fecha de reversión no puede ser menor a la fecha de creación del documento.',
 								confirmButtonText: 'Continuar',
 								confirmButtonColor: '#FF121A',
 								timer: 3500
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 								Swal.fire({
 									icon: 'error',
 									title: 'Error!',
-									text: 'Descripción insufieciente.', 
+									text: 'Descripción insufieciente.',
 									confirmButtonText: 'Continuar',
 									confirmButtonColor: '#FF121A',
 									timer: 3500
@@ -336,12 +336,12 @@ date_default_timezone_set("America/Bogota");
 						if(document.form2.valorAux.value != ""){
 							document.form2.oculto.value = "4";
 							document.form2.submit();
-							
+
 						}else{
 							Swal.fire({
 								icon: 'error',
 								title: 'Error!',
-								text: 'Falta asignar un valor', 
+								text: 'Falta asignar un valor',
 								confirmButtonText: 'Continuar',
 								confirmButtonColor: '#FF121A',
 								timer: 3500
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 						Swal.fire({
 							icon: 'error',
 							title: 'Error!',
-							text: 'Falta asignar una cuenta', 
+							text: 'Falta asignar una cuenta',
 							confirmButtonText: 'Continuar',
 							confirmButtonColor: '#FF121A',
 							timer: 3500
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 					Swal.fire({
 						icon: 'error',
 						title: 'Error!',
-						text: 'Falta asignar un Tercero', 
+						text: 'Falta asignar un Tercero',
 						confirmButtonText: 'Continuar',
 						confirmButtonColor: '#FF121A',
 						timer: 3500
@@ -399,7 +399,7 @@ date_default_timezone_set("America/Bogota");
 			<tr><?php menu_desplegable("teso"); ?></tr>
 		</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" onclick="location.href='teso-egreso-multicuenta-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="location.href='teso-egresos-multicuenta-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -499,7 +499,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST['bop'] == '1') {
 					if ($_POST['orden'] != '') {
-						$vigencia = date('Y');
+                        $vigencia = date('Y');
 						//*** busca detalle cdp
 						$sqlr = "SELECT * FROM tesoordenpago WHERE id_orden='$_POST[orden]' AND estado='S' AND tipo_mov='201' ";
 						$resp = mysqli_query($linkbd, $sqlr);
@@ -508,6 +508,10 @@ date_default_timezone_set("America/Bogota");
 						$_POST['tercero'] = $row[6];
 						$_POST['ntercero'] = buscatercero($_POST['tercero']);
 						$_POST['tercerocta'] = buscatercero_cta($_POST['tercero']);
+                        $strTercero = $_POST['tercero'];
+                        $arrNotificacion = getNotificacionEmbargo($strTercero);
+                        if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
+                        if(validarComision($strTercero)){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
 						if ($_POST['tercerocta'] == '') {
 							$sqlr_rp_banco = "SELECT banco FROM ccpetrp_banco WHERE vigencia = '$row[3]' AND consvigencia = '$row[4]'";
 							$resp_rp_banco = mysqli_query($linkbd, $sqlr_rp_banco);
@@ -607,20 +611,20 @@ date_default_timezone_set("America/Bogota");
 									<td style="width:20%">
 										<input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
 									</td>
-									<?php 
-										if ($_POST['medioDePago'] != '2') { 
+									<?php
+										if ($_POST['medioDePago'] != '2') {
 											echo"
 											<td class='saludo1' style='width:2.8cm;'>Forma de Pago:</td>
 											<td style='width:14%'>
 												<select name='tipop' id='tipop' onChange='validar();' onKeyUp='return tabular(event,this)' style='width:100%'>
 													<option value=''>Seleccione ...</option>
-													<option value='cheque'"; 
+													<option value='cheque'";
 													if ($_POST['tipop'] == 'cheque') echo "SELECTED";
 													echo ">Cheque</option>
-													<option value='transferencia'"; 
+													<option value='transferencia'";
 													if ($_POST['tipop'] == 'transferencia') echo "SELECTED";
 													echo ">Transferencia</option>
-													<option value='caja'"; 
+													<option value='caja'";
 													if ($_POST['tipop'] == 'caja') echo "SELECTED";
 													echo ">Efectivo</option>
 												</select>
@@ -1197,7 +1201,7 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['vterAux'][$posi]);
 								unset($_POST['vnumAux'][$posi]);
 								unset($_POST['vvalorAux'][$posi]);
-								$_POST['vterceroAux'] = array_values($_POST['vterceroAux']); 
+								$_POST['vterceroAux'] = array_values($_POST['vterceroAux']);
 								$_POST['vnterceroAux'] = array_values($_POST['vnterceroAux']);
 								$_POST['vcuentaAux'] = array_values($_POST['vcuentaAux']);
 								$_POST['vncuentaAux'] = array_values($_POST['vncuentaAux']);
@@ -1400,7 +1404,7 @@ date_default_timezone_set("America/Bogota");
 									Swal.fire({
 										icon: 'error',
 										title: 'Error!',
-										text: 'Manejador de Errores de la Clase BD, No se pudo ejecutar la petición', 
+										text: 'Manejador de Errores de la Clase BD, No se pudo ejecutar la petición',
 										confirmButtonText: 'Continuar',
 										confirmButtonColor: '#FF121A',
 										timer: 3500
@@ -1412,7 +1416,7 @@ date_default_timezone_set("America/Bogota");
 								mysqli_query($linkbd, $query);
 
 								if ($_POST['tipop'] == 'caja' || $_POST['multicuenta'] == 'N') {
-									
+
 									$sqlr = "UPDATE tesochequeras SET consecutivo=consecutivo+1 WHERE cuentabancaria = '".$_POST['cb']."' AND estado = 'S'";
 									mysqli_query($linkbd, $sqlr);
 
@@ -1607,7 +1611,7 @@ date_default_timezone_set("America/Bogota");
 												}
 											}
 										}
-									
+
 
 									$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['orden'] . "' AND TB1.id_retencion = TB2.id AND TB2.terceros = ''";
 									$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
