@@ -211,7 +211,7 @@
             $modalidad = "NO APLICA";
         }
 
-
+        
         $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
         if ($tipoPresupuesto == 1) {
             $fun = "X";
@@ -366,7 +366,16 @@
             $pdf->MultiCell(140,5,$nombreTipoContrato,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         } else {
             $numeroActo = $row_solicitud_cdp["numero_acto"];
-            $fechaActo = DateTime::createFromFormat('Y-m-d', $row_solicitud_cdp["fecha_acto"])->format('d/m/Y');
+
+            $fechaOriginal = $row_solicitud_cdp["fecha_acto"] ?? '';
+
+            if ($fechaOriginal) {
+                $partes = explode('-', $fechaOriginal); // [Año, Mes, Día]
+                $fechaActo = $partes[2] . '/' . $partes[1] . '/' . $partes[0];
+            } else {
+                $fechaActo = '';
+            }
+            //$fechaActo = DateTime::createFromFormat('Y-m-d', $row_solicitud_cdp["fecha_acto"])->format('d/m/Y');
             $pdf->MultiCell(50,5,"NÚMERO DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,5,$numeroActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(50,5,"FECHA DE ACTO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
