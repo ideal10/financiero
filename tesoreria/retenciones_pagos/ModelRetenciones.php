@@ -179,6 +179,8 @@
                         $arrData = mysqli_query($this->linkbd,$sqlFuente)->fetch_assoc();
                         $arrData = !empty($arrData) ? $arrData : ["codigo"=>"","nombre"=>""];
                         $det['fuente'] = $arrData;
+                    }else{
+                        $det['fuente'] = ["codigo"=>"","nombre"=>""];
                     }
                     if($det['cuentapres'] != ""){
                         $sqlPtto =  "SELECT
@@ -191,6 +193,8 @@
                         $arrData = mysqli_query($this->linkbd,$sqlPtto)->fetch_assoc();
                         $arrData = !empty($arrData) ? $arrData : ["codigo"=>"","nombre"=>""];
                         $det['cuentapres'] = $arrData;
+                    }else{
+                         $det['cuentapres'] = ["codigo"=>"","nombre"=>""];
                     }
                     if($det['seccion'] != ""){
                         $sqlSeccion = "SELECT id_seccion_presupuestal as codigo, nombre
@@ -198,6 +202,8 @@
                         $arrData = mysqli_query($this->linkbd,$sqlSeccion)->fetch_assoc();
                         $arrData = !empty($arrData) ? $arrData : ["codigo"=>"","nombre"=>""];
                         $det['seccion'] = $arrData;
+                    }else{
+                        $det['seccion'] = ["codigo"=>"","nombre"=>""];
                     }
                     $arrDet[$i] = $det;
                 }
