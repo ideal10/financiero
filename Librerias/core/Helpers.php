@@ -746,6 +746,8 @@
 
         $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
 
+        $parametros["cpc"] = toogleArea() == "S" ? $parametros["cpc"] : '%';
+
         $bpinId = search_id_bpin($parametros["bpin"], $parametros["vigencia"]); /* se busca el id para realizar busqueda en tabla de solicitud de cdp */
         $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
 
