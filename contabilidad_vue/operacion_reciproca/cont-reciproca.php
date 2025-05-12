@@ -50,56 +50,14 @@
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
-                $arrResponse = $this->orderData($arrData,$intNivel);
+                $arrData = $this->orderData($arrData,$intNivel);
                 if($_POST){
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }else{
-                    return $arrResponse;
+                    return $arrData;
                 }
             }
             die();
-        }
-        public function orderData($data,$nivel){
-            $arrComp = array_column($data,"comprobante");
-            $arrChip = [2,3,4,9];
-            $arrNoCorriente = [3,4,5,6,7,8,9];
-            $arrNoCorriente2 = [16,17,18,27];
-            $arrData = [];
-            usort($arrComp, 'strcmp');
-            $arrComp = array_values(array_unique($arrComp));
-            $totalComp = count($arrComp);
-            $totalData = count($data);
-            $totalSaldo = 0;
-            for ($i=0; $i < $totalComp ; $i++) {
-                for ($j=0; $j < $totalData; $j++) {
-                    $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['comprobante']){
-                        $comprobante = $arrComp[$i];
-                        $saldo = round($arrInfo['saldo'],2);
-                        $saldoAbs = abs($saldo);
-                        $arrInfo['saldo_chip'] = $saldo;
-                        $arrInfo['tipo'] = 0;
-                        if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['reciproca']==0){
-                            $arrInfo['saldo_chip'] = $saldo * -1;
-                        }
-                        if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
-                            $arrInfo['tipo'] = 1;
-                        }
-                        if(strlen($comprobante) >=$nivel){
-                            $totalSaldo+=$saldo;
-                        }
-                        $arrInfo['saldo'] = $saldoAbs;
-                        $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
-                        $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                        if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
-                        array_push($arrData,$arrInfo);
-                        break;
-                    }
-                }
-            }
-            $totalSaldo = intval(abs($totalSaldo));
-            $arrData = array_values(array_filter($arrData,function($e){return $e['saldo'] > 0;}));
-            return array("data"=>$arrData,"total"=>$totalSaldo);
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
             $arrNewData = [];
@@ -109,16 +67,24 @@
                     $data = $arrData[$j];
                     $data['nombre'] = "";
                     $data['comprobante'] = (string)$data['comprobante'];
-                    if(strlen($data['comprobante']) < $intNivel){
+                    $intLenComprobante = strlen($data['comprobante']);
+                    if($intLenComprobante < $intNivel){
                         $data['tercero']="";
                     }
-                    if(strlen($data['comprobante']>=$arrNiveles[$i-1]['posiciones'])){
+                    if($data['comprobante']>=$arrNiveles[$i-1]['posiciones']){
                         $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-2]['posiciones']);
                         if($strComprobante!=""){
                             $totalDataTemp = count($arrNewData);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante']){
+                                if($strComprobante == $arrNewData[$k]['comprobante'] && $data['tercero'] == $arrNewData[$k]['tercero'] && strlen($strComprobante) == 6){
+                                    $arrNewData[$k]['saldo']+=$data['saldo'];
+                                    $arrNewData[$k]['debito']+=$data['debito'];
+                                    $arrNewData[$k]['credito']+=$data['credito'];
+                                    $flag = true;
+                                    break;
+                                }
+                                if($strComprobante == $arrNewData[$k]['comprobante'] && strlen($strComprobante) < 6){
                                     $arrNewData[$k]['saldo']+=$data['saldo'];
                                     $arrNewData[$k]['debito']+=$data['debito'];
                                     $arrNewData[$k]['credito']+=$data['credito'];
@@ -136,6 +102,51 @@
             }
             return $arrNewData;
         }
+        public function orderData($data,$nivel){
+            $arrComp = array_column($data,"comprobante");
+            $arrChip = [2,3,4,9];
+            $arrNoCorriente = [3,4,5,6,7,8,9];
+            $arrNoCorriente2 = [16,17,18,27];
+            $arrData = [];
+            usort($arrComp, 'strcmp');
+            $arrComp = array_values(array_unique($arrComp));
+            $totalComp = count($arrComp);
+            $totalSaldo = 0;
+            for ($i=0; $i < $totalComp ; $i++) {
+                $comprobante = $arrComp[$i];
+                $arrMovimientoInfo = array_filter($data,function($e) use($comprobante){return $e['comprobante'] == $comprobante;});
+                foreach ($arrMovimientoInfo as $arrInfo) {
+                    $saldo = round($arrInfo['saldo'],2);
+                    $saldoAbs = abs($saldo);
+                    $arrInfo['saldo_chip'] = $saldo;
+                    $arrInfo['tipo'] = 0;
+                    if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['reciproca']==0){
+                        $arrInfo['saldo_chip'] = $saldo * -1;
+                    }
+                    if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
+                        $arrInfo['tipo'] = 1;
+                    }
+                    if(strlen($comprobante) >=$nivel){
+                        $totalSaldo+=$saldo;
+                    }
+                    $arrInfo['saldo'] = $saldoAbs;
+                    $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
+                    $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
+                    if(strlen($comprobante)  < $nivel){
+                        $arrInfoComp = array_filter($arrData,function($e) use($comprobante){return $e['comprobante'] == $comprobante;});
+                        if(empty($arrInfoComp)){ array_push($arrData,$arrInfo);}
+                    }
+                    if(strlen($comprobante)  == $nivel){
+                        array_push($arrData,$arrInfo);
+                    }
+                }
+            }
+            $totalSaldo = intval(abs($totalSaldo));
+            $arrData = array_values(array_filter($arrData,function($e) use($nivel){return $e['saldo'] > 0;}));
+            return array("data"=>$arrData,"total"=>$totalSaldo);
+        }
+
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
             $arrCriterios = $this->selectCriterios();
             $strCriterioCostos ="";
@@ -165,10 +176,9 @@
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
                 AND comprobante_cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' AND comprobante_det.tercero LIKE '$reciproca[nit]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel)
                 ORDER BY comprobante_det.cuenta";
-
 
                 //Saldo inicial
                 $sqlSaldo="SELECT DISTINCT
@@ -181,7 +191,7 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 				WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
-                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'  $strCriterioCostos
+                AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%' AND comprobante_det.tercero LIKE '$reciproca[nit]%' $strCriterioCostos
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero ORDER BY comprobante_det.cuenta";
 
                 //Periodos
@@ -195,7 +205,7 @@
 				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
                 WHERE comprobante_cab.estado = 1
                 AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
+                AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) AND comprobante_det.tercero LIKE '$reciproca[nit]%' $strCriterioCostos
                 AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinal' AND comprobante_det.cuenta LIKE '$reciproca[cuenta]%'
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero
                 ORDER BY comprobante_det.cuenta";
@@ -203,18 +213,21 @@
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
                     if(!empty($movimiento)){
                         $movimiento['tercero'] = $reciproca['tercero'];
+                        $movimiento['nit'] = $reciproca['nit'];
                         array_push($arrTempData,$movimiento);
                     }
                     if($strFechaFinal>='2018-01-01'){
                         $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
+                            $movimiento['nit'] = $reciproca['nit'];
                             array_push($arrTempData,$movimiento);
                         }
                     }else{
                         $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
+                            $movimiento['nit'] = $reciproca['nit'];
                             array_push($arrTempData,$movimiento);
                         }
                     }
@@ -225,7 +238,7 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {
-                        if($data['comprobante'] == $arrData[$i]['comprobante']){
+                        if($data['comprobante'] == $arrData[$i]['comprobante'] && $data['tercero'] == $arrData[$i]['tercero']){
                             $arrData[$i]['saldo']+=$data['saldo'];
                             $arrData[$i]['debito']+=$data['debito'];
                             $arrData[$i]['credito']+=$data['credito'];
@@ -259,7 +272,7 @@
         }
         public function selectReciprocas(){
             $sql = "
-                    SELECT DISTINCT 
+                    SELECT DISTINCT
                     cuenta, tercero, sum(valor) as valor, SUBSTRING_INDEX(cc.nit, ':', 1) as nit FROM cuentasreciprocas
                     INNER JOIN
                     ccpet_chip cc

@@ -25,6 +25,7 @@
 
             foreach ($row_liquidaciones as $i => $liquidacion) {
                 $row_liquidaciones[$i]["nombre"] = getNombreTercero($liquidacion["propietario"]);
+                $row_liquidaciones[$i]["total_pago"] = round($row_liquidaciones[$i]["total_pago"]);
             }
 
             $sql_total = "SELECT COUNT(*) AS total FROM trans_impuesto_cab WHERE estado = 'S' $search";

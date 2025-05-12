@@ -851,7 +851,7 @@
                         $noCorrienteCuatroDigitos = [1970,1975];
 						$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST['cuentac'][$x],0,2));
 						$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST['cuentac'][$x],0,1));
-                        $estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($rowc[0],0,4));
+                        $estaEnArrayNocorrienteCuatroDigito = esta_en_array($noCorrienteCuatroDigitos,substr($_POST['cuentac'][$x],0,4));
 
 						$ch=esta_en_array($_POST['ctes'], $_POST['cuentac'][$x]);
 						$saldoinicial=$_POST['saldoinic'][$x];

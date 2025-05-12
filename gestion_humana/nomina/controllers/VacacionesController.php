@@ -134,11 +134,13 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
                 $strTercero = strClean($_POST['tercero']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strTercero);
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strTercero);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -19,6 +19,8 @@ var app = new Vue({
             txtIgac: '',
             txtCcgr: '',
             selectOrden: '',
+            selectVersion: '',
+            selectArea: 'S',
             objTercero:{nombre:"",documento:""},
             arrTerceros:[],
             arrTercerosCopy:[],
@@ -160,6 +162,8 @@ var app = new Vue({
             this.txtIgac = objData[0].igac;
             this.txtCcgr = objData[0].codcontaduria;
             this.selectOrden = objData[0].orden;
+            this.selectVersion = objData[0].version;
+            this.selectArea = objData[0].area;
             this.txtTelefono = objData[0].telefono;
             this.selectLiquidacion = objData[0].liquidacion;
             this.objTercero.nombre = objData[0].representante;
@@ -273,6 +277,8 @@ var app = new Vue({
             formData.append("varSigla", this.txtSigla);
             formData.append("varLiquidacion", this.selectLiquidacion);
             formData.append("varOrden", this.selectOrden);
+            formData.append("varVersion", this.selectVersion);
+            formData.append("varArea", this.selectArea);
             formData.append("varCedulareplegal", this.objTercero.documento);
             formData.append("varDepto", this.selectDpto);
             formData.append("varMpio", this.selectMpio);

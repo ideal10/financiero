@@ -31,13 +31,10 @@
                     $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
                     if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
                     || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
-                    || empty($_POST['centro']) || empty($_POST['tercero_eps']) || empty($_POST['tercero_arl']) || empty($_POST['tercero_afp'])
-                    || empty($_POST['tercero_fondo']) || empty($_POST['fecha_eps']) || empty($_POST['fecha_arl']) || empty($_POST['fecha_afp'])
-                    || empty($_POST['fecha_fondo']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension']))){
+                    || empty($_POST['centro']))){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else if($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
-                    || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['riesgo']) || empty($_POST['salud']) || empty($_POST['pension'])
-                    || empty($_POST['ptto_para']))){
+                    || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
 
                     }else{
@@ -171,7 +168,6 @@
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>getConsecutivos("hum_contratos","id"),
-                        "terceros"=>getTerceros(),
                         "unidades"=>$this->selectUnidades(),
                         "secciones"=>$this->selecSecciones(),
                         "periodos"=>$this->selectPeriodos(),
@@ -194,12 +190,20 @@
                 $strCodigo = strClean($_POST['codigo']);
                 $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $strSector = strClean($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
+                $strProducto = strClean($_POST['producto']);
+                $strIndicador = strClean($_POST['indicador']);
                 if($strTipo == "buscar"){
                     $request = getPaginacionContratos($intPaginas,$intPaginaNow,$strBuscar,$strCodigo,$strTercero,$strTipoContrato);
                 }else if($strTipo == "terceros"){
                     $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else if($strTipo == "cargos"){
                     $request = getPaginacionCargos($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo == "rubros"){
+                    $request = getPaginacionRubros($intPaginas,$intPaginaNow,$strBuscar,$strSector,$strPrograma,$strProducto,$strIndicador);
+                }else if($strTipo == "fuentes"){
+                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

@@ -1,269 +1,271 @@
 <?php
-	setlocale(LC_ALL,"es_ES");
-	require_once("tcpdf/tcpdf_include.php");
+    require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
-	require('funciones.inc');
-	require "conversor.php";
+	require "funciones.inc";
+    require 'funcionesSP.inc.php';
+	date_default_timezone_set("America/Bogota");
 	session_start();
-	class MYPDF extends TCPDF 
-	{
-		public function Header()
-		{
-			$linkbd=conectar_v7();
+	class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
+
+		public function Header() {
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
-			$this->Image('imagenes/eng.jpg', 25, 10, 20, 20, 'JPG', '', 'T', false, 250, '', false, false, 0, false, false, false);// Logo
-			$this->SetFont('helvetica','B',10);
-			$this->SetY(10);
-			$this->RoundedRect(10, 10, 278, 31, 1,'' );
-			$this->Line(62, 10, 62, 41);
-			$this->SetY(31);
-			$this->Cell(52,5,''.$rs,0,0,'C',false,0,1,false,'T','B'); //Nombre Municipio
+			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
+			$res=mysqli_query($linkbd, $sqlr);
+			while($row=mysqli_fetch_row($res)) {
+				$nit = $row[0];
+				$rs  = $row[1];
+			}
+			//Parte Izquierda
+			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
-			$this->SetY(35);
-			$this->Cell(52,5,''.$nit,0,0,'C',false,0,1,false,'T','C'); //Nit
-			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
-			$this->SetX(62);
-			$this->Cell(226,15,'CERTIFICADO PLAN ANUAL DE ADQUISICIONES',1,0,'C'); 
-			$this->SetFont('helvetica','B',8);
-			$this->Line(240, 25, 240, 41);
-			$this->SetY(24);
-			$this->SetX(242);
-			$this->Cell(35,7,'CONSECUTIVO: '.$_POST['codigosol'],10,0,'L');
-			$this->SetY(29);
-			$this->SetX(242);
-			$this->Cell(35,7,'CÓDIGO PAA: '.$_POST['codadquisicion'],10,0,'L');
-			$this->SetY(34);
-			$this->SetX(242);
-			$fechaComoEntero = strtotime($_POST['fecha']);    
-			$fecha = date("d/m/Y", $fechaComoEntero);
-			$this->Cell(35,7,'FECHA: '. $fecha,0,0,'L');
-			$this->Image('imagenes/bandera2.jpg', 253, 11, 25, 13, 'JPG', '', 'T', false, 250, '', false, false, 0, false, false, false);// Logo
-			//$this->ln(15); 
-			
+			$this->RoundedRect(10, 10, 190, 25, 1,'');
+			$this->Cell(0.1);
+			$this->Cell(26,25,'','R',0,'L');
+			$this->SetY(8);
+			$this->SetX(40);
+			$this->SetFont('helvetica','B',9);
+			$this->Cell(140,15,strtoupper("$rs"),0,0,'C');
+			$this->SetFont('helvetica','B',7);
+			$this->SetY(12);
+			$this->SetX(40);
+			$this->Cell(140,15,'NIT: '.$nit,0,0,'C');
+			//*****************************************************************************************************************************
+			$this->SetFont('helvetica','B',9);
+			$this->SetY(23);
+			$this->SetX(36);
+            $this->Cell(164,12,"CERTIFICADO DE PLAN ANUAL DE ADQUISICIONES",'T',0,'C');
+
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(10);
+			$this->SetX(167);
+			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->SetY(17);
+			$this->SetX(167);
+            $this->Cell(35,6,"","L",0,'L');
+
+            $this->SetFont('helvetica','B',9);
+			$this->SetY(15);
+			$this->SetX(167);
+			$this->Cell(30,7," PAA: ". CODPAA,"L",0,'L');
+			$this->SetY(25);
+			$this->SetX(167);
+            $this->Cell(35,6,"","",0,'L');
+
+			//**********************************************************
+			$this->SetFont('times','B',10);
+			$this->ln(12);
+			//**********************************************************
+            if($_POST["estado"]=="N"){
+                $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
-		
-		public function Footer() 
+		public function Footer()
 		{
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT direccion,telefono,web,email,razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
-			$razon="";
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];
+            $cedula = $_SESSION['cedulausu'];
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[2]));
-				$coemail=utf8_encode(strtoupper($row[3]));
-				$razon=utf8_encode(strtoupper($row[4]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
-			$this->SetY(-15);
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+
+            if ($this->last_page_flag) {
+				$sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+				$nombre = strtoupper($row_firma["funcionario"]);
+				$cargo = strtoupper($row_firma["nomcargo"]);
+
+                $this->setY(240);
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+                $this->cell(70,4,'DATOS DE AUTORIZANTE','LRTB',0,'C',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,4," NOMBRE: " . $nombre,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,4," CARGO: " . $cargo,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            } else {
+            // ... footer for the normal page ...
+            }
+
+            $this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
-			$this->RoundedRect(10, 195, 278,10, 1,'' );
-			$this->Cell(0, 5, "Dirección: $direcc, Telefonos: $telefonos, Email:$dirweb, Pagina Web: $coemail",0, 1, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(0, 5, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, 1, 'C', 0, '', 0, false, 'T', 'M');
+			$txt = <<<EOD
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 6);
+			$this->Cell(277,10,'','T',0,'T');
+			$this->ln(2);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+
+
+			$this->Cell(50, 10, 'Hecho por: '.$user, 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
-	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
-	$pdf->SetCreator(PDF_CREATOR);
-	$pdf->SetAuthor('G&CSAS');
-	$pdf->SetTitle('Plan Anual de Adquisiciones');
-	$pdf->SetSubject('Lista Adquisiciones');
-	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 60, 10);
-	$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-	$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-	$pdf->SetAutoPageBreak(TRUE, 20);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
-	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
-		$pdf->setLanguageArray($l);
-	}
+    define("CODPAA", $_POST["codadquisicion"]);
+    define("FECHA", $_POST["fecha"]);
+	$consecutivo = $_POST["codigosol"];
+	$codPaa = CODPAA;
+	$vigencia = date("Y", strtotime(FECHA));
+    $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
+    $pdf->SetDocInfoUnicode (true);
+    // set document information
+    $pdf->SetCreator(PDF_CREATOR);
+    $pdf->SetAuthor('IDEALSAS');
+    $pdf->SetTitle('CERTIFICADO PAA');
+    $pdf->SetSubject('CERTIFICADO PAA');
+    $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+    $pdf->SetMargins(10, 38, 10);// set margins
+    $pdf->SetHeaderMargin(38);// set margins
+    $pdf->SetFooterMargin(17);// set margins
+    $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+    // set some language-dependent strings (optional)
+    if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+    {
+        require_once(dirname(__FILE__).'/lang/spa.php');
+        $pdf->setLanguageArray($l);
+    }
+    $pdf->SetFillColor(255,255,255);
+    $pdf->AddPage();
 
-	
-	$pdf->AddPage();// add a page
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
-    $res=mysqli_query($linkbd,$sqlr);
-    $rowCargo=mysqli_fetch_row($res);
+    $linkbd = conectar_v7();
+    $linkbd -> set_charset("utf8");
 
-	$vigencia = $_SESSION["vigencia"];
+	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa 
+	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad 
+	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
+	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
+	$row_paa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_paa));
+	$nombreModalidad = $row_paa["nombre_modalidad"];
+	$nombreFuente = $row_paa["nombre_fuente"];
+	$codMes = $año = date("m", strtotime($row_paa["fecharegistro"])); 
+	$duracionEstimada = $row_paa["duracionest"];
+	$responsable = strtoupper($row_paa["contacto_respon"]);
+	$valorEstimado = $row_paa["valor_estimado"];
+	$descripcion = $row_paa["descripcion"];
+	$sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
+	$row_mes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_mes));
 
-	$sqlr="SELECT UPPER(descripcion) FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
-	$resp = mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$sql_codigos = "SELECT codigosaprob FROM contrasolicitudpaa WHERE codigo = $consecutivo";
+	$row_codigos = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_codigos));
 
-	$pdf->SetFont('times','B',12);
-	$pdf->SetY(47);
-	$pdf->MultiCell(280,5,"El $rowCargo[1]",'','C');
-	$pdf->Cell(280,12,'HACE CONSTAR:',0,0,'C');
-	$pdf->SetY(64);
-	$pdf->SetFont('times','',11);
-	$pdf->cell(0.1);
-	$pdf->MultiCell(280,8,"Que en el Plan Anual de Adquisición Municipal con código $_POST[codadquisicion] vigencia $_POST[vigencia] cuyo objeto es $row[0], se encuentran incluidos los servicios y/o elementos que se detallan a continuación, mencionando sus características.",0,'C',false,1,'','',true,0,false,true,0,'T',false);
-	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('helvetica','B',10);
-	$margeny=$pdf->GetY();	
-	$pdf->SetY($margeny+11);
-	$pdf->SetX(10);
-	$pdf->MultiCell(22, 9, 'Item', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-	$pdf->MultiCell(30, 9, 'Codigo UNSPSC', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-	$pdf->Cell(67,9,'Descripción',1,0,'C',true,0,1,false,'T','C');
-	$pdf->MultiCell(30, 9, 'Duración Estimada', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-	$pdf->MultiCell(35, 9, 'Modalidad Selección', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-	$pdf->MultiCell(30, 9, 'Mes a Contratar', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-	$pdf->MultiCell(58, 9, 'Dependencia', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-			
-	$codigos="";
-	$modalidad="";
-	$duracion="";
-	$solicitante="";
-	$fecha="";
-	$sqlr="SELECT razonsocial FROM configbasica WHERE estado='S'";
-	$resp=mysqli_query($linkbd,$sqlr);
-	$razon="";
-	while($row=mysqli_fetch_row($resp))
-	{
-		$razon=utf8_encode(strtoupper($row[0]));
-	}
-	$fechaComoEntero = strtotime($_POST['fecha']);    
-	$numDias = date("d", $fechaComoEntero);
-	$mes = (INT) date("m", $fechaComoEntero);
-	$nameMes = mesletras($mes);
+	$arr_codigos = explode("-", $row_codigos["codigosaprob"]);
 
-	$numAno=intval(date("Y"));
-	$txtDias=convertir($numDias);	
-	$txtAnos=convertir($numAno);
-	$sql="SELECT planaccargos.nombrecargo,UPPER(CONCAT(terceros.nombre1,' ',terceros.apellido1)) FROM planaccargos,planestructura_terceros,terceros WHERE terceros.cedulanit = planestructura_terceros.cedulanit AND planaccargos.codcargo = planestructura_terceros.codcargo AND planaccargos.nombrecargo LIKE '%SECRETARIA DE PLANEACION%' AND  terceros.estado='S' ";
-	$res=mysqli_query($linkbd,$sql);
-	$fila=mysqli_fetch_row($res);
-	$nombrePerson=$fila[1];
-	$cargoPerson=$fila[0];
-	if($_POST['tipo']=='1'){
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE codigo = '$_POST[codigosol]' ";
-	}
-	else {
-		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE codigo = '$_POST[codigosol]'";
-	}
-	$res=mysqli_query($linkbd,$sql);
-	$row=mysqli_fetch_row($res);
-	$arregloplanes=explode("-",$row[1]);
-	$codigos=$row[0];
-	
-	
-	$arreglocodigos=explode("-",$codigos);
-	$nuevafecha=explode("-",$fecha);
-	$margeny=$pdf->GetY();	
-	$pdf->SetY($margeny+9);
-	for($i=0;$i<count($arreglocodigos);$i++ ){
-		$sql = "SET lc_time_names = 'es_ES'";
-		mysqli_query($linkbd,$sql);
+	$nombreMes = $row_mes["nombre"];
+	$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO " . CODPAA . " CUYO OBJETO ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
 
-		$vigencia = $_SESSION["vigencia"];
+    $pdf->SetFont('helvetica','B',9);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(190,8,"EL FUNCIONARIO AUTORIZANTE HACE CONSTAR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+	$pdf->SetFillColor(255,255,255);
+    $pdf->SetTextColor(0,0,0);
+    $pdf->SetFont('Helvetica','',8);
+    $pdf->MultiCell(25,5,"CERTIFICADO N°:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(15,5,$consecutivo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"FECHA CERTIFICADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(20,5,date_format(date_create(FECHA),'d/m/Y'),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"CODIGO PAA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(15,5,CODPAA,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(25,5,"VALOR ESTIMADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(40,5,"$".number_format($valorEstimado, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->ln();
+	$pdf->MultiCell(35,5,"MODALIDAD SELECCIÓN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(55,5,$nombreModalidad,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(35,5,"FUENTE:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(65,5,$nombreFuente,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->ln();
+	$pdf->MultiCell(25,8,"MES A CONTRATAR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(20,8,$nombreMes,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(25,8,"DURACIÓN ESTIMADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(15,8,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(30,8,"RESPONSABLE:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(75,8,$responsable,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$sqlr="SELECT duracionest,modalidad,UPPER(MONTHNAME(fechaestinicio)), contacto_respon FROM contraplancompras WHERE codplan='$_POST[codadquisicion]' AND vigencia = '$_POST[vigencia]'";
-		$resp = mysqli_query($linkbd,$sqlr);
-		$row =mysqli_fetch_row($resp);
-		
-		$modalidad=$row[1];
-		$duracion=explode("/",$row[0]);
-		$duracionEstimada = $duracion[0] . " Meses ";
-		$fecha=$row[2];
-		$contacto = $row[3];
-		
-		$sql="SELECT codsolicitante FROM contrasoladquisiciones WHERE codsolicitud='$_POST[codigot]' ";
-		$res=mysqli_query($linkbd,$sql);
-		$fila=mysqli_fetch_row($res);
-		$solicitante=$fila[0];
-		$sqlr2="SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$modalidad'";
-		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
-		$sqlr3="SELECT UPPER(CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)) FROM terceros WHERE cedulanit='$solicitante' ";
-		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
-		$sql="SELECT UPPER(nombre) FROM productospaa WHERE codigo='$arreglocodigos[$i]' AND estado='S' ";
-		$rowp=mysqli_fetch_row(mysqli_query($linkbd,$sql));
-		$altura=9;
-		$tiempodiv=explode("/",$duracion);
-		$numero = cal_days_in_month(CAL_GREGORIAN, date("n"), date("Y"));
-		$dias=intval($tiempodiv[0])+intval($tiempodiv[1])*$numero;
+	$pdf->ln();
+	$pdf->MultiCell(35, 25, "CERTIFICA:", "LRBT", 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(155, 25, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+	$pdf->ln();
+    $pdf->SetFont('helvetica','B',9);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(190,5,"PRODUCTOS INCLUIDOS EN EL PLAN ANUAL DE ADQUISICIÓN MUNICIPAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->SetFont('Helvetica','',8);
+    $pdf->SetFillColor(255,255,255);
+    $pdf->ln();
+	$pdf->MultiCell(25,10,"Item","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(45,10,"UNSPSC","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(120,10,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->ln();
+	$pdf->SetFont('helvetica','',8);
+	$pdf->SetFillColor(255,255,255);
+	$fill = true;
 
-		$pdf->SetFillColor(255,255,255);
-		$pdf->SetFont('helvetica','I',7);
-
-		$pdf->MultiCell(22,10,($i+1),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(30,10,$arreglocodigos[$i],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(67,10,$rowp[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(30,10,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(35,10,$row2[0],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(30,10,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(58,10,"$contacto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-
-		$pdf->ln();
-
+	foreach ($arr_codigos as $key => $codigo) {
 		$getY = $pdf->getY();
-		if ($getY > 170) {
+		if ($getY > 220) {
 			$pdf->AddPage();
 		}
+
+		$sql_unspsc = "SELECT nombre FROM productospaa WHERE codigo = $codigo";
+		$row_unspsc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_unspsc));
+
+		$height = $pdf->getNumLines($row_unspsc["nombre"])*5;
+			
+		$pdf->MultiCell(25,$height,$key+1,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(45,$height,$codigo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(120,$height,strtoupper(replaceChar($row_unspsc["nombre"])),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->ln();
+		$fill = !$fill;
 	}
-	$pdf->ln(7);
-	$y=$pdf->GetY();
-	$pdf->SetFont('helvetica', 'I', 8);
-	$pdf->RoundedRect(10, $y, 275,10, 1,'' );
-	$pdf->Cell(0, 5, "En constancia de lo anterior, se firma en el $razon, a los $txtDias ($numDias) dias del mes de $nameMes de $txtAnos ($numAno) ",0, 1, 'C', 0, '', 0, false, 'T', 'M');
-	
-	$pdf->ln(30);
-	$v=$pdf->gety();
-	$pdf->setFont('times','B',10);
-	$pdf->Line(90,$v,200,$v);
-	$pdf->Cell(40);
-	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(40);
-	$pdf->Cell(190,6,$rowCargo[1],0,0,'C',false,0,0,false,'T','C');		
-	function obtenerMes($mes){
-		switch($mes){
-			case "01":
-				return "ENERO";
-				break;
-			case "02":
-				return "FEBRERO";
-				break;
-			case "03":
-				return "MARZO";
-				break;
-			case "04":
-				return "ABRIL";
-				break;
-			case "05":
-				return "MAYO";
-				break;
-			case "06":
-				return "JUNIO";
-				break;
-			case "07":
-				return "JULIO";
-				break;
-			case "08":
-				return "AGOSTO";
-				break;
-			case "09":
-				return "SEPTIEMBRE";
-				break;
-			case "10":
-				return "OCTUBRE";
-				break;
-			case "11":
-				return "NOVIEMBRE";
-				break;
-			case "11":
-				return "DICIEMBRE";
-				break;
-		}
-	}
-	$pdf->Output('Radicacion.pdf', 'I');//Close and output PDF document
-	
-?> 
+
+    $pdf->ln();
+    $pdf->ln();
+
+    $pdf->Output('certificado_paa'.'.pdf', 'I');
+?>

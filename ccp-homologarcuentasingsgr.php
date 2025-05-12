@@ -157,7 +157,7 @@
                         <tbody v-if="show_resultados">
 
                             <tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
-                                <td width="20%" style="font: 160% sans-serif; padding: 5px;">{{ result[0].split('-')[0] }}</td>
+                                <td width="20%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
                                 <td style="font: 160% sans-serif;">{{ result[1] }}</td>
 
                                 <td width="10%" style="text-align: center;">

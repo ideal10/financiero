@@ -6,6 +6,13 @@ var app = new Vue({
             isLoading:false,
             isModalContrato:false,
             intPageVal: "",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrBotones:[],
+            arrData:[],
             txtConsecutivo:0,
             arrSearch:[],
             arrSearchCopy:[],
@@ -44,7 +51,7 @@ var app = new Vue({
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            this.getSearch(1,'buscar');
         }else{
             this.getData();
         }
@@ -99,6 +106,7 @@ var app = new Vue({
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
+                const det = data.det;
                 this.txtConsecutivo = codigo;
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrContratos = objData.contratos;
@@ -114,25 +122,47 @@ var app = new Vue({
                 this.checkPara = data.paga_para;
                 this.txtFechaInicial = data.fecha_ini;
                 this.txtFechaFinal = data.fecha_fin;
-                this.calcularDias();
+                det.forEach(e => {
+                    this.arrVacaciones.push({
+                        "mes":e.mes.id,
+                        "nombre":e.mes.nombre,
+                        "vigencia":e.vigencia,
+                        "dias":e.dias,
+                        "valor_dia":e.valor_dia,
+                        "valor_total":e.valor_total
+                    });
+                });
+                this.recalDias();
             }else{
                 window.location.href='hum-nomina-vacaciones-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
             formData.append("tercero",this.searchTercero);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         save:async function(){
             if(app.objContrato.codigo == "" || app.objContrato.salario == "" || app.objContrato.salario <=0 || this.txtFechaFinal == "" ){
@@ -166,8 +196,10 @@ var app = new Vue({
                     formData.append("check_arl",app.checkArl == true ? "S" : "N");
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
                     formData.append("data",JSON.stringify(app.arrVacaciones));
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(app.txtConsecutivo == 0){
@@ -235,15 +267,25 @@ var app = new Vue({
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-        calcularDias: async function(){
+        recalDias: function(){
+            this.txtDias = 0;
+            this.txtTotal = 0;
+            for (let i = 0; i < app.arrVacaciones.length; i++) {
+                const e = app.arrVacaciones[i];
+                const intDias = parseInt(e.dias);
+                const intValorDia = parseInt(e.valor_dia);
+                const intValorTotal = intDias*intValorDia;
+                e.dias = intDias;
+                e.valor_total = intValorTotal;
+                this.txtDias += intDias;
+                this.txtTotal += intValorTotal;
+                app.arrVacaciones[i] = e;
+            }
+        },
+        calcularDias: function(){
             if(app.objContrato.codigo == ""){
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","Debe seleccionar el contrato laboral.","warning");
-                return false;
-            }
-            if(this.txtFechaFinal < this.txtFechaInicial){
-                this.txtFechaFinal = "";
-                Swal.fire("Atención!","La fecha final no puede ser menor a la inicial.","warning");
                 return false;
             }
             let totalDias = 0;
@@ -254,35 +296,32 @@ var app = new Vue({
             const [vigenciaFinal,mesFinal,diaFinal] = this.txtFechaFinal.split("-");
             const fechaInicial = new Date(vigenciaInicial,mesInicial-1,diaInicial);
             const fechaFinal = new Date(vigenciaFinal,mesFinal-1,diaFinal);
-            const responseFestivosInicial = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaInicial.getFullYear());
+            /*const responseFestivosInicial = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaInicial.getFullYear());
             const responseFestivosFinal = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaFinal.getFullYear());
             let festivosInicial = await responseFestivosInicial.json();
             let festivosFinal = await responseFestivosFinal.json();
             festivosInicial = festivosInicial.map(function(e){return new Date(e.date).toISOString().split("T")[0]});
-            festivosFinal = festivosFinal.map(function(e){return new Date(e.date).toISOString().split("T")[0]});
+            festivosFinal = festivosFinal.map(function(e){return new Date(e.date).toISOString().split("T")[0]});*/
             while (fechaInicial <= fechaFinal) {
                 let mesActual = fechaInicial.getMonth()+1;
                 let vigencia = fechaInicial.getFullYear();
-                let dia = fechaInicial.getDay();
                 let objMes = arrData.find(function(e){return e.mes ===mesActual && e.vigencia == vigencia});
-                let dateString = fechaInicial.toISOString().split("T")[0];
-                if(dia != 0 && !festivosInicial.includes(dateString) && !festivosInicial.includes(dateString)){
-                    if(!objMes){
-                        objMes = {
-                            "mes":mesActual,
-                            "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
-                            "vigencia":vigencia,
-                            "dias":0,
-                            "valor_dia":0,
-                            "valor_total":0
-                        }
-                        arrData.push(objMes);
+                //let dateString = fechaInicial.toISOString().split("T")[0];
+                if(!objMes){
+                    objMes = {
+                        "mes":mesActual,
+                        "nombre":app.arrMeses.filter(function(e){return e.id == mesActual})[0].nombre,
+                        "vigencia":vigencia,
+                        "dias":0,
+                        "valor_dia":0,
+                        "valor_total":0
                     }
-                    objMes.dias+=1;
-                    objMes.valor_dia = valorDia;
-                    objMes.valor_total = valorDia*objMes.dias;
-                    totalDias += 1;
+                    arrData.push(objMes);
                 }
+                objMes.dias+=1;
+                objMes.valor_dia = valorDia;
+                objMes.valor_total = valorDia*objMes.dias;
+                totalDias += 1;
                 fechaInicial.setDate(fechaInicial.getDate()+1);
             }
             arrData.forEach(e => {totalValor+=e.valor_total});

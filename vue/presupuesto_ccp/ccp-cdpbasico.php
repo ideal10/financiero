@@ -497,8 +497,37 @@
 
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
+        
+        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND (estado = 'S' OR estado = 'C') AND tipo_mov = '201'";
+        $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
+        $fechaUltimo = mysqli_fetch_row($resFecha)[0];
+
+        if ($fechaUltimo) {
+            /* $fechaNueva = date_create($_POST["fecha"]);
+            $fechaAnterior = date_create($fechaUltimo); */
+
+            if ($fechaf < $fechaUltimo) {
+                $out['error'] = "La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado (".$fechaUltimo.")";
+                echo json_encode($out); 
+                return;
+            }
+        }
+        
         if(mysqli_num_rows($res) == 0){
-            $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+            $sqlr = "INSERT INTO ccpetcdp (
+                        vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user
+                    ) VALUES (
+                        '".$_POST["vigencia"]."',
+                        '".$_POST["consecutivo"]."',
+                        '".$fechaf."',
+                        '".$_POST["totalCdp"]."',
+                        '$estado',
+                        '".$_POST["solicita"]."',
+                        '".$_POST["objeto"]."',
+                        '".$_POST["totalCdp"]."',
+                        '".$_POST["tipoDeMovimiento"]."',
+                        '$user'
+                    )";
             mysqli_query($linkbd, $sqlr);
         }
 

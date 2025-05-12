@@ -255,6 +255,28 @@
             }
             return $request;
         }
+        public function updateStatusBuscar(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE tesosinrecaudos  SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->update($sql,["N"]);
+            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$this->intConsecutivo,"Liquidacion Ingreso","teso_funciones");
+
+            return $request;
+        }
+
+        public function anularComprobanteCab(int $intConsecutivo, int $tipoComp){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?";
+            $request = $this->update($sql,["0",$this->intConsecutivo,$tipoComp]);
+            return $request;
+        }
+
+        public function selectEditBuscar(int $intConsecutivo){
+             $this -> intConsecutivo = $intConsecutivo;
+             $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
+             $request = $this->select($sql);
+            return $request;
+        }
         public function selectSearch($limite_pagina, $pagina_actual,string $strFecha, string $strFechaFinal,string $search, $strSearchIngresos, $estado_actual){
             $limit = $txt_fecha = $txt_search = $inicio = $txt_valorIngreso =$txtestado_actual= "";
 
@@ -266,31 +288,42 @@
             }
 
             if ($strFecha != "" && $strFechaFinal != "") {
-                $txt_fecha = "AND fecha BETWEEN '$strFecha' AND '$strFechaFinal' ";
+                $txt_fecha = "AND ts.fecha BETWEEN '$strFecha' AND '$strFechaFinal' ";
             }
 
             if ($search != "") {
-                $txt_search = "AND id_recaudo like '%$search%' OR concepto LIKE '%$search%' OR tercero LIKE '%$search%' ";
+                $txt_search = "AND ts.id_recaudo like '%$search%' OR ts.concepto LIKE '%$search%' OR ts.tercero LIKE '%$search%' ";
             }
 
             if ($strSearchIngresos != ""){
-                $txt_valorIngreso = "AND valortotal LIKE '%$strSearchIngresos%' ";
+                $txt_valorIngreso = "AND ts.valortotal LIKE '%$strSearchIngresos%' ";
             }
             if ($estado_actual != ""){
-                $txtestado_actual = "AND estado = '$estado_actual'";
+                $txtestado_actual = "AND ts.estado = '$estado_actual'";
             }
 
-            $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
-            concepto,
-            valortotal,
-            tercero,
-            estado
-            FROM tesosinrecaudos
-            WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
-            ORDER BY id_recaudo DESC $limit";
-            //dep($sql);
+
+
+            $sql = "SELECT *,DATE_FORMAT(ts.fecha,'%d/%m/%Y') as fecha,
+            ts.concepto,
+            ts.valortotal,
+            ts.tercero,
+            ts.estado
+            FROM tesosinrecaudos ts
+            WHERE ts.tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY ts.id_recaudo DESC $limit";
             $request = $this->select_all($sql);
-            //dep($request);exit;
+
+            $sqlFullData = "SELECT *,DATE_FORMAT(ts.fecha,'%d/%m/%Y') as fecha,
+            ts.concepto,
+            ts.valortotal,
+            ts.tercero,
+            ts.estado
+            FROM tesosinrecaudos ts
+            WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            ORDER BY ts.id_recaudo";
+            $requestFullData = $this->select_all($sqlFullData);
+
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
@@ -299,16 +332,12 @@
                 }
             }
 
-            $sql_total = "SELECT COUNT(*) AS total
-            FROM tesosinrecaudos
-            WHERE tipo_mov='101' $txt_fecha $txt_search";
-            $total_registros = $this->select($sql_total)["total"];
+            $total_registros = count($requestFullData);
 
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-
-            return array("data"=>$request,"total"=>$totalPages);
+            return array("data"=>$request,"total"=>$totalPages, "full_data" => $requestFullData);
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

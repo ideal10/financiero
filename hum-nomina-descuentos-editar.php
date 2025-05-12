@@ -95,7 +95,7 @@
                         </div>
                         <div class="form-control w-50">
                             <label class="form-label">Fecha:</label>
-                            <input type="date" :value="txtFecha" disabled>
+                            <input type="date" v-model="txtFecha">
                         </div>
                     </div>
                     <div class="w-50 d-flex">
@@ -112,7 +112,7 @@
                     <div class="w-50 d-flex">
                         <div class="form-control">
                             <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="text" :value="valorCuota" disabled>
+                            <input type="text" :value="valorCuota" @keyup="setValue(event);getCuotas()">
                         </div>
                         <div class="form-control">
                             <label class="form-label">Cuotas <span class="text-danger fw-bolder">*</span>:</label>
@@ -133,7 +133,7 @@
                                 <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrVariablesRet" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                             </select>
-                            <select v-if="selectModoPago == 'SSF'" v-model="selectSsf" disabled >
+                            <select v-if="selectModoPago == 'SSF'" v-model="selectSsf" disabled>
                                 <option value="">Seleccione</option>
                                 <option v-for="(data,index) in arrVariablesSsf" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                             </select>
@@ -143,7 +143,7 @@
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                        <textarea style="max-height:4rem;" :value="txtDescripcion" disabled></textarea>
+                        <textarea style="max-height:4rem;" v-model="txtDescripcion"></textarea>
                     </div>
                 </div>
                 <h2 class="titulos m-0">Detalle</h2>

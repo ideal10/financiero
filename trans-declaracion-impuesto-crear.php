@@ -46,7 +46,7 @@
                     <tr><?php menu_desplegable("trans");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="save()" v-if="arrImpuestos.length > 0" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Guardar</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -224,7 +224,10 @@
                                     <th>Total a pagar</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody v-if="objAuto.placa != '' && arrImpuestos.length > 0">
+                                <tr>
+                                    <td colspan="10" class="fw-bold text-danger text-center">Esta placa no se encuentra al día con los impuestos, debe las siguientes vigencias:</td>
+                                </tr>
                                 <tr v-for="(data,index) in arrImpuestos" :key="index">
                                     <td >
                                         <div class="d-flex justify-center">
@@ -257,6 +260,11 @@
                                     <td></td>
                                     <td class="text-right fw-bold">{{ formatMoney(objTotal.interes_mora)}}</td>
                                     <td class="text-right fw-bold">{{ formatMoney(objTotal.total)}}</td>
+                                </tr>
+                            </tbody>
+                            <tbody v-if="objAuto.placa != '' && arrImpuestos.length == 0">
+                                <tr>
+                                    <td colspan="10" class="fw-bold text-center">Esta placa se encuentra al día con los impuestos</td>
                                 </tr>
                             </tbody>
                         </table>

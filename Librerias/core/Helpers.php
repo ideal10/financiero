@@ -214,7 +214,7 @@
         return $request;
     }
 
-    function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+    function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
@@ -613,6 +613,12 @@
         }
         return $request;
     }
+    function getSeccionesPresupuestales(){
+        $con = new Mysql();
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getMeses(){
         return array(
             "01"=>"Enero",
@@ -690,6 +696,12 @@
         $request = $con->select($sql);
         return $request["version"];
     }
+    function getVersionIngresosCcpet(){
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
     function getVersionFuentesCcpet() {
         $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
@@ -701,6 +713,13 @@
         $sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
         $request = $con->select($sql);
         return $request["id"];
+    }
+
+    function toogleArea(){
+        $con = new Mysql();
+        $sqlr = "SELECT area FROM configbasica WHERE estado = 'S'";
+        $request = $con->select($sqlr);
+        return $request["area"];
     }
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
@@ -724,6 +743,11 @@
         $contracredito = 0;
         $saldoCdp = 0;
         $saldoFinal = 0;
+
+        $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
+
+        $parametros["cpc"] = toogleArea() == "S" ? $parametros["cpc"] : '%';
+
         $bpinId = search_id_bpin($parametros["bpin"], $parametros["vigencia"]); /* se busca el id para realizar busqueda en tabla de solicitud de cdp */
         $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
 
@@ -733,9 +757,9 @@
         $critCpc_cdp = '';
         $critCpc_sol_cdp = '';
 
-        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
-        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio = '$parametros[cpc]'";
-        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'";
+        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio LIKE '$parametros[cpc]'";
+        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio LIKE '$parametros[cpc]'";
+        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc LIKE '$parametros[cpc]'";
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
@@ -827,11 +851,14 @@
     function media(){
         return URL."/assets";
     }
-    function getTemplate(string $template,$data=""){
-        require_once BASE_URL."/Vistas/Templates/{$template}.php";
+    function getTemplate(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/{$name}.php";
     }
-    function getModal(string $modal,$data=""){
-        require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
+    function getModal(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/Modal/{$name}.php";
+    }
+    function getComponent(string $name,$data=""){
+        require BASE_URL."/Vistas/Templates/Components/{$name}.php";
     }
     function getEstado($strEstado){
         return ESTADOS[$strEstado];

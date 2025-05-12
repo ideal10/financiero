@@ -278,6 +278,9 @@ var app = new Vue({
                 if(objData.status){
                     this.arrImpuestos = objData.data;
                     this.getTotales();
+                    if(app.arrImpuestos.length == 0){
+                        Swal.fire("Atención","El automotor ya se encuentra al día","warning");
+                    }
                 }else{
                     Swal.fire("Error",objData.msg,"error");
                 }

@@ -17,6 +17,26 @@ class LiquidacionescxpModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+
+    public function anularComprobanteCab($id){
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $arrData = array($id);
+        return $this->update($sql, $arrData);   
+    }
+
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE tesoordenpago SET estado = ? WHERE id_orden = $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo){
+         $this -> intConsecutivo = $intConsecutivo;
+         $sql = "SELECT * FROM tesoordenpago WHERE id_orden = $this->intConsecutivo";
+         $request = $this->select($sql);
+        return $request;
+    }
     
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intRP){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Rp="";
@@ -77,6 +97,37 @@ class LiquidacionescxpModel extends Mysql{
         ORDER BY id_orden DESC $limit";
         $request = $this->select_all($sql);
        //dep($sql);exit;
+
+       $sqlFullData = "SELECT
+        ts.id_orden,
+        ts.vigencia,
+        ts.id_rp,
+        ts.id_comp,
+        date_format(ts.fecha,'%d/%m/%Y') as fecha,
+        ts.tercero,
+        ts.conceptorden,
+        ts.valorrp,
+        ts.saldo,
+        ts.valorpagar,    
+        ts.cuentapagar,
+        ts.estado,
+        ts.base,
+        ts.iva,
+        ts.anticipo,
+        ts.tipo_mov,
+        ts.user,
+        ts.medio_pago,
+        CASE 
+            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+                ELSE tr.razonsocial
+            END AS nombre
+        FROM tesoordenpago ts 
+        INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
+        WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
+        ORDER BY id_orden DESC $limit";
+        $requestFullData = $this->select_all($sqlFullData);
+
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -94,7 +145,7 @@ class LiquidacionescxpModel extends Mysql{
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"saldo"=>$totalPages);
+        return array("data"=>$request,"saldo"=>$totalPages,"full_data"=>$requestFullData);
     }
 }
 

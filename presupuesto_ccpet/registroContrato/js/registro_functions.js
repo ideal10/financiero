@@ -34,7 +34,7 @@ var app = new Vue({
 
             /* modal cdps */
             modalCdp: false,
-            cdps: [], cdpsCopy: [], 
+            cdps: [], cdpsCopy: [],
             areas: [], selectArea: 0,
             fechaIni: '', fechaFin: '',
 
@@ -70,6 +70,16 @@ var app = new Vue({
             consecutivo: '',
             arrConsecutivos: [],
             estado: '',
+
+            //Paginación
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            intTotalResultados:0,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
         }
     },
     mounted() {
@@ -97,16 +107,35 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async getSearch() {
+        async getSearch(intPagina=1,tipoBusqueda="buscar",inputBusqueda = "") {
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("codigo",this.txtConsecutivo);
+            formData.append("cdp",this.txtCdp);
+            formData.append("contrato",this.txtContrato);
+            formData.append("tercero",this.txtTercero);
+            formData.append("buscar",this.txtObjeto);
             formData.append("action","getSearch");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearch = this.arrSearchCopy = objData.arrSearch;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
+            this.arrData = objData.data;
             this.isLoading = false;
+            this.getBotones();
         },
-
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
         async getVisualizar() {
             this.id = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
@@ -180,9 +209,9 @@ var app = new Vue({
                 if (this.selectArea != 0) {
                     this.cdps = [...this.cdpsCopy.filter((e)=>{return e.area==app.selectArea})];
                 } else {
-                    this.cdps = this.cdpsCopy;    
+                    this.cdps = this.cdpsCopy;
                 }
-                
+
             } else if (type=="modalCdpTxt") {
                 let search = this.txtSearch.toLowerCase();
                 this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
@@ -200,10 +229,10 @@ var app = new Vue({
                 this.cdps = this.cdpsCopy;
                 return false;
             }
-        
+
             const start = new Date(this.fechaIni);
             const end = new Date(this.fechaFin);
-    
+
             this.cdps = this.cdpsCopy.filter(cdp => {
                 const cdpDate = new Date(cdp.fecha);
                 return cdpDate >= start && cdpDate <= end;
@@ -351,7 +380,7 @@ var app = new Vue({
             formData.append("formaPago",this.formaPago);
             formData.append("cuentaBanco",this.numCuentaBanco);
             formData.append("items", JSON.stringify(this.arrayItems));
-            
+
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -381,7 +410,7 @@ var app = new Vue({
             });
         },
 
-        async anular(id, index) {
+        async anular(id) {
             const formData = new FormData();
             formData.append("action","anula");
             formData.append("id",id);
@@ -400,8 +429,7 @@ var app = new Vue({
                     const objData = await response.json();
 
                     if (objData.status) {
-                        app.arrSearch[index].estado = 'N';
-                        app.arrSearchCopy[index].estado = 'N';
+                        app.getSearch(app.intPagina,'buscar');
                         Swal.fire("Anulado",objData.msg,"success");
                     }
                     else {
@@ -419,16 +447,16 @@ var app = new Vue({
 
         formatNumber(number) {
             if (!number) return ""; // Si no hay entrada, retorna vacío
-    
+
             // Elimina caracteres no válidos (excepto números y el punto decimal)
             number = number.replace(/[^0-9.]/g, "");
-    
+
             // Divide la parte entera y decimal
             const [integerPart, decimalPart] = number.split(".");
-    
+
             // Formatear la parte entera con separador de miles
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    
+
             // Si hay parte decimal, la une; si no, devuelve solo la parte entera
             return decimalPart !== undefined
                 ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
@@ -436,7 +464,7 @@ var app = new Vue({
         },
 
         viewFormatNumber: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
         formatFecha: function(fecha) {
@@ -448,7 +476,7 @@ var app = new Vue({
             const year = parts[0];
             const month = parts[1];
             const day = parts[2];
-        
+
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },
@@ -458,8 +486,8 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = URLPDF;       
-            
+            form.action = URLPDF;
+
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";
@@ -490,7 +518,7 @@ var app = new Vue({
             addField("formaPago",this.formaPago);
             addField("estado",this.estado);
             addField("items", JSON.stringify(this.arrayItems));
-            
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

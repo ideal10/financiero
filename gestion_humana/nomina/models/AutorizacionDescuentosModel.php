@@ -32,31 +32,22 @@
             $this->strModoPago = $strModoPago;
             $this->strVariableRetencion = $strVariableRetencion;
             $this->strTercero = $strTercero;
-            $sql = "SELECT * FROM humretenempleados WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-            $request = $this->select_all($sql);
-            $return ="";
-            if(empty($request)){
-                $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-                estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[
-                    $this->strDescripcion,
-                    $this->strVariableRetencion,
-                    $this->strFecha,
-                    $this->strTercero,
-                    $this->intValorDeuda,
-                    $this->intCuotas,
-                    "S",
-                    $this->intContrato,
-                    $this->strModoPago,
-                    "H",
-                    "01"
-                ]);
-                $return = $request;
-            }else{
-                $return ="existe";
-            }
-
-            return $return;
+            $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
+            estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $request = $this->insert($sql,[
+                $this->strDescripcion,
+                $this->strVariableRetencion,
+                $this->strFecha,
+                $this->strTercero,
+                $this->intValorDeuda,
+                $this->intCuotas,
+                "S",
+                $this->intContrato,
+                $this->strModoPago,
+                "H",
+                "01"
+            ]);
+            return $request;
         }
         public function insertDet(int $intConsecutivo,array $data){
             $this->intConsecutivo = $intConsecutivo;
@@ -103,8 +94,8 @@
             $this->intContrato = $intContrato;
             $this->intConsecutivo = $intConsecutivo;
             $this->strVariableRetencion = $strVariableRetencion;
-            $sql = "UPDATE humretenempleados SET estado =? WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-            $request = $this->update($sql, ["N"]);
+            /*$sql = "UPDATE humretenempleados SET estado =? WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
+            $request = $this->update($sql, ["N"]);*/
 
             $sql = "UPDATE humretenempleados SET estado = ? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
@@ -191,12 +182,28 @@
                 $this->insertDet($data['id'],$arrCuotas);
             }
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
-            FROM humretenempleados WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%' AND descripcion LIKE '$strDescripcion%'
-            ORDER BY id DESC";
+            FROM humretenempleados
+            WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
+            AND descripcion LIKE '$strDescripcion%'
+            ORDER BY id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM humretenempleados
+            WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
+            AND descripcion LIKE '$strDescripcion%'";
+
             $request = $this->select_all($sql);
+            $totalRecords = $this->select($sqlTotal)['total'];
+
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $id = $request[$i]['id'];
@@ -218,7 +225,16 @@
                     $request[$i]['total_pagado'] = $arrDet['total_pagado'];
                 }
             }
-            return $request;
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";

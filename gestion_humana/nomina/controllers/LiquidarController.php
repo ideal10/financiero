@@ -288,6 +288,7 @@
             $netoTotalDescuentos = 0;
             $netoTotalPagado = 0;
             $total = count($arrNovedades);
+            //dep($arrNovedades);exit;
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
                 $totalBaseIBC = 0;
@@ -358,6 +359,7 @@
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=0;
                     }else{
+                        $intValor = $det['tipo'] == "40" ? $intBaseIBC : $intValor;
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=$intNeto;
                     }

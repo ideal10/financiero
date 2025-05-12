@@ -1,4 +1,4 @@
-    const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
+const URL ='tesoreria/ingresos/controllers/LiquidacionIngresoController.php';
 const URLEXPORT ='tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php';
 var app = new Vue({
     el:"#myapp",
@@ -46,6 +46,7 @@ var app = new Vue({
             arrTercerosCopy:[],
             arrData:[],
             arrSearchData:[],
+            arrFullData: [],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
             txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
@@ -150,11 +151,14 @@ var app = new Vue({
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData.data;
+            this.arrSearchData = objData.full_data;
+            console.log(objData.data);
             this.txtResultados = this.arrSearchData.length;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
+            this.arrData = objData.data;
             this.getBotones();
             this.isLoading = false;
         },
@@ -401,7 +405,14 @@ var app = new Vue({
                 this.txtTotal+=parseFloat(e.valor);
             });
         },
-        exportData:function(){
+
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -414,12 +425,14 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
+            addField("action", (type == 1) ? "pdf" : (type == 2) ? "excel" : "pdfBuscar");
             addField("data",JSON.stringify(this.arrExportData));
+            addField("full_data",JSON.stringify(this.arrFullData));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
+
         nextItem:function(type){
             let vueContext = this;
             let id = this.txtConsecutivo
@@ -438,7 +451,38 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
-        
+
+        anular:function(item){
+            Swal.fire({
+            title:"¿Estás segur@ de anular?",
+            text:"",
+            icon: 'warning',
+            showCancelButton:true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText:"Sí",
+            cancelButtonText:"No, cancelar"
+        }).then(async function(result){
+            if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","anular");
+                    formData.append("id_recaudo",item.id_recaudo);
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                if(objData.status){
+                    app.getSearch(app.intPagina,"buscar");
+                    Swal.fire("Estado actualizado",objData.msg,"success");
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
+            }else{
+                app.getSearch(app.intPagina,"buscar");
+            }
+        })
+    }
+
     },
     watch: {
         txtSearch(newVal) {
