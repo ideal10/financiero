@@ -483,7 +483,7 @@
 						$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
 						$_POST['codVigenciag'] = $_POST['seccion_presupuestal'] = $_POST['nomSeccion_presupuestal'] = $_POST['bpim'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
 						$d = 0;
-						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu'";
+						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu' AND valor > 0";
 						$resdet = mysqli_query($linkbd, $sqlrdet);
 						while ($rowdet = mysqli_fetch_row($resdet)) {
 							$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[14]'";

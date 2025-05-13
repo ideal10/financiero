@@ -1151,7 +1151,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['sector'] = array();
 								$_POST['nombreSector'] = array();
 								$_POST['inicios'] = array();
-								$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=" . $_POST['rp'] . " and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' ";
+								$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=" . $_POST['rp'] . " and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' AND ccpetrp_detalle.valor > 0";
 								$res = mysqli_query($linkbd_V7, $sqlr);//echo $sqlr;
 								while ($r = mysqli_fetch_row($res)) {
 									$consec = $r[0];
@@ -2078,7 +2078,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['sector'] = array();
 						$_POST['nombreSector'] = array();
 						$_POST['medio_pago'] = array();
-						$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
+						$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201'  and ccpetrp_detalle.valor > 0";
 
 						$res = mysqli_query($linkbd_V7, $sqlr);
 						while ($r = mysqli_fetch_row($res)) {
