@@ -353,7 +353,7 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND (estado != 'N' OR estado != 'R')";
+        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
         $fechaMax = $row[0];
