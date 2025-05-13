@@ -1163,12 +1163,12 @@
 							//$valneto = $_POST['dvalores'][$x];
 							$valneto = $rxy['valor'];
 
-							if ($opcion == "1") {
+							/*if ($opcion == "1") {
 								if($con_des == 0){
 									$valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
 									$con_des ++;
 								}
-							}
+							}*/
 							if ($valneto > 0) {
 								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('6 $ideg', '".$_POST['cuentaDebito'][$x]."', '".$_POST['tercero']."', '$cc', 'Pago ".$_POST['dncuentas'][$x]."', '', '".round($valneto, 2)."', 0, '1', '$vigegreso')";
 								mysqli_query($linkbd_V7, $sqlr);
@@ -1176,7 +1176,7 @@
 								$valorades += round($valneto, 2);
 							}
 							$totdes = round($valneto, 2) - (round((round($valopb, 2) * round($valneto, 2) / round($_POST['valororden'], 2)), 2));
-							if ($_POST['codingreso'] != '') {echo "<script>alert('si')</script>";
+							if ($_POST['codingreso'] != '') {
 								if ($_POST['entidadAdministradora'] == 'S') {
 									$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
 									$resi = mysqli_query($linkbd_V7, $sqlri);
