@@ -182,11 +182,11 @@
         $numeroContrato = $_POST["ncontrato"];
         $nombreArea = $_POST["solicita"];
 
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
         $valorTotal = $row_sum_det["valor_total"];
 
-        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' AND tipo_mov = '201' LIMIT 1";
+        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0 LIMIT 1";
         $row_vig_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_vig_gasto));
         $tipoVigencia = $row_vig_gasto["nombre"];
 
@@ -262,15 +262,15 @@
         define("NOMBRE", $nombre);
         define("CARGO", $cargo);
 
-        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201'";
+        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201' AND valor > 0";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
         $cuentasFun = $row_cuentas_fun;
 
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201'";
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201' AND valor > 0";
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
-        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 

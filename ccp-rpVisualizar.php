@@ -317,7 +317,7 @@ date_default_timezone_set("America/Bogota");
         $_POST['dchip'] = array();
         $_POST['dbpim'] = array();
         $_POST['dvalor'] = array();
-        $sqlr = "SELECT DISTINCT * FROM ccpetrp_detalle WHERE ccpetrp_detalle.consvigencia = '" . $_POST['ncomp'] . "' AND ccpetrp_detalle.vigencia='" . $vigusu . "' AND ccpetrp_detalle.tipo_mov = '$codMovimiento' ORDER BY CUENTA ";
+        $sqlr = "SELECT DISTINCT * FROM ccpetrp_detalle WHERE ccpetrp_detalle.consvigencia = '" . $_POST['ncomp'] . "' AND ccpetrp_detalle.vigencia='" . $vigusu . "' AND ccpetrp_detalle.tipo_mov = '$codMovimiento' AND ccpetrp_detalle.valor > 0 ORDER BY CUENTA ";
         $res = mysqli_query($linkbd, $sqlr);
         $_POST['agregadet'] = '';
         $cont = 0;
