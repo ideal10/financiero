@@ -433,7 +433,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
         function validaSinReversion(e) {
             //console.log(e);
             document.form2.oculto.value = '';
-            document.form2.externo.value = '1';
+            document.form2.sinReversion.value = '1';
             document.form2.consolidado.checked = false;
             document.form2.submit();
         }
@@ -751,11 +751,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 <td colspan="2" style="width:25%;">
                     <?php
                     $docReversados = [];
-                    if($_POST['sinReversion'] == 1){
+                    if($_POST['sinReversion'] == '1'){
                         //buscar los comprobantes revesados con sus pares
 
                         $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
-                        $resRev = mysqli_query($linkbd, $sqrlRev);
+                        $resRev = mysqli_query($linkbd_v7, $sqrlRev);
                         while($rowRev = mysqli_fetch_row($resRev)){
                             array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
                             array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
