@@ -280,7 +280,7 @@
         FROM plan_solicitud_cdp_det det
         LEFT JOIN ppto_codigos_sectoriales co ON det.id_detalle_sectorial = co.codigo
         LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
-        WHERE det.id_solicitud_cdp = '$solicitudCdpId'";
+        WHERE det.id_solicitud_cdp = '$solicitudCdpId' GROUP BY codigo_sectorial, codigo_gasto";
         if($codSector == 19){
             $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
             $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
