@@ -750,18 +750,6 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 <td class="saludo1">Centro Costo:</td>
                 <td colspan="2" style="width:25%;">
                     <?php
-                    $docReversados = [];
-                    if($_POST['sinReversion'] == '1'){
-                        //buscar los comprobantes revesados con sus pares
-
-                        $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
-                        $resRev = mysqli_query($linkbd_v7, $sqrlRev);
-                        while($rowRev = mysqli_fetch_row($resRev)){
-                            array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
-                            array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
-                        }
-                    }
-                    $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
                     $deabilidato = '';
                     if ($_POST['consolidado'] == '1') {
                         $deabilidato = 'disabled';
@@ -950,6 +938,20 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 $sqlr2 = "select distinct cuenta,tipo from cuentasnicsp where estado ='S'  and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
                 $rescta = mysqli_query($linkbd_v7, $sqlr2);
                 $i = 0;
+
+                $docReversados = [];
+                if($_POST['sinReversion'] == '1'){
+                    //buscar los comprobantes revesados con sus pares
+
+                    $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf1' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
+                    $resRev = mysqli_query($linkbd_v7, $sqrlRev);
+                    while($rowRev = mysqli_fetch_row($resRev)){
+                        array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
+                        array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
+                    }
+                }
+                $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+
                 //echo $sqlr2;
                 $pctas = array();
                 $pctasb[] = array();
