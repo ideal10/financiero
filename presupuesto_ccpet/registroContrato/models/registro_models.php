@@ -123,6 +123,7 @@
 
         private function get_acto_adm($cdp) {
             $idSolicitud = $this->get_id_solicitud($cdp);
+            $idSolicitud = $idSolicitud == "" ? 0 : $idSolicitud;
             $sql_solicitud = "SELECT numero_acto FROM plan_solicitud_cdp WHERE id = $idSolicitud";
             $acto_adm = $this->select($sql_solicitud)["numero_acto"];
             return $acto_adm;
