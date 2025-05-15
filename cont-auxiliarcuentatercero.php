@@ -384,10 +384,10 @@
 								<td class='saludo3'><input type='hidden' name='ncuentas[]' value='$nc'>$nc</td>
 								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[1]'>$row[1]</td>
 								<td class='saludo3'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-								<td class='saludo3'><input type='hidden' name='saldanteriores[]' value='round($saldant,2)'>".number_format($saldant,2)."</td>
-								<td class='saludo3'><input type='hidden' name='debitos[]' value='round($row[2],2)'>".number_format($row[2],2)."</td>
-								<td class='saludo3'><input type='hidden' name='creditos[]' value='round($row[3],2)'>".number_format($row[3],2)."</td>
-								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='round($ns,2)'>".number_format($ns,2)."</td>
+								<td class='saludo3'><input type='hidden' name='saldanteriores[]' value='".round($saldant,2)."'>".number_format($saldant,2)."</td>
+								<td class='saludo3'><input type='hidden' name='debitos[]' value='".round($row[2],2)."'>".number_format($row[2],2)."</td>
+								<td class='saludo3'><input type='hidden' name='creditos[]' value='".round($row[3],2)."'>".number_format($row[3],2)."</td>
+								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='".round($ns,2)."'>".number_format($ns,2)."</td>
 							</tr>";
 							unset($lista);
 							$lista = array ($row[0],$nc,$row[1],$nt,number_format($saldant,2,",",""),number_format($row[2],2,",",""),number_format($row[3],2,",",""),number_format($ns,2,",",""));
