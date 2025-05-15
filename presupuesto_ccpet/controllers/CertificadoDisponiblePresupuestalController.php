@@ -24,8 +24,6 @@
                 $arrData = $request['data'];
                 $arrFullData = $request['full_data'];
 
-
-        
                for ($i=0; $i < count($arrData) ; $i++) { 
                 $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
                 $arrData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
