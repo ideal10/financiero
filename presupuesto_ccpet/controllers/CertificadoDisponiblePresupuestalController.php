@@ -30,7 +30,13 @@
                 $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
                 $arrData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
                 $arrData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
-               }        
+               }
+               
+               for ($i=0; $i < count($arrFullData) ; $i++) {
+                $arrSaldo = $this->saldoCdp($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']); 
+                $arrFullData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
+                $arrFullData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
+               }
 
                 $total_paginas = $request['total'];
                 $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));

@@ -213,7 +213,7 @@
               ->setCellValueExplicit ("A$row",$data['vigencia'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("B$row", $data['consvigencia'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("C$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("D$row", $data['saldo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("D$row", $data['saldoCdp'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("E$row", $data['solicita'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("F$row", $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
               ->setCellValueExplicit ("G$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
