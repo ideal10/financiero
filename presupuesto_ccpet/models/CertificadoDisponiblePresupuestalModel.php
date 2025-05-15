@@ -113,6 +113,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['valor'] = round($request[$i]['valor'],2);
                 $request[$i]['saldo'] = formatNum($request[$i]['saldo']);
+                $requestFullData[$i]['saldo'] = formatNum($request[$i]['saldo']);
             }
 
             $sql_total = "SELECT COUNT(*) AS total
