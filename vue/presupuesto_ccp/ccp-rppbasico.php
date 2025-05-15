@@ -88,7 +88,15 @@
         $regContratos = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.consvigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
+        //$sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
+        $sqlr = "SELECT TB1.*
+        FROM ccp_registro_contrato AS TB1
+        LEFT JOIN ccpetcdp AS TB2 
+        ON TB1.cdp = TB2.consvigencia 
+        AND TB1.vigencia = TB2.vigencia
+        WHERE TB1.estado != 'N'
+        AND TB1.vigencia = '$vigencia'
+        AND (TB2.estado IS NULL OR TB2.estado != 'C');";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
