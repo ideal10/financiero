@@ -37,7 +37,7 @@
                     /* $sqlr = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
                     $request = $this->update($sqlr,["C", $arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']]); */
                 }
-                $arrFullData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
+                $arrFullData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
                 $arrFullData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
                }
 
