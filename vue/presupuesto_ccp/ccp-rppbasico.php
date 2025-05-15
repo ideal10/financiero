@@ -68,7 +68,7 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -88,7 +88,7 @@
         $regContratos = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado != 'N' AND vigencia = '$vigencia'";
+        $sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.consvigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
@@ -166,7 +166,7 @@
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
 
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%'";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -188,7 +188,7 @@
         $fecha = $_GET['fecha'];
         $consvigencia = $_GET['cdp'];
         $conSaldo = false;
-        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
