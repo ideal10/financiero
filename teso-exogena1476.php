@@ -134,6 +134,7 @@
                         AND p.main_propietario = pro.orden
                         AND i.direccion != ''
                         ORDER BY p.id
+                        GROUP BY p.codigo_catastro
                         ";
 
                         $tenant_db = DB::connectWithDomain(Route::currentDomain());
