@@ -133,8 +133,8 @@
                         WHERE YEAR(a.vigencia) = ?
                         AND p.main_propietario = pro.orden
                         AND i.direccion != ''
-                        ORDER BY p.id
                         GROUP BY p.codigo_catastro
+                        ORDER BY p.id
                         ";
 
                         $tenant_db = DB::connectWithDomain(Route::currentDomain());
