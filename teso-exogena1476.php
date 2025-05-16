@@ -124,7 +124,8 @@
                             i.predio_tipo_id,
                             i.predio_estrato_id,
                             p.codigo_catastro,
-                            a.tasa_por_mil
+                            a.tasa_por_mil,
+                            p.total
                         FROM predios AS p
                         INNER JOIN predio_avaluos a ON a.predio_id = p.id
                         INNER JOIN predio_informacions i ON i.predio_id = p.id
@@ -236,7 +237,7 @@
 								<td>$matriculoInmo</td>
 								<td>0</td>
 								<td>$tipre</td>
-								<td>1</td>
+								<td>".$request[$i]['total']."</td>
 							</tr>
 							";
 							$aux=$iter;
