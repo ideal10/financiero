@@ -756,10 +756,12 @@
         $critCpc = '';
         $critCpc_cdp = '';
         $critCpc_sol_cdp = '';
+        $critCpc_ad = '';
 
         $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio LIKE '$parametros[cpc]'";
         $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio LIKE '$parametros[cpc]'";
         $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc LIKE '$parametros[cpc]'";
+        $critCpc_ad = $parametros["cpc"] == "" ? "" : " AND clasificador LIKE '$parametros[cpc]'";
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
@@ -802,7 +804,7 @@
         }
 
         /* adición a presupuesto */
-        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND clasificador = '$parametros[cpc]' $critAreaFun";
+        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc_ad $critAreaFun";
         $data_adicion = $con->select($sql_adicion);
         $adicion = $data_adicion["valot_total_adicion"];
 

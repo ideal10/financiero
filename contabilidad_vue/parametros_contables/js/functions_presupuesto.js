@@ -142,7 +142,7 @@ var app = new Vue({
                     search = this.cuentaCredito;
                     const data = [...this.arrCuentasCredito.filter(e=>e.cuenta == search)];
                     if (data.length > 0) {
-                        if (data[0].tipo == 'Auxiliar') {
+                        if (data[0].tipo == 'Auxiliar' || data[0].tipo == 'AUXILIAR') {
                             this.nombreCredito = data[0].nombre;
                         } else {
                             this.cuentaCredito = this.nombreCredito = "";
@@ -163,7 +163,7 @@ var app = new Vue({
                     search = this.cuentaDebito;
                     const data2 = [...this.arrCuentasDebito.filter(e=>e.cuenta == search)];
                     if (data2.length > 0) {
-                        if (data2[0].tipo == 'Auxiliar') {
+                        if (data2[0].tipo == 'Auxiliar' || data[0].tipo == 'AUXILIAR') {
                             this.nombreDebito = data2[0].nombre;
                         } else {
                             this.cuentaDebito = this.nombreDebito = "";
@@ -186,7 +186,7 @@ var app = new Vue({
 
         selectItem(type="", item) {
             if (type=="modalCredito") {
-                if (item.tipo == 'Auxiliar') {
+                if (item.tipo == 'Auxiliar' || item.tipo == 'AUXILIAR') {
                     this.cuentaCredito = item.cuenta;
                     this.nombreCredito = item.nombre;
                     this.modalCredito = false;
@@ -196,7 +196,7 @@ var app = new Vue({
                     Swal.fire("Atención!", "Cuenta contable es Mayor","warning");
                 }
             } else if (type="modalDebito") {
-                if (item.tipo == 'Auxiliar') {
+                if (item.tipo == 'Auxiliar' || item.tipo == 'AUXILIAR') {
                     this.cuentaDebito = item.cuenta;
                     this.nombreDebito = item.nombre;
                     this.modalDebito = false;

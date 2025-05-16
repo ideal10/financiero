@@ -183,6 +183,13 @@
                                             <option value="N">N</option>
                                         </select>
                                     </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Redondeo a miles<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectRedondeo">
+                                            <option value="S">Si</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                             </div>

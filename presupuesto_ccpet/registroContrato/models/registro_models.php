@@ -48,6 +48,60 @@
             return $data;
         }
 
+        function getTercerosContratos(){
+            $con = new Mysql();
+            $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre
+            FROM terceros";
+            $request = $con->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                    FROM teso_cuentas_terceros te
+                    LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                    WHERE id_tercero = {$request[$i]['id_tercero']}";
+                    $request[$i]['cuentas']= $con->select_all($sql);
+                    $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
+                }
+            }
+            return $request;
+        }
+
+        function getSearchTercerosContratos($tercero) {
+            $con = new Mysql();
+            $tercero = trim($tercero);
+
+            $sql = "SELECT *, cedulanit as codigo,
+                    CASE 
+                        WHEN razonsocial IS NULL OR razonsocial = ''
+                        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                        ELSE razonsocial 
+                    END AS nombre
+                    FROM terceros
+                    WHERE 
+                        concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%".$tercero."%'
+                    LIMIT 100";
+
+            $request = $con->select_all($sql);
+
+            if (!empty($request)) {
+                $total = count($request);
+                for ($i = 0; $i < $total; $i++) {
+                    $idTercero = intval($request[$i]['id_tercero']);
+                    $sql = "SELECT ban.codigo, ban.nombre, te.numero_cuenta as cuenta
+                            FROM teso_cuentas_terceros te
+                            LEFT JOIN hum_bancosfun ban ON ban.codigo = te.codigo_banco
+                            WHERE id_tercero = {$idTercero}";
+                    $request[$i]['cuentas'] = $con->select_all($sql);
+                    $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
+                }
+            }
+
+            return $request;
+        }
+
         public function get_areas() {
             $sql = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY codarea";
             $data = $this->select_all($sql);
@@ -97,7 +151,7 @@
         }
 
         private function get_paa($idPaa) {
-            $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = $idPaa";
+            $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = '".$idPaa."'";
             $data = $this->select($sql);
             return $data;
         }
@@ -123,6 +177,7 @@
 
         private function get_acto_adm($cdp) {
             $idSolicitud = $this->get_id_solicitud($cdp);
+            $idSolicitud = $idSolicitud == "" ? 0 : $idSolicitud;
             $sql_solicitud = "SELECT numero_acto FROM plan_solicitud_cdp WHERE id = $idSolicitud";
             $acto_adm = $this->select($sql_solicitud)["numero_acto"];
             return $acto_adm;

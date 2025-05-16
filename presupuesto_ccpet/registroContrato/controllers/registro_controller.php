@@ -11,7 +11,7 @@
                 $arrResponse = array(
                     "cdps" => $this->get_cdps(),
                     "areas" => $this->get_areas(),
-                    "terceros" => getTerceros()
+                    "terceros" => $this->getTercerosContratos()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -131,6 +131,19 @@
             }
             die();
         }
+
+        public function getSearchTerceros() {
+            if (!empty($_SESSION)) {
+                $tercero = $_POST["tercero"];
+                $terceros = $this->getSearchTercerosContratos($tercero);
+
+                $arrResponse = array(
+                    "terceros" => $terceros
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -150,6 +163,8 @@
             $obj->anula();
         } else if ($accion == "visualizar") {
             $obj->visualizar();
+        }else if ($accion == "searchTerceros") {
+            $obj->getSearchTerceros();
         }
     }
 ?>

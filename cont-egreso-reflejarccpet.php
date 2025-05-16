@@ -242,6 +242,15 @@ date_default_timezone_set("America/Bogota");
         </div>
         <form name="form2" method="post" action="">
             <?php
+            $sqlr = "SELECT redondeo_miles FROM configbasica";
+            $resp = mysqli_query($linkbd_V7, $sqlr);
+            $row = mysqli_fetch_row($resp);
+            if($row[0] == 'S') {
+                $_POST['redondeo_miles'] = 1;
+            } else {
+                $_POST['redondeo_miles'] = 0;
+            }
+
             $maxVersion = ultimaVersionGastosCCPET();
             function generaRetenciones($orden, $valor)
             {
@@ -255,7 +264,9 @@ date_default_timezone_set("America/Bogota");
                     $total = $valor;
                 } else {
                     while ($row = mysqli_fetch_row($result)) {
-                        $total += ($valor * $row[0]) / 100;
+                        $rete = ($valor * $row[0]) / 100;
+                        $rete = $_POST['redondeo_miles'] ? round($rete, -3) : round($rete, 2);
+                        $total += $rete;
                     }
                 }
                 return $total;
@@ -494,6 +505,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['iva'] = $row[15];
             $_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
             ?>
+            <input type="hidden" id="redondeo_miles" name="redondeo_miles" value="<?php echo $_POST['redondeo_miles']; ?>">
             <div class="tabsic">
                 <div class="tab">
                     <input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6; ?> >
@@ -967,6 +979,8 @@ date_default_timezone_set("America/Bogota");
                                             $valorProcentaje = $rowdes['porcentaje'];
                                             $idRetencion = $rowdes['codigo'];
                                         }
+
+                                        $valorProcentaje = $_POST['redondeo_miles'] ? round($valorProcentaje, -3) : round($valorProcentaje, 0);
 
                                         $val2 = 0;
                                         $val2 = $rowdes['porcentaje'];

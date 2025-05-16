@@ -301,6 +301,17 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                 $check3 = 'checked';
                 break;
         }
+
+         $sqlr = "SELECT redondeo_miles FROM configbasica";
+        $resp = mysqli_query($linkbd_V7, $sqlr);
+        $row = mysqli_fetch_row($resp);
+        if($row[0] == 'S') {
+            $_POST['redondeo_miles'] = 1;
+        } else {
+            $_POST['redondeo_miles'] = 0;
+        }
+
+
         if ($_POST['bop'] == '1') {
             if ($_POST['orden'] != '') {
                 $vigencia = date('Y');
@@ -356,6 +367,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
         }
 
         ?>
+        <input type="hidden" name="redondeo_miles" id="redondeo_miles" value="<?php echo $_POST['redondeo_miles'] ?>" />
         <table class="inicio">
             <tr>
                 <td class="titulos" style="width:100%;">.: Tipo de Movimiento
@@ -1087,11 +1099,12 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                     if ($valorProcentaje <= 100) {
                         if ($rowdes[1] == 1) {
                             $valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 0);
-                            $total += $valordes;
+                            
                         } else {
                             $valordes = round(($valor / $_POST['valororden']) * (($rowdes[0] / 100) * $rowRete[1]), 0);
-                            $total += $valordes;
                         }
+                        $valordes = $_POST['redondeo_miles'] ? round($valordes, -3) : $valordes;
+                        $total += $valordes;
                     }
                 }
             }

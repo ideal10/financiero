@@ -355,7 +355,7 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id){
 							setTimeout(function(){
-								window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
+								window.location.href ="ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
 							},1500);
 						}
 					}

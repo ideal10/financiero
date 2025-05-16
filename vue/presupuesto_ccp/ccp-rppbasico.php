@@ -68,7 +68,7 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -88,7 +88,15 @@
         $regContratos = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado != 'N' AND vigencia = '$vigencia'";
+        //$sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
+        $sqlr = "SELECT TB1.*
+        FROM ccp_registro_contrato AS TB1
+        LEFT JOIN ccpetcdp AS TB2 
+        ON TB1.cdp = TB2.consvigencia 
+        AND TB1.vigencia = TB2.vigencia
+        WHERE TB1.estado != 'N'
+        AND TB1.vigencia = '$vigencia'
+        AND (TB2.estado IS NULL OR TB2.estado != 'C');";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
@@ -166,7 +174,7 @@
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
 
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%'";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -188,7 +196,7 @@
         $fecha = $_GET['fecha'];
         $consvigencia = $_GET['cdp'];
         $conSaldo = false;
-        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -353,7 +361,7 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N'";
+        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
         $fechaMax = $row[0];

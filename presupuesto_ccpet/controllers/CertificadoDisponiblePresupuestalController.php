@@ -24,13 +24,22 @@
                 $arrData = $request['data'];
                 $arrFullData = $request['full_data'];
 
-
-        
                for ($i=0; $i < count($arrData) ; $i++) { 
                 $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
                 $arrData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
                 $arrData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
-               }        
+               }
+               
+               for ($i=0; $i < count($arrFullData) ; $i++) {
+                $arrSaldo = $this->saldoCdp($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
+                if($arrSaldo['saldoCdp'][1] == 0){
+                    $this->updateStatusCompletado($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
+                    /* $sqlr = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
+                    $request = $this->update($sqlr,["C", $arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']]); */
+                }
+                $arrFullData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
+                $arrFullData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
+               }
 
                 $total_paginas = $request['total'];
                 $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));

@@ -256,13 +256,13 @@
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->ln();
-                    //Campo para recibido y sello
+                    //Campo para recibido y sello --> Elaboró
                     $getY = $pdf->getY();
                     $pdf->setX(60);
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
-                    $pdf->cell(95,4,'Recibido y sello','LRTB',0,'C',1);
+                    $pdf->cell(95,4,'Elaboró','LRTB',0,'C',1);
                     $pdf->ln();
                     $pdf->setX(60);
                     $pdf->SetFont('helvetica','',7);
