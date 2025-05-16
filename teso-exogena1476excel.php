@@ -44,7 +44,7 @@
     WHERE YEAR(a.vigencia) = ?
     AND p.main_propietario = pro.orden
     AND i.direccion != ''
-    GROUP BY p.codigo_catastro
+    GROUP BY p.codigo_catastro,pro.documento
     ORDER BY p.id
     ";
 
