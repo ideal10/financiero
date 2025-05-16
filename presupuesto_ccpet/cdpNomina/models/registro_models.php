@@ -53,7 +53,7 @@
 			$data = [];
 			$maxVersion = $this->versionGastos;
 			$id = 0;
-			$sql = "SELECT cedulanit, SUM(totaldev) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
+			$sql = "SELECT cedulanit, SUM(devendias) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
 			$vliq = $this->select_all($sql);
 			foreach ($vliq as &$liq) {
 				
@@ -517,7 +517,6 @@
 		}
 
 		/* Create data */
-		//public function insert_cab($data, $items, $items_aux) {
 		public function insert_cab($data, $items, $items_aux) {
 			$consecutivo = $this->get_search_consecutivo();
 			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -537,7 +536,7 @@
 			$id = $this->insert($sql, $cab);
 			if ($id > 0) {
 				$this->insert_items($items, $consecutivo + 1);
-				//$this->insert_items_aux($items_aux, $consecutivo + 1);
+				$this->insert_items_aux($items_aux, $consecutivo + 1);
 			}
 			return $id;
 		}
