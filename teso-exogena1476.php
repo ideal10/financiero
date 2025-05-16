@@ -2,8 +2,8 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
-    require_once '/Librerias/vendor/autoload.php';
-    require '/vendor/autoload.php';
+    require_once './Librerias/vendor/autoload.php';
+    require './vendor/autoload.php';
 
     use Laravel\Route;
     use Laravel\DB;
@@ -141,7 +141,7 @@
 
                         // Crear los rangos de fecha para la vigencia
 
-                        $stmt->bind_param('s', $this->strVigencia);
+                        $stmt->bind_param('s', $_POST['vigencias']);
                         $stmt->execute();
                         $result = $stmt->get_result();
                         $request = $result->fetch_all(MYSQLI_ASSOC);
@@ -184,7 +184,7 @@
 						$iter2='saludo2';
 						for ($i=0; $i < $total; $i++) {
 						
-							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$request[$i][documento]'";
+							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='".$request[$i]['documento']."'";
 							$rest=mysqli_query($linkbd, $sqlrt);
 							$rowt = mysqli_fetch_row($rest);
 							$sqlrf="SELECT depto,mnpio FROM configbasica ";
@@ -204,7 +204,7 @@
 							/* if ("$row[3]"=="urbano"){$tipre=2;}
 							if ("$row[3]"=="rural"){$tipre=1;} */
 
-							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '$request[$i][codigo_catastro]'";
+							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '".$request[$i]['codigo_catastro']."'";
 							$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
 							$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
 
@@ -216,19 +216,19 @@
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
 								<td>1</td>
 								<td>$rowt[0]</td>
-								<td>$request[$i][documento]</td>
+								<td>".$request[$i]['documento']."</td>
 								<td>$rowt[1]</td>
 								<td>$rowt[2]</td>
 								<td>$rowt[3]</td>
 								<td>$rowt[4]</td>
 								<td>$rowt[5]</td>
-								<td>$request[$i][direccion]</td>
+								<td>".$request[$i]['direccion']."</td>
 								<td>$rowf[0]</td>
 								<td>$rowf[1]</td>
 								<td>$row[1]</td>
 								<td>$rowf[0]</td>
 								<td>$rowf[1]</td>
-								<td>$request[$i][valor_avaluo]</td>
+								<td>".$request[$i]['valor_avaluo']."</td>
 								<td>0</td>
 								<td>$valimp</td>
 								<td>$npm</td>
