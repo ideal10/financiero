@@ -39,8 +39,8 @@
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -84,7 +84,8 @@
                         $data['tercero_eps'],
                         $data['tercero_arl'],
                         $data['tercero_afp'],
-                        $data['tercero_fondo']
+                        $data['tercero_fondo'],
+                        $data['seccion']
                     ]);
                 }
             }
@@ -491,6 +492,7 @@
                     $arrNovedades[$j]['bpin'] = $presupuesto['bpin'];
                     $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
                     $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
+                    $arrNovedades[$j]['seccion'] = $presupuesto['seccion'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                     $arrNovedades[$j]['periodo'] = $contrato['dias'];
                 }
@@ -658,7 +660,8 @@
                     ptto.fuente,
                     ptto.indicador,
                     bpin.codigo AS bpin,
-                    ptto.cc_id as centro
+                    ptto.cc_id as centro,
+                    ptto.seccion_id as seccion
                     FROM hum_contratos_ptto ptto
                     LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
                     WHERE contrato_id = {$contrato['codigo']}

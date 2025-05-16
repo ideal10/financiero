@@ -98,6 +98,7 @@
                         "indicador"=>$det['indicador'],
                         "fuente"=>$det['fuente'],
                         "centro"=>$det['centro'],
+                        "seccion"=>$det['seccion'],
                     ));
                 }
                 array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
