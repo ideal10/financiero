@@ -517,6 +517,7 @@
 		}
 
 		/* Create data */
+		//public function insert_cab($data, $items, $items_aux) {
 		public function insert_cab($data, $items, $items_aux) {
 			$consecutivo = $this->get_search_consecutivo();
 			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -536,7 +537,7 @@
 			$id = $this->insert($sql, $cab);
 			if ($id > 0) {
 				$this->insert_items($items, $consecutivo + 1);
-				$this->insert_items_aux($items_aux, $consecutivo + 1);
+				//$this->insert_items_aux($items_aux, $consecutivo + 1);
 			}
 			return $id;
 		}
