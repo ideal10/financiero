@@ -123,7 +123,7 @@
                             a.valor_avaluo,
                             i.predio_tipo_id,
                             i.predio_estrato_id,
-                            pro.p.codigo_catastro,,
+                            p.codigo_catastro,
                             a.tasa_por_mil
                         FROM predios AS p
                         INNER JOIN predio_avaluos a ON a.predio_id = p.id
