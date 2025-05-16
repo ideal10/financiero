@@ -171,6 +171,16 @@
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
 		</button></div>
 		<?php
+
+            $sqlr = "SELECT redondeo_miles FROM configbasica";
+            $resp = mysqli_query($linkbd_V7, $sqlr);
+            $row = mysqli_fetch_row($resp);
+            if($row[0] == 'S') {
+                $_POST['redondeo_miles'] = 1;
+            } else {
+                $_POST['redondeo_miles'] = 0;
+            }
+
 			$maxVersion = ultimaVersionGastosCCPET();
 			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
@@ -293,6 +303,7 @@
 		}
 		$check6 = 'checked';
 		?>
+        <input type="hidden" name="redondeo_miles" id="redondeo_miles" value="<?php echo $_POST['redondeo_miles'] ?>" />
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
@@ -940,11 +951,12 @@
 					if ($valorProcentaje <= 100) {
 						if ($rowdes[1] == 1) {
 							$valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 2);
-							$total += $valordes;
 						} else {
 							$valordes = round(($valor / $_POST['valororden']) * (($rowdes[0] / 100) * $rowRete[1]), 2);
-							$total += $valordes;
+							
 						}
+                        $valordes = $_POST['redondeo_miles'] ? round($valordes, -3) : $valordes;
+                        $total += $valordes;
 					}
 
 				}

@@ -124,7 +124,7 @@
 		}
 		function editarretencion() {
 			var id = document.form2.retencion.value;
-			var win = window.open("teso-editaretenciones.php?is=" + id, '_blank');
+			var win = window.open("teso-retencionesPagoEditar.php?id=" + id, '_blank');
 			win.focus();
 		}
 		function limpiar01(pos) {
@@ -400,10 +400,15 @@
 		<?php
 		if ($_POST['oculto'] == '') {
 			$_POST['tabgroup1'] = 1;
-			$sqlr = "SELECT orden FROM configbasica";
+			$sqlr = "SELECT orden, redondeo_miles FROM configbasica";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 			$_POST['orden'] = substr($row[0], 0, 1);
+            if($row[1] == 'S') {
+                $_POST['redondeo_miles'] = 1;
+            } else {
+                $_POST['redondeo_miles'] = 0;
+            }
 			$sqlr = "SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
@@ -579,6 +584,7 @@
 		$co2 = "zebra2";
 		?>
 		<input type="hidden" id="orden" name="orden" value="<?php echo $_POST['orden']; ?>">
+		<input type="hidden" id="redondeo_miles" name="redondeo_miles" value="<?php echo $_POST['redondeo_miles']; ?>">
 		<div class="tabs" style="height:74%; width:99.7%">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?> />
@@ -1057,6 +1063,8 @@
 											}
 											if ($_POST['permisoac'] != 1) {
 												$_POST['vporcentaje'] = $_POST['valorrp'] * ($_POST['porcentaje'] / 100);
+                                                
+                                                $_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round($_POST['vporcentaje'], -3) : round($_POST['vporcentaje'], 0);
 											}
 										} else {
 											echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
@@ -1082,7 +1090,8 @@
 							<td><img class='icobut2' src="imagenes/tareas.png" id="openedit"
 									title="Editar Retenci&oacute;n" onClick="editarretencion();"></td>
 							<td class="tamano01" style="width:2cm;">Valor:</td>
-							<td><input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
+							<td>
+                                <input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
 									style="width:98%;height:30px;" value="<?php echo $_POST['vporcentaje'] ?>" readonly>
 							</td>
 							<td style="width:3cm;"><em class="botonflecha" onClick="agregardetalled();">Agregar</em>
