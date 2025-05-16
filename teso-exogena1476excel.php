@@ -8,7 +8,7 @@
 
     use Laravel\Route;
     use Laravel\DB;
-    
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -57,6 +57,8 @@
     $stmt->execute();
     $result = $stmt->get_result();
     $request = $result->fetch_all(MYSQLI_ASSOC);
+
+    $total = count($request);
 
 	//$res=mysqli_query($linkbd, $sqlr);
 	$xy=3;
