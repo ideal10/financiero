@@ -87,6 +87,7 @@ var app = new Vue({
                     formData.append("medio_pago",app.selectMedioPago);
                     formData.append("numero_transferencia",app.strTransferencia);
                     formData.append("consecutivo",app.intConsecutivo);
+                    formData.append("total",app.intValorTotal);
                     //app.isLoading = true;
                     const response = await fetch(base_url+"/TesoEgresoNomina/setEgreso",{method:"POST",body:formData});
                     const objData = await response.json();
