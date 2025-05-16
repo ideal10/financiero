@@ -517,7 +517,7 @@
 		}
 
 		/* Create data */
-		public function insert_cab($data, $items) {
+		public function insert_cab($data, $items, $items_aux) {
 			$consecutivo = $this->get_search_consecutivo();
 			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			$cab = [
@@ -536,6 +536,7 @@
 			$id = $this->insert($sql, $cab);
 			if ($id > 0) {
 				$this->insert_items($items, $consecutivo + 1);
+				$this->insert_items_aux($items_aux, $consecutivo + 1);
 			}
 			return $id;
 		}
@@ -544,7 +545,6 @@
 			$divipola = $this->get_divipola();
 			$sql = "INSERT INTO ccpetcdp_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			foreach ($items as $item) {
-
 				if($item["tipoGasto"] == 'F'){
 					$tipoGasto = "Funcionamiento";
 				} else if ($item["tipoGasto"] == 'I'){
@@ -579,6 +579,34 @@
 				];    
 				$this->insert($sql, $data);
 			}            
+		}
+
+		private function insert_items_aux($items, $consecutivo) {
+			$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, nombreSeccionP, centroCosto, cuentaPresu, NombreCuentaP, proyecto, nombreProyecto, nombreProgramatico, fuente, tipoGasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			foreach ($items as $item) {
+				$data = [
+					$this->vigencia,
+					$consecutivo,
+					$item["id"],
+					$item["idAux"],
+					$item["documento"],
+					$item["codFuncionario"],
+					$item["nomFuncionario"],
+					$item["tipoPago"],
+					$item["valor"],
+					$item["seccionPresu"],
+					$item["nombreSeccionP"],
+					$item["centroCosto"],
+					$item["cuentaPresu"],
+					$item["NombreCuentaP"],
+					$item["proyecto"],
+					$item["nombreProyecto"],
+					$item["nombreProgramatico"],
+					$item["fuente"],
+					$item["tipoGasto"]
+				];
+				$this->insert($sql, $data);
+			}
 		}
 	}
 ?>
