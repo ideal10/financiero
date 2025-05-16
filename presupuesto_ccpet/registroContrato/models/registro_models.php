@@ -53,7 +53,7 @@
             $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre
-            FROM terceros LIMIT 100";
+            FROM terceros";
             $request = $con->select_all($sql);
             if(!empty($request)){
                 $total = count($request);

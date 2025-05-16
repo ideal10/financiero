@@ -217,14 +217,14 @@ var app = new Vue({
                 this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
             } else if (type=="modalTerceroTxt") {
 
-                const formData = new FormData();
+                /* const formData = new FormData();
                 formData.append("action","searchTerceros");
                 formData.append("tercero",this.txtSearch.toLowerCase());
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                this.terceros = objData.terceros;
-                /* let search = this.txtSearch.toLowerCase();
-                this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))]; */
+                this.terceros = objData.terceros; */
+                let search = this.txtSearch.toLowerCase();
+                this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
             } else if (type=="modalBancoTxt") {
                 let search = this.txtSearch.toLowerCase();
                 this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
