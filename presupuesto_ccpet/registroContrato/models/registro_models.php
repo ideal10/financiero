@@ -97,7 +97,7 @@
         }
 
         private function get_paa($idPaa) {
-            $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = $idPaa";
+            $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest FROM contraplancompras AS paa INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo WHERE paa.id = '".$idPaa."'";
             $data = $this->select($sql);
             return $data;
         }
