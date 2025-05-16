@@ -48,6 +48,65 @@
             return $data;
         }
 
+        function getTercerosContratos(){
+            $con = new Mysql();
+            $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre
+            FROM terceros LIMIT 100";
+            $request = $con->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
+                    FROM teso_cuentas_terceros te
+                    LEFT JOIN hum_bancosfun ban ON ban.codigo =te.codigo_banco
+                    WHERE id_tercero = {$request[$i]['id_tercero']}";
+                    $request[$i]['cuentas']= $con->select_all($sql);
+                    $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
+                }
+            }
+            return $request;
+        }
+
+        function getSearchTercerosContratos($tercero) {
+            $con = new Mysql();
+            $tercero = trim($tercero);
+
+            $sql = "SELECT *, cedulanit as codigo,
+                    CASE 
+                        WHEN razonsocial IS NULL OR razonsocial = ''
+                        THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                        ELSE razonsocial 
+                    END AS nombre
+                    FROM terceros
+                    WHERE 
+                        cedulanit LIKE '%$tercero%' OR
+                        nombre1 LIKE '%$tercero%' OR
+                        nombre2 LIKE '%$tercero%' OR
+                        apellido1 LIKE '%$tercero%' OR
+                        apellido2 LIKE '%$tercero%' OR
+                        razonsocial LIKE '%$tercero%'
+                    LIMIT 100";
+
+            $request = $con->select_all($sql);
+
+            if (!empty($request)) {
+                $total = count($request);
+                for ($i = 0; $i < $total; $i++) {
+                    $idTercero = intval($request[$i]['id_tercero']);
+                    $sql = "SELECT ban.codigo, ban.nombre, te.numero_cuenta as cuenta
+                            FROM teso_cuentas_terceros te
+                            LEFT JOIN hum_bancosfun ban ON ban.codigo = te.codigo_banco
+                            WHERE id_tercero = {$idTercero}";
+                    $request[$i]['cuentas'] = $con->select_all($sql);
+                    $request[$i]['nombre'] = preg_replace("/\s+/", " ", trim($request[$i]['nombre']));
+                }
+            }
+
+            return $request;
+        }
+
         public function get_areas() {
             $sql = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY codarea";
             $data = $this->select_all($sql);
