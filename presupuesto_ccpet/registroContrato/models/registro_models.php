@@ -81,12 +81,7 @@
                     END AS nombre
                     FROM terceros
                     WHERE 
-                        cedulanit LIKE '%$tercero%' OR
-                        nombre1 LIKE '%$tercero%' OR
-                        nombre2 LIKE '%$tercero%' OR
-                        apellido1 LIKE '%$tercero%' OR
-                        apellido2 LIKE '%$tercero%' OR
-                        razonsocial LIKE '%$tercero%'
+                        concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%".$tercero."%'
                     LIMIT 100";
 
             $request = $con->select_all($sql);
