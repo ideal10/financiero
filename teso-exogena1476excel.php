@@ -28,7 +28,7 @@
 	// Agregar Informacion
 	//$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral,TB1.tot FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia";
     $sql = "
-    SELECT DISTINCT
+    SELECT
         pro.documento,
         i.direccion,
         a.valor_avaluo,
