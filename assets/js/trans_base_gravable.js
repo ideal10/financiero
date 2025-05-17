@@ -1,4 +1,3 @@
-const URL ='transporte/controllers/BaseGravableController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
