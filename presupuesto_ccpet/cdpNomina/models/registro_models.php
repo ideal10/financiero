@@ -537,11 +537,15 @@
 			];
 
 			$id = $this->insert($sql, $cab);
+
 			if ($id > 0) {
-				//$this->insert_items($items, $consecutivo + 1);
-				$this->insert_items_aux($items_aux, $consecutivo + 1);
+				$cons_t = $consecutivo + 1;
+				$this->insert_items($items, $cons_t);
+				$this->insert_items_aux($items_aux, $cons_t);
+			} else {
+				$cons_t = $id;
 			}
-			return $id;
+			return $cons_t;
 		}
 
 		private function insert_items($items, $consecutivo) {

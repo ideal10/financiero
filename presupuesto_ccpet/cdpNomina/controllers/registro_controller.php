@@ -2,7 +2,7 @@
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../models/registro_models.php';
 	session_start();
-	//header('Content-Type: application/json');
+	header('Content-Type: application/json');
 	class registroController extends cdpModel {
 		/* crear */
 		public function get() {
