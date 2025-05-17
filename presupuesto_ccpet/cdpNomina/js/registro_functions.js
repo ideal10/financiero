@@ -344,6 +344,7 @@ var app = new Vue({
 					formData.append("data", JSON.stringify({ 
 						fecha: app.fecha,
 						vigencia: app.vigencia,
+						solicitud: app.objSolicitud.codigo,
 						solicitante: app.solicitante,
 						objeto: app.objeto,
 						valor: app.sumaTotal, 

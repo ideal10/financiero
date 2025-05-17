@@ -542,6 +542,7 @@
 				$cons_t = $consecutivo + 1;
 				$this->insert_items($items, $cons_t);
 				$this->insert_items_aux($items_aux, $cons_t);
+				$this->update_solicitud($data["solicitud"],$cons_t);
 			} else {
 				$cons_t = $id;
 			}
@@ -619,6 +620,12 @@
 				];
 				$this->insert($sql, $data);
 			}
+		}
+
+		private function update_solicitud($solicitud,$cdpid){
+			$sql = "UPDATE hum_nom_cdp_rp SET cdp = ? WHERE solicitud = $solicitud";
+            $resp = $this->update($sql, ["$cdpid"]);
+            return $resp;
 		}
 	}
 ?>

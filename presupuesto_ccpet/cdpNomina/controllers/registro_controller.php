@@ -46,6 +46,7 @@
 				$cab = [
 					"fecha" => $data['fecha'],
 					"vigencia" => $data['vigencia'],
+					"solicitud" => $data['solicitud'],
 					"solicitante" => $data['solicitante'],
 					"objeto" =>$data['objeto'],
 					"valor" => $data['valor']
