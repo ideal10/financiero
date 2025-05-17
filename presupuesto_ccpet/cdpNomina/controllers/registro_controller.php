@@ -2,7 +2,7 @@
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../models/registro_models.php';
 	session_start();
-	header('Content-Type: application/json');
+	//header('Content-Type: application/json');
 	class registroController extends cdpModel {
 		/* crear */
 		public function get() {
@@ -42,17 +42,16 @@
 		
 		public function save() {
 			if (!empty($_SESSION)) {
+				$data = json_decode($_POST['data'], true);
 				$cab = [
-					"fecha" => $_POST["fecha"],
-					"vigencia" => $_POST["vigencia"],
-					"solicitante" => $_POST["solicitante"],
-					"objeto" => $_POST["objeto"],
-					"valor" => $_POST["valor"]
+					"fecha" => $data['fecha'],
+					"vigencia" => $data['vigencia'],
+					"solicitante" => $data['solicitante'],
+					"objeto" =>$data['objeto'],
+					"valor" => $data['valor']
 				];
-
-				$itemsR = json_decode($_POST["itemsR"], true);
-				$itemsG = json_decode($_POST["itemsG"], true);
-
+				$itemsR = $data['itemsR'];
+				$itemsG = $data['itemsG'];
 				$id = $this->insert_cab($cab, $itemsR, $itemsG);
 
 				if ($id > 0) {
