@@ -66,7 +66,7 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "serv";
-                $data['js'] = "inve_cierre_diario.js";
+                $data['js'] = "serv_cierre_diario.js";
                 $this->view->getView($this,"serv-cierre-diario-buscar",$data);
             }else{
                 header("location: ".URL);
@@ -174,6 +174,35 @@
                         );
                     }
                     
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function getSearch() {
+            if (!empty($_SESSION)) {
+                if ($_POST) {
+                    $params = [
+                        "limitePagina" => $_POST["limite_pagina"],
+                        "paginaActual" => $_POST["pagina_actual"],
+                        "fechaIni" => $_POST["fecha_ini"],
+                        "fechaFin" => $_POST["fecha_fin"],
+                        "id" => $_POST["codigo"]
+                    ];
+                    
+                    $request = $this->model->getAllCierres($params);
+                    $totalPaginas = $request['total'];
+                    $startPage = max(1, $params["paginaActual"] - floor(CANT_BTNS / 2));
+                    if ($startPage + CANT_BTNS - 1 > $totalPaginas) {
+                        $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
+                    }
+                    $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
+                    $arrResponse = array(
+                        "data" => $request["data"], "total_row" => $request["total_row"],
+                        "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas
+                    );
+
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }

@@ -61,5 +61,38 @@
             $row = $this->select($sql);
             return $row;
         }
+
+        public function getAllCierres($params) {
+            $limit = $searchCodigo = $searchFecha = $inicio = "";
+            $limitePagina = $params["limitePagina"];
+            $paginaActual = $params["paginaActual"];
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($params["fechaIni"] != "" && $params["fechaFin"] != "") {
+                $searchFecha = " AND fecha BETWEEN '$params[fechaIni]' AND '$params[fechaFin]' ";
+            }
+
+            if ($params["id"] != "") {
+                $searchCodigo = " AND id = $params[id] ";
+            }
+
+            $sql = "SELECT id, fecha, fecha_cierre, observaciones, total_recaudos 
+            FROM srv_cierre_diario 
+            WHERE id > 0 $searchFecha $searchCodigo
+            ORDER BY id $limit";
+            $row = $this->select_all($sql);
+
+            $sql_total = "SELECT COUNT(*) AS total FROM srv_cierre_diario ORDER BY id";
+            $total_registros = $this->select($sql_total)["total"];
+            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            return array("data"=>$row,"total"=>$totalPages, "total_row" => $total_registros);
+        }
     }
 ?>

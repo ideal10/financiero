@@ -14,6 +14,7 @@ var app = new Vue({
             intTotalPaginas:1,
             intTotalBotones:1,
             selectPorPagina:25,
+            intTotalResultados: 0,
             /* Crear */
             fechaCierre: '',
             fecha: diaActual,
@@ -30,7 +31,10 @@ var app = new Vue({
             intConsecutivo: 0,
             arrConsecutivos: [],
             /* Buscar */
-            arrData: [], arrDataCopy: [],
+            arrData: [],
+            txtFechaIni: '',
+            txtFechaFin: '',
+            intCodigo: '',
         }
     },
     mounted() {
@@ -153,6 +157,8 @@ var app = new Vue({
                 this.totalCaja = objData.data.total_caja;
                 this.totalBanco = objData.data.total_banco;
                 this.totalRecaudo = objData.data.total_recaudos;
+                this.intConsecutivo = objData.data.id;
+                this.arrConsecutivos = objData.consecutivos;
                 this.arrRecaudos = objData.arr_recaudos;
             } else {
                 Swal.fire(objData.msg,"","warning");
@@ -160,13 +166,23 @@ var app = new Vue({
         },
 
         /* Buscar */
-        async getSearch() {
+        async getSearch(intPagina=1) {
+            this.paginaActual = intPagina;
             let formData = new FormData();
+            formData.append("codigo", this.intCodigo);
+            formData.append("fecha_ini", this.txtFechaIni);
+            formData.append("fecha_fin", this.txtFechaFin);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveArticulo/getSearch",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/ServCierreDiario/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrGrupo = objData.arr_grupos;
-            await this.getArticulos();
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_row;
+            this.getBotones();
             this.isLoading = false;
         },
         //formatos
@@ -178,7 +194,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/InveArticulo/ver/"+id;
+            window.location.href=base_url+"/ServCierreDiario/ver/"+id;
         },
 
         getBotones:function(){
@@ -215,6 +231,20 @@ var app = new Vue({
             return decimalPart !== undefined
                 ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
                 : formattedInteger;
+        },
+
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
         },
 
         viewFormatNumber: function(valor){

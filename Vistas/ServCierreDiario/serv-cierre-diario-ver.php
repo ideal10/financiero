@@ -2,6 +2,15 @@
 
 <div class="d-flex">
     <div class="form-control w-15">
+        <label class="form-label m-0" for="">N° cierre:</label>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+            <input type="text" class="text-center" v-model="intConsecutivo" disabled>
+            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+        </div>
+    </div>
+
+    <div class="form-control w-15">
         <label class="form-label m-0" for="">Fecha</label>
         <input type="date" class="text-center" v-model="fecha" disabled>
     </div>
