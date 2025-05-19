@@ -399,6 +399,10 @@
                   ->setCellValueExplicit ("H$row", $data[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                   ->setCellValueExplicit ("I$row", $data[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                   ->setCellValueExplicit ("J$row", $data[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+
+                $objPHPExcel->getActiveSheet()->getStyle("H$row")->getNumberFormat()->setFormatCode('#,##0');
+                $objPHPExcel->getActiveSheet()->getStyle("I$row")->getNumberFormat()->setFormatCode('#,##0');
+                $objPHPExcel->getActiveSheet()->getStyle("J$row")->getNumberFormat()->setFormatCode('#,##0');
                   
                   $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
                   $row ++;
