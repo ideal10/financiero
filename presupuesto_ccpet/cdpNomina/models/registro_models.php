@@ -3,6 +3,9 @@
 	require_once '../../../Librerias/core/Mysql.php';
 	require_once '../../../funciones.inc';
 	session_start();
+	//ini_set('display_errors', '1');
+    //ini_set('display_startup_errors', '1');
+    //error_reporting(E_ERROR);
 	
 	class cdpModel extends Mysql {
 		private $cedula;
@@ -517,8 +520,7 @@
 		}
 
 		/* Create data */
-		//public function insert_cab($data, $items, $items_aux) {
-		public function insert_cab($data, $items) {
+		public function insert_cab($data, $items, $items_aux) {
 			$consecutivo = $this->get_search_consecutivo();
 			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			$cab = [
@@ -535,11 +537,16 @@
 			];
 
 			$id = $this->insert($sql, $cab);
+
 			if ($id > 0) {
-				$this->insert_items($items, $consecutivo + 1);
-				//$this->insert_items_aux($items_aux, $consecutivo + 1);
+				$cons_t = $consecutivo + 1;
+				$this->insert_items($items, $cons_t);
+				$this->insert_items_aux($items_aux, $cons_t);
+				$this->update_solicitud($data["solicitud"],$cons_t);
+			} else {
+				$cons_t = $id;
 			}
-			return $id;
+			return $cons_t;
 		}
 
 		private function insert_items($items, $consecutivo) {
@@ -585,6 +592,11 @@
 		private function insert_items_aux($items, $consecutivo) {
 			$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, nombreSeccionP, centroCosto, cuentaPresu, NombreCuentaP, proyecto, nombreProyecto, nombreProgramatico, fuente, tipoGasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			foreach ($items as $item) {
+				if($item["nombreSeccionP"] == null){
+					$nomseccionp = '';
+				} else {
+					$nomseccionp = $item["nombreSeccionP"];
+				}
 				$data = [
 					$this->vigencia,
 					$consecutivo,
@@ -596,7 +608,7 @@
 					$item["tipoPago"],
 					$item["valor"],
 					$item["seccionPresu"],
-					$item["nombreSeccionP"],
+					$nomseccionp,
 					$item["centroCosto"],
 					$item["cuentaPresu"],
 					$item["NombreCuentaP"],
@@ -608,6 +620,12 @@
 				];
 				$this->insert($sql, $data);
 			}
+		}
+
+		private function update_solicitud($solicitud,$cdpid){
+			$sql = "UPDATE hum_nom_cdp_rp SET cdp = ? WHERE solicitud = $solicitud";
+            $resp = $this->update($sql, ["$cdpid"]);
+            return $resp;
 		}
 	}
 ?>

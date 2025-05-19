@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
             </svg>
         </button>
     </div>
-    <?php
+    <?php 
     $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
     if ($_GET['vig'] != '') {
         $vigusu = $_GET['vig'];

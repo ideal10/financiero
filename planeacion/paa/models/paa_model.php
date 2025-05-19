@@ -56,7 +56,7 @@
         }
 
         public function existe_producto($codigo) {
-            $sql = "SELECT COUNT(*) as total_row FROM productospaa WHERE tipo = 5 AND estado = 'S' AND codigo = $codigo";
+            $sql = "SELECT COUNT(*) as total_row FROM productospaa WHERE tipo >= 4 AND estado = 'S' AND codigo = $codigo";
             $data = $this->select($sql);
             return $data["total_row"];
         }

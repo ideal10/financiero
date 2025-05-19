@@ -263,6 +263,7 @@ var app = new Vue({
 			if (type=="vSolic") {
 				this.objSolicitud.codigo = item.solicitud;
 				this.objSolicitud.nomina = item.nomina;
+				this.objeto = item.descripcion;
 				this.getDataSolicitud(item.nomina);
 				this.modalSolicitud = false;
 			} else if (type=="vFuente") { 
@@ -314,9 +315,9 @@ var app = new Vue({
 				return 0;
 			});
 		},
-		
+
 		async save() {
-			//generales
+			
 			if (this.fecha == "" || this.objeto == "") {
 				Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
 				return false;
@@ -339,15 +340,17 @@ var app = new Vue({
 			}).then(async function(result) {
 				if(result.isConfirmed) { 
 					const formData = new FormData();
-					formData.append("action","save");
-					formData.append("fecha",app.fecha);
-					formData.append("vigencia",app.vigencia);
-					formData.append("solicitante",app.solicitante);
-					formData.append("objeto",app.objeto);
-					formData.append("valor",app.sumaTotal );
-					formData.append("itemsR", JSON.stringify(app.arrDataCopy));
-					formData.append("itemsG", JSON.stringify(app.arrData));
-
+					formData.append("action", "save");
+					formData.append("data", JSON.stringify({ 
+						fecha: app.fecha,
+						vigencia: app.vigencia,
+						solicitud: app.objSolicitud.codigo,
+						solicitante: app.solicitante,
+						objeto: app.objeto,
+						valor: app.sumaTotal, 
+						itemsR: app.arrDataCopy,
+						itemsG: app.arrData
+					}));
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
 
