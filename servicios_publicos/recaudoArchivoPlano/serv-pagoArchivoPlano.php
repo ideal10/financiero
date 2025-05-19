@@ -27,6 +27,14 @@
 
         $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numFactura";
         mysqli_query($linkbd, $sqlUpdate);
+
+        $usuario = $_SESSION["usuario"];
+        $cedula = $_SESSION["cedulausu"];
+        $ip = getRealIP();
+        $hoy = date("Y-m-d H:i:s");
+
+        $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $consecutivo)";
+        mysqli_query($linkbd, $sqlAuditoria);
     }
 
     function insertCont($numFactura, $clienteId, $cuentaDebito, $fecha, $documento, $vigencia, $valorPago, $consecutivo) {
