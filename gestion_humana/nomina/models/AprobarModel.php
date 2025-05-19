@@ -52,7 +52,7 @@
             INNER JOIN humnomina hum ON cdprp.nomina = hum.id_nom
             INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             INNER JOIN ccpetrp rp ON cdprp.rp = rp.consvigencia AND cdprp.vigencia = rp.vigencia AND rp.tipo_mov = '201'
-            INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.id AND cdprp.vigencia = sol.vigencia
+            INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.consecutivo AND cdprp.vigencia = sol.vigencia
             WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdprp.vigencia = $this->intVigencia";
             $request = $this->select_all($sql);
             $total = count($request);
