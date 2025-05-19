@@ -302,7 +302,7 @@
 
 	$pdf->SetFont('helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(190,20,$titulo02,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,30,$titulo02,"",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 	$pdf->ln(15);
 
@@ -328,6 +328,10 @@
 		if($pdf->GetY()>210){
 			$pdf->AddPage();
 		}
+
+		$widthNomArticulo = 95;
+    	$heightNomArticulo = $pdf->getStringHeight($widthNomArticulo, $data['nom_articulo']);
+    	$height = max(5, $heightNomArticulo);
 
 		$pdf->SetFillColor(245,245,245);
 		$pdf->SetFont('helvetica','',9);
