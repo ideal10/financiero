@@ -211,7 +211,7 @@
 	}
 
     define("CONSECUTIVO", $_POST["consecutivo"]);
-    define("FECHA", $_POST["fechaSolicitud"]);
+    define("FECHA", $_POST["fecha"]);
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT * FROM configbasica WHERE estado='S'";
@@ -341,9 +341,14 @@
 		$pdf->MultiCell(30,$height,$data['cantidad'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(35,$height,"$".number_format($data['valor'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 		
+		$total += $data["valor"];
+
 		$pdf->ln();
 		$fill = !$fill;
 	}
+	$pdf->ln();
+	$pdf->MultiCell(155,4,"TOTAL","",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(35,4,"$".number_format($total, 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->Output("acta_recibido_$consecutivo.pdf", 'I');
 ?>
