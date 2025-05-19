@@ -609,9 +609,9 @@ date_default_timezone_set("America/Bogota");
         <?php
         if ($_POST['oculto'] == '2') {
 
-            $sqlAnterior = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'-1 ORDER BY consvigencia";
-            $sqlSiguiente = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'+1 ORDER BY consvigencia";
-            $sqlActual = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]' ORDER BY consvigencia";
+            $sqlAnterior = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'-1 AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
+            $sqlSiguiente = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'+1 AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
+            $sqlActual = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]' AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
 
             $resAnterior = mysqli_query($linkbd, $sqlAnterior);
             $rowAnterior = mysqli_fetch_assoc($resAnterior);
