@@ -217,7 +217,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
-$objPHPExcel->getActiveSheet()->setTitle('AUXILIAR CONTABILIDAD TERCERO CUENTA');
+$objPHPExcel->getActiveSheet()->setTitle('AUXILIAR TERCERO CUENTA');
 $objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
