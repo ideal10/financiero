@@ -304,7 +304,7 @@
     $pdf->SetFillColor(255,255,255);
     $pdf->MultiCell(190,30,$titulo02,"",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-	$pdf->ln(15);
+	$pdf->ln();
 
 	if ($certifica == 1) {
 		$pdf->SetFont('helvetica','',9);
