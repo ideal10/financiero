@@ -25,8 +25,8 @@
                     // set document information
                     $pdf->SetCreator(PDF_CREATOR);
                     $pdf->SetAuthor('IDEALSAS');
-                    $pdf->SetTitle('RECONOCIMIENTO DE INGRESOS');
-                    $pdf->SetSubject('RECONOCIMIENTO DE INGRESOS');
+                    $pdf->SetTitle('CONTRATOS');
+                    $pdf->SetSubject('REPORTE DE CONTRATOS');
                     $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
                     $pdf->SetMargins(10, 38, 10);// set margins
                     $pdf->SetHeaderMargin(38);// set margins
