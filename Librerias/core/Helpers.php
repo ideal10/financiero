@@ -546,21 +546,21 @@
         }
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center,$date="",$cuentaSector="",$volcar=false){
+    function getConceptoDet($concepto,$modulo,$tipo,$centroCosto,$fecha="",$cuentaSector="",$volcar=false,$tipoCuenta=""){
         $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
-        $date = $date == "" ? date("Y-m-d") : $date;
-        $type = strtoupper($type);
+        $fecha = $fecha == "" ? date("Y-m-d") : $fecha;
+        $tipo = strtoupper($tipo);
         $con = new Mysql();
         $sql="(SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND debito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
         UNION ALL
         (SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND credito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
@@ -577,6 +577,12 @@
                     $request[$i]['credito'] = "N";
                 }
             }
+        }
+        if($tipoCuenta!=""){
+            $request = array_values(array_filter($request,function($e)use($tipoCuenta){
+                if($tipoCuenta=="debito"){return $e['debito'] == "S";}
+                else if($tipoCuenta=="credito"){return $e['credito'] == "S";}
+            }));
         }
         return $request;
     }
