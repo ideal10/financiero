@@ -598,6 +598,18 @@
         $request = $con->select_all($sql);
         return $request;
     }
+    function getNombreBanco($busqueda=""){
+        $con = new Mysql();
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2
+        ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3
+        ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S' AND (TB1.tercero LIKE '$busqueda%' OR TB1.ncuentaban LIKE '$busqueda' OR TB1.cuenta LIKE '$busqueda')";
+        $request = $con->select($sql)['nombre'];
+        return $request;
+    }
     function getMediosDePago(){
         $con = new Mysql();
         $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago FROM tesomediodepago WHERE estado='S'";
