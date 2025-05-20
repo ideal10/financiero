@@ -151,6 +151,25 @@ titlepag();
 							<input type="text" name='descripcion' id='descripcion' v-model='descripcion' style="width: 100%; height: 30px;">
 						</td>
 					</tr>
+
+					<tr>
+						<td class="tamano01" style="width: 8%;">Tercero: </td>
+						<td>
+							<input type="text" v-model='txtTerceroDestino' style="width: 100%; height: 30px;" @change="getTercero()">
+						</td>
+
+						<td colspan="4">
+							<input type="text" v-model="txtNameTercero" style="width: 100%; height: 30px;" readonly>
+						</td>
+
+						<td class="tamano01" style="width: 8%;">Dependencia: </td>
+						<td colspan="3">
+							<select v-model="selectDependencia" style="width: 100%; height: 30px;">
+								<option value="">Seleccione</option>
+								<option v-for="dep in arrDependencias" :value="dep.codarea">{{ dep.nombrearea }}</option>
+							</select>
+						</td>
+					</tr>
 				</table>
 
 				<table class="inicio grande">
