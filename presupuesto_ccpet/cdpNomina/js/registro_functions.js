@@ -327,6 +327,28 @@ var app = new Vue({
 				Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
 				return false;
 			}
+
+			const camposAExcluir = new Set([
+				'nombreSeccionP', 'NombreCuentaP', 
+				'nombreProyecto', 'nombreProgramatico'
+			]);
+
+			const arrData_aux = this.arrData.map(item => {
+				return Object.fromEntries(
+					Object.entries(item).filter(([key]) => !camposAExcluir.has(key))
+				);
+			});
+
+			const payload = {
+				fecha: this.fecha,
+				vigencia: this.vigencia,
+				solicitud: this.objSolicitud?.codigo,
+				solicitante: this.solicitante,
+				objeto: this.objeto,
+				valor: this.sumaTotal, 
+				itemsR: this.arrDataCopy,
+				itemsG: arrData_aux
+			};
 			
 			Swal.fire({
 				title:"¿Estás segur@ de guardar?",
@@ -339,21 +361,13 @@ var app = new Vue({
 				cancelButtonText:"No, cancelar"
 			}).then(async function(result) {
 				if(result.isConfirmed) { 
+					app.isLoading = true;
 					const formData = new FormData();
 					formData.append("action", "save");
-					formData.append("data", JSON.stringify({ 
-						fecha: app.fecha,
-						vigencia: app.vigencia,
-						solicitud: app.objSolicitud.codigo,
-						solicitante: app.solicitante,
-						objeto: app.objeto,
-						valor: app.sumaTotal, 
-						itemsR: app.arrDataCopy,
-						itemsG: app.arrData
-					}));
+					formData.append("data", JSON.stringify(payload));
 					const response = await fetch(URL,{method:"POST",body:formData});
 					const objData = await response.json();
-
+					app.isLoading = false;
 					if (objData.status) {
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id){
