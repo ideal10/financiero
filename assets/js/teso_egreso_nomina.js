@@ -36,6 +36,7 @@ var app = new Vue({
             objBanco:{cuenta_banco:"",nombre:""},
             intValorTotal:0,
             intConsecutivo:0,
+            intTipoEgreso:1,
             strTransferencia:"",
             isCheckAll:true,
             strFecha:new Date().toISOString().split("T")[0],
@@ -88,6 +89,7 @@ var app = new Vue({
                     formData.append("numero_transferencia",app.strTransferencia);
                     formData.append("consecutivo",app.intConsecutivo);
                     formData.append("total",app.intValorTotal);
+                    formData.append("tipo_egreso",app.intTipoEgreso);
                     //app.isLoading = true;
                     const response = await fetch(base_url+"/TesoEgresoNomina/setEgreso",{method:"POST",body:formData});
                     const objData = await response.json();

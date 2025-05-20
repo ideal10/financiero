@@ -599,7 +599,7 @@
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
-            AND cab.tipo_mov = '201' ORDER BY cab.id_aprob DESC $limit";
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
             FROM humnomina_aprobado cab
@@ -608,7 +608,7 @@
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
-            AND cab.tipo_mov = '201' ORDER BY cab.id_aprob DESC";
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];

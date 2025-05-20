@@ -101,15 +101,14 @@
                         $strFormaPago = strtolower(strClean($_POST['forma_pago']));
                         $strMedioPago = strtolower(strClean($_POST['medio_pago']));
                         $strTransferencia = strtoupper(strClean($_POST['numero_transferencia']));
+                        $intVigencia = $arrNomina['vigencia'];
+                        $intTipoEgreso = intval($_POST['tipo_egreso']);
                         //$intConsecutivo = intval($_POST['consecutivo']);
                         $intValorTotal = intval($_POST['total']);
-                        $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia);
+                        $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                         if($request > 0){
                             $requestComp = setComprobanteCab($request,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
                             if($requestComp > 0){
-                                $strMes = $arrNomina['detalle']['mes'];
-                                $arrDetalle = $this->orderData($arrNomina['detalle']['liquidacion'],$strMes);
-                                $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Error al guardar en contabilidad.");
@@ -142,7 +141,7 @@
                         $arrData = $request['data'];
                         $total = count($arrData);
                         for ($i=0; $i < $total ; $i++) {
-                            $arrData[$i]['detalle'] = $this->getLiquidacion($arrData[$i]['nomina']);
+                            $arrData[$i]['detalle'] = $this->getLiquidacion($arrData[$i]);
                         }
                         $request['data'] = $arrData;
                     }else if($strTipo == "bancos"){
@@ -153,8 +152,11 @@
             }
             die();
         }
-        public function getLiquidacion(int $intId){
-            $request = $this->model->selectLiquidacion($intId);
+        public function getLiquidacion(array $arrNomina){
+            $intId = $arrNomina['nomina'];
+            $intIdCdp = $arrNomina['cdp'];
+            $intVigencia = $arrNomina['vigencia'];
+            $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intVigencia);
             $arrLiquidacion = [];
             $arrDet = $request['detalle'];
             $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
@@ -299,110 +301,71 @@
                 ],
             );
         }
-        public function orderData(array $detalle,string $strMes){
+        public function orderData(array $arrNomina){
+            $strMes = $arrNomina['detalle']['mes'];
+            $detalle = $arrNomina['detalle']['liquidacion'];
             $detalle = array_values(array_filter($detalle,function($e){return $e['type'] != "total";}));
             $total = count($detalle);
             $arrCuentas = [];
             if($total > 0){
-                $arrVariablesPago = $this->model->selectVariablesPago();
                 $arrSectores = $this->model->selectCuentasSectores();
-                $arrParametros = $this->model->selectParametrosNomina();
-                $arrVariablesPara = $this->model->selectVariablesPara();
-
-                $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
-                $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
-                $arrAlimento = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
-                $arrPensionEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
-                $arrPensionEmpleado = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleado'];}))[0];
-                $arrSaludEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
-                $arrSaludEmpleado = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleado'];}))[0];
-                $arrCcf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['cajacompensacion'];}))[0];
-                $arrArl = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['arp'];}))[0];
-                $arrIcbf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['icbf'];}))[0];
-                $arrSena = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
-                $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
-                $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
                 for ($i=0; $i < $total ; $i++) {
                     $det = $detalle[$i];
+                    $arrCont = $det['contabilidad'];
+                    $intTipoConcepto = $arrCont['tipo'];
+                    $intCodigoConcepto = $arrCont['concepto'];
                     $det['cuenta_sector'] ="";
                     if($det['indicador_producto'] != ""){
                         $sector = substr($det['indicador_producto'],0,2);
                         $cuenta = array_values(array_filter($arrSectores,function($e) use($sector){return $e['id_sector'] == $sector;}))[0];
                         $det['cuenta_sector'] = $cuenta['id_cuenta'];
                     }
-                    if($det['ptto_salario'] == "I"){
-                        $det['ptto_salario'] = "IN";
-                        $det['cod_pago'] = $det['inversion'];
-                    }else if($det['ptto_salario'] == "G"){
-                        $det['ptto_salario'] = "GP";
-                        $det['cod_pago'] = $det['comercial'];
-                    }else{
-                        $det['cod_pago'] = $det['funcionamiento'];
-                    }
-                    if($det['ptto_para'] == "I"){
-                        $det['ptto_para'] = "IN";
-                        $det['cod_pago'] = $det['inversion'];
-                    }else if($det['ptto_para'] == "G"){
-                        $det['ptto_para'] = "GP";
-                        $det['cod_pago'] = $det['comercial'];
-                    }else{
-                        $det['cod_pago'] = $det['funcionamiento'];
-                    }
-                    if($det['ptto_pago'] == "I"){
-                        $det['ptto_pago'] = "IN";
-                        $det['cod_pago'] = $det['inversion'];
-                    }else if($det['ptto_pago'] == "G"){
-                        $det['ptto_pago'] = "GP";
-                        $det['cod_pago'] = $det['comercial'];
-                    }else{
-                        $det['cod_pago'] = $det['funcionamiento'];
-                    }
 
                     /********************************Salarios y otros pagos*********************************** */
                     //Salarios
                     if($det['total'] > 0 && $det['tipo_pago'] == "01"){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F" ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
-                            "total"=>$det['total'],
-                            "tipo"=>$det['ptto_salario'],
-                            "cod_pago"=>$tipo,
+                            "total"=>$det['valor_neto'],
+                            "tipo"=>$intTipoConcepto,
+                            "cod_pago"=>$intCodigoConcepto,
                             "detalle"=>$det['nombre_variable']." mes de ".$strMes,
                             "sector"=>$det['cuenta_sector'],
+                            "tipo_egreso"=>1
                         ];
                         array_push($arrCuentas,$data);
                         if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
                     }
                     //Transporte
                     if($det['total'] > 0 && $det['tipo_pago'] == "05"){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
                             "total"=>$det['total'],
-                            "tipo"=>$det['ptto_salario'],
-                            "cod_pago"=>$tipo,
+                            "tipo"=>$intTipoConcepto,
+                            "cod_pago"=>$intCodigoConcepto,
                             "detalle"=>$det['nombre_variable']." mes de ".$strMes,
                             "sector"=>$det['cuenta_sector'],
+                            "tipo_egreso"=>1
                         ];
                         array_push($arrCuentas, $data);
-                        if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
+                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
                     }
                     //Alimentación
                     if($det['total'] > 0 && $det['tipo_pago'] == "04"){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
                             "total"=>$det['total'],
-                            "tipo"=>$det['ptto_salario'],
-                            "cod_pago"=>$tipo,
+                            "tipo"=>$intTipoConcepto,
+                            "cod_pago"=>$intCodigoConcepto,
                             "detalle"=>$det['nombre_variable']." mes de ".$strMes,
                             "sector"=>$det['cuenta_sector'],
+                            "tipo_egreso"=>1
                         ];
                         array_push($arrCuentas, $data);
-                        if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
+                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
                     }
                     //Otros pagos
                     if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
@@ -410,162 +373,163 @@
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
                             "total"=>$det['total'],
-                            "tipo"=>$det['ptto_pago'],
-                            "cod_pago"=>$det['cod_pago'],
+                            "tipo"=>$intTipoConcepto,
+                            "cod_pago"=>$intCodigoConcepto,
                             "detalle"=>$det['nombre_variable']." mes de ".$strMes,
                             "sector"=>$det['cuenta_sector'],
+                            "tipo_egreso"=>1
                         ];
                         array_push($arrCuentas,$data);
-                        if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
+                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
                     }
                     /********************************Seguridad social*********************************** */
                     //Pension empresa
                     if($det['valor_pension_empresa'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $det['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_pension_empresa'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte pensión empleador mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //Pension empleado
                     if($det['valor_pension_empleado'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_pension_empleado'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte pensión empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //Salud empresa
                     if($det['valor_salud_empresa'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_salud_empresa'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte salud empleador mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //Salud empleado
                     if($det['valor_salud_empleado'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $det['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_salud_empleado'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte salud empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     /********************************Parafiscales*********************************** */
                     //CCF
                     if($det['valor_aporte_ccf'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_ccf'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte caja compensación mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //ARL
                     if($det['valor_arl'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_arl'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte ARL mes de ".$strMes,
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //ICBF
                     if($det['valor_aporte_icbf'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_icbf'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte ICBF mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //SENA
                     if($det['valor_aporte_sena'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_sena'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte SENA mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //ESAP
                     if($det['valor_aporte_esap'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte ESAP mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
                     //Institutos
                     if($det['valor_aporte_esap'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
                                 "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$det['cod_pago'],
-                                "tipo"=>$det['ptto_para'],
+                                "cod_pago"=>$intCodigoConcepto,
+                                "tipo"=>$intTipoConcepto,
                                 "detalle"=>"Aporte institutos técnicos mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$intCodigoConcepto,
+                                "tipo_egreso"=>2
                             ]
                         );
                     }
@@ -595,7 +559,8 @@
                         "sector"=>"",
                         "tipo_descuento"=>$desc['tipo_descuento'],
                         "tipo_retencion"=>$tipoRetencion,
-                        "cuenta"=>$cuenta
+                        "cuenta"=>$cuenta,
+                        "tipo_egreso"=>3
                     ]
                 );
             }
