@@ -590,13 +590,8 @@
 		}
 
 		private function insert_items_aux($items, $consecutivo) {
-			$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, nombreSeccionP, centroCosto, cuentaPresu, NombreCuentaP, proyecto, nombreProyecto, nombreProgramatico, fuente, tipoGasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, centroCosto, cuentaPresu, proyecto, fuente, tipoGasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			foreach ($items as $item) {
-				if($item["nombreSeccionP"] == null){
-					$nomseccionp = '';
-				} else {
-					$nomseccionp = $item["nombreSeccionP"];
-				}
 				$data = [
 					$this->vigencia,
 					$consecutivo,
@@ -608,13 +603,9 @@
 					$item["tipoPago"],
 					$item["valor"],
 					$item["seccionPresu"],
-					$nomseccionp,
 					$item["centroCosto"],
 					$item["cuentaPresu"],
-					$item["NombreCuentaP"],
 					$item["proyecto"],
-					$item["nombreProyecto"],
-					$item["nombreProgramatico"],
 					$item["fuente"],
 					$item["tipoGasto"]
 				];
