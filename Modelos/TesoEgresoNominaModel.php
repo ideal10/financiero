@@ -1,5 +1,13 @@
 <?php
     class TesoEgresoNominaModel extends Mysql {
+        private $intInicio;
+        private $intPaginas;
+        private $intPaginaNow;
+        private $strFechaInicial;
+        private $strLiquidacion;
+        private $strBuscar;
+        private $strEstado;
+        private $strFechaFinal;
         private $intConsecutivo;
         private $intIdOrden;
         private $intIdCdp;
@@ -19,7 +27,7 @@
         }
         public function insertEgreso(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intTipoEgreso){
             $this->strFecha = $strFecha;
-            $this->intIdOrden = $arrNomina['nomina'];
+            $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
             $this->strCuentaContable = $arrBanco['cuenta'];
             $this->strCuentaBanco = $arrBanco['cuenta_banco'];
@@ -109,6 +117,86 @@
                     setComprobanteDet($data['cod_pago'],$data['centro_costo'],17,$this->intIdEgreso,$data['total'],$data['documento'],$data['detalle'],$this->intVigencia,2,$data['tipo'],1,$arrConceptos);
                 }
             }
+        }
+        public function selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado){
+            $this->strFechaInicial = $strFechaInicial;
+            $this->strFechaFinal = $strFechaFinal;
+            $this->intPaginas = $intPaginas;
+            $this->intPaginaNow = $intPaginaNow;
+            $this->strBuscar = $strBuscar;
+            $this->strTercero = $strTercero;
+            $this->intConsecutivo = $strCodigo;
+            $this->strEstado = $strEstado;
+            $limit ="";
+            $strTipoEgreso ="";
+            $this->intInicio = ($this->intPaginaNow-1)*$this->intPaginas;
+            if($this->intPaginas != 0){
+                $limit = " LIMIT $this->intInicio,$this->intPaginas";
+            }
+            if($intTipoEgreso == 1){
+                $strTipoEgreso = " AND det.tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
+            }
+            if($this->strBuscar != ""){
+                $this->strBuscar = " AND cab.id_orden = $this->strBuscar";
+            }
+            if ($this->intConsecutivo != ""){
+                $this->intConsecutivo = " AND cab.id_egreso = '$this->intConsecutivo'";
+            }
+             if ($this->strTercero != ""){
+                $this->strTercero = " AND cab.tercero = '$this->strTercero'";
+            }
+
+            $sql = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
+            LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+            WHERE  cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
+            GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC $limit";
+
+            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
+            WHERE  cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
+            GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC";
+
+            $request = $this->select_all($sql);
+            $requestFull = $this->select_all($sqlTotal);
+            $totalRecords = count($requestFull);
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+
+
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total; $i++) {
+                    $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                    $request[$i]['banco'] = getNombreBanco($request[$i]['cuentabanco']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                    $request[$i]['estado'] = getEstado($request[$i]['estado']);
+                }
+                for ($i=0; $i < $totalRecords; $i++) {
+                    $requestFull[$i]['banco'] = getNombreBanco($requestFull[$i]['cuentabanco']);
+                    $requestFull[$i]['nombre'] = getNombreTercero($requestFull[$i]['tercero']);
+                    $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valortotal']);
+                    $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
+                }
+            }
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "full_data"=>$requestFull,
+                "total_records"=>$totalRecords,
+                "estados"=>getFiltroEstados("tesoegresosnomina")
+            );
+            return $arrResponse;
         }
         public function selectLiquidacion(int $intConsecutivo,int $intIdCdp, int $intVigencia){
             $this->intConsecutivo = $intConsecutivo;
@@ -215,24 +303,39 @@
             $request = $this->select($sql)['codigo'];
             return $request;
         }
-        public function selectParametrosNomina(){
-            $sql = "SELECT * FROM humparametrosliquida";
+        public function selectDatos(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
+            if(!empty($request)){
+                $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
+                $arrDetalle = $this->select_all($sqlDet);
+                $request['nombre_banco'] = getNombreBanco($request['cuentabanco']);
+                foreach ($arrDetalle as &$data) {
+                    $data['nombre_tercero'] = getNombreTercero($data['tercero']);
+                    $data['nombre_tipo'] = $this->select("SELECT nombre FROM ccpethumvariables WHERE codigo = '$data[tipo]'")['nombre'];
+                }
+                $request['detalle'] = $arrDetalle;
+            }
             return $request;
         }
-        public function selectVariablesPago(){
-            $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
-            $request = $this->select_all($sql);
+        public function updateAnular(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $request = $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '17' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '17' AND numerotipo = $this->intConsecutivo",[0]);
             return $request;
         }
-        public function selectCuentasSectores(){
-            $sql = "SELECT * FROM ccpet_cuentasectores";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectVariablesPara(){
-            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
-            FROM humparafiscalesccpet_det WHERE estado = 'S'";
+        public function selectConsecutivos(int $intTipoEgreso){
+            $strTipoEgreso ="";
+            if($intTipoEgreso == 1){
+                $strTipoEgreso = " WHERE det.tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
+            }
+            $sql="SELECT cab.id_egreso as id
+            FROM tesoegresosnomina cab
+            INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
+            $strTipoEgreso
+            GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC";
             $request = $this->select_all($sql);
             return $request;
         }

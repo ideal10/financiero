@@ -28,17 +28,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "teso";
                 $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-crear",$data);
+                $this->view->getView($this,"teso-egreso-nomina-empleados-crear",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -47,12 +47,13 @@
         public function verEmpleados($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/".$params],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/".$params."','','');mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -60,7 +61,7 @@
                 $data['modulo'] = "teso";
                 $data['consecutivo'] = $params;
                 $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-ver",$data);
+                $this->view->getView($this,"teso-egreso-nomina-empleados-ver",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -69,19 +70,31 @@
         public function buscarEmpleados(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "teso";
                 $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-buscar",$data);
+                $this->view->getView($this,"teso-egreso-nomina-empleados-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function pdf($params){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "COMPROBANTE EGRESO DE NOMINA";
+                $data['modulo'] = "TESORERÍA";
+                $data['nombre_archivo'] ="comprobante_egreso_nomina_".rand()*1000;
+                $data['data'] = $this->model->selectDatos($params);
+                $this->view->getView($this,"teso-egreso-nomina-pdf-ver",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -127,14 +140,17 @@
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
+                    $intTipoEgreso = intval($_POST['tipo_egreso']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strCodigo = strClean($_POST['codigo']);
-                    $strLiquidacion = strtoupper(replaceChar(strClean($_POST['liquidacion'])));
+                    $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
                     $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
                     $strBuscar = replaceChar(strClean($_POST['buscar']));
+                    $strEstado = strtoupper(strClean($_POST['estado']));
+                    $strLiquidacion = strtoupper(strClean($_POST['liquidacion']));
                     if($strTipo == "buscar"){
-                        //$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$strPlaca,$strTercero,$strCodigo,$strEstado);
+                        $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "nominas"){
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
                         $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
@@ -148,6 +164,26 @@
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getDatos(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $intTipoEgreso = intval($_POST['tipo_egreso']);
+                    $request = $this->model->selectDatos($intId);
+                    if(!empty($request)){
+                        $arrResponse = array(
+                            "status"=>true,
+                            "data"=>$request,
+                            "consecutivos"=>$this->model->selectConsecutivos($intTipoEgreso)
+                        );
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>$this->model->selectConsecutivos($intTipoEgreso)[0]['id']);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
@@ -301,270 +337,30 @@
                 ],
             );
         }
-        public function orderData(array $arrNomina){
-            $strMes = $arrNomina['detalle']['mes'];
-            $detalle = $arrNomina['detalle']['liquidacion'];
-            $detalle = array_values(array_filter($detalle,function($e){return $e['type'] != "total";}));
-            $total = count($detalle);
-            $arrCuentas = [];
-            if($total > 0){
-                $arrSectores = $this->model->selectCuentasSectores();
-                for ($i=0; $i < $total ; $i++) {
-                    $det = $detalle[$i];
-                    $arrCont = $det['contabilidad'];
-                    $intTipoConcepto = $arrCont['tipo'];
-                    $intCodigoConcepto = $arrCont['concepto'];
-                    $det['cuenta_sector'] ="";
-                    if($det['indicador_producto'] != ""){
-                        $sector = substr($det['indicador_producto'],0,2);
-                        $cuenta = array_values(array_filter($arrSectores,function($e) use($sector){return $e['id_sector'] == $sector;}))[0];
-                        $det['cuenta_sector'] = $cuenta['id_cuenta'];
+        public function setAnular(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['id']);
+                    $request = $this->model->selectEdit($intConsecutivo);
+                    if(!empty($request)){
+                        if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
+                            $request = $this->model->updateAnular($intConsecutivo);
+                            if($request>0){
+                                insertAuditoria("teso_auditoria","teso_funciones_id",1,"Anular",$intConsecutivo,"Egreso nomina","teso_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"El egreso se anuló correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No existe el egreso.");
                     }
-
-                    /********************************Salarios y otros pagos*********************************** */
-                    //Salarios
-                    if($det['total'] > 0 && $det['tipo_pago'] == "01"){
-                        $data = [
-                            "centro_costo"=>$det['centro_costo'],
-                            "documento"=>$det['documento'],
-                            "total"=>$det['valor_neto'],
-                            "tipo"=>$intTipoConcepto,
-                            "cod_pago"=>$intCodigoConcepto,
-                            "detalle"=>$det['nombre_variable']." mes de ".$strMes,
-                            "sector"=>$det['cuenta_sector'],
-                            "tipo_egreso"=>1
-                        ];
-                        array_push($arrCuentas,$data);
-                        if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
-                    }
-                    //Transporte
-                    if($det['total'] > 0 && $det['tipo_pago'] == "05"){
-                        $data = [
-                            "centro_costo"=>$det['centro_costo'],
-                            "documento"=>$det['documento'],
-                            "total"=>$det['total'],
-                            "tipo"=>$intTipoConcepto,
-                            "cod_pago"=>$intCodigoConcepto,
-                            "detalle"=>$det['nombre_variable']." mes de ".$strMes,
-                            "sector"=>$det['cuenta_sector'],
-                            "tipo_egreso"=>1
-                        ];
-                        array_push($arrCuentas, $data);
-                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
-                    }
-                    //Alimentación
-                    if($det['total'] > 0 && $det['tipo_pago'] == "04"){
-                        $data = [
-                            "centro_costo"=>$det['centro_costo'],
-                            "documento"=>$det['documento'],
-                            "total"=>$det['total'],
-                            "tipo"=>$intTipoConcepto,
-                            "cod_pago"=>$intCodigoConcepto,
-                            "detalle"=>$det['nombre_variable']." mes de ".$strMes,
-                            "sector"=>$det['cuenta_sector'],
-                            "tipo_egreso"=>1
-                        ];
-                        array_push($arrCuentas, $data);
-                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
-                    }
-                    //Otros pagos
-                    if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
-                        $data = [
-                            "centro_costo"=>$det['centro_costo'],
-                            "documento"=>$det['documento'],
-                            "total"=>$det['total'],
-                            "tipo"=>$intTipoConcepto,
-                            "cod_pago"=>$intCodigoConcepto,
-                            "detalle"=>$det['nombre_variable']." mes de ".$strMes,
-                            "sector"=>$det['cuenta_sector'],
-                            "tipo_egreso"=>1
-                        ];
-                        array_push($arrCuentas,$data);
-                        if(isset($det['descuentos']) && $intTipoEgreso == 3){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes);}
-                    }
-                    /********************************Seguridad social*********************************** */
-                    //Pension empresa
-                    if($det['valor_pension_empresa'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_pension_empresa'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte pensión empleador mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //Pension empleado
-                    if($det['valor_pension_empleado'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_pension_empleado'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte pensión empleado mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //Salud empresa
-                    if($det['valor_salud_empresa'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_salud_empresa'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte salud empleador mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //Salud empleado
-                    if($det['valor_salud_empleado'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_salud_empleado'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte salud empleado mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    /********************************Parafiscales*********************************** */
-                    //CCF
-                    if($det['valor_aporte_ccf'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_aporte_ccf'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte caja compensación mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //ARL
-                    if($det['valor_arl'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_arl'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte ARL mes de ".$strMes,
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //ICBF
-                    if($det['valor_aporte_icbf'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_aporte_icbf'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte ICBF mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //SENA
-                    if($det['valor_aporte_sena'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_aporte_sena'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte SENA mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //ESAP
-                    if($det['valor_aporte_esap'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte ESAP mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
-                    //Institutos
-                    if($det['valor_aporte_esap'] > 0){
-                        array_push($arrCuentas,[
-                                "centro_costo"=>$det['centro_costo'],
-                                "documento"=>$det['documento'],
-                                "total"=>$det['valor_aporte_esap'],
-                                "cod_pago"=>$intCodigoConcepto,
-                                "tipo"=>$intTipoConcepto,
-                                "detalle"=>"Aporte institutos técnicos mes de ".$strMes,
-                                "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$intCodigoConcepto,
-                                "tipo_egreso"=>2
-                            ]
-                        );
-                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
-            return $arrCuentas;
-        }
-        public function setDescuentos($arrData,$arrDescuentos,$det,$strMes){
-            foreach ($arrDescuentos as $desc) {
-                $documento = $det['documento'];
-                $cuenta="";
-                $tipoRetencion = $desc['tipo_retencion'];
-                if($desc['tipo_descuento'] =="DE"){
-                    $arrCuenta = $this->model->selectCuentaDescuento($desc['tipo_retencion']);
-                    $cuenta = $arrCuenta['cuenta'];
-                    $documento = $arrCuenta['beneficiario'];
-                }else{
-                    $tipoRetencion = $this->model->selectCuentaRetencion($tipoRetencion);
-                }
-                array_push($arrData,[
-                        "centro_costo"=>$det['centro_costo'],
-                        "documento"=>$documento,
-                        "total"=>$desc['valor'],
-                        "tipo"=>$det['tipo'],
-                        "cod_pago"=>$det['cod_pago'],
-                        "detalle"=>$desc['descripcion']." mes de ".$strMes,
-                        "sector"=>"",
-                        "tipo_descuento"=>$desc['tipo_descuento'],
-                        "tipo_retencion"=>$tipoRetencion,
-                        "cuenta"=>$cuenta,
-                        "tipo_egreso"=>3
-                    ]
-                );
-            }
-            return $arrData;
+            die();
         }
     }
 ?>

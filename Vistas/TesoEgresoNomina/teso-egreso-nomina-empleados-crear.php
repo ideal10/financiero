@@ -3,6 +3,7 @@
     getModal("modalNominasAprobadas",$data);
     getModal("modalCuentasBancarias",$data);
 ?>
+<input type="hidden" ref="tipoEgreso" value="1">
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="d-flex" :class="selectFormaPago != 'caja' ? 'w-50' : 'w-100'">
