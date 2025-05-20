@@ -893,10 +893,10 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             //************CREACION DEL COMPROBANTE CONTABLE ************************
-            $sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";
+            /* $sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";
             $res = mysqli_query($linkbd, $sqlr);
             $sqlr = "update  comprobante_cab set fecha='$fechaf' where 	numerotipo=$_POST[egreso] and tipo_comp=6";
-            $res = mysqli_query($linkbd, $sqlr);
+            $res = mysqli_query($linkbd, $sqlr); */
 
             if($_POST['numeroCuentaSel'] != ''){
                 $sqlRp = "SELECT id_rp, vigencia FROM tesoordenpago where id_orden=$_POST[orden]";
