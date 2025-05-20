@@ -26,7 +26,7 @@
 
                for ($i=0; $i < count($arrData) ; $i++) { 
                 $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
-                $arrData[$i]['saldoCdp'] = $arrSaldo['saldoCdp'][1];
+                $arrData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
                 $arrData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
                }
                

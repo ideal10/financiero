@@ -220,8 +220,15 @@ EOD;
 			$pdf->MultiCell(20,$height,"$row1[2]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(41,$height,"$".number_format($row1[3], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->Ln();
+
+			$total += $row1[3];
 		}
+
+		$pdf->SetX(15);
+		$pdf->Cell(203,5,"TOTAL",1,0,'C',0,'',0);
+		$pdf->Cell(41,5,"$".number_format($total, 2),1,0,'R',0,'',0);
 	}
+	$pdf->ln();
 	$pdf->ln();
 	$v = $pdf->gety();
 	if($v >= 150){ 

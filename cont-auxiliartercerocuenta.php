@@ -44,7 +44,7 @@
 			function buscatercero(e){if (document.form2.tercero.value!=""){document.form2.bt.value='1';document.form2.submit();}}
 			function excell()
 			{
-				document.form2.action="cont-auxiliartercerocuentaexcel.php";
+				document.form2.action="cont-auxiliartercerocuentaexcel_new.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
 				document.form2.action="";
