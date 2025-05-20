@@ -154,30 +154,27 @@
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
             if ($rowDetalle[4] == '01') {
-                if ($rowDetalle[3] >= 5) {
-
-                    $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
-                    $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
-        
-                    
-                    if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
-        
-                        $saldoDisponible = 0;
-                        $datos = array();
+                $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
+                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
     
-                        $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
-        
-                        $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
-                        $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
-        
-                        array_push($datos, $rowDetalle[0]);
-                        array_push($datos, $rowrp[0]);
-                        array_push($datos, $rowrp[1]);
-                        array_push($datos, $rowrp[2]);
-                        array_push($datos, $saldoDisponible);
-                        array_push($datosCabecera, $datos);
-                    }    
-                }
+                
+                if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
+    
+                    $saldoDisponible = 0;
+                    $datos = array();
+
+                    $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
+    
+                    $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
+                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+    
+                    array_push($datos, $rowDetalle[0]);
+                    array_push($datos, $rowrp[0]);
+                    array_push($datos, $rowrp[1]);
+                    array_push($datos, $rowrp[2]);
+                    array_push($datos, $saldoDisponible);
+                    array_push($datosCabecera, $datos);
+                }    
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
