@@ -44,6 +44,26 @@
                 die();
             }
         }
+        public function crearPlanilla(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                ];
+                $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "teso";
+                $data['js'] = "teso_egreso_nomina.js";
+                $this->view->getView($this,"teso-egreso-nomina-planilla-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function verEmpleados($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
@@ -74,7 +94,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";

@@ -247,12 +247,12 @@
                 vap.gastoscomerc as comercial,
                 det.cc as centro_costo,
                 det.indicador_producto,
-                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-                ELSE t.razonsocial END AS nombre
+                det.tercero_eps,
+                det.tercero_arl,
+                det.tercero_afp,
+                det.tercero_fondo
                 FROM humnomina_det det
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
-                LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE det.id_nom = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sql);
                 $total = count($arrDetalle);
@@ -272,6 +272,11 @@
                         $sqlCont = "SELECT concepto_nom as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$cdpDet[cuentaPresu]' AND estado = 'S'";
                         $det['contabilidad'] = $this->select($sqlCont);
                     }
+                    $det['nombre'] = getNombreTercero($det['documento']);
+                    $det['nombre_eps'] = getNombreTercero($det['tercero_eps']);
+                    $det['nombre_arl'] = getNombreTercero($det['tercero_arl']);
+                    $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
+                    $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;
