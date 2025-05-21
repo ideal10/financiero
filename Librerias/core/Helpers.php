@@ -1863,5 +1863,11 @@
         $request = $con->insert($sqlPtto,$arrValuesPtto);
         return $request;
     }
+    function firmasPdf($intTipo,$strFecha){
+		$con = new Mysql();
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento FROM firmaspdf_det WHERE idfirmas = '$intTipo,' AND estado = 'S' AND fecha < '$strFecha' ORDER BY orden";
+		$request = $con->select_all($sql);
+		return $request;
+	}
 
 ?>
