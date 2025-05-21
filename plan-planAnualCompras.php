@@ -290,7 +290,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="planeacion/paa/js/paa_functions.js"></script>
+		<script type="module" src="planeacion/paa/js/paa_functions.js?v=<?=rand()?>"></script>
 
 	</body>
 </html>
