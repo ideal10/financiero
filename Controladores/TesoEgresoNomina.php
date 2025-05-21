@@ -72,9 +72,8 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
-                    "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
-                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
@@ -95,6 +94,17 @@
                 $data['nombre_archivo'] ="comprobante_egreso_nomina_".rand()*1000;
                 $data['data'] = $this->model->selectDatos($params);
                 $this->view->getView($this,"teso-egreso-nomina-pdf-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function excel(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "PAGO A EMPLEADOS EGRESOS DE NOMINA";
+                $data['modulo'] = "TESORERÍA";
+                $data['nombre_archivo'] ="pago_empleados_egreso_nomina_".rand()*1000;
+                $this->view->getView($this,"teso-egreso-nomina-excel-buscar",$data);
             }else{
                 header("location: ".URL);
                 die();

@@ -52,7 +52,7 @@
             <thead>
                 <tr class="text-center">
                     <th>Código</th>
-                    <th>Nómina</th>
+                    <th>Nómina aprobada</th>
                     <th>CC/NIT</th>
                     <th>Nombre</th>
                     <th>Banco</th>

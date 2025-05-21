@@ -311,6 +311,7 @@
                 $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $request['nombre_banco'] = getNombreBanco($request['cuentabanco']);
+                $request['nombre_tercero'] = getNombreTercero($request['tercero']);
                 foreach ($arrDetalle as &$data) {
                     $data['nombre_tercero'] = getNombreTercero($data['tercero']);
                     $data['nombre_tipo'] = $this->select("SELECT nombre FROM ccpethumvariables WHERE codigo = '$data[tipo]'")['nombre'];

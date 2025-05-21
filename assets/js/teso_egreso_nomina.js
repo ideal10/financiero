@@ -265,5 +265,23 @@ var app = new Vue({
             }
             window.location.href=base_url+"/TesoEgresoNomina/verEmpleados/"+id;
         },
+        exportData:function(type){
+            let urlExport =base_url+"/TesoEgresoNomina/excel";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data",JSON.stringify(this.arrExportData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
 })
