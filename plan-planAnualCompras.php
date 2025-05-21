@@ -76,7 +76,7 @@
                 <div class="bg-white">
                     <div>
                         <h2 class="titulos m-0">Crea plan anual de adquisición</h2>
-                        
+
                         <div>
                             <div class="d-flex">
                                 <div class="form-control w-50">
@@ -93,7 +93,10 @@
                                     <label class="form-label m-0" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
                                     <input type="number" v-model="duracion" class="text-center">
                                 </div>
-
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Duración (Días)<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="number" v-model="dias" class="text-center">
+                                </div>
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modalidad<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codModalidad">
@@ -185,8 +188,8 @@
                                 <button type="button" @click="addProducto()" class="btn btn-primary">Agregar</button>
                             </div>
                         </div>
-                    </div>         
-                    
+                    </div>
+
                     <div class="table-responsive" style="height: 30%;">
                         <table class="table table-hover fw-normal">
                             <thead>
@@ -262,7 +265,7 @@
                                             <input type="search" v-model="txtSearch" @keyup="searchData('modalProductos')" placeholder="Busca código o nombre">
                                         </div>
                                     </div>
-                                    
+
                                     <table class="table table-hover fw-normal">
                                         <thead>
                                             <tr>

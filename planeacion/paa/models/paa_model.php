@@ -76,7 +76,7 @@
 
         public function get_data_edit($id) {
             $productos = [];
-            $sql = "SELECT fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, contacto_respon, codplan FROM contraplancompras WHERE id = $id";
+            $sql = "SELECT fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest,dias, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, contacto_respon, codplan FROM contraplancompras WHERE id = $id";
             $data = $this->select($sql);
             $arrProductos = explode("-", $data["codigosunspsc"]);
             foreach ($arrProductos as $product) {
@@ -88,6 +88,7 @@
                 "fechaCreacion" => $data["fecharegistro"],
                 "fechaInicio" => $data["fechaestinicio"],
                 "duracion" => $data["duracionest"],
+                "dias" => $data["dias"],
                 "modalidad" => $data["modalidad"],
                 "fuente" => $data["fuente"],
                 "descripcion" => $data["descripcion"],
@@ -109,10 +110,10 @@
             $vigencia = getVigenciaUsuario($cedula);
             $codplan = $this->search_consec_paa($vigencia);
 
-            $sql = "INSERT INTO contraplancompras (codplan, vigencia, fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, estado, contacto_respon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO contraplancompras (codplan, vigencia, fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, estado, contacto_respon,dias) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $data_insert = [
-                $codplan, $vigencia, "$data[fechaCreacion]", "$cedula", "$data[codigos]", "$data[descripcion]", "$data[fechaInicio]", $data["duracion"], $data["modalidad"], $data["fuente"], $data["valorEstimado"], $data["valorVigencia"], "$data[vigenciaFuturas]", "$data[statusVigFuturas]", "S", "$data[responsable]"
+                $codplan, $vigencia, "$data[fechaCreacion]", "$cedula", "$data[codigos]", "$data[descripcion]", "$data[fechaInicio]", $data["duracion"], $data["modalidad"], $data["fuente"], $data["valorEstimado"], $data["valorVigencia"], "$data[vigenciaFuturas]", "$data[statusVigFuturas]", "S", "$data[responsable]","$data[dias]"
             ];
 
             $resp = $this->insert($sql, $data_insert);
@@ -120,14 +121,14 @@
         }
         /* Update data */
         public function update_paa(array $data, int $id) {
-            $sql = "UPDATE contraplancompras SET fecharegistro = ?, codigosunspsc = ?, descripcion = ?, fechaestinicio = ?, duracionest = ?, modalidad = ?, fuente = ?, valortotalest = ?, valorestvigactual = ?, requierevigfut = ?, estadovigfut = ?, contacto_respon = ? WHERE id = $id";
+            $sql = "UPDATE contraplancompras SET fecharegistro = ?, codigosunspsc = ?, descripcion = ?, fechaestinicio = ?, duracionest = ?, modalidad = ?, fuente = ?, valortotalest = ?, valorestvigactual = ?, requierevigfut = ?, estadovigfut = ?, contacto_respon = ?, dias=? WHERE id = $id";
             $data_update = [
-                "$data[fechaCreacion]", "$data[codigos]", "$data[descripcion]", "$data[fechaInicio]", $data["duracion"], $data["modalidad"], $data["fuente"], $data["valorEstimado"], $data["valorVigencia"], "$data[vigenciaFuturas]", "$data[statusVigFuturas]", "$data[responsable]"
+                "$data[fechaCreacion]", "$data[codigos]", "$data[descripcion]", "$data[fechaInicio]", $data["duracion"], $data["modalidad"], $data["fuente"], $data["valorEstimado"], $data["valorVigencia"], "$data[vigenciaFuturas]", "$data[statusVigFuturas]", "$data[responsable]","$data[dias]"
             ];
             $resp = $this->update($sql, $data_update);
             return $resp;
         }
         /* Delate data */
-       
+
     }
 ?>
