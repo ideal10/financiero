@@ -3,7 +3,7 @@
     getModal("modalNominasAprobadas",$data);
     getModal("modalCuentasBancarias",$data);
 ?>
-<input type="hidden" ref="tipoEgreso" value="1">
+<input type="hidden" ref="tipoEgreso" value="2">
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="d-flex" :class="selectFormaPago != 'caja' ? 'w-50' : 'w-100'">
@@ -73,11 +73,11 @@
         <tbody>
             <tr :class="[data.type=='total' ? 'bg-secondary' : '']" v-for="(data,index) in objNomina.detalle.liquidacion">
                 <td v-if="data.type!='total'">{{data.nombre}}</td>
-                <td v-if="data.type!='total'">{{data.documento}}</td>
-                <td v-if="data.type!='total'">{{data.nombre_tercero}}</td>
+                <td v-if="data.type!='total'">{{data.documento_entidad}}</td>
+                <td v-if="data.type!='total'">{{data.nombre_entidad}}</td>
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="3">Total</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total)}}</td>
                 <td>
                     <div  v-if="data.type=='total'" class="d-flex align-items-center justify-center ">
                         <label :for="'labelCheckName'+index" class="form-switch">
