@@ -128,6 +128,28 @@
             }
             die();
         }
+
+        /* editar */
+        public function updateSolicitud() {
+            if (!empty($_SESSION)) {
+                $dataCab = [
+                    "fechaSolicitud" => $_POST["fechaSolicitud"],
+                    "fechaVencimiento" => $_POST["fechaVencimiento"],
+                    "id" => $_POST["id"],
+                    "objeto" => strClean(replaceChar($_POST["objeto"]))
+                ];
+                $resp = $this->update_cab($dataCab);
+                if ($resp > 0) {
+                    /* $detalles = json_decode($_POST['detalles'],true);
+                    $this->create_det($resp, $detalles); */
+                    $arrResponse = array("status" => true, "msg" => "Actualizado exitoso", "id" => $resp);
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error en actualizacion");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
@@ -184,7 +206,9 @@
             $obj->saldo();
         } else if ($accion == "save") {
             $obj->save();
-        } else if ($accion == "getSearch") {
+        } else if ($accion == "update") {
+            $obj->updateSolicitud();
+        }else if ($accion == "getSearch") {
             $obj->getSearch();
         } else if ($accion == "anula") {
             $obj->anula();

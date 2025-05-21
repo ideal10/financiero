@@ -19,6 +19,7 @@
                 PAA.descripcion,
                 PAA.fechaestinicio AS fecha,
                 PAA.duracionest AS duracion_estimada,
+                PAA.dias,
                 M.nombre AS nombre_modalidad,
                 F.nombre AS nombre_fuente,
                 PAA.valortotalest AS valor_estimado,
@@ -58,7 +59,7 @@
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
-    
+
     if($_POST){
         $obj = new buscaPaa();
         $accion = $_POST["action"];

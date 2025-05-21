@@ -818,6 +818,51 @@ var app = new Vue({
             });
         },
 
+        /* Metodos para guardar o actualizar información */
+        async update() {
+            /* validacion cabecera */
+            /* if (this.fechaSolicitud < this.fechaMax) {
+                Swal.fire("Atención!","La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada","warning");
+                return false;
+            } */
+
+            const formData = new FormData();
+            formData.append("action","update");
+            formData.append("id",this.id);
+            formData.append("fechaSolicitud",this.fechaSolicitud);
+            formData.append("fechaVencimiento",this.fechaVencimiento);
+            formData.append("objeto",this.objeto);
+
+            Swal.fire({
+                title:"¿Estás segur@ de actualizar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, actualizar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.reload();
+                                window.location.href="plan-visualizarSolicitudCdp"+'?id='+objData.id;
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
         async anulaSolicitud(id, index) {
             const formData = new FormData();
             formData.append("action","anula");

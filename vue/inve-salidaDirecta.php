@@ -44,10 +44,27 @@
 
             array_push($sectores, $rowSectores);
         }
+
+        $sqlDependencias = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S' ORDER BY codarea ASC";
+        $rowDependencias = mysqli_fetch_all(mysqli_query($linkbd, $sqlDependencias), MYSQLI_ASSOC);
     
         $out['bodegas'] = $bodegas;
         $out['centroCostos'] = $centroCostos;
         $out['sectores'] = $sectores;
+        $out["dependencias"] = $rowDependencias;
+    }
+
+    if ($action == "searchTercero") {
+        $documento = $_GET["documento"];
+        $nombreTercero = buscatercero($documento);
+
+        if ($nombreTercero != "") {
+            $arrData = ["status" => true, "nombre" => $nombreTercero];       
+        } else {
+            $arrData = ["status" => false, "msg" => "Tercero no ha sido creado aún"];       
+        }
+
+        $out["tercero"] = $arrData;
     }
 
     if ($action == 'consecutivo') {
@@ -460,9 +477,11 @@
             $descripcion = $_POST['descripcion'];
             $totalSalida = $_POST['totalSalida'];
             $bodega = $_POST['bodega'];
+            $terceroDestino = $_POST["tercero"];
+            $codDependencia = $_POST["cod_dependencia"];
 
             //var_dump($_POST['detalles']);
-            $sqlInventarioCabecera = "INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc) VALUES ('$consecutivo', '$fecha', '$tipoMovimiento', '06', $totalSalida, '$usuario', 'S', '$descripcion', '$bodega', '$bodega', '$vigencia')";
+            $sqlInventarioCabecera = "INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc, tercero, cod_dependencia) VALUES ('$consecutivo', '$fecha', '$tipoMovimiento', '06', $totalSalida, '$usuario', 'S', '$descripcion', '$bodega', '$bodega', '$vigencia', '$terceroDestino', '$codDependencia')";
             mysqli_query($linkbd, $sqlInventarioCabecera);        
 
             $sqlCabeceraContabilidad = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $totalSalida, $totalSalida, $totalSalida, 0, '1')";

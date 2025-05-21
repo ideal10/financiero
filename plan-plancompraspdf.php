@@ -9,7 +9,7 @@
     class RegistroExportController {
         public function exportPdf(){
             if(!empty($_SESSION)){
-                $con = new Mysql();            
+                $con = new Mysql();
 				$data = json_decode($_POST['data'],true);
 
 				$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -50,7 +50,7 @@
 				$pdf->ln();
 				$pdf->SetFillColor(245,245,245);
 				$pdf->SetFont('helvetica','',8);
-		
+
 				foreach ($data as $d) {
 					$height = $pdf->getNumLines($d['descripcion']) * 8;
 
@@ -59,19 +59,19 @@
 					$pdf->MultiCell(12,$height,$d["codigo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(40,$height,$d["descripcion"],"LRBT",'J',true,0,'','',true,0,false,true,0,'T',true);
 					$pdf->MultiCell(17,$height,$d["fecha"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(15,$height,"$d[duracion_estimada] Meses","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(15,$height,"$d[duracion_estimada] Meses y $d[dias] dias","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(20,$height,$d["nombre_modalidad"],"LRBT",'J',true,0,'','',true,0,false,true,0,'T',true);
 					$pdf->MultiCell(18,$height,$d["nombre_fuente"],"LRBT",'J',true,0,'','',true,0,false,true,0,'T',true);
 					$pdf->MultiCell(21,$height,"$".number_format($d["valor_estimado"], 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(21,$height,"$".number_format($d["valor_vigencia"], 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(26,$height,$d["contacto_respon"],"LRBT",'J',true,1,'','',true,0,false,true,0,'T',true);
-		
+
 					$getY = $pdf->getY();
 					if ($getY > 240) {
 						$pdf->AddPage();
 					}
 				}
-				
+
 				$strFile = 'plan_anual_adquisiciones';
 				$pdf->Output($strFile.'.pdf', 'I');
             }
@@ -110,7 +110,7 @@
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
-           
+
 			//**********************************************************
             if(ESTADO=="N"){
                 $img_file = "../../../assets/img/anulado.png";

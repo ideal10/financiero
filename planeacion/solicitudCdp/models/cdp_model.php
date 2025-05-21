@@ -336,6 +336,25 @@
             return $resp;
         }
 
+        /* Update data */
+        public function update_cab($data) {
+
+            $vigencia = explode("-", $data["fechaSolicitud"]);
+
+            $sql = "UPDATE plan_solicitud_cdp SET fecha_solicitud = ?, fecha_vencimiento = ?, objeto = ? WHERE id = ?";
+            $values = [
+                $data["fechaSolicitud"],
+                $data["fechaVencimiento"],
+                $data["objeto"],
+                $data["id"]
+            ];
+            $resp = $this->update($sql, $values);
+           
+
+            $this->create_auditoria("Update", $data["id"]);
+            return $data["id"];
+        }
+
         public function create_det($id, $data){
             $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, 
             cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
