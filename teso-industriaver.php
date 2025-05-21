@@ -24,6 +24,8 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
@@ -108,7 +110,59 @@
 			function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3){
 				var numdocar = document.getElementById('idcomp').value;
 				location.href = "teso-buscaindustria.php?idrecaudo="+numdocar+"&scrtop="+scrtop+"&totreg=1&altura=432&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3;
-			}	
+			}
+            
+            function guardar(){
+				if (document.form2.fecha.value!='' && document.form2.tercero.value!=''){
+					//if (document.form2.id16.value!='' && document.form2.id16.value!=0)
+					if(1==1){
+						Swal.fire({
+							icon: 'question',
+							title: '¿Esta Seguro de actualizar?',
+							showDenyButton: true,
+							confirmButtonText: 'Actualizar',
+							confirmButtonColor: '#01CC42',
+							denyButtonText: 'Cancelar',
+							denyButtonColor: '#FF121A',
+						}).then(
+							(result) => {
+								if (result.isConfirmed){
+									document.form2.oculto.value = "2";
+									document.form2.submit();
+								}else if (result.isDenied){
+									Swal.fire({
+										icon: 'info',
+										title: 'No se guardo',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								}
+							}
+						)
+					}else {
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'Faltan diligenciar los datos de la Base Gravable',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
+					}
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan datos para completar el registro',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
+					document.form2.fecha.focus();
+					document.form2.fecha.select();
+				}
+			}
 		</script>
 	</head>
 	<body>
@@ -124,7 +178,7 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-industria.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
 					<a class="mgbt" onClick="location.href='teso-buscaindustria.php'"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
@@ -777,6 +831,23 @@
 						<td>Son:</td>
 						<td colspan='7'>".$_POST['letras']."</td>
 					</tr>";
+
+                    if($_POST['oculto'] == 2){
+                        $sqlr = "UPDATE tesoindustria SET tipoIngreso = '".$_POST['tipo_impuesto']."' WHERE id_industria = '".$_POST['idcomp']."'";
+                        mysqli_query($linkbd, $sqlr);
+
+                        echo "<script>
+                                document.form2.oculto.value = 1;
+                                swal.fire({
+                                    type: 'success',
+                                    title: 'Impuesto Actualizado',
+                                    showConfirmButton: true,
+                                    confirmButtonText: 'Continuar',
+							        confirmButtonColor: '#FF121A',
+                                    timer: 1500
+                                })
+                            </script>";
+                    }
 				?> 
 			</table>	
 			<div id="bgventanamodal2">
