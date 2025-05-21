@@ -177,15 +177,16 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
-	$sql_paa = "SELECT paa.duracionest, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa 
-	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad 
+	$sql_paa = "SELECT paa.duracionest,paa.dias, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa
+	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
 	$row_paa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_paa));
 	$nombreModalidad = $row_paa["nombre_modalidad"];
 	$nombreFuente = $row_paa["nombre_fuente"];
-	$codMes = $año = date("m", strtotime($row_paa["fecharegistro"])); 
+	$codMes = $año = date("m", strtotime($row_paa["fecharegistro"]));
 	$duracionEstimada = $row_paa["duracionest"];
+    $dias = $row_paa["dias"];
 	$responsable = strtoupper($row_paa["contacto_respon"]);
 	$valorEstimado = $row_paa["valor_estimado"];
 	$descripcion = $row_paa["descripcion"];
@@ -224,7 +225,7 @@
 	$pdf->MultiCell(25,8,"MES A CONTRATAR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(20,8,$nombreMes,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(25,8,"DURACIÓN ESTIMADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-	$pdf->MultiCell(15,8,$duracionEstimada,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(15,8,"$duracionEstimada meses y $dias dias","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(30,8,"RESPONSABLE:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(75,8,$responsable,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
@@ -256,7 +257,7 @@
 		$row_unspsc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_unspsc));
 
 		$height = $pdf->getNumLines($row_unspsc["nombre"])*5;
-			
+
 		$pdf->MultiCell(25,$height,$key+1,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(45,$height,$codigo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(120,$height,strtoupper(replaceChar($row_unspsc["nombre"])),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
