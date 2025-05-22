@@ -246,24 +246,25 @@
 	$pdf->SetFont('helvetica','',8);
 	$pdf->SetFillColor(255,255,255);
 	$fill = true;
-
 	foreach ($arr_codigos as $key => $codigo) {
-		$getY = $pdf->getY();
+        $getY = $pdf->getY();
 		if ($getY > 220) {
-			$pdf->AddPage();
+            $pdf->AddPage();
 		}
 
-		$sql_unspsc = "SELECT nombre FROM productospaa WHERE codigo = $codigo";
+		$sql_unspsc = "SELECT  nombre FROM productospaa WHERE codigo = $codigo";
 		$row_unspsc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_unspsc));
-
-		$height = $pdf->getNumLines($row_unspsc["nombre"])*5;
+        $strNombre = $row_unspsc['nombre'];
+        $strNombre = $strNombre != "" ? strtoupper(replaceChar($row_unspsc["nombre"])) :$strNombre;
+		$height = $pdf->getNumLines($strNombre)*5;
 
 		$pdf->MultiCell(25,$height,$key+1,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(45,$height,$codigo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(120,$height,strtoupper(replaceChar($row_unspsc["nombre"])),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(120,$height,$strNombre,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 		$fill = !$fill;
 	}
+
 
     $pdf->ln();
     $pdf->ln();
