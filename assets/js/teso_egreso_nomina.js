@@ -5,6 +5,7 @@ var app = new Vue({
             isLoading:false,
             isModalNominasAprobadas:false,
             isModalCuentasBancarias:false,
+            isModalTercero:false,
 
             //Paginación
             intPagina:1,
@@ -48,7 +49,13 @@ var app = new Vue({
                 medio_pago:"",
                 detalle:[],
             },
+            objRutas:{
+                1:base_url+"/TesoEgresoNomina/verEmpleados/1/",
+                2:base_url+"/TesoEgresoNomina/verPlanilla/2/",
+                3:base_url+"/TesoEgresoNomina/verDescuentos/3/",
+            },
             objBanco:{cuenta_banco:"",nombre:""},
+            objTercero:{cedulanit:"",nombre:""},
             intValorTotal:0,
             intTipoEgreso:1,
             strTransferencia:"",
@@ -77,7 +84,10 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                 return false;
             }
-
+            if(this.intTipoEgreso != 1 && this.objTercero.cedulanit == "" ){
+                Swal.fire("Atención!","Debe seleccionar el tercero","warning");
+                return false;
+            }
             let arrData = this.objNomina.detalle.liquidacion.filter(e=>e.selected==1);
             if(arrData.length == 0){
                 Swal.fire("Atención!","Debe pagar al menos un tercero","warning");
@@ -98,6 +108,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("banco",JSON.stringify(app.objBanco));
                     formData.append("nomina",JSON.stringify(app.objNomina));
+                    formData.append("tercero",app.objTercero.cedulanit);
                     formData.append("fecha",app.strFecha);
                     formData.append("forma_pago",app.selectFormaPago);
                     formData.append("medio_pago",app.selectMedioPago);
@@ -105,22 +116,22 @@ var app = new Vue({
                     formData.append("consecutivo",app.intConsecutivo);
                     formData.append("total",app.intValorTotal);
                     formData.append("tipo_egreso",app.intTipoEgreso);
-                    //app.isLoading = true;
+                    app.isLoading = true;
                     const response = await fetch(base_url+"/TesoEgresoNomina/setEgreso",{method:"POST",body:formData});
                     const objData = await response.json();
-                    /*app.isLoading = false;
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/ModuloPlantilla/ver/1';
+                                window.location.href=app.objRutas[app.intTipoEgreso]+objData.id;
                             },1500);
                         }else{
-                            app.getEdit();
+                            app.getDatos();
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
-                    }*/
+                    }
                 }
             });
         },
@@ -156,6 +167,8 @@ var app = new Vue({
                 this.getTotales();
             }else if(tipoBusqueda == "bancos" && inputBusqueda != ""){
                 this.objBanco = this.arrData.length > 0 ? this.arrData[0] : {cuenta_banco:"",nombre:""};
+            }else if(tipoBusqueda == "terceros" && inputBusqueda != ""){
+                this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {cedulanit:"",nombre:""};
             }
             this.getBotones();
         },
@@ -175,7 +188,7 @@ var app = new Vue({
                 this.selectFormaPago = this.objEgreso.pago;
                 this.selectMedioPago = this.objEgreso.medio_pago;
             }else{
-                window.location.href=base_url+"/TesoEgresoNomina/verEmpleados/"+objData.consecutivo;
+                window.location.href=this.objRutas[this.intTipoEgreso]+objData.consecutivo;
             }
         },
         getBotones:function(){
@@ -192,6 +205,9 @@ var app = new Vue({
             }else if(type=="bancos"){
                 this.objBanco = data;
                 this.isModalCuentasBancarias = false;
+            }else if(type=="tercero"){
+                this.objTercero = data;
+                this.isModalTercero = false;
             }
         },
         formatMoney:function(valor){
@@ -223,7 +239,7 @@ var app = new Vue({
             this.intValorTotal = 0;
             this.objNomina.detalle.liquidacion.forEach(e => {
                 if(e.selected && e.type =='total'){
-                    this.intValorTotal += parseFloat(e.total.total_neto);
+                    this.intValorTotal += parseFloat(e.total_neto);
                 }
             });
         },
@@ -258,12 +274,13 @@ var app = new Vue({
         nextItem:function(type){
             let id = this.intConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            console
             if(type=="next" && app.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/TesoEgresoNomina/verEmpleados/"+id;
+            window.location.href=this.objRutas[this.intTipoEgreso]+id;
         },
         exportData:function(type){
             let urlExport =base_url+"/TesoEgresoNomina/excel";

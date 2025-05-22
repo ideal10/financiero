@@ -77,7 +77,7 @@
                 <td v-if="data.type!='total'">{{data.nombre_tercero}}</td>
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="3">Total</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total_neto)}}</td>
                 <td>
                     <div  v-if="data.type=='total'" class="d-flex align-items-center justify-center ">
                         <label :for="'labelCheckName'+index" class="form-switch">

@@ -66,22 +66,51 @@
         }
         public function verEmpleados($params){
             if(!empty($_SESSION)){
+                $arrParams = explode(",",$params);
+                $intTipoEgreso = $arrParams[0];
+                $intId = $arrParams[1];
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
                     "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/".$params],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/".$params."','','');mypop.focus();"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "teso";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $intId;
                 $data['js'] = "teso_egreso_nomina.js";
                 $this->view->getView($this,"teso-egreso-nomina-empleados-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function verPlanilla($params){
+            if(!empty($_SESSION)){
+                $arrParams = explode(",",$params);
+                $intTipoEgreso = $arrParams[0];
+                $intId = $arrParams[1];
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                ];
+                $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "teso";
+                $data['consecutivo'] = $intId;
+                $data['js'] = "teso_egreso_nomina.js";
+                $this->view->getView($this,"teso-egreso-nomina-planilla-ver",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -107,12 +136,36 @@
                 die();
             }
         }
+        public function buscarPlanilla(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "teso";
+                $data['js'] = "teso_egreso_nomina.js";
+                $this->view->getView($this,"teso-egreso-nomina-planilla-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function pdf($params){
             if(!empty($_SESSION)){
+                $arrParams = explode(",",$params);
+                $intTipoEgreso = $arrParams[0];
+                $intId = $arrParams[1];
+                $data['tipo_egreso'] = $intTipoEgreso;
                 $data['titulo_pagina'] = "COMPROBANTE EGRESO DE NOMINA";
                 $data['modulo'] = "TESORERÍA";
                 $data['nombre_archivo'] ="comprobante_egreso_nomina_".rand()*1000;
-                $data['data'] = $this->model->selectDatos($params);
+                $data['data'] = $this->model->selectDatos($intId,$intTipoEgreso);
                 $this->view->getView($this,"teso-egreso-nomina-pdf-ver",$data);
             }else{
                 header("location: ".URL);
@@ -121,9 +174,9 @@
         }
         public function excel(){
             if(!empty($_SESSION)){
-                $data['titulo_pagina'] = "PAGO A EMPLEADOS EGRESOS DE NOMINA";
+                $data['titulo_pagina'] = "EGRESOS DE NOMINA";
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] ="pago_empleados_egreso_nomina_".rand()*1000;
+                $data['nombre_archivo'] ="egresos_nomina_".rand()*1000;
                 $this->view->getView($this,"teso-egreso-nomina-excel-buscar",$data);
             }else{
                 header("location: ".URL);
@@ -139,7 +192,10 @@
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios");
                     }else if(empty($arrNomina['detalle']['liquidacion'])){
                         $arrResponse = array("status"=>false,"msg"=>"Debe pagar al menos un tercero");
+                    }else if($_POST['tipo_egreso'] != 1 && empty($_POST['tercero'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar el tercero");
                     }else{
+                        $arrNomina['tercero'] = strClean($_POST['tercero']);
                         $strFecha = strClean($_POST['fecha']);
                         $strFormaPago = strtolower(strClean($_POST['forma_pago']));
                         $strMedioPago = strtolower(strClean($_POST['medio_pago']));
@@ -152,7 +208,7 @@
                         if($request > 0){
                             $requestComp = setComprobanteCab($request,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
                             if($requestComp > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Error al guardar en contabilidad.");
                             }
@@ -182,16 +238,19 @@
                     if($strTipo == "buscar"){
                         $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "nominas"){
+                        $arrConfig = configBasica();
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
                         $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
                         $arrData = $request['data'];
                         $total = count($arrData);
                         for ($i=0; $i < $total ; $i++) {
-                            $arrData[$i]['detalle'] = $this->getLiquidacion($arrData[$i],$intTipoEgreso);
+                            $arrData[$i]['detalle'] = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
                         }
                         $request['data'] = $arrData;
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
+                    }else if($strTipo == "terceros"){
+                        $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                     }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
@@ -203,7 +262,7 @@
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $intTipoEgreso = intval($_POST['tipo_egreso']);
-                    $request = $this->model->selectDatos($intId);
+                    $request = $this->model->selectDatos($intId,$intTipoEgreso);
                     if(!empty($request)){
                         $arrResponse = array(
                             "status"=>true,
@@ -218,30 +277,18 @@
             }
             die();
         }
-        public function getLiquidacion(array $arrNomina,int $intTipoEgreso){
+        public function getLiquidacion(array $arrNomina,int $intTipoEgreso,array $arrConfig){
             $intId = $arrNomina['nomina'];
             $intIdCdp = $arrNomina['cdp'];
             $intVigencia = $arrNomina['vigencia'];
             $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intVigencia);
             $arrLiquidacion = [];
-            $arrPlanilla = [];
             $arrDet = $request['detalle'];
             $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
             foreach ($arrTerceros as $tercero) {
                 $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
                 $totalValor = 0;
                 $totalNeto = 0;
-                $totalSaludEmpleado = 0;
-                $totalSaludEmpresa = 0;
-                $totalPensionEmpleado = 0;
-                $totalPensionEmpresa = 0;
-                $totalFondoSolidario = 0;
-                $totalArl = 0;
-                $totalAporteCcf=0;
-                $totalAporteSena = 0;
-                $totalAporteIcbf = 0;
-                $totalAporteInst = 0;
-                $totalAporteEsap = 0;
                 foreach ($detalle as $det) {
                     if($intTipoEgreso == 1){
                         $totalNeto += $det['valor_neto'];
@@ -252,24 +299,13 @@
                         $det['nombre'] = $det['descripcion'];
                         array_push($arrLiquidacion,$det);
                     }else if($intTipoEgreso == 2){
-                        $totalSaludEmpleado +=$det['valor_salud_empleado'];
-                        $totalSaludEmpresa +=$det['valor_salud_empresa'];
-                        $totalPensionEmpleado +=$det['valor_pension_empleado'];
-                        $totalPensionEmpresa +=$det['valor_pension_empleado'];
-                        $totalFondoSolidario +=$det['valor_fondo'];
-                        $totalArl+=$det['valor_arl'];
-                        $totalAporteCcf+=$det['valor_aporte_ccf'];
-                        $totalAporteEsap+=$det['valor_aporte_esap'];
-                        $totalAporteIcbf+=$det['valor_aporte_icbf'];
-                        $totalAporteInst+=$det['valor_aporte_inst'];
-                        $totalAporteSena+=$det['valor_aporte_sena'];
                         $det['selected'] = 1;
                         $det['type']="det";
                         //Salud empleado
                         if($det['valor_salud_empleado'] > 0){
                             $det['nombre_entidad'] = $det['nombre_eps'];
                             $det['documento_entidad'] = $det['tercero_eps'];
-                            $det['nombre'] = "SALUD EMPLEADO";
+                            $det['nombre_tipo'] = "SALUD EMPLEADO";
                             $det['tipo_pago'] = "SE";
                             $det['valor_neto'] = $det['valor_salud_empleado'];
                             array_push($arrLiquidacion,$det);
@@ -279,7 +315,7 @@
                         if($det['valor_salud_empresa']){
                             $det['nombre_entidad'] = $det['nombre_eps'];
                             $det['documento_entidad'] = $det['tercero_eps'];
-                            $det['nombre'] = "SALUD EMPRESA";
+                            $det['nombre_tipo'] = "SALUD EMPRESA";
                             $det['tipo_pago'] = "SR";
                             $det['valor_neto'] = $det['valor_salud_empresa'];
                             array_push($arrLiquidacion,$det);
@@ -289,7 +325,7 @@
                         if($det['valor_pension_empleado'] > 0){
                             $det['nombre_entidad'] = $det['nombre_afp'];
                             $det['documento_entidad'] = $det['tercero_afp'];
-                            $det['nombre'] = "PENSION EMPLEADO";
+                            $det['nombre_tipo'] = "PENSION EMPLEADO";
                             $det['tipo_pago'] = "PE";
                             $det['valor_neto'] = $det['valor_pension_empleado'];
                             array_push($arrLiquidacion,$det);
@@ -299,19 +335,9 @@
                         if($det['valor_pension_empresa']){
                             $det['nombre_entidad'] = $det['nombre_afp'];
                             $det['documento_entidad'] = $det['tercero_afp'];
-                            $det['nombre'] = "PENSION EMPRESA";
+                            $det['nombre_tipo'] = "PENSION EMPRESA";
                             $det['tipo_pago'] = "PR";
                             $det['valor_neto'] = $det['valor_pension_empresa'];
-                            array_push($arrLiquidacion,$det);
-                        }
-
-                        //ARL
-                        if($det['valor_arl']){
-                            $det['nombre_entidad'] = $det['nombre_arl'];
-                            $det['documento_entidad'] = $det['tercero_arl'];
-                            $det['nombre'] = "ARL";
-                            $det['tipo_pago'] = "F";
-                            $det['valor_neto'] = $det['valor_arl'];
                             array_push($arrLiquidacion,$det);
                         }
 
@@ -319,53 +345,63 @@
                         if($det['valor_salud_empresa']){
                             $det['nombre_entidad'] = $det['nombre_fondo'];
                             $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "FONDO DE SOLIDARIDAD";
-                            $det['tipo_pago'] = "F";
+                            $det['nombre_tipo'] = "FONDO DE SOLIDARIDAD";
+                            $det['tipo_pago'] = "FS";
                             $det['valor_neto'] = $det['valor_pension_empresa'];
+                            array_push($arrLiquidacion,$det);
+                        }
+
+                        //ARL
+                        if($det['valor_arl']){
+                            $det['nombre_entidad'] = $arrConfig['arl_nombre'];
+                            $det['documento_entidad'] = $arrConfig['arl_doc'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
+                            $det['tipo_pago'] = "F";
+                            $det['valor_neto'] = $det['valor_arl'];
                             array_push($arrLiquidacion,$det);
                         }
 
                         //SENA
                         if($det['valor_aporte_sena']){
-                            $det['nombre_entidad'] = $det['nombre_fondo'];
-                            $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "APORTE SENA";
+                            $det['nombre_entidad'] = $arrConfig['sena_nombre'];
+                            $det['documento_entidad'] = $arrConfig['sena_doc'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
                             $det['tipo_pago'] = "F";
                             $det['valor_neto'] = $det['valor_aporte_sena'];
                             array_push($arrLiquidacion,$det);
                         }
                         //CCF
                         if($det['valor_aporte_ccf']){
-                            $det['nombre_entidad'] = $det['nombre_fondo'];
-                            $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "APORTE CCF";
+                            $det['nombre_entidad'] = $arrConfig['cajac_nombre'];
+                            $det['documento_entidad'] = $arrConfig['cajac_doc'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
                             $det['tipo_pago'] = "F";
                             $det['valor_neto'] = $det['valor_aporte_ccf'];
                             array_push($arrLiquidacion,$det);
                         }
                         //ICBF
                         if($det['valor_aporte_icbf']){
-                            $det['nombre_entidad'] = $det['nombre_fondo'];
-                            $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "APORTE ICBF";
+                            $det['nombre_entidad'] = $arrConfig['icbf_nombre'];
+                            $det['documento_entidad'] = $arrConfig['icbf_doc'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
                             $det['tipo_pago'] = "F";
                             $det['valor_neto'] = $det['valor_aporte_icbf'];
                             array_push($arrLiquidacion,$det);
                         }
                         //INSTITUTOS
                         if($det['valor_aporte_inst']){
-                            $det['nombre_entidad'] = $det['nombre_fondo'];
-                            $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "APORTE INSTITUTOS TECNICOS";
+                            $det['nombre_entidad'] = $arrConfig['istec_nombre'];
+                            $det['documento_entidad'] = $arrConfig['istec_doc'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
                             $det['tipo_pago'] = "F";
                             $det['valor_neto'] = $det['valor_aporte_inst'];
                             array_push($arrLiquidacion,$det);
                         }
                         //ESAP
                         if($det['valor_aporte_esap']){
-                            $det['nombre_entidad'] = $det['nombre_fondo'];
-                            $det['documento_entidad'] = $det['tercero_fondo'];
-                            $det['nombre'] = "APORTE ESAP";
+                            $det['nombre_entidad'] = $arrConfig['esap_nombre'];
+                            $det['documento_entidad'] = $arrConfig['esap_cod'];
+                            $det['nombre_tipo'] = "PARAFISCALES";
                             $det['tipo_pago'] = "F";
                             $det['valor_neto'] = $det['valor_aporte_esap'];
                             array_push($arrLiquidacion,$det);
@@ -373,16 +409,14 @@
                     }
                 }
                 if($intTipoEgreso == 1){
-                    array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total"=> $totalNeto));
+                    array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
-                    $totalNeto = $totalSaludEmpleado+$totalSaludEmpresa+$totalPensionEmpleado+$totalPensionEmpresa+$totalFondoSolidario+$totalArl+$totalAporteCcf
-                    +$totalAporteEsap+$totalAporteIcbf+$totalAporteInst+$totalAporteSena;
-                    array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total"=> $totalNeto));
+                    foreach ($arrLiquidacion as $data) {$totalNeto+=$data['valor_neto'];}
+                    array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }
             }
             return array(
                 "liquidacion"=>$arrLiquidacion,
-                "planilla"=>$arrPlanilla,
                 "mes"=>$request['mes'],
             );
         }

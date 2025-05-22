@@ -65,7 +65,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/TesoEgresoNomina/verEmpleados/'+data.id_egreso">
+                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/TesoEgresoNomina/verEmpleados/1/'+data.id_egreso">
                     <td class="text-center">{{data.id_egreso}}</td>
                     <td class="text-center">{{data.id_orden}}</td>
                     <td>{{data.tercero}}</td>
