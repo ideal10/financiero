@@ -101,7 +101,8 @@
                             "nombre" => $nombre,
                             "cargo" => "Profesional"
                         ];
-
+                array_push($firmas, $data);
+                
                 foreach ($row_firmas as $firma) {
                     if ($firma["id_cargo"] == 0) {
                         $data = [
