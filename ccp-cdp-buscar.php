@@ -162,7 +162,9 @@
                                         <td>{{data.objeto}}</td>
                                         <td class="text-center">{{data.fecha}}</td>
                                         <td class="text-center">
-                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'C' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' : data.estado == 'C' ? 'Completo' : 'Reversado'}}</span>
+                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'N' ? 'badge-danger' : data.estado == 'C' ? 'badge-primary' : 'badge-warning']">
+                                            {{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' : data.estado == 'C' ? 'Completo' : 'Reversado'}}
+                                            </span>
                                         </td>
                                         <td>
                                              <div class="d-flex justify-center" v-if="Number(data.valor) == Number(data.saldoCdp) && Number(data.saldoCdp) > 0 && data.estado == 'S'">
