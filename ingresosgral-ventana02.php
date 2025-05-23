@@ -20,15 +20,18 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,objeto,nobjeto,nfoco,entidadAdm = ''){ 
-				if(entidadAdm!=''){
+			function ponprefijo(codigo,nombreCodigo,cuentaMedioPago){
+				/* if(entidadAdm!=''){
 					parent.document.getElementById('entidadAdministradora').value =entidadAdm ;
-				}
-				parent.document.getElementById(''+objeto).value = pref ;
+				} */
+				/* parent.document.getElementById(''+objeto).value = pref ;
 				parent.document.getElementById(''+nobjeto).value = opc ;
 				if (nfoco!=''){
 					parent.document.getElementById(''+nfoco).focus() ;
-				}
+				} */
+                parent.document.getElementById('codingreso').value = codigo;
+                parent.document.getElementById('ningreso').value = nombreCodigo;
+                parent.document.getElementById('cuentaMedioPago').value = cuentaMedioPago;
 				parent.despliegamodal2("hidden");
 			}
 		</script> 
@@ -80,15 +83,15 @@
 					$union = " ";
 					$conEntidadAdminsitradora = 0;
 					if ($_POST['nombre'] != ""){
-						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
+						$crit1.="AND concat_ws(' ', nombre,id) LIKE '%$_POST[nombre]%'";
 					}
-					$sqlr = "SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' AND tipoIngreso = 'sgr' $crit1 ";
+					$sqlr = "SELECT t1.id, t1.nombre, t1.cuentacontable, t1.estado, t1.tercero FROM tesomediodepago AS t1 WHERE estado='S'  $crit1 ";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop'] = mysqli_num_rows($resp);
 					$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 					$cond2 = "";
 					if ($_POST['numres']!="-1"){$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' AND tipoIngreso = 'SGR' $crit1   ";
+					$sqlr="SELECT t1.id, t1.nombre, t1.cuentacontable, t1.estado, t1.tercero FROM tesomediodepago AS t1 WHERE estado='S' $crit1 ";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$numcontrol = $_POST['nummul']+1;
 					if(($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")){
@@ -135,17 +138,17 @@
 					$iter2 = 'saludo2';
 					$entidadAdm = '';
 					while ($row = mysqli_fetch_row($resp)){
-						if($conEntidadAdminsitradora == 1){
+						/* if($conEntidadAdminsitradora == 1){
 							if($row[3]=='S'){
 								$entidadAdm = 'N';
 							}
 							else{
 								$entidadAdm = 'S';
 							}
-						}
+						} */
 						$ncc = $row[1];
 						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]','$entidadAdm')\" style='text-transform:uppercase'>
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc', '$row[2]')\" style='text-transform:uppercase'>
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>
