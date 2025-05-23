@@ -244,7 +244,11 @@ session_start();
                         $_POST['dcoding'][$cont]=$row[14];
                         $_POST['banco']=$row[3];
                         $_POST['dnbanco']=buscatercero($row[4]);
-                        $_POST['dncoding'][$cont]=buscaingreso($row[15]);
+                        $sqlr = "SELECT nombre FROM tesomediodepago WHERE id = '".$row[14]."'";
+                        $resp = mysqli_query($linkbd, $sqlr);
+                        $row1 = mysqli_fetch_row($resp);
+                        //$_POST['dncoding'][$cont]=buscaingreso($row[15]);
+                        $_POST['dncoding'][$cont]=buscaingreso($row1[0]);
                         $_POST['tercero']=$row[7];
                         $_POST['ntercero']=buscatercero($row[7]);
                         $_POST['concepto']=$row[5];
@@ -644,7 +648,7 @@ session_start();
                 <div class="subpantalla">
 	   	            <table class="inicio">
                         <tr>
-                            <td colspan="4" class="titulos">Detalle  Recaudos Transferencia SGR</td>
+                            <td colspan="4" class="titulos">Detalle Recaudos Transferencia SGR</td>
                         </tr>                  
                         <tr>
                             <td class="titulos2">Codigo</td>
