@@ -248,7 +248,7 @@ session_start();
                         $resp = mysqli_query($linkbd, $sqlr);
                         $row1 = mysqli_fetch_row($resp);
                         //$_POST['dncoding'][$cont]=buscaingreso($row[15]);
-                        $_POST['dncoding'][$cont]=buscaingreso($row1[0]);
+                        $_POST['dncoding'][$cont]=$row1[0];
                         $_POST['tercero']=$row[7];
                         $_POST['ntercero']=buscatercero($row[7]);
                         $_POST['concepto']=$row[5];
