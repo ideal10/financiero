@@ -78,7 +78,7 @@
                 $arrAlcalde = $arrFirmas[0];
                 $arrSecretaria = $arrFirmas[1];
 
-                $this->setY(190);
+                $this->setY(200);
                 $this->setX(60);
                 $this->SetFont('helvetica','B',9);
                 $this->SetFillColor(51, 153, 204);
@@ -89,7 +89,7 @@
                 $this->SetFont('helvetica','',7);
                 $this->SetTextColor(0,0,0);
                 $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1);
+                $this->cell(85,15,'','LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(60);
                 $this->cell(85,4," Nombre: ".NOMBRE_TERCERO,'LRTB',0,'L',1);
@@ -111,7 +111,7 @@
                 $this->SetFont('helvetica','',7);
                 $this->SetTextColor(0,0,0);
                 $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1);
+                $this->cell(85,15,'','LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(10);
                 $this->cell(85,4," Nombre: ".strtoupper( $arrSecretaria['nombre']),'LRTB',0,'L',1);
@@ -130,7 +130,7 @@
                 $this->SetFont('helvetica','',7);
                 $this->SetTextColor(0,0,0);
                 $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1);
+                $this->cell(85,15,'','LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(115);
                 $this->cell(85,4," Nombre: ".strtoupper( $arrAlcalde['nombre']),'LRTB',0,'L',1);
@@ -288,7 +288,7 @@
         $pdf->SetFillColor(51, 153, 204);
         $pdf->SetTextColor(255,255,255);
         $pdf->SetFont('Helvetica','b',9);
-        $pdf->MultiCell(40,4,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,4,"Son","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
@@ -330,7 +330,7 @@
                 $pdf->MultiCell(20,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $fill = !$fill;
-                if($pdf->GetY()>190){
+                if($pdf->GetY()>160){
                     $pdf->AddPage();
                 }
             }

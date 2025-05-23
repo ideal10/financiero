@@ -63,7 +63,6 @@
         <thead>
             <tr class="text-center">
                 <th>Tipo</th>
-                <th>Tipo pago</th>
                 <th>CC/NIT Entidad</th>
                 <th>Entidad</th>
                 <th>CC/NIT</th>
@@ -86,13 +85,12 @@
         <tbody>
             <tr :class="[data.type=='total' ? 'bg-secondary' : '']" v-for="(data,index) in objNomina.detalle.liquidacion">
                 <td v-if="data.type!='total'">{{data.nombre_tipo}}</td>
-                <td v-if="data.type!='total'">{{data.nombre_variable}}</td>
                 <td v-if="data.type!='total'">{{data.documento_entidad}}</td>
                 <td v-if="data.type!='total'">{{data.nombre_entidad}}</td>
                 <td v-if="data.type!='total'">{{data.documento}}</td>
                 <td v-if="data.type!='total'">{{data.nombre}}</td>
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="6">Total</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="5">Total</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total_neto)}}</td>
                 <td>
                     <div  v-if="data.type=='total'" class="d-flex align-items-center justify-center ">

@@ -74,7 +74,7 @@
                     $arrData = [
                         $this->intIdEgreso,
                         $this->intIdOrden,
-                        $det['tipo_pago'],
+                        $intTipoEgreso == 3 ?$det['tipo_descuento'] : $det['tipo_pago'],
                         $intTipoEgreso != 1 ? $det['documento_entidad'] : $det['documento'],
                         $det['documento'],
                         $arrPtto['cuentaPresu'],
@@ -103,10 +103,13 @@
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
-                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                     }else{
-
+                        $strConcepto = $det['nombre_tipo'];
+                        $strTercero = $det['documento_entidad'];
+                        $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
+                        $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
                     }
+                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }
             }
             return $this->intIdEgreso;
@@ -128,8 +131,12 @@
             }
             if($intTipoEgreso == 1){
                 $strTipoEgreso = " AND det.tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
-            }if($intTipoEgreso == 2){
+            }
+            if($intTipoEgreso == 2){
                 $strTipoEgreso = " AND det.tipo IN ('SR','SE','PR','PE','FS','F','DS','RE')";
+            }
+            if($intTipoEgreso == 3){
+                $strTipoEgreso = " AND det.tipo ='DS'";
             }
             if($this->strBuscar != ""){
                 $this->strBuscar = " AND cab.id_orden = $this->strBuscar";
@@ -251,17 +258,12 @@
                 WHERE det.id_nom = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sql);
                 $total = count($arrDetalle);
-                $arrDescuentos = $this->selectNominaDescuentos($this->intConsecutivo);
                 $arrCdpDet = $this->selectNominaCdpDet($this->intIdCdp,$this->intVigencia);
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
-                    $descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
-                        return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
-                    }));
                     $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
                         return $det['id'] == $e['codFuncionario'] && $det['tipo_pago'] == $e['tipoPago'];
                     }))[0];
-                    if(!empty($descuentos)){$det['descuentos'] = $descuentos;}
                     if(!empty($arrCdpDet)){
                         $det['presupuesto'] = $cdpDet;
                         $sqlCont = "SELECT concepto_nom as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$cdpDet[cuentaPresu]' AND estado = 'S'";
@@ -272,6 +274,7 @@
                     $det['nombre_arl'] = getNombreTercero($det['tercero_arl']);
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
+                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;
@@ -285,10 +288,14 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectNominaDescuentos(int $intConsecutivo){
+        public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo";
+            $sql = "SELECT * FROM humnomina_det_desc det
+            WHERE id_nom = $this->intConsecutivo AND tipo_pago = '$strTipoPago' AND contrato_id = $intContrato AND tipo_descuento = 'DE'";
             $request = $this->select_all($sql);
+            foreach ($request as &$data) {
+               $data['detalle'] = $this->selectCuentaDescuento($data['tipo_retencion']);
+            }
             return $request;
         }
         public function selectCuentaDescuento($codigo){
@@ -296,11 +303,13 @@
                 FROM humvariablesretenciones AS T1
                 INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
                 WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
+
             return $this->select($sql);
         }
         public function selectCuentaRetencion($codigo){
-            $sql = "SELECT T2.conceptoingreso as codigo FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
-            $request = $this->select($sql)['codigo'];
+            $sql = "SELECT T2.conceptoingreso as codigo, T1.nombre FROM tesoretenciones T1, tesoretenciones_det T2
+            WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
+            $request = $this->select($sql);
             return $request;
         }
         public function selectDatos(int $intConsecutivo,$intTipoEgreso){
@@ -324,6 +333,8 @@
                         if($data['tipo'] =="PR" ){$data['nombre_tipo'] = "PENSION EMPRESA";}
                         if($data['tipo'] =="FS" ){$data['nombre_tipo'] = "FONDO DE SOLIDARIDAD";}
                         if($data['tipo'] =="F" ){$data['nombre_tipo'] = "PARAFISCALES";}
+                    }else if($intTipoEgreso == 3){
+                        $data['nombre_tipo'] = "DESCUENTOS";
                     }
                 }
                 $request['detalle'] = $arrDetalle;
@@ -342,7 +353,9 @@
             if($intTipoEgreso == 1){
                 $strTipoEgreso = " WHERE det.tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
             }else if($intTipoEgreso == 2){
-                $strTipoEgreso = " WHERE det.tipo IN ('SR','SE','PR','PE','FS','F','DS','RE')";
+                $strTipoEgreso = " WHERE det.tipo IN ('SR','SE','PR','PE','FS','F')";
+            }else if($intTipoEgreso == 3){
+                $strTipoEgreso = " WHERE det.tipo ='DS'";
             }
             $sql="SELECT cab.id_egreso as id
             FROM tesoegresosnomina cab

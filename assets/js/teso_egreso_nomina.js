@@ -282,8 +282,8 @@ var app = new Vue({
             }
             window.location.href=this.objRutas[this.intTipoEgreso]+id;
         },
-        exportData:function(type){
-            let urlExport =base_url+"/TesoEgresoNomina/excel";
+        exportData:function(){
+            let urlExport =base_url+"/TesoEgresoNomina/excel/"+this.intTipoEgreso;
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
