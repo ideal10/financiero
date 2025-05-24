@@ -115,32 +115,34 @@
                 $requestDet = $this->select_all($sqlDet);
 
                 //Cuotas Pagos
-                $sqlPago = "SELECT T1.id_nom,T1.id_des,T1.ncta,T1.valor,T2.fecha,T2.mes
-                FROM humnominaretenemp AS T1
-                INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom
-                WHERE T1.id = '$this->intConsecutivo' AND T1.estado = 'P' AND T1.tipo_des = 'DS'";
-                $requestPago = $this->select_all($sqlPago);
+                $sqlPago = "SELECT
+                T1.id_egreso,
+                T1.ntercero_det,
+                T1.cuentap,
+                nom.mes,
+                nom.vigencia,
+                nom.id_nom,
+                DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
+                FROM tesoegresosnomina_det AS T1
+                INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
+                INNER JOIN humnomina AS nom ON nom.id_nom = T1.id_orden
+                WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS'";
+
+                $requestPago = $this->select($sqlPago);
                 $totalDet = count($requestDet);
                 for ($i=0; $i < $totalDet ; $i++) {
                     $cuota = $requestDet[$i];
-                    $arrPago = array_values(array_filter($requestPago,function($e)use($cuota){return $cuota['mes'] == substr($e['fecha'],0,7);}))[0];
                     $cuota['id_descuento'] ="";
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    if(!empty($arrPago)){
-                        $cuota['id_descuento'] = $arrPago['id_des'];
-                        $cuota['id_nomina'] = $arrPago['id_nom'];
+                    if(!empty($requestPago)){
+                        $cuota['id_descuento'] = "";
+                        $cuota['id_nomina'] = $requestPago['id_nom'];
+                        $cuota['id_egreso'] = $requestPago['id_egreso'];
+                        $cuota['cuenta_ptto'] = $requestPago['cuentap'];
                         $cuota['estado'] = "P";
 
-                        $sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
-                        FROM tesoegresosnomina_det AS T1
-                        INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
-                        WHERE T1.id_orden = '{$cuota['id_nomina']}' AND T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS'";
-                        $arrEgreso = $this->select($sqleg);
-
-                        $cuota['id_egreso'] = $arrEgreso['id_egreso'];
-                        $cuota['cuenta_ptto'] = $arrEgreso['cuentap'];
                     }
                     $requestDet[$i] = $cuota;
                 }
