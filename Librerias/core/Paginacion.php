@@ -562,4 +562,110 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+    function getPaginacionNominasAprobadas(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        if($strLiquidacion !=""){
+            $strLiquidacion = " AND cab.id_nom = '$strLiquidacion'";
+        }
+        if($strCodigo !=""){
+            $strCodigo = " AND cab.id_aprob ='$strCodigo'";
+        }
+        $con = new Mysql();
+        $sql = "SELECT
+            cab.id_aprob as id,
+            cab.id_nom as nomina,
+            cab.id_cdp as cdp,
+            cab.id_rp as rp,
+            cab.id_solicitud as solicitud,
+            coalesce(sol.total,0) as total_solicitud,
+            coalesce(cdp.valor,0) as total_cdp,
+            coalesce(rp.valor,0) as total_rp,
+            cab.descripcion,
+            cab.vigencia,
+            cab.estado,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            cab.fecha as fecha_n,
+            t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            cab.tipo_mov
+            FROM humnomina_aprobado cab
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+            FROM humnomina_aprobado cab
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        if($totalRecords > 0){
+            $total= count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";
+                $comp = $con->select($sqlComp);
+                $request[$i]['comprobante'] = empty($comp) ? 0 : 1;
+                $request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
+                $request[$i]['format_cdp'] = formatNum($request[$i]['total_cdp']);
+                $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
+            }
+        }
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S'  AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S' AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') ";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
 ?>

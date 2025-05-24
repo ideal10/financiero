@@ -42,11 +42,12 @@
         public function editarServicio($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearServicio"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarServicio/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
                 ];
                 $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de servicio";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -55,7 +56,7 @@
                 $data['tipo_opcion'] = 1;
                 $data['consecutivo'] = $params;
                 $data['js'] = "trans_caracterizacion_vehiculos.js";
-                $this->view->getView($this,"trans-caracterizacion-vehiculos-servicio-editar",$data);
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-servicio-ver",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -65,17 +66,402 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TransLiquidacionTramite/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearServicio"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarServicio"],
                 ];
-                $data['titulo_pagina'] = "liquidación de trámites";
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de servicio";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['modulo'] = "trans";
                 $data['tipo_pagina'] = 1;
-                $data['js'] = "trans_liquidacion_tramite.js";
-                $this->view->getView($this,"trans-liquidacion-tramite-crear",$data);
+                $data['tipo_opcion'] = 1;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-servicio-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarCombustible(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCombustible"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCombustible"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de combustible";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 3;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-combustible-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarCombustible($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCombustible"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCombustible"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarCombustible/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCombustible"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de combustible";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 3;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-combustible-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearCombustible(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCombustible"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCombustible"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCombustible"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de combustible";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 3;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-combustible-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarPublico(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearPublico"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarPublico"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de publico";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 5;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-publico-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarPublico($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearPublico"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarPublico"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarPublico/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarPublico"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de publico";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 5;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-publico-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearPublico(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarPublico"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearPublico"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarPublico"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - tipo de publico";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 5;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-publico-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarCarroceria(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCarroceria"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCarroceria"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - carroceria";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 12;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-carroceria-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarCarroceria($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCarroceria"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCarroceria"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarCarroceria/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCarroceria"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - carroceria";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 12;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-carroceria-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearCarroceria(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCarroceria"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCarroceria"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCarroceria"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - carroceria";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 12;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-carroceria-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarCilindraje(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCilindraje"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCilindraje"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - cilindraje";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 4;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-cilindraje-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarCilindraje($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCilindraje"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCilindraje"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarCilindraje/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCilindraje"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - cilindraje";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 4;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-cilindraje-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearCilindraje(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCilindraje"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearCilindraje"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarCilindraje"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - cilindraje";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 4;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-cilindraje-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarMarca(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearMarca"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarMarca"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - marca";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 9;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-marca-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarMarca($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearMarca"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarMarca"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarMarca/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarMarca"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - marca";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 9;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-marca-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearMarca(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarMarca"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearMarca"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarMarca"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - marca";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 9;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-marca-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscarLinea(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearLinea"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarLinea"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - linea";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_opcion'] = 11;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-linea-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function editarLinea($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearLinea"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarLinea"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/editarLinea/".$params],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarLinea"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - linea";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_opcion'] = 11;
+                $data['consecutivo'] = $params;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-linea-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearLinea(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarLinea"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/crearLinea"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/TransCaracterizacionVehiculos/buscarLinea"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion de vehiculo - linea";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "trans";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_opcion'] = 11;
+                $data['js'] = "trans_caracterizacion_vehiculos.js";
+                $this->view->getView($this,"trans-caracterizacion-vehiculos-linea-crear",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -167,6 +553,17 @@
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $arrResponse = [
+                    "tipos"=>$this->model->selectTipos(),
+                    "clases"=>$this->model->selectClases(),
+                    "marcas"=>$this->model->selectMarcas(),
+                    "lineas"=>$this->model->selectLineas()
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
         }
         public function changeData(){
             if(!empty($_SESSION)){

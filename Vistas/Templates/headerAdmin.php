@@ -1,6 +1,9 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
+$strNombrePagina = $data['nombre_tipo_pagina'];
+$strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
+$strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
 ?>
 <!DOCTYPE >
 <html lang=en>
@@ -42,5 +45,5 @@ header("Content-Type: text/html;charset=utf8");
             <div class="bg-white">
             <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
             <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-            <h2 class="titulos m-0"><?=ucfirst($data['nombre_tipo_pagina']." - ".$data['titulo_pagina'])?></h2>
+            <h2 class="titulos m-0"><?=$strTitulo?></h2>
 

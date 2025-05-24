@@ -546,21 +546,21 @@
         }
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center,$date="",$cuentaSector="",$volcar=false){
+    function getConceptoDet($concepto,$modulo,$tipo,$centroCosto,$fecha="",$cuentaSector="",$volcar=false,$tipoCuenta=""){
         $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
-        $date = $date == "" ? date("Y-m-d") : $date;
-        $type = strtoupper($type);
+        $fecha = $fecha == "" ? date("Y-m-d") : $fecha;
+        $tipo = strtoupper($tipo);
         $con = new Mysql();
         $sql="(SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND debito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
         UNION ALL
         (SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND credito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
@@ -578,6 +578,12 @@
                 }
             }
         }
+        if($tipoCuenta!=""){
+            $request = array_values(array_filter($request,function($e)use($tipoCuenta){
+                if($tipoCuenta=="debito"){return $e['debito'] == "S";}
+                else if($tipoCuenta=="credito"){return $e['credito'] == "S";}
+            }));
+        }
         return $request;
     }
     function getCuentasBancos(){
@@ -590,6 +596,18 @@
         ON TB1.cuenta=TB3.cuenta
         WHERE TB1.estado='S'";
         $request = $con->select_all($sql);
+        return $request;
+    }
+    function getNombreBanco($busqueda=""){
+        $con = new Mysql();
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2
+        ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3
+        ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S' AND (TB1.tercero LIKE '$busqueda%' OR TB1.ncuentaban LIKE '$busqueda' OR TB1.cuenta LIKE '$busqueda')";
+        $request = $con->select($sql)['nombre'];
         return $request;
     }
     function getMediosDePago(){
@@ -1845,5 +1863,11 @@
         $request = $con->insert($sqlPtto,$arrValuesPtto);
         return $request;
     }
+    function firmasPdf($intTipo,$strFecha){
+		$con = new Mysql();
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento FROM firmaspdf_det WHERE idfirmas = '$intTipo,' AND estado = 'S' AND fecha < '$strFecha' ORDER BY orden";
+		$request = $con->select_all($sql);
+		return $request;
+	}
 
 ?>

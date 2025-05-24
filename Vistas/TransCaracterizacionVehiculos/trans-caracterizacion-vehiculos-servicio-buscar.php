@@ -4,19 +4,9 @@
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label" for="">Buscar:</label>
-                <div class="d-flex">
-                    <input type="search" v-model="strBuscar" placeholder="buscar" >
-                    <button type="button" @click="getSearch()" class="btn btn-primary">Buscar</button>
-                </div>
+                <input type="search" v-model="strBuscar" placeholder="buscar" >
             </div>
-            <div class="form-control">
-                <label class="form-label">Estados:</label>
-                <select v-model="selectEstado">
-                    <option value="">Todo</option>
-                    <option v-for="(data,index) in arrEstados" :value="data.estado.caracter" :class="data.estado.texto_color">{{data.estado.nombre}}</option>
-                </select>
-            </div>
-            <div class="form-control">
+            <div class="form-control w-25">
                 <label class="form-label" for="">Por página:</label>
                 <select v-model="selectPorPagina">
                     <option value="25">25</option>
@@ -28,9 +18,9 @@
                     <option value="">Todo</option>
                 </select>
             </div>
-            <div class="form-control justify-between">
+            <div class="form-control justify-between w-25">
                 <div></div>
-                <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
+                <button type="button" @click="getSearch()" class="btn btn-primary">Buscar</button>
             </div>
         </div>
     </div>
@@ -45,12 +35,12 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='trans-caracterizacion-servicio-editar?id='+data.id">
+                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/TransCaracterizacionVehiculos/editarCombustible/'+data.id">
                     <td class="text-center">{{data.id}}</td>
                     <td>{{data.nombre}}</td>
                     <td>
                         <div class="text-center">
-                            <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado=="S" ? "Activo" : "Inactivo"}}</span>
+                            <span class="badge" :class="data.estado.clase">{{data.estado.nombre}}</span>
                         </div>
                     </td>
                     <td>

@@ -11,6 +11,8 @@
             if(file_exists($method.".php")){
                 header("location: ".URL."/".$method);
                 die();
+            }else{
+                echo "El método no existe en el controlador";
             }
 		}
 	}else{

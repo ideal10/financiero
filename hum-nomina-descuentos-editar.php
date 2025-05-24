@@ -155,8 +155,7 @@
                                 <th>Mes</th>
                                 <th>Valor</th>
                                 <th>Tipo de pago</th>
-                                <th>Id descuento</th>
-                                <th>Nomina</th>
+                                <th>Nomina aprobada</th>
                                 <th>Egreso</th>
                                 <th>Cuenta presupuestal</th>
                             </tr>
@@ -197,7 +196,6 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-center">{{data.id_descuento}}</td>
                                 <td class="text-center">{{data.id_nomina}}</td>
                                 <td class="text-center">{{data.id_egreso}}</td>
                                 <td class="text-center">{{data.cuenta_ptto}}</td>

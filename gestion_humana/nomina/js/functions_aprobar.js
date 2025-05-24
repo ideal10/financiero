@@ -154,8 +154,9 @@ var app = new Vue({
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("descripcion_rev",app.txtDescripcionRev);
                     formData.append("aprobado",app.selectRevLiquidacion);
-                    if(app.arrAprobados.length > 0){
-                        formData.append("nomina_rev",app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina);
+                    if(app.arrAprobados.length > 0 && app.selectRevLiquidacion !="" ){
+                        let intIdNomina = app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina;
+                        formData.append("nomina_rev",intIdNomina);
                     }
                     app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});

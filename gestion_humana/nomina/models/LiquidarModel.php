@@ -91,7 +91,7 @@
             }
             foreach ($arrDescuentos as $data) {
                 if($data['type']=="valor"){
-                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento) VALUES(?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento,id_descuento) VALUES(?,?,?,?,?,?,?,?,?)";
                     $dato = [
                         $this->intConsecutivo,
                         $data['documento'],
@@ -100,7 +100,8 @@
                         $data['tipo_pago'],
                         $data['contrato_id'],
                         $data['tipo_retencion'],
-                        "DE"
+                        "DE",
+                        $data['id_descuento'],
                     ];
                     $this->insert($sql,$dato);
                 }
