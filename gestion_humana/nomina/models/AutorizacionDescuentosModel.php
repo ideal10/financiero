@@ -126,7 +126,7 @@
                 FROM tesoegresosnomina_det AS T1
                 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
                 INNER JOIN humnomina AS nom ON nom.id_nom = T1.id_orden
-                WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS'";
+                WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS' AND T2.estado = 'S'";
 
                 $requestPago = $this->select($sqlPago);
                 $totalDet = count($requestDet);
