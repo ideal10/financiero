@@ -336,8 +336,11 @@
                         $arrData = $request['data'];
                         $total = count($arrData);
                         for ($i=0; $i < $total ; $i++) {
-                            $arrData[$i]['detalle'] = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
+                            $arrData[$i]['detalle']['liquidacion'] = [];
+                            $arrDetalle = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
+                            if(!empty($arrDetalle['liquidacion'])){ $arrData[$i]['detalle'] = $arrDetalle; }
                         }
+                        $arrData = array_values(array_filter($arrData,function($e){return !empty($e['detalle']['liquidacion']);}));
                         $request['data'] = $arrData;
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
@@ -370,12 +373,14 @@
             die();
         }
         public function getLiquidacion(array $arrNomina,int $intTipoEgreso,array $arrConfig){
+            $intIdAprobado = $arrNomina['id'];
             $intId = $arrNomina['nomina'];
             $intIdCdp = $arrNomina['cdp'];
             $intVigencia = $arrNomina['vigencia'];
             $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intVigencia);
+            $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
+            $strFecha = $request['vigencia']."-".$strMes;
             $arrLiquidacion = [];
-
             $arrDet = $request['detalle'];
             $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
             foreach ($arrTerceros as $tercero) {
@@ -383,8 +388,9 @@
                 $totalValor = 0;
                 $totalNeto = 0;
                 $arrTemp = [];
+
                 foreach ($detalle as $det) {
-                    if($intTipoEgreso == 1){
+                    if($intTipoEgreso == 1 && !$this->model->validarEgresos($intTipoEgreso,$tercero,$intIdAprobado)){
                         $totalNeto += $det['valor_neto'];
                         $totalValor+=$det['total'];
                         $det['selected'] = 1;
@@ -392,7 +398,7 @@
                         $det['nombre_tercero'] = $det['nombre'];
                         $det['nombre'] = $det['descripcion'];
                         array_push($arrLiquidacion,$det);
-                    }else if($intTipoEgreso == 2){
+                    }else if($intTipoEgreso == 2 && !$this->model->validarEgresos($intTipoEgreso,$tercero,$intIdAprobado)){
                         $det['selected'] = 1;
                         $det['type']="det";
                         //Salud empleado
@@ -507,6 +513,7 @@
                             $totalNeto += $desc['valor'];
                             $totalValor+=$desc['valor'];
                             array_push($arrLiquidacion,array(
+                                "id_descuento"=>$desc['id_descuento'],
                                 "nombre_tipo"=>$desc['detalle']['nombre'],
                                 "nombre_entidad"=>getNombreTercero($desc['detalle']['beneficiario']),
                                 "documento_entidad"=>$desc['detalle']['beneficiario'],
@@ -522,11 +529,12 @@
                                 "presupuesto"=>$det['presupuesto'],
                                 "contabilidad"=>$det['contabilidad'],
                                 "id"=>$desc['contrato_id'],
+                                "mes"=>$strFecha,
                             ));
                         }
                     }
                 }
-                if($intTipoEgreso != 2){
+                if($intTipoEgreso != 2 && $totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
                     $arrLiquidacion = [];
@@ -551,7 +559,9 @@
                             array_push($arrLiquidacion,$data);
                         }
                     }
-                    array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
+                    if($totalNeto > 0){
+                        array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
+                    }
                 }
             }
             return array(

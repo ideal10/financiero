@@ -163,7 +163,19 @@ var app = new Vue({
             this.intTotalResultados = objData.total_records;
             this.arrEstados = objData.estados;
             if(tipoBusqueda == "nominas" && inputBusqueda != ""){
-                this.objNomina = this.arrData.length > 0 ? this.arrData[0] : {id:"",descripcion:""};
+                this.objNomina = this.arrData.length > 0 ? this.arrData[0] : {id:"",descripcion:"",detalle:{
+                    liquidacion:[],
+                    neto:[],
+                }};
+                if(app.objNomina.detalle.liquidacion.length == 0){
+                    if(this.intTipoEgreso == 3){
+                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
+                    }else if(this.intTipoEgreso == 2){
+                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
+                    }else if(this.intTipoEgreso == 1){
+                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
+                    }
+                }
                 this.getTotales();
             }else if(tipoBusqueda == "bancos" && inputBusqueda != ""){
                 this.objBanco = this.arrData.length > 0 ? this.arrData[0] : {cuenta_banco:"",nombre:""};
@@ -200,6 +212,15 @@ var app = new Vue({
         selectItem:function ({...data},type=""){
             if(type=="nominas"){
                 this.objNomina = data;
+                if(app.objNomina.detalle.liquidacion.length == 0){
+                    if(this.intTipoEgreso == 3){
+                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
+                    }else if(this.intTipoEgreso == 2){
+                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
+                    }else if(this.intTipoEgreso == 1){
+                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
+                    }
+                }
                 this.isModalNominasAprobadas = false;
                 this.getTotales();
             }else if(type=="bancos"){
