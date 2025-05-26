@@ -74,13 +74,13 @@
             $tercero = trim($tercero);
 
             $sql = "SELECT *, cedulanit as codigo,
-                    CASE 
+                    CASE
                         WHEN razonsocial IS NULL OR razonsocial = ''
                         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-                        ELSE razonsocial 
+                        ELSE razonsocial
                     END AS nombre
                     FROM terceros
-                    WHERE 
+                    WHERE
                         concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%".$tercero."%'
                     LIMIT 100";
 
@@ -253,7 +253,9 @@
         }
 
         public function get_data_edit($id) {
-            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado FROM ccp_registro_contrato WHERE id = $id";
+            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
+            plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion
+            FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
             $idSolicitud = $this->get_id_solicitud($data["cdp"]);
@@ -288,7 +290,8 @@
         /* Create data */
         public function insert_cab($data, $items) {
             $consecutivo = $this->get_search_consecutivo();
-            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias, objeto, estado, forma_pago, cuenta_banco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
+            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $consecutivo + 1,
@@ -304,7 +307,9 @@
                 $data["objeto"],
                 "S",
                 $data["formaPago"],
-                $data["cuentaBanco"]
+                $data["cuentaBanco"],
+                $data['fecha_inicio'],
+                $data['fecha_terminacion']
             ];
 
             $id = $this->insert($sql, $cab);
@@ -315,10 +320,38 @@
 
             return $id;
         }
+        public function update_cab($id,$data, $items) {
+            $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=? WHERE codigo = $id";
+            $vigencia = date("Y", strtotime($data["fecha"]));
+            $cab = [
+                $data["contrato"],
+                $data["fecha"],
+                $vigencia,
+                $data["cdp"],
+                $data["tercero"],
+                $data["valor"],
+                $data["plazo"],
+                $data["plazo_dias"],
+                $data["garantias"],
+                $data["objeto"],
+                $data["formaPago"],
+                $data["cuentaBanco"],
+                $data['fecha_inicio'],
+                $data['fecha_terminacion']
+            ];
 
+            $id = $this->update($sql, $cab);
+            $this->create_auditoria("Editar", $id);
+            if ($id > 0) {
+                $this->insert_items($items, $id);
+            }
+
+            return $id;
+        }
         private function insert_items($items, $consecutivo) {
+            $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
             $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
-
             foreach ($items as $item) {
                 $data = [
                     $consecutivo,

@@ -75,7 +75,7 @@
                         </button>
 					</div>
 				</nav>
-				<article>		
+				<article>
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
 						<div class="nav-item" :class="tabs == '1' ? 'active' : ''" @click="tabs='1';">Información general</div>
 						<div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Precontractual</div>
@@ -89,10 +89,18 @@
 								<h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
-										<label class="form-label">Fecha <span class="text-danger fw-bolder">*</span></label>
+										<label class="form-label">Fecha de registro <span class="text-danger fw-bolder">*</span></label>
 										<input type="date" v-model="fecha" class="text-center">
 									</div>
-									
+                                    <div class="form-control w-15">
+										<label class="form-label">Fecha de inicio</label>
+										<input type="date" v-model="strFechaInicio" class="text-center">
+									</div>
+                                    <div class="form-control w-15">
+										<label class="form-label">Fecha de terminación</label>
+										<input type="date" v-model="strFechaTerminacion" class="text-center">
+									</div>
+
 									<div class="form-control w-25">
 										<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="codCdp" @change="getDataSolicitud()" class="colordobleclik" @dblclick="modalCdp=true" readonly>
@@ -362,7 +370,7 @@
 												<input type="file">
 											</td>
 										</tr>
-										
+
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
@@ -462,7 +470,7 @@
                                         <input type="search" v-model="txtSearch" @keyup="filter('modalCdpTxt')" placeholder="Busca código, BPIM o descripción">
                                     </div>
 
-									
+
                                 </div>
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden" >
                                     <table class="table table-hover fw-normal">
@@ -565,6 +573,6 @@
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js"></script>
+		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v="<?=rand()?>></script>
 	</body>
 </html>

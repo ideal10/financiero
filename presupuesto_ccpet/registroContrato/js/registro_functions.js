@@ -12,7 +12,9 @@ var app = new Vue({
             id: 0,
             tabs: '1',
 
-            fecha: '',
+            fecha: new Date().toISOString().split("T")[0],
+            strFechaInicio:"",
+            strFechaTerminacion:"",
             codCdp: '',
             objeto: '',
             valor: '',
@@ -145,6 +147,8 @@ var app = new Vue({
             const objData = await response.json();
             this.consecutivo = objData.arrCab.consecutivo;
             this.fecha = objData.arrCab.fecha;
+            this.strFechaInicio = objData.arrCab.fecha_inicio;
+            this.strFechaTerminacion = objData.arrCab.fecha_terminacion;
             this.codCdp = objData.arrCab.cdp;
             this.tipoDocumento = objData.arrCab.tipo_documento;
             this.tipoContrato = objData.arrCab.tipo_contrato;
@@ -158,6 +162,7 @@ var app = new Vue({
             this.codPaa = objData.arrCab.codigo_paa;
             this.nombreModalidad = objData.arrCab.nombre_modalidad;
             this.valorFormat = objData.arrCab.valor;
+            this.valor = objData.arrCab.valor;
             this.duracion = objData.arrCab.plazo;
             this.duracion_dias = objData.arrCab.plazo_dias;
             this.garantias = objData.arrCab.garantias;
@@ -375,7 +380,11 @@ var app = new Vue({
 
             const formData = new FormData();
             formData.append("action","save");
+            formData.append("consecutivo",this.consecutivo);
+            formData.append("id",this.id);
             formData.append("fecha",this.fecha);
+            formData.append("fecha_inicio",this.strFechaInicio);
+            formData.append("fecha_terminacion",this.strFechaTerminacion);
             formData.append("codCdp",this.codCdp);
             formData.append("numContrato",this.numeroContrato);
             formData.append("tercero",this.terceroDoc);

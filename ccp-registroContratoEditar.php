@@ -75,7 +75,7 @@
 						</button>
 					</div>
 				</nav>
-				<article>		
+				<article>
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
 						<div class="nav-item" :class="tabs == '1' ? 'active' : ''" @click="tabs='1';">Información general</div>
 						<div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Precontractual</div>
@@ -89,7 +89,7 @@
 								<h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
 								<div class="d-flex">
 									<div class="form-control w-15">
-										<label class="form-label m-0" for="">Consecutivo:</label>
+										<label class="form-label" for="">Consecutivo:</label>
 										<div class="d-flex">
 											<button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
 											<input type="text"  style="text-align:center;" v-model="consecutivo" readonly>
@@ -98,17 +98,24 @@
 									</div>
 									<div class="form-control w-15">
 										<label class="form-label">Fecha <span class="text-danger fw-bolder">*</span></label>
-										<input type="date" v-model="fecha" class="text-center" readonly>
+										<input type="date" v-model="fecha" class="text-center">
 									</div>
-									
+									<div class="form-control w-15">
+										<label class="form-label">Fecha de inicio</label>
+										<input type="date" v-model="strFechaInicio" class="text-center">
+									</div>
+                                    <div class="form-control w-15">
+										<label class="form-label">Fecha de terminación</label>
+										<input type="date" v-model="strFechaTerminacion" class="text-center">
+									</div>
 									<div class="form-control w-25">
 										<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="codCdp" class="text-center" readonly>
+										<input type="text" v-model="codCdp" class="text-center">
 									</div>
 
 									<div class="form-control w-25">
 										<label class="form-label" for="">Tipo documento</label>
-										<select v-model="tipoDocumento" disabled>
+										<select v-model="tipoDocumento">
 											<option value=""></option>
 											<option value="1">Tipo de contrato</option>
 											<option value="2">Acto administrativo</option>
@@ -117,7 +124,7 @@
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Tipo de Contrato</label>
-										<select v-model="tipoContrato" disabled>
+										<select v-model="tipoContrato">
 											<option value="">Seleccione</option>
 											<option value="1">Obra</option>
 											<option value="2">Consultora servicio</option>
@@ -129,24 +136,24 @@
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Número contrato<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="numeroContrato" class="text-center" readonly>
+										<input type="text" v-model="numeroContrato" class="text-center">
 									</div>
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Acto administrativo<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="numero_acto" class="text-center" readonly>
+										<input type="text" v-model="numero_acto" class="text-center">
 									</div>
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Fecha acto adm.<span class="text-danger fw-bolder">*</span></label>
-										<input type="date" v-model="fecha_acto" class="text-center" readonly>
+										<input type="date" v-model="fecha_acto" class="text-center">
 									</div>
 								</div>
 
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Objeto</label>
-										<textarea type="text" v-model="objeto" rows="1" class="resize-vertical" style="max-height:100px;" readonly></textarea>
+										<textarea type="text" v-model="objeto" rows="1" class="resize-vertical" style="max-height:100px;"></textarea>
 									</div>
 								</div>
 
@@ -155,14 +162,14 @@
 										<label class="form-label" for="">Tercero<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
 											<input type="number" v-model="terceroDoc" class="text-center" readonly>
-											<input type="text" v-model="terceroName" readonly>
+											<input type="text" v-model="terceroName">
 										</div>
 									</div>
 
 									<div class="form-control w-25">
 										<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
-											<input type="number" v-model="numCuentaBanco" readonly>
+											<input type="number" v-model="numCuentaBanco">
 										</div>
 									</div>
 								</div>
@@ -170,21 +177,21 @@
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
 										<label class="form-label" for="">PAA<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="codPaa" class="text-center" readonly>
+										<input type="text" v-model="codPaa" class="text-center">
 									</div>
 									<div class="form-control w-25">
 										<label class="form-label" for="">Modalidad</label>
-										<input type="text" v-model="nombreModalidad" readonly>
+										<input type="text" v-model="nombreModalidad">
 									</div>
-									
+
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor contrato<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" class="text-right" v-model="viewFormatNumber(valorFormat)" readonly>
+										<input type="text" class="text-right" v-model="viewFormatNumber(valorFormat)">
 									</div>
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="duracion" class="text-center" readonly>
+										<input type="text" v-model="duracion" class="text-center">
 									</div>
 
 									<div class="form-control w-15">
@@ -194,7 +201,7 @@
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Garantias<span class="text-danger fw-bolder">*</span></label>
-										<select v-model="garantias" disabled>
+										<select v-model="garantias">
 											<option value="">Seleccione</option>
 											<option value="S">Si</option>
 											<option value="N">No</option>
@@ -205,33 +212,64 @@
 								<div class="d-flex">
 									<div class="form-control">
 										<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="formaPago" readonly>
+										<input type="text" v-model="formaPago">
 									</div>
 								</div>
 
 								<div class="bg-white">
 									<h2 class="titulos m-0">Items</h2>
-									
+									<div class="d-flex w-100">
+										<div class="form-control ">
+											<label class="form-label" for="">Descripción<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" v-model="descripcion">
+										</div>
+										<div class="form-control w-50">
+											<label class="form-label" for="">Unidad de Medida<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-center" v-model="unidadMedida">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label" for="">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-center" v-model="cantidad" @change="calcularSubTotal()">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label">Valor unitario <span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-right" v-model="valorUnitarioFormat" @input="formatInputNumber('valorUnitarioFormat', 'valorUnitario')" @change="calcularSubTotal()">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label">Subtotal <span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-right" v-model="viewFormatNumber(subTotal)" disabled>
+										</div>
+										<div class="form-control justify-between w-25">
+											<label for=""></label>
+											<button type="button" class="btn btn-primary" @click="addItem()">Agregar Item</button>
+										</div>
+									</div>
 									<div class="table-responsive" style="height: 250px;">
 										<table class="table table-hover fw-normal">
 											<thead>
 												<tr class="text-center">
 													<th>No</th>
-													<th class="text-left">Descripción</th>
+													<th>Descripción</th>
 													<th>Unidad de Medida</th>
-													<th class="text-right">Valor Unitario</th>
+													<th>Valor Unitario</th>
 													<th>Cantidad</th>
-													<th class="text-right">Subtotal</th>
+													<th>Subtotal</th>
+													<th>Eliminar</th>
 												</tr>
 											</thead>
 											<tbody>
 												<tr v-for="(data,index) in arrayItems" :key="index">
-													<td class="text-center">{{index+1}}</td>
-													<td class="text-left">{{data.descripcion}}</td>
+													<td>{{index+1}}</td>
+													<td>{{data.descripcion}}</td>
 													<td class="text-center">{{data.unidad}}</td>
 													<td class="text-right">{{viewFormatNumber(data.valor)}}</td>
 													<td class="text-center">{{data.cantidad}}</td>
 													<td class="text-right">{{viewFormatNumber(data.subtotal)}}</td>
+													<td>
+														<div class="d-flex justify-center">
+															<button type="button" @click="delItem(index)" class="btn btn-danger">x</button>
+														</div>
+													</td>
 												</tr>
 											</tbody>
 											<tfoot>
@@ -340,7 +378,7 @@
 												<input type="file">
 											</td>
 										</tr>
-										
+
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
@@ -440,7 +478,7 @@
                                         <input type="search" v-model="txtSearch" @keyup="filter('modalCdpTxt')" placeholder="Busca código, BPIM o descripción">
                                     </div>
 
-									
+
                                 </div>
                                 <div class="overflow-auto max-vh-50 overflow-x-hidden" >
                                     <table class="table table-hover fw-normal">
@@ -543,6 +581,6 @@
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js"></script>
+		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v="<?=rand()?>></script>
 	</body>
 </html>
