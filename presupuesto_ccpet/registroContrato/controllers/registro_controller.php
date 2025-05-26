@@ -42,7 +42,12 @@
 
         public function save() {
             if (!empty($_SESSION)) {
+                $intConsecutivo = intval($_POST['consecutivo']);
+                $intId = intval($_POST['id']);
                 $cab = [
+                    "consecutivo"=>$intConsecutivo,
+                    "fecha_inicio" => $_POST["fecha_inicio"],
+                    "fecha_terminacion" => $_POST["fecha_terminacion"],
                     "fecha" => $_POST["fecha"],
                     "cdp" => $_POST["codCdp"],
                     "contrato" => $_POST["numContrato"],
@@ -55,17 +60,25 @@
                     "formaPago" => $_POST["formaPago"],
                     "cuentaBanco" => $_POST["cuentaBanco"]
                 ];
-
+                $opcion = "";
                 $items = json_decode($_POST["items"], true);
-
-                $id = $this->insert_cab($cab, $items);
+                if($intConsecutivo == 0){$opcion=1;$id = $this->insert_cab($cab, $items);}
+                else{$opcion=2; $id = $this->update_cab($intConsecutivo,$cab, $items);}
 
                 if ($id > 0) {
-                    $arrResponse = array(
-                        "status" => true,
-                        "msg" => "Guardado exitoso!",
-                        "id" => $id
-                    );
+                    if($opcion == 1){
+                        $arrResponse = array(
+                            "status" => true,
+                            "msg" => "Guardado exitoso!",
+                            "id" => $id
+                        );
+                    }else{
+                        $arrResponse = array(
+                            "status" => true,
+                            "msg" => "Datos actualizados!",
+                            "id" => $intId
+                        );
+                    }
                 } else {
                     $arrResponse = array(
                         "status" => false,

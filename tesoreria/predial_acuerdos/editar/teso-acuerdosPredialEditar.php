@@ -11,9 +11,9 @@
     date_default_timezone_set("America/Bogota");
 
 
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     session_start();
     if($_POST){
         $obj = new Plantilla();
@@ -86,12 +86,12 @@
 
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
-               
+
                 //$tenant_db = DB::connectWithDomain(Route::currentDomain());
                 $tenant_db = DB::connectWithDomain(Route::currentDomain());
                 $sql = "
-                    SELECT id, valor_avaluo 
-                    FROM predio_avaluos 
+                    SELECT id, valor_avaluo
+                    FROM predio_avaluos
                     WHERE predio_id = ? AND vigencia = ?
                 ";
 
@@ -121,7 +121,7 @@
             return $request;
         }
         public function selectInfoPredio($codcatastral,$tercero){
-            
+
             //$tenant_db = DB::connectWithDomain(Route::currentDomain());
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
 
