@@ -551,9 +551,8 @@
             $medioPago = " AND psrc.medio_pago = '$medioPago'";
             $fuente = " AND psrc.fuente = '$fuente'";
 
-            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor,b.tercero, tsrc.id_recaudo
+            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor, tsrc.id_recaudo
             FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc
-            LEFT JOIN tesobancosctas b ON tsrc.cuentabanco = b.cuenta
             WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
@@ -561,13 +560,15 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
+
                     $sql="SELECT cedulanit as documento,
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$requestObj[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    $sqlObj = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
-                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
+                    
                     //dep($requestObj);
                     $estado = "";
                     $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
@@ -633,9 +634,8 @@
             $medioPago = " AND prc.medio_pago = '$medioPago'";
             $fuente = " AND prc.fuente = '$fuente'";
 
-            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor, b.tercero,trc.descripcion
+            $sql = "SELECT prc.idrecibo, trc.fecha, prc.valor,trc.descripcion, trc.tipo, trc.id_recaudo
             FROM pptorecibocajappto prc,tesoreciboscaja trc
-            LEFT JOIN tesobancosctas b ON trc.cuentabanco = b.cuenta
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
             AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R')
             AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
@@ -643,10 +643,20 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
+                    if($e['tipo'] == 1){
+                        $sqlr = "SELECT tercero FROM tesoliquidapredial WHERE idpredial = '$e[id_recaudo]'";
+                        $arrTerceroLiquidacion = mysqli_query($this->linkbd,$sqlr)->fetch_assoc();
+                    }else if($e['tipo'] == 2){
+                        $sqlr = "SELECT tercero FROM  tesoindustria WHERE id_industria = '$e[id_recaudo]'";
+                        $arrTerceroLiquidacion = mysqli_query($this->linkbd,$sqlr)->fetch_assoc();
+                    }else{
+                        $sqlr = "SELECT tercero FROM tesorecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                        $arrTerceroLiquidacion = mysqli_query($this->linkbd,$sqlr)->fetch_assoc();
+                    }
                     $sql="SELECT cedulanit as documento,
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$arrTerceroLiquidacion[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
