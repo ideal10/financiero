@@ -158,7 +158,7 @@ $pdf->SetFillColor(255,255,255);
 $pdf->SetY(60);
 $pdf->cell(0.2);
 $pdf->SetFont('Helvetica','B',10);
-$pdf->cell(35,5,'Concepto: ',0,0,'L',1);
+$pdf->cell(35,5,'CONCEPTO: ',0,0,'L',1);
 $pdf->SetFont('Helvetica','',10);
 $pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['concepto'])),0,100),0,0,'L',1);
 
