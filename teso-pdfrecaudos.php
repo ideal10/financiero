@@ -58,7 +58,7 @@ class MYPDF extends TCPDF{
 
             $this->SetY(26);
             $this->Cell(50.2);
-            $this->multiCell(107,7,''.$_POST['concepto'],'T','L');
+            $this->multiCell(107,7,'','T','L');
 
             $this->SetY(27);
             $this->Cell(158);
@@ -134,42 +134,49 @@ $pdf->AddPage();
 $pdf->SetAutoPageBreak(true,20);
 
 $pdf->SetFont('Helvetica','B',10);
-$pdf->ln();
 
 //cuadro
 
 //$pdf->cell(195,22,'',1,0);
 $pdf->SetFillColor(255,255,255);
-$pdf->SetY(55);
+$pdf->SetY(50);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'CONTRIBUYENTE: ',0,0,'L',1);
 $pdf->SetFont('Helvetica','',10);
 $pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['ntercero'])),0,100),0,0,'L',1);
 
 
-$pdf->SetY(60);
+$pdf->SetY(55);
 $pdf->cell(0.2);
 $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('Helvetica','B',10);
-$pdf->cell(29,5,'C.C. o NIT: ',0,0,'L',1);
+$pdf->cell(35,5,'C.C. o NIT: ',0,0,'L',1);
 $pdf->SetFont('Helvetica','',10);
 $pdf->cell(165.5,5,''.$_POST['tercero'],0,0,'L',1);
 
+$pdf->SetFillColor(255,255,255);
+$pdf->SetY(60);
+$pdf->cell(0.2);
+$pdf->SetFont('Helvetica','B',10);
+$pdf->cell(35,5,'Concepto: ',0,0,'L',1);
+$pdf->SetFont('Helvetica','',10);
+$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['concepto'])),0,100),0,0,'L',1);
+
 $pdf->SetY(65);
 $pdf->cell(0.2);
-$pdf->SetFillColor(255,255,255);
+$pdf->SetFillColor(245,245,245);
 $pdf->SetFont('Helvetica','B',10);
-$pdf->cell(29,5,'LA SUMA DE: ',0,0,'L',1);
+$pdf->cell(35,5,'LA SUMA DE: ',0,0,'L',1);
 $pdf->SetFont('Helvetica','',8);
 $pdf->cell(165,5,''.$_POST['letras'],0,0,'L',1);
 
-$pdf->SetY(70);
+$pdf->SetY(75);
 $pdf->cell(0.2);
 $pdf->SetFillColor(245,245,245);
 $pdf->cell(0.01);
 $pdf->SetFont('Helvetica','B',10);
 
-$pdf->RoundedRect(10, 54 ,195 , 18, 2,'' );
+$pdf->RoundedRect(10, 49 ,195 , 22, 2,'' );
 
 $pdf->ln(4);
 $pdf->cell(156,5,'DESCRIPCION ','B',0,'C',0);
