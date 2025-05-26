@@ -308,6 +308,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         $r = mysqli_fetch_row($res);
         $_POST['maximo'] = $r[0];
         $_POST['ncomp'] = $_GET['idegre'];
+        $_POST['concepto'] = $r[8];
 
         $check1 = "checked";
     }
@@ -334,6 +335,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             $_POST['fecha'] = $r[3];
             $_POST['codingreso'] = $r[15];
             $_POST['ningreso'] = buscaEntidadAdministradora($r[15]);
+            $_POST['concepto'] = $r[8];
         }
         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
         $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
@@ -361,7 +363,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             $row = mysqli_fetch_row($resp);
             $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$row[3]' AND ccpetrp.consvigencia = '$row[4]'";
             $intContrato = mysqli_query($linkbd,$sqlRp)->fetch_assoc()['contrato'];
-            $_POST['concepto'] = $row[7];
+            //$_POST['concepto'] = $row[7];
             if ($_POST['movimiento'] == '401') {
                 $sql1 = "select concepto from tesoegresos where id_orden='$_POST[orden]' AND tipo_mov='401' ";
                 $resp1 = mysqli_query($linkbd, $sql1);
