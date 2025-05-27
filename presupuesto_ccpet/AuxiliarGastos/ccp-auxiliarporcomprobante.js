@@ -23,6 +23,8 @@ const app = Vue.createApp({
         bpim_inv: '',
         programatico_inv: '',
         nombreCuenta: '',
+        checked: '',
+        toogleChecked: false,
       }
     },
 
@@ -45,7 +47,21 @@ const app = Vue.createApp({
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
         },
 
+        getChecked: function() {
+            this.toogleChecked = !this.toogleChecked;
+            this.checked = this.toogleChecked ? 'checked' : '';
+            this.valoresIniciales();
+        },
+
         async valoresIniciales() {
+
+            
+
+            /* if(this.toogleChecked){
+                this.checked = 'checked';
+            }else{
+                this.checked = '';
+            } */
 
             this.loading = true;
 
@@ -97,6 +113,7 @@ const app = Vue.createApp({
             formData.append("bpim_inv", this.bpim_inv);
             formData.append("cuenta_f", this.cuenta_f);
             formData.append("programatico_inv", this.programatico_inv);
+            formData.append("checked", this.checked);
             
             await axios.post(URL, formData)
             .then((response) => {
