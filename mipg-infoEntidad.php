@@ -190,6 +190,13 @@
                                             <option value="N">No</option>
                                         </select>
                                     </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="">Restricción de Fechas<span class="text-danger fw-bolder">*</span>:</label>
+                                        <select id="labelSelectName2" v-model="selectRestriccion">
+                                            <option value="S">Si</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                             </div>
