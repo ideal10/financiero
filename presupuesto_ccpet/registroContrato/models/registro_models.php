@@ -206,7 +206,7 @@
                 FROM ccp_registro_contrato cab
                 LEFT JOIN terceros t ON t.cedulanit = cab.tercero
                 WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' AND
-                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato'
+                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato%'
                 AND cab.cdp LIKE '$strCdp%' ORDER BY id DESC $limit";
 
              $sqlTotal = "SELECT
@@ -222,7 +222,7 @@
                 FROM ccp_registro_contrato cab
                 LEFT JOIN terceros t ON t.cedulanit = cab.tercero
                 WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' AND
-                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato'
+                cab.objeto LIKE '$strBuscar%' AND cab.id LIKE '$strCodigo%' AND cab.contrato LIKE '$strContrato%'
                 AND cab.cdp LIKE '$strCdp%' ORDER BY id DESC";
 
              $requestFull = $this->select_all($sqlTotal);
