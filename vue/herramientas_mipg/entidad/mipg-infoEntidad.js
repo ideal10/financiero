@@ -21,6 +21,7 @@ var app = new Vue({
             selectOrden: '',
             selectVersion: '',
             selectRedondeo: '',
+            selectRestriccion: '',
             selectArea: 'S',
             objTercero:{nombre:"",documento:""},
             arrTerceros:[],
@@ -165,6 +166,7 @@ var app = new Vue({
             this.selectOrden = objData[0].orden;
             this.selectVersion = objData[0].version;
             this.selectRedondeo = objData[0].redondeo_miles;
+            this.selectRestriccion = objData[0].restriccion_fechas;
             this.selectArea = objData[0].area;
             this.txtTelefono = objData[0].telefono;
             this.selectLiquidacion = objData[0].liquidacion;
@@ -281,6 +283,7 @@ var app = new Vue({
             formData.append("varOrden", this.selectOrden);
             formData.append("varVersion", this.selectVersion);
             formData.append("varRedondeo", this.selectRedondeo);
+            formData.append("varRestriccion", this.selectRestriccion);
             formData.append("varArea", this.selectArea);
             formData.append("varCedulareplegal", this.objTercero.documento);
             formData.append("varDepto", this.selectDpto);

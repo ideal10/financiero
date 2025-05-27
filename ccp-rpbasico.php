@@ -402,23 +402,23 @@
                             </div>
 
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
-                                <div v-show="!show_registro_contrato">
+                                    <div v-show="show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
+                                        <label for="" style="margin-bottom: 0; font-size:14px;">N&uacute;mero cdp:</label>
+                                    </div>
+                                    <div v-show="show_registro_contrato" class="col-md-1" style="padding: 2px">
+                                        <input type="text" id="cdp" name="cdp" class="form-control" style =  text-align:center;"  v-model="cdp" autocomplete="off" readonly>
+                                    </div>
+                                <!-- <div v-show="!show_registro_contrato"> -->
                                     <div class="col-md-1" style="display: grid; align-content:center;">
                                         <label for="" style="margin-bottom: 0;">Fecha Cdp:</label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
                                         <input type="text" id="fechaCdp" name="fechaCdp" class="form-control" style = " text-align:center;" v-model="fechaCdp" readonly>
                                     </div>
-                                </div>
+                                <!-- </div> -->
 
-                                
-                                    <div v-show="show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
-                                        <label for="" style="margin-bottom: 0; font-size:14px;">N&uacute;mero cdp:</label>
-                                    </div>
 
-                                    <div v-show="show_registro_contrato" class="col-md-1" style="padding: 2px">
-                                        <input type="text" id="cdp" name="cdp" class="form-control" style =  text-align:center;"  v-model="cdp" autocomplete="off" readonly>
-                                    </div>
+                                    
                                 
                                     <div v-show="!show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
                                         <label for="" style="margin-bottom: 0;">Solicita:</label>

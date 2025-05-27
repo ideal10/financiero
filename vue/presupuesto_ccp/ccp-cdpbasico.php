@@ -497,22 +497,27 @@
 
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
-        
-        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND (estado = 'S' OR estado = 'C') AND tipo_mov = '201'";
-        $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
-        $fechaUltimo = mysqli_fetch_row($resFecha)[0];
 
-        if ($fechaUltimo) {
-            /* $fechaNueva = date_create($_POST["fecha"]);
-            $fechaAnterior = date_create($fechaUltimo); */
+        $sqlr = "SELECT restriccion_fechas FROM configbasica";
+        $resr = mysqli_query($linkbd, $sqlr);
+        $rowr = mysqli_fetch_row($resr);
+        $restriccion_fechas = $rowr[0];
+        if($restriccion_fechas == 'S'){
+            $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND (estado = 'S' OR estado = 'C') AND tipo_mov = '201'";
+            $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
+            $fechaUltimo = mysqli_fetch_row($resFecha)[0];
 
-            if ($fechaf < $fechaUltimo) {
-                $out['error'] = "La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado (".$fechaUltimo.")";
-                echo json_encode($out); 
-                return;
+            if ($fechaUltimo) {
+                /* $fechaNueva = date_create($_POST["fecha"]);
+                $fechaAnterior = date_create($fechaUltimo); */
+
+                if ($fechaf < $fechaUltimo) {
+                    $out['error'] = "La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado (".$fechaUltimo.")";
+                    echo json_encode($out); 
+                    return;
+                }
             }
         }
-        
         if(mysqli_num_rows($res) == 0){
             $sqlr = "INSERT INTO ccpetcdp (
                         vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user

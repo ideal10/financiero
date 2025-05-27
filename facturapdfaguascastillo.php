@@ -560,12 +560,12 @@
 
 			$frecuencu_rec = 2;
 			$frecuencu_bar = 1;
-			$val_cft = 5195.27;
-			$val_cvna = 219802.16;
-			$val_trn = 0.05760;
+			$val_cft = 6206.31;
+			$val_cvna = 268976.88;
+			$val_trn = 0.04834;
 			$val_tra = 0;
 			$val_tfa = 0;
-			$val_cva = 211010.08;
+			$val_cva = 253952.88;
 			$val_tfn = 0;
 		}
 		//Codigo de barras

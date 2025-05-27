@@ -361,18 +361,26 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
+        $sqlr = "SELECT restriccion_fechas FROM configbasica";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
-        $fechaMax = $row[0];
-        $fechaMax = date("Y-m-d", strtotime($fechaMax));
+        $restriccionFechas = $row[0];
 
-        if($fechaf < $fechaMax){
-            $out['error'] = true;
-            $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
-            echo json_encode($out);
-            exit();
+        if($restriccionFechas == 'S'){
+            $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
+            $res = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($res);
+            $fechaMax = $row[0];
+            $fechaMax = date("Y-m-d", strtotime($fechaMax));
+
+            if($fechaf < $fechaMax){
+                $out['error'] = true;
+                $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
+                echo json_encode($out);
+                exit();
+            }
         }
+        
         
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
