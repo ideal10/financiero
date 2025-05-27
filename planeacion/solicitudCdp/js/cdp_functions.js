@@ -724,10 +724,10 @@ var app = new Vue({
         /* Metodos para guardar o actualizar información */
         async save() {
             /* validacion cabecera */
-            /* if (this.fechaSolicitud < this.fechaMax) {
+            if (this.fechaSolicitud < this.fechaMax) {
                 Swal.fire("Atención!","La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada","warning");
                 return false;
-            } */
+            }
 
             let valorCab = parseFloat(this.valorDisponibilidad);
             let valorDet = parseFloat(this.valorTotalDet);
