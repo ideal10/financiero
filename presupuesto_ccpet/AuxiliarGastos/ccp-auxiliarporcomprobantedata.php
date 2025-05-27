@@ -46,7 +46,7 @@
             $vigencia_gasto = '';
         }
 
-        $critGroup = $_POST['checked'] == 'checked' ? ",TB2.cuenta" : '';
+        $critGroup = $_POST['checked'] ? ",TB2.cuenta" : '';
 
         if($tipo_comprobante == 'disponibilidad'){
 
