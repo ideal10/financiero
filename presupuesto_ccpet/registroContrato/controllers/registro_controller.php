@@ -9,9 +9,7 @@
 
             if (!empty($_SESSION)) {
                 $arrResponse = array(
-                    "cdps" => $this->get_cdps(),
                     "areas" => $this->get_areas(),
-                    "terceros" => $this->getTercerosContratos()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -58,7 +56,12 @@
                     "garantias" => $_POST["garantias"],
                     "valor" => $_POST["valor"],
                     "formaPago" => $_POST["formaPago"],
-                    "cuentaBanco" => $_POST["cuentaBanco"]
+                    "cuentaBanco" => $_POST["cuentaBanco"],
+                    "tipo_documento"=>$_POST['tipo_documento'],
+                    "tipo_contrato"=>$_POST['tipo_contrato'],
+                    "id_solicitud"=>$_POST['id_solicitud'],
+                    "numero_acto"=>$_POST['numero_acto'],
+                    "fecha_acto"=>$_POST['fecha_acto'],
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);
@@ -101,7 +104,17 @@
                 $strCdp = strClean($_POST['cdp']);
                 $strContrato = strClean($_POST['contrato']);
                 $strTercero = strClean($_POST['tercero']);
-                $arrResponse = $this->get_data_search($intPaginas,$intPaginaNow,$strCdp,$strContrato,$strBuscar,$strTercero,$strCodigo);
+                $intArea = intval($_POST['area']);
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
+                if($strTipoBusqueda == "buscar"){
+                    $arrResponse = $this->get_data_search($intPaginas,$intPaginaNow,$strCdp,$strContrato,$strBuscar,$strTercero,$strCodigo);
+                }else if($strTipoBusqueda =="terceros"){
+                    $arrResponse = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
+                }else if($strTipoBusqueda =="cdp"){
+                    $arrResponse = getPaginacionCdp($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$intArea,$strBuscar,$strCdp);
+                }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

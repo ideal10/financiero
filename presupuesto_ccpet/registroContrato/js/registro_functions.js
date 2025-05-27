@@ -13,7 +13,7 @@ var app = new Vue({
             tabs: '1',
 
             fecha: new Date().toISOString().split("T")[0],
-            strFechaInicio:"",
+            strFechaInicio:new Date().toISOString().split("T")[0],
             strFechaTerminacion:"",
             codCdp: '',
             objeto: '',
@@ -34,15 +34,16 @@ var app = new Vue({
             terceroName: '',
             formaPago: '',
 
-            /* modal cdps */
-            modalCdp: false,
-            cdps: [], cdpsCopy: [],
-            areas: [], selectArea: 0,
-            fechaIni: '', fechaFin: '',
-
-            /* modal terceros */
-            terceros: [], tercerosCopy: [],
-            modalTercero: false,
+            /* Filtro y modales */
+            isModalCdp: false,
+            isModalTercero: false,
+            arrAreas: [],
+            selectArea: 0,
+            strBuscar:"",
+            strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal: new Date().toISOString().split("T")[0],
+            strCdp:"",
+            intSolicitud:"",
 
             /* items */
             descripcion: '',
@@ -96,6 +97,29 @@ var app = new Vue({
         }
     },
     methods: {
+         calcularFechaFinal:function() {
+            const mes = parseFloat(this.duracion);
+            const dias = parseFloat(this.duracion_dias);
+            //Fecha actual
+            const fechaActual = new Date(this.strFechaInicio);
+
+            // Se calcula el mes y dias cuandos e ingresa el mes de forma decimal, por ejemplo: 6.5 = 6 meses y 0.5 dias
+            const meses = Math.floor(mes);
+            const mesFraccionado = mes - meses;
+
+            // Se crea la nueva fecha
+            const fechaConMeses = new Date(fechaActual);
+            fechaConMeses.setMonth(fechaConMeses.getMonth() + meses);
+
+            // Se calcula los dias ingresados con los dias adicionales
+            const diasAdicionales = Math.round(mesFraccionado * 30.44) + parseFloat(dias); // 30.44 es el promedio de dias por mes
+
+            // Add the days
+            const fechaFinal = new Date(fechaConMeses);
+            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
+            this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
+            console.log(this.strFechaTerminacion);
+        },
         /* metodos para traer información */
         async get() {
             const formData = new FormData();
@@ -104,8 +128,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.cdps = this.cdpsCopy = objData.cdps;
-            this.areas = objData.areas;
-            this.terceros = this.tercerosCopy = objData.terceros;
+            this.arrAreas = objData.areas;
             this.isLoading = false;
         },
 
@@ -116,20 +139,43 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("codigo",this.txtConsecutivo);
-            formData.append("cdp",this.txtCdp);
+            formData.append("cdp",this.strCdp);
             formData.append("contrato",this.txtContrato);
             formData.append("tercero",this.txtTercero);
-            formData.append("buscar",this.txtObjeto);
+            formData.append("buscar",strBuscar);
+            formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("area",this.selectArea);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("action","getSearch");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
+
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.intTotalResultados = objData.total_records;
             this.arrData = objData.data;
-            this.isLoading = false;
+
+            if(tipoBusqueda == "terceros" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    this.terceroDoc = data.cedulanit;
+                    this.terceroName = data.nombre;
+                }
+            }else if(tipoBusqueda == "cdp" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    this.codCdp = data.consvigencia;
+                    this.objeto = data.objeto;
+                    this.valor = data.valor;
+                    this.valorFormat = this.formatNumber(data.valor);
+                    this.valorEstimado = data.valor;
+                    this.getDataSolicitud(data.consvigencia);
+                }
+            }
             this.getBotones();
         },
         getBotones:function(){
@@ -139,6 +185,7 @@ var app = new Vue({
             }
         },
         async getVisualizar() {
+            await this.get();
             this.id = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
             formData.append("action","visualizar");
@@ -150,6 +197,7 @@ var app = new Vue({
             this.strFechaInicio = objData.arrCab.fecha_inicio;
             this.strFechaTerminacion = objData.arrCab.fecha_terminacion;
             this.codCdp = objData.arrCab.cdp;
+            this.intSolicitud = objData.arrCab.id_solicitud;
             this.tipoDocumento = objData.arrCab.tipo_documento;
             this.tipoContrato = objData.arrCab.tipo_contrato;
             this.numeroContrato = objData.arrCab.contrato;
@@ -186,6 +234,8 @@ var app = new Vue({
             this.numero_acto = objData.dataSolicitud.numero_acto;
             this.fecha_acto = objData.dataSolicitud.fecha_acto;
             this.duracion = objData.dataSolicitud.duracion;
+            this.intSolicitud = objData.dataSolicitud.id;
+            this.calcularFechaFinal();
         },
 
         async getBancos() {
@@ -220,7 +270,7 @@ var app = new Vue({
             } else if (type=="modalCdpTxt") {
                 let search = this.txtSearch.toLowerCase();
                 this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
-            } else if (type=="modalTerceroTxt") {
+            } else if (type=="isModalTerceroTxt") {
 
                 /* const formData = new FormData();
                 formData.append("action","searchTerceros");
@@ -270,7 +320,7 @@ var app = new Vue({
             }
         },
 
-        selectItem(type="", item) {
+        selectItem(item,type="" ) {
             if (type=="cdp") {
                 this.codCdp = item.consvigencia;
                 this.objeto = item.objeto;
@@ -278,13 +328,11 @@ var app = new Vue({
                 this.valorFormat = this.formatNumber(item.valor);
                 this.valorEstimado = item.valor;
                 this.getDataSolicitud(item.consvigencia);
-                this.modalCdp = false;
-                this.cdps = this.cdpsCopy;
+                this.isModalCdp = false;
             } else if (type=="tercero") {
                 this.terceroDoc = item.cedulanit;
                 this.terceroName = item.nombre;
-                this.terceros = this.tercerosCopy;
-                this.modalTercero = false;
+                this.isModalTercero = false;
             } else if (type=="banco") {
                 this.numCuentaBanco = item.numero_cuenta;
                 this.modalBanco = false;
@@ -361,7 +409,8 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.codPaa != 0) {
+
+            if (this.codPaa != 0 && this.codPaa != "NO APLICA") {
                 if (this.duracion == "" && this.garantias == "") {
                     Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
                     return false;
@@ -385,8 +434,13 @@ var app = new Vue({
             formData.append("fecha",this.fecha);
             formData.append("fecha_inicio",this.strFechaInicio);
             formData.append("fecha_terminacion",this.strFechaTerminacion);
+            formData.append("tipo_contrato",this.tipoContrato);
+            formData.append("tipo_documento",this.tipoDocumento);
+            formData.append("id_solicitud",this.intSolicitud);
             formData.append("codCdp",this.codCdp);
             formData.append("numContrato",this.numeroContrato);
+            formData.append("numero_acto",this.numero_acto);
+            formData.append("fecha_acto",this.fecha_acto);
             formData.append("tercero",this.terceroDoc);
             formData.append("objeto",this.objeto);
             formData.append("plazo",this.duracion);

@@ -668,4 +668,58 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+    function getPaginacionCdp(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
+        $intVigencia = date_format(date_create("now"),'Y');
+        $con = new Mysql();
+        $limit ="";
+        $intAreas = $intAreas == 0 ? "" : $intAreas;
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        if($intAreas != ""){
+            $intAreas = "AND det.area = '$intAreas'";
+        }
+        if($strCdp != ""){
+            $strCdp = "AND cdp.consvigencia = '$strCdp'";
+        }
+        $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor,
+        DATE_FORMAT(cdp.fecha,'%d/%m/%Y') as fecha,
+        det.area,
+        det.bpim,
+        plan.nombrearea as nombre_area
+        FROM ccpetcdp cdp
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+        LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
+        LEFT JOIN planacareas plan ON det.area = plan.codarea
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
+
+        $sqlTotal = "SELECT *
+        FROM ccpetcdp cdp
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+        LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
+        LEFT JOIN planacareas plan ON det.area = plan.codarea
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
+
+        $request = $con->select_all($sql);
+        $totalRecords = count($con->select_all($sqlTotal));
+        foreach ($request as &$data) {
+            $data['valor_format'] = formatNum($data['valor']);
+        }
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
 ?>

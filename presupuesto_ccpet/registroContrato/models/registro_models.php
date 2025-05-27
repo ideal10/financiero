@@ -24,9 +24,11 @@
         /* Read data */
         public function get_cdps() {
             $data = [];
-            $sql = "SELECT consvigencia, fecha, objeto, valor
-            FROM ccpetcdp
-            ORDER BY consvigencia DESC";
+            $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor
+            FROM ccpetcdp cdp
+            INNER JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+            WHERE cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+            ORDER BY cdp.consvigencia DESC";
             $cdps = $this->select_all($sql);
 
             foreach ($cdps as &$cdp) {
@@ -129,7 +131,7 @@
 
         public function get_data_solicitud($codCdp) {
             $idSolicitud = $this->get_id_solicitud($codCdp);
-            $sql = "SELECT id_paa, tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
+            $sql = "SELECT id,id_paa, tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
             $data = $this->select($sql);
             if ($data["id_paa"] != 0) {
                 $paa = $this->get_paa($data["id_paa"]);
@@ -260,7 +262,7 @@
 
             $idSolicitud = $this->get_id_solicitud($data["cdp"]);
 
-            $sql_solicitud = "SELECT tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto, id_paa FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
+            $sql_solicitud = "SELECT id,tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto, id_paa FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
             $data_solicitud = $this->select($sql_solicitud);
 
             $data["tipo_documento"] = $data_solicitud["tipo_documento"];
@@ -271,6 +273,7 @@
             $data["codigo_paa"] = $paa["codigo"] == 0 ? "NO APLICA" : $paa["codigo"];
             $data["nombre_modalidad"] = $paa["codigo"] == 0 ? "NO APLICA" : $paa["nombre_modalidad"];
             $data["nombre_tercero"] = getNombreTercero($data["tercero"]);
+            $data['id_solicitud'] = $data_solicitud['id'];
 
             return $data;
         }
@@ -289,6 +292,8 @@
 
         /* Create data */
         public function insert_cab($data, $items) {
+            $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
+            $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $consecutivo = $this->get_search_consecutivo();
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
             objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";
@@ -321,6 +326,9 @@
             return $id;
         }
         public function update_cab($id,$data, $items) {
+            $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
+            $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
+
             $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
             objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=? WHERE codigo = $id";
             $vigencia = date("Y", strtotime($data["fecha"]));
