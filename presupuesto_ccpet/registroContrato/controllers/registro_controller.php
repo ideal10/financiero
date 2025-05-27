@@ -62,6 +62,8 @@
                     "id_solicitud"=>$_POST['id_solicitud'],
                     "numero_acto"=>$_POST['numero_acto'],
                     "fecha_acto"=>$_POST['fecha_acto'],
+                    "secop_url"=>$_POST['secop_url'],
+                    "secop_codigo"=>$_POST['secop_codigo'],
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);

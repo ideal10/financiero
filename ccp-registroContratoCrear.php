@@ -212,8 +212,12 @@
 										<input type="text" v-model="formaPago">
 									</div>
                                     <div class="form-control">
-										<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="formaPago">
+										<label class="form-label" for="">URL SECOP</label>
+										<input type="text" v-model="strSecopUrl">
+									</div>
+                                    <div class="form-control">
+										<label class="form-label" for="">Código SECOP</label>
+										<input type="text" v-model="strSecopCodigo">
 									</div>
 								</div>
 

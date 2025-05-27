@@ -33,6 +33,8 @@ var app = new Vue({
             terceroDoc: '',
             terceroName: '',
             formaPago: '',
+            strSecopCodigo:"",
+            strSecopUrl:"",
 
             /* Filtro y modales */
             isModalCdp: false,
@@ -216,6 +218,8 @@ var app = new Vue({
             this.garantias = objData.arrCab.garantias;
             this.formaPago = objData.arrCab.forma_pago;
             this.estado = objData.arrCab.estado;
+            this.strSecopCodigo = objData.arrCab.secop_codigo;
+            this.strSecopUrl = objData.arrCab.secop_url;
             this.arrayItems = objData.arrDet;
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
@@ -437,6 +441,8 @@ var app = new Vue({
             formData.append("tipo_contrato",this.tipoContrato);
             formData.append("tipo_documento",this.tipoDocumento);
             formData.append("id_solicitud",this.intSolicitud);
+            formData.append("secop_url",this.strSecopUrl);
+            formData.append("secop_codigo",this.strSecopCodigo);
             formData.append("codCdp",this.codCdp);
             formData.append("numContrato",this.numeroContrato);
             formData.append("numero_acto",this.numero_acto);

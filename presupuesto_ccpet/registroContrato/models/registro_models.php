@@ -256,7 +256,8 @@
 
         public function get_data_edit($id) {
             $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
-            plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion
+            plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
+            secop_codigo,secop_url
             FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
@@ -296,7 +297,7 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $consecutivo = $this->get_search_consecutivo();
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
-            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";
+            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $consecutivo + 1,
@@ -314,7 +315,9 @@
                 $data["formaPago"],
                 $data["cuentaBanco"],
                 $data['fecha_inicio'],
-                $data['fecha_terminacion']
+                $data['fecha_terminacion'],
+                $data['secop_codigo'],
+                $data['secop_url']
             ];
 
             $id = $this->insert($sql, $cab);
@@ -330,7 +333,7 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
 
             $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=? WHERE codigo = $id";
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=? WHERE codigo = $id";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $data["contrato"],
@@ -346,7 +349,9 @@
                 $data["formaPago"],
                 $data["cuentaBanco"],
                 $data['fecha_inicio'],
-                $data['fecha_terminacion']
+                $data['fecha_terminacion'],
+                $data['secop_codigo'],
+                $data['secop_url']
             ];
 
             $id = $this->update($sql, $cab);
