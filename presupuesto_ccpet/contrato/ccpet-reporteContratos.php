@@ -33,7 +33,7 @@
             $critNumContrato = " AND ccp_registro_contrato.contrato LIKE '%".$_POST['numContrato']."%' ";
         }
 
-        $sqlr = "SELECT ccpetrp.vigencia, ccpetrp.consvigencia, ccpetrp.fecha, ccpetrp.detalle, ccpetrp.tercero, ccp_registro_contrato.contrato, ccpetrp.idcdp FROM ccpetrp, ccp_registro_contrato WHERE ccpetrp.estado!='N' AND ccpetrp.estado!='R' AND ccp_registro_contrato.cdp = ccpetrp.idcdp AND ccp_registro_contrato.contrato != '' AND ccp_registro_contrato.contrato IS NOT NULL AND ccp_registro_contrato.contrato > 0 $critFecha $critNumContrato ORDER BY ccp_registro_contrato.codigo DESC";
+        $sqlr = "SELECT ccpetrp.vigencia, ccpetrp.consvigencia, ccp_registro_contrato.fecha_inicio, ccpetrp.detalle, ccpetrp.tercero, ccp_registro_contrato.contrato, ccpetrp.idcdp, ccp_registro_contrato.fecha_terminacion FROM ccpetrp, ccp_registro_contrato WHERE ccpetrp.estado!='N' AND ccpetrp.estado!='R' AND ccp_registro_contrato.cdp = ccpetrp.idcdp AND ccp_registro_contrato.contrato != '' AND ccp_registro_contrato.contrato IS NOT NULL AND ccp_registro_contrato.contrato > 0 $critFecha $critNumContrato ORDER BY ccp_registro_contrato.codigo DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
@@ -75,10 +75,9 @@
                 $saldoPorEjecutar = $row_det['valor'] - $row_cxp_nom[0];
                 $saldoPorEjecu += $saldoPorEjecutar; */
 
-                
-
-
             }
+
+            $sqlr = "SELECT SUM(valor) FROM ";
            
             $det = array();
             array_push($det, $row['contrato']);
@@ -86,14 +85,22 @@
             array_push($det, $row['vigencia']);
             array_push($det, $row['idcdp']);
             array_push($det, $row['detalle']);
-            array_push($det, $row['fecha']);
+            array_push($det, $row['fecha_inicio']);
             array_push($det, $row['tercero']);
             array_push($det, buscatercero($row['tercero']));
             array_push($det, $valorRp);
             array_push($det, $valorCxp);
             $saldoPorEjecu = 0;
-            $saldoPorEjecu = $valorRp - $valorCxp;
+            $saldoPorEjecu = round($valorRp - $valorCxp, 2);
+            $adicion = 0;
+
+            $total = 0;
+            $total = $valorRp + $adicion;
+
             array_push($det, $saldoPorEjecu);
+            array_push($det, $adicion);
+            array_push($det, $total);
+            array_push($det, $row['fecha_terminacion']);
 
             array_push($contratos, $det);
             
