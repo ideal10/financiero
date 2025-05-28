@@ -281,7 +281,7 @@
         <!-- <script src="Librerias/vue3/dist/vue.global.js"></script> -->
         <script src="xlsx/dist/xlsx.min.js"></script>
         <script src="file-saver/dist/FileSaver.min.js"></script>
-        <script type="module" src="./presupuesto_ccpet/contrato/ccpet-reporteContratos.js"></script>
+        <script type="module" src="./presupuesto_ccpet/contrato/ccpet-reporteContratos.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 		<!-- <script src="Librerias/vue/axios.min.js"></script> -->
         <script src="Librerias/vue/axios.min.js"></script>
         <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
