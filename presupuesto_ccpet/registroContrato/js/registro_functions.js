@@ -472,12 +472,12 @@ var app = new Vue({
                     Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
                     return false;
                 }
-
+                /*
                 if (this.arrayItems.length == 0) {
                     Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
                     return false;
                 }
-                /*
+
                 if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
                     Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
                     return false;
