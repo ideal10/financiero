@@ -133,7 +133,10 @@
                             "nombre" => buscar_empleado($row_funcionario["cedulanit"]),
                             "cargo" => $row_funcionario["cargo"]
                         ];
-                        array_push($firmas, $data);
+                        if($data["nombre"] != "" && $data["cargo"] != ""){
+                            array_push($firmas, $data);
+                        }
+                        //array_push($firmas, $data);
                     }
                 }
 
