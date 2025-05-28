@@ -42,6 +42,9 @@ var app = new Vue({
                 bpim:"",
                 nombre_area:"",
                 valor_format:"",
+                valor:0,
+                meses:0,
+                dias:0,
             },
             arrAdiciones:[],
             intTotalAdiciones:0,
@@ -111,7 +114,7 @@ var app = new Vue({
         }
     },
     methods: {
-         calcularFechaFinal:function() {
+        calcularFechaFinal:function() {
             const mes = parseFloat(this.duracion);
             const dias = parseFloat(this.duracion_dias);
             //Fecha actual
@@ -132,7 +135,6 @@ var app = new Vue({
             const fechaFinal = new Date(fechaConMeses);
             fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
             this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
-            console.log(this.strFechaTerminacion);
         },
         /* metodos para traer información */
         async get() {
@@ -242,6 +244,7 @@ var app = new Vue({
             this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
+            this.formatInputNumber('valorFormat', 'valor')
         },
 
         async getDataSolicitud(codCdp) {
@@ -353,7 +356,10 @@ var app = new Vue({
                     this.valorEstimado = item.valor;
                     this.getDataSolicitud(item.consvigencia);
                 }else{
+                    item.meses = 0;
+                    item.dias = 0;
                     this.objAdicion = item;
+                    this.formatInputNumber('valorFormat', 'valor')
                 }
                 this.isModalCdp = false;
             } else if (type=="tercero") {
@@ -407,7 +413,11 @@ var app = new Vue({
             }else if(tipo=="adiciones"){
 
                 if(this.objAdicion.consvigencia == ""){
-                    Swal.fire("Atención", "Debe seleccionar un CDP","warning");
+                    Swal.fire("Atención", "Debe seleccionar el CDP","warning");
+                    return false;
+                }
+                if(this.objAdicion.meses < 0 || this.objAdicion.dias < 0 ){
+                    Swal.fire("Atención","La duración en meses y dias no puede ser menor a 0","warning");
                     return false;
                 }
                 const arrActual = this.arrAdiciones.filter(function(e){return app.objAdicion.consvigencia == e.consvigencia});
@@ -416,6 +426,9 @@ var app = new Vue({
                     return false;
                 }
                 this.arrAdiciones.push(this.objAdicion);
+                this.duracion = parseFloat(this.duracion)+parseFloat(this.objAdicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)+parseFloat(this.objAdicion.dias);
+                this.calcularFechaFinal();
                 this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
                 this.objAdicion={
                     consvigencia:"",
@@ -423,6 +436,9 @@ var app = new Vue({
                     bpim:"",
                     nombre_area:"",
                     valor_format:"",
+                    valor:0,
+                    meses:0,
+                    dias:0,
                 }
             }
         },
@@ -432,8 +448,12 @@ var app = new Vue({
                 this.arrayItems.splice(index, 1);
                 this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             }else if(tipo == "adiciones"){
+                const adicion = this.arrAdiciones[index];
                 this.arrAdiciones.splice(index, 1);
+                this.duracion = parseFloat(this.duracion)-parseFloat(adicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)-parseFloat(adicion.dias);
                 this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.calcularFechaFinal();
             }
         },
 
@@ -572,9 +592,16 @@ var app = new Vue({
         },
 
         /* Formatos para mostrar información */
-        formatInputNumber(conFormato, sinFormato) {
-            this[conFormato] = this.formatNumber(this[conFormato]);
-            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        formatInputNumber(conFormato, sinFormato,objeto=false) {
+            if(!objeto){
+                this[conFormato] = this.formatNumber(this[conFormato]);
+                this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+            }else{
+                const arrConFormato = conFormato.split(".");
+                const arrSinFormato = sinFormato.split(".");
+                this[arrConFormato[0]][arrConFormato[1]] = this.formatNumber(this[arrConFormato[0]][arrConFormato[1]]);
+                this[arrSinFormato[0]][arrSinFormato[1]] = this[arrConFormato[0]][arrConFormato[1]].replace(/[^0-9.]/g, "");
+            }
         },
 
         formatNumber(number) {
@@ -656,7 +683,4 @@ var app = new Vue({
             document.body.removeChild(form);
         },
     },
-    computed:{
-
-    }
 })

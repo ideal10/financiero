@@ -183,7 +183,7 @@
 									<div class="form-control w-25">
 										<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
-											<input type="number" v-model="numCuentaBanco">
+											<input type="number" :value="numCuentaBanco" disabled>
 										</div>
 									</div>
 								</div>
@@ -200,7 +200,7 @@
 
 									<div class="form-control w-15">
 										<label class="form-label" for="">Valor contrato<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" class="text-right" v-model="viewFormatNumber(valorFormat)">
+										<input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
 									</div>
 
 									<div class="form-control w-15">
@@ -482,8 +482,16 @@
                                     <input type="text" :value="objAdicion.nombre_area" disabled>
                                 </div>
                                 <div class="form-control w-25">
+                                    <label class="form-label" for="">Duración (Meses)</label>
+                                    <input type="text" v-model="objAdicion.meses" class="text-center">
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">Duración (Dias)</label>
+                                    <input type="text" v-model="objAdicion.dias" class="text-center" >
+                                </div>
+                                <div class="form-control w-25">
                                     <label class="form-label" for="">Valor</label>
-                                    <input type="text" :value="objAdicion.valor_format" class="text-end" disabled>
+                                    <input type="text" v-model="objAdicion.valor_format" @input="formatInputNumber('objAdicion.valor_format', 'objAdicion.valor',true)" class="text-right">
                                 </div>
                                 <div class="form-control justify-between w-25">
                                     <div></div>
@@ -491,13 +499,15 @@
                                 </div>
                             </div>
                             <div class="table-responsive overflow-auto" style="height:55vh">
-                                <table class="table table-hover fw-normal">
+                                <table class="table fw-normal">
                                     <thead>
                                         <tr class="text-center">
                                             <th>CDP</th>
                                             <th>Objeto</th>
                                             <th>BPIM</th>
                                             <th>Area</th>
+                                            <th>Meses</th>
+                                            <th>Dias</th>
                                             <th>Valor</th>
                                             <th>Opciones</th>
                                         </tr>
@@ -508,7 +518,9 @@
                                             <td>{{data.objeto}}</td>
                                             <td>{{data.bpim}}</td>
                                             <td class="text-center text-nowrap">{{data.nombre_area}}</td>
-                                            <td class="text-right">{{data.valor_format}}</td>
+                                            <td class="text-center">{{data.meses}}</td>
+                                            <td class="text-center">{{data.dias}}</td>
+                                            <td class="text-right">{{viewFormatNumber(data.valor)}}</td>
                                             <td>
                                                 <div class="d-flex justify-center">
                                                     <button type="button" @click="delItem(index,'adiciones')" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
@@ -518,7 +530,7 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="4" class="bg-secondary fw-bold text-right">Total</td>
+                                            <td colspan="6" class="bg-secondary fw-bold text-right">Total</td>
                                             <td class="text-right fw-bold">{{viewFormatNumber(intTotalAdiciones)}}</td>
                                         </tr>
                                     </tbody>
