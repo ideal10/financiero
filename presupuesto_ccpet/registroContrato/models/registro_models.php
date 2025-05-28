@@ -291,7 +291,9 @@
             return $data;
         }
         public function selectDetAdiciones($intConsecutivo){
-            $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor,
+            $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cab.valor,
+            cab.meses,
+            cab.dias,
             DATE_FORMAT(cdp.fecha,'%d/%m/%Y') as fecha,
             det.area,
             det.bpim,
@@ -394,9 +396,9 @@
                 ];
                 $this->insert($sql, $data);
             }
-            $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp) VALUES (?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp,meses,dias,valor) VALUES (?, ?,?,?,?)";
             foreach ($arrAdiciones as $item) {
-                $data = [$consecutivo,$item["consvigencia"]];
+                $data = [$consecutivo,$item["consvigencia"],$item['meses'],$item['dias'],$item['valor']];
                 $this->insert($sql, $data);
             }
         }
