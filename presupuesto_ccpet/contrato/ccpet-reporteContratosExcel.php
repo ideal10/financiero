@@ -364,12 +364,12 @@
     
               $objPHPExcel->setActiveSheetIndex(0)
                           ->setCellValue('A3', 'Contrato')
-                          ->setCellValue('B3', 'RP')
+                          ->setCellValue('B3', 'Registro Presupuestal')
                           ->setCellValue('C3', 'Vigencia')
                           ->setCellValue('D3', 'CDP')
                           ->setCellValue('E3', 'Concepto')
-                          ->setCellValue('F3', 'Fecha RP')
-                          ->setCellValue('G3', 'Tercero')
+                          ->setCellValue('F3', 'Fecha Contrato')
+                          ->setCellValue('G3', 'Contratista')
                           ->setCellValue('H3', 'Valor Contrato')
                           ->setCellValue('I3', 'Pagos')
                           ->setCellValue('J3','Saldo por ejecutar');
