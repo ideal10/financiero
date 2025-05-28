@@ -82,7 +82,7 @@
                     ];
                 } else if ($_POST["tipoPresupuesto"] == 3) {
                     $data = [
-                        'cuenta' => $_POST['cuenta'],
+                        'cuenta' => "",
                         'fuente' => $_POST['codFuente'],
                         'tipo_presupuesto' => $_POST['tipoPresupuesto'],
                         'dependencia' => $_POST['codDependencia'],
