@@ -35,6 +35,16 @@ var app = new Vue({
             formaPago: '',
             strSecopCodigo:"",
             strSecopUrl:"",
+            isAdicion:false,
+            objAdicion:{
+                consvigencia:"",
+                objeto:"",
+                bpim:"",
+                nombre_area:"",
+                valor_format:"",
+            },
+            arrAdiciones:[],
+            intTotalAdiciones:0,
 
             /* Filtro y modales */
             isModalCdp: false,
@@ -45,7 +55,9 @@ var app = new Vue({
             strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal: new Date().toISOString().split("T")[0],
             strCdp:"",
+            intTipoCdp:1,
             intSolicitud:"",
+
 
             /* items */
             descripcion: '',
@@ -170,12 +182,16 @@ var app = new Vue({
             }else if(tipoBusqueda == "cdp" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
                     let data = this.arrData[0];
-                    this.codCdp = data.consvigencia;
-                    this.objeto = data.objeto;
-                    this.valor = data.valor;
-                    this.valorFormat = this.formatNumber(data.valor);
-                    this.valorEstimado = data.valor;
-                    this.getDataSolicitud(data.consvigencia);
+                    if(this.intTipoCdp == 1){
+                        this.codCdp = data.consvigencia;
+                        this.objeto = data.objeto;
+                        this.valor = data.valor;
+                        this.valorFormat = this.formatNumber(data.valor);
+                        this.valorEstimado = data.valor;
+                        this.getDataSolicitud(data.consvigencia);
+                    }else{
+                        this.objAdicion = data;
+                    }
                 }
             }
             this.getBotones();
@@ -220,7 +236,10 @@ var app = new Vue({
             this.estado = objData.arrCab.estado;
             this.strSecopCodigo = objData.arrCab.secop_codigo;
             this.strSecopUrl = objData.arrCab.secop_url;
+            this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
             this.arrayItems = objData.arrDet;
+            this.arrAdiciones = objData.arrAdiciones;
+            this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
         },
@@ -326,12 +345,16 @@ var app = new Vue({
 
         selectItem(item,type="" ) {
             if (type=="cdp") {
-                this.codCdp = item.consvigencia;
-                this.objeto = item.objeto;
-                this.valor = item.valor;
-                this.valorFormat = this.formatNumber(item.valor);
-                this.valorEstimado = item.valor;
-                this.getDataSolicitud(item.consvigencia);
+                if(this.intTipoCdp == 1){
+                    this.codCdp = item.consvigencia;
+                    this.objeto = item.objeto;
+                    this.valor = item.valor;
+                    this.valorFormat = this.formatNumber(item.valor);
+                    this.valorEstimado = item.valor;
+                    this.getDataSolicitud(item.consvigencia);
+                }else{
+                    this.objAdicion = item;
+                }
                 this.isModalCdp = false;
             } else if (type=="tercero") {
                 this.terceroDoc = item.cedulanit;
@@ -355,36 +378,63 @@ var app = new Vue({
 
         },
 
-        addItem() {
-            if(this.codPaa == 0) {
-                Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
-                return false;
+        addItem(tipo="item") {
+            if(tipo=="item"){
+                if(this.codPaa == 0) {
+                    Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
+                    return false;
+                }
+
+                if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+                    return false;
+                }
+
+                if (this.subTotal <= 0) {
+                    Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
+                    return false;
+                }
+
+                this.arrayItems.push({
+                    "descripcion":this.descripcion,
+                    "unidad":this.unidadMedida.toUpperCase(),
+                    "valor":parseInt(this.valorUnitario),
+                    "cantidad":this.cantidad,
+                    "subtotal":this.subTotal
+                });
+
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo=="adiciones"){
+
+                if(this.objAdicion.consvigencia == ""){
+                    Swal.fire("Atención", "Debe seleccionar un CDP","warning");
+                    return false;
+                }
+                const arrActual = this.arrAdiciones.filter(function(e){return app.objAdicion.consvigencia == e.consvigencia});
+                if(arrActual.length > 0){
+                    Swal.fire("Atención", "Este CDP ya fue agregado, pruebe con otro.","warning");
+                    return false;
+                }
+                this.arrAdiciones.push(this.objAdicion);
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.objAdicion={
+                    consvigencia:"",
+                    objeto:"",
+                    bpim:"",
+                    nombre_area:"",
+                    valor_format:"",
+                }
             }
-
-            if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
-				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
-				return false;
-			}
-
-            if (this.subTotal <= 0) {
-                Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
-                return false;
-            }
-
-            this.arrayItems.push({
-                "descripcion":this.descripcion,
-                "unidad":this.unidadMedida.toUpperCase(),
-                "valor":parseInt(this.valorUnitario),
-                "cantidad":this.cantidad,
-                "subtotal":this.subTotal
-            });
-
-            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
         },
 
-        delItem(index) {
-            this.arrayItems.splice(index, 1);
-            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+        delItem(index,tipo="item") {
+            if(tipo == "item"){
+                this.arrayItems.splice(index, 1);
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo == "adiciones"){
+                this.arrAdiciones.splice(index, 1);
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+            }
         },
 
         nextItem:function(type){
@@ -412,7 +462,10 @@ var app = new Vue({
                 Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
                 return false;
             }
-
+            if(this.isAdicion && app.arrAdiciones.length == 0){
+                Swal.fire("Atención", "Debe agregar al menos una adición","warning");
+                return false;
+            }
 
             if (this.codPaa != 0 && this.codPaa != "NO APLICA") {
                 if (this.duracion == "" && this.garantias == "") {
@@ -424,11 +477,11 @@ var app = new Vue({
                     Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
                     return false;
                 }
-
+                /*
                 if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
                     Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
                     return false;
-                }
+                }*/
             }
 
             const formData = new FormData();
@@ -455,6 +508,8 @@ var app = new Vue({
             formData.append("valor",this.valor);
             formData.append("formaPago",this.formaPago);
             formData.append("cuentaBanco",this.numCuentaBanco);
+            formData.append("es_adicion",this.isAdicion);
+            formData.append("adiciones",JSON.stringify(this.arrAdiciones));
             formData.append("items", JSON.stringify(this.arrayItems));
 
             Swal.fire({
@@ -470,13 +525,14 @@ var app = new Vue({
                 if(result.isConfirmed) {
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-
                     if (objData.status) {
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id){
+                        if(app.consecutivo == 0){
                             setTimeout(function(){
                                 window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
                             },1500);
+                        }else{
+                            app.getVisualizar();
                         }
                     }
                     else {

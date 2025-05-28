@@ -689,19 +689,19 @@
         det.bpim,
         plan.nombrearea as nombre_area
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
 
         $sqlTotal = "SELECT *
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
 

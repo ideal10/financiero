@@ -86,6 +86,7 @@
 						<div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Precontractual</div>
 						<div class="nav-item" :class="tabs == '3' ? 'active' : ''" @click="tabs='3';">Contractual</div>
 						<div class="nav-item" :class="tabs == '4' ? 'active' : ''" @click="tabs='4';">Postcontractual</div>
+                        <div v-if="isAdicion" class="nav-item" :class="tabs == '5' ? 'active' : ''" @click="tabs='5';">Adiciones</div>
 					</div>
 
 					<div>
@@ -113,10 +114,18 @@
 										<label class="form-label">Fecha de terminación</label>
 										<input type="date" v-model="strFechaTerminacion" class="text-center" disabled>
 									</div>
-
+                                    <div class="form-control w-25">
+                                        <label for="labelCheckName5" class="me-2">¿Tiene adiciones? </label>
+										<div class="d-flex ">
+											<label for="labelCheckName5" class="form-switch">
+												<input type="checkbox" id="labelCheckName5" v-model="isAdicion">
+												<span></span>
+											</label>
+										</div>
+									</div>
 									<div class="form-control w-25">
-										<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="codCdp" class="colordobleclik" @dblclick="isModalCdp=true;getSearch(1,'cdp')" readonly>
+										<label class="form-label" for="">CDP</label>
+										<input type="text" v-model="codCdp" disabled>
 									</div>
 
 									<div class="form-control w-25">
@@ -454,6 +463,68 @@
 								</table>
 							</div>
 						</div>
+                        <div class="bg-white" v-show="tabs == 5">
+                            <div class="d-flex">
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="text" v-model="objAdicion.consvigencia" class="colordobleclik" @dblclick="isModalCdp=true;intTipoCdp=2;getSearch(1,'cdp')" readonly>
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label" for="">Objeto</label>
+                                    <input type="text" :value="objAdicion.objeto" disabled>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">BPIM</label>
+                                    <input type="text" :value="objAdicion.bpim" disabled>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">Area</label>
+                                    <input type="text" :value="objAdicion.nombre_area" disabled>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label" for="">Valor</label>
+                                    <input type="text" :value="objAdicion.valor_format" class="text-end" disabled>
+                                </div>
+                                <div class="form-control justify-between w-25">
+                                    <div></div>
+                                    <button type="button" @click="addItem('adiciones')" class="btn btn-primary">Agregar</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive overflow-auto" style="height:55vh">
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>CDP</th>
+                                            <th>Objeto</th>
+                                            <th>BPIM</th>
+                                            <th>Area</th>
+                                            <th>Valor</th>
+                                            <th>Opciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrAdiciones" :key="index">
+                                            <td class="text-center">{{data.consvigencia}}</td>
+                                            <td>{{data.objeto}}</td>
+                                            <td>{{data.bpim}}</td>
+                                            <td class="text-center text-nowrap">{{data.nombre_area}}</td>
+                                            <td class="text-right">{{data.valor_format}}</td>
+                                            <td>
+                                                <div class="d-flex justify-center">
+                                                    <button type="button" @click="delItem(index,'adiciones')" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="bg-secondary fw-bold text-right">Total</td>
+                                            <td class="text-right fw-bold">{{viewFormatNumber(intTotalAdiciones)}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 					</div>
 				</article>
 
