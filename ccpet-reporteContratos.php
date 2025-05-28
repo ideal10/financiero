@@ -237,13 +237,13 @@
                         <thead>
                             <tr style="text-align:Center;">
                                 <th class="titulosnew00" style="width:10%;">Contrato</th>
-                                <th class="titulosnew00" >RP</th>
+                                <th class="titulosnew00" >Registro Presupuestal</th>
                                 <th class="titulosnew00" >Vigencia</th>
                                 <th class="titulosnew00" >CDP</th>
                                 <th class="titulosnew00" >Concepto</th>
-                                <th class="titulosnew00" >Fecha rp</th>
-                                <th class="titulosnew00" >Tercero</th>
-                                <th class="titulosnew00" >Valor Rp</th>
+                                <th class="titulosnew00" >Fecha Contrato</th>
+                                <th class="titulosnew00" >Contratista</th>
+                                <th class="titulosnew00" >Valor Contrato</th>
                                 <th class="titulosnew00" >Pagos</th>
                                 <th class="titulosnew00" >Saldo por ejecutar</th>
                             </tr>
