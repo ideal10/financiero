@@ -277,7 +277,7 @@
         public function exportExcel(){
           $arrFullData = json_decode($_POST['data'],true);
                       $objPHPExcel = new PHPExcel();
-                      $objPHPExcel->getActiveSheet()->getStyle('A:G')->applyFromArray(
+                      $objPHPExcel->getActiveSheet()->getStyle('A:M')->applyFromArray(
                           array(
                               'alignment' => array(
                                   'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
@@ -298,8 +298,8 @@
     
           //----Cuerpo de Documento----
           $objPHPExcel->setActiveSheetIndex(0)
-              ->mergeCells('A1:J1')
-              ->mergeCells('A2:J2')
+              ->mergeCells('A1:M1')
+              ->mergeCells('A2:M2')
               ->setCellValue('A1', 'CONTRATACIÓN')
               ->setCellValue('A2', 'REPORTE DE CONTRATOS');
     
@@ -325,7 +325,7 @@
               -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     
               $objPHPExcel-> getActiveSheet ()
-              -> getStyle ('A3:J3')
+              -> getStyle ('A3:M3')
               -> getAlignment ()
               -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
     
@@ -337,7 +337,7 @@
               -> setRGB ('ffffff');
     
               $objPHPExcel-> getActiveSheet ()
-              -> getStyle ("A3:J3")
+              -> getStyle ("A3:M3")
               -> getFill ()
               -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
               -> getStartColor ()
@@ -355,72 +355,71 @@
                         'size' => 7,
                     ),
               );
-              $objPHPExcel->getActiveSheet()->getStyle('A1:J1')->applyFromArray($borders);
-              $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
-              $objPHPExcel->getActiveSheet()->getStyle('A3:J3')->applyFromArray($borders);
+              $objPHPExcel->getActiveSheet()->getStyle('A1:M1')->applyFromArray($borders);
+              $objPHPExcel->getActiveSheet()->getStyle('A2:M2')->applyFromArray($borders);
+              $objPHPExcel->getActiveSheet()->getStyle('A3:M3')->applyFromArray($borders);
               $objWorksheet = $objPHPExcel->getActiveSheet();
     
               $row=4;
     
               $objPHPExcel->setActiveSheetIndex(0)
                           ->setCellValue('A3', 'Contrato')
-                          ->setCellValue('B3', 'Registro Presupuestal')
-                          ->setCellValue('C3', 'Vigencia')
-                          ->setCellValue('D3', 'CDP')
-                          ->setCellValue('E3', 'Concepto')
-                          ->setCellValue('F3', 'Fecha Contrato')
-                          ->setCellValue('G3', 'Contratista')
-                          ->setCellValue('H3', 'Valor Contrato')
-                          ->setCellValue('I3', 'Pagos')
-                          ->setCellValue('J3','Saldo por ejecutar');
-    
-    
-                      $valor=0;
-    
-                      $estadosMap = array(
-                        'S' => 'Activo',
-                        'N' => 'Anulado',
-                        'R' => 'Reservado',
-                        'P' => 'Pagado'
-                    );
+                          ->setCellValue('B3', 'Fecha Contrato')
+                          ->setCellValue('C3', 'Fecha Contrato')
+                          ->setCellValue('D3', 'Registro Presupuestal')
+                          ->setCellValue('E3', 'Vigencia')
+                          ->setCellValue('F3', 'CDP')
+                          ->setCellValue('G3', 'Concepto')
+                          ->setCellValue('H3', 'Contratista')
+                          ->setCellValue('I3', 'Valor Contrato')
+                          ->setCellValue('J3', 'Adicion')
+                          ->setCellValue('K3', 'Total')
+                          ->setCellValue('L3', 'Pagos')
+                          ->setCellValue('M3','Saldo por ejecutar');
 
                foreach ($arrFullData as $data) {
-                  $valor +=  $data['valor'];
                   
-    
                   $objPHPExcel->setActiveSheetIndex(0)
                   ->setCellValueExplicit ("A$row",$data[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("B$row", $data[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("C$row", $data[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("D$row", $data[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("E$row", $data[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("F$row", $data[5], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("G$row", $data[6] . " - " . $data[7], PHPExcel_Cell_DataType :: TYPE_STRING)
-                  ->setCellValueExplicit ("H$row", $data[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                  ->setCellValueExplicit ("I$row", $data[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                  ->setCellValueExplicit ("J$row", $data[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                  ->setCellValueExplicit ("B$row", $data[5], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("C$row", $data[5], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("D$row", $data[1], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("E$row", $data[2], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("F$row", $data[3], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("G$row", $data[4], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("H$row", $data[6] . " - " . $data[7], PHPExcel_Cell_DataType :: TYPE_STRING)
+                  ->setCellValueExplicit ("I$row", $data[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                  ->setCellValueExplicit ("J$row", $data[11], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                  ->setCellValueExplicit ("K$row", $data[12], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                  ->setCellValueExplicit ("L$row", $data[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                  ->setCellValueExplicit ("M$row", $data[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-                $objPHPExcel->getActiveSheet()->getStyle("H$row")->getNumberFormat()->setFormatCode('#,##0');
                 $objPHPExcel->getActiveSheet()->getStyle("I$row")->getNumberFormat()->setFormatCode('#,##0');
                 $objPHPExcel->getActiveSheet()->getStyle("J$row")->getNumberFormat()->setFormatCode('#,##0');
+                $objPHPExcel->getActiveSheet()->getStyle("K$row")->getNumberFormat()->setFormatCode('#,##0');
+                $objPHPExcel->getActiveSheet()->getStyle("L$row")->getNumberFormat()->setFormatCode('#,##0');
+                $objPHPExcel->getActiveSheet()->getStyle("M$row")->getNumberFormat()->setFormatCode('#,##0');
                   
-                  $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
+                  $objPHPExcel->getActiveSheet()->getStyle("A$row:M$row")->applyFromArray($borders);
                   $row ++;
               }
     
     
     
               //----Propiedades de la hoja
-              $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setWidth(20);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setWidth(10);
               $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
-              $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(40);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-              $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setWidth(40);
               $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
+              $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
               $objPHPExcel->getActiveSheet()->setTitle('CONTRATOS');
               $objPHPExcel->setActiveSheetIndex(0);
     

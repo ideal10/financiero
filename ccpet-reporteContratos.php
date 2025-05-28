@@ -237,13 +237,16 @@
                         <thead>
                             <tr style="text-align:Center;">
                                 <th class="titulosnew00" style="width:10%;">Contrato</th>
+                                <th class="titulosnew00" >Fecha Contrato</th>
+                                <th class="titulosnew00" >Fecha Terminación</th>
                                 <th class="titulosnew00" >Registro Presupuestal</th>
                                 <th class="titulosnew00" >Vigencia</th>
                                 <th class="titulosnew00" >CDP</th>
                                 <th class="titulosnew00" >Concepto</th>
-                                <th class="titulosnew00" >Fecha Contrato</th>
                                 <th class="titulosnew00" >Contratista</th>
                                 <th class="titulosnew00" >Valor Contrato</th>
+                                <th class="titulosnew00" >Adición</th>
+                                <th class="titulosnew00" >Valor total</th>
                                 <th class="titulosnew00" >Pagos</th>
                                 <th class="titulosnew00" >Saldo por ejecutar</th>
                             </tr>
@@ -259,14 +262,18 @@
                             </tr>
                             <tr v-for="(detalle, index) in detalles" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                 <td  style=" font: 120% sans-serif; padding-left:5px; text-align:left;">{{ detalle[0] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[5] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[13] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[1] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[2] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[3] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:left;">{{ detalle[4] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[5] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:left;">{{ detalle[6] }} - {{ detalle[7] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:rigth;">{{ formatonumero(detalle[8]) }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:rigth;">{{ formatonumero(detalle[11]) }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:rigth;">{{ formatonumero(detalle[12]) }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:rigth;">{{ formatonumero(detalle[9]) }}</td>
+                                
                                 <td style=" font: 120% sans-serif; padding-left:5px;text-align:rigth;">{{ formatonumero(detalle[10]) }}</td>
                             </tr>
                         </tbody>
