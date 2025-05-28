@@ -58,7 +58,7 @@
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$sqlr="SELECT direccion,telefono,web,email,orden FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
 			$user = $_SESSION['nickusu'];
             $cedula = $_SESSION['cedulausu'];
@@ -70,6 +70,7 @@
 				$telefonos=$row[1];
 				$dirweb=strtoupper($row[3]);
 				$coemail=strtoupper($row[2]);
+                $tipoEntidad = $row[4];
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -97,10 +98,18 @@
                 $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '24' AND vigencia = '$_POST[vigencia]'";
                 $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
 
-                $data = [
+                if($tipoEntidad == 'Mnpal'){
+                    $data = [
+                            "nombre" => '',
+                            "cargo" => ""
+                        ];
+                }else{
+                    $data = [
                             "nombre" => $nombre,
                             "cargo" => "Profesional"
                         ];
+                }
+                
                 array_push($firmas, $data);
                 
                 foreach ($row_firmas as $firma) {
