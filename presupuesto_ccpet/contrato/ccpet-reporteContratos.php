@@ -26,14 +26,14 @@
         $critNumContrato = '';
 
         if($_POST['fechaInicial'] != '' && $_POST['fechaFinal'] != ''){
-            $critFecha = " AND fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+            $critFecha = " AND ccpetrp.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
         }
 
         if($_POST['numContrato'] != ''){
-            $critNumContrato = " AND contrato LIKE '%".$_POST['numContrato']."%' ";
+            $critNumContrato = " AND ccp_registro_contrato.contrato LIKE '%".$_POST['numContrato']."%' ";
         }
 
-        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp, ccp_registro_contrato WHERE estado!='N' AND estado!='R' AND ccp_registro_contrato.cdp = ccpetrp.idcdp AND (ccp_registro_contrato.contrato != '' OR ccp_registro_contrato.contrato IS NOT NULL OR ccp_registro_contrato.contrato > 0) $critFecha $critNumContrato ORDER BY consvigencia DESC";
+        $sqlr = "SELECT ccpetrp.vigencia, ccpetrp.consvigencia, ccpetrp.fecha, ccpetrp.detalle, ccpetrp.tercero, ccp_registro_contrato.contrato, ccpetrp.idcdp FROM ccpetrp, ccp_registro_contrato WHERE ccpetrp.estado!='N' AND ccpetrp.estado!='R' AND ccp_registro_contrato.cdp = ccpetrp.idcdp AND (ccp_registro_contrato.contrato != '' OR ccp_registro_contrato.contrato IS NOT NULL OR ccp_registro_contrato.contrato > 0) $critFecha $critNumContrato ORDER BY consvigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
