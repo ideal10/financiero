@@ -257,7 +257,7 @@
         public function get_data_edit($id) {
             $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
             plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
-            secop_codigo,secop_url
+            secop_codigo,secop_url,es_adicion
             FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
@@ -290,7 +290,23 @@
             $data = $this->select_all($sql);
             return $data;
         }
-
+        public function selectDetAdiciones($intConsecutivo){
+            $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor,
+            DATE_FORMAT(cdp.fecha,'%d/%m/%Y') as fecha,
+            det.area,
+            det.bpim,
+            plan.nombrearea as nombre_area
+            FROM ccp_registro_contrato_adiciones cab
+            LEFT JOIN ccpetcdp cdp ON cdp.consvigencia = cab.cdp
+            LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
+            LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
+            LEFT JOIN planacareas plan ON det.area = plan.codarea
+            WHERE cab.codigo = $intConsecutivo
+            GROUP BY cdp.consvigencia ORDER BY cab.id";
+            $request = $this->select_all($sql);
+            foreach ($request as &$data) { $data['valor_format'] = formatNum($data['valor']); }
+            return $request;
+        }
         /* Create data */
         public function insert_cab($data, $items) {
             $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
@@ -328,12 +344,12 @@
 
             return $id;
         }
-        public function update_cab($id,$data, $items) {
+        public function update_cab($intConsecutivo,$data, $items,$arrAdiciones) {
             $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
 
             $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=? WHERE codigo = $id";
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=? WHERE codigo = $intConsecutivo";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $data["contrato"],
@@ -351,19 +367,21 @@
                 $data['fecha_inicio'],
                 $data['fecha_terminacion'],
                 $data['secop_codigo'],
-                $data['secop_url']
+                $data['secop_url'],
+                $data['es_adicion']
             ];
 
-            $id = $this->update($sql, $cab);
-            $this->create_auditoria("Editar", $id);
-            if ($id > 0) {
-                $this->insert_items($items, $id);
+            $request = $this->update($sql, $cab);
+            $this->create_auditoria("Editar", $intConsecutivo);
+            if ($request > 0) {
+                $this->insert_items($items, $intConsecutivo,$arrAdiciones);
             }
 
-            return $id;
+            return $request;
         }
-        private function insert_items($items, $consecutivo) {
+        private function insert_items($items, $consecutivo,$arrAdiciones = []) {
             $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
+            $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
             $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
             foreach ($items as $item) {
                 $data = [
@@ -374,7 +392,11 @@
                     $item["valor"],
                     $item["subtotal"]
                 ];
-
+                $this->insert($sql, $data);
+            }
+            $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp) VALUES (?, ?)";
+            foreach ($arrAdiciones as $item) {
+                $data = [$consecutivo,$item["consvigencia"]];
                 $this->insert($sql, $data);
             }
         }

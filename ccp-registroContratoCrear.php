@@ -105,12 +105,10 @@
 										<label class="form-label">Fecha de terminación</label>
 										<input type="date" v-model="strFechaTerminacion" class="text-center" disabled>
 									</div>
-
 									<div class="form-control w-25">
 										<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="codCdp" class="colordobleclik" @dblclick="isModalCdp=true;getSearch(1,'cdp')" readonly>
 									</div>
-
 									<div class="form-control w-25">
 										<label class="form-label" for="">Tipo documento</label>
 										<select v-model="tipoDocumento">
@@ -446,6 +444,7 @@
 								</table>
 							</div>
 						</div>
+
 					</div>
 				</article>
 				<div v-show="modalBanco" class="modal">

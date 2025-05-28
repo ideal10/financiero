@@ -64,11 +64,13 @@
                     "fecha_acto"=>$_POST['fecha_acto'],
                     "secop_url"=>$_POST['secop_url'],
                     "secop_codigo"=>$_POST['secop_codigo'],
+                    "es_adicion"=>$_POST['es_adicion']=="false" ? 0 : 1
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);
+                $arrAdiciones = json_decode($_POST["adiciones"], true);
                 if($intConsecutivo == 0){$opcion=1;$id = $this->insert_cab($cab, $items);}
-                else{$opcion=2; $id = $this->update_cab($intConsecutivo,$cab, $items);}
+                else{$opcion=2; $id = $this->update_cab($intConsecutivo,$cab, $items,$arrAdiciones);}
 
                 if ($id > 0) {
                     if($opcion == 1){
@@ -149,10 +151,11 @@
                 $id = $_POST["id"];
                 $dataCab = $this->get_data_edit($id);
                 $dataDet = $this->get_data_edit_det($dataCab["consecutivo"]);
-
+                $dataAdiciones = $this->selectDetAdiciones($dataCab['consecutivo']);
                 $arrResponse = array(
                     "arrCab" => $dataCab,
                     "arrDet" => $dataDet,
+                    "arrAdiciones"=>$dataAdiciones,
                     "arrIds" => $this->get_consecutivos()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
