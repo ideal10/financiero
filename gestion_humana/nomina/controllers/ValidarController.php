@@ -13,7 +13,7 @@
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
-        public function save(){
+        /* public function save(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 $arrNovedad = json_decode($_POST['novedad'],true);
@@ -36,7 +36,7 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
-        }
+        } */
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
@@ -302,7 +302,7 @@
     if($_POST){
         $obj = new ValidarController();
         if($_POST['action'] == "save"){
-            $obj->save();
+            /* $obj->save(); */
         }else if($_POST['action']=="edit"){
             $obj->getEdit();
         }else if($_POST['action']=="get"){
