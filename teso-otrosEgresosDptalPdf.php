@@ -99,10 +99,7 @@
                 $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
 
                 if($tipoEntidad == 'Mnpal'){
-                    $data = [
-                            "nombre" => '',
-                            "cargo" => ""
-                        ];
+                    $data = [];
                 }else{
                     $data = [
                             "nombre" => $nombre,
