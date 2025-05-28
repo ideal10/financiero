@@ -202,13 +202,13 @@
     $sql_vig = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE id = $row_det_vig[id_vig_gasto]";
     $row_vig = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_vig));
     $tipoVigencia = $row_vig["nombre"];
-    $sql_solicitud_cdp = "SELECT consecutivo, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = $solicitudCdpId";
+    $sql_solicitud_cdp = "SELECT id, consecutivo, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = $solicitudCdpId";
     $row_solicitud_cdp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_solicitud_cdp));
     $codigoSolicitud = $row_solicitud_cdp["consecutivo"];
     $paaId = $row_solicitud_cdp["id_paa"];
     $tipoPresupuesto = $row_solicitud_cdp["tipo_presupuesto"];
     $tipoDocumento = $row_solicitud_cdp["tipo_contrato_o_acto"];
-    $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $codigoSolicitud";
+    $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId";
     $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
     if (!$row_sum_det) {
         $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia'";
