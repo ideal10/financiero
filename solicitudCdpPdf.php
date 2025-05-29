@@ -279,7 +279,7 @@
         $cargo = 'ALCALDE';
     }
 
-    if($_POST["tipoPresupuesto"] == 1 && $rowr['orden'] != 'Mnpal'){
+    if($_POST["tipoPresupuesto"] == 1 && $rowr['orden'] !=  'Mnpal'){
         define("NOMBRE",'');
         define("CARGO",'');
     }else{
