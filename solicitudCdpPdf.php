@@ -125,7 +125,7 @@
                     $this->setX(70);
                     $this->SetFont('helvetica','',6);
                     $this->SetFillColor(255,255,255);
-                    $this->cell(70,15,'Firma','LRTB',0,'C',1);
+                    $this->cell(70,15,'','LRTB',0,'C',1);
 
                 }else{
                     $this->setY(240);
@@ -279,7 +279,7 @@
         $cargo = 'ALCALDE';
     }
 
-    if($_POST["tipoPresupuesto"] == 1){
+    if($_POST["tipoPresupuesto"] == 1 && $rowr['orden'] !== 'Mnpal'){
         define("NOMBRE",'');
         define("CARGO",'');
     }else{
