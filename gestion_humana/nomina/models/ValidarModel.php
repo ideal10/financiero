@@ -1,6 +1,8 @@
 <?php
 
-require __DIR__ . '/vendor/autoload.php';
+//require __DIR__ . '/vendor/Autoload.php';
+
+require '../../../vendor/autoload.php';
 
 use Laravel\Route;
 use Laravel\DB;
