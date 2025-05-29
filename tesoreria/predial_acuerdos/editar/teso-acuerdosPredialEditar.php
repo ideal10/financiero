@@ -127,8 +127,8 @@
             //$tenant_db = DB::connectWithDomain(Route::currentDomain());
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
 
-            $stmt = $tenant_db->prepare(<<<EOF
-            SELECT
+            $stmt = $tenant_db->prepare(
+            "SELECT
             p.id,
             p.codigo_catastro,
             p.total,
@@ -155,8 +155,8 @@
             WHERE p.codigo_catastro = ?
             AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
             AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
-            GROUP BY p.id
-            EOF);
+            GROUP BY p.id"
+            );
 
             $stmt->bind_param('ss', $tercero, $codcatastral);
 
