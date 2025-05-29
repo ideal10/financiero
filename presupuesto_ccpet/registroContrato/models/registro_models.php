@@ -402,7 +402,18 @@
                 $this->insert($sql, $data);
             }
         }
-
+        public function insertDocumento(int $intCodigo,string $strNombreTipo,string $strTipo,string $strRuta){
+            $sql = "INSERT INTO ccp_registro_contrato_documentos(codigo,nombre_tipo,tipo,ruta) VALUES(?,?,?,?)";
+            $arrData = [$intCodigo,$strNombreTipo,$strTipo,$strRuta];
+            $this->insert($sql,$arrData);
+        }
+        public function selectDocumento(int $intCodigo,string $strNombreTipo,string $strTipo){
+            $sql = "SELECT ruta FROM ccp_registro_contrato_documentos
+            WHERE codigo = $intCodigo AND nombre_tipo = '$strNombreTipo' AND tipo = '$strTipo'
+            ORDER BY id DESC";
+            $request = $this->select($sql);
+            return !empty($request) ? $request['ruta'] : "";
+        }
         private function create_auditoria(string $accion, int $consecutivo) {
             $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
             $funcion = $this->select($sql_funcion);

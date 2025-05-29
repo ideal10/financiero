@@ -47,7 +47,51 @@ var app = new Vue({
                 dias:0,
             },
             arrAdiciones:[],
+            objDocumentos:{
+                precontractual:{
+                    certificado_plan_compras:"",
+                    certificado_banco_proyectos:"",
+                    certificado_disponibilidad:"",
+                    estudio_sector:"",
+                    estudio_previo:"",
+                    matriz_riesgos:"",
+                    otro:"",
+                },
+                contractual:{
+                    pliego_condiciones:"",
+                    resolucion_adjudicacion:"",
+                    contrato:"",
+                    designacion_interventoria:"",
+                    otro:"",
+                },
+                postcontractual:{
+                    aprobacion:"",
+                    acta_inicio:"",
+                    informes:"",
+                    modificaciones:"",
+                    acta_terminacion:"",
+                    acta_liquidacion:"",
+                },
+            },
             intTotalAdiciones:0,
+            pdfCompras:"",
+            pdfProyectos:"",
+            pdfDisponibilidad:"",
+            pdfSector:"",
+            pdfPrevio:"",
+            pdfMatriz:"",
+            pdfOtro:"",
+            pdfPliego:"",
+            pdfResolucion:"",
+            pdfContrato:"",
+            pdfDesignacion:"",
+            pdfOtroContractual:"",
+            pdfAprobacion:"",
+            pdfActaInicio:"",
+            pdfInformes:"",
+            pdfModificaciones:"",
+            pdfActaTerminacion:"",
+            pdfActaLiquidacion:"",
 
             /* Filtro y modales */
             isModalCdp: false,
@@ -244,6 +288,7 @@ var app = new Vue({
             this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
+            this.objDocumentos = objData.arrDocumentos;
             this.formatInputNumber('valorFormat', 'valor')
         },
 
@@ -531,6 +576,24 @@ var app = new Vue({
             formData.append("es_adicion",this.isAdicion);
             formData.append("adiciones",JSON.stringify(this.arrAdiciones));
             formData.append("items", JSON.stringify(this.arrayItems));
+            formData.append("precontractual_compras",this.pdfCompras);
+            formData.append("precontractual_proyectos",this.pdfProyectos);
+            formData.append("precontractual_disponibilidad",this.pdfDisponibilidad);
+            formData.append("precontractual_sector",this.pdfSector);
+            formData.append("precontractual_previo",this.pdfPrevio);
+            formData.append("precontractual_matriz",this.pdfMatriz);
+            formData.append("precontractual_otro",this.pdfOtro);
+            formData.append("contractual_pliego",this.pdfPliego);
+            formData.append("contractual_resolucion",this.pdfResolucion);
+            formData.append("contractual_contrato",this.pdfContrato);
+            formData.append("contractual_designacion",this.pdfDesignacion);
+            formData.append("contractual_otro",this.pdfOtroContractual);
+            formData.append("postcontractual_aprobacion",this.pdfAprobacion);
+            formData.append("postcontractual_acta_inicio",this.pdfActaInicio);
+            formData.append("postcontractual_informes",this.pdfInformes);
+            formData.append("postcontractual_modificaciones",this.pdfModificaciones);
+            formData.append("postcontractual_acta_terminacion",this.pdfActaTerminacion);
+            formData.append("postcontractual_acta_liquidacion",this.pdfActaLiquidacion);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -639,7 +702,45 @@ var app = new Vue({
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },
-
+        uploadFile:function(element,tipo){
+            if(tipo=="compras"){
+                this.pdfCompras = element.event.target.files[0];
+            }else if(tipo=="proyectos"){
+                this.pdfProyectos = element.event.target.files[0];
+            }else if(tipo=="disponibilidad"){
+                this.pdfDisponibilidad = element.event.target.files[0];
+            }else if(tipo=="sector"){
+                this.pdfSector = element.event.target.files[0];
+            }else if(tipo=="previo"){
+                this.pdfPrevio = element.event.target.files[0];
+            }else if(tipo=="matriz"){
+                this.pdfMatriz = element.event.target.files[0];
+            }else if(tipo=="otro"){
+                this.pdfOtro = element.event.target.files[0];
+            }else if(tipo=="pliego"){
+                this.pdfPliego = element.event.target.files[0];
+            }else if(tipo=="resolucion"){
+                this.pdfResolucion = element.event.target.files[0];
+            }else if(tipo=="contrato"){
+                this.pdfContrato = element.event.target.files[0];
+            }else if(tipo=="designacion"){
+                this.pdfDesignacion = element.event.target.files[0];
+            }else if(tipo=="otro_contractual"){
+                this.pdfOtroContractual = element.event.target.files[0];
+            }else if(tipo=="aprobacion"){
+                this.pdfAprobacion = element.event.target.files[0];
+            }else if(tipo=="acta_inicio"){
+                this.pdfActaInicio = element.event.target.files[0];
+            }else if(tipo=="informes"){
+                this.pdfInformes = element.event.target.files[0];
+            }else if(tipo=="modificaciones"){
+                this.pdfModificaciones = element.event.target.files[0];
+            }else if(tipo=="acta_terminacion"){
+                this.pdfActaTerminacion = element.event.target.files[0];
+            }else if(tipo=="acta_liquidacion"){
+                this.pdfActaLiquidacion = element.event.target.files[0];
+            }
+        },
         /* enviar informacion excel o pdf */
         pdf: function() {
             const form = document.createElement("form");

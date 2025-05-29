@@ -310,7 +310,7 @@
 						<div class="bg-white" v-show="tabs == 2">
 							<h2 class="titulos m-0">Anexos precontractuales</h2>
 							<div class="table-responsive">
-								<table class="table table-hover fw-normal">
+								<table class="table fw-normal">
 									<thead>
 										<tr class="text-center">
 											<th style="width: 70%;">Nombre de archivo</th>
@@ -321,43 +321,92 @@
 										<tr>
 											<td class="text-center">Certificado de plan de compras</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'compras')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.certificado_plan_compras != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.certificado_plan_compras" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de banco de proyectos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'proyectos')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.certificado_banco_proyectos != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.certificado_banco_proyectos" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de disponibilidad</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'disponibilidad')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.certificado_disponibilidad != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.certificado_disponibilidad" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio del sector</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'sector')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.estudio_sector != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.estudio_sector" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio previo</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'previo')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.estudio_previo != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.estudio_previo" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Matriz de riesgos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'matriz')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.matriz_riesgos != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.matriz_riesgos" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.precontractual.otro != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.precontractual.otro" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -379,32 +428,67 @@
 										<tr>
 											<td class="text-center">Pliego de condiciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'pliego')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.contractual.pliego_condiciones != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.contractual.pliego_condiciones" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Resolución de adjudicación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'resolucion')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.contractual.resolucion_adjudicacion != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.contractual.resolucion_adjudicacion" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Contrato</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'contrato')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.contractual.contrato != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.contractual.contrato" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Designacion y/o contrato supervision e interventoria</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'designacion')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.contractual.designacion_interventoria != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.contractual.designacion_interventoria" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro_contractual')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.contractual.otro != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.contractual.otro" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -426,37 +510,79 @@
 										<tr>
 											<td class="text-center">Aprobación de polizas</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'aprobacion')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.aprobacion != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.aprobacion" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de inicio</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_inicio')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.acta_inicio != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.acta_inicio" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Informes</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'informes')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.informes != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.informes" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Modificaciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'modificaciones')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.modificaciones != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.modificaciones" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de terminación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_terminacion')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.acta_terminacion != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.acta_terminacion" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de liquidación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_liquidacion')" accept="application/pdf">
+                                                    </div>
+                                                    <div class="form-control justify-between" v-if="objDocumentos.postcontractual.acta_liquidacion != ''">
+                                                        <a :href="'informacion/proyectos/temp/'+objDocumentos.postcontractual.acta_liquidacion" target="_blank"  class="btn btn-primary text-white">Archivo actual</a>
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>

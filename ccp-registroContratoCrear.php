@@ -291,7 +291,7 @@
 						<div class="bg-white" v-show="tabs == 2">
 							<h2 class="titulos m-0">Anexos precontractuales</h2>
 							<div class="table-responsive">
-								<table class="table table-hover fw-normal">
+								<table class="table fw-normal">
 									<thead>
 										<tr class="text-center">
 											<th style="width: 70%;">Nombre de archivo</th>
@@ -302,43 +302,71 @@
 										<tr>
 											<td class="text-center">Certificado de plan de compras</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'compras')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de banco de proyectos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'proyectos')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de disponibilidad</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'disponibilidad')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio del sector</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'sector')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio previo</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'previo')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Matriz de riesgos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'matriz')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -360,32 +388,52 @@
 										<tr>
 											<td class="text-center">Pliego de condiciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'pliego')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Resolución de adjudicación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'resolucion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Contrato</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'contrato')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Designacion y/o contrato supervision e interventoria</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'designacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro_contractual')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -407,37 +455,61 @@
 										<tr>
 											<td class="text-center">Aprobación de polizas</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'aprobacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de inicio</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_inicio')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Informes</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'informes')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Modificaciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'modificaciones')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de terminación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_terminacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de liquidación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_liquidacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
