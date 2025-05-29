@@ -99,8 +99,16 @@
 
                 $stmt = $tenant_db->prepare($sql);
                 // Vincular parámetros
-                $stmt->bind_param('ii', $idPredio, $request[$i]['vigencia']);
+                $stmt->bind_param('is', $idPredio, $request[$i]['vigencia']);
                 $result = $stmt->get_result();
+
+                if (! $stmt->execute()) {
+                    $tenant_db->close();
+                    return [];
+                }
+
+                $result = $stmt->get_result();
+
                 // Obtener resultado
                 $request_avaluo = $result->fetch_assoc();
 
