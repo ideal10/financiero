@@ -137,14 +137,21 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
-        public function updateLiquidacion(int $intConsecutivo){
+        public function updateLiquidacion(int $intConsecutivo,int $intModo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
-                $request = $this->update($sql,['N']);
+                if($intModo){
+                    $sql = "DELETE FROM humnomina WHERE id_nom = $this->intConsecutivo;SET @new_id = 0;
+                    UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
+                    ALTER TABLE humnomina AUTO_INCREMENT = 1";
+                    $request = $this->delete($sql);
+                }else{
+                    $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
+                    $request = $this->update($sql,['N']);
+                }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
@@ -206,7 +213,15 @@
             }
             return $request;
         }
-        public function selectLiquidacionesSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+        public function selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            if($strCodigo != ""){
+                $strCodigo = "AND cab.id_nom = '$strCodigo'";
+            }
             $sql = "SELECT cab.id_nom as id,
             cab.vigencia,
             cab.estado,
@@ -215,10 +230,31 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strCodigo%'
-            ORDER BY cab.id_nom DESC";
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            ORDER BY cab.id_nom DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM humnomina cab
+            LEFT JOIN meses me ON me.id = cab.mes
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            ORDER BY cab.id_nom DESC $limit";
+
             $request = $this->select_all($sql);
-            return $request;
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $total = count($request);
+            for ($i=0; $i < $total; $i++) {
+                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+            }
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

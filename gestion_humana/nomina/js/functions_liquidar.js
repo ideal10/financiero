@@ -4,6 +4,16 @@ var app = new Vue({
     el:"#myapp",
     data() {
         return {
+            //Filtros y paginacion
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
+
+            //Variables
             isLoading:false,
             intPageVal: "",
             txtConsecutivo:0,
@@ -64,16 +74,30 @@ var app = new Vue({
                 window.location.href='hum-nomina-liquidar-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
+            formData.append("codigo",this.searchCodigo);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         getData:async function(){
             const formData = new FormData();
@@ -156,9 +180,9 @@ var app = new Vue({
                 }
             });
         },
-        changeStatus:function(item){
+        changeStatus:function(item,modo){
             Swal.fire({
-                title:"¿Estás segur@ de anular esta liquidación?",
+                title:modo == 0 ? "¿Estás seguro de anular esta liquidación?" : "¿Estás seguro de eliminar esta liquidación?",
                 text:"Tendrás que volverla a hacer...",
                 icon: 'warning',
                 showCancelButton:true,
@@ -170,12 +194,13 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","change");
+                    formData.append("modo",modo);
                     formData.append("id",item.id);
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
-                        Swal.fire("Liquidación anulada","","success");
+                        Swal.fire(objData.msg,"","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }

@@ -163,6 +163,8 @@ var app = new Vue({
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});

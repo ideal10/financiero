@@ -199,7 +199,7 @@
             FROM hum_novedadespagos_cab cab
             LEFT JOIN meses m ON m.id = cab.mes
             WHERE cab.estado != '' AND cab.fecha_nueva BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id LIKE '$strCodigo%'
-            ORDER BY cab.id DESC $limit";
+            ORDER BY cab.id";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
