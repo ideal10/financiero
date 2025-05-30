@@ -227,8 +227,10 @@
             cab.estado,
             me.nombre as mes,
             cab.descripcion,
+            COALESCE(sol.id,'') as solicitud,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             ORDER BY cab.id_nom DESC $limit";
