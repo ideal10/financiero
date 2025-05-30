@@ -5,11 +5,20 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
-            txtFecha:new Date().toISOString().split("T")[0],
+            //Filtros y paginacion
             searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             searchFechaFinal:new Date().toISOString().split("T")[0],
             searchCodigo:"",
             searchLiquidacion:"",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrData:[],
+
+            //Variables
+            txtFecha:new Date().toISOString().split("T")[0],
             txtConsecutivo:0,
             selectLiquidacion:"",
             arrLiquidaciones:[],
@@ -83,7 +92,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
-                this.txtConsecutivo = objData.data.id;
+                this.txtConsecutivo = objData.data.consecutivo;
                 this.txtTotal = objData.data.total;
                 this.txtFecha = objData.data.fecha;
                 this.txtCdp = objData.data.cdp;
@@ -123,17 +132,31 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
+            formData.append("liquidacion",this.searchLiquidacion);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         save:async function(){
             if(this.selectLiquidacion=="" || this.objLiquidacion.descripcion == ""){
@@ -174,11 +197,6 @@ var app = new Vue({
                     }
                 }
             });
-        },
-        search:function(){
-            let search = this.txtSearch.toLowerCase();
-            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.motivo.toLowerCase().includes(search))];
-            this.txtResultados = this.arrSearchCopy.length;
         },
         changeStatus:function(item){
             Swal.fire({

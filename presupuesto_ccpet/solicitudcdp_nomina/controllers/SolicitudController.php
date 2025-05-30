@@ -208,7 +208,12 @@
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strLiquidacion = strClean($_POST['liquidacion']);
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

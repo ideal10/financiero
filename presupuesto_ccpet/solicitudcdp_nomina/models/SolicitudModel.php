@@ -60,7 +60,18 @@
             }
             return $return;
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            if($strCodigo != ""){
+                $strCodigo ="AND cab.consecutivo = '$strCodigo'";
+            }
+            if($strLiquidacion !=""){
+                $strLiquidacion = "AND cab.id_nom = $strLiquidacion";
+            }
             $sql = "SELECT
             cab.id,
             cab.consecutivo,
@@ -73,10 +84,30 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.consecutivo LIKE '$strCodigo%'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            ORDER BY cab.consecutivo DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM ccpet_solicitudnomina_cdp_cab cab
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            AND cab.vigencia = $this->intVigencia $strLiquidacion
             ORDER BY cab.consecutivo DESC";
+
             $request = $this->select_all($sql);
-            return $request;
+            $totalRecords = $this->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia";
@@ -193,13 +224,13 @@
             cab.fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
-            WHERE cab.id = $this->intConsecutivo";
+            WHERE cab.consecutivo = $this->intConsecutivo AND cab.vigencia = $this->intVigencia";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT  det.codigo,det.valor,cc.nombre
                 FROM ccpet_solicitudnomina_cdp_det det
                 LEFT JOIN cuentasccpet cc ON cc.codigo = det.codigo AND cc.version = '$this->intVersion'
-                WHERE det.solicitud_id = $this->intConsecutivo";
+                WHERE det.solicitud_id = {$request['id']}";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;
