@@ -930,8 +930,7 @@
 													$porce=$rowi[5];
 													$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 													if($rowc[6]=='S'){
-														//$valorcred=$row[4]+round($vlrdesc,0);
-														$valorcred=$row[4];
+														$valorcred=$row[4]+round($vlrdesc,0);
 
 														$valordeb=0;
 														if($rowc[3]=='N'){
@@ -939,7 +938,7 @@
 																$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '$_POST[tercero]', '$centroCostosCeros', 'Ingreso Impuesto Predial Vigente $vig', '', '".round($valordeb,0)."', '".round($valorcred,0)."', '1', '$_POST[vigencia]')";
 																mysqli_query($linkbd,$sqlr);
 																//$valordeb=round($valorcred,0)-round($vlrdesc,0);
-																$valordeb=round($row[4],0)-round($vlrdesc,0);
+																$valordeb=round($row[4],0);
 																$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																mysqli_query($linkbd,$sqlr);
 																//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
