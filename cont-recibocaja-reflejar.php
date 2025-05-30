@@ -931,7 +931,7 @@
 													$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 													if($rowc[6]=='S'){
 														//$valorcred=$row[4]+round($vlrdesc,0);
-														$valorcred=$row[4];
+														$valorcred=$row[4]-round($vlrdesc,0);
 
 														$valordeb=0;
 														if($rowc[3]=='N'){
