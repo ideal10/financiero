@@ -14,6 +14,7 @@
     use Laravel\Route;
     use Laravel\DB;
 
+    require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/zxy.inc.php";
@@ -1869,5 +1870,9 @@
 		$request = $con->select_all($sql);
 		return $request;
 	}
+    function getError($codigo){
+        echo ERRORES[$codigo];
+        die();
+    }
 
 ?>

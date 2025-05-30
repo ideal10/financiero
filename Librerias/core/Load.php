@@ -12,13 +12,16 @@
                 header("location: ".URL."/".$method);
                 die();
             }else{
-                echo "El método no existe en el controlador";
+                getError(3);
             }
 		}
 	}else{
+
         if(file_exists($controller.".php")){
             header("location: ".URL."/".$controller);
             die();
+        }else{
+           getError(2);
         }
 	}
 
