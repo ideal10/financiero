@@ -43,6 +43,19 @@ var app = new Vue({
             const objData = await response.json();
             this.arrLiquidaciones = objData.liquidaciones;
         },
+        getLiquidacion: async function(){
+            const formData = new FormData();
+            formData.append("action","liquidacion");
+            formData.append("id",this.selectLiquidacion);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status){
+                this.objLiquidacion = objData.data;
+                this.txtTotal = objData.total;
+            }else{
+                Swal.fire("Error",objData.msg,"error");
+            }
+        },
         changeLiquidacion:async function(){
             this.txtTotal = 0;
             this.objLiquidacion = this.arrLiquidaciones.find(e=>e.id == this.selectLiquidacion);
@@ -67,7 +80,6 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            await this.getData();
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
