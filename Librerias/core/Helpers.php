@@ -1871,8 +1871,7 @@
 		return $request;
 	}
     function getError($codigo){
-        echo ERRORES[$codigo];
-        die();
+        throw new Exception(ERRORES[$codigo]);
     }
 
 ?>
