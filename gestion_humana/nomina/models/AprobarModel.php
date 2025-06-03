@@ -200,12 +200,15 @@
             foreach ($arrData as $det) {
                 if(isset($det['cod_para'])){
 
-                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
-                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
+                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];//dep($arrDetCredito);exit;
+                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];//dep($codCredito);exit;
                     $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
-                    $arrConcepto[1] = array_values(array_filter(
+
+                    $filtered = array_values(array_filter( getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", $det['sector']), function($e) { return $e['credito'] == "S"; }));
+                    $arrConcepto[1] = !empty($filtered) ? $filtered[0] : null;
+                    /* $arrConcepto[1] = array_values(array_filter(
                         getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
-                    ,function($e){return $e['credito'] == "S";}))[0];
+                    ,function($e){return $e['credito'] == "S";}))[0]; */
                 }else if(isset($det['tipo_descuento'])){
                     if($det['tipo_descuento']=="DE"){
                         $debito = array_values(array_filter(
@@ -228,18 +231,24 @@
                     }
                 }else{
                     $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector']);
+                    //dep($arrConcepto);exit;
                 }
                 foreach($arrConcepto as $concepto){
+                    if (!is_array($concepto) || !isset($concepto['cuenta'], $concepto['debito'], $concepto['credito'])) {
+                        continue;
+                    }
                     $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                     $data = [
                         "4 ".$this->strLiquidacion,
                         $concepto['cuenta'],
-                        $det['documento'],
-                        $det['centro_costo'],
-                        $det['detalle'],
-                        $concepto['debito'] == "S" ? $det['total'] : 0,
-                        $concepto['credito'] == "S" ? $det['total'] : 0,
+                        $det['documento'] ?? null,
+                        $det['centro_costo'] ?? null,
+                        $det['detalle'] ?? '',
+                        (isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
+                        //$concepto['debito'] == "S" ? $det['total'] : 0,
+                        (isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
+                        //$concepto['credito'] == "S" ? $det['total'] : 0,
                         1,
                         $this->intVigencia,
                         4,
