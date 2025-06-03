@@ -804,7 +804,7 @@
 									///*******INCIO DE TABLAS DE TESORERIA **************
 									//**** ENCABEZADO ORDEN DE PAGO
                                     $_POST['rp'] = $_POST['rp'] == '' ? '0' : $_POST['rp'];
-									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','".$_POST['vigencia']."',$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]',$_POST[reintegro],'$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
+									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','".$_POST['vigencia']."',$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
 									if (!mysqli_query($linkbd_V7, $sqlr)){
 
 										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
