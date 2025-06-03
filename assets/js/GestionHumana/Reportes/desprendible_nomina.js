@@ -3,9 +3,7 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
-            isModalNominasAprobadas:false,
-            isModalCuentasBancarias:false,
-            isModalTercero:false,
+            isModalContratosLaborales:false,
 
             //Paginación
             intPagina:1,
@@ -21,120 +19,19 @@ var app = new Vue({
             strFechaFinal:new Date().toISOString().split("T")[0],
             strBuscar:"",
             strCodigo:"",
-            strEstado:"",
-            strLiquidacion:"",
             strTercero:"",
-            arrEstados:[],
-
+            selectTipoContrato:"",
 
             //Variables
-            arrConsecutivos:[],
-            intConsecutivo:0,
-            selectFormaPago:"transferencia",
-            selectMedioPago:"CSF",
-            objNomina:{
-                id:"",
-                descripcion:"",
-                detalle:{
-                    liquidacion:[],
-                    neto:[],
-                }
-            },
-            objEgreso:{
-                id_orden:"",
-                cuentabanco:"",
-                nombre_banco:"",
-                concepto:"",
-                valortotal:"",
-                medio_pago:"",
-                detalle:[],
-            },
-            objRutas:{
-                1:base_url+"/TesoEgresoNomina/verEmpleados/1/",
-                2:base_url+"/TesoEgresoNomina/verPlanilla/2/",
-                3:base_url+"/TesoEgresoNomina/verDescuentos/3/",
-            },
-            objBanco:{cuenta_banco:"",nombre:""},
-            objTercero:{cedulanit:"",nombre:""},
-            intValorTotal:0,
-            intTipoEgreso:1,
-            strTransferencia:"",
-            isCheckAll:true,
-            strFecha:new Date().toISOString().split("T")[0],
+            objContrato:{id:"",tercero:"",nombre_tercero:""},
+            arrReporte:[],
+
         }
     },
     mounted() {
-        const intPageVal = this.$refs.pageType.value;
-        this.intTipoEgreso = this.$refs.tipoEgreso.value;
-        if(intPageVal == 2){
-            this.getDatos();
-        }else if(intPageVal == 3){
-            this.getSearch(1,"buscar");
-        }else{
 
-        }
     },
     methods: {
-        save:async function(){
-            if(this.objNomina.id == "" || this.selectFormaPago == "" || this.objNomina.descripcion == ""){
-                Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
-                return false;
-            }
-            if(this.selectFormaPago != "caja" && this.objBanco.cuenta_banco == ""){
-                Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
-                return false;
-            }
-            if(this.intTipoEgreso != 1 && this.objTercero.cedulanit == "" ){
-                Swal.fire("Atención!","Debe seleccionar el tercero","warning");
-                return false;
-            }
-            let arrData = this.objNomina.detalle.liquidacion.filter(e=>e.selected==1);
-            if(arrData.length == 0){
-                Swal.fire("Atención!","Debe pagar al menos un tercero","warning");
-                return false;
-            }
-            this.objNomina.detalle.liquidacion = arrData;
-            Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("banco",JSON.stringify(app.objBanco));
-                    formData.append("nomina",JSON.stringify(app.objNomina));
-                    formData.append("tercero",app.objTercero.cedulanit);
-                    formData.append("fecha",app.strFecha);
-                    formData.append("forma_pago",app.selectFormaPago);
-                    formData.append("medio_pago",app.selectMedioPago);
-                    formData.append("numero_transferencia",app.strTransferencia);
-                    formData.append("consecutivo",app.intConsecutivo);
-                    formData.append("total",app.intValorTotal);
-                    formData.append("tipo_egreso",app.intTipoEgreso);
-                    app.isLoading = true;
-                    const response = await fetch(base_url+"/TesoEgresoNomina/setEgreso",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && app.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=app.objRutas[app.intTipoEgreso]+objData.id;
-                            },1500);
-                        }else{
-                            app.getDatos();
-                        }
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }
-            });
-        },
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
@@ -142,17 +39,13 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
             formData.append("codigo",this.strCodigo);
             formData.append("tercero",this.strTercero);
             formData.append("tipo",tipoBusqueda);
-            formData.append("tipo_egreso",this.intTipoEgreso);
             formData.append("buscar",strBuscar);
-            formData.append("estado",this.strEstado);
-            formData.append("liquidacion",this.strLiquidacion);
+            formData.append("tipo_contrato",this.selectTipoContrato);
             this.isLoading = true;
-            const response = await fetch(base_url+"/TesoEgresoNomina/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -161,46 +54,25 @@ var app = new Vue({
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.intTotalResultados = objData.total_records;
-            this.arrEstados = objData.estados;
-            if(tipoBusqueda == "nominas" && inputBusqueda != ""){
-                this.objNomina = this.arrData.length > 0 ? this.arrData[0] : {id:"",descripcion:"",detalle:{
-                    liquidacion:[],
-                    neto:[],
-                }};
-                if(app.objNomina.detalle.liquidacion.length == 0){
-                    if(this.intTipoEgreso == 3){
-                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 2){
-                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 1){
-                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
-                    }
-                }
-                this.getTotales();
-            }else if(tipoBusqueda == "bancos" && inputBusqueda != ""){
-                this.objBanco = this.arrData.length > 0 ? this.arrData[0] : {cuenta_banco:"",nombre:""};
-            }else if(tipoBusqueda == "terceros" && inputBusqueda != ""){
-                this.objTercero = this.arrData.length > 0 ? this.arrData[0] : {cedulanit:"",nombre:""};
+            if(tipoBusqueda == "contratos_laborales" && inputBusqueda != ""){
+                this.objContrato = this.arrData.length > 0 ? this.arrData[0] : {cedulanit:"",nombre:""};
+                this.genReporte();
             }
             this.getBotones();
         },
-        getDatos:async function(){
-            const codigo = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
-            formData.append("codigo",codigo);
-            formData.append("tipo_egreso",this.intTipoEgreso);
-            const response = await fetch(base_url+"/TesoEgresoNomina/getDatos",{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                this.objEgreso = objData.data;
-                this.strFecha = this.objEgreso.fecha;
-                this.arrConsecutivos = objData.consecutivos;
-                this.intConsecutivo = this.objEgreso.id_egreso;
-                this.strTransferencia = this.objEgreso.cheque;
-                this.selectFormaPago = this.objEgreso.pago;
-                this.selectMedioPago = this.objEgreso.medio_pago;
-            }else{
-                window.location.href=this.objRutas[this.intTipoEgreso]+objData.consecutivo;
+        genReporte:async function(){
+            if(this.objContrato.id != ""){
+                const formData = new FormData();
+                formData.append("id",this.objContrato.id);
+                formData.append("fecha_inicial",this.strFechaInicial);
+                formData.append("fecha_final",this.strFechaFinal);
+                const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getDesprendible",{method:"POST",body:formData});
+                const objData = await response.json();
+                if(objData.status){
+                    this.arrReporte = objData.data.data;
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
             }
         },
         getBotones:function(){
@@ -209,27 +81,17 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
-        selectItem:function ({...data},type=""){
-            if(type=="nominas"){
-                this.objNomina = data;
-                if(app.objNomina.detalle.liquidacion.length == 0){
-                    if(this.intTipoEgreso == 3){
-                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 2){
-                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 1){
-                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
-                    }
-                }
-                this.isModalNominasAprobadas = false;
-                this.getTotales();
-            }else if(type=="bancos"){
-                this.objBanco = data;
-                this.isModalCuentasBancarias = false;
-            }else if(type=="tercero"){
-                this.objTercero = data;
-                this.isModalTercero = false;
+        selectItem:function ({...data}){
+            this.objContrato = data;
+            this.isModalContratosLaborales = false;
+            this.genReporte();
+        },
+        exportarDatos:function(){
+            if(this.arrReporte.length == 0){
+                Swal.fire("Atención!","Debe tener datos para generar el reporte.","warning");
+                return false;
             }
+            window.open(base_url+"/GestionHumana/Reportes/DesprendibleNomina/pdf/"+this.objContrato.id+"/"+this.strFechaInicial+"/"+this.strFechaFinal,'','');mypop.focus();
         },
         formatMoney:function(valor){
             valor = new String(valor);
@@ -241,85 +103,6 @@ var app = new Vue({
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
-        },
-        changeAll:function(){
-            this.objNomina.detalle.liquidacion.forEach(e => {
-                e.selected = this.isCheckAll;
-            });
-            this.getTotales();
-        },
-        changeStatus:function(index){
-            const data = this.objNomina.detalle.liquidacion[index];
-            data.selected = !data.selected;
-            this.objNomina.detalle.liquidacion[index] = data;
-            const flag = this.objNomina.detalle.liquidacion.every((e)=>e.selected == true);
-            this.isCheckAll = flag;
-            this.getTotales();
-        },
-        getTotales:function(){
-            this.intValorTotal = 0;
-            this.objNomina.detalle.liquidacion.forEach(e => {
-                if(e.selected && e.type =='total'){
-                    this.intValorTotal += parseFloat(e.total_neto);
-                }
-            });
-        },
-        anular:function(item){
-            Swal.fire({
-                title:"¿Estás segur@ de anular?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("id",item.id_egreso);
-                    const response = await fetch(base_url+"/TesoEgresoNomina/setAnular",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        app.getSearch(app.intPagina,"buscar");
-                        Swal.fire("",objData.msg,"success");
-                    }else{
-                        Swal.fire("Error",objData.msg,"error");
-                    }
-                }else{
-                    app.getSearch(app.intPagina,"buscar");
-                }
-            });
-
-        },
-        nextItem:function(type){
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            console
-            if(type=="next" && app.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && app.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-            window.location.href=this.objRutas[this.intTipoEgreso]+id;
-        },
-        exportData:function(){
-            let urlExport =base_url+"/TesoEgresoNomina/excel/"+this.intTipoEgreso;
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action=urlExport;
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
-            }
-            addField("data",JSON.stringify(this.arrExportData));
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
     },
 })

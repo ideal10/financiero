@@ -264,6 +264,15 @@
         if($intPaginas != 0){
             $limit = " LIMIT $intInicio,$intPaginas";
         }
+        if($strCodigo != ""){
+            $strCodigo = " AND cab.id = '$strCodigo'";
+        }
+        if($strTercero != ""){
+            $strTercero = " AND cab.tercero = '$strTercero'";
+        }
+        if($strTipoContrato != ""){
+            $strTipoContrato = " AND cab.tipo = '$strTipoContrato'";
+        }
         $sql = "SELECT
         cab.id,
         cab.tercero,
@@ -293,8 +302,8 @@
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
-        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        $strCodigo $strTercero
         ORDER BY cab.id DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -304,8 +313,8 @@
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
-        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        $strCodigo $strTercero
         ORDER BY cab.id";
 
         $request = $con->select_all($sql);
