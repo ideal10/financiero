@@ -129,7 +129,7 @@ $vigencia=vigencia_usuarios($_SESSION['cedulausu']);
       			<tr  >
 				  <td  class="saludo1" style="width: 15%">Fecha: </td>
 			        <td style="width: 30%">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width: 40%" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
+						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width: 40%" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
 						<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 					</td>
 					<td class="saludo1" style="width: 15%">Numero:</td>
@@ -160,7 +160,7 @@ $vigencia=vigencia_usuarios($_SESSION['cedulausu']);
 					  </tr> 
       		</table>
       	</td>
-      	<td colspan="3" style="width:25%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
+      	<td colspan="3" style="width:25%; background:url(imagenes/FONDO-1.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
       </tr>
     </table>
 	<?php
@@ -188,7 +188,7 @@ if($_POST['oculto']=='2')
     }
     else{
         $nr="1";
-        $sqlr="INSERT INTO tesoacuerdo (consecutivo,detalle_acuerdo,fecha,vigencia,valor,estado)VALUES ($_POST[numero],'$_POST[acuerdo]','".$fechaf."','$fecha[3]',$_POST[valor],'S')";
+        $sqlr="INSERT INTO tesoacuerdo(consecutivo,detalle_acuerdo,fecha,vigencia,valor,estado)VALUES ($_POST[numero],'$_POST[acuerdo]','".$fechaf."','$fecha[3]',$_POST[valor],'S')";
 		
         if (!mysqli_query($linkbd,$sqlr))
         {
