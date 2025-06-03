@@ -755,6 +755,28 @@
 		}
 		//cuadro 7
 		{
+			$divfechafinal = explode('/',$fechafinal);
+			$opmes = $divfechafinal[1];
+			$mes7 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes6 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes5 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes4 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes3 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes2 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes1 = strtoupper(substr(mesletras($opmes),0,3));
+			
 			$datay = array($consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1);
 			$graph = new Graph(350,220,'auto');
 			$graph->SetScale("textlin");
