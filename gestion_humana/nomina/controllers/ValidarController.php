@@ -247,9 +247,9 @@
                     $flagVacaciones = 0;
                     $flagIncapacidad = 0;
                     $flagTotal = 0;
-                    if($sueldoFormato['dias'] == $liquidacion['dias'] && $sueldoFormato['pension_empleado'] == $liquidacion['total_pension_empleado'] &&
-                    $sueldoFormato['pension_empresa'] == $liquidacion['total_pension_empresa'] && $sueldoFormato['fondo_solidaridad'] == $liquidacion['total_fondo']
-                    && $sueldoFormato['salud_empleado'] == $liquidacion['total_salud_empleado'] && $sueldoFormato['salud_empresa'] == $liquidacion['total_salud_empresa']
+                    if($sueldoFormato['dias'] == $liquidacion['dias'] && $sueldoFormato['pension_total'] == $liquidacion['total_pension'] &&
+                    $sueldoFormato['fondo_solidaridad'] == $liquidacion['total_fondo']
+                    && $sueldoFormato['salud_total'] == $liquidacion['total_salud']
                     && $sueldoFormato['cajacf'] == $liquidacion['total_aporte_ccf'] && $sueldoFormato['sena'] == $liquidacion['total_aporte_sena']
                     && $sueldoFormato['icbf'] == $liquidacion['total_aporte_icbf'] && $sueldoFormato['instecnicos'] == $liquidacion['total_aporte_inst']
                     && $sueldoFormato['esap'] == $liquidacion['total_aporte_esap'] ){

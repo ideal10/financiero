@@ -41,6 +41,8 @@ var app = new Vue({
             txtSearch: '',
             arrDataSearch: [],
             arrExport:[],
+            strEstado:"",
+            id:0,
         }
     },
     mounted() {
@@ -97,12 +99,14 @@ var app = new Vue({
                 this.fecha = objData.data.fecha;
                 this.liquidacion_id = objData.data.liquidacion_id;
                 this.intConsecutivo = objData.data.id;
+                this.strEstado = objData.data.estado;
                 this.placa = objData.data.placa;
                 this.propietarioDocument = objData.data.propietario;
                 this.propietarioName = objData.data.nombre_propietario;
                 this.valorLiquidacion = objData.data.valor_recaudo;
                 this.medioPago = objData.data.medio_pago;
                 this.cuentaBancaria = objData.data.cuenta_bancaria;
+                this.cuentaContable = objData.data.cuenta_contable;
                 this.cuentaBancariaName = objData.data.nombre_cuenta;
                 this.detalleRecaudo = objData.data.detalle;
                 this.arrExport=objData.data;
@@ -194,10 +198,36 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
+        reflejarMasivo: async function(){
+            Swal.fire({
+                title:"¿Estás segur@ de reflejar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("action", "reflejar");
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Reflejado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Atención!",objData.msg,"warning");
+                    }
+                }
+            });
 
+        },
         async save() {
             if (this.fecha < this.fechaMin) {
-                Swal.fire("Atención!","La fecha de recaudo que digistaste esta bloqueada","warning");
+                Swal.fire("Atención!","La fecha de recaudo que digitaste esta bloqueada","warning");
                 return false;
             }
 
@@ -215,6 +245,7 @@ var app = new Vue({
             formData.append("cuenta_contable", this.cuentaContable);
             formData.append("valor", this.valorLiquidacion);
             formData.append("detalle", this.detalleRecaudo);
+            formData.append("consecutivo",this.id);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -227,9 +258,10 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result) {
                 if(result.isConfirmed) {
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-
+                    app.isLoading = false;
                     if (objData.status) {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){

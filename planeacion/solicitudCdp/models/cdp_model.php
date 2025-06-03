@@ -30,6 +30,12 @@
             return $data["fecha"];
         }
 
+        public function get_config_basica() {
+            $sql = "SELECT * FROM configbasica WHERE estado = 'S'";
+            $data = $this->select_all($sql);
+            return $data[0];
+        }
+
         public function get_responsables_paa() {
             $sql = "SELECT DISTINCT contacto_respon AS responsable FROM contraplancompras";
             $data = $this->select_all($sql);
@@ -328,6 +334,25 @@
 
             $this->create_auditoria("Crear", $consecutivo);
             return $resp;
+        }
+
+        /* Update data */
+        public function update_cab($data) {
+
+            $vigencia = explode("-", $data["fechaSolicitud"]);
+
+            $sql = "UPDATE plan_solicitud_cdp SET fecha_solicitud = ?, fecha_vencimiento = ?, objeto = ? WHERE id = ?";
+            $values = [
+                $data["fechaSolicitud"],
+                $data["fechaVencimiento"],
+                $data["objeto"],
+                $data["id"]
+            ];
+            $resp = $this->update($sql, $values);
+           
+
+            $this->create_auditoria("Update", $data["id"]);
+            return $data["id"];
         }
 
         public function create_det($id, $data){

@@ -6,6 +6,14 @@ var app = new Vue({
             isLoading:false,
             isModalContrato:false,
             intPageVal: "",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
+            strBuscar:"",
             txtConsecutivo:0,
             arrSearch:[],
             arrSearchCopy:[],
@@ -63,7 +71,7 @@ var app = new Vue({
             this.initData();
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            this.getSearch(1,"buscar");
         }else{
             this.initData();
         }
@@ -147,19 +155,32 @@ var app = new Vue({
                 window.location.href='hum-nomina-novedades-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         changeStatusItem:function(codigo,type="contratos"){
             if(type=="contratos"){
@@ -298,6 +319,34 @@ var app = new Vue({
             });
 
         },
+        delData:function(item){
+            Swal.fire({
+                title:"¿Estás segur@ de eliminar esta preliquidación?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","delete");
+                    formData.append("id",item.id);
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        app.getSearch();
+                        Swal.fire("Preliquidación eliminada","","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    app.getSearch();
+                }
+            });
+        },
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -393,6 +442,8 @@ var app = new Vue({
             this.indexOtros = indexPago;
         },
         generarEmpleados(){
+            let intDiasMes = this.arrMeses.filter(function(e){return e.id == app.selectMes})[0].dias;
+            console.log(intDiasMes);
             if(this.tipoPago != ""){
                 const arrPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;
@@ -408,6 +459,9 @@ var app = new Vue({
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
+                                if(vacaciones > 0 && intDiasMes > 30){
+                                    diasLaborados = diasLaborados-1;
+                                }
                                 transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
@@ -479,6 +533,9 @@ var app = new Vue({
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
                             if(e.salario <= app.txtSalarioMinimo*2){
+                                if(vacaciones > 0 && intDiasMes > 30){
+                                    diasLaborados = diasLaborados-1;
+                                }
                                 transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }

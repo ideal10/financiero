@@ -124,7 +124,7 @@
 		}
 		function editarretencion() {
 			var id = document.form2.retencion.value;
-			var win = window.open("teso-editaretenciones.php?is=" + id, '_blank');
+			var win = window.open("teso-retencionesPagoEditar.php?id=" + id, '_blank');
 			win.focus();
 		}
 		function limpiar01(pos) {
@@ -400,10 +400,15 @@
 		<?php
 		if ($_POST['oculto'] == '') {
 			$_POST['tabgroup1'] = 1;
-			$sqlr = "SELECT orden FROM configbasica";
+			$sqlr = "SELECT orden, redondeo_miles FROM configbasica";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 			$_POST['orden'] = substr($row[0], 0, 1);
+            if($row[1] == 'S') {
+                $_POST['redondeo_miles'] = 1;
+            } else {
+                $_POST['redondeo_miles'] = 0;
+            }
 			$sqlr = "SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
@@ -483,7 +488,7 @@
 						$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
 						$_POST['codVigenciag'] = $_POST['seccion_presupuestal'] = $_POST['nomSeccion_presupuestal'] = $_POST['bpim'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
 						$d = 0;
-						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu'";
+						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu' AND valor > 0";
 						$resdet = mysqli_query($linkbd, $sqlrdet);
 						while ($rowdet = mysqli_fetch_row($resdet)) {
 							$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[14]'";
@@ -579,6 +584,7 @@
 		$co2 = "zebra2";
 		?>
 		<input type="hidden" id="orden" name="orden" value="<?php echo $_POST['orden']; ?>">
+		<input type="hidden" id="redondeo_miles" name="redondeo_miles" value="<?php echo $_POST['redondeo_miles']; ?>">
 		<div class="tabs" style="height:74%; width:99.7%">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?> />
@@ -1004,13 +1010,13 @@
 													}
 												}
 											} else {
-												if ($row[6] == '1')//Tercero si (1)
-												{
+												/* if ($row[6] == '1')//Tercero si (1)
+												{ */
 													$sipi = 0;
 													$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 													$res1 = mysqli_query($linkbd, $sqlr1);
 													$totalcli = mysqli_num_rows($res1);
-													if ($totalcli == 2) {
+													/* if ($totalcli == 2) { */
 														while ($row1 = mysqli_fetch_row($res1)) {
 															if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 																if ($_POST['permisoac'] != 1) {
@@ -1044,19 +1050,21 @@
 															$_POST['permisoac'] = 1;
 															$_POST['vporcentaje'] = 0;
 														}
-													} else {
+													/* } else {
 														echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos debe contener minimo dos opciones agregadas');</script>";
 														$_POST['permisoac'] = 1;
 														$_POST['vporcentaje'] = 0;
-													}
-												} else {
+													} */
+												/* } else {
 													echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos es del tipo ');</script>";
 													$_POST['permisoac'] = 1;
 													$_POST['vporcentaje'] = 0;
-												}
+												} */
 											}
 											if ($_POST['permisoac'] != 1) {
 												$_POST['vporcentaje'] = $_POST['valorrp'] * ($_POST['porcentaje'] / 100);
+                                                
+                                                $_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round($_POST['vporcentaje'], -3) : round($_POST['vporcentaje'], 0);
 											}
 										} else {
 											echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
@@ -1082,7 +1090,8 @@
 							<td><img class='icobut2' src="imagenes/tareas.png" id="openedit"
 									title="Editar Retenci&oacute;n" onClick="editarretencion();"></td>
 							<td class="tamano01" style="width:2cm;">Valor:</td>
-							<td><input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
+							<td>
+                                <input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
 									style="width:98%;height:30px;" value="<?php echo $_POST['vporcentaje'] ?>" readonly>
 							</td>
 							<td style="width:3cm;"><em class="botonflecha" onClick="agregardetalled();">Agregar</em>

@@ -656,7 +656,7 @@ date_default_timezone_set("America/Bogota");
                                                 {
                                                     case '20': case '21': //***  VALOR PREDIAL
                                                     {
-                                                        $valPredial = round($row[4] - $vlrdesc - $rowDesc[0],0);
+                                                        $valPredial = round($row[4] - $rowDesc[0],0);
                                                                                                               
                                                         if($valPredial > 0)
                                                         {

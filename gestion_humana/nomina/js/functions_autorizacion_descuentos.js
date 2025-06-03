@@ -6,9 +6,14 @@ var app = new Vue({
             isLoading:false,
             isModalContrato:false,
             intPageVal: "",
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
             txtConsecutivo:0,
             txtNombre:"",
-            arrSearch:[],
+            arrData:[],
             arrSearchCopy:[],
             txtSearch:"",
             txtResultados:0,
@@ -44,7 +49,7 @@ var app = new Vue({
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            this.getSearch(1,"buscar");
         }else{
             this.getData();
         }
@@ -79,14 +84,13 @@ var app = new Vue({
             this.txtResultadosContrato = this.arrContratosCopy.length;
         },
         getCuotas:function(){
-            this.arrCuotas = [];
+            let arrTempCuotas = [];
             let mesActual = new Date();
             let intCuota = Math.round(this.txtValor/this.txtCuotas);
             let totalCuotas = 0;
             const cuotas = this.txtCuotas > 1 ? (this.txtCuotas-1) : 1;
             for (let i = 0; i < cuotas; i++) {
-                this.arrCuotas.push(
-                    {
+                arrTempCuotas.push({
                         cuota:i+1,
                         valor:intCuota,
                         valor_formateado:app.formatMoney(intCuota),
@@ -97,17 +101,18 @@ var app = new Vue({
                 );
             }
             if(this.txtCuotas > 1){
-                this.arrCuotas.forEach(e=>{ totalCuotas+=e.valor});
+                arrTempCuotas.forEach(e=>{ totalCuotas+=e.valor});
                 let lastCuota = this.txtValor-totalCuotas;
-                this.arrCuotas.push({
-                    cuota:this.arrCuotas.length+1,
+                arrTempCuotas.push({
+                    cuota:arrTempCuotas.length+1,
                     valor:lastCuota,
                     valor_formateado:app.formatMoney(intCuota),
-                    mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + this.arrCuotas.length).toISOString().split("T")[0].slice(0,7),
+                    mes:new Date(mesActual.getFullYear(), mesActual.getMonth() + arrTempCuotas.length).toISOString().split("T")[0].slice(0,7),
                     tipo_pago:app.arrVariablesPago[0].codigo,
                     estado:"S",
                 });
             }
+            this.arrCuotas = arrTempCuotas;
         },
         updateCuotas:function(){
             let lastCuota = 0;
@@ -197,7 +202,9 @@ var app = new Vue({
                 window.location.href='hum-nomina-descuentos-editar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
@@ -205,13 +212,24 @@ var app = new Vue({
             formData.append("documento",this.searchDocumento);
             formData.append("contrato",this.searchContrato);
             formData.append("descripcion",this.searchDescripcion);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("buscar",strBuscar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
         },
         save:async function(){
             if(this.objContrato.codigo=="" || this.txtValor <=0 || this.txtCuotas <= 0 || this.txtValor =="" || this.txtCuotas == ""){
@@ -292,12 +310,12 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Estado actualizado","","success");
-                        app.getSearch();
+                        app.getSearch(app.intPagina);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch();
+                    app.getSearch(app.intPagina);
                 }
             });
 

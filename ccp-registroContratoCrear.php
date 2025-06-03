@@ -4,6 +4,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+    require_once 'Librerias/core/Helpers.php';
 	session_start();
 	if(empty($_SESSION)){
 		header("location: index.php");
@@ -34,6 +35,10 @@
 	</head>
 	<body>
 		<section id="myapp" v-cloak>
+            <?php
+                getModal("modalTerceros");
+                getModal("modalCdp");
+            ?>
 			<input type="hidden" value = "1" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
@@ -75,7 +80,7 @@
                         </button>
 					</div>
 				</nav>
-				<article>		
+				<article>
 					<div ref="rTabs" class="nav-tabs bg-white p-1">
 						<div class="nav-item" :class="tabs == '1' ? 'active' : ''" @click="tabs='1';">Información general</div>
 						<div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Precontractual</div>
@@ -89,18 +94,24 @@
 								<h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
 								<div class="d-flex w-100">
 									<div class="form-control w-15">
-										<label class="form-label">Fecha <span class="text-danger fw-bolder">*</span></label>
+										<label class="form-label">Fecha de registro <span class="text-danger fw-bolder">*</span></label>
 										<input type="date" v-model="fecha" class="text-center">
 									</div>
-									
+                                    <div class="form-control w-15">
+										<label class="form-label">Fecha de inicio</label>
+										<input type="date" v-model="strFechaInicio" @change="calcularFechaFinal" class="text-center">
+									</div>
+                                    <div class="form-control w-15">
+										<label class="form-label">Fecha de terminación</label>
+										<input type="date" v-model="strFechaTerminacion" class="text-center" disabled>
+									</div>
 									<div class="form-control w-25">
 										<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="codCdp" @change="getDataSolicitud()" class="colordobleclik" @dblclick="modalCdp=true" readonly>
+										<input type="text" v-model="codCdp" class="colordobleclik" @dblclick="isModalCdp=true;getSearch(1,'cdp')" readonly>
 									</div>
-
 									<div class="form-control w-25">
 										<label class="form-label" for="">Tipo documento</label>
-										<select v-model="tipoDocumento" disabled>
+										<select v-model="tipoDocumento">
 											<option value=""></option>
 											<option value="1">Tipo de contrato</option>
 											<option value="2">Acto administrativo</option>
@@ -109,7 +120,7 @@
 
 									<div class="form-control w-15" v-show="tipoDocumento==1">
 										<label class="form-label" for="">Tipo de Contrato</label>
-										<select v-model="tipoContrato" disabled>
+										<select v-model="tipoContrato">
 											<option value="">Seleccione</option>
 											<option value="1">Obra</option>
 											<option value="2">Consultora servicio</option>
@@ -146,7 +157,7 @@
 									<div class="form-control">
 										<label class="form-label" for="">Tercero<span class="text-danger fw-bolder">*</span></label>
 										<div class="d-flex">
-											<input type="number" v-model="terceroDoc" @dblclick="modalTercero=true" class="colordobleclik w-25">
+											<input type="number" v-model="terceroDoc" @change="getSearch(1,'terceros',terceroDoc);" @dblclick="isModalTercero=true;getSearch(1,'terceros')" class="colordobleclik w-25">
 											<input type="text" v-model="terceroName" disabled readonly>
 										</div>
 									</div>
@@ -175,12 +186,12 @@
 
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="duracion" class="text-center">
+										<input type="text" v-model="duracion" @keyup="calcularFechaFinal" class="text-center">
 									</div>
 
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">Duración (Días)<span class="text-danger fw-bolder">*</span></label>
-										<input type="text" v-model="duracion_dias" class="text-center">
+										<input type="text" v-model="duracion_dias" @keyup="calcularFechaFinal" class="text-center">
 									</div>
 
 									<div class="form-control w-15" v-show="codPaa!=0">
@@ -197,6 +208,14 @@
 									<div class="form-control">
 										<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="formaPago">
+									</div>
+                                    <div class="form-control">
+										<label class="form-label" for="">URL SECOP</label>
+										<input type="text" v-model="strSecopUrl">
+									</div>
+                                    <div class="form-control">
+										<label class="form-label" for="">Código SECOP</label>
+										<input type="text" v-model="strSecopCodigo">
 									</div>
 								</div>
 
@@ -272,7 +291,7 @@
 						<div class="bg-white" v-show="tabs == 2">
 							<h2 class="titulos m-0">Anexos precontractuales</h2>
 							<div class="table-responsive">
-								<table class="table table-hover fw-normal">
+								<table class="table fw-normal">
 									<thead>
 										<tr class="text-center">
 											<th style="width: 70%;">Nombre de archivo</th>
@@ -283,43 +302,71 @@
 										<tr>
 											<td class="text-center">Certificado de plan de compras</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'compras')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de banco de proyectos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'proyectos')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Certificado de disponibilidad</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'disponibilidad')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio del sector</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'sector')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Estudio previo</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'previo')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Matriz de riesgos</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'matriz')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -341,32 +388,52 @@
 										<tr>
 											<td class="text-center">Pliego de condiciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'pliego')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Resolución de adjudicación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'resolucion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Contrato</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'contrato')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Designacion y/o contrato supervision e interventoria</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'designacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
-										
+
 										<tr>
 											<td class="text-center">Otro</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'otro_contractual')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
@@ -388,145 +455,70 @@
 										<tr>
 											<td class="text-center">Aprobación de polizas</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'aprobacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de inicio</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_inicio')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Informes</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'informes')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Modificaciones</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'modificaciones')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de terminación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_terminacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 										<tr>
 											<td class="text-center">Acta de liquidación</td>
 											<td class="text-center">
-												<input type="file">
+												<div class="d-flex align-items-center">
+                                                    <div class="form-control ">
+                                                        <input type="file" @change="uploadFile(this,'acta_liquidacion')" accept="application/pdf">
+                                                    </div>
+                                                </div>
 											</td>
 										</tr>
 									</tbody>
 								</table>
 							</div>
 						</div>
+
 					</div>
 				</article>
-
-				<!-- MODALES -->
-				<div v-show="modalCdp" class="modal">
-                    <div class="modal-dialog modal-xl">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Certificados de disponibiidad presupuestal</h5>
-                                <button type="button" @click="modalCdp=false;" class="btn btn-close"><div></div><div></div></button>
-                            </div>
-                            <div class="modal-body">
-								<p class="m-0 ms-2 fw-bold">Señor usuario, use un filtro a la vez<span class="text-danger fw-bolder">*</span></p>
-                                <div class="d-flex">
-									<div class="form-control w-50">
-										<label class="form-label" for="">Area</label>
-										<select v-model="selectArea" @change="filter('area')">
-											<option value="0">Todas</option>
-											<option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
-										</select>
-									</div>
-
-									<div class="form-control w-25">
-										<label class="form-label" for="">Fecha inicial</label>
-                                        <input type="date" v-model="fechaIni" @change="filterByDate()">
-                                    </div>
-
-									<div class="form-control w-25">
-										<label class="form-label" for="">Fecha final</label>
-                                        <input type="date" v-model="fechaFin" @change="filterByDate()">
-                                    </div>
-
-                                    <div class="form-control justify-between">
-										<label class="form-label" for=""></label>
-                                        <input type="search" v-model="txtSearch" @keyup="filter('modalCdpTxt')" placeholder="Busca código, BPIM o descripción">
-                                    </div>
-
-									
-                                </div>
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                    <table class="table table-hover fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center">Código</th>
-                                                <th class="text-center">Fecha</th>
-                                                <th style="width: 50%;">Objeto</th>
-                                                <th class="text-center">BPIM</th>
-                                                <th class="text-center">Area</th>
-												<th class="text-right">Valor</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(cdp,index) in cdps" :key="index" @click="selectItem('cdp', cdp)">
-												<td class="text-center">{{cdp.consvigencia}}</td>
-												<td class="text-center">{{cdp.fecha}}</td>
-												<td>{{cdp.objeto}}</td>
-												<td class="text-center">{{cdp.bpim}}</td>
-												<td class="text-center">{{cdp.nombre_area}}</td>
-												<td class="text-right">{{viewFormatNumber(cdp.valor)}}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-				<div v-show="modalTercero" class="modal">
-                    <div class="modal-dialog modal-xl" >
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Terceros</h5>
-                                <button type="button" @click="modalTercero=false;" class="btn btn-close"><div></div><div></div></button>
-                            </div>
-                            <div class="modal-body">
-                                <div class="d-flex flex-column">
-                                    <div class="form-control m-0 mb-3">
-                                        <input type="search" v-model="txtSearch" @keyup="filter('modalTerceroTxt')" placeholder="Busca por documento o nombre">
-                                    </div>
-                                </div>
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                                    <table class="table table-hover fw-normal">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center" style="width: 15%;">Documento</th>
-                                                <th>Nombre</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(tercero,index) in terceros" :key="index" @click="selectItem('tercero', tercero)">
-                                                <td class="text-center">{{tercero.cedulanit}}</td>
-                                                <td>{{tercero.nombre}}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
 				<div v-show="modalBanco" class="modal">
                     <div class="modal-dialog modal-sm" >
                         <div class="modal-content">
@@ -549,7 +541,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(banco,index) in bancos" :key="index" @click="selectItem('banco', banco)">
+                                            <tr v-for="(banco,index) in bancos" :key="index" @dblclick="selectItem(banco,'banco')">
                                                 <td class="text-center">{{banco.numero_cuenta}}</td>
                                                 <td>{{banco.tipo_cuenta}}</td>
                                             </tr>
@@ -565,6 +557,6 @@
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js"></script>
+		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v=<?=rand()?>"></script>
 	</body>
 </html>

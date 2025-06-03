@@ -231,10 +231,12 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectLiquidacionesSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -242,10 +244,11 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $request = $this->updateLiquidacion($id);
+                $intModo = intval($_POST['modo']);
+                $request = $this->updateLiquidacion($id,$intModo);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",4,"Anular",$id,"Liquidaciones de nomina","hum_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = array("status"=>true,"msg"=>$intModo ? "Liquidacion eliminada con éxito" : "Liquidación anulada con éxito");
                 }else if($request == "existe"){
                     $arrResponse = array("status"=>false,"msg"=>"La liquidación ya tiene solicitud de cdp, deberá anularlo.");
                 }else{
@@ -288,6 +291,7 @@
             $netoTotalDescuentos = 0;
             $netoTotalPagado = 0;
             $total = count($arrNovedades);
+            //dep($arrNovedades);exit;
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
                 $totalBaseIBC = 0;
@@ -358,6 +362,7 @@
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=0;
                     }else{
+                        $intValor = $det['tipo'] == "40" ? $intBaseIBC : $intValor;
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=$intNeto;
                     }

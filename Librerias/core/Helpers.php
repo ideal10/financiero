@@ -14,6 +14,7 @@
     use Laravel\Route;
     use Laravel\DB;
 
+    require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/zxy.inc.php";
@@ -214,7 +215,7 @@
         return $request;
     }
 
-    function formatNum($num,$decimales=0,$separador_decimal=",",$separador_millar=".",$divisa=false){
+    function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
         $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
@@ -546,26 +547,44 @@
         }
         return $request;
     }
-    function getConceptoDet($code,$module,$type,$center,$date="",$cuentaSector=""){
+    function getConceptoDet($concepto,$modulo,$tipo,$centroCosto,$fecha="",$cuentaSector="",$volcar=false,$tipoCuenta=""){
         $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
-        $date = $date == "" ? date("Y-m-d") : $date;
-        $type = strtoupper($type);
+        $fecha = $fecha == "" ? date("Y-m-d") : $fecha;
+        $tipo = strtoupper($tipo);
         $con = new Mysql();
         $sql="(SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND debito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
         UNION ALL
         (SELECT * FROM conceptoscontables_det
-        WHERE estado='S' AND modulo='$module' AND codigo='$code' AND tipo='$type' AND cc='$center'
-        AND fechainicial = fechainicial <= '$date'
+        WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
+        AND fechainicial = fechainicial <= '$fecha'
         AND credito = 'S' $cuentaSector
         ORDER BY fechainicial DESC
         LIMIT 1)
         ";
         $request = $con->select_all($sql);
+        if($volcar){
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                if($request[$i]['debito'] == "S"){
+                    $request[$i]['debito'] = "N";
+                    $request[$i]['credito'] = "S";
+                }else if($request[$i]['debito'] == "N"){
+                    $request[$i]['debito'] = "S";
+                    $request[$i]['credito'] = "N";
+                }
+            }
+        }
+        if($tipoCuenta!=""){
+            $request = array_values(array_filter($request,function($e)use($tipoCuenta){
+                if($tipoCuenta=="debito"){return $e['debito'] == "S";}
+                else if($tipoCuenta=="credito"){return $e['credito'] == "S";}
+            }));
+        }
         return $request;
     }
     function getCuentasBancos(){
@@ -578,6 +597,18 @@
         ON TB1.cuenta=TB3.cuenta
         WHERE TB1.estado='S'";
         $request = $con->select_all($sql);
+        return $request;
+    }
+    function getNombreBanco($busqueda=""){
+        $con = new Mysql();
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2
+        ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3
+        ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S' AND (TB1.tercero LIKE '$busqueda%' OR TB1.ncuentaban LIKE '$busqueda' OR TB1.cuenta LIKE '$busqueda')";
+        $request = $con->select($sql)['nombre'];
         return $request;
     }
     function getMediosDePago(){
@@ -599,6 +630,12 @@
         if(empty($request)){
             $request['id_sp'] = 16;
         }
+        return $request;
+    }
+    function getSeccionesPresupuestales(){
+        $con = new Mysql();
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+        $request = $con->select_all($sql);
         return $request;
     }
     function getMeses(){
@@ -678,6 +715,12 @@
         $request = $con->select($sql);
         return $request["version"];
     }
+    function getVersionIngresosCcpet(){
+        $con = new Mysql();
+        $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";
+        $request = $con->select($sql);
+        return $request["version"];
+    }
     function getVersionFuentesCcpet() {
         $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
@@ -689,6 +732,13 @@
         $sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
         $request = $con->select($sql);
         return $request["id"];
+    }
+
+    function toogleArea(){
+        $con = new Mysql();
+        $sqlr = "SELECT area FROM configbasica WHERE estado = 'S'";
+        $request = $con->select($sqlr);
+        return $request["area"];
     }
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
@@ -712,6 +762,11 @@
         $contracredito = 0;
         $saldoCdp = 0;
         $saldoFinal = 0;
+
+        $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
+
+        $parametros["cpc"] = toogleArea() == "S" ? $parametros["cpc"] : '%';
+
         $bpinId = search_id_bpin($parametros["bpin"], $parametros["vigencia"]); /* se busca el id para realizar busqueda en tabla de solicitud de cdp */
         $critAreaInv = $parametros["area"] == "" ? "" : " AND TB2.area LIKE '%$parametros[area]%'";
 
@@ -720,10 +775,12 @@
         $critCpc = '';
         $critCpc_cdp = '';
         $critCpc_sol_cdp = '';
+        $critCpc_ad = '';
 
-        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio = '$parametros[cpc]'";
-        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio = '$parametros[cpc]'";
-        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc = '$parametros[cpc]'";
+        $critCpc = $parametros["cpc"] == "" ? "" : " AND producto_servicio LIKE '$parametros[cpc]'";
+        $critCpc_cdp = $parametros["cpc"] == "" ? "" : " AND productoservicio LIKE '$parametros[cpc]'";
+        $critCpc_sol_cdp = $parametros["cpc"] == "" ? "" : " AND det.cpc LIKE '$parametros[cpc]'";
+        $critCpc_ad = $parametros["cpc"] == "" ? "" : " AND clasificador LIKE '$parametros[cpc]'";
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
@@ -766,7 +823,7 @@
         }
 
         /* adición a presupuesto */
-        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND clasificador = '$parametros[cpc]' $critAreaFun";
+        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc_ad $critAreaFun";
         $data_adicion = $con->select($sql_adicion);
         $adicion = $data_adicion["valot_total_adicion"];
 
@@ -815,11 +872,14 @@
     function media(){
         return URL."/assets";
     }
-    function getTemplate(string $template,$data=""){
-        require_once BASE_URL."/Vistas/Templates/{$template}.php";
+    function getTemplate(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/{$name}.php";
     }
-    function getModal(string $modal,$data=""){
-        require_once BASE_URL."/Vistas/Templates/Modal/{$modal}.php";
+    function getModal(string $name,$data=""){
+        require_once BASE_URL."/Vistas/Templates/Modal/{$name}.php";
+    }
+    function getComponent(string $name,$data=""){
+        require BASE_URL."/Vistas/Templates/Components/{$name}.php";
     }
     function getEstado($strEstado){
         return ESTADOS[$strEstado];
@@ -1762,6 +1822,7 @@
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $request = 0;
         foreach($arrConcepto as $concepto){
+
             $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
             $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
             $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
@@ -1780,9 +1841,37 @@
                 $intIdComp,
                 $intConsecutivo
             ];
+
             $request = $con->insert($sql,$arrValuesDet);
         }
         return $request;
+    }
+    function setPtto($tabla,$cuenta,$consecutivo,$valor,$vigencia,$fuente,$producto,$seccion,$medioPago,$vigenciaGasto){
+        $con = new Mysql();
+        $sqlPtto = "INSERT INTO $tabla (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+        VALUES(?,?,?,?,?,?,?,?,?)";
+        $arrValuesPtto = [
+            $cuenta,
+            $consecutivo,
+            $valor,
+            $vigencia,
+            $fuente,
+            $producto,
+            $seccion,
+            $medioPago,
+            $vigenciaGasto
+        ];
+        $request = $con->insert($sqlPtto,$arrValuesPtto);
+        return $request;
+    }
+    function firmasPdf($intTipo,$strFecha){
+		$con = new Mysql();
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento FROM firmaspdf_det WHERE idfirmas = '$intTipo,' AND estado = 'S' AND fecha < '$strFecha' ORDER BY orden";
+		$request = $con->select_all($sql);
+		return $request;
+	}
+    function getError($codigo){
+        throw new Exception(ERRORES[$codigo]);
     }
 
 ?>

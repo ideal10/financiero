@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class SolicitudModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
@@ -51,7 +51,7 @@
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND vigencia = $this->intVigencia AND estado = 'S'";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE id = $this->intConsecutivo AND vigencia = $this->intVigencia";
+                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE consecutivo = $this->intConsecutivo AND vigencia = $this->intVigencia";
                 $request = $this->update($sql,['N']);
                 $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo AND vigencia = $this->intVigencia",[0]);
                 $return = $request;
@@ -60,7 +60,18 @@
             }
             return $return;
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            if($strCodigo != ""){
+                $strCodigo ="AND cab.consecutivo = '$strCodigo'";
+            }
+            if($strLiquidacion !=""){
+                $strLiquidacion = "AND cab.id_nom = $strLiquidacion";
+            }
             $sql = "SELECT
             cab.id,
             cab.consecutivo,
@@ -73,10 +84,30 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.consecutivo LIKE '$strCodigo%'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            ORDER BY cab.consecutivo DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM ccpet_solicitudnomina_cdp_cab cab
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            AND cab.vigencia = $this->intVigencia $strLiquidacion
             ORDER BY cab.consecutivo DESC";
+
             $request = $this->select_all($sql);
-            return $request;
+            $totalRecords = $this->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia";
@@ -84,7 +115,7 @@
             return $request['consecutivo']+1;
         }
         public function selectConsecutivos(){
-            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia";
+            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia ORDER BY consecutivo";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -96,58 +127,72 @@
             nov.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
+            INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '')
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
             WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectLiquidacion(int $intLiquidacion){
+            $this->intLiquidacion = $intLiquidacion;
+            $sql = "SELECT cab.id_nom as id,
+            cab.vigencia,
+            cab.estado,
+            me.nombre as mes,
+            nov.descripcion,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+            FROM humnomina cab
+            LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
+            LEFT JOIN meses me ON me.id = cab.mes
+            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia AND cab.id_nom = $this->intLiquidacion";
+            $request = $this->select($sql);
             if(!empty($request)){
-                $total = count($request);
-                for ($i=0; $i < $total ; $i++) {
-                    $sql = "SELECT det.id_nom,
-                    det.cedulanit as documento,
-                    det.salbas as salario,
-                    det.diaslab dias,
-                    det.devendias as total,
-                    det.ibc as valor_ibc,
-                    det.salud as valor_salud_empleado,
-                    det.saludemp as valor_salud_empresa,
-                    det.pension as valor_pension_empleado,
-                    det.pensionemp as valor_pension_empresa,
-                    det.fondosolid as valor_fondo,
-                    det.retefte as valor_retencion,
-                    det.otrasdeduc as valor_descuento,
-                    det.totaldeduc as valor_total_descuentos,
-                    det.netopagar as valor_neto,
-                    det.cajacf as valor_aporte_ccf,
-                    det.sena as valor_aporte_sena,
-                    det.icbf as valor_aporte_icbf,
-                    det.instecnicos as valor_aporte_inst,
-                    det.esap as valor_aporte_esap,
-                    det.basepara as valor_ibc_para,
-                    det.basearp as valor_ibc_arl,
-                    det.arp as valor_arl,
-                    det.totalsalud as valor_total_salud,
-                    det.totalpension as valor_total_pension,
-                    det.tipopago as tipo_pago,
-                    det.idfuncionario as id,
-                    det.detalle as descripcion,
-                    vap.nombre as nombre_variable,
-                    det.vinculacion,
-                    det.ptto_salario,
-                    det.ptto_pago,
-                    det.ptto_para,
-                    vap.funcionamiento,
-                    vap.inversion,
-                    vap.gastoscomerc as comercial,
-                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-                    ELSE t.razonsocial END AS nombre
-                    FROM humnomina_det det
-                    LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
-                    LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-                    WHERE det.id_nom = {$request[$i]['id']}";
-                    $request[$i]['detalle'] = $this->select_all($sql);
-                }
+                $sql = "SELECT det.id_nom,
+                det.cedulanit as documento,
+                det.salbas as salario,
+                det.diaslab dias,
+                det.devendias as total,
+                det.ibc as valor_ibc,
+                det.salud as valor_salud_empleado,
+                det.saludemp as valor_salud_empresa,
+                det.pension as valor_pension_empleado,
+                det.pensionemp as valor_pension_empresa,
+                det.fondosolid as valor_fondo,
+                det.retefte as valor_retencion,
+                det.otrasdeduc as valor_descuento,
+                det.totaldeduc as valor_total_descuentos,
+                det.netopagar as valor_neto,
+                det.cajacf as valor_aporte_ccf,
+                det.sena as valor_aporte_sena,
+                det.icbf as valor_aporte_icbf,
+                det.instecnicos as valor_aporte_inst,
+                det.esap as valor_aporte_esap,
+                det.basepara as valor_ibc_para,
+                det.basearp as valor_ibc_arl,
+                det.arp as valor_arl,
+                det.totalsalud as valor_total_salud,
+                det.totalpension as valor_total_pension,
+                det.tipopago as tipo_pago,
+                det.idfuncionario as id,
+                det.detalle as descripcion,
+                vap.nombre as nombre_variable,
+                det.vinculacion,
+                det.ptto_salario,
+                det.ptto_pago,
+                det.ptto_para,
+                vap.funcionamiento,
+                vap.inversion,
+                vap.gastoscomerc as comercial,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                ELSE t.razonsocial END AS nombre
+                FROM humnomina_det det
+                LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
+                WHERE det.id_nom = {$request['id']}";
+                $request['detalle'] = $this->select_all($sql);
+
             }
             return $request;
         }
@@ -179,13 +224,13 @@
             cab.fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
-            WHERE cab.id = $this->intConsecutivo";
+            WHERE cab.consecutivo = $this->intConsecutivo AND cab.vigencia = $this->intVigencia";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT  det.codigo,det.valor,cc.nombre
                 FROM ccpet_solicitudnomina_cdp_det det
                 LEFT JOIN cuentasccpet cc ON cc.codigo = det.codigo AND cc.version = '$this->intVersion'
-                WHERE det.solicitud_id = $this->intConsecutivo";
+                WHERE det.solicitud_id = {$request['id']}";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;

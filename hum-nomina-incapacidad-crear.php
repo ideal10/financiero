@@ -168,7 +168,13 @@
                                 <tr v-for="(data,index) in arrDetalle" :key="index">
                                     <td>{{data.nombre}}</td>
                                     <td class="text-center">{{data.porcentaje+"%"}}</td>
-                                    <td class="text-center">{{data.dias}}</td>
+                                    <td class="text-center">
+                                        <div class="d-flex">
+                                            <div class="form-control">
+                                                <input type="number" v-model="data.dias" @keyup="recalDias()">
+                                            </div>
+                                        </div>
+                                    </td>
                                     <td class="text-right">{{formatMoney(data.valor_dia)}}</td>
                                     <td class="text-right">{{formatMoney(data.valor_total)}}</td>
                                 </tr>

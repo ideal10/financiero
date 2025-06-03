@@ -228,7 +228,7 @@ var app = new Vue({
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarOrigenRp')
             .then((response) => {
-                if(response.data.origen == 'Dptal'){
+                if(response.data.origen == 2){
 
                     this.show_cdp_basico = false;
                     this.show_registro_contrato = true;
@@ -882,25 +882,33 @@ var app = new Vue({
                                     axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                                     .then((response) => {
                                         console.log(response.data);
-                                        if(response.data.insertaBien){
-                                            Swal.fire({
-                                                position: 'top-end',
-                                                icon: 'success',
-                                                title: 'El rp se guard&oacute; con Exito',
-                                                showConfirmButton: false,
-                                                timer: 1500
-                                            }).then((response) => {
-                                                    app.redireccionar();
-                                                });
-                                        }else{
-
+                                        if(response.data.error){
                                             Swal.fire(
                                                 'Error!',
-                                                'No se pudo guardar.',
+                                                response.data.msg,
                                                 'error'
                                             );
-                                        }
+                                        }else{
+                                           
+                                            if(response.data.insertaBien){
+                                                Swal.fire({
+                                                    position: 'top-end',
+                                                    icon: 'success',
+                                                    title: 'El rp se guard&oacute; con Exito',
+                                                    showConfirmButton: false,
+                                                    timer: 1500
+                                                }).then((response) => {
+                                                        app.redireccionar();
+                                                    });
+                                            }else{
 
+                                                Swal.fire(
+                                                    'Error!',
+                                                    'No se pudo guardar.',
+                                                    'error'
+                                                );
+                                            }
+                                        }
                                     });
                                 },1500);
                             });
@@ -1040,13 +1048,15 @@ var app = new Vue({
 
         cuentaBancariaTercero: async function() {
 
-            let tercero = document.getElementById('tercero').value;
+            let terceroRP = document.getElementById('tercero').value;
 
-            if (tercero != "") {
+            this.tercero = terceroRP;
+
+            if (terceroRP != "") {
 
                 this.loading = true;
 
-                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaBancoTercero&tercero='+tercero)
+                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaBancoTercero&tercero='+terceroRP)
                 .then((response) => {
                    app.listaBancos = response.data.cuentasBanco;
                 }).catch((error) => {

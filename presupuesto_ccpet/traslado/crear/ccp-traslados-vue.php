@@ -56,7 +56,7 @@
         $detallesTraslados = array();
         $totalCredito = 0;
         $totalContraCredito = 0;
-        $sqlr = "SELECT tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor  FROM ccpet_traslados WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
+        $sqlr = "SELECT tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, area  FROM ccpet_traslados WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $detallesAgregar = array();
@@ -132,6 +132,8 @@
                 $totalContraCredito+=$row[9];
             }
 
+            array_push($detallesAgregar, $row[10]);
+
             array_push($detallesTraslados, $detallesAgregar);
 
         }
@@ -153,6 +155,7 @@
 
             'codProyecto' => $_POST['codProyecto'],
             'programatico' => $_POST['programatico'],
+            'area' => $_POST['area'],
         ];
 
         $saldoPorCuenta = 0;
@@ -408,6 +411,7 @@
         $sqlr = "DELETE FROM ccpet_traslados WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
         mysqli_query($linkbd, $sqlr);
 
+
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
 
             $vigencia = '';
@@ -442,9 +446,12 @@
                 $valor = $_POST["detallesAd"][$x][16];
             }
 
-            $estado = 'S';
+            $area = $_POST["detallesAd"][$x][17] == '-1' ? '' : $_POST["detallesAd"][$x][17];
 
-            $sqlrD = "INSERT INTO ccpet_traslados(vigencia, id_acuerdo, fecha, tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."')";
+            $estado = 'S';
+            $procuctoServicio = '';
+
+            $sqlrD = "INSERT INTO ccpet_traslados(vigencia, id_acuerdo, fecha, tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, area, producto_servicio) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."','".$area."','".$procuctoServicio."')";
             mysqli_query($linkbd, $sqlrD);
 
 

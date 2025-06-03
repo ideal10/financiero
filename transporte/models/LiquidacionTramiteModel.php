@@ -83,7 +83,9 @@
             return $request;
         }
         public function selectIngreso($codigo){
-            $sql = "SELECT cab.*, det.concepto FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det  WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral group by cab.numeral";
+            $sql = "SELECT *,cab.precio as valor
+            FROM trans_tramites_runt_cab as cab, trans_tramites_runt_det as det
+            WHERE cab.codigo = '$codigo' AND cab.estado = 'S' AND cab.numeral = det.numeral GROUP BY cab.numeral";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -118,11 +120,15 @@
                     det.ingreso as codigo_ingreso,
                     det.valor,
                     det.estado,
-                    det.seccion as codigo_cc,
-                    TT.nombre
+                    det.cc as codigo_cc,
+                    TT.nombre,
+                    det.numeral,
+                    det.fuente,
+                    det.seccion,
+                    det.cuentapres
                     FROM trans_sin_recaudos_det det
-                    LEFT JOIN trans_tramites_runt_cab TT ON TT.numeral = det.ingreso
-                    WHERE id_recaudo = $this->intConsecutivo";
+                    LEFT JOIN trans_tramites_runt_cab TT ON TT.codigo = det.ingreso AND TT.numeral = det.numeral
+                    WHERE det.id_recaudo = $this->intConsecutivo";
 
                     if($request[$i]['estado'] == "P"){
                         $sql = "SELECT id_recibos FROM trans_sin_recibos_cab WHERE estado = 'S' AND id_recaudo = $this->intConsecutivo";
@@ -187,13 +193,12 @@
             $vigencia = date("Y");
             $request = 0;
             foreach ($arrData as $data) {
-                //$centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
+                $data['valor'] = $data['precio'];
                 $centroCosto = '01';
-                $ingreso = $data['numeral'];
+                $ingreso = $data['codigo'];
                 if($intCausacion == 1){
-
                     $idConcepto = $data['concepto'];
-                    $arrConcepto = getConceptoDet($idConcepto,14,"TI",$centroCosto);
+                    $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
@@ -213,16 +218,20 @@
                         $this->insert($sql,$arrValuesDet);
                     }
                 }
-                $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
-                VALUES(?,?,?,?,?,?,?,?,?)";
+                $data['cuenta_clasificadora'] = $data['cuenta_clasificadora'] == "" ? '' : $data['cuenta_clasificadora'];
+                $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora,numeral)
+                VALUES(?,?,?,?,?,?,?,?,?,?)";
                 $arrValues = [
                     $this->intConsecutivo,
                     $ingreso,
-                    $data['valor'],'S',
-                    $centroCosto,'',
-                    '',
-                    '',
-                    ''
+                    $data['valor'],
+                    'S',
+                    $centroCosto,
+                    $data['fuente'],
+                    $data['seccion'],
+                    $data['cuentapres'],
+                    $data['cuenta_clasificadora'],
+                    $data['numeral']
                 ];
                 $request = $this->insert($sql,$arrValues);
             }

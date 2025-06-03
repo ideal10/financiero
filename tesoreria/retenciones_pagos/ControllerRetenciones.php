@@ -11,12 +11,11 @@
             if(!empty($_SESSION)){
                 $arrResponse = array(
                     "conceptos"=>$this->selectConceptos(),
-                    "cuentas"=>$this->selectCuentas(),
                     "clasificadores"=>$this->selectClasificadores(),
                     "servicios"=>$this->selectServicios(),
                     "bienes"=>$this->selectBienes(),
                     "cuin"=>$this->selectCuin(),
-                    "fuentes"=>$this->selectFuentes(),
+                    "secciones"=>getSeccionesPresupuestales(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -36,17 +35,16 @@
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "consecutivos"=>$this->selectConsecutivos(),
+                        "consecutivos"=>getConsecutivos("tesoretenciones","codigo"),
                         "conceptos"=>$this->selectConceptos(),
-                        "cuentas"=>$this->selectCuentas(),
                         "clasificadores"=>$this->selectClasificadores(),
                         "servicios"=>$this->selectServicios(),
                         "bienes"=>$this->selectBienes(),
                         "cuin"=>$this->selectCuin(),
-                        "fuentes"=>$this->selectFuentes()
+                        "secciones"=>getSeccionesPresupuestales(),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
+                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoretenciones","codigo")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -126,6 +124,21 @@
             }
             die();
         }
+        public function getSearch(){
+            if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                if($strTipo == "fuentes"){
+                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="cuentas_ingresos_ccpet"){
+                    $request = getPaginacionCuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
     if($_POST){
         $obj = new ControllerRetenciones();
@@ -139,6 +152,8 @@
             $obj->getAll();
         }else if($_POST['action']=="edit"){
             $obj->getInfoEdit();
+        }else if($_POST['action']=="search"){
+            $obj->getSearch();
         }
     }
 ?>

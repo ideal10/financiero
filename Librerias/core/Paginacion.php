@@ -388,4 +388,338 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+    function getPaginacionRubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador=""){
+        $intVigencia = date_create()->format('Y');
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT DISTINCT
+            cp.id,
+            cp.codigo,
+            cp.vigencia as vigencia_proyecto,
+            cp.nombre,
+            pro.indicador,
+            pro.sector,
+            pro.programa,
+            pro.producto,
+            sec.nombre as nombre_sector,
+            cpro.nombre as nombre_programa,
+            p.producto as nombre_producto,
+            cpp.id_fuente as fuente,
+            secp.id_seccion_presupuestal as seccion,
+            secp.nombre as nombre_seccion,
+            cpp.vigencia_gasto as vigencia,
+            cpp.medio_pago as pago
+            FROM ccpproyectospresupuesto cp
+            LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
+            INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
+            INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
+            INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+            WHERE cp.estado = 'S' AND cp.vigencia =$intVigencia AND pro.sector LIKE '$strSector%'
+            AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
+            AND pro.indicador LIKE '$strIndicador%'
+            AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')
+            ORDER BY cpp.id";
+        $request = $con->select_all($sql);
+        // Proyectos inversion con traslados
+        $total = count($request);
+        for ($i=0; $i < $total ; $i++) {
+            $element = $request[$i];
+            $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_traslados WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $intVigencia";
+            $arrTraslado = $con->select_all($sql);
+            foreach ($arrTraslado as $det) {
+                if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
+                    $arrExiste = array_filter($request,function($e) use($det){
+                        return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
+                    });
+                    if(empty($arrExiste)){
+                        $arrNuevoRubro = $element;
+                        $arrNuevoRubro['fuente'] = $det['fuente'];
+                        $arrNuevoRubro['vigencia'] = $det['codigo_vigenciag'];
+                        $arrNuevoRubro['pago'] = $det['medio_pago'];
+                        array_push($request,$arrNuevoRubro);
+                    }
+                }
+            }
+        }
+        // Proyectos inversion con adición
+        $total = count($request);
+        for ($i=0; $i < $total ; $i++) {
+            $element = $request[$i];
+            $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_adiciones WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $intVigencia";
+            $arrTraslado = $con->select_all($sql);
+            foreach ($arrTraslado as $det) {
+                if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
+                    $arrExiste = array_filter($request,function($e) use($det){
+                        return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
+                    });
+                    if(empty($arrExiste)){
+                        $arrNuevoRubro = $element;
+                        $arrNuevoRubro['fuente'] = $det['fuente'];
+                        $arrNuevoRubro['vigencia'] = $det['codigo_vigenciag'];
+                        $arrNuevoRubro['pago'] = $det['medio_pago'];
+                        array_push($request,$arrNuevoRubro);
+                    }
+                }
+            }
+        }
+
+        $arrProyectos = $request;
+        $arrProCreados = [];
+        $totalProyectos = count($arrProyectos);
+        if($totalProyectos > 0){
+            for ($i=0; $i < $totalProyectos; $i++) {
+                $element = $arrProyectos[$i];
+                $arrProyectos[$i]['is_saved'] = 0;
+                if($arrProyectos[$i]['fuente'] != ""){
+                    $arrFuente = $con->select("SELECT codigo_fuente as codigo, nombre FROM ccpet_fuentes_cuipo WHERE version = '1' AND codigo_fuente = '$element[fuente]'");
+                    $arrVigencia = $con->select("SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto) AND codigo = '$element[vigencia]'");
+                    $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
+                    $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
+                    $arrProyectos[$i]['is_saved'] = 1;
+                    $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['indicador']."-".$arrProyectos[$i]['codigo']."-";
+                    $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
+                }
+            }
+            $arrProCreados = array_values(array_filter($arrProyectos,function($e){return $e['fuente']!="";}));
+        }
+        //dep($arrProCreados);exit;
+        $arrSectores = $con->select_all('SELECT DISTINCT codigo, nombre FROM ccpetsectores');
+        $arrProgramas = $con->select_all("SELECT DISTINCT codigo, nombre FROM ccpetprogramas WHERE SUBSTR(codigo,1,2) = '$strSector'");
+        $arrProductos = $con->select_all("SELECT DISTINCT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE SUBSTR(cod_producto,1,4) = '$strPrograma'");
+        $arrResponse = array(
+            "proyectos"=>$arrProCreados,
+            "programas"=>$arrProgramas,
+            "productos"=>$arrProductos,
+            "sectores"=>$arrSectores,
+        );
+        return array("data"=>$arrResponse);
+    }
+    function getPaginacionFuentes(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql="SELECT codigo_fuente as codigo, nombre
+        FROM ccpet_fuentes_cuipo
+        WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpet_fuentes_cuipo
+        WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente";
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionCuentasIngresosCCPET(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $maxVersion = getVersionIngresosCcpet();
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigo,
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombre,
+                t1.tipo
+            FROM cuentasingresosccpet t1
+            INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+            WHERE t1.version = $maxVersion AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%') $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+            FROM cuentasingresosccpet t1
+            INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+            WHERE t1.version = $maxVersion AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%')";
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionNominasAprobadas(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        if($strLiquidacion !=""){
+            $strLiquidacion = " AND cab.id_nom = '$strLiquidacion'";
+        }
+        if($strCodigo !=""){
+            $strCodigo = " AND cab.id_aprob ='$strCodigo'";
+        }
+        $con = new Mysql();
+        $sql = "SELECT
+            cab.id_aprob as id,
+            cab.id_nom as nomina,
+            cab.id_cdp as cdp,
+            cab.id_rp as rp,
+            cab.id_solicitud as solicitud,
+            coalesce(sol.total,0) as total_solicitud,
+            coalesce(cdp.valor,0) as total_cdp,
+            coalesce(rp.valor,0) as total_rp,
+            cab.descripcion,
+            cab.vigencia,
+            cab.estado,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            cab.fecha as fecha_n,
+            t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            cab.tipo_mov
+            FROM humnomina_aprobado cab
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+            FROM humnomina_aprobado cab
+            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        if($totalRecords > 0){
+            $total= count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";
+                $comp = $con->select($sqlComp);
+                $request[$i]['comprobante'] = empty($comp) ? 0 : 1;
+                $request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
+                $request[$i]['format_cdp'] = formatNum($request[$i]['total_cdp']);
+                $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
+            }
+        }
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S'  AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM tesobancosctas TB1
+        INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+        WHERE TB1.estado='S' AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') ";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    function getPaginacionCdp(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
+        $intVigencia = date_format(date_create("now"),'Y');
+        $con = new Mysql();
+        $limit ="";
+        $intAreas = $intAreas == 0 ? "" : $intAreas;
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        if($intAreas != ""){
+            $intAreas = "AND det.area = '$intAreas'";
+        }
+        if($strCdp != ""){
+            $strCdp = "AND cdp.consvigencia = '$strCdp'";
+        }
+        $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor,
+        DATE_FORMAT(cdp.fecha,'%d/%m/%Y') as fecha,
+        det.area,
+        det.bpim,
+        plan.nombrearea as nombre_area
+        FROM ccpetcdp cdp
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
+        LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
+        LEFT JOIN planacareas plan ON det.area = plan.codarea
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
+
+        $sqlTotal = "SELECT *
+        FROM ccpetcdp cdp
+        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
+        LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
+        LEFT JOIN planacareas plan ON det.area = plan.codarea
+        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
+
+        $request = $con->select_all($sql);
+        $totalRecords = count($con->select_all($sqlTotal));
+        foreach ($request as &$data) {
+            $data['valor_format'] = formatNum($data['valor']);
+        }
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
 ?>

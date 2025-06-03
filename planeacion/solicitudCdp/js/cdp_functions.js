@@ -128,6 +128,8 @@ var app = new Vue({
             modalDetalleSectorialGasto:false,
             bpimSeleccionado: '',
             nombreBpinSeleccionado: '',
+
+            configBasica: []
         }
     },
     watch: {
@@ -169,6 +171,7 @@ var app = new Vue({
             this.arrData = objData.proyectos;
             this.arrDataCopy = objData.proyectos
             this.txtResultadosBpim = this.arrBpim.length;
+            
         },
 
         filter:function(type=""){
@@ -214,6 +217,7 @@ var app = new Vue({
             this.arrSectorialGasto = objData.sectorial_gasto;
             this.arrSectorialGastoCopy = objData.sectorial_gasto;
             this.politicasPublicas = this.politicasPublicasCopy = objData.politicasPublicas;
+            this.configBasica = objData.configBasica;
             this.isLoading = false;
         },
 
@@ -385,6 +389,11 @@ var app = new Vue({
                 this.cuentasccpet = this.cuentasccpetCopy = objData.cuentas;
                 this.modalCuentasCcpet = true;
             } else if (option == "cpc") {
+                let ultDigito = this.cuenta.substr(this.cuenta.length - 1);
+                if(ultDigito !== "0"){
+                    objData.cpc = objData.cpc.filter(e=> e.codigo.substr(0,1) == ultDigito);
+                }
+                
                 this.arrayCpc = this.arrayCpcCopy = objData.cpc;
                 this.modalCpc = true;
             } else if (option == "rubroPresupuestal") {
@@ -630,7 +639,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                     return false;
                 }
-                if(app.codSector == "22" || app.codSector == "19"){
+                if((app.codSector == "22" || app.codSector == "19") && this.configBasica.orden == 'Dptal' && this.configBasica.tipo_entidad == 'EG'){
                     if(app.codSectorial == ""){
                         Swal.fire("Atención!","Debe seleccionar el detalle sectorial","warning");
                         return false;
@@ -732,8 +741,8 @@ var app = new Vue({
                 Swal.fire("Atención!","Por favor selecciona un código de plan anual de adquisiciones","warning");
                 return false;
             }
-
-            if (this.idPaa == 0 && this.tipoDocumento != 2) {
+            console.log(this.vigGasto)
+            if (this.idPaa == 0 && this.tipoDocumento != 2 && this.vigGasto.codigo == 1) {
                 Swal.fire("Atención!","Si el plan de compras no es aplicable para esta solicitud, selecciona el acto administrativo correspondiente.","warning");
                 return false;
             }
@@ -787,6 +796,51 @@ var app = new Vue({
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
                 confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                // window.location.reload();
+                                window.location.href="plan-visualizarSolicitudCdp"+'?id='+objData.id;
+                            },1500);
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        /* Metodos para guardar o actualizar información */
+        async update() {
+            /* validacion cabecera */
+            /* if (this.fechaSolicitud < this.fechaMax) {
+                Swal.fire("Atención!","La fecha de solicitud debe ser igual o mayor a la ultima solicitud de CDP creada","warning");
+                return false;
+            } */
+
+            const formData = new FormData();
+            formData.append("action","update");
+            formData.append("id",this.id);
+            formData.append("fechaSolicitud",this.fechaSolicitud);
+            formData.append("fechaVencimiento",this.fechaVencimiento);
+            formData.append("objeto",this.objeto);
+
+            Swal.fire({
+                title:"¿Estás segur@ de actualizar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, actualizar",
                 cancelButtonText:"No, cancelar"
             }).then(async function(result) {
                 if(result.isConfirmed) {

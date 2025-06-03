@@ -137,9 +137,19 @@
             meses,dias_total,estado,cod_fun,tipo_inca
             FROM hum_incapacidades WHERE num_inca = $this->intConsecutivo";
             $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT *,dias_inca as dias FROM hum_incapacidades_det WHERE num_inca = $this->intConsecutivo";
+                $request['det'] = $this->select_all($sql);
+            }
             return $request;
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strTercero){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strTercero){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
             $sql = "SELECT cab.num_inca,
             cab.valor_total,
             cab.estado,
@@ -156,13 +166,31 @@
             FROM hum_incapacidades cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
             WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
+            ORDER BY cab.num_inca DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM hum_incapacidades cab
+            LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
+            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_inca LIKE '$strCodigo%' AND cab.doc_funcionario LIKE '$strTercero%'
             ORDER BY cab.num_inca DESC";
+
             $request = $this->select_all($sql);
+            $totalRecords = $this->select($sqlTotal)['total'];
+
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
-            return $request;
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectLicencias(){
             $sql = "SELECT valor_final as id,valor_inicial as nombre FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS'";

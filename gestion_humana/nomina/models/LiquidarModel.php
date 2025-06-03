@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class LiquidarModel extends Mysql{
         private $intConsecutivo;
         private $intIdNovedad;
@@ -39,8 +39,8 @@
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -84,13 +84,14 @@
                         $data['tercero_eps'],
                         $data['tercero_arl'],
                         $data['tercero_afp'],
-                        $data['tercero_fondo']
+                        $data['tercero_fondo'],
+                        $data['seccion']
                     ]);
                 }
             }
             foreach ($arrDescuentos as $data) {
                 if($data['type']=="valor"){
-                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento) VALUES(?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO humnomina_det_desc (id_nom, tercero, descripcion, valor, tipo_pago,contrato_id,tipo_retencion,tipo_descuento,id_descuento) VALUES(?,?,?,?,?,?,?,?,?)";
                     $dato = [
                         $this->intConsecutivo,
                         $data['documento'],
@@ -99,7 +100,8 @@
                         $data['tipo_pago'],
                         $data['contrato_id'],
                         $data['tipo_retencion'],
-                        "DE"
+                        "DE",
+                        $data['id_descuento'],
                     ];
                     $this->insert($sql,$dato);
                 }
@@ -135,14 +137,21 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
-        public function updateLiquidacion(int $intConsecutivo){
+        public function updateLiquidacion(int $intConsecutivo,int $intModo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
-                $request = $this->update($sql,['N']);
+                if($intModo){
+                    $sql = "DELETE FROM humnomina WHERE id_nom = $this->intConsecutivo;SET @new_id = 0;
+                    UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
+                    ALTER TABLE humnomina AUTO_INCREMENT = 1";
+                    $request = $this->delete($sql);
+                }else{
+                    $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
+                    $request = $this->update($sql,['N']);
+                }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
@@ -204,19 +213,50 @@
             }
             return $request;
         }
-        public function selectLiquidacionesSearch($strFechaInicial,$strFechaFinal,$strCodigo){
+        public function selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            if($strCodigo != ""){
+                $strCodigo = "AND cab.id_nom = '$strCodigo'";
+            }
             $sql = "SELECT cab.id_nom as id,
             cab.vigencia,
             cab.estado,
             me.nombre as mes,
             cab.descripcion,
+            COALESCE(sol.id,'') as solicitud,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strCodigo%'
-            ORDER BY cab.id_nom DESC";
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            ORDER BY cab.id_nom DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM humnomina cab
+            LEFT JOIN meses me ON me.id = cab.mes
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            ORDER BY cab.id_nom DESC $limit";
+
             $request = $this->select_all($sql);
-            return $request;
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $total = count($request);
+            for ($i=0; $i < $total; $i++) {
+                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+            }
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
@@ -292,7 +332,9 @@
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre_tercero,
             cab.mes,
-            cab.vigencia
+            cab.vigencia,
+            det.dias_vacaciones,
+            det.dias_incapacidad
             FROM hum_novedadespagos det
             LEFT JOIN hum_novedadespagos_cab cab ON det.codigo = cab.id
             LEFT JOIN terceros t ON det.documento = t.cedulanit
@@ -393,28 +435,31 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    array_push($arrNovedades,[
-                        "documento"=>$tercero,
-                        "salario"=>$arrVacaciones['salario'],
-                        "nombre_tercero"=>$arrComun['nombre_tercero'],
-                        "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
-                        "dias"=>$arrVacaciones['dias'],
-                        "total"=>round($arrVacaciones['total']),
-                        "pse"=>$arrVacaciones['paga_ibc'],
-                        "psr"=>$arrVacaciones['paga_ibc'],
-                        "ppe"=>$arrVacaciones['paga_ibc'],
-                        "ppr"=>$arrVacaciones['paga_ibc'],
-                        "parl"=>$arrVacaciones['paga_arl'],
-                        "pccf"=>$arrVacaciones['paga_para'],
-                        "psena"=>$arrVacaciones['paga_para'],
-                        "picbf"=>$arrVacaciones['paga_para'],
-                        "pitec"=>$arrVacaciones['paga_para'],
-                        "pesap"=>$arrVacaciones['paga_para'],
-                        "periodo"=>$contrato['dias'],
-                        "novedad"=>2,
-                        "tipo"=>"01",
-                        "contrato_id"=>$idFuncionario
-                    ]);
+                    $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
+                    if(empty($tipoVacaciones)){
+                        array_push($arrNovedades,[
+                            "documento"=>$tercero,
+                            "salario"=>$arrVacaciones['salario'],
+                            "nombre_tercero"=>$arrComun['nombre_tercero'],
+                            "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
+                            "dias"=>$arrVacaciones['dias'],
+                            "total"=>round($arrVacaciones['total']),
+                            "pse"=>$arrVacaciones['paga_ibc'],
+                            "psr"=>$arrVacaciones['paga_ibc'],
+                            "ppe"=>$arrVacaciones['paga_ibc'],
+                            "ppr"=>$arrVacaciones['paga_ibc'],
+                            "parl"=>$arrVacaciones['paga_arl'],
+                            "pccf"=>$arrVacaciones['paga_para'],
+                            "psena"=>$arrVacaciones['paga_para'],
+                            "picbf"=>$arrVacaciones['paga_para'],
+                            "pitec"=>$arrVacaciones['paga_para'],
+                            "pesap"=>$arrVacaciones['paga_para'],
+                            "periodo"=>$contrato['dias'],
+                            "novedad"=>2,
+                            "tipo"=>"01",
+                            "contrato_id"=>$idFuncionario
+                        ]);
+                    }
                 }
                 if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
                     $totalDiasNovedad += $arrIncapacidad['dias'];
@@ -458,9 +503,9 @@
                         $novedad['descuento'] = $totalDescuentos;
                     }
                     if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
-                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                        $novedad['dias'] = $novedad['dias_laborados'];
                     }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
-                        $novedad['dias'] = $novedad['dias']-$totalDiasNovedad;
+                        $novedad['dias'] = $novedad['dias_laborados'];
                     }
                     $arrNovedades[$j] = $novedad;
                     $arrNovedades[$j]['pension'] = $floatPension/100;
@@ -486,7 +531,9 @@
                     $arrNovedades[$j]['bpin'] = $presupuesto['bpin'];
                     $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
                     $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
+                    $arrNovedades[$j]['seccion'] = $presupuesto['seccion'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
+                    $arrNovedades[$j]['periodo'] = $contrato['dias'];
                 }
                 sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));
@@ -639,7 +686,7 @@
                     $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo,
                     seg.cesantias,seg.tercero_eps,seg.tercero_arl,seg.tercero_afp,seg.tercero_fondo
                     FROM hum_contratos_seguridad seg
-                    INNER JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
+                    LEFT JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
                     LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
                     WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC LIMIT 1";
 
@@ -652,7 +699,8 @@
                     ptto.fuente,
                     ptto.indicador,
                     bpin.codigo AS bpin,
-                    ptto.cc_id as centro
+                    ptto.cc_id as centro,
+                    ptto.seccion_id as seccion
                     FROM hum_contratos_ptto ptto
                     LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
                     WHERE contrato_id = {$contrato['codigo']}

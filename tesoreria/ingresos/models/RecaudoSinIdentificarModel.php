@@ -7,6 +7,12 @@ ini_set('display_errors', '1');
     error_reporting(E_ERROR);
 class RecaudoSinIdentificarModel extends Mysql{
     private $intConsecutivo;
+
+    public function anularComprobanteCab($id){
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $arrData = array($id);
+        return $this->update($sql, $arrData);   
+    }
  
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;

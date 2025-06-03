@@ -242,6 +242,15 @@ date_default_timezone_set("America/Bogota");
         </div>
         <form name="form2" method="post" action="">
             <?php
+            $sqlr = "SELECT redondeo_miles FROM configbasica";
+            $resp = mysqli_query($linkbd_V7, $sqlr);
+            $row = mysqli_fetch_row($resp);
+            if($row[0] == 'S') {
+                $_POST['redondeo_miles'] = 1;
+            } else {
+                $_POST['redondeo_miles'] = 0;
+            }
+
             $maxVersion = ultimaVersionGastosCCPET();
             function generaRetenciones($orden, $valor)
             {
@@ -255,7 +264,9 @@ date_default_timezone_set("America/Bogota");
                     $total = $valor;
                 } else {
                     while ($row = mysqli_fetch_row($result)) {
-                        $total += ($valor * $row[0]) / 100;
+                        $rete = ($valor * $row[0]) / 100;
+                        $rete = $_POST['redondeo_miles'] ? round($rete, -3) : round($rete, 2);
+                        $total += $rete;
                     }
                 }
                 return $total;
@@ -494,6 +505,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['iva'] = $row[15];
             $_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
             ?>
+            <input type="hidden" id="redondeo_miles" name="redondeo_miles" value="<?php echo $_POST['redondeo_miles']; ?>">
             <div class="tabsic">
                 <div class="tab">
                     <input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6; ?> >
@@ -968,6 +980,8 @@ date_default_timezone_set("America/Bogota");
                                             $idRetencion = $rowdes['codigo'];
                                         }
 
+                                        $valorProcentaje = $_POST['redondeo_miles'] ? round($valorProcentaje, -3) : round($valorProcentaje, 0);
+
                                         $val2 = 0;
                                         $val2 = $rowdes['porcentaje'];
                                         if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
@@ -993,7 +1007,7 @@ date_default_timezone_set("America/Bogota");
                                         if ($_POST['medioDePago'] != '1') {
                                             //concepto contable //********************************************* */
                                             $rest = substr($rowdes['tipoconce'], 0, 2);
-                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptocausa'] . "' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptocausa'] . "' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                             $re = mysqli_query($linkbd_V7, $sq);
                                             while ($ro = mysqli_fetch_assoc($re)) {
                                                 $_POST['fechacausa'] = $ro["fechainicial"];
@@ -1010,7 +1024,7 @@ date_default_timezone_set("America/Bogota");
                                             }
 
                                             $rest = substr($rowdes['tipoconce'], -2);
-                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptoingreso'] . "' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptoingreso'] . "' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                             $re = mysqli_query($linkbd_V7, $sq);
                                             while ($ro = mysqli_fetch_assoc($re)) {
                                                 $_POST['fechacausa'] = $ro["fechainicial"];
@@ -1030,7 +1044,7 @@ date_default_timezone_set("America/Bogota");
                                             }
 
                                             $rest = "SR";
-                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptosgr'] . "' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptosgr'] . "' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                             $re = mysqli_query($linkbd_V7, $sq);
                                             while ($ro = mysqli_fetch_assoc($re)) {
                                                 $_POST['fechacausa'] = $ro["fechainicial"];
@@ -1051,7 +1065,7 @@ date_default_timezone_set("America/Bogota");
                                                 $val2 = $rowdes['porcentaje'];
                                             }
                                         }
-                                        $sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                        $sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and cc='" . $cc . "' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                         $re = mysqli_query($linkbd_V7, $sq);
                                         while ($ro = mysqli_fetch_assoc($re)) {
                                             $_POST['fechacausa'] = $ro["fechainicial"];
@@ -1070,14 +1084,14 @@ date_default_timezone_set("America/Bogota");
                                         $realizaCausacion = 0;
                                         if ($rowdes['terceros'] != 1 || $rowdes['tipo'] == 'C') {
                                             $realizaCausacion = 1;
-                                            if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
+                                            /* if ($rowdes['destino'] != 'M' && $rowdes['tipo'] == 'C') {
                                                 $realizaCausacion = 0;
-                                            }
+                                            } */
                                         }
                                         if ($rowdes['conceptocausa'] != '-1' && $_POST['medioDePago'] == '1' && $realizaCausacion == 1) {
                                             //concepto contable //********************************************* */
                                             $rest = substr($rowdes['tipoconce'], 0, 2);
-                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptocausa'] . "' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                            $sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowdes['conceptocausa'] . "' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                             $re = mysqli_query($linkbd_V7, $sq);
                                             while ($ro = mysqli_fetch_assoc($re)) {
                                                 $_POST['fechacausa'] = $ro["fechainicial"];

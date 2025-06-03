@@ -23,7 +23,7 @@
 			
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sql);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -34,15 +34,15 @@
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(35);
 			$this->Cell(52,5,''.$nit,0,0,'C',false,0,1,false,'T','C'); //Nit
-			$this->SetFont('helvetica','B',10);
+			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(62);
-			$this->Cell(100,17,'SECRETARIA DE PLANEACIÓN E INFRAESTRUCTURA',1,0,'C'); 
+			$this->Cell(100,17,'SECRETARIA DE PLANEACIÓN Y DESARROLLO ECONÓMICO',1,0,'C'); 
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->SetFont('helvetica','B',10);
-			$this->Cell(100,7,'BPPIM','T',0,'C',false,0,1); 
+			$this->Cell(100,7,'BPIN','T',0,'C',false,0,1); 
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(100,7,"",0,0,'L',false,0,1);
@@ -65,10 +65,10 @@
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -104,7 +104,7 @@ EOD;
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEAL10');
 	$pdf->SetTitle('Certificados');
-	$pdf->SetSubject('Certificado de Disponibilidad');
+	$pdf->SetSubject('Certificado de proyecto');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 	$pdf->SetMargins(10, 60, 10);// set margins
 	$pdf->SetHeaderMargin(60);// set margins
@@ -140,7 +140,8 @@ EOD;
 	$pdf->SetY(70);	
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper(utf8_encode($_POST['nombre'])).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', de fecha '.$_POST['fecha'].' cuyo objeto es " '.strtoupper(utf8_encode($_POST['descripcion'])).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	//$pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper($_POST['nombre']).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', de fecha '.$_POST['fecha'].' cuyo objeto es " '.strtoupper($_POST['descripcion']).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+    $pdf->MultiCell(190,8,'Que '.strtolower($tipo).': " '.strtoupper($_POST['nombre']).' ". Hace parte del proyecto de inversión registrado en el BPIM con el código '.$_POST['codigoproy'].', cuyo objeto es " '.strtoupper($_POST['descripcion']).' ", el cual se articula con el Plan de Desarrollo Municipal del '.$config[0].', bajo la siguiente estructura. ',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	//---
 	$pdf->ln(10);
 	$pdf->SetFont('times','',9);
@@ -247,14 +248,16 @@ EOD;
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
 	$hoy=getdate();
-	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$hoy['mday'].' dias del mes de Agosto de '.$hoy['year'].' en el despacho de la Secretaría de Planeación e infraestructura en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+    $explodeFecha=explode("/",$_POST['fecha']);
+	$pdf->MultiCell(190,8,'La presente certificación se expide a los '.$explodeFecha[0].' dias del mes '.$explodeFecha[1].' de '.$explodeFecha[2].' en el despacho de la Secretaría de Planeación y desarrollo económico, en cumplimiento de los procesos y procedimientos establecidos por el Banco de Programas y Proyectos de Inversión Municipal.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 			//Termina cuerpo
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->ln(15);
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
 	$pdf->Line(50,$v,160,$v);
-	$pdf->Cell(190,6,''.utf8_encode("FUNCIONARIO AUTORIZANTE"),0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''."Yein Leandro Medina Muñoz",0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''."Secretario de Planeación",0,1,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('helvetica','',7);
 	$pdf->ln(15);
 	$pdf->Cell(80,5,'Elaboro: '.strtoupper($_SESSION['usuario']),'',0,'L');

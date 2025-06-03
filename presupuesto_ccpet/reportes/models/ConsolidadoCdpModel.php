@@ -103,12 +103,24 @@
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
             WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp
-            AND cab.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
+            AND cab.tipo_mov = '201' AND det.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
-            $request = $this->select($sql)['valor'];
+
+            $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
+            FROM ccpetrp cab
+            INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
+            WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $idCdp
+            AND cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
+            AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+            $saldo = $this->select($sql)['valor'];
+            $saldoRev = $this->select($sqlReversado)['valor'];
+            $request = $saldo-$saldoRev;
             return $request;
         }
         public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $idCdp,$productoServicio,$detSectorial){

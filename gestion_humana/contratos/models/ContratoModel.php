@@ -103,6 +103,7 @@
         public function selectRiesgos(){
             $sql = "SELECT id as codigo, tarifa, detalle as nombre FROM hum_nivelesarl WHERE estado = 'S' ORDER BY id";
             $request = $this->select_all($sql);
+            array_unshift($request,array("codigo"=>0,"tarifa"=>0,"nombre"=>"No aplica"));
             return $request;
         }
         public function selectCentros(){
@@ -153,7 +154,9 @@
             if(!empty($request)){
                 $idCargo = $request['cargo_id'];
                 $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
-                $sqlPtto = "SELECT * FROM hum_contratos_ptto WHERE contrato_id = $this->intConsecutivo ORDER BY id DESC LIMIT 1";
+                $sqlPtto = "SELECT ptto.*,cp.codigo as codigo_bpim FROM hum_contratos_ptto ptto
+                LEFT JOIN ccpproyectospresupuesto cp ON ptto.id_bpin = cp.id
+                WHERE ptto.contrato_id = $this->intConsecutivo ORDER BY ptto.id DESC LIMIT 1";
 
                 $sqlSeguridad = "SELECT *,DATE_FORMAT(fecha_eps,'%Y-%m-%d') as fecha_eps,
                 DATE_FORMAT(fecha_afp,'%Y-%m-%d') as fecha_afp,

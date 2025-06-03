@@ -12,7 +12,9 @@ var app = new Vue({
             id: 0,
             tabs: '1',
 
-            fecha: '',
+            fecha: new Date().toISOString().split("T")[0],
+            strFechaInicio:new Date().toISOString().split("T")[0],
+            strFechaTerminacion:"",
             codCdp: '',
             objeto: '',
             valor: '',
@@ -31,16 +33,78 @@ var app = new Vue({
             terceroDoc: '',
             terceroName: '',
             formaPago: '',
+            strSecopCodigo:"",
+            strSecopUrl:"",
+            isAdicion:false,
+            objAdicion:{
+                consvigencia:"",
+                objeto:"",
+                bpim:"",
+                nombre_area:"",
+                valor_format:"",
+                valor:0,
+                meses:0,
+                dias:0,
+            },
+            arrAdiciones:[],
+            objDocumentos:{
+                precontractual:{
+                    certificado_plan_compras:"",
+                    certificado_banco_proyectos:"",
+                    certificado_disponibilidad:"",
+                    estudio_sector:"",
+                    estudio_previo:"",
+                    matriz_riesgos:"",
+                    otro:"",
+                },
+                contractual:{
+                    pliego_condiciones:"",
+                    resolucion_adjudicacion:"",
+                    contrato:"",
+                    designacion_interventoria:"",
+                    otro:"",
+                },
+                postcontractual:{
+                    aprobacion:"",
+                    acta_inicio:"",
+                    informes:"",
+                    modificaciones:"",
+                    acta_terminacion:"",
+                    acta_liquidacion:"",
+                },
+            },
+            intTotalAdiciones:0,
+            pdfCompras:"",
+            pdfProyectos:"",
+            pdfDisponibilidad:"",
+            pdfSector:"",
+            pdfPrevio:"",
+            pdfMatriz:"",
+            pdfOtro:"",
+            pdfPliego:"",
+            pdfResolucion:"",
+            pdfContrato:"",
+            pdfDesignacion:"",
+            pdfOtroContractual:"",
+            pdfAprobacion:"",
+            pdfActaInicio:"",
+            pdfInformes:"",
+            pdfModificaciones:"",
+            pdfActaTerminacion:"",
+            pdfActaLiquidacion:"",
 
-            /* modal cdps */
-            modalCdp: false,
-            cdps: [], cdpsCopy: [], 
-            areas: [], selectArea: 0,
-            fechaIni: '', fechaFin: '',
+            /* Filtro y modales */
+            isModalCdp: false,
+            isModalTercero: false,
+            arrAreas: [],
+            selectArea: 0,
+            strBuscar:"",
+            strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal: new Date().toISOString().split("T")[0],
+            strCdp:"",
+            intTipoCdp:1,
+            intSolicitud:"",
 
-            /* modal terceros */
-            terceros: [], tercerosCopy: [],
-            modalTercero: false,
 
             /* items */
             descripcion: '',
@@ -70,6 +134,16 @@ var app = new Vue({
             consecutivo: '',
             arrConsecutivos: [],
             estado: '',
+
+            //Paginación
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            intTotalResultados:0,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
         }
     },
     mounted() {
@@ -84,6 +158,28 @@ var app = new Vue({
         }
     },
     methods: {
+        calcularFechaFinal:function() {
+            const mes = parseFloat(this.duracion);
+            const dias = parseFloat(this.duracion_dias);
+            //Fecha actual
+            const fechaActual = new Date(this.strFechaInicio);
+
+            // Se calcula el mes y dias cuandos e ingresa el mes de forma decimal, por ejemplo: 6.5 = 6 meses y 0.5 dias
+            const meses = Math.floor(mes);
+            const mesFraccionado = mes - meses;
+
+            // Se crea la nueva fecha
+            const fechaConMeses = new Date(fechaActual);
+            fechaConMeses.setMonth(fechaConMeses.getMonth() + meses);
+
+            // Se calcula los dias ingresados con los dias adicionales
+            const diasAdicionales = Math.round(mesFraccionado * 30.44) + parseFloat(dias); // 30.44 es el promedio de dias por mes
+
+            // Add the days
+            const fechaFinal = new Date(fechaConMeses);
+            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
+            this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
+        },
         /* metodos para traer información */
         async get() {
             const formData = new FormData();
@@ -92,22 +188,68 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.cdps = this.cdpsCopy = objData.cdps;
-            this.areas = objData.areas;
-            this.terceros = this.tercerosCopy = objData.terceros;
+            this.arrAreas = objData.areas;
             this.isLoading = false;
         },
 
-        async getSearch() {
+        async getSearch(intPagina=1,tipoBusqueda="buscar",inputBusqueda = "") {
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("codigo",this.txtConsecutivo);
+            formData.append("cdp",this.strCdp);
+            formData.append("contrato",this.txtContrato);
+            formData.append("tercero",this.txtTercero);
+            formData.append("buscar",strBuscar);
+            formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("area",this.selectArea);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("action","getSearch");
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearch = this.arrSearchCopy = objData.arrSearch;
             this.isLoading = false;
-        },
 
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
+            this.arrData = objData.data;
+
+            if(tipoBusqueda == "terceros" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    this.terceroDoc = data.cedulanit;
+                    this.terceroName = data.nombre;
+                }
+            }else if(tipoBusqueda == "cdp" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    if(this.intTipoCdp == 1){
+                        this.codCdp = data.consvigencia;
+                        this.objeto = data.objeto;
+                        this.valor = data.valor;
+                        this.valorFormat = this.formatNumber(data.valor);
+                        this.valorEstimado = data.valor;
+                        this.getDataSolicitud(data.consvigencia);
+                    }else{
+                        this.objAdicion = data;
+                    }
+                }
+            }
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
         async getVisualizar() {
+            await this.get();
             this.id = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
             formData.append("action","visualizar");
@@ -116,7 +258,10 @@ var app = new Vue({
             const objData = await response.json();
             this.consecutivo = objData.arrCab.consecutivo;
             this.fecha = objData.arrCab.fecha;
+            this.strFechaInicio = objData.arrCab.fecha_inicio;
+            this.strFechaTerminacion = objData.arrCab.fecha_terminacion;
             this.codCdp = objData.arrCab.cdp;
+            this.intSolicitud = objData.arrCab.id_solicitud;
             this.tipoDocumento = objData.arrCab.tipo_documento;
             this.tipoContrato = objData.arrCab.tipo_contrato;
             this.numeroContrato = objData.arrCab.contrato;
@@ -129,14 +274,22 @@ var app = new Vue({
             this.codPaa = objData.arrCab.codigo_paa;
             this.nombreModalidad = objData.arrCab.nombre_modalidad;
             this.valorFormat = objData.arrCab.valor;
+            this.valor = objData.arrCab.valor;
             this.duracion = objData.arrCab.plazo;
             this.duracion_dias = objData.arrCab.plazo_dias;
             this.garantias = objData.arrCab.garantias;
             this.formaPago = objData.arrCab.forma_pago;
             this.estado = objData.arrCab.estado;
+            this.strSecopCodigo = objData.arrCab.secop_codigo;
+            this.strSecopUrl = objData.arrCab.secop_url;
+            this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
             this.arrayItems = objData.arrDet;
+            this.arrAdiciones = objData.arrAdiciones;
+            this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
+            this.objDocumentos = objData.arrDocumentos;
+            this.formatInputNumber('valorFormat', 'valor')
         },
 
         async getDataSolicitud(codCdp) {
@@ -152,6 +305,8 @@ var app = new Vue({
             this.numero_acto = objData.dataSolicitud.numero_acto;
             this.fecha_acto = objData.dataSolicitud.fecha_acto;
             this.duracion = objData.dataSolicitud.duracion;
+            this.intSolicitud = objData.dataSolicitud.id;
+            this.calcularFechaFinal();
         },
 
         async getBancos() {
@@ -175,18 +330,25 @@ var app = new Vue({
             }
         },
 
-        filter(type="") {
+        async filter(type="") {
             if(type=="area"){
                 if (this.selectArea != 0) {
                     this.cdps = [...this.cdpsCopy.filter((e)=>{return e.area==app.selectArea})];
                 } else {
-                    this.cdps = this.cdpsCopy;    
+                    this.cdps = this.cdpsCopy;
                 }
-                
+
             } else if (type=="modalCdpTxt") {
                 let search = this.txtSearch.toLowerCase();
                 this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
-            } else if (type=="modalTerceroTxt") {
+            } else if (type=="isModalTerceroTxt") {
+
+                /* const formData = new FormData();
+                formData.append("action","searchTerceros");
+                formData.append("tercero",this.txtSearch.toLowerCase());
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                this.terceros = objData.terceros; */
                 let search = this.txtSearch.toLowerCase();
                 this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
             } else if (type=="modalBancoTxt") {
@@ -200,10 +362,10 @@ var app = new Vue({
                 this.cdps = this.cdpsCopy;
                 return false;
             }
-        
+
             const start = new Date(this.fechaIni);
             const end = new Date(this.fechaFin);
-    
+
             this.cdps = this.cdpsCopy.filter(cdp => {
                 const cdpDate = new Date(cdp.fecha);
                 return cdpDate >= start && cdpDate <= end;
@@ -229,21 +391,26 @@ var app = new Vue({
             }
         },
 
-        selectItem(type="", item) {
+        selectItem(item,type="" ) {
             if (type=="cdp") {
-                this.codCdp = item.consvigencia;
-                this.objeto = item.objeto;
-                this.valor = item.valor;
-                this.valorFormat = this.formatNumber(item.valor);
-                this.valorEstimado = item.valor;
-                this.getDataSolicitud(item.consvigencia);
-                this.modalCdp = false;
-                this.cdps = this.cdpsCopy;
+                if(this.intTipoCdp == 1){
+                    this.codCdp = item.consvigencia;
+                    this.objeto = item.objeto;
+                    this.valor = item.valor;
+                    this.valorFormat = this.formatNumber(item.valor);
+                    this.valorEstimado = item.valor;
+                    this.getDataSolicitud(item.consvigencia);
+                }else{
+                    item.meses = 0;
+                    item.dias = 0;
+                    this.objAdicion = item;
+                    this.formatInputNumber('valorFormat', 'valor')
+                }
+                this.isModalCdp = false;
             } else if (type=="tercero") {
                 this.terceroDoc = item.cedulanit;
                 this.terceroName = item.nombre;
-                this.terceros = this.tercerosCopy;
-                this.modalTercero = false;
+                this.isModalTercero = false;
             } else if (type=="banco") {
                 this.numCuentaBanco = item.numero_cuenta;
                 this.modalBanco = false;
@@ -262,36 +429,77 @@ var app = new Vue({
 
         },
 
-        addItem() {
-            if(this.codPaa == 0) {
-                Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
-                return false;
+        addItem(tipo="item") {
+            if(tipo=="item"){
+                if(this.codPaa == 0) {
+                    Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
+                    return false;
+                }
+
+                if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+                    return false;
+                }
+
+                if (this.subTotal <= 0) {
+                    Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
+                    return false;
+                }
+
+                this.arrayItems.push({
+                    "descripcion":this.descripcion,
+                    "unidad":this.unidadMedida.toUpperCase(),
+                    "valor":parseInt(this.valorUnitario),
+                    "cantidad":this.cantidad,
+                    "subtotal":this.subTotal
+                });
+
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo=="adiciones"){
+
+                if(this.objAdicion.consvigencia == ""){
+                    Swal.fire("Atención", "Debe seleccionar el CDP","warning");
+                    return false;
+                }
+                if(this.objAdicion.meses < 0 || this.objAdicion.dias < 0 ){
+                    Swal.fire("Atención","La duración en meses y dias no puede ser menor a 0","warning");
+                    return false;
+                }
+                const arrActual = this.arrAdiciones.filter(function(e){return app.objAdicion.consvigencia == e.consvigencia});
+                if(arrActual.length > 0){
+                    Swal.fire("Atención", "Este CDP ya fue agregado, pruebe con otro.","warning");
+                    return false;
+                }
+                this.arrAdiciones.push(this.objAdicion);
+                this.duracion = parseFloat(this.duracion)+parseFloat(this.objAdicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)+parseFloat(this.objAdicion.dias);
+                this.calcularFechaFinal();
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.objAdicion={
+                    consvigencia:"",
+                    objeto:"",
+                    bpim:"",
+                    nombre_area:"",
+                    valor_format:"",
+                    valor:0,
+                    meses:0,
+                    dias:0,
+                }
             }
-
-            if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
-				Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
-				return false;
-			}
-
-            if (this.subTotal <= 0) {
-                Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
-                return false;
-            }
-
-            this.arrayItems.push({
-                "descripcion":this.descripcion,
-                "unidad":this.unidadMedida.toUpperCase(),
-                "valor":parseInt(this.valorUnitario),
-                "cantidad":this.cantidad,
-                "subtotal":this.subTotal
-            });
-
-            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
         },
 
-        delItem(index) {
-            this.arrayItems.splice(index, 1);
-            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+        delItem(index,tipo="item") {
+            if(tipo == "item"){
+                this.arrayItems.splice(index, 1);
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo == "adiciones"){
+                const adicion = this.arrAdiciones[index];
+                this.arrAdiciones.splice(index, 1);
+                this.duracion = parseFloat(this.duracion)-parseFloat(adicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)-parseFloat(adicion.dias);
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.calcularFechaFinal();
+            }
         },
 
         nextItem:function(type){
@@ -319,13 +527,17 @@ var app = new Vue({
                 Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
                 return false;
             }
+            if(this.isAdicion && app.arrAdiciones.length == 0){
+                Swal.fire("Atención", "Debe agregar al menos una adición","warning");
+                return false;
+            }
 
-            if (this.codPaa != 0) {
+            if (this.codPaa != 0 && this.codPaa != "NO APLICA") {
                 if (this.duracion == "" && this.garantias == "") {
                     Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
                     return false;
                 }
-
+                /*
                 if (this.arrayItems.length == 0) {
                     Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
                     return false;
@@ -334,14 +546,25 @@ var app = new Vue({
                 if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
                     Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
                     return false;
-                }
+                }*/
             }
 
             const formData = new FormData();
             formData.append("action","save");
+            formData.append("consecutivo",this.consecutivo);
+            formData.append("id",this.id);
             formData.append("fecha",this.fecha);
+            formData.append("fecha_inicio",this.strFechaInicio);
+            formData.append("fecha_terminacion",this.strFechaTerminacion);
+            formData.append("tipo_contrato",this.tipoContrato);
+            formData.append("tipo_documento",this.tipoDocumento);
+            formData.append("id_solicitud",this.intSolicitud);
+            formData.append("secop_url",this.strSecopUrl);
+            formData.append("secop_codigo",this.strSecopCodigo);
             formData.append("codCdp",this.codCdp);
             formData.append("numContrato",this.numeroContrato);
+            formData.append("numero_acto",this.numero_acto);
+            formData.append("fecha_acto",this.fecha_acto);
             formData.append("tercero",this.terceroDoc);
             formData.append("objeto",this.objeto);
             formData.append("plazo",this.duracion);
@@ -350,8 +573,28 @@ var app = new Vue({
             formData.append("valor",this.valor);
             formData.append("formaPago",this.formaPago);
             formData.append("cuentaBanco",this.numCuentaBanco);
+            formData.append("es_adicion",this.isAdicion);
+            formData.append("adiciones",JSON.stringify(this.arrAdiciones));
             formData.append("items", JSON.stringify(this.arrayItems));
-            
+            formData.append("precontractual_compras",this.pdfCompras);
+            formData.append("precontractual_proyectos",this.pdfProyectos);
+            formData.append("precontractual_disponibilidad",this.pdfDisponibilidad);
+            formData.append("precontractual_sector",this.pdfSector);
+            formData.append("precontractual_previo",this.pdfPrevio);
+            formData.append("precontractual_matriz",this.pdfMatriz);
+            formData.append("precontractual_otro",this.pdfOtro);
+            formData.append("contractual_pliego",this.pdfPliego);
+            formData.append("contractual_resolucion",this.pdfResolucion);
+            formData.append("contractual_contrato",this.pdfContrato);
+            formData.append("contractual_designacion",this.pdfDesignacion);
+            formData.append("contractual_otro",this.pdfOtroContractual);
+            formData.append("postcontractual_aprobacion",this.pdfAprobacion);
+            formData.append("postcontractual_acta_inicio",this.pdfActaInicio);
+            formData.append("postcontractual_informes",this.pdfInformes);
+            formData.append("postcontractual_modificaciones",this.pdfModificaciones);
+            formData.append("postcontractual_acta_terminacion",this.pdfActaTerminacion);
+            formData.append("postcontractual_acta_liquidacion",this.pdfActaLiquidacion);
+
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -365,13 +608,14 @@ var app = new Vue({
                 if(result.isConfirmed) {
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
-
                     if (objData.status) {
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id){
+                        if(app.consecutivo == 0){
                             setTimeout(function(){
                                 window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
                             },1500);
+                        }else{
+                            app.getVisualizar();
                         }
                     }
                     else {
@@ -381,7 +625,7 @@ var app = new Vue({
             });
         },
 
-        async anular(id, index) {
+        async anular(id) {
             const formData = new FormData();
             formData.append("action","anula");
             formData.append("id",id);
@@ -400,8 +644,7 @@ var app = new Vue({
                     const objData = await response.json();
 
                     if (objData.status) {
-                        app.arrSearch[index].estado = 'N';
-                        app.arrSearchCopy[index].estado = 'N';
+                        app.getSearch(app.intPagina,'buscar');
                         Swal.fire("Anulado",objData.msg,"success");
                     }
                     else {
@@ -412,23 +655,30 @@ var app = new Vue({
         },
 
         /* Formatos para mostrar información */
-        formatInputNumber(conFormato, sinFormato) {
-            this[conFormato] = this.formatNumber(this[conFormato]);
-            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        formatInputNumber(conFormato, sinFormato,objeto=false) {
+            if(!objeto){
+                this[conFormato] = this.formatNumber(this[conFormato]);
+                this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+            }else{
+                const arrConFormato = conFormato.split(".");
+                const arrSinFormato = sinFormato.split(".");
+                this[arrConFormato[0]][arrConFormato[1]] = this.formatNumber(this[arrConFormato[0]][arrConFormato[1]]);
+                this[arrSinFormato[0]][arrSinFormato[1]] = this[arrConFormato[0]][arrConFormato[1]].replace(/[^0-9.]/g, "");
+            }
         },
 
         formatNumber(number) {
             if (!number) return ""; // Si no hay entrada, retorna vacío
-    
+
             // Elimina caracteres no válidos (excepto números y el punto decimal)
             number = number.replace(/[^0-9.]/g, "");
-    
+
             // Divide la parte entera y decimal
             const [integerPart, decimalPart] = number.split(".");
-    
+
             // Formatear la parte entera con separador de miles
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    
+
             // Si hay parte decimal, la une; si no, devuelve solo la parte entera
             return decimalPart !== undefined
                 ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
@@ -436,7 +686,7 @@ var app = new Vue({
         },
 
         viewFormatNumber: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
         formatFecha: function(fecha) {
@@ -448,18 +698,56 @@ var app = new Vue({
             const year = parts[0];
             const month = parts[1];
             const day = parts[2];
-        
+
             // Retornar la fecha en el formato deseado
             return `${day}/${month}/${year}`;
         },
-
+        uploadFile:function(element,tipo){
+            if(tipo=="compras"){
+                this.pdfCompras = element.event.target.files[0];
+            }else if(tipo=="proyectos"){
+                this.pdfProyectos = element.event.target.files[0];
+            }else if(tipo=="disponibilidad"){
+                this.pdfDisponibilidad = element.event.target.files[0];
+            }else if(tipo=="sector"){
+                this.pdfSector = element.event.target.files[0];
+            }else if(tipo=="previo"){
+                this.pdfPrevio = element.event.target.files[0];
+            }else if(tipo=="matriz"){
+                this.pdfMatriz = element.event.target.files[0];
+            }else if(tipo=="otro"){
+                this.pdfOtro = element.event.target.files[0];
+            }else if(tipo=="pliego"){
+                this.pdfPliego = element.event.target.files[0];
+            }else if(tipo=="resolucion"){
+                this.pdfResolucion = element.event.target.files[0];
+            }else if(tipo=="contrato"){
+                this.pdfContrato = element.event.target.files[0];
+            }else if(tipo=="designacion"){
+                this.pdfDesignacion = element.event.target.files[0];
+            }else if(tipo=="otro_contractual"){
+                this.pdfOtroContractual = element.event.target.files[0];
+            }else if(tipo=="aprobacion"){
+                this.pdfAprobacion = element.event.target.files[0];
+            }else if(tipo=="acta_inicio"){
+                this.pdfActaInicio = element.event.target.files[0];
+            }else if(tipo=="informes"){
+                this.pdfInformes = element.event.target.files[0];
+            }else if(tipo=="modificaciones"){
+                this.pdfModificaciones = element.event.target.files[0];
+            }else if(tipo=="acta_terminacion"){
+                this.pdfActaTerminacion = element.event.target.files[0];
+            }else if(tipo=="acta_liquidacion"){
+                this.pdfActaLiquidacion = element.event.target.files[0];
+            }
+        },
         /* enviar informacion excel o pdf */
         pdf: function() {
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = URLPDF;       
-            
+            form.action = URLPDF;
+
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";
@@ -490,13 +778,10 @@ var app = new Vue({
             addField("formaPago",this.formaPago);
             addField("estado",this.estado);
             addField("items", JSON.stringify(this.arrayItems));
-            
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
     },
-    computed:{
-
-    }
 })

@@ -182,11 +182,11 @@
         $numeroContrato = $_POST["ncontrato"];
         $nombreArea = $_POST["solicita"];
 
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
         $valorTotal = $row_sum_det["valor_total"];
 
-        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' AND tipo_mov = '201' LIMIT 1";
+        $sql_vig_gasto = "SELECT vig.nombre FROM ccpetrp_detalle AS rp INNER JOIN ccpet_vigenciadelgasto AS vig ON vig.id = rp.codigo_vigenciag WHERE rp.consvigencia = $codigoRp AND rp.vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0 LIMIT 1";
         $row_vig_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_vig_gasto));
         $tipoVigencia = $row_vig_gasto["nombre"];
 
@@ -211,7 +211,7 @@
             $modalidad = "NO APLICA";
         }
 
-
+        
         $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
         if ($tipoPresupuesto == 1) {
             $fun = "X";
@@ -262,15 +262,15 @@
         define("NOMBRE", $nombre);
         define("CARGO", $cargo);
 
-        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201'";
+        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201' AND valor > 0";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
         $cuentasFun = $row_cuentas_fun;
 
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201'";
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201' AND valor > 0";
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
-        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 
@@ -280,7 +280,7 @@
         FROM plan_solicitud_cdp_det det
         LEFT JOIN ppto_codigos_sectoriales co ON det.id_detalle_sectorial = co.codigo
         LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
-        WHERE det.id_solicitud_cdp = '$solicitudCdpId'";
+        WHERE det.id_solicitud_cdp = '$solicitudCdpId' GROUP BY codigo_sectorial, codigo_gasto";
         if($codSector == 19){
             $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
             $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
@@ -366,7 +366,16 @@
             $pdf->MultiCell(140,5,$nombreTipoContrato,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         } else {
             $numeroActo = $row_solicitud_cdp["numero_acto"];
-            $fechaActo = DateTime::createFromFormat('Y-m-d', $row_solicitud_cdp["fecha_acto"])->format('d/m/Y');
+
+            $fechaOriginal = $row_solicitud_cdp["fecha_acto"] ?? '';
+
+            if ($fechaOriginal) {
+                $partes = explode('-', $fechaOriginal); // [Año, Mes, Día]
+                $fechaActo = $partes[2] . '/' . $partes[1] . '/' . $partes[0];
+            } else {
+                $fechaActo = '';
+            }
+            //$fechaActo = DateTime::createFromFormat('Y-m-d', $row_solicitud_cdp["fecha_acto"])->format('d/m/Y');
             $pdf->MultiCell(50,5,"NÚMERO DE ACTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,5,$numeroActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(50,5,"FECHA DE ACTO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -557,7 +566,14 @@
                 $subPrograma = $row_programa["codigo_subprograma"];
                 $producto = substr($codIndicador, 4, 3);
                 $indicador = substr($codIndicador, 7, 2);
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]-$d[cpc]";
+                $sqlConfig = "SELECT * FROM configbasica WHERE estado = 'S'";
+                $resConfig = mysqli_query($linkbd, $sqlConfig);
+                $dConfig = mysqli_fetch_assoc($resConfig);
+                if($dConfig["orden"] == 'Mnpal'){
+                    $armadoNumero = "$sector.$programa.$subPrograma.$producto-$d[bpin]-$d[codFuente]";
+                }else{
+                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]-$d[cpc]";
+                }
             }
 
             $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

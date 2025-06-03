@@ -82,7 +82,7 @@
                     </div>
                     <div class="form-control">
                         <label class="form-label">Liquidación <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectLiquidacion" @change="changeLiquidacion">
+                        <select v-model="selectLiquidacion" @change="getLiquidacion">
                             <option value="">Seleccione</option>
                             <option v-for="(data,index) in arrLiquidaciones" :key="index" :value="data.id">{{data.id}}</option>
                         </select>

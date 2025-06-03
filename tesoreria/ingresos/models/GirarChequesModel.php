@@ -17,6 +17,24 @@ class GirarChequesModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+    public function anularComprobanteCab($id){
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $arrData = array($id);
+        return $this->update($sql, $arrData);   
+    }
+    public function updateStatus(int $intConsecutivo){
+        $this->intConsecutivo = $intConsecutivo;
+        $sql = "UPDATE tesoegresos SET estado = ? WHERE id_egreso = $this->intConsecutivo";
+        $request = $this->update($sql,["N"]);
+        return $request;
+    }
+
+    public function selectEdit(int $intConsecutivo){
+         $this -> intConsecutivo = $intConsecutivo;
+         $sql = "SELECT * FROM tesoegresos WHERE id_egreso = $this->intConsecutivo";
+         $request = $this->select($sql);
+        return $request;
+    }
     
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intOrden){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Orden="";
@@ -78,6 +96,38 @@ class GirarChequesModel extends Mysql{
         //dep($sql);exit;
         $request = $this->select_all($sql);
        //dep($sql);exit;
+
+       $sqlFullData = "SELECT
+        ts.id_egreso,
+        ts.id_comp,
+        ts.id_orden,
+        date_format(ts.fecha,'%d/%m/%Y') as fecha,
+        ts.vigencia,
+        ts.valortotal,
+        ts.retenciones,
+        ts.valorpago,
+        ts.concepto,
+        ts.banco,
+        ts.cheque,
+        ts.tercero,
+        ts.cuentabanco,
+        ts.estado,
+        ts.pago,
+        ts.tipo_propa,
+        ts.tipo_mov,
+        ts.user,
+        CASE 
+            WHEN tr.razonsocial IS NULL OR tr.razonsocial = '' 
+                THEN CONCAT(tr.nombre1,' ',tr.nombre2,' ',tr.apellido1, ' ',tr.apellido2)
+                ELSE tr.razonsocial
+            END AS nombre
+        FROM tesoegresos ts 
+        INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
+        WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
+        ORDER BY id_orden DESC $limit";
+
+        $requestFullData= $this ->select_all( $sqlFullData );
+
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -94,7 +144,7 @@ class GirarChequesModel extends Mysql{
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"valorpago"=>$totalPages);
+        return array("data"=>$request,"valorpago"=>$totalPages,"full_data" => $requestFullData);
     }
 }
 

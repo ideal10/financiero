@@ -69,12 +69,10 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td class='saludo1' width='70%'>
                     <ol id="lista2">
-
                         <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
                         <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Certificado de Disponibilidad Presupuestal</li>
-                        <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina
-                        </li>
-
+                        <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li>
+                        <li onClick="location.href='ccpet-cdp_nomina_newCrear.php'" style="cursor:pointer">CDP N&oacute;mina V2</li>
                     </ol>
             </tr>
         </table>

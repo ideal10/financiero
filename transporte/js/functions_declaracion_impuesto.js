@@ -152,6 +152,40 @@ var app = new Vue({
                 }
             });
         },
+        reflejarMasivo: async function(){
+            Swal.fire({
+                title:"¿Estás segur@ de reflejar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("action", "reflejar");
+                    formData.append("paginas",app.selectPorPagina);
+                    formData.append("pagina",app.intPagina);
+                    formData.append("fecha_inicial",app.strFechaInicial);
+                    formData.append("fecha_final",app.strFechaFinal);
+                    formData.append("codigo",app.strCodigo);
+                    formData.append("placa",app.strPlaca);
+                    formData.append("documento",app.strDocumento);
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Reflejado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Atención!",objData.msg,"warning");
+                    }
+                }
+            });
+
+        },
         getEdit:async function(){
             const codigo = new URLSearchParams(window.location.search).get('id');
             let formData = new FormData();
@@ -244,6 +278,9 @@ var app = new Vue({
                 if(objData.status){
                     this.arrImpuestos = objData.data;
                     this.getTotales();
+                    if(app.arrImpuestos.length == 0){
+                        Swal.fire("Atención","El automotor ya se encuentra al día","warning");
+                    }
                 }else{
                     Swal.fire("Error",objData.msg,"error");
                 }

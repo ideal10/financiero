@@ -74,29 +74,45 @@
                 </div>
 
                 <div class="d-flex">
-                    <div class="form-control w-25">
+                    <div class="form-control">
                         <label class="form-label m-0" for="">Consecutivo</label>
-                        <input type="text" v-model="txtConsecutivo" @keyup="filtersSearch('consecutivo')">
+                        <input type="text" v-model="txtConsecutivo">
                     </div>
 
-                    <div class="form-control w-25">
+                    <div class="form-control">
                         <label class="form-label m-0" for="">CDP</label>
-                        <input type="text" v-model="txtCdp" @keyup="filtersSearch('cdp')">
+                        <input type="text" v-model="txtCdp">
                     </div>
 
-                    <div class="form-control w-25">
+                    <div class="form-control">
                         <label class="form-label m-0" for="">Contrato o Act. Adm.</label>
-                        <input type="text" v-model="txtContrato" @keyup="filtersSearch('contrato')">
+                        <input type="text" v-model="txtContrato">
                     </div>
 
-                    <div class="form-control w-50">
+                    <div class="form-control">
                         <label class="form-label m-0" for="">Documento o nombre de beneficiario</label>
-                        <input type="text" v-model="txtTercero" @keyup="filtersSearch('tercero')">
+                        <input type="text" v-model="txtTercero">
                     </div>
 
                     <div class="form-control">
                         <label class="form-label m-0" for="">Objeto</label>
-                        <input type="text" v-model="txtObjeto" @keyup="filtersSearch('objeto')">
+                        <input type="text" v-model="txtObjeto">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Por página:</label>
+                        <select v-model="selectPorPagina">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                            <option value="">Todo</option>
+                        </select>
+                    </div>
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
                     </div>
                 </div>
 
@@ -119,7 +135,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearch" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.id">
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.id">
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td class="text-center">{{data.codigo}}</td>
                                 <td class="text-center" style="width: 6%;">{{data.fecha}}</td>
@@ -136,7 +152,7 @@
                                     </span>
                                 </td>
                                 <td class="text-center">
-                                    <button v-show="data.estado == 'S'" type="button" class="btn btn-danger btn-sm m-1" @click="anular(data.id, index)">
+                                    <button v-show="data.estado == 'S'" type="button" class="btn btn-danger btn-sm m-1" @click="anular(data.id)">
                                         Anular
                                     </button>
                                 </td>
@@ -144,9 +160,19 @@
                         </tbody>
                     </table>
                 </div>
+                <div v-if="arrData.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}  - Resultados: {{intTotalResultados}}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'buscar')"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina,'buscar')"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'buscar')" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'buscar')">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'buscar')" >>></li>
+                    </ul>
+                </div>
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js"></script>
+		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v="<?=date('d_m_Y_h_i_s')?>></script>
 	</body>
 </html>

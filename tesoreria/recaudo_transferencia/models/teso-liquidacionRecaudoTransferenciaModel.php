@@ -50,23 +50,46 @@
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
                     $arrFuentes = [];
-                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2){
-                        $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
-                        $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2 || ($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 1 && $request[$i]['tipo']=="C")){
+                        if($request[$i]['tipo']=="S"){
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
+                            FROM tesoingresos_fuentes tf
+                            INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                            WHERE codigo = '$codigo' AND estado = 'S' ";
+                        }else{
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
+                            tf.seccion,
+                            tf.concepto,
+                            tf.cuentapres,
+                            cuenta_clasificadora
+                            FROM tesoingresos_det tf
+                            LEFT JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                            WHERE codigo = '$codigo' AND estado = 'S' ";
+                        }
                         $totalCuentas = $this->select($sqlTotalCuenta)['total'];
                         $totalFuentes = $this->select($sqlTotalFuente)['total'];
-                        $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
-                        FROM tesoingresos_fuentes tf
-                        INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
-                        WHERE codigo = '$codigo' AND estado = 'S' ";
-                        //dep($sqlFuentes);exit;
+
                         $arrFuentes = $this->select_all($sqlFuentes);
+                        if($request[$i]['tipo']=="S"){
+                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $cuenta = $this->select($sqlCuenta);
+                            $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
+                            $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
+                            $arrFuentes[0]['seccion'] = $cuenta['seccion'];
+                            $arrFuentes[0]['concepto'] = $cuenta['concepto'];
+                            $arrFuentes[0]['cuenta_clasificadora'] = $cuenta['cuenta_clasificadora'];
+                        }
                         if($totalCuentas > 0 && $totalFuentes > 0){
                             $isStatus = true;
 
                         }
                     }else if($request[$i]['is_cuenta']==1 || $request[$i]['is_tercero'] == 1){
                         $isStatus = true;
+                        $request[$i]['concepto'] = $this->select("SELECT concepto FROM tesoingresos_det WHERE codigo = '$codigo'")['concepto'];
                     }
                     $request[$i]['is_status'] = $isStatus;
                     $request[$i]['fuentes'] = $arrFuentes;

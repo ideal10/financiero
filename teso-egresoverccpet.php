@@ -232,11 +232,11 @@ if ($_POST['oculto'] == '2') {
         </button>
 
         <?php
-            $sqlr = "SELECT orden FROM configbasica";
+            $sqlr = "SELECT version FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['orden'];
-            if ($orden == 'Dptal') {
+            $orden = $rowr['version'];
+            if ($orden == 2) {
                 ?>
                     <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
 
@@ -534,7 +534,7 @@ if ($_POST['oculto'] == '2') {
                                     value="<?php echo $_POST['detallecdp'] ?>" style='width:100%' readonly></td>
                         </tr>
                         <tr>
-                            <td class="saludo1">Centro Costo:</td>
+                            <!-- <td class="saludo1">Centro Costo:</td>
                             <td>
                                 <select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)"
                                     style="width:100%;text-transform:uppercase;">
@@ -548,13 +548,17 @@ if ($_POST['oculto'] == '2') {
                                     }
                                     ?>
                                 </select>
-                            </td>
+                            </td> -->
                             <td class="saludo1">Tercero:</td>
-                            <td><input id="tercero" type="text" name="tercero" style='width:100%'
+                            <td>
+                                <input id="tercero" type="text" name="tercero" style='width:100%'
                                     onKeyUp="return tabular(event,this)" onBlur="buscater(event)"
-                                    value="<?php echo $_POST['tercero'] ?>" readonly></td>
-                            <td colspan="2"><input id="ntercero" name="ntercero" type="text"
-                                    value="<?php echo $_POST['ntercero'] ?>" style='width:100%' readonly></td>
+                                    value="<?php echo $_POST['tercero'] ?>" readonly
+                                >
+                            </td>
+                            <td colspan="2">
+                                <input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" style='width:100%' readonly>
+                            </td>
                         </tr>
                         <tr>
                             <td class="saludo1">Detalle CxP:</td>

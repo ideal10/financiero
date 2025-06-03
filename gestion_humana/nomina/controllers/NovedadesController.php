@@ -60,11 +60,12 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $intMes = intval($_POST['mes']);
-                $intAnio = intval($_POST['anio']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-
+                    $intMes = $request['mes'];
+                    $intAnio = $request['vigencia'];
+                    $arrMeses = $this->selectMeses();
+                    //$intDiasMes = array_values(array_filter($arrMeses,function($e) use($request){return $request['mes'] == $e['id'];}))[0]['dias'];
                     $arrGenerales = $this->selectGenerales();
                     $horaMensual = $this->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
@@ -97,8 +98,8 @@
                                     "nombre"=>$contrato['nombre'],
                                     "documento"=>$contrato['tercero'],
                                     "salario"=>$sueldo['valorb'],
-                                    "salario_formateado"=>formatNum($sueldo['valorb']),
-                                    "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual)),
+                                    "salario_formateado"=>formatNum($sueldo['valorb'],0,',','.'),
+                                    "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual),0,',','.'),
                                     "valor_hora"=>round($sueldo['valorb']/$horaMensual),
                                     "valor_otros"=>0,
                                     "valor_otros_formateado"=>formatNum(0),
@@ -164,8 +165,8 @@
                                     "nombre"=>$contrato['nombre'],
                                     "documento"=>$contrato['tercero'],
                                     "salario"=>$extra['salario'],
-                                    "salario_formateado"=>formatNum($extra['salario']),
-                                    "valor_hora_formateado"=>formatNum($valorHora),
+                                    "salario_formateado"=>formatNum($extra['salario'],0,',','.'),
+                                    "valor_hora_formateado"=>formatNum($valorHora,0,',','.'),
                                     "valor_hora"=>$valorHora,
                                     "valor_otros"=>0,
                                     "valor_otros_formateado"=>formatNum(0),
@@ -183,19 +184,19 @@
                                     "valor_recargo_nocturno"=>$valorRecNocturno,
                                     "valor_recargo_dominical_diurno"=>$valorRecDomDiurno,
                                     "valor_recargo_dominical_nocturno"=>$valorRecDomNocturno,
-                                    "valor_formateado_ordinaria_diurna"=>formatNum($valorExtraDiurna),
-                                    "valor_formateado_ordinaria_nocturna"=>formatNum($valorExtraNocturna),
-                                    "valor_formateado_dominical_diurna"=>formatNum($valorExtraDomDiurna),
-                                    "valor_formateado_dominical_nocturna"=>formatNum($valorExtraDomNocturna),
-                                    "valor_formateado_recargo_nocturno"=>formatNum($valorRecNocturno),
-                                    "valor_formateado_recargo_dominical_diurno"=>formatNum($valorRecDomDiurno),
-                                    "valor_formateado_recargo_dominical_nocturno"=>formatNum($valorRecDomNocturno),
+                                    "valor_formateado_ordinaria_diurna"=>formatNum($valorExtraDiurna,0,',','.'),
+                                    "valor_formateado_ordinaria_nocturna"=>formatNum($valorExtraNocturna,0,',','.'),
+                                    "valor_formateado_dominical_diurna"=>formatNum($valorExtraDomDiurna,0,',','.'),
+                                    "valor_formateado_dominical_nocturna"=>formatNum($valorExtraDomNocturna,0,',','.'),
+                                    "valor_formateado_recargo_nocturno"=>formatNum($valorRecNocturno,0,',','.'),
+                                    "valor_formateado_recargo_dominical_diurno"=>formatNum($valorRecDomDiurno,0,',','.'),
+                                    "valor_formateado_recargo_dominical_nocturno"=>formatNum($valorRecDomNocturno,0,',','.'),
                                     "total_extra"=>$extra['total_extra'],
                                     "total_recargo"=>$extra['total_recargo'],
                                     "total"=>$extra['total'],
-                                    "total_extra_formateado"=>formatNum($extra['total_extra']),
-                                    "total_recargo_formateado"=>formatNum($extra['total_recargo']),
-                                    "total_formateado"=>formatNum($extra['total']),
+                                    "total_extra_formateado"=>formatNum($extra['total_extra'],0,',','.'),
+                                    "total_recargo_formateado"=>formatNum($extra['total_recargo'],0,',','.'),
+                                    "total_formateado"=>formatNum($extra['total'],0,',','.'),
                                     "is_checked_salud_empleado"=>1,
                                     "is_checked_salud_empresa"=>1,
                                     "is_checked_pension_empleado"=>1,
@@ -231,11 +232,11 @@
                                     "nombre"=>$contrato['nombre'],
                                     "documento"=>$contrato['tercero'],
                                     "salario"=>$sueldo['valorb'],
-                                    "salario_formateado"=>formatNum($sueldo['valorb']),
-                                    "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual)),
+                                    "salario_formateado"=>formatNum($sueldo['valorb'],0,',','.'),
+                                    "valor_hora_formateado"=>formatNum(round($sueldo['valorb']/$horaMensual),0,',','.'),
                                     "valor_hora"=>round($sueldo['valorb']/$horaMensual),
                                     "valor_otros"=>$sueldo['valord'],
-                                    "valor_otros_formateado"=>formatNum($sueldo['valord']),
+                                    "valor_otros_formateado"=>formatNum($sueldo['valord'],0,',','.'),
                                     "ordinaria_diurna"=>0,
                                     "ordinaria_nocturna"=>0,
                                     "dominical_diurna"=>0,
@@ -291,7 +292,7 @@
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "meses"=>$this->selectMeses(),
+                        "meses"=>$arrMeses,
                         "contratos"=>$arrContratos,
                         "hora"=>$horaMensual,
                         "variables"=>$arrVariables,
@@ -307,10 +308,12 @@
         }
         public function getSearch(){
             if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -322,8 +325,21 @@
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar estado",$id,"Preliquidaciones de nomina","hum_funciones");
-
                     $arrResponse = array("status"=>true);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function delData(){
+            if(!empty($_SESSION)){
+                $id = intval($_POST['id']);
+                $request = $this->deleteData($id);
+                if($request == "ok"){
+                    insertAuditoria("hum_auditoria","hum_funciones_id",2,"Eliminar",$id,"Preliquidaciones de nomina","hum_funciones");
+                    $arrResponse = array("status"=>true,"msg"=>"Se ha eliminado correctamente.");
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
                 }
@@ -345,6 +361,8 @@
             $obj->changeData();
         }else if($_POST['action']=="get"){
             $obj->getData();
+        }else if($_POST['action']=="delete"){
+            $obj->delData();
         }
     }
 

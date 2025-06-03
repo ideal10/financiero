@@ -50,9 +50,9 @@
                             <li onClick="location.href='ccp-ejecuPresuIngresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal de ingresos</li>
 							<!-- <li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li> -->
                             <?php
-                                $sqlr = "SELECT orden FROM configbasica";
+                                $sqlr = "SELECT version, orden FROM configbasica";
                                 $resr = mysqli_query($linkbd, $sqlr);
-                                $rowr = mysqli_fetch_array($resr);
+                                $rowr = mysqli_fetch_assoc($resr);
                                 $orden = $rowr['orden'];
                                 if ($orden == 'Dptal') {
                                     ?>

@@ -375,6 +375,7 @@
 								<td>
 									<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST['codingreso']?>"  onKeyUp="return tabular(event,this)" style="width:100%;" class="colordobleclik" onDblClick="despliegamodal2('visible','3');" title="Listado de Ingresos" autocomplete="off" readonly>
 									<input type="hidden" value="0" name="bin">
+									<input type="hidden" value="<?php echo $_POST['cuentaMedioPago']?>" name="cuentaMedioPago" id= "cuentaMedioPago">
 								</td> 
 								<td colspan="3"><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST['ningreso']?>" style="width:100%;" readonly></td>
 							</tr>
@@ -456,7 +457,7 @@
 									<select name="retencion"  onKeyUp="return tabular(event,this)" style="width: 100%;">
 										<option value="">Seleccione ...</option>
 										<?php
-											$sqlr="SELECT * FROM tesoretenciones WHERE estado='S' AND destino = '$_POST[tiporet]' AND terceros='1' AND tipo='S' ORDER BY codigo ASC";
+											$sqlr="SELECT * FROM tesoretenciones WHERE estado='S' AND destino = '$_POST[tiporet]' AND terceros='1' ORDER BY codigo ASC";
 											$res = mysqli_query($linkbd,$sqlr);
 											while ($row = mysqli_fetch_row($res)){
 												if("$row[0]" == $_POST['retencion']){
@@ -743,7 +744,7 @@
 										$ro4 = mysqli_fetch_row(mysqli_query($linkbd, $sq4));
 
 										$banco = $_POST['banco'];
-										$fuenteRecurso = $ro4[0];
+										$fuenteRecurso = $_POST['cuentaMedioPago'];
 										$cuenta01 = $ro[0];
 										$cuenta03 = $ro2[0];
 

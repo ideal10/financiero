@@ -18,6 +18,12 @@ class RecaudoIdentificadoModel extends Mysql{
     private $strFechaFinal;
     private $isSsf;
 
+    public function anularComprobanteCab($id){
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $arrData = array($id);
+        return $this->update($sql, $arrData);   
+    }
+
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesoidentificar SET estado = ? WHERE id = $this->intConsecutivo";
@@ -25,12 +31,12 @@ class RecaudoIdentificadoModel extends Mysql{
         return $request;
     }
 
-        public function selectEdit(int $intConsecutivo){
+    public function selectEdit(int $intConsecutivo){
             $this -> intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesoidentificar WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             return $request;
-        }
+    }
         
     public function selectSearch($limite_pagina, $pagina_actual, string $strFecha, string $strFechaFinal, $buscar,$Id,$estado_actual,$intOrden){
         $limit = $txt_fecha = $txt_search = $inicio = $txt_Id= $txtestado_actual= $txt_Orden="";

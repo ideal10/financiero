@@ -32,31 +32,22 @@
             $this->strModoPago = $strModoPago;
             $this->strVariableRetencion = $strVariableRetencion;
             $this->strTercero = $strTercero;
-            $sql = "SELECT * FROM humretenempleados WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-            $request = $this->select_all($sql);
-            $return ="";
-            if(empty($request)){
-                $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-                estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[
-                    $this->strDescripcion,
-                    $this->strVariableRetencion,
-                    $this->strFecha,
-                    $this->strTercero,
-                    $this->intValorDeuda,
-                    $this->intCuotas,
-                    "S",
-                    $this->intContrato,
-                    $this->strModoPago,
-                    "H",
-                    "01"
-                ]);
-                $return = $request;
-            }else{
-                $return ="existe";
-            }
-
-            return $return;
+            $sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
+            estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $request = $this->insert($sql,[
+                $this->strDescripcion,
+                $this->strVariableRetencion,
+                $this->strFecha,
+                $this->strTercero,
+                $this->intValorDeuda,
+                $this->intCuotas,
+                "S",
+                $this->intContrato,
+                $this->strModoPago,
+                "H",
+                "01"
+            ]);
+            return $request;
         }
         public function insertDet(int $intConsecutivo,array $data){
             $this->intConsecutivo = $intConsecutivo;
@@ -103,8 +94,8 @@
             $this->intContrato = $intContrato;
             $this->intConsecutivo = $intConsecutivo;
             $this->strVariableRetencion = $strVariableRetencion;
-            $sql = "UPDATE humretenempleados SET estado =? WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-            $request = $this->update($sql, ["N"]);
+            /*$sql = "UPDATE humretenempleados SET estado =? WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
+            $request = $this->update($sql, ["N"]);*/
 
             $sql = "UPDATE humretenempleados SET estado = ? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
@@ -124,32 +115,34 @@
                 $requestDet = $this->select_all($sqlDet);
 
                 //Cuotas Pagos
-                $sqlPago = "SELECT T1.id_nom,T1.id_des,T1.ncta,T1.valor,T2.fecha,T2.mes
-                FROM humnominaretenemp AS T1
-                INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom
-                WHERE T1.id = '$this->intConsecutivo' AND T1.estado = 'P' AND T1.tipo_des = 'DS'";
-                $requestPago = $this->select_all($sqlPago);
+                $sqlPago = "SELECT
+                T1.id_egreso,
+                T1.ntercero_det,
+                T1.cuentap,
+                nom.mes,
+                nom.vigencia,
+                nom.id_nom,
+                DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
+                FROM tesoegresosnomina_det AS T1
+                INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
+                INNER JOIN humnomina AS nom ON nom.id_nom = T1.id_orden
+                WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS' AND T2.estado = 'S'";
+
+                $requestPago = $this->select($sqlPago);
                 $totalDet = count($requestDet);
                 for ($i=0; $i < $totalDet ; $i++) {
                     $cuota = $requestDet[$i];
-                    $arrPago = array_values(array_filter($requestPago,function($e)use($cuota){return $cuota['mes'] == substr($e['fecha'],0,7);}))[0];
                     $cuota['id_descuento'] ="";
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    if(!empty($arrPago)){
-                        $cuota['id_descuento'] = $arrPago['id_des'];
-                        $cuota['id_nomina'] = $arrPago['id_nom'];
+                    if(!empty($requestPago)){
+                        $cuota['id_descuento'] = "";
+                        $cuota['id_nomina'] = $requestPago['id_nom'];
+                        $cuota['id_egreso'] = $requestPago['id_egreso'];
+                        $cuota['cuenta_ptto'] = $requestPago['cuentap'];
                         $cuota['estado'] = "P";
 
-                        $sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
-                        FROM tesoegresosnomina_det AS T1
-                        INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
-                        WHERE T1.id_orden = '{$cuota['id_nomina']}' AND T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS'";
-                        $arrEgreso = $this->select($sqleg);
-
-                        $cuota['id_egreso'] = $arrEgreso['id_egreso'];
-                        $cuota['cuenta_ptto'] = $arrEgreso['cuentap'];
                     }
                     $requestDet[$i] = $cuota;
                 }
@@ -191,12 +184,28 @@
                 $this->insertDet($data['id'],$arrCuotas);
             }
         }
-        public function selectSearch($strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
+        public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
-            FROM humretenempleados WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%' AND descripcion LIKE '$strDescripcion%'
-            ORDER BY id DESC";
+            FROM humretenempleados
+            WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
+            AND descripcion LIKE '$strDescripcion%'
+            ORDER BY id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM humretenempleados
+            WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
+            AND descripcion LIKE '$strDescripcion%'";
+
             $request = $this->select_all($sql);
+            $totalRecords = $this->select($sqlTotal)['total'];
+
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $id = $request[$i]['id'];
@@ -218,7 +227,16 @@
                     $request[$i]['total_pagado'] = $arrDet['total_pagado'];
                 }
             }
-            return $request;
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
         }
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";

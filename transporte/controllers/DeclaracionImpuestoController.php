@@ -193,7 +193,8 @@
                                 if($intVigenciaActual != $intVigencia){
                                     $intDiasMora = $objFechaMora->diff($objFechaPago)->days;
                                     $intInteresMora = $this->selectInteres($intMesActual,$intVigenciaActual,$intDiasMora,$intImpuesto);
-                                    $intSancion = $this->selectSancion($intVigencia+1,$intImpuesto,$intVigenciaSalarioMinima);
+                                    //Se comenta sanción a petición de vichada por estatuto
+                                    //$intSancion = $this->selectSancion($intVigencia+1,$intImpuesto,$intVigenciaSalarioMinima);
                                 }
                                 //Calculo impuesto actual
                                 if($intVigenciaActual == $intVigencia){
@@ -233,6 +234,54 @@
             }
             die();
         }
+        public function reflejarMasivo(){
+            if(!empty($_SESSION)) {
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strCodigo = strClean($_POST['codigo']);
+                $strPlaca = strtoupper(replaceChar(strClean($_POST['placa'])));
+                $strDocumento = strtoupper(replaceChar(strClean($_POST['documento'])));
+                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strPlaca,$strDocumento)['full_data'];
+                foreach ($request as $data) {
+                    if($data['estado'] =="S" || $data['estado'] =="P" ){
+                        $strFecha = $data['fecha'];
+                        $strConcepto = "Liquidacion de impuesto vehicular placa ".$data['placa'];
+                        $intConsecutivo = $data['id'];
+                        $intVigenciaActual = date_format(date_create("now"),"Y");
+                        $arrDetalle = $data['detalle'];
+                        $total = count($arrDetalle);
+                        for ($i=0; $i < $total; $i++) {
+                            $det = $arrDetalle[$i];
+                            $intInteresMora = $det['interes_mora'];
+                            $intDescuento = $det['impuesto_descuento'];
+                            $intSancion = $det['sancion'];
+                            $intVigencia = $det['vigencia'];
+                            $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
+                            $arrDetalle[$i]['ingresos'] = $arrIngresos;
+                        }
+                        $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$data['total'],87,1,true);
+                        if($requestComp > 0){
+                            $strVigencia = explode("-",$strFecha)[0];
+                            $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrDetalle,$data,$strVigencia);
+                            if($requestDet > 0){
+                                insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
+                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                                break;
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar la declaración No. ".$intConsecutivo);
+                            break;
+                        }
+                    }
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -249,6 +298,8 @@
             $obj->changeData();
         }else if($_POST['action']=="impuesto"){
             $obj->getImpuesto();
+        }else if($_POST['action']=="reflejar"){
+            $obj->reflejarMasivo();
         }
 
     }

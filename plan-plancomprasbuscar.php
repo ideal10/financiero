@@ -94,9 +94,9 @@
                             </select>
                         </div>
                     </div>
-                    
 
-                    <div class="table-responsive">
+
+                    <div class="table-responsive" style="height:55vh">
                         <table class="table table-hover fw-normal">
                             <thead>
                                 <tr class="text-center">
@@ -117,7 +117,7 @@
                                     <td>{{data.codigo}}</td>
                                     <td>{{data.descripcion}}</td>
                                     <td>{{formatFecha(data.fecha)}}</td>
-                                    <td>{{data.duracion_estimada}} Meses</td>
+                                    <td class="text-nowrap">{{data.duracion_estimada}} Meses y {{data.dias}} dias</td>
                                     <td>{{data.nombre_modalidad}}</td>
                                     <td>{{data.nombre_fuente}}</td>
                                     <td>{{formatoNumero(data.valor_estimado)}}</td>
@@ -132,7 +132,7 @@
                             </tbody>
                         </table>
                     </div>
-        
+
                 </div>
             </article>
         </section>

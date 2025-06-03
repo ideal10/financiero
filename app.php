@@ -5,25 +5,25 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    $url = $_GET['url'];
-    $arrUrl = explode("/",$url);
-    $controller = $arrUrl[0];
-    $method = $arrUrl[0];
-    $params = "";
-
-    if(!empty($arrUrl[1])){ //Comprobando si no está vacío el método
-        if($arrUrl[1] != ""){
-            $method = $arrUrl[1];
-        }
-    }
-
-    if(!empty($arrUrl[2])){//Comprobando si no está vacío los parámetros
-        if($arrUrl[2] != ""){
-            for ($i=2; $i < count($arrUrl) ; $i++) { //Concatenando todos los parámetros
-                $arrUrl[$i] = explode(".",$arrUrl[$i])[0];
-                $params .= $arrUrl[$i].',';
+    $url = $_GET['url'];//Si la url está vacía, me devuelva al inicio
+    $arrUrl = explode("/",$url); // Dividie o explota la url
+    $controllerFile = "Controladores/";
+    $controller = "";
+    $method="";
+    $params="";
+    for ($i=0; $i < count($arrUrl); $i++) {
+        $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
+        if(file_exists($controllerFile.$cont)){
+            $controller = $cont;
+            $method = isset($arrUrl[$i+1]) ? $arrUrl[$i+1] : $cont;
+            $method = str_replace(".php","",$method);
+            if(isset($arrUrl[$i+2])){
+                $params = implode(",",array_slice($arrUrl,$i+2));
             }
-            $params =trim($params,',');//Eliminar el ultimo carácter
+            $controllerFile = $controllerFile.$controller;
+            break;
+        }else{
+            $controllerFile.=str_replace(".php","",$cont)."/";
         }
     }
     require_once "./Librerias/core/Autoload.php";

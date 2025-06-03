@@ -105,7 +105,7 @@
                                         {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Reversado") }}
                                     </span>
                                 </td>
-                                <td v-if="data.fecha > fechaBloqueo" class="text-center">
+                                <td v-if="data.fecha > fechaBloqueo && data.estado == 'S'" class="text-center">
                                     <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaDoc(index, data.consecutivo, data.fecha)">Anular</button>
                                 </td>
                             </tr>

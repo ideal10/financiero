@@ -89,6 +89,26 @@
 
             //Firmas
             if ($this->last_page_flag)  {
+                $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+				$nombre = strtoupper($row_firma["funcionario"]);
+				$documento = strtoupper($row_firma["documento"]);
+
+                $consecutivo = $_POST["consec"];
+                $sql_cab = "SELECT tercero FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
+                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+
+                $nombreTercero = buscatercero($row_cab["tercero"]);
+
+                if ($nombreTercero != "") {
+                    $nameTercero = $nombreTercero;
+                    $documentTercero = $row_cab["tercero"];
+                } else {
+                    $nameTercero = $documentTercero = "";
+                }
+                
+                
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
@@ -100,16 +120,16 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
+                $this->cell(70,4," NOMBRE: $nameTercero",'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $documento","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $documentTercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);

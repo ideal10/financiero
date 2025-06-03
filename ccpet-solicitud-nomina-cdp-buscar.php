@@ -4,6 +4,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+    require_once 'Librerias/core/Helpers.php';
 	session_start();
     if(empty($_SESSION)){
         header("location: index.php");
@@ -51,13 +52,17 @@
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();">
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
                     <button type="button" @click="mypop=window.open('ccpet-solicitud-nomina-cdp-buscar','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+                    </button>
+                    <button type="button" @click="window.location.href='hum-nomina-menu'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                        <span>Atras</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
                     </button>
                 </div>
             </nav>
@@ -77,12 +82,27 @@
                             <label class="form-label">Consecutivo:</label>
                             <input type="number" v-model="searchCodigo">
                         </div>
+                        <div class="form-control">
+                            <label class="form-label">Liquidacion:</label>
+                            <input type="number" v-model="searchLiquidacion">
+                        </div>
+                         <div class="form-control">
+                            <label class="form-label" for="">Por página:</label>
+                            <select v-model="selectPorPagina">
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="250">250</option>
+                                <option value="500">500</option>
+                                <option value="1000">1000</option>
+                                <option value="">Todo</option>
+                            </select>
+                        </div>
                         <div class="form-control justify-between w-25">
                             <label class="form-label"></label>
                             <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
                         </div>
                     </div>
-                    <h2 class="titulos m-0">Resultados:  {{txtResultados}}</h2>
                 </div>
                 <div class="table-responsive overflow-auto" style="height:55vh">
                     <table class="table table-hover fw-normal">
@@ -91,6 +111,7 @@
                                 <th>Vigencia</th>
                                 <th>Consecutivo</th>
                                 <th>Fecha</th>
+                                <th>Liquidacion</th>
                                 <th>Objeto</th>
                                 <th>Total</th>
                                 <th>Estado</th>
@@ -98,10 +119,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+data.id">
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+data.consecutivo">
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td class="text-center">{{data.consecutivo}}</td>
                                 <td class="text-center">{{data.fecha}}</td>
+                                <td class="text-center">{{data.nomina}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-right">{{formatMoney(data.total)}}</td>
                                 <td class="text-center">
@@ -109,13 +131,14 @@
                                 </td>
                                 <td>
                                     <div class="d-flex justify-center" v-if="data.estado == 'S' && data.cdp == 0">
-                                        <button class="btn btn-sm btn-danger" @click="changeStatus(data)">Anular</button>
+                                        <button class="btn btn-sm btn-danger" @click="changeStatus(data)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></button>
                                     </div>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <?php getComponent("paginacion")?>
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>

@@ -26,6 +26,8 @@ var app = new Vue({
 
         selectVigenciaGasto: '',
         vigenciasdelgasto: [],
+        selectArea: '-1',
+        areas: [],
         mostrarFuncionamiento : true,
 
         cuenta:'',
@@ -104,6 +106,7 @@ var app = new Vue({
         await this.cargarFecha();
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
+        this.areasEntidad();
         this.actosAdministrativos();
         this.cargarTiposDeGasto();
         this.getData();
@@ -287,6 +290,16 @@ var app = new Vue({
             );
         },
 
+        areasEntidad: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=areas')
+            .then(
+                (response) => {
+                    this.areas = response.data.areas;
+                    //this.selectArea = this.areas[0][0];
+                }
+            );
+        },
+
         agregarDetalle: function(){
 
             this.loading = true;
@@ -368,6 +381,12 @@ var app = new Vue({
                                                             detallesAgr.push(this.valor);
                                                         }
 
+                                                        detallesAgr.push(this.selectArea);
+                                                        this.areas.forEach(function logArrayElements(element, index, array) {
+                                                            if(element[0] == app.selectArea){
+                                                                detallesAgr.push(element[1].toLowerCase());
+                                                            }
+                                                        });
 
                                                         let existeDetalle = 0;
                                                         this.detalles.forEach(function(elemento){
@@ -493,6 +512,12 @@ var app = new Vue({
                                                     detallesAgr.push(this.valor);
                                                 }
 
+                                                detallesAgr.push(this.selectArea);
+                                                this.areas.forEach(function logArrayElements(element, index, array) {
+                                                    if(element[0] == app.selectArea){
+                                                        detallesAgr.push(element[1].toLowerCase());
+                                                    }
+                                                });
 
                                                 let existeDetalle = 0;
                                                 this.detalles.forEach(function(elemento){
@@ -751,7 +776,7 @@ var app = new Vue({
             }
             if(parseFloat(totDif) == 0){
 
-                if(document.getElementById('fecha').value != '' && this.acto_administrativo != '' && this.detalles.length > 0){
+                if(document.getElementById('fecha').value != '' && this.acto_administrativo != ''){
                     Swal.fire({
                         title: 'Esta seguro de guardar?',
                         text: "Guardar el traslado en la base de datos, confirmar campos!",
@@ -1022,7 +1047,7 @@ var app = new Vue({
 
                 this.cuenta = cuentaSelec [1];
                 this.nombreCuenta = cuentaSelec [2];
-                this.validarCpc(cuentaSelec [1]);
+                //this.validarCpc(cuentaSelec [1]);
                 this.showModal_cuentas = false;
 
             }else{
@@ -1303,6 +1328,7 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
+            formData.append("area", this.selectArea);
             await axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
@@ -1335,6 +1361,7 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
+            formData.append("area", this.selectArea);
             await axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
@@ -1447,7 +1474,7 @@ var app = new Vue({
                     let flag = false;
                     for (let j = 0; j < vueContext.arrFuentes.length; j++) {
                         const fuente = vueContext.arrFuentes[j];
-                        if(fuente.fuente == detalle[13]){
+                        if(fuente.fuente == detalle[13].split('_')[0]){
                             fuente.credito+=credito;
                             fuente.contra_credito+=contraCredito;
                             fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
@@ -1458,7 +1485,7 @@ var app = new Vue({
                     if(!flag){
                         vueContext.arrFuentes.push(
                             {
-                                fuente:detalle[13],
+                                fuente:detalle[13].split('_')[0],
                                 fuente_nombre:detalle[14],
                                 credito:parseFloat(credito),
                                 contra_credito:parseFloat(contraCredito),
@@ -1469,7 +1496,7 @@ var app = new Vue({
                 }else{
                     vueContext.arrFuentes.push(
                         {
-                            fuente:detalle[13],
+                            fuente:detalle[13].split('_')[0],
                             fuente_nombre:detalle[14],
                             credito:parseFloat(credito),
                             contra_credito:parseFloat(contraCredito),

@@ -301,7 +301,7 @@
                     FROM ccpetrp
                     WHERE consvigencia='$idRp' and vigencia='$this->strVigencia'")->fetch_assoc();
                     $registro['credito'] = $requestRD[$i]['credito'];
-                    $registro['saldo'] =$registro['valor'] - mysqli_query(
+                    $registro['saldo'] =$requestRD[$i]['total'] - mysqli_query(
                         $this->linkbd,
                         "SELECT sum(valortotal) as total FROM `almginventario` WHERE estado = 'S' AND codmov = '$idRp' AND tipomov = '1' AND tiporeg ='01' AND vigenciadoc = '$strVigencia'"
                     )->fetch_assoc()['total'];
