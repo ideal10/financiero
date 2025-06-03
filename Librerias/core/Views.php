@@ -1,14 +1,19 @@
 <?php
     class Views{
-        public function getView($controller,$view,$data=""){
-            $controller = get_class($controller);
-            $arrView = explode(".",$view);
-            if(count($arrView) >1){
-                getError(1);
-            }else{
-                $view = "./Vistas/".$controller."/".$view.".php";
-                require_once $view;
-            }
+        private $viewFile;
+        function getView($controller,$view,$data=""){
+            $controller = get_class($controller);//Obtiene la clase del controlador
+			if($controller == "Home"){
+				$view = "Vistas/".$view.".php";
+			}else{
+				$view = $this->viewFile."/".$view.".php";
+			}
+
+			require_once $view;
         }
+		function setViewFile($viewFile){
+			$this->viewFile = $viewFile;
+
+		}
     }
 ?>
