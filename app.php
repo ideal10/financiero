@@ -19,6 +19,7 @@
             $method = str_replace(".php","",$method);
             if(isset($arrUrl[$i+2])){
                 $params = implode(",",array_slice($arrUrl,$i+2));
+                $params = str_replace(".php","",$params);
             }
             $controllerFile = $controllerFile.$controller;
             break;
