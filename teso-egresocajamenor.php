@@ -500,6 +500,20 @@
 								<input type="hidden" name="escuentas" id="escuentas" value="<?php echo $_POST['escuentas'];?>"/>
 							</td>
         				</tr>
+
+                        <tr>
+							
+	     					<td style="width:8%;" class="saludo1">Registro:</td>
+							<td style="width:20%;" >
+								<input id="rp" type="text" name="rp" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" style="width:80%;" value="<?php echo $_POST['rp']?>" readonly>
+								&nbsp;<a href="#" onClick="mypop=window.open('registroccpet-ventana02.php?vigencia=<?php echo $_POST['vigencia'];?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/find02.png" style="width:20px;"></a>
+								
+							</td>
+							<td colspan="6">
+								<input  id="detalleRp" style="width:99%;"  name="detalleRp" type="text" value="<?php echo $_POST['detalleRp']?>"  readonly>
+							</td>
+
+        				</tr>
 						<?php
 						if($_POST['tipoegreso'] == 'apertura'){
 
@@ -789,7 +803,8 @@
 									else{$valtipo=$_POST['ntransfe'];}
 									///*******INCIO DE TABLAS DE TESORERIA **************
 									//**** ENCABEZADO ORDEN DE PAGO
-									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','".$_POST['vigencia']."','','$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
+                                    $_POST['rp'] = $_POST['rp'] == '' ? '0' : $_POST['rp'];
+									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','".$_POST['vigencia']."',$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]',$_POST[reintegro],'$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
 									if (!mysqli_query($linkbd_V7, $sqlr)){
 
 										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
