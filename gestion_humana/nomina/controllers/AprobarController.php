@@ -217,7 +217,8 @@
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte pensión empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$tipo,
+                                "tipo_para"=>"empleado",
                             ]
                         );
                     }
@@ -247,7 +248,8 @@
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte salud empleado mes de ".$strMes,
                                 "sector"=>$det['cuenta_sector'],
-                                "cod_para"=>$tipo
+                                "cod_para"=>$tipo,
+                                "tipo_para"=>"empleado",
                             ]
                         );
                     }
