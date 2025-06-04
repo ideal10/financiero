@@ -37,7 +37,7 @@
             det.indicador_producto,
             det.medio_pago,
             det.codigo_vigenciag as vigencia,
-            sum(det.valor) as det.valor,
+            SUM(det.valor) as valor,
             det.fuente,
             pro.nombre as nombre_proyecto,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
