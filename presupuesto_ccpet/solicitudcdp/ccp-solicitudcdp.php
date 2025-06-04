@@ -56,7 +56,7 @@
     if($action == 'solicitudesCdp'){
 
         $solicitudesCdp = [];
-        $sqlr = "SELECT * FROM plan_solicitud_cdp WHERE estado = 'S'";
+        $sqlr = "SELECT * FROM plan_solicitud_cdp WHERE estado = 'S' ORDER BY consecutivo DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($solicitudesCdp, $row);
