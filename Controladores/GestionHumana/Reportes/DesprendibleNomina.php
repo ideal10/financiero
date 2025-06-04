@@ -15,8 +15,8 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/GestionHumana/Reportes/DesprendibleNomina/reporte"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"exportarDatos()"],
                 ];
-                $data['titulo_pagina'] = "Egreso de nómina";
-                $data['nombre_tipo_pagina'] = "Menú";
+                $data['titulo_pagina'] = "Desprendible de nómina";
+                $data['nombre_tipo_pagina'] = "Reporte";
                 $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Reportes/desprendible_nomina.js";
                 $this->view->getView($this,"desprendible-nomina",$data);
@@ -85,6 +85,8 @@
             if(!empty($request)){
                 $arrLiquidacion = [];
                 $totalDias = 0;
+                $totalGeneralIngresos = 0;
+                $totalGeneralDescuentos = 0;
                 $arrNominas = array_values(array_unique(array_column($request,"id_nom")));
                 foreach ($arrNominas as $nomina) {
                     $totalDescuentos = 0;
@@ -104,12 +106,14 @@
                         $totalSalud +=$det['valor_salud_empleado'];
                         $totalPension +=$det['valor_pension_empleado'];
                         $totalRetencion+=$det['valor_retencion'];
-                        $totalIngresos+=$det['valor_neto'];
+                        $totalIngresos+=$det['total'];
                         if($det['tipo_pago'] == "01"){$totalDias+=$det['dias'];}
-                        array_push($arrIngresos,array(
-                            "nombre"=>$det['descripcion'],
-                            "total"=>$det['valor_neto'],
-                        ));
+                        if($det['total'] > 0){
+                            array_push($arrIngresos,array(
+                                "nombre"=>$det['descripcion'],
+                                "total"=>$det['total'],
+                            ));
+                        }
                     }
                     if($totalSalud > 0){
                         array_push($arrDescuentos,array(
@@ -136,6 +140,9 @@
                         ));
                     }
                     $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud;
+                    $totalGeneralIngresos +=$totalIngresos;
+                    $totalGeneralDescuentos +=$totalDescuentos;
+
                     array_push($arrLiquidacion,array(
                         "titulo"=>"Nómina No. ".$detalle[0]['id_nom']." mes de ".$detalle[0]['mes']." del ".$detalle[0]['vigencia'],
                         "ingresos"=>$arrIngresos,
@@ -148,7 +155,11 @@
                 $arrTercero = [
                     "nombre"=>$request[0]['documento'],
                     "tercero"=>$request[0]['nombre'],
-                    "dias"=>$totalDias
+                    "cargo"=>$request[0]['nombre_cargo'],
+                    "dias"=>$totalDias,
+                    "total_ingresos"=>$totalGeneralIngresos,
+                    "total_descuentos"=>$totalGeneralDescuentos,
+                    "neto"=>$totalGeneralIngresos-$totalGeneralDescuentos
                 ];
                 $arrResponse = array("data"=>$arrLiquidacion,"tercero"=>$arrTercero);
             }

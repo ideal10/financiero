@@ -156,7 +156,7 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
-        $pdf->MultiCell(150,4,$arrTercero['nombre'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,4,$arrTercero['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(51, 153, 204);
         $pdf->SetTextColor(255,255,255);
@@ -165,7 +165,16 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
-        $pdf->MultiCell(150,4,$arrTercero['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,4,$arrTercero['nombre'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->SetFillColor(51, 153, 204);
+        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFont('Helvetica','b',9);
+        $pdf->MultiCell(40,4,"Cargo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetTextColor(0,0,0);
+        $pdf->SetFont('Helvetica','',9);
+        $pdf->MultiCell(150,4,$arrTercero['cargo'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(51, 153, 204);
         $pdf->SetTextColor(255,255,255);
@@ -230,7 +239,7 @@
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->MultiCell(100,4,"TOTAL DESCUENTOS","",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(45,4,formatNum(0),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(45,4,formatNum($cab['total_descuentos']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(45,4,"-".formatNum($cab['total_descuentos']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 $pdf->SetFont('helvetica','B',9);
@@ -239,34 +248,28 @@
                 $pdf->MultiCell(45,4,formatNum($cab['total_neto']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
             }
-            /*
-            $pdf->SetFillColor(153,221,255);
-            $pdf->SetFont('helvetica','B',9);
-            $pdf->SetTextColor(0,0,0);
-            $pdf->MultiCell(150,4,"Descripcion","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(40,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->ln();
-            $fill = true;
-            foreach ($arrDet as $data) {
-                $pdf->SetFillColor(245,245,245);
-                $pdf->SetFont('helvetica','',9);
-                $height = 5;
-                $pdf->MultiCell(150,$height,$data['codigo_ingreso']." ".$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(40,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                $pdf->ln();
-                $fill = !$fill;
-                if($pdf->GetY()>230){
-                    $pdf->AddPage();
-                }
-            }
-            $pdf->SetFillColor(153,221,255);
-            $pdf->SetFont('helvetica','B',9);
-            $pdf->SetTextColor(0,0,0);
-            $pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
 
-            $pdf->SetFillColor(255,255,255);
+            $pdf->SetFillColor(51, 153, 204);
+            $pdf->SetTextColor(255,255,255);
+            $pdf->SetFont('helvetica','B',9);
+            $pdf->MultiCell(190,4,"TOTAL GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
             $pdf->SetTextColor(0,0,0);
-            $pdf->MultiCell(40,4,formatNum($arrData['valortotal']),"",'R',0,0,'','',true,0,false,true,0,'M',true);*/
+            $pdf->SetFillColor(245,245,245);
+            $pdf->SetFont('helvetica','B',9);
+
+            $pdf->MultiCell(100,4,"INGRESOS","",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,4,formatNum($arrTercero['total_ingresos']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $pdf->MultiCell(100,4,"DESCUENTOS","",'L',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,4,"-".formatNum($arrTercero['total_descuentos']),"",'R',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $pdf->MultiCell(100,4,"NETO","",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(90,4,formatNum($arrTercero['neto']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
         }
         $pdf->ln();
         $pdf->ln();

@@ -42,11 +42,14 @@
                 vap.nombre as nombre_variable,
                 cab.id_nom,cab.fecha,m.nombre as mes,
                 cab.vigencia,
+                c.nombrecargo as nombre_cargo,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
                 FROM humnomina_det det
                 INNER JOIN humnomina cab ON cab.id_nom = det.id_nom
+                LEFT JOIN hum_contratos con ON con.id = det.idfuncionario
+                LEFT JOIN planaccargos c ON con.cargo_id = c.codcargo
                 LEFT JOIN meses m ON cab.mes = m.id
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
@@ -60,8 +63,7 @@
             $this->intNomina = $intNomina;
             $sql = "SELECT valor as total,descripcion as nombre
             FROM humnomina_det_desc
-            WHERE contrato_id = $this->intConsecutivo AND id_nom = $this->intNomina
-            AND tipo_descuento = 'DE'";
+            WHERE contrato_id = $this->intConsecutivo AND id_nom = $this->intNomina";
             $request = $this->select_all($sql);
             return $request;
         }

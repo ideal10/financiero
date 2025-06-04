@@ -23,7 +23,7 @@ var app = new Vue({
             selectTipoContrato:"",
 
             //Variables
-            objContrato:{id:"",tercero:"",nombre_tercero:""},
+            objContrato:{id:"",tercero:"",nombre_tercero:"",total_ingresos:0,total_descuentos:0,neto:0,nombre_cargo:"",dias:0},
             arrReporte:[],
 
         }
@@ -70,6 +70,10 @@ var app = new Vue({
                 const objData = await response.json();
                 if(objData.status){
                     this.arrReporte = objData.data.data;
+                    this.objContrato.neto = objData.data.tercero.neto;
+                    this.objContrato.total_ingresos = objData.data.tercero.total_ingresos;
+                    this.objContrato.total_descuentos = objData.data.tercero.total_descuentos;
+                    this.objContrato.dias = objData.data.tercero.dias;
                 }else{
                     Swal.fire("Error",objData.msg,"error");
                 }
