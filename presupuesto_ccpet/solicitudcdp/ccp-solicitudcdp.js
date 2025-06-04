@@ -2801,7 +2801,7 @@ var app = new Vue({
 
         searchData: function() {
             let search = this.txtSearch.toLowerCase();
-            this.solicitudesCopy = [...this.solicitudes.filter(e=>e[0].toLowerCase().includes(search) || e[14].toLowerCase().includes(search) || e[3].toLowerCase().includes(search))];
+            this.solicitudesCopy = [...this.solicitudes.filter(e=>e[2].toLowerCase().includes(search) || e[14].toLowerCase().includes(search) || e[3].toLowerCase().includes(search))];
             
         }
 

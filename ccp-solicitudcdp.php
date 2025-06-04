@@ -461,7 +461,7 @@
                                             </thead>
                                             <tbody>
                                                 <tr v-for="solicitud in solicitudesCopy" v-on:click="seleccionarSolicitud(solicitud)">
-                                                    <td>{{solicitud[0]}}</td>
+                                                    <td>{{solicitud[2]}}</td>
                                                     <td>{{solicitud[3]}}</td>
                                                     <td>{{solicitud[4]}}</td>
                                                     <td>{{ areaSolicitante(solicitud[5]) }}</td>
