@@ -13,6 +13,7 @@
         private $intVigencia;
         private $intTotal;
         private $strDescripcion;
+        private $strCodigoRetencion;
 
         function __construct(){
             parent::__construct();
@@ -125,8 +126,9 @@
             $this->intTotal = $intTotal;
             $this->strFecha = $strFecha;
             $this->intIdNovedad = $arrNovedad['id'];
-            $sql = "INSERT INTO hum_retencionesfun_cab (novedad_id,total,fecha) VALUES(?,?,?)";
-            $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha]);
+            $this->strCodigoRetencion = $this->selectCodigoRetencion();
+            $sql = "INSERT INTO hum_retencionesfun_cab (novedad_id,total,fecha,tipo_retencion) VALUES(?,?,?,?)";
+            $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha,$this->strCodigoRetencion]);
             return $request;
         }
         public function updateRetencion(int $intConsecutivo,string $strFecha,int $intTotal){
@@ -711,6 +713,11 @@
                     $request[$i]['is_checked'] = 0;
                 }
             }
+            return $request;
+        }
+        public function selectCodigoRetencion(){
+            $sql = "SELECT COALESCE(codigo,'') as codigo FROM tesoretenciones WHERE  estado = 'S' AND nomina ='1'";
+            $request = $this->select($sql)['codigo'];
             return $request;
         }
     }
