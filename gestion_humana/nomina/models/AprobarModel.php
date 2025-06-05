@@ -198,21 +198,32 @@
             $arrVariablesPara = $this->selectVariablesPara();
             $this->strLiquidacion = $strLiquidacion;
             foreach ($arrData as $det) {
-                if(isset($det['tipo_para'])){
-                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
-                    $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
-                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
-                    $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'])[0];
-                    $arrConcepto = [$arrDebito,$arrCredito];
 
-                }else if(isset($det['tipo_descuento']) && $det['tipo_descuento']!="DE"){
+                if(isset($det['cod_para'])){
+                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
+                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
+                    if(isset($det['tipo_para'])){
+                        $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
+                        $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
+                        $arrConcepto = [$arrDebito,$arrCredito];
+                    }else{
+                        $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
+                        $arrDebito = $arrCredito = $arrConcepto;
+                        $arrCredito['cuenta'] = $arrDebito['asociado_a'];
+                        $arrCredito['debito'] = "N";
+                        $arrCredito['credito'] = "S";
+                        $arrConcepto = [$arrDebito,$arrCredito];
+                    }
+                }
+                if(isset($det['tipo_descuento']) && $det['tipo_descuento']!="DE"){
                     $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
                     $arrConcepto[1] = array_values(array_filter(
                         getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])
                     ,function($e){
                         return $e['credito'] == "S";
                     }))[0];
-                }else{
+                }
+                if(!isset($det['cod_para'])){
                     $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
                     $arrDebito = $arrCredito = $arrConcepto;
                     $arrCredito['cuenta'] = $arrDebito['asociado_a'];
@@ -234,7 +245,7 @@
                         $det['detalle'] ?? '',
                         (isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
                         (isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
-                        1,
+       1,
                         $this->intVigencia,
                         4,
                         $this->strLiquidacion,
