@@ -1,14 +1,16 @@
 <?php
     class Views{
         private $viewFile;
-        function getView($controller,$view,$data=""){
+        function getView($controller,$view,$data="",$manual=false){
             $controller = get_class($controller);//Obtiene la clase del controlador
-			if($controller == "Home"){
+			if($manual){
 				$view = "Vistas/".$view.".php";
 			}else{
 				$view = $this->viewFile."/".$view.".php";
 			}
-
+            if(!file_exists($view)){
+                getError(1);
+            }
 			require_once $view;
         }
 		function setViewFile($viewFile){

@@ -1,5 +1,5 @@
 <?php
-    class TesoEgresoNomina extends Controllers{
+    class EgresoNomina extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -12,13 +12,13 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Menú";
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-menu",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-menu",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -28,17 +28,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearEmpleados"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-empleados-crear",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-empleados-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -48,17 +48,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearPlanilla"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
                 ];
                 $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-planilla-crear",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-planilla-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -68,17 +68,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarDescuentos"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarDescuentos"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearDescuentos"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarDescuentos"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearDescuentos"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarDescuentos"],
                 ];
                 $data['titulo_pagina'] = "Pago de descuentos egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-descuentos-crear",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-descuentos-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -90,21 +90,21 @@
                 $intTipoEgreso = $arrParams[0];
                 $intId = $arrParams[1];
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearEmpleados"],
                     "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/Tesoreria/Pagos/EgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarEmpleados"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "teso";
                 $data['consecutivo'] = $intId;
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-empleados-ver",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-empleados-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -116,21 +116,21 @@
                 $intTipoEgreso = $arrParams[0];
                 $intId = $arrParams[1];
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearPlanilla"],
                     "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/verEmpleados/$intTipoEgreso/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/Tesoreria/Pagos/EgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
                 ];
                 $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "teso";
                 $data['consecutivo'] = $intId;
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-planilla-ver",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-planilla-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -142,21 +142,21 @@
                 $intTipoEgreso = $arrParams[0];
                 $intId = $arrParams[1];
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearDescuentos"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearDescuentos"],
                     "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarDescuentos"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarDescuentos"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/verDescuentos/$intTipoEgreso/$intId"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/TesoEgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarDescuentos"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/verDescuentos/$intTipoEgreso/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/Tesoreria/Pagos/EgresoNomina/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarDescuentos"],
                 ];
                 $data['titulo_pagina'] = "Pago de descuentos egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "teso";
                 $data['consecutivo'] = $intId;
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-descuentos-ver",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-descuentos-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -165,18 +165,18 @@
         public function buscarEmpleados(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearEmpleados"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearEmpleados"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarEmpleados"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarEmpleados"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-empleados-buscar",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-empleados-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -185,18 +185,18 @@
         public function buscarPlanilla(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearPlanilla"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearPlanilla"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarPlanilla"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-planilla-buscar",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-planilla-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -205,18 +205,18 @@
         public function buscarDescuentos(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/crearDescuentos"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/crearDescuentos"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/buscarDescuentos"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarDescuentos"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/TesoEgresoNomina/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago de descuentos egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "teso";
-                $data['js'] = "teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-descuentos-buscar",$data);
+                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-descuentos-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -245,7 +245,7 @@
                 $data['modulo'] = "TESORERÍA";
                 $data['nombre_archivo'] =$strNombreArchivo.rand()*1000;
                 $data['data'] = $this->model->selectDatos($intId,$intTipoEgreso);
-                $this->view->getView($this,"teso-egreso-nomina-pdf-ver",$data);
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-pdf-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -269,7 +269,7 @@
                 $data['titulo_pagina'] = $strTitulo;
                 $data['modulo'] = "TESORERÍA";
                 $data['nombre_archivo'] =$strNombreArchivo.rand()*1000;
-                $this->view->getView($this,"teso-egreso-nomina-excel-buscar",$data);
+                $this->view->getView($this,"Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();

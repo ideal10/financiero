@@ -50,9 +50,9 @@ var app = new Vue({
                 detalle:[],
             },
             objRutas:{
-                1:base_url+"/TesoEgresoNomina/verEmpleados/1/",
-                2:base_url+"/TesoEgresoNomina/verPlanilla/2/",
-                3:base_url+"/TesoEgresoNomina/verDescuentos/3/",
+                1:base_url+"/Tesoreria/Pagos/EgresoNomina/verEmpleados/1/",
+                2:base_url+"/Tesoreria/Pagos/EgresoNomina/verPlanilla/2/",
+                3:base_url+"/Tesoreria/Pagos/EgresoNomina/verDescuentos/3/",
             },
             objBanco:{cuenta_banco:"",nombre:""},
             objTercero:{cedulanit:"",nombre:""},
@@ -117,7 +117,7 @@ var app = new Vue({
                     formData.append("total",app.intValorTotal);
                     formData.append("tipo_egreso",app.intTipoEgreso);
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/TesoEgresoNomina/setEgreso",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/setEgreso",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
@@ -152,7 +152,7 @@ var app = new Vue({
             formData.append("estado",this.strEstado);
             formData.append("liquidacion",this.strLiquidacion);
             this.isLoading = true;
-            const response = await fetch(base_url+"/TesoEgresoNomina/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -189,7 +189,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("codigo",codigo);
             formData.append("tipo_egreso",this.intTipoEgreso);
-            const response = await fetch(base_url+"/TesoEgresoNomina/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.objEgreso = objData.data;
@@ -278,7 +278,7 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",item.id_egreso);
-                    const response = await fetch(base_url+"/TesoEgresoNomina/setAnular",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/setAnular",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch(app.intPagina,"buscar");
@@ -304,7 +304,7 @@ var app = new Vue({
             window.location.href=this.objRutas[this.intTipoEgreso]+id;
         },
         exportData:function(){
-            let urlExport =base_url+"/TesoEgresoNomina/excel/"+this.intTipoEgreso;
+            let urlExport =base_url+"/Tesoreria/Pagos/EgresoNomina/excel/"+this.intTipoEgreso;
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";

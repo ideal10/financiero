@@ -1,5 +1,5 @@
 <?php
-    class TesoEgresoNominaModel extends Mysql {
+    class EgresoNominaModel extends Mysql {
         private $intInicio;
         private $intPaginas;
         private $intPaginaNow;
