@@ -201,25 +201,18 @@
                 if(isset($det['cod_para'])){
                     if(isset($det['tipo_para'])){
                         $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
-                        $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
                         $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
-                        $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", $det['sector'])[0];
-                        $arrConcepto = [$arrDebito,$arrCredito ?? null];
+                        $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
+                        $arrConcepto = [$arrDebito,$arrCredito];
                     }else{
-                        $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
                         $arrDebito = $arrCredito = $arrConcepto;
                         $arrCredito['cuenta'] = $arrDebito['asociado_a'];
                         $arrCredito['debito'] = "N";
                         $arrCredito['credito'] = "S";
                         $arrConcepto = [$arrDebito,$arrCredito];
                     }
-                    /*
-                    $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
-                    $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
-                    $filtered = array_values(array_filter( getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", $det['sector']), function($e) { return $e['credito'] == "S"; }));
-                    $arrConcepto[1] = !empty($filtered) ? $filtered[0] : null;*/
-
-
                 }else if(isset($det['tipo_descuento'])){
                     if($det['tipo_descuento']=="DE"){
                         $debito = array_values(array_filter(
@@ -261,9 +254,7 @@
                         $det['centro_costo'] ?? null,
                         $det['detalle'] ?? '',
                         (isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
-                        //$concepto['debito'] == "S" ? $det['total'] : 0,
                         (isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
-                        //$concepto['credito'] == "S" ? $det['total'] : 0,
                         1,
                         $this->intVigencia,
                         4,
