@@ -204,12 +204,12 @@
                         $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
                         $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
 
-                        if($det['tipo'] =="IN"){
-                            dep($codCredito."<>".$det['tipo']."<>".$det['centro_costo']."<>".$det['sector']);exit;
+                       /*  if($det['tipo'] =="IN"){
                             $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", "2511")[0];
-                        }else{
+                            dep($arrCredito);exit;
+                        }else{ */
                             $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", $det['sector'])[0];
-                        }
+                       // }
                         $arrConcepto = [$arrDebito,$arrCredito ?? null];
                     }else{
                         $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
