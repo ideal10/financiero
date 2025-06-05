@@ -93,7 +93,6 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe pagar al menos un tercero","warning");
                 return false;
             }
-            this.objNomina.detalle.liquidacion = arrData;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -105,6 +104,7 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    app.objNomina.detalle.liquidacion = arrData;
                     const formData = new FormData();
                     formData.append("banco",JSON.stringify(app.objBanco));
                     formData.append("nomina",JSON.stringify(app.objNomina));
