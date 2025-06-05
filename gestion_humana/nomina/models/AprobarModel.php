@@ -205,6 +205,7 @@
                         $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
 
                         if($det['tipo'] =="IN"){
+                            dep($codCredito."<>".$det['tipo']."<>".$det['centro_costo']."<>".$det['sector']);exit;
                             $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", "2511")[0];
                         }else{
                             $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "", $det['sector'])[0];
