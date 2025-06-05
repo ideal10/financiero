@@ -57,7 +57,7 @@
             AND cab.tipo_mov='201' AND det.fuente like '$this->strFuente%' AND cab.tercero like '$this->strTercero%'
             AND cab.id_egreso like '$this->intEgreso%'
             GROUP BY cab.id_egreso, cab.banco, det.cuentap, det.fuente, det.medio_pago, det.codigo_vigenciag,
-            det.bpim,det.indicador_producto
+            det.bpim,det.indicador_producto, det.productoservicio
             ORDER BY cab.id_egreso DESC";
             $request = $this->select_all($sql);
             return $request;
