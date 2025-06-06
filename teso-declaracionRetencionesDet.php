@@ -107,7 +107,7 @@
                                             </select>
                                             <select class="w-50" v-model="selectRetenciones">
                                                 <option value="">Todos</option>
-                                                <option v-for="(data,index) in arrDataCopy" :key="index" :value="data.codigo">{{data.sigla+"-"+data.codigo+"-"+data.nombre}}</option>
+                                                <option v-for="(data,index) in arrDataCopy" :key="index" :value="data.sigla+'-'+data.codigo">{{data.sigla+"-"+data.codigo+"-"+data.nombre}}</option>
                                             </select>
                                             <button type="button" @click="add" class="btn btn-primary">Actualizar</button>
                                         </div>
