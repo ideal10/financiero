@@ -2,9 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    /*ini_set('display_errors', '1');
+    ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
+    error_reporting(E_ERROR);
     class AprobarModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
@@ -112,6 +112,10 @@
                     vap.gastoscomerc as comercial,
                     det.cc as centro_costo,
                     det.indicador_producto,
+                    det.tercero_eps,
+                    det.tercero_arl,
+                    det.tercero_afp,
+                    det.tercero_fondo,
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                     THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                     ELSE t.razonsocial END AS nombre
@@ -256,7 +260,7 @@
                     $data = [
                         "4 ".$this->strLiquidacion,
                         $concepto['cuenta'],
-                        $det['documento'] ?? null,
+                        (isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
                         $det['centro_costo'] ?? null,
                         $det['detalle'] ?? '',
                         (isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
@@ -478,7 +482,7 @@
             return $this->select($sql);
         }
         public function selectCuentaRetencion($codigo){
-            $sql = "SELECT T2.conceptoingreso as codigo FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
+            $sql = "SELECT T2.conceptoingreso as codigo FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$codigo' AND T1.nomina = '1'";
             $request = $this->select($sql)['codigo'];
             return $request;
         }
