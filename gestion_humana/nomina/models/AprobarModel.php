@@ -216,8 +216,13 @@
                     }
                 }
                 if(isset($det['tipo_descuento'])){
+
                     if($det['tipo_descuento']=="DE"){
-                        $debito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
+                        $debito = array_values(array_filter(
+                            getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                        ,function($e){
+                            return $e['credito'] == "S";
+                        }))[0];
                         $debito['debito'] = "S";
                         $debito['credito'] ="N";
                         $arrConcepto[0] = $debito;
