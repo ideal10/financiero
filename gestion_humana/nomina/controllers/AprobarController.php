@@ -342,20 +342,22 @@
                     $tipoRetencion = $this->selectCuentaRetencion($tipoRetencion);
                     $documento = $arrConfigBasica['nit'] != "" && $arrConfigBasica['nit'] !="0" ? $arrConfigBasica['nit'] : $det['documento'];
                 }
-                array_push($arrData,[
-                        "centro_costo"=>$det['centro_costo'],
-                        "documento"=>$det['documento'],
-                        "total"=>$desc['valor'],
-                        "tipo"=>$det['tipo'],
-                        "cod_pago"=>$det['cod_pago'],
-                        "detalle"=>$desc['descripcion']." mes de ".$strMes,
-                        "sector"=>"",
-                        "tipo_descuento"=>$desc['tipo_descuento'],
-                        "tipo_retencion"=>$tipoRetencion,
-                        "cuenta"=>$cuenta,
-                        "entidad"=>$documento,
-                    ]
-                );
+                if($desc['valor'] > 0){
+                    array_push($arrData,[
+                            "centro_costo"=>$det['centro_costo'],
+                            "documento"=>$det['documento'],
+                            "total"=>$desc['valor'],
+                            "tipo"=>$det['tipo'],
+                            "cod_pago"=>$det['cod_pago'],
+                            "detalle"=>$desc['descripcion']." mes de ".$strMes,
+                            "sector"=>"",
+                            "tipo_descuento"=>$desc['tipo_descuento'],
+                            "tipo_retencion"=>$tipoRetencion,
+                            "cuenta"=>$cuenta,
+                            "entidad"=>$documento,
+                        ]
+                    );
+                }
             }
             return $arrData;
         }
