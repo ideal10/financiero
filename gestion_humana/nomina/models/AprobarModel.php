@@ -215,15 +215,24 @@
                         $arrConcepto = [$arrDebito,$arrCredito];
                     }
                 }
-                if(isset($det['tipo_descuento']) && $det['tipo_descuento']!="DE"){
-                    $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
-                    $arrConcepto[1] = array_values(array_filter(
-                        getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])
-                    ,function($e){
-                        return $e['credito'] == "S";
-                    }))[0];
+                if(isset($det['tipo_descuento'])){
+                    if($det['tipo_descuento']=="DE"){
+                        $debito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
+                        $debito['debito'] = "S";
+                        $debito['credito'] ="N";
+                        $arrConcepto[0] = $debito;
+                        $arrConcepto[1]['credito'] = "S";
+                        $arrConcepto[1]['cuenta'] = $det['cuenta'];
+                    }else{
+                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[1] = array_values(array_filter(
+                            getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'],"",$det['sector'])
+                        ,function($e){
+                            return $e['credito'] == "S";
+                        }))[0];
+                    }
                 }
-                if(!isset($det['cod_para'])){
+                if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
                     $arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
                     $arrDebito = $arrCredito = $arrConcepto;
                     $arrCredito['cuenta'] = $arrDebito['asociado_a'];
@@ -245,7 +254,7 @@
                         $det['detalle'] ?? '',
                         (isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
                         (isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
-       1,
+                        1,
                         $this->intVigencia,
                         4,
                         $this->strLiquidacion,
@@ -353,7 +362,7 @@
             if(empty($request)){
                 $sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
                 $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
-                $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
+                $this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion");
                 $this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
                 $request = $this->update($sql,['N']);
                 $return = $request;
