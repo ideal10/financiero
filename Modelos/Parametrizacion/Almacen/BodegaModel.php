@@ -1,5 +1,5 @@
 <?php
-    class InveBodegaModel extends Mysql {
+    class BodegaModel extends Mysql {
         function __construct(){
             parent::__construct();
         }

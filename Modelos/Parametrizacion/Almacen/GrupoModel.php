@@ -1,5 +1,5 @@
 <?php
-    class InveGrupoModel extends Mysql {
+    class GrupoModel extends Mysql {
         function __construct(){
             parent::__construct();
         }

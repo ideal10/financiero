@@ -4,9 +4,12 @@ var app = new Vue({
         return {
             isLoading:false,
             intConsecutivo: 0,
+            intCodigo: '',
             txtNombre: '',
-            txtSelectCc: '',
-            arrCentroCostos: [],
+            arrConceptoEntrada: [],
+            txtSelectConceptoEntrada: '',
+            arrConceptoSalida: [],
+            txtSelectConceptoSalida: '',
             arrConsecutivos: [],
             arrData: [], arrDataCopy: [],
             txtSearch: '',
@@ -25,10 +28,12 @@ var app = new Vue({
     methods: {
         async getInitialData() {
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveBodega/getInitialData");
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/getInitialData");
             const objData = await response.json();
+            this.intCodigo = objData.codigo;
+            this.arrConceptoEntrada = objData.conceptos_entrada;
+            this.arrConceptoSalida = objData.conceptos_salida;
             this.isLoading = false;
-            this.arrCentroCostos = objData.centroCostos;
         },
 
         async getEdit() {
@@ -36,14 +41,16 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("id",id);
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveBodega/getEdit",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if (objData.status) {
                 await this.getInitialData();
                 this.intConsecutivo = objData.data.id;
+                this.intCodigo = objData.data.codigo;
                 this.txtNombre = objData.data.nombre;
-                this.txtSelectCc = objData.data.cc_id;
+                this.txtSelectConceptoEntrada = objData.data.concepto_entrada;
+                this.txtSelectConceptoSalida = objData.data.concepto_salida;
                 this.arrConsecutivos = objData.consecutivos;
             } else {
                 Swal.fire(objData.msg,"","warning");
@@ -51,8 +58,8 @@ var app = new Vue({
         },
 
         async getSearch() {
-            // this.isLoading = false;
-            const response = await fetch(base_url+"/InveBodega/getSearch");
+            this.isLoading = false;
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/getSearch");
             const objData = await response.json();
             this.arrData = this.arrDataCopy = objData.arr_data;
             this.isLoading = false;
@@ -60,18 +67,18 @@ var app = new Vue({
 
         async arrayFilter() {
             search = this.txtSearch.toLowerCase();
-            this.arrData = [...this.arrDataCopy.filter(e=>e.nombre.toLowerCase().includes(search) || e.id.toLowerCase().includes(search))];
+            this.arrData = [...this.arrDataCopy.filter(e=>e.nombre.toLowerCase().includes(search) || e.codigo.toLowerCase().includes(search))];
         },
 
         //Create, update, delate
         async save () {
-            if (this.txtNombre == "") {
-                Swal.fire("Atención!","El nombre de bodega no puede estar vacio","warning");
+            if (this.intCodigo == "" || this.txtNombre == "") {
+                Swal.fire("Atención!","El codigo y nombre no pueden estar vacios","warning");
                 return false;
             }
 
-            if (this.txtSelectCc == "") {
-                Swal.fire("Atención!","Debe seleccionar un centro de costos","warning");
+            if (this.txtSelectConceptoEntrada == "" || this.txtSelectConceptoSalida == "") {
+                Swal.fire("Atención!","Debe seleccionar un concepto contable de entrada y salida","warning");
                 return false;
             }
 
@@ -87,11 +94,12 @@ var app = new Vue({
             }).then(async function(result) {
                 if(result.isConfirmed) {
                     const formData = new FormData();
+                    formData.append("codigo", app.intCodigo);
                     formData.append("nombre", app.txtNombre);
-                    formData.append("centro_costo", app.txtSelectCc);
-
+                    formData.append("concepto_entrada", app.txtSelectConceptoEntrada);
+                    formData.append("concepto_salida", app.txtSelectConceptoSalida);
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveBodega/saveBodega",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/saveGrupo",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -99,7 +107,7 @@ var app = new Vue({
                         Swal.fire(objData.msg,"","success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/InveBodega/ver/'+objData.id;
+                                window.location.href=base_url+'/Parametrizacion/Almacen/Grupo/ver/'+objData.id;
                             },1500);
                         }
                     }
@@ -111,18 +119,13 @@ var app = new Vue({
         },
     
         async update () {
-            if (this.intConsecutivo == "") {
-                Swal.fire("Atención!","No se encuentra código de bodega","warning");
-                return false;
-            }
-            
-            if (this.txtNombre == "") {
-                Swal.fire("Atención!","El nombre de bodega no puede estar vacio","warning");
+            if (this.intCodigo == "" || this.txtNombre == "") {
+                Swal.fire("Atención!","El codigo y nombre no pueden estar vacios","warning");
                 return false;
             }
 
-            if (this.txtSelectCc == "") {
-                Swal.fire("Atención!","Debe seleccionar un centro de costos","warning");
+            if (this.txtSelectConceptoEntrada == "" || this.txtSelectConceptoSalida == "") {
+                Swal.fire("Atención!","Debe seleccionar un concepto contable de entrada y salida","warning");
                 return false;
             }
 
@@ -138,11 +141,13 @@ var app = new Vue({
             }).then(async function(result) {
                 if(result.isConfirmed) {
                     const formData = new FormData();
-                    formData.append("codigo", app.intConsecutivo);
+                    formData.append("id", app.intConsecutivo);
+                    formData.append("codigo", app.intCodigo);
                     formData.append("nombre", app.txtNombre);
-                    formData.append("centro_costo", app.txtSelectCc);
+                    formData.append("concepto_entrada", app.txtSelectConceptoEntrada);
+                    formData.append("concepto_salida", app.txtSelectConceptoSalida);
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveBodega/updateBodega",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/updateGrupo",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -156,8 +161,35 @@ var app = new Vue({
             });
         },
 
-        delate() {
-            Swal.fire("Se hara hasta que esten listos los kardex","","info");
+        delate(item, index) {
+            Swal.fire({
+                title:"¿Estás segur@ de eliminar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, eliminar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const formData = new FormData();
+                    formData.append("id", item.id);
+                    formData.append("codigo", item.codigo);
+                    app.isLoading = true;
+                    const response = await fetch(base_url+"/Parametrizacion/Almacen/Grupo/deleteGrupo",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+
+                    if (objData.status) {
+                        Swal.fire(objData.msg,"","success");
+                        app.getSearch();
+                    }
+                    else {
+                        Swal.fire(objData.msg,"","warning");
+                    }
+                }
+            });
         },
 
         //formatos
@@ -169,7 +201,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/InveBodega/ver/"+id;
+            window.location.href=base_url+"/Parametrizacion/Almacen/Grupo/ver/"+id;
         },
     },
 })
