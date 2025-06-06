@@ -1,5 +1,5 @@
 <?php
-    class InveUnidadModel extends Mysql {
+    class UnidadModel extends Mysql {
         function __construct(){
             parent::__construct();
         }

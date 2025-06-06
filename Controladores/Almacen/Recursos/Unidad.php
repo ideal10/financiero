@@ -1,5 +1,5 @@
 <?php
-    class InveUnidad extends Controllers{
+    class Unidad extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -14,17 +14,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveUnidad/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveUnidad/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/InveUnidad/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
                 ];
                 $data['titulo_pagina'] = "Unidad de medida";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "inve";
-                $data['js'] = "inve_unidad.js";
-                $this->view->getView($this,"inve-unidad-crear",$data);
+                $data['js'] = "/Almacen/Recursos/unidad.js";
+                $this->view->getView($this,"Almacen/Recursos/Unidad/unidad-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -33,21 +33,21 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveUnidad/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveUnidad/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
                     "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveUnidad/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/InveUnidad/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
                 ];
                 $data['titulo_pagina'] = "Unidad de medida";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "inve";
                 $data['consecutivo'] = $params;
-                $data['js'] = "inve_unidad.js";
-                $this->view->getView($this,"inve-unidad-ver",$data);
+                $data['js'] = "/Almacen/Recursos/unidad.js";
+                $this->view->getView($this,"Almacen/Recursos/Unidad/unidad-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -56,9 +56,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveUnidad/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveUnidad/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
@@ -66,8 +66,8 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "inve";
-                $data['js'] = "inve_unidad.js";
-                $this->view->getView($this,"inve-unidad-buscar",$data);
+                $data['js'] = "/Almacen/Recursos/unidad.js";
+                $this->view->getView($this,"Almacen/Recursos/Unidad/unidad-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();

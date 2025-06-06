@@ -48,7 +48,7 @@ var app = new Vue({
                     formData.append("sigla", app.txtSigla);
 
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveUnidad/saveUnidad",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Almacen/Recursos/Unidad/saveUnidad",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -56,7 +56,7 @@ var app = new Vue({
                         Swal.fire(objData.msg,"","success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/InveUnidad/ver/'+objData.id;
+                                window.location.href=base_url+'/Almacen/Recursos/Unidad/ver/'+objData.id;
                             },1500);
                         }
                     }
@@ -73,7 +73,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("id",id);
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveUnidad/getView",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Almacen/Recursos/Unidad/getView",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if (objData.status) {
@@ -109,7 +109,7 @@ var app = new Vue({
                     formData.append("sigla", app.txtSigla);
                     
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveUnidad/updateUnidad",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Almacen/Recursos/Unidad/updateUnidad",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -127,7 +127,7 @@ var app = new Vue({
         async getSearch() {
             let formData = new FormData();
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveUnidad/getSearch",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Almacen/Recursos/Unidad/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrData = this.arrDataCopy = objData.data;
             this.isLoading = false;
@@ -149,7 +149,7 @@ var app = new Vue({
                     formData.append("id", item.id);
                     
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveUnidad/delUnidad",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Almacen/Recursos/Unidad/delUnidad",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -174,7 +174,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/InveUnidad/ver/"+id;
+            window.location.href=base_url+"/Almacen/Recursos/Unidad/ver/"+id;
         },
 
         async arrayFilter() {
