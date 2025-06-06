@@ -2,9 +2,9 @@
 <div class="bg">
     <div class="overflow-auto" style="height:70vh">
         <ol class="list-group w-50" >
-            <li @click="window.location.href='<?=URL?>/Tesoreria/Pagos/EgresoNomina/crearEmpleados'">Pago de empleados</li>
-            <li @click="window.location.href='<?=URL?>/Tesoreria/Pagos/EgresoNomina/crearPlanilla'">Pago de planilla</li>
-            <li @click="window.location.href='<?=URL?>/Tesoreria/Pagos/EgresoNomina/crearDescuentos'">Pago de descuentos</li>
+            <li @click="window.location.href='<?=URL?>/tesoreria/pagos/nomina/empleados/crear'">Pago de empleados</li>
+            <li @click="window.location.href='<?=URL?>/tesoreria/pagos/nomina/planilla/crear'">Pago de planilla</li>
+            <li @click="window.location.href='<?=URL?>/tesoreria/pagos/nomina/descuentos/crear'">Pago de descuentos</li>
         </ol>
     </div>
 </div>
