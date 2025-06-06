@@ -122,7 +122,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/ver/$intTipoEgreso/$intId"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/pagos/nomina/planilla/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/Tesoreria/Pagos/EgresoNomina/buscarPlanilla"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/buscar"],
                 ];
                 $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -169,7 +169,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/empleados/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/empleados/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -189,7 +189,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago de planilla egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -209,7 +209,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/descuentos/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/descuentos/menu"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Pago de descuentos egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
