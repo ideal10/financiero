@@ -55,6 +55,7 @@ var app = new Vue({
         },
         add:function(){
             const vueContext = this;
+            const arrSelectRet = this.selectRetenciones.split("-");
             if(this.selectRetenciones == ""){
                 this.arrRetenciones = [...this.arrDataCopy];
             }else{
@@ -62,19 +63,19 @@ var app = new Vue({
                     let flag = true;
                     for (let i = 0; i < vueContext.arrRetenciones.length; i++) {
                         const element = this.arrRetenciones[i];
-                        if(element.codigo == this.selectRetenciones){
+                        if(element.codigo == arrSelectRet[0] && element.sigla == arrSelectRet[1]){
                             flag = false;
                             break;
                         }
                     }
                     if(flag){
                         this.arrRetenciones.push(
-                            vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                            vueContext.arrDataCopy.filter(e=>e.codigo == arrSelectRet[1] && e.sigla == arrSelectRet[0])[0]
                         );
                     }
                 }else{
                     this.arrRetenciones.push(
-                        vueContext.arrDataCopy.filter(e=>e.codigo == vueContext.selectRetenciones)[0]
+                        vueContext.arrDataCopy.filter(e=>e.codigo == arrSelectRet[1] && e.sigla == arrSelectRet[0])[0]
                     );
                 }
             }
