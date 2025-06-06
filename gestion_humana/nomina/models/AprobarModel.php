@@ -236,6 +236,7 @@
                         $arrConcepto[1]['cuenta'] = $det['cuenta'];
                     }else{
                         $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
                         $arrConcepto[1] = array_values(array_filter(
                             getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'],"",$det['sector'])
                         ,function($e){
