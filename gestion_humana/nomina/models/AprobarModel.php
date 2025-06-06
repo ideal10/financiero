@@ -203,9 +203,11 @@
                     $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
                     $codCredito = $det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F" ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
                     if(isset($det['tipo_para'])){
-                        $arrDebito = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
-                        $arrCredito = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
-                        $arrConcepto = [$arrDebito,$arrCredito];
+                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[1] = array_values(array_filter(
+                            getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                        ,function($e){return $e['credito'] == "S";}))[0];
+                        $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
                     }else{
                         $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
                         $arrDebito = $arrCredito = $arrConcepto;
