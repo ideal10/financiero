@@ -1,5 +1,5 @@
 <?php
-    class InveBodega extends Controllers{
+    class Grupo extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -15,17 +15,17 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/InveBodega/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveGrupo/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                 ];
-                $data['titulo_pagina'] = "Bodegas";
+                $data['titulo_pagina'] = "Grupos";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "para";
-                $data['js'] = "inve_bodega.js";
-                $this->view->getView($this,"inve-bodega-crear",$data);
+                $data['js'] = "/Parametrizacion/Almacen/grupo.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/Grupo/grupo-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -34,20 +34,21 @@
         public function ver($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/InveBodega/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                 ];
-                $data['titulo_pagina'] = "Bodegas";
+                $data['titulo_pagina'] = "Grupos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
                 $data['consecutivo'] = $params;
-                $data['js'] = "inve_bodega.js";
-                $this->view->getView($this,"inve-bodega-ver",$data);
+                $data['js'] = "/Parametrizacion/Almacen/grupo.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/Grupo/grupo-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -56,18 +57,18 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveBodega/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveBodega/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
-                $data['titulo_pagina'] = "Bodegas";
+                $data['titulo_pagina'] = "Grupos";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
-                $data['js'] = "inve_bodega.js";
-                $this->view->getView($this,"inve-bodega-buscar",$data);
+                $data['js'] = "/Parametrizacion/Almacen/grupo.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/Grupo/grupo-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -78,8 +79,12 @@
 
         public function getInitialData() {
             if(!empty($_SESSION)){
+                $codigo = searchConsec('alm_grupo', 'codigo');
+                $codigo = $codigo == 1 ? 1000 : $codigo;
                 $arrResponse = array(
-                   "centroCostos" => $this->model->selectAllCentroCostos(),
+                    "codigo" => $codigo,
+                    "conceptos_entrada" => $this->model->selectAllConceptosContables(5, "AE"),
+                    "conceptos_salida" => $this->model->selectAllConceptosContables(5, "AT"),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -90,13 +95,13 @@
             if(!empty($_SESSION)){
                 if ($_POST) {
                     $id = $_POST["id"];
-                    $request = $this->model->selectBodegaEdit($id);
+                    $request = $this->model->selectGrupoEdit($id);
 
                     if (!empty($request)) {
                         $arrResponse = array(
                             "status" => true,
                             "data" => $request,
-                            "consecutivos" => getConsecutivos('alm_bodega', 'id')
+                            "consecutivos" => getConsecutivos('alm_grupo', 'id')
                         );
                     } else {
                         $arrResponse = array("status"=>false,"msg"=>"Información no encontrada");
@@ -111,26 +116,27 @@
         public function getSearch() {
             if(!empty($_SESSION)){
                 $arrResponse = array(
-                   "arr_data" => $this->model->selectAllBodegas(),
+                   "arr_data" => $this->model->selectAllGrupo(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
 
-        public function saveBodega() {
+        public function saveGrupo() {
             if(!empty($_SESSION)){
                 if($_POST){
                     $params = [
-                        "id" => searchConsec('alm_bodega', 'id'),
+                        "codigo" => (int) $_POST["codigo"],
                         "nombre" => strClean(replaceChar($_POST["nombre"])),
-                        "cc_id" => $_POST["centro_costo"]
+                        "concepto_entrada" => $_POST["concepto_entrada"],
+                        "concepto_salida" => $_POST["concepto_salida"],
                     ];
 
-                    $request = $this->model->insertBodega($params);
+                    $request = $this->model->insertGrupo($params);
 
                     if ($request > 0) {
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$params["id"]);
+                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request);
                     } else {
                         $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
                     }
@@ -141,21 +147,45 @@
             die();
         }
 
-        public function updateBodega() {
+        public function updateGrupo() {
             if(!empty($_SESSION)){
                 if($_POST){
                     $params = [
-                        "id" => $_POST["codigo"],
+                        "id" => (int) $_POST["id"],
+                        "codigo" => (int) $_POST["codigo"],
                         "nombre" => strClean(replaceChar($_POST["nombre"])),
-                        "cc_id" => $_POST["centro_costo"]
+                        "concepto_entrada" => $_POST["concepto_entrada"],
+                        "concepto_salida" => $_POST["concepto_salida"]
                     ];
 
-                    $request = $this->model->updateBodega($params);
+                    $request = $this->model->updateGrupo($params);
 
                     if ($request) {
                         $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
                     } else {
                         $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al actualizar");
+                    }
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function deleteGrupo() {
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $id = (int) $_POST["id"];
+                    $grupo = (int) $_POST["grupo"];
+
+                    if ($this->model->existGrupo($grupo) == false) {
+                        if ($this->model->deleteGrupo($id) == "ok") {
+                            $arrResponse = array("status"=>true,"msg"=>"Grupo ha sido eliminado");
+                        } else {
+                            $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al eliminar");
+                        }
+                    } else {
+                        $arrResponse = array("status"=>false,"msg"=>"Ya existen articulos creados con este grupo");    
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

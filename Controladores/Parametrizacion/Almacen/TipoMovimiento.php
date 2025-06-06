@@ -1,5 +1,5 @@
 <?php
-    class InveTipoMovimiento extends Controllers{
+    class TipoMovimiento extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -10,22 +10,21 @@
         }
 
         //VISTAS
-     
         public function crear(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                 ];
                 $data['titulo_pagina'] = "Tipo movimientos";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "para";
-                $data['js'] = "inve_tipo_movimiento.js";
-                $this->view->getView($this,"inve-tipo-movimiento-crear",$data);
+                $data['js'] = "/Parametrizacion/Almacen/tipo_movimiento.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/TipoMovimiento/tipo-movimiento-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -34,21 +33,21 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                 ];
                 $data['titulo_pagina'] = "Tipo movimiento";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
                 $data['consecutivo'] = $params;
-                $data['js'] = "inve_tipo_movimiento.js";
-                $this->view->getView($this,"inve-tipo-movimiento-ver",$data);
+                $data['js'] = "/Parametrizacion/Almacen/tipo_movimiento.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/TipoMovimiento/tipo-movimiento-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -57,9 +56,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/InveTipoMovimiento/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveTipoMovimiento/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/TipoMovimiento/buscar"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
@@ -67,8 +66,8 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
-                $data['js'] = "inve_tipo_movimiento.js";
-                $this->view->getView($this,"inve-tipo-movimiento-buscar",$data);
+                $data['js'] = "/Parametrizacion/Almacen/tipo_movimiento.js";
+                $this->view->getView($this,"Parametrizacion/Almacen/TipoMovimiento/tipo-movimiento-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();

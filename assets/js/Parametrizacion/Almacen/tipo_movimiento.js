@@ -31,7 +31,7 @@ var app = new Vue({
     methods: {
         async getInitialData() {
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveTipoMovimiento/getInitialData");
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/getInitialData");
             const objData = await response.json();
             this.arrTipoComprobantes = objData.tipo_comprobantes;
             this.arrTipoComprobantesRev = objData.tipo_comprobantes_rev;
@@ -43,7 +43,7 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("id",id);
             this.isLoading = true;
-            const response = await fetch(base_url+"/InveTipoMovimiento/getView",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/getView",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if (objData.status) {
@@ -63,7 +63,7 @@ var app = new Vue({
 
         async getSearch() {
             this.isLoading = false;
-            const response = await fetch(base_url+"/InveTipoMovimiento/getSearch");
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/getSearch");
             const objData = await response.json();
             this.arrData = this.arrDataCopy = objData.arr_data;
             this.isLoading = false;
@@ -77,7 +77,7 @@ var app = new Vue({
 
             let formData = new FormData();
             formData.append("tipo_movimiento",this.selectTipoMovimiento);
-            const response = await fetch(base_url+"/InveTipoMovimiento/getCodigo",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/getCodigo",{method:"POST",body:formData});
             const objData = await response.json();
             this.intCodigo = objData.codigo;
             this.intCodigoRev = objData.codigo_rev;
@@ -143,7 +143,7 @@ var app = new Vue({
                     formData.append("nombre_rev", app.txtNombreRev);
                     formData.append("tipo_comprobante_rev", app.selectTipoComprobanteRev);
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveTipoMovimiento/saveMovimiento",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/saveMovimiento",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -151,7 +151,7 @@ var app = new Vue({
                         Swal.fire(objData.msg,"","success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/InveTipoMovimiento/ver/'+objData.id;
+                                window.location.href=base_url+'/Parametrizacion/Almacen/TipoMovimiento/ver/'+objData.id;
                             },1500);
                         }
                     }
@@ -197,7 +197,7 @@ var app = new Vue({
                     formData.append("nombre_rev", app.txtNombreRev);
                     formData.append("tipo_comprobante_rev", app.selectTipoComprobanteRev);
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/InveTipoMovimiento/updateMovimiento",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Almacen/TipoMovimiento/updateMovimiento",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
 
@@ -224,7 +224,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+"/InveGrupo/ver/"+id;
+            window.location.href=base_url+"/Parametrizacion/Almacen/TipoMovimiento/ver/"+id;
         },
     },
 })

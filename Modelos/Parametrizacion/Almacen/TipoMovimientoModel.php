@@ -1,5 +1,5 @@
 <?php
-    class InveTipoMovimientoModel extends Mysql {
+    class TipoMovimientoModel extends Mysql {
         function __construct(){
             parent::__construct();
         }
