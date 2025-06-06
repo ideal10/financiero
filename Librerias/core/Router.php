@@ -88,6 +88,7 @@
             }
             $arrRouteContent = $this->arrRoutes[$strName];
             if(empty($arrRouteContent)){
+                $arrUrl = explode("/",$this->strUrl);
                 $controllerFile = "Controladores/";
                 $controller = "";
                 $method="";
