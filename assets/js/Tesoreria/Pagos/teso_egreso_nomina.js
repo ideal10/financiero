@@ -167,16 +167,8 @@ var app = new Vue({
                     liquidacion:[],
                     neto:[],
                 }};
-                if(app.objNomina.detalle.liquidacion.length == 0){
-                    if(this.intTipoEgreso == 3){
-                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 2){
-                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 1){
-                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
-                    }
-                }
-                this.getTotales();
+                this.objNomina['detalle'] = {liquidacion:[],mes:""}
+                this.getNominaDetalle();
             }else if(tipoBusqueda == "bancos" && inputBusqueda != ""){
                 this.objBanco = this.arrData.length > 0 ? this.arrData[0] : {cuenta_banco:"",nombre:""};
             }else if(tipoBusqueda == "terceros" && inputBusqueda != ""){
@@ -209,20 +201,12 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
-        selectItem:function ({...data},type=""){
+        selectItem: function ({...data},type=""){
             if(type=="nominas"){
-                this.objNomina = data;
-                if(app.objNomina.detalle.liquidacion.length == 0){
-                    if(this.intTipoEgreso == 3){
-                        Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 2){
-                        Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
-                    }else if(this.intTipoEgreso == 1){
-                        Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
-                    }
-                }
                 this.isModalNominasAprobadas = false;
-                this.getTotales();
+                this.objNomina = data;
+                this.objNomina['detalle'] = {liquidacion:[],mes:""}
+                this.getNominaDetalle();
             }else if(type=="bancos"){
                 this.objBanco = data;
                 this.isModalCuentasBancarias = false;
@@ -230,6 +214,26 @@ var app = new Vue({
                 this.objTercero = data;
                 this.isModalTercero = false;
             }
+        },
+        getNominaDetalle:async function(){
+            const formData = new FormData();
+            formData.append("id",this.objNomina.id);
+            formData.append("tipo",this.intTipoEgreso);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/getLiquidacion",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.objNomina.detalle = objData;
+            if(app.objNomina.detalle.liquidacion.length == 0){
+                if(this.intTipoEgreso == 3){
+                    Swal.fire("Atención!","Todos los descuentos ya tienen egreso","warning");
+                }else if(this.intTipoEgreso == 2){
+                    Swal.fire("Atención!","Todos los parafiscales ya tienen egreso","warning");
+                }else if(this.intTipoEgreso == 1){
+                    Swal.fire("Atención!","Todos los pagos ya tienen egreso","warning");
+                }
+            }
+            this.getTotales();
         },
         formatMoney:function(valor){
             valor = new String(valor);

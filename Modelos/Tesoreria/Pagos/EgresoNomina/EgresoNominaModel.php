@@ -63,6 +63,7 @@
                     "S",
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
+                setComprobanteCab($this->intIdEgreso,$strFecha,$this->strConcepto,$this->intValorTotal,17);
                 //Guardo detalle del egreso
                 foreach ($arrDet as $det) {
                     $arrPtto = $det['presupuesto'];
@@ -286,6 +287,18 @@
                 }
                 $request['detalle'] = $arrDetalle;
             }
+            return $request;
+        }
+        public function selectNomina(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT id_aprob as id,
+            id_nom as nomina,
+            id_cdp as cdp,
+            id_rp as rp,
+            id_solicitud as solicitud,
+            vigencia
+            FROM humnomina_aprobado WHERE id_aprob = $this->intConsecutivo";
+            $request = $this->select($sql);
             return $request;
         }
         public function selectNominaCdpDet(int $intIdCdp,int $intVigencia){

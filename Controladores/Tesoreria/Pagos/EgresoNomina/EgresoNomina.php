@@ -298,12 +298,7 @@
                         $intValorTotal = intval($_POST['total']);
                         $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                         if($request > 0){
-                            $requestComp = setComprobanteCab($request,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
-                            if($requestComp > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar en contabilidad.");
-                            }
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                         }
@@ -330,18 +325,15 @@
                     if($strTipo == "buscar"){
                         $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "nominas"){
-                        $arrConfig = configBasica();
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
                         $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
-                        $arrData = $request['data'];
-                        $total = count($arrData);
+                        /*$total = count($arrData);
                         for ($i=0; $i < $total ; $i++) {
                             $arrData[$i]['detalle']['liquidacion'] = [];
                             $arrDetalle = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
                             if(!empty($arrDetalle['liquidacion'])){ $arrData[$i]['detalle'] = $arrDetalle; }
                         }
-                        $arrData = array_values(array_filter($arrData,function($e){return !empty($e['detalle']['liquidacion']);}));
-                        $request['data'] = $arrData;
+                        $arrData = array_values(array_filter($arrData,function($e){return !empty($e['detalle']['liquidacion']);}));*/
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "terceros"){
@@ -372,11 +364,16 @@
             }
             die();
         }
-        public function getLiquidacion(array $arrNomina,int $intTipoEgreso,array $arrConfig){
+        public function getLiquidacion(){
+            $intIdNomina = intval($_POST['id']);
+            $intTipoEgreso = intval($_POST['tipo']);
+            $arrConfig = configBasica();
+            $arrNomina = $this->model->selectNomina($intIdNomina);
             $intIdAprobado = $arrNomina['id'];
             $intId = $arrNomina['nomina'];
             $intIdCdp = $arrNomina['cdp'];
             $intVigencia = $arrNomina['vigencia'];
+
             $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intVigencia);
             $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
             $strFecha = $request['vigencia']."-".$strMes;
@@ -564,10 +561,8 @@
                     }
                 }
             }
-            return array(
-                "liquidacion"=>$arrLiquidacion,
-                "mes"=>$request['mes'],
-            );
+            $arrResponse = array( "liquidacion"=>$arrLiquidacion, "mes"=>$request['mes']);
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         public function setAnular(){
             if(!empty($_SESSION)){
