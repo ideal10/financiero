@@ -176,7 +176,7 @@
                             $sql_acuerdos = "SELECT * FROM srvacuerdos_pago WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
                             $row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
 
-                            $sql_anticipos = "SELECT * FROM srvrecaudo_anticipo WHERE estado = 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
+                            $sql_anticipos = "SELECT * FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
                             $row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
                         }
 
