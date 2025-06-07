@@ -324,6 +324,7 @@
 								<input type='hidden' name='fechaE[]' value='".$row[1]."' />
 								<input type='hidden' name='valorE[]' value='".$row[6]."' />
 								<input type='hidden' name='nomContribuyenteE[]' value='$tr' />							
+								<input type='hidden' name='contribuyenteE[]' value='".$row[5]."' />							
 								";
 								
 								if ($row[7]=='S')
@@ -348,7 +349,7 @@
 									<td>$row[3]</td>
 									<td>$row[1]</td>
 									<td>$row[6]</td>
-									<td>$tr</td>";
+									<td>$row[5] - $tr</td>";
 									if ($row[7]=='S')
 										echo "<td >
 											<center><img src='imagenes/confirm.png'></center>
