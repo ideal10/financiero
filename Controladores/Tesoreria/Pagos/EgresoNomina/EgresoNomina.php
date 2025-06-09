@@ -400,7 +400,6 @@
                             $det['selected'] = 1;
                             $det['type']="det";
                             //Salud empleado
-    
                             if($det['valor_salud_empleado'] > 0){
                                 $det['nombre_entidad'] = $det['nombre_eps'];
                                 $det['documento_entidad'] = $det['tercero_eps'];
@@ -409,7 +408,7 @@
                                 $det['valor_neto'] = $det['valor_salud_empleado'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Salud empresa
                             if($det['valor_salud_empresa']){
                                 $det['nombre_entidad'] = $det['nombre_eps'];
@@ -419,7 +418,7 @@
                                 $det['valor_neto'] = $det['valor_salud_empresa'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Pension empleado
                             if($det['valor_pension_empleado'] > 0){
                                 $det['nombre_entidad'] = $det['nombre_afp'];
@@ -429,7 +428,7 @@
                                 $det['valor_neto'] = $det['valor_pension_empleado'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Pension empresa
                             if($det['valor_pension_empresa']){
                                 $det['nombre_entidad'] = $det['nombre_afp'];
@@ -439,7 +438,7 @@
                                 $det['valor_neto'] = $det['valor_pension_empresa'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //FONDO
                             if($det['valor_fondo']){
                                 $det['nombre_entidad'] = $det['nombre_fondo'];
@@ -449,7 +448,7 @@
                                 $det['valor_neto'] = $det['valor_fondo'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //ARL
                             if($det['valor_arl']){
                                 $det['nombre_entidad'] = $arrConfig['arl_nombre'];
@@ -459,7 +458,7 @@
                                 $det['valor_neto'] = $det['valor_arl'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //SENA
                             if($det['valor_aporte_sena']){
                                 $det['nombre_entidad'] = $arrConfig['sena_nombre'];
@@ -536,7 +535,6 @@
                 if($intTipoEgreso != 2 && $totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
-                    $arrLiquidacion = [];
                     foreach ($arrTemp as $data) {
                         $totalNeto+=$data['valor_neto'];
                         $total = count($arrLiquidacion);

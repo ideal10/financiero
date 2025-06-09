@@ -348,7 +348,7 @@
             $sql = "SELECT * FROM tesoegresosnomina_det
             WHERE ntercero_det = '$this->strTercero' AND id_orden = $this->intIdOrden $strTipoEgreso";
             $request = $this->select_all($sql);
-            return empty($request) ? 0 : 1;
+            return empty($request) ? false : true;
         }
         public function selectDatos(int $intConsecutivo,$intTipoEgreso){
             $this->intConsecutivo = $intConsecutivo;
