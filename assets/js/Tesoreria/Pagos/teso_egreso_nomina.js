@@ -88,11 +88,14 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe seleccionar el tercero","warning");
                 return false;
             }
-            let arrData = this.objNomina.detalle.liquidacion.filter(e=>e.selected==1);
+            let objNomina = JSON.parse(JSON.stringify(this.objNomina));
+            let arrData = objNomina.detalle.liquidacion.filter(e=>e.selected);
+            
             if(arrData.length == 0){
                 Swal.fire("Atención!","Debe pagar al menos un tercero","warning");
                 return false;
             }
+            objNomina.detalle.liquidacion = arrData;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -104,10 +107,9 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    app.objNomina.detalle.liquidacion = arrData;
                     const formData = new FormData();
                     formData.append("banco",JSON.stringify(app.objBanco));
-                    formData.append("nomina",JSON.stringify(app.objNomina));
+                    formData.append("nomina",JSON.stringify(objNomina));
                     formData.append("tercero",app.objTercero.cedulanit);
                     formData.append("fecha",app.strFecha);
                     formData.append("forma_pago",app.selectFormaPago);
@@ -255,6 +257,9 @@ var app = new Vue({
         changeStatus:function(index){
             const data = this.objNomina.detalle.liquidacion[index];
             data.selected = !data.selected;
+            this.objNomina.detalle.liquidacion.forEach(function(e){
+                if(e.documento == data.tercero){ e.selected = data.selected; }
+            });
             this.objNomina.detalle.liquidacion[index] = data;
             const flag = this.objNomina.detalle.liquidacion.every((e)=>e.selected == true);
             this.isCheckAll = flag;
