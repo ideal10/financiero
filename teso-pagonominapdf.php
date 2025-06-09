@@ -16,8 +16,8 @@
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			if($_POST['estado']!='ACTIVO'){
 				$this->StartTransform();
-				$this->SetY(16);
-				$this->Setx(70);
+				$this->SetY(14);
+				$this->Setx(100);
 				$this->SetFont('helvetica','B',66);
 				$this->SetTextColor(255,192,203);
 				$this->Rotate(6);
