@@ -68,18 +68,6 @@
                 <th>CC/NIT</th>
                 <th>Nombre</th>
                 <th>Valor</th></th>
-                <th>
-                    <div class="d-flex">
-                        <div class="form-control">
-                            <div class="d-flex justify-center align-items-center">
-                                <label for="labelCheckNameSF" class="form-switch">
-                                    <input type="checkbox" id="labelCheckNameSF" v-model="isCheckAll" checked @change="changeAll()">
-                                    <span></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </th>
             </tr>
         </thead>
         <tbody>
@@ -92,14 +80,6 @@
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="5">Total</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total_neto)}}</td>
-                <td>
-                    <div  v-if="data.type=='total'" class="d-flex align-items-center justify-center ">
-                        <label :for="'labelCheckName'+index" class="form-switch">
-                            <input type="checkbox" :id="'labelCheckName'+index" @change="changeStatus(index)" :checked="data.selected">
-                            <span></span>
-                        </label>
-                    </div>
-                </td>
             </tr>
         </tbody>
     </table>

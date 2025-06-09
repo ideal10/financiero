@@ -298,6 +298,7 @@
                         $intValorTotal = intval($_POST['total']);
                         $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                         if($request > 0){
+                            setComprobanteCab($arrNomina['id'],$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
@@ -327,13 +328,6 @@
                     }else if($strTipo == "nominas"){
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
                         $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
-                        /*$total = count($arrData);
-                        for ($i=0; $i < $total ; $i++) {
-                            $arrData[$i]['detalle']['liquidacion'] = [];
-                            $arrDetalle = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
-                            if(!empty($arrDetalle['liquidacion'])){ $arrData[$i]['detalle'] = $arrDetalle; }
-                        }
-                        $arrData = array_values(array_filter($arrData,function($e){return !empty($e['detalle']['liquidacion']);}));*/
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "terceros"){
@@ -568,7 +562,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $intConsecutivo = intval($_POST['id']);
-                    $request = $this->model->selectEdit($intConsecutivo);
+                    $request = $this->model->selectDatos($intConsecutivo);
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
                             $request = $this->model->updateAnular($intConsecutivo);
