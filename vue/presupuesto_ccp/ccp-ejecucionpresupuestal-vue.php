@@ -440,8 +440,7 @@
                     $cxpNominaNueva = [];
                     $resp = mysqli_query($linkmulti, $sqlr);
                     if(mysqli_num_rows($resp) > 0){
-                        array_push($cxpNominaNueva, $unidad);
-                        array_push($cxpNominaNueva, $nombre);
+                        
                         array_push($cxpNominaNueva, $rowRpInv[0]);
                         array_push($cxpNominaNueva, $rowRpInv[1]);
                         array_push($cxpNominaNueva, $rowRpInv[2]);
@@ -449,6 +448,8 @@
                         array_push($cxpNominaNueva, $rowRpInv[4]);
                         array_push($cxpNominaNueva, $totalRpInv);
                         array_push($cxpNominaNueva, $rowRpInv[6]);
+                        array_push($cxpNominaNueva, $unidad);
+                        array_push($cxpNominaNueva, $nombre);
                         
 
                         array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
@@ -482,14 +483,15 @@
                     $cxpNominaNueva = [];
                     $resp = mysqli_query($linkmulti, $sqlr);
                     if(mysqli_num_rows($resp) > 0){
-                        array_push($cxpNominaNueva, $unidad);
-                        array_push($cxpNominaNueva, $nombre);
+                        
                         array_push($cxpNominaNueva, $rowRp[0]);
                         array_push($cxpNominaNueva, $rowRp[1]);
                         array_push($cxpNominaNueva, $rowRp[2]);
                         array_push($cxpNominaNueva, $rowRp[3]);
                         array_push($cxpNominaNueva, $rowRp[4]);
                         array_push($cxpNominaNueva, $totalRp);
+                        array_push($cxpNominaNueva, $unidad);
+                        array_push($cxpNominaNueva, $nombre);
                         
 
                         array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
