@@ -38,7 +38,6 @@
             $this->strConcepto = $arrNomina['descripcion'];
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
             $arrCab = array_filter($arrLiquidacion,function($e){return $e['type'] == "total";});
-            $request = 0;
             foreach ($arrCab as $cab) {
                 $this->intValorTotal = $cab['total_neto'];
                 $this->intValorDevengado = $cab['total_valor'];
@@ -63,6 +62,7 @@
                     "S",
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
+                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,17);
                 //Guardo detalle del egreso
                 foreach ($arrDet as $det) {
                     $arrPtto = $det['presupuesto'];
@@ -94,11 +94,10 @@
                         1,
                     ];
                     $this->insert($sql,$arrData);
-
                     //Contabilidad Salario, otros pagos y parafiscales
-                    if($intTipoEgreso != 3){
-                        $strConcepto = $intTipoEgreso == 1 ? $det['nombre_variable'] : $det['nombre_tipo'];
-                        $strTercero = $intTipoEgreso != 1 ? $det['documento_entidad'] : $det['documento'];
+                    if($intTipoEgreso == 1){
+                        $strConcepto = $det['nombre_variable'];
+                        $strTercero = $det['documento'];
                         $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$arrPtto['centroCosto'],"","",false,"credito");
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
@@ -115,8 +114,84 @@
                         $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                         if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                     }
-                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdOrden,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }
+            }
+            return $this->intIdEgreso;
+        }
+        public function insertEgresoPlanilla(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intValorTotal){
+            $this->strFecha = $strFecha;
+            $this->intIdOrden = $arrNomina['id'];
+            $this->intVigencia = $intVigencia;
+            $this->strCuentaContable = $arrBanco['cuenta'];
+            $this->strCuentaBanco = $arrBanco['cuenta_banco'];
+            $this->strFormaPago = $strFormaPago;
+            $this->strMedioPago = $strMedioPago;
+            $this->strTransferencia = $strTransferencia;
+            $this->strConcepto = $arrNomina['descripcion'];
+            $this->intValorTotal = $intValorTotal;
+            $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
+            $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
+            //Guardo egreso
+            $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago,medio_pago,estado)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            $arrData = [
+                $this->intIdOrden,
+                $this->strFecha,
+                $this->intVigencia,
+                $this->intValorTotal,
+                $this->intValorTotal,
+                $this->strConcepto,
+                $this->strCuentaContable,
+                $this->strTransferencia,
+                $arrNomina['tercero'],
+                $this->strCuentaBanco,
+                $this->strFormaPago,
+                $this->strMedioPago,
+                "S",
+            ];
+            $this->intIdEgreso = $this->insert($sql,$arrData);
+            setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
+            foreach ($arrDet as $det) {
+                //Guardo detalle del egreso
+                $arrPtto = $det['presupuesto'];
+                $arrCont = $det['contabilidad'];
+                $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
+                ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap,
+                tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $arrData = [
+                    $this->intIdEgreso,
+                    $this->intIdOrden,
+                    $det['tipo_pago'],
+                    $det['documento_entidad'],
+                    $det['documento'],
+                    $arrPtto['cuentaPresu'],
+                    $arrPtto['centroCosto'],
+                    $det['valor_neto'],
+                    "S",
+                    isset($det['id_descuento']) ? $det['id_descuento'] : 0,
+                    $det['valor_neto'],
+                    $arrPtto['fuente'],
+                    $arrPtto['programatico'],
+                    $arrPtto['proyecto'],
+                    $this->strMedioPago,
+                    1,
+                    "201",
+                    $det['id'],
+                    $arrPtto['seccionPresu'],
+                    1,
+                ];
+                $this->insert($sql,$arrData);
+
+                //Contabilidad Salario, otros pagos y parafiscales
+                $strConcepto = $det['nombre_tipo'];
+                $strTercero = $det['documento_entidad'];
+                $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$arrPtto['centroCosto'],"","",false,"credito");
+                $arrConceptos[0]['debito'] = "S";
+                $arrConceptos[0]['credito'] = "N";
+                $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
+                setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
             }
             return $this->intIdEgreso;
         }
