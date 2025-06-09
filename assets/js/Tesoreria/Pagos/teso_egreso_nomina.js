@@ -52,7 +52,7 @@ var app = new Vue({
             objRutas:{
                 1:base_url+"/tesoreria/pagos/nomina/empleados/ver/1/",
                 2:base_url+"/tesoreria/pagos/nomina/planilla/ver/2/",
-                3:base_url+"/tesoreria/pagos/nomina/planilla/ver/3/",
+                3:base_url+"/tesoreria/pagos/nomina/descuentos/ver/3/",
             },
             objBanco:{cuenta_banco:"",nombre:""},
             objTercero:{cedulanit:"",nombre:""},
@@ -90,7 +90,7 @@ var app = new Vue({
             }
             let objNomina = JSON.parse(JSON.stringify(this.objNomina));
             let arrData = objNomina.detalle.liquidacion.filter(e=>e.selected);
-            
+
             if(arrData.length == 0){
                 Swal.fire("Atención!","Debe pagar al menos un tercero","warning");
                 return false;

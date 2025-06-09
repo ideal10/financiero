@@ -63,7 +63,6 @@
                     "S",
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
-                setComprobanteCab($this->intIdEgreso,$strFecha,$this->strConcepto,$this->intValorTotal,17);
                 //Guardo detalle del egreso
                 foreach ($arrDet as $det) {
                     $arrPtto = $det['presupuesto'];
@@ -116,7 +115,7 @@
                         $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                         if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                     }
-                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdOrden,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }
             }
             return $this->intIdEgreso;
@@ -345,12 +344,14 @@
             if($intTipoEgreso == 3){
                 $strTipoEgreso = " AND tipo ='DS'";
             }
-            $sql = "SELECT * FROM tesoegresosnomina_det
-            WHERE ntercero_det = '$this->strTercero' AND id_orden = $this->intIdOrden $strTipoEgreso";
+            $sql = "SELECT det.*
+            FROM tesoegresosnomina_det det
+            INNER JOIN tesoegresosnomina cab ON cab.id_egreso = det.id_egreso
+            WHERE cab.estado != 'N' AND det.ntercero_det = '$this->strTercero' AND det.id_orden = $this->intIdOrden $strTipoEgreso";
             $request = $this->select_all($sql);
-            return empty($request) ? 0 : 1;
+            return empty($request) ? false : true;
         }
-        public function selectDatos(int $intConsecutivo,$intTipoEgreso){
+        public function selectDatos(int $intConsecutivo,$intTipoEgreso=""){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
@@ -383,7 +384,7 @@
             $this->intConsecutivo = $intConsecutivo;
             $request = $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
             $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '17' AND numerotipo = $this->intConsecutivo",[0]);
-            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '17' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->delete("DELETE FROM comprobante_det WHERE  tipo_comp = '17' AND numerotipo = $this->intConsecutivo");
             return $request;
         }
         public function selectConsecutivos(int $intTipoEgreso){

@@ -298,6 +298,7 @@
                         $intValorTotal = intval($_POST['total']);
                         $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                         if($request > 0){
+                            setComprobanteCab($arrNomina['id'],$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
@@ -327,13 +328,6 @@
                     }else if($strTipo == "nominas"){
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
                         $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
-                        /*$total = count($arrData);
-                        for ($i=0; $i < $total ; $i++) {
-                            $arrData[$i]['detalle']['liquidacion'] = [];
-                            $arrDetalle = $this->getLiquidacion($arrData[$i],$intTipoEgreso,$arrConfig);
-                            if(!empty($arrDetalle['liquidacion'])){ $arrData[$i]['detalle'] = $arrDetalle; }
-                        }
-                        $arrData = array_values(array_filter($arrData,function($e){return !empty($e['detalle']['liquidacion']);}));*/
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "terceros"){
@@ -400,7 +394,6 @@
                             $det['selected'] = 1;
                             $det['type']="det";
                             //Salud empleado
-    
                             if($det['valor_salud_empleado'] > 0){
                                 $det['nombre_entidad'] = $det['nombre_eps'];
                                 $det['documento_entidad'] = $det['tercero_eps'];
@@ -409,7 +402,7 @@
                                 $det['valor_neto'] = $det['valor_salud_empleado'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Salud empresa
                             if($det['valor_salud_empresa']){
                                 $det['nombre_entidad'] = $det['nombre_eps'];
@@ -419,7 +412,7 @@
                                 $det['valor_neto'] = $det['valor_salud_empresa'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Pension empleado
                             if($det['valor_pension_empleado'] > 0){
                                 $det['nombre_entidad'] = $det['nombre_afp'];
@@ -429,7 +422,7 @@
                                 $det['valor_neto'] = $det['valor_pension_empleado'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //Pension empresa
                             if($det['valor_pension_empresa']){
                                 $det['nombre_entidad'] = $det['nombre_afp'];
@@ -439,7 +432,7 @@
                                 $det['valor_neto'] = $det['valor_pension_empresa'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //FONDO
                             if($det['valor_fondo']){
                                 $det['nombre_entidad'] = $det['nombre_fondo'];
@@ -449,7 +442,7 @@
                                 $det['valor_neto'] = $det['valor_fondo'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //ARL
                             if($det['valor_arl']){
                                 $det['nombre_entidad'] = $arrConfig['arl_nombre'];
@@ -459,7 +452,7 @@
                                 $det['valor_neto'] = $det['valor_arl'];
                                 array_push($arrTemp,$det);
                             }
-    
+
                             //SENA
                             if($det['valor_aporte_sena']){
                                 $det['nombre_entidad'] = $arrConfig['sena_nombre'];
@@ -536,7 +529,6 @@
                 if($intTipoEgreso != 2 && $totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
-                    $arrLiquidacion = [];
                     foreach ($arrTemp as $data) {
                         $totalNeto+=$data['valor_neto'];
                         $total = count($arrLiquidacion);
@@ -570,7 +562,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $intConsecutivo = intval($_POST['id']);
-                    $request = $this->model->selectEdit($intConsecutivo);
+                    $request = $this->model->selectDatos($intConsecutivo);
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
                             $request = $this->model->updateAnular($intConsecutivo);
