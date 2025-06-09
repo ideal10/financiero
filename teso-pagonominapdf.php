@@ -14,7 +14,7 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
-			if($_POST['estado']!='ACTIVO'){
+			if($_POST['estado']!='S'){
 				$this->StartTransform();
 				$this->SetY(14);
 				$this->Setx(100);
