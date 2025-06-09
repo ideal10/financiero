@@ -228,7 +228,7 @@
                 }else if($strTipoBusqueda =="terceros"){
                     $arrResponse = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else if($strTipoBusqueda =="cdp"){
-                    $arrResponse = getPaginacionCdp($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$intArea,$strBuscar,$strCdp);
+                    $arrResponse = getPaginacionCdpContratos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$intArea,$strBuscar,$strCdp);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -677,7 +677,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
-    function getPaginacionCdp(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
+    function getPaginacionCdpContratos(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
         $intVigencia = date_format(date_create("now"),'Y');
         $con = new Mysql();
         $limit ="";
@@ -698,19 +698,29 @@
         det.bpim,
         plan.nombrearea as nombre_area
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        WHERE NOT EXISTS (
+            SELECT 1 
+            FROM ccp_registro_contrato re 
+            WHERE re.cdp = cdp.consvigencia 
+            AND re.vigencia = cdp.vigencia
+        )
+        AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
 
         $sqlTotal = "SELECT *
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        WHERE NOT EXISTS (
+            SELECT 1 
+            FROM ccp_registro_contrato re 
+            WHERE re.cdp = cdp.consvigencia 
+            AND re.vigencia = cdp.vigencia
+        )
+        AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
 
