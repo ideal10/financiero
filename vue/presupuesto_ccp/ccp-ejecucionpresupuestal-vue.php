@@ -459,6 +459,19 @@
                     array_push($rps, $nombre);
 
                     array_push($cuentasCcpetUsadasRp, $rps);
+
+                    $sqlr = "SELECT * FROM humnomina_aprobado WHERE id_rp = '$rowRp[6]' AND vigencia = '$rowRp[7]' AND estado != 'N'";
+                    $resp = mysqli_query($linkmulti, $sqlr);
+                    if(mysqli_num_rows($resp) > 0){
+                        array_push($cuentasCcpetUsadasCxp, $rowRp[0]);
+                        array_push($cuentasCcpetUsadasCxp, $rowRp[1]);
+                        array_push($cuentasCcpetUsadasCxp, $rowRp[2]);
+                        array_push($cuentasCcpetUsadasCxp, $rowRp[3]);
+                        array_push($cuentasCcpetUsadasCxp, $rowRp[4]);
+                        array_push($cuentasCcpetUsadasCxp, $totalRp);
+                        array_push($cuentasCcpetUsadasCxp, $unidad);
+                        array_push($cuentasCcpetUsadasCxp, $nombre);
+                    }
                 }
 
                 //cxp funcionamiento
@@ -479,6 +492,10 @@
                     array_push($rowCxpN, $nombre);
                     array_push($cuentasCcpetUsadasCxp, $rowCxpN);
                 }
+
+                //cxp nomina Nueva
+
+
 
                 //Cxp Inversion
                 $sqlrCxpInv = "SELECT DISTINCT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuentap, 1, 3) = '2.3' AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag ";
