@@ -30,14 +30,23 @@
 			$this->SetY(23);
 			$this->SetX(36);
 			$this->SetFont('helvetica','B',9);
-			if($_POST['estado'] == 'S'){
-				$this->Cell(251,12,"COMPROBANTE EGRESO DE NOMINA",'T',0,'C');
-			} else {
-				$this->Cell(251,12,"COMPROBANTE EGRESO DE NOMINA ANULADO",'T',0,'C');
-			}
+			$this->Cell(251,12,"COMPROBANTE EGRESO DE NOMINA",'T',0,'C');
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
+
+			if($_POST['estado']!='ACTIVO')
+			{
+				$this->StartTransform();
+				$this->SetY(18);
+				$this->Setx(64);
+				$this->SetFont('helvetica','B',66);
+				$this->SetTextColor(255,192,203);
+				$this->Rotate(7);
+				$this->Cell(10,0,'ANULADO',0,0,'L',false,0,0,false,'T','C');
+				$this->StopTransform();
+			}
+
 			$mov='';
 			if(isset($_POST['movimiento']))
 			{
