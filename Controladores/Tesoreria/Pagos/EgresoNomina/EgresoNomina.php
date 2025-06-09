@@ -296,9 +296,12 @@
                         $intTipoEgreso = intval($_POST['tipo_egreso']);
                         //$intConsecutivo = intval($_POST['consecutivo']);
                         $intValorTotal = intval($_POST['total']);
-                        $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
+                        if($intTipoEgreso != 2 ){
+                            $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
+                        }else{
+                            $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                        }
                         if($request > 0){
-                            setComprobanteCab($arrNomina['id'],$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");

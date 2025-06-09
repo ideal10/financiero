@@ -183,8 +183,10 @@ var app = new Vue({
             let formData = new FormData();
             formData.append("codigo",codigo);
             formData.append("tipo_egreso",this.intTipoEgreso);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.objEgreso = objData.data;
                 this.strFecha = this.objEgreso.fecha;
