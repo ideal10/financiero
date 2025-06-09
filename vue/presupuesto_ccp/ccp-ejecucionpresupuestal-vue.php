@@ -463,9 +463,9 @@
                     array_push($cxpNominaNueva, $totalRpInv);
                     array_push($cxpNominaNueva, $rowRpInv[6]);
                     
-                    array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
+                    /* array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
+                    array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva); */
                     
                 }
 
@@ -533,9 +533,9 @@
                     array_push($cxpNominaNueva, $nombre);
                     
 
-                    array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
+                    /* array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva);
+                    array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva); */
                     
                 }
 
