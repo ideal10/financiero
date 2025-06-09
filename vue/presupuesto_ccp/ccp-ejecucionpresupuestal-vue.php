@@ -456,6 +456,36 @@
                     }
                 }
 
+                //CXP DE INVERSION NOMINA NUEVO
+                $sqlrRpInv = "SELECT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag, CAB.consvigencia, CAB.vigencia FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuenta, 1, 3) = '2.3' AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND CAB.tipo_mov = DET.tipo_mov AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag, DET.tipo_mov, CAB.consvigencia, CAB.vigencia ";
+                $respRpInv = mysqli_query($linkmulti, $sqlrRpInv);
+                while($rowRpInv = mysqli_fetch_row($respRpInv)){
+
+                    $sqlrRpInvRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRpInv[7]' AND CAB.vigencia = '$rowRpInv[8]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuenta, 1, 3) = '2.3' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.seccion_presupuestal = '$rowRpInv[0]' AND DET.bpim = '$rowRpInv[1]' AND DET.fuente = '$rowRpInv[2]' AND DET.medio_pago = '$rowRpInv[3]' AND  DET.indicador_producto = '$rowRpInv[4]' AND DET.codigo_vigenciag = '$rowRpInv[6]' $crit1Det $crit2Det $crit3_inv_cdpDet GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag";
+                    /* if($rowRpInv[7] == '429'){
+                        echo $sqlrRpInvRev."separador";
+                    } */
+                    $respRpInvRev = mysqli_query($linkmulti, $sqlrRpInvRev);
+                    $rowRpInvRev = mysqli_fetch_row($respRpInvRev);
+
+                    $totalRpInv = 0;
+                    $totalRpInv = round($rowRpInv[5] - $rowRpInvRev[0], 2);
+                        
+                    array_push($cxpNominaNueva, $rowRpInv[0]);
+                    array_push($cxpNominaNueva, $rowRpInv[1]);
+                    array_push($cxpNominaNueva, $rowRpInv[2]);
+                    array_push($cxpNominaNueva, $rowRpInv[3]);
+                    array_push($cxpNominaNueva, $rowRpInv[4]);
+                    array_push($cxpNominaNueva, $totalRpInv);
+                    array_push($cxpNominaNueva, $rowRpInv[6]);
+                    array_push($cxpNominaNueva, $unidad);
+                    array_push($cxpNominaNueva, $nombre);
+                    
+
+                    array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
+                    
+                }
+
                 //rp funcionamiento
                 $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago ORDER BY DET.cuenta ASC ";
                 $respRp = mysqli_query($linkmulti, $sqlrRp);
@@ -479,7 +509,7 @@
 
                     array_push($cuentasCcpetUsadasRp, $rps);
 
-                    $sqlr = "SELECT * FROM humnomina_aprobado WHERE id_rp = '$rowRp[6]' AND vigencia = '$rowRp[7]' AND estado != 'N'";
+                    /* $sqlr = "SELECT * FROM humnomina_aprobado AS HN, ccpetrp AS RP WHERE HN.id_rp = RP.consvigencia AND HN.vigencia = RP.vigencia AND RP.consvigencia = '$rowRp[0]' AND HN.vigencia = '$rowRp[7]' AND HN.estado != 'N'";
                     $cxpNominaNueva = [];
                     $resp = mysqli_query($linkmulti, $sqlr);
                     if(mysqli_num_rows($resp) > 0){
@@ -495,7 +525,33 @@
                         
 
                         array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
-                    }
+                    } */
+                }
+
+                //cxp nomina nueva
+                $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago ORDER BY DET.cuenta ASC ";
+                $respRp = mysqli_query($linkmulti, $sqlrRp);
+                while($rowRp = mysqli_fetch_row($respRp)){
+
+                    $sqlrRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowRp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowRp[1]' AND DET.seccion_presupuestal = '$rowRp[2]' AND DET.codigo_vigenciag = '$rowRp[3]' AND DET.medio_pago = '$rowRp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago";
+                    $respRpRev = mysqli_query($linkmulti, $sqlrRpRev);
+                    $rowRpRev = mysqli_fetch_row($respRpRev);
+
+                    $totalRp = round($rowRp[5] - $rowRpRev[0], 2);
+                    $cxpNominaNueva = [];
+                    
+                    array_push($cxpNominaNueva, $rowRp[0]);
+                    array_push($cxpNominaNueva, $rowRp[1]);
+                    array_push($cxpNominaNueva, $rowRp[2]);
+                    array_push($cxpNominaNueva, $rowRp[3]);
+                    array_push($cxpNominaNueva, $rowRp[4]);
+                    array_push($cxpNominaNueva, $totalRp);
+                    array_push($cxpNominaNueva, $unidad);
+                    array_push($cxpNominaNueva, $nombre);
+                    
+
+                    array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
+                    
                 }
 
                 //cxp funcionamiento
