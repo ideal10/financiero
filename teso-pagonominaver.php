@@ -316,6 +316,7 @@
 					<td style="width:10%;">
 						<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valorpagar']?>" readonly/> 
 						<input type="hidden" name="oculto" value="1"/>
+						<input type="hidden" name="estado" value="<?php echo $_POST['estado']?>"/>
 					</td>
 				</tr>
 			</table>
