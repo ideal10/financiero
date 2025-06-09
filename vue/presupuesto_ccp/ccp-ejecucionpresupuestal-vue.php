@@ -465,7 +465,7 @@
                     
                     array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
+                    //array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
                     
                 }
 
@@ -535,7 +535,7 @@
 
                     array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva);
+                    //array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva);
                     
                 }
 
