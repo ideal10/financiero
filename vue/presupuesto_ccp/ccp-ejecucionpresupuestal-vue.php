@@ -455,8 +455,7 @@
 
                     $cxpNominaNueva = [];
                         
-                    array_push($cxpNominaNueva, $unidad);
-                    array_push($cxpNominaNueva, $nombre);
+                    
                     array_push($cxpNominaNueva, $rowRpInv[0]);
                     array_push($cxpNominaNueva, $rowRpInv[1]);
                     array_push($cxpNominaNueva, $rowRpInv[2]);
@@ -464,6 +463,8 @@
                     array_push($cxpNominaNueva, $rowRpInv[4]);
                     array_push($cxpNominaNueva, $totalRpInv);
                     array_push($cxpNominaNueva, $rowRpInv[6]);
+                    array_push($cxpNominaNueva, $unidad);
+                    array_push($cxpNominaNueva, $nombre);
                     
                     array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
 
