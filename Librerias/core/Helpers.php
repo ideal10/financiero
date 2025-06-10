@@ -1873,5 +1873,18 @@
     function getError($codigo){
         throw new Exception(ERRORES[$codigo]);
     }
+    function getVariablesParafiscales(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
+        FROM humparafiscalesccpet_det WHERE estado = 'S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getParametrosNomina(){
+        $con = new Mysql();
+        $sql = "SELECT * FROM humparametrosliquida";
+        $request = $con->select($sql);
+        return $request;
+    }
 
 ?>
