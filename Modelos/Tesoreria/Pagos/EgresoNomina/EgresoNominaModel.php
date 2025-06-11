@@ -68,6 +68,7 @@
                     "S",
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
+                insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
                 setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,17);
                 //Guardo detalle del egreso
                 foreach ($arrDet as $det) {
@@ -172,6 +173,7 @@
                 "S",
             ];
             $this->intIdEgreso = $this->insert($sql,$arrData);
+            insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
             setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
             foreach ($arrDet as $det) {
                 //Guardo detalle del egreso
@@ -508,15 +510,16 @@
 
             //Dejo habilitado nuevamente los descuentos y sus cuotas que ya estaban como pagos.
             $sql = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo AND tipo = 'DS'";
-            $request = $this->select_all($sql);
-            if(!empty($request)){
-                foreach ($request as $det) {
+            $arrDet = $this->select_all($sql);
+            if(!empty($arrDet)){
+                foreach ($arrDet as $det) {
                     $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[ndes] AND mes='$det[mes]'";
                     $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[ndes]";
                     $this->update($sqlUpdateDesc,['S']);
                     $this->update($sqlUpdateDescNom,['S']);
                 }
             }
+            insertAuditoria("teso_auditoria","teso_funciones_id",16,"Anular",$this->intConsecutivo,"Egreso nomina","teso_funciones");
             return $request;
         }
         public function selectConsecutivos(int $intTipoEgreso){
