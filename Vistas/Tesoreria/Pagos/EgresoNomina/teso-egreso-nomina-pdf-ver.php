@@ -74,72 +74,6 @@
                 $strNick = $_SESSION['nickusu'];
                 $strFecha = date("d/m/Y H:i:s");
                 $strIp = $_SERVER['REMOTE_ADDR'];
-                $arrFirmas = firmasPdf(8,FECHA);
-                $arrAlcalde = $arrFirmas[0];
-                $arrSecretaria = $arrFirmas[1];
-
-                $this->setY(200);
-                $this->setX(60);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Firma','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(60);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,15,'','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(60);
-                $this->cell(85,4," Nombre: ".NOMBRE_TERCERO,'LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(60);
-                $this->cell(85,4," CC/NIT: ".TERCERO,'LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(60);
-                $this->cell(85,4," Cargo: BENEFICIARIO",'LRTB',0,'L',1);
-
-                $this->setY(240);
-                $this->setX(10);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Firma','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(10);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,15,'','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(10);
-                $this->cell(85,4," Nombre: ".strtoupper( $arrSecretaria['nombre']),'LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(10);
-                $this->cell(85,4," Cargo: ".strtoupper( $arrSecretaria['cargo']),'LRTB',0,'L',1);
-
-                $this->setY(240);
-                $this->setX(115);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Firma','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(115);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,15,'','LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(115);
-                $this->cell(85,4," Nombre: ".strtoupper( $arrAlcalde['nombre']),'LRTB',0,'L',1);
-                $this->ln();
-                $this->setX(115);
-                $this->cell(85,4," Cargo: ".strtoupper( $arrAlcalde['cargo']),'LRTB',0,'L',1);
-
-                $this->ln();
-                $this->ln();
 
                 $this->SetFont('helvetica', 'I', 8);
                 $txt = <<<EOD
@@ -330,7 +264,7 @@
                 $pdf->MultiCell(20,$height,formatNum($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $fill = !$fill;
-                if($pdf->GetY()>160){
+                if($pdf->GetY()>230){
                     $pdf->AddPage();
                 }
             }
@@ -343,9 +277,72 @@
             $pdf->SetTextColor(0,0,0);
             $pdf->MultiCell(40,4,formatNum($arrData['valortotal']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 
-            if($pdf->GetY()>190){
+            if($pdf->GetY()>250){
                 $pdf->AddPage();
             }
+            $arrFirmas = firmasPdf(8,FECHA);
+            $arrAlcalde = $arrFirmas[0];
+            $arrSecretaria = $arrFirmas[1];
+
+            $pdf->setY(200);
+            $pdf->setX(60);
+            $pdf->SetFont('helvetica','B',9);
+            $pdf->SetFillColor(51, 153, 204);
+            $pdf->SetTextColor(255,255,255);
+            $pdf->cell(85,4,'Firma','LRTB',0,'C',1);
+            $pdf->ln();
+            $pdf->setX(60);
+            $pdf->SetFont('helvetica','',7);
+            $pdf->SetTextColor(0,0,0);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->cell(85,15,'','LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(60);
+            $pdf->cell(85,4," Nombre: ".NOMBRE_TERCERO,'LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(60);
+            $pdf->cell(85,4," CC/NIT: ".TERCERO,'LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(60);
+            $pdf->cell(85,4," Cargo: BENEFICIARIO",'LRTB',0,'L',1);
+
+            $pdf->setY(240);
+            $pdf->setX(10);
+            $pdf->SetFont('helvetica','B',9);
+            $pdf->SetFillColor(51, 153, 204);
+            $pdf->SetTextColor(255,255,255);
+            $pdf->cell(85,4,'Firma','LRTB',0,'C',1);
+            $pdf->ln();
+            $pdf->setX(10);
+            $pdf->SetFont('helvetica','',7);
+            $pdf->SetTextColor(0,0,0);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->cell(85,15,'','LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(10);
+            $pdf->cell(85,4," Nombre: ".strtoupper( $arrSecretaria['nombre']),'LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(10);
+            $pdf->cell(85,4," Cargo: ".strtoupper( $arrSecretaria['cargo']),'LRTB',0,'L',1);
+
+            $pdf->setY(240);
+            $pdf->setX(115);
+            $pdf->SetFont('helvetica','B',9);
+            $pdf->SetFillColor(51, 153, 204);
+            $pdf->SetTextColor(255,255,255);
+            $pdf->cell(85,4,'Firma','LRTB',0,'C',1);
+            $pdf->ln();
+            $pdf->setX(115);
+            $pdf->SetFont('helvetica','',7);
+            $pdf->SetTextColor(0,0,0);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->cell(85,15,'','LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(115);
+            $pdf->cell(85,4," Nombre: ".strtoupper( $arrAlcalde['nombre']),'LRTB',0,'L',1);
+            $pdf->ln();
+            $pdf->setX(115);
+            $pdf->cell(85,4," Cargo: ".strtoupper( $arrAlcalde['cargo']),'LRTB',0,'L',1);
         }
         $pdf->ln();
         $pdf->ln();
