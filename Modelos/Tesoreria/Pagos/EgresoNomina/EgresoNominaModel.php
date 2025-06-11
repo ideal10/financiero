@@ -446,18 +446,18 @@
             $request = $this->select($sql);
             return $request;
         }
-        public function validarEgresos($intTipoEgreso,$strTercero,$intIdOrden){
+        public function validarEgresos($intTipoEgreso,$strTercero,$intIdOrden,$strEntidad =""){
             $this->strTercero = $strTercero;
             $this->intIdOrden = $intIdOrden;
             $strTipoEgreso ="";
             if($intTipoEgreso == 1){
-                $strTipoEgreso = " AND tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
+                $strTipoEgreso = " AND det.tipo NOT IN ('SR','SE','PR','PE','FS','F','DS','RE')";
             }
             if($intTipoEgreso == 2){
-                $strTipoEgreso = " AND tipo IN ('SR','SE','PR','PE','FS','F','RE')";
+                $strTipoEgreso = " AND det.tipo IN ('SR','SE','PR','PE','FS','F','RE')";
             }
             if($intTipoEgreso == 3){
-                $strTipoEgreso = " AND tipo ='DS'";
+                $strTipoEgreso = " AND det.tipo ='DS' AND det.tercero = '$strEntidad'";
             }
             $sql = "SELECT det.*
             FROM tesoegresosnomina_det det

@@ -687,7 +687,7 @@
                 $totalValor = 0;
                 $detalle = array_values(array_filter($arrData,function($e)use($tercero){return $tercero == $e['documento_entidad'];}));
                 foreach ($detalle as $det) {
-                    if(!$this->model->validarEgresos($intTipoEgreso,$det['documento'],$intIdAprobado)){
+                    if(!$this->model->validarEgresos($intTipoEgreso,$det['documento'],$intIdAprobado,$det['documento_entidad'])){
                         $totalNeto += $det['valor_neto'];
                         $totalValor+=$det['valor_neto'];
                         $det['selected'] = 1;
