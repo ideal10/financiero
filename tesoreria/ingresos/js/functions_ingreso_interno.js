@@ -106,7 +106,7 @@ var app = new Vue({
             if(objData.status){
                 this.arrConsecutivos =Array.from(new Set(objData.consecutivos.map(item=>{return JSON.stringify(item)}))).map(item=>{return JSON.parse(item)});
                 this.recibo = objData.data.recibo;
-                this.isSsf = this.recibo.mediopago != 1 ? true : false;
+                this.isSsf = this.recibo.medio_pago != 1 ? true : false;
                 this.selectRecaudo = this.isSsf ? "ssf" : "banco";
                 //this.selectRecaudo = this.recibo.recaudado;
                 this.arrCuentas = objData.cuentas;
