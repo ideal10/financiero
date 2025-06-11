@@ -52,15 +52,6 @@
 </div>
 <div class="d-flex">
     <div class="form-control">
-        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-        <div class="d-flex">
-            <input type="text" class="w-25" :value="objEgreso.tercero" disabled>
-            <input type="text" :value="objEgreso.nombre_tercero" disabled>
-        </div>
-    </div>
-</div>
-<div class="d-flex">
-    <div class="form-control">
         <label class="form-label">Concepto:</label>
         <input type="text" v-model="objEgreso.concepto" disabled>
     </div>

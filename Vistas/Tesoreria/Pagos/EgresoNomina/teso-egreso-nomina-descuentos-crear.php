@@ -41,15 +41,6 @@
 </div>
 <div class="d-flex">
     <div class="form-control">
-        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-        <div class="d-flex">
-            <input type="text" class="bg-warning cursor-pointer w-25" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
-            <input type="text" :value="objTercero.nombre" disabled>
-        </div>
-    </div>
-</div>
-<div class="d-flex">
-    <div class="form-control">
         <label class="form-label">Concepto <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" v-model="objNomina.descripcion">
     </div>

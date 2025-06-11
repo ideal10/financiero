@@ -84,7 +84,7 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                 return false;
             }
-            if(this.intTipoEgreso != 1 && this.objTercero.cedulanit == "" ){
+            if(this.intTipoEgreso == 2 && this.objTercero.cedulanit == "" ){
                 Swal.fire("Atención!","Debe seleccionar el tercero","warning");
                 return false;
             }
@@ -260,7 +260,7 @@ var app = new Vue({
             const data = this.objNomina.detalle.liquidacion[index];
             data.selected = !data.selected;
             this.objNomina.detalle.liquidacion.forEach(function(e){
-                if(e.documento == data.tercero){ e.selected = data.selected; }
+                if(e.documento == data.tercero || data.tercero == e.documento_entidad){ e.selected = data.selected; }
             });
             this.objNomina.detalle.liquidacion[index] = data;
             const flag = this.objNomina.detalle.liquidacion.every((e)=>e.selected == true);
