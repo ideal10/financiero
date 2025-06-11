@@ -638,6 +638,7 @@
                                     "contabilidad"=>$det['contabilidad'],
                                     "id"=>$desc['contrato_id'],
                                     "mes"=>$strFecha,
+                                    "centro_costo"=>$det['centro_costo'],
                                 ));
                             }
                         }

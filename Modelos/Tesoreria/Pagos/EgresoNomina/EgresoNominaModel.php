@@ -75,7 +75,7 @@
                     if(empty($arrPtto)){
                         $arrPtto = array(
                             "cuentaPresu"=>"",
-                            "centroCosto"=>"",
+                            "centroCosto"=>$det['centro_costo'],
                             "fuente"=>"",
                             "programatico"=>"",
                             "proyecto"=>"",
