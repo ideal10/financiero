@@ -139,7 +139,7 @@
             $intContador = 0;
             foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
-                $totalIngresos = count($arrIngresos)-1;
+                $totalIngresos = count(array_filter($arrIngresos,function($e){return $e!=0;}))-1;
                 $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;
@@ -165,7 +165,6 @@
                         $strTabla = "trans_sanciones_det";
                     }
                     $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
-
                     foreach ($arrIngresosDet as $ingresoDet) {
                         $strTercero = $arrLiquidacion['propietario'];
                         $strCentroCosto = "01";

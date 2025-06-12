@@ -305,8 +305,25 @@
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE det.id_nom = $this->intConsecutivo";
-                $request['detalle'] = $this->select_all($sql);
+                $arrDetalle = $this->select_all($sql);
+                $total = count($arrDetalle);
+                for ($i=0; $i < $total ; $i++) {
+                    $det = $arrDetalle[$i];
+                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $arrDetalle[$i] = $det;
+                }
+                $request['detalle'] = $arrDetalle;
             }
+            return $request;
+        }
+        public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT cab.*,det.nombre
+            FROM humnomina_det_desc cab
+            LEFT JOIN humvariablesretenciones det ON det.codigo = cab.tipo_retencion
+            WHERE cab.id_nom = $this->intConsecutivo AND cab.tipo_pago = '$strTipoPago' AND cab.contrato_id = $intContrato
+            AND cab.tipo_descuento = 'DE' AND cab.estado = 'S'";
+            $request = $this->select_all($sql);
             return $request;
         }
         public function selectNovedades(){
