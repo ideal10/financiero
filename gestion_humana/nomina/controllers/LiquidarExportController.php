@@ -53,7 +53,7 @@
                         "nombre"=>$arrColumnaEmpleado['nombre'],
                         "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['total'] : 0,
                     ));
-                    dep($arrColumnaEmpleado);exit;
+                    //dep($arrColumnaEmpleado);exit;
                     if(!empty($arrColumnaValor)){
                         $intTotalSalud +=$arrColumnaValor[0]['valor_salud_empleado'];
                         $intTotalPension +=$arrColumnaValor[0]['valor_pension_empleado'];
@@ -83,7 +83,7 @@
                 $arrFilaEmpleado['devengado'] = $intTotalDevengado;
                 array_push($arrData,$arrFilaEmpleado);
             }
-            dep($arrData);exit;
+            //dep($arrData);exit;
         }
         public function exportExcel(){
             if(!empty($_SESSION)){
