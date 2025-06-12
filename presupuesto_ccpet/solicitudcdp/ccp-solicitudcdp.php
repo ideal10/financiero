@@ -650,11 +650,35 @@
 
 
     if($action == 'guardarCdp'){
+        
+
+        if($_POST["tipoDeMovimiento"] != '201'){
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+		    $_POST["fecha"] = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        }
+        
 
         $user = $_SESSION['nickusu'];
         $estado = '';
         $area_solicitante = $_POST["areaSolicitante"];
+
         if($_POST["tipoDeMovimiento"] == '201'){
+
+            $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."'";
+            $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
+            $fechaUltimo = mysqli_fetch_row($resFecha)[0];
+
+            if ($fechaUltimo) {
+                $fechaNueva = date_create($_POST["fecha"]);
+                $fechaAnterior = date_create($fechaUltimo);
+
+                if ($fechaNueva < $fechaAnterior) {
+                    $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (".$fechaUltimo.")";
+                    echo json_encode($out); 
+                    return;
+                }
+            }
+
             $estado = 'S';
 
             $consecutivo = 0;
@@ -684,29 +708,11 @@
             mysqli_query($linkbd, $sqlr);
         }
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-
         //verificar si ya existe un cdp con el mismo consecutivo y estado
 
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
         
-        
-        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."'";
-        $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
-        $fechaUltimo = mysqli_fetch_row($resFecha)[0];
-
-        if ($fechaUltimo) {
-            $fechaNueva = date_create($_POST["fecha"]);
-            $fechaAnterior = date_create($fechaUltimo);
-
-            if ($fechaNueva < $fechaAnterior) {
-                $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (".$fechaUltimo.")";
-                echo json_encode($out); 
-                return;
-            }
-        }
 
         // Verificar que no haya CDP duplicado antes de insertar
         if(mysqli_num_rows($res) == 0){
@@ -781,7 +787,8 @@
                     $divipola = $_POST["detallesCdp"][$x][19];
                     $chip = $_POST["detallesCdp"][$x][20];
                     $productoservicio = $_POST["detallesCdp"][$x][4];
-                    $detalle_sectorial = ''; // falta detalle sectoria reversion
+                    $detalle_sectorial = $_POST["detallesCdp"][$x][22]; // falta detalle sectoria reversion
+                    $area_solicitante = $_POST["detallesCdp"][$x][21];
                 }
 
                 if($bpim == 'null'){

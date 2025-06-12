@@ -554,10 +554,10 @@
                                     <div v-show = "mostrarInversion">
                                         <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
-                                            <div class="col-md-1" style="display: grid; align-content:center;">
+                                            <div class="col-md-1" style="display: grid; align-content:center;" v-show="departamento">
                                                 <label for="" style="margin-bottom: 0;">Area <span style="font-size: 12px; font-weight: bold; color: red;">(Verificar)</span>: </label>
                                             </div>
-                                            <div class="col-md-1" style="padding: 1px">
+                                            <div class="col-md-1" style="padding: 1px" v-show="departamento">
                                                 <select v-model="selectArea" class="form-control select" style = "font-size: 10px; margin-top:4px">
                                                     <option value="-1">No aplica</option>
                                                     <option v-for="area in areas" v-bind:value="area[0]">
