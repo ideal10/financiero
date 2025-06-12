@@ -489,7 +489,12 @@
             $codSubdivisionGasto = substr($fun["cuenta"], 0, 11);
             $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
             $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
-            $nameCuentaCpc = search_name_cpc($versionCuentas, $fun["cpc"]);
+            if (!empty($fun["cpc"])) {
+                $nameCuentaCpc = search_name_cpc($versionCuentas, $fun["cpc"]);
+            } else {
+                $nameCuentaCpc = "";
+            }
+            
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
