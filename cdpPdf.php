@@ -469,9 +469,9 @@
             $linkbd -> set_charset("utf8");
             $primerDigito = substr($cpc, 0, 1);
             if($primerDigito < 5){
-                $sql = "SELECT grupo AS nombre FROM ccpetbienestransportables WHERE grupo LIKE '$cpc%' LIMIT 1";
+                $sql = "SELECT titulo AS nombre FROM ccpetbienestransportables WHERE grupo LIKE '$cpc%' LIMIT 1";
             }else{
-                $sql = "SELECT grupo AS nombre FROM ccpetservicios WHERE grupo LIKE '$cpc%' LIMIT 1";
+                $sql = "SELECT titulo AS nombre FROM ccpetservicios WHERE grupo LIKE '$cpc%' LIMIT 1";
             }
 
             $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
@@ -490,7 +490,7 @@
             $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
             $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
             if (!empty($fun["cpc"])) {
-                $nameCuentaCpc = search_name_cpc($versionCuentas, $fun["cpc"]);
+                $nameCuentaCpc = search_name_cpc($fun["cpc"]);
             } else {
                 $nameCuentaCpc = "";
             }
