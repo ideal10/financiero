@@ -27,11 +27,11 @@ class RegistroPresupuestalModel extends Mysql{
             //$request = $this->update($sql,["N"], $vigencia);
         }
 
-        $sqlrp = "SELECT idcdp FROM ccpetrp WHERE consvigencia = ? AND vigencia = ?";
-        $request = $this->select($sqlrp, [$this->intConsecutivo, $vigencia]);
+        $sqlrp = "SELECT idcdp FROM ccpetrp WHERE consvigencia = $this->intConsecutivo AND vigencia = $vigencia";
+        $request = $this->select($sqlrp);
         if(!empty($request)){
-            $sql = "UPDATE ccpetcdp SET estado = 'S' WHERE consvigencia = ? AND vigencia = ? AND estado = ?";
-            $request = $this->update($sql, [$request['idcdp'], $vigencia, 'C']);
+            $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ? AND estado = ?";
+            $request = $this->update($sql, ['S',$request['idcdp'], $vigencia, 'C']);
         }
 
         return $request;
