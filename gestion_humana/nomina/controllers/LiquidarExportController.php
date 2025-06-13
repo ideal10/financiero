@@ -6,6 +6,28 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     class LiquidarExportController {
+        public function validarColumna($col,$det,$arrColumnas,$valor=0){
+            if(!empty($arrColumnas)){
+                $flag = false;
+                foreach ($arrColumnas as &$data) {
+                    if($col == $data['columna']){
+                        $flag = true;
+                        if($valor > 0){
+                            $data['total']+=$valor;
+                        }else{
+                            $data['total']+=$det['valor'];
+                        }
+                        break;
+                    }
+                }
+                if(!$flag){
+                    array_push($arrColumnas,["columna"=>$col,"total"=>$valor > 0 ? $valor : $det['valor']]);
+                }
+            }else{
+                array_push($arrColumnas,["columna"=>$col,"total"=>$valor > 0 ? $valor : $det['valor']]);
+            }
+            return $arrColumnas;
+        }
         public function orderNomina($data){
             $arrDescuentos = [];
             foreach ($data as $det) {
@@ -28,11 +50,11 @@
             for ($i=0; $i < $totalFilas ; $i++) {
                 $fila = $arrFilasNomina[$i];
                 $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){return $e['documento'] == $fila && $e['valor_neto'] > 0;}))[0];
-
                 $arrFilaEmpleado = [
                     "id"=>$arrFilaEmpleado['id'],
                     "documento"=>$arrFilaEmpleado['documento'],
                     "nombre"=>$arrFilaEmpleado['nombre_tercero'],
+                    "sector"=>$arrFilaEmpleado['sector'],
                     "salario"=>$arrFilaEmpleado['salario'],
                     "dias"=>$arrFilaEmpleado['dias'],
                     "sueldo"=>$arrFilaEmpleado['total'],
@@ -460,8 +482,9 @@
                     $objPHPExcel->getSheet(1)
                     ->setCellValue('A7', 'Documento')
                     ->setCellValue('B7', "Nombres y apellidos")
-                    ->setCellValue('C7', "Básico")
-                    ->setCellValue('D7', "Días");
+                    ->setCellValue('C7', "Sector")
+                    ->setCellValue('D7', "Básico")
+                    ->setCellValue('E7', "Días");
                     $objPHPExcel->getSheet(1)->getColumnDimension("A7")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("B7")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("C7")->setAutoSize(true);
@@ -470,11 +493,12 @@
                     $arrCabecera = $arrDataNomina[0];
                     $arrPagos = $arrCabecera['columnas'];
                     $arrDescuentos = $arrCabecera['columnas_descuentos'];
-                    $col = "E";
+                    $col = "F";
                     foreach ($arrPagos as $det) {
                         $objPHPExcel->getSheet(1)->setCellValue($col."7", "$det[nombre]");
                         $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
                         $col++;
+
                     }
                     $objPHPExcel->getSheet(1)->setCellValue($col."7", "Total devengado");
                     $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
@@ -551,51 +575,85 @@
 
 
                     $row = 8;
+                    $arrColumnas = [];
                     foreach ($arrDataNomina as $data) {
-                        $col = "E";
+                        $col = "F";
                         $objPHPExcel->getSheet(1)
                             ->setCellValueExplicit ("A$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
                             ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                            ->setCellValueExplicit ("C$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                            ->setCellValueExplicit ("D$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            ->setCellValueExplicit ("C$row", $data['sector'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("D$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("E$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
                         foreach ($data['columnas'] as $det) {
                             $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $det['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            $arrColumnas = $this->validarColumna($col,$det,$arrColumnas);
                             $col++;
                         }
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['devengado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['devengado']);
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['salud'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['salud']);
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['pension'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['pension']);
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['fsp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['fsp']);
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['retencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['retencion']);
                         $col++;
 
                         foreach ($data['columnas_descuentos'] as $det) {
                             $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $det['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            $arrColumnas = $this->validarColumna($col,$det,$arrColumnas);
                             $col++;
                         }
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['descuentos']);
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['neto'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
                         $objPHPExcel->getSheet(1)->getStyle("A$row:".$col.$row)->applyFromArray($borders);
+                        $arrColumnas = $this->validarColumna($col,$data,$arrColumnas,$data['neto']);
                         $row++;
                     }
                     $objPHPExcel->getSheet(1)->getColumnDimension("A")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("B")->setAutoSize(true);
+                    $objPHPExcel->getSheet(1)
+                    ->mergeCells("A$row:E$row")
+                    ->setCellValue("A$row", "Total");
 
+                    $objPHPExcel-> getSheet (1)
+                    -> getStyle ("A$row")
+                    -> getAlignment ()
+                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+
+                    $objPHPExcel-> getSheet (1)
+                    -> getStyle ("A$row")
+                    -> getFill ()
+                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> getStartColor ()
+                    -> setRGB ('3399cc');
+
+                    $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count($arrColumnas)-1]['columna'].$row)->applyFromArray($borders);
+                    $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count($arrColumnas)-1]['columna'].$row)->getFont()->setBold(true);
+                    $objPHPExcel->getSheet(1)->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
+                    foreach ($arrColumnas as $det) {
+                        $objPHPExcel->getSheet(1)
+                        ->setCellValueExplicit ($det['columna'].$row, $det['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    }
+                    //dep($arrColumnas);exit;
 
 
                     //----Guardar documento----

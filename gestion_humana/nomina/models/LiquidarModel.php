@@ -298,6 +298,7 @@
                 det.idfuncionario as id,
                 det.detalle as descripcion,
                 vap.nombre as nombre_variable,
+                det.indicador_producto,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
@@ -310,6 +311,12 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $sector ="FUNCIONAMIENTO";
+                    if($det['indicador_producto'] != ""){
+                        $sector = substr($det['indicador_producto'],0,2);
+                        $sector = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo='$sector'")['nombre'];
+                    }
+                    $det['sector'] = $sector;
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;

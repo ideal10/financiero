@@ -141,7 +141,8 @@
                                 "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
-                                "descuentos"=>$det['descuentos']
+                                "descuentos"=>$det['descuentos'],
+                                "sector"=>$det['sector']
                             ));
                         }
                         $netoAporteCcf += $totalAporteCcf;
