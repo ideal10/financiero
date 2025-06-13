@@ -150,7 +150,7 @@
             <div class="subpantalla" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden">
                 <table class='inicio'>
                     <tr class='titulos ' style='text-align:center;'>
-                        <td colspan="6">Servicios Públicos</td>
+                        <td colspan="7">Servicios Públicos</td>
                     </tr>
                     <tr class="titulos2" style='text-align:center;'>
                         <td>Tipo movimiento</td>
@@ -159,6 +159,7 @@
 						<td>Medio de pago</td>
                         <td>Valor de recaudo</td>
 						<td>Valor contabilidad</td>
+						<td>Diferencia</td>
                     </tr>
 
                     <?php 
@@ -186,7 +187,7 @@
                         foreach ($row_recaudos as $recaudo) {
 							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $recaudo[consecutivo] AND tipo_comp = 30 AND cuenta LIKE '11%'";
 							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
-
+							$diferencia = $recaudo["valor_pago"] - $rowComprobante["valor_total"];
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Recaudo factura</td>
@@ -195,6 +196,7 @@
 								<td> <?php echo $recaudo['tipo_pago'] ?> </td>
 								<td> $ <?php echo number_format($recaudo['valor_pago'],2,',','.') ?> </td>
 								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($diferencia,2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $recaudo["valor_pago"];
@@ -206,6 +208,7 @@
                         foreach ($row_acuerdos as $acuerdo) {
 							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $acuerdo[id] AND tipo_comp = 39 AND cuenta LIKE '11%'";
 							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+							$diferencia = $acuerdo["valor_abono"] - $rowComprobante["valor_total"];
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Acuerdo de pago</td>
@@ -214,6 +217,7 @@
 								<td> <?php echo $acuerdo['medio_pago'] ?> </td>
 								<td> $ <?php echo number_format($acuerdo['valor_abono'],2,',','.') ?> </td>
 								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($diferencia,2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $acuerdo["valor_abono"];
@@ -225,6 +229,7 @@
                         foreach ($row_anticipos as $anticipo) {
 							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $anticipo[id] AND tipo_comp = 40 AND cuenta LIKE '11%'";
 							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+							$diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Anticipo</td>
@@ -233,6 +238,7 @@
 								<td> <?php echo $anticipo['recaudo_en'] ?> </td>
 								<td> $ <?php echo number_format($anticipo['valor_total'],2,',','.') ?> </td>
 								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($diferencia,2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $anticipo["valor_total"];

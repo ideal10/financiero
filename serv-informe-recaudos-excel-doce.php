@@ -19,7 +19,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Informe de recaudos");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -31,7 +31,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:F2")
+		-> getStyle ("A2:G2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -51,14 +51,15 @@
 		),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Tipo movimiento')
         ->setCellValue('B2', 'Número de recaudo')
         ->setCellValue('C2', 'Fecha')
         ->setCellValue('D2', 'Medio de pago')
         ->setCellValue('E2', 'Valor de recaudo')
-        ->setCellValue('F2', 'Valor contabilidad');
+        ->setCellValue('F2', 'Valor contabilidad')
+        ->setCellValue('G2', 'Diferencia');
     
     if ($_POST['fechaini'] != "" && $_POST['fechafin'] != "") {
         $fec = explode("/", $_POST['fechaini']);
@@ -82,6 +83,7 @@
     foreach ($row_recaudos as $recaudo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $recaudo[consecutivo] AND tipo_comp = 30 AND cuenta LIKE '11%'";
 		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+        $diferencia = $recaudo["valor_pago"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", "Recaudo factura", PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -89,9 +91,10 @@
 		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($recaudo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $recaudo['tipo_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $recaudo['valor_pago'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -99,6 +102,7 @@
     foreach ($row_acuerdos as $acuerdo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $acuerdo[id] AND tipo_comp = 39 AND cuenta LIKE '11%'";
 		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+        $diferencia = $acuerdo["valor_abono"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", "Acuerdo de pago", PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -106,9 +110,10 @@
 		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($acuerdo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $acuerdo['medio_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $acuerdo['valor_abono'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -116,6 +121,7 @@
     foreach ($row_anticipos as $anticipo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $anticipo[id] AND tipo_comp = 40 AND cuenta LIKE '11%'";
 		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+        $diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", "Anticipo", PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -123,9 +129,10 @@
 		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($anticipo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $anticipo['recaudo_en'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $anticipo['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -136,6 +143,7 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	//header('Content-Type: application/vnd.ms-excel');
