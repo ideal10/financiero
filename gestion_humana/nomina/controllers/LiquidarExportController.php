@@ -507,7 +507,7 @@
                     ->mergeCells('B5:'.$col.'5')
                     ->mergeCells('B6:'.$col.'6')
                     ->setCellValue('A1', 'GESTIÓN HUMANA - '.$strRazon)
-                    ->setCellValue('A2', 'LIQUIDACIÓN DE NÓMINA')
+                    ->setCellValue('A2', 'NÓMINA')
                     ->setCellValue('A3', 'CÓDIGO')
                     ->setCellValue('A4', 'FECHA')
                     ->setCellValue('A5', 'VIGENCIA')
@@ -590,6 +590,7 @@
                         $col++;
                         $objPHPExcel->getSheet(1)
                                 ->setCellValueExplicit ($col.$row, $data['neto'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $objPHPExcel->getSheet(1)->getStyle("A$row:".$col.$row)->applyFromArray($borders);
                         $row++;
                     }
                     $objPHPExcel->getSheet(1)->getColumnDimension("A")->setAutoSize(true);
