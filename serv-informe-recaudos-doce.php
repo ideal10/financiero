@@ -66,7 +66,7 @@
 
             function excel()
 			{
-				document.form2.action="serv-excel-ingresos-doce.php";
+				document.form2.action="serv-informe-recaudos-excel-doce.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -97,6 +97,7 @@
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="excel()"><img src="imagenes/excel.png" title="Excel" class="mgbt"></a>
                 </td>
                     
 				</td>
@@ -149,13 +150,15 @@
             <div class="subpantalla" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden">
                 <table class='inicio'>
                     <tr class='titulos ' style='text-align:center;'>
-                        <td colspan="4">Servicios Públicos</td>
+                        <td colspan="6">Servicios Públicos</td>
                     </tr>
                     <tr class="titulos2" style='text-align:center;'>
                         <td>Tipo movimiento</td>
                         <td>Número de recaudo</td>
                         <td>Fecha</td>
+						<td>Medio de pago</td>
                         <td>Valor de recaudo</td>
+						<td>Valor contabilidad</td>
                     </tr>
 
                     <?php 
@@ -181,12 +184,17 @@
                         }
 
                         foreach ($row_recaudos as $recaudo) {
+							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $recaudo[consecutivo] AND tipo_comp = 30 AND cuenta LIKE '11%'";
+							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Recaudo factura</td>
 								<td> <?php echo $recaudo['consecutivo'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($recaudo['fecha'])) ?> </td>
-								<td> $ <?php echo number_format(round($recaudo['valor_pago']),2,',','.') ?> </td>
+								<td> <?php echo $recaudo['tipo_pago'] ?> </td>
+								<td> $ <?php echo number_format($recaudo['valor_pago'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $recaudo["valor_pago"];
@@ -196,12 +204,16 @@
                         }
 
                         foreach ($row_acuerdos as $acuerdo) {
+							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $acuerdo[id] AND tipo_comp = 39 AND cuenta LIKE '11%'";
+							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Acuerdo de pago</td>
 								<td> <?php echo $acuerdo['id'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($acuerdo['fecha'])) ?> </td>
-								<td> $ <?php echo number_format(round($acuerdo['valor_abono']),2,',','.') ?> </td>
+								<td> <?php echo $acuerdo['medio_pago'] ?> </td>
+								<td> $ <?php echo number_format($acuerdo['valor_abono'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $acuerdo["valor_abono"];
@@ -211,12 +223,16 @@
                         }
 
                         foreach ($row_anticipos as $anticipo) {
+							$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $anticipo[id] AND tipo_comp = 40 AND cuenta LIKE '11%'";
+							$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Anticipo</td>
 								<td> <?php echo $anticipo['id'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($anticipo['fecha'])) ?> </td>
-								<td> $ <?php echo number_format(round($anticipo['valor_total']),2,',','.') ?> </td>
+								<td> <?php echo $anticipo['recaudo_en'] ?> </td>
+								<td> $ <?php echo number_format($anticipo['valor_total'],2,',','.') ?> </td>
+								<td> $ <?php echo number_format($rowComprobante['valor_total'],2,',','.') ?> </td>
 							</tr>
                             <?php
                             $valorTotal += $anticipo["valor_total"];
@@ -225,12 +241,12 @@
 							$co2=$aux;
                         }
                     ?>
-							<tr>
-								<td colspan='2'></td>
-								<td>Totales:</td>
-								<td class='saludo2'  style='text-align:center;'><?php echo "$" . number_format(round($valorTotal),2,',','.') ?><input type='hidden' name='valorTotal' value="<?php echo $valorTotal ?>"></td>
+						<tr>
+							<td colspan='3'></td>
+							<td>Totales:</td>
+							<td class='saludo2'  style='text-align:center;'><?php echo "$" . number_format(round($valorTotal),2,',','.') ?><input type='hidden' name='valorTotal' value="<?php echo $valorTotal ?>"></td>
 
-							</tr>
+						</tr>
                 </table>
             </div>
 
