@@ -27,7 +27,7 @@
             $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor
             FROM ccpetcdp cdp
             INNER JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
-            WHERE cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+            WHERE cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '') AND re.estado <> 'N'
             ORDER BY cdp.consvigencia DESC";
             $cdps = $this->select_all($sql);
 
