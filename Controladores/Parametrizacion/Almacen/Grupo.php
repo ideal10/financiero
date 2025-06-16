@@ -15,10 +15,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/InveGrupo/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Grupos";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -34,13 +34,13 @@
         public function ver($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/grupo-inventario/crear/"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Grupos";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -57,9 +57,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Grupo/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/grupo-inventario/crear/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Grupo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/parametrizacion/almacen/grupo-inventario/buscar/"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
