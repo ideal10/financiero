@@ -74,7 +74,7 @@
                     <td>{{data.cuentabanco}}</td>
                     <td >{{data.concepto}}</td>
                     <td class="text-center">{{data.fecha}}</td>
-                    <td class="text-right">{{data.total_format}}</td>
+                    <td class="text-right">{{data.pago_format}}</td>
                     <td class="text-center">
                         <span class="badge" :class="data.estado.clase">{{data.estado.nombre}}</span>
                     </td>

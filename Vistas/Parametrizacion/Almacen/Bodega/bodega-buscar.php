@@ -27,7 +27,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/InveBodega/ver/'+data.id">
+                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/parametrizacion/almacen/bodega/ver/'+data.id">
                     <td class="text-center">{{ data.id }}</td>
                     <td>{{ data.nombre }}</td>
                     <td>{{ data.centro_costos }}</td>

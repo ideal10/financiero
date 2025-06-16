@@ -59,7 +59,7 @@
                         </div>
                     </td>
                 </tr>
-                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/Almacen/Recursos/Articulo/ver/'+data.id">
+                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/almacen/recursos/articulo/ver/'+data.id">
                     <td class="text-center">{{ data.cod_art }}</td>
                     <td>{{ data.nombre }}</td>
                     <td>{{ data.nombre_grupo }}</td>

@@ -29,6 +29,7 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $arrData = json_decode($_POST['data'],true);
+                    //dep($arrData);exit;
                     if(!is_array($arrData)){
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios.");
                     }else{
@@ -61,7 +62,7 @@
             $sqlr = "DELETE FROM humparametrosliquida";
 			mysqli_query($this->linkbd,$sqlr);
             $sql = "INSERT INTO humparametrosliquida(sueldo,sub_alimentacion,aux_transporte,cajacompensacion,icbf,sena,iti,esap,arp,
-            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba,horas_mensuales)
+            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba,horas_mensuales,aprendiz_sena)
             VALUES(
                 '{$data['sueldo']}',
                 '{$data['alimentacion']}',
@@ -79,7 +80,8 @@
                 '{$data['cesantias']}',
                 '{$data['interes_cesantias']}',
                 '{$data['aprueba']}',
-                '{$data['horas_mensuales']}'
+                '{$data['horas_mensuales']}',
+                '{$data['aprendiz_sena']}'
             )";
             $request = intval(mysqli_query($this->linkbd,$sql));
             return $request;

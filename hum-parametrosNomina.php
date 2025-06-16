@@ -75,95 +75,99 @@
                         <div>
                             <h2 class="titulos m-0">Parámetros parafiscales y otros</h2>
                             <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Caja de Compensacion Familiar:</label>
-                                    <select id="labelSelectName2" v-model="selectCaja">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                                <div class="d-flex w-50">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Caja de Compensacion Familiar:</label>
+                                        <select id="labelSelectName2" v-model="selectCaja">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">ICBF:</label>
+                                        <select id="labelSelectName2" v-model="selectIcbf">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">SENA:</label>
+                                        <select id="labelSelectName2" v-model="selectSena">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">ICBF:</label>
-                                    <select id="labelSelectName2" v-model="selectIcbf">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">SENA:</label>
-                                    <select id="labelSelectName2" v-model="selectSena">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Institutos Tecnicos:</label>
-                                    <select id="labelSelectName2" v-model="selectInstituto">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">ESAP:</label>
-                                    <select id="labelSelectName2" v-model="selectEsap">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">ARL:</label>
-                                    <select id="labelSelectName2" v-model="selectArl">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Salud Empleador:</label>
-                                    <select id="labelSelectName2" v-model="selectSaludEmpleador">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Salud Empleado:</label>
-                                    <select id="labelSelectName2" v-model="selectSaludEmpleado">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Pension Empleador:</label>
-                                    <select id="labelSelectName2" v-model="selectPensionEmpleador">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                                <div class="d-flex w-50">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Institutos Tecnicos:</label>
+                                        <select id="labelSelectName2" v-model="selectInstituto">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">ESAP:</label>
+                                        <select id="labelSelectName2" v-model="selectEsap">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">ARL:</label>
+                                        <select id="labelSelectName2" v-model="selectArl">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                             <div class="d-flex">
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Pension Empleado:</label>
-                                    <select id="labelSelectName2" v-model="selectPensionEmpleado">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                                <div class="d-flex w-50">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Salud Empleador:</label>
+                                        <select id="labelSelectName2" v-model="selectSaludEmpleador">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Salud Empleado:</label>
+                                        <select id="labelSelectName2" v-model="selectSaludEmpleado">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Pension Empleador:</label>
+                                        <select id="labelSelectName2" v-model="selectPensionEmpleador">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Provision Cesantias:</label>
-                                    <select id="labelSelectName2" v-model="selectCesantias">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label" for="labelSelectName2">Intereses Cesantias:</label>
-                                    <select id="labelSelectName2" v-model="selectInteresesCesantias">
-                                        <option value="0" selected>Seleccione</option>
-                                        <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
-                                    </select>
+                                <div class="d-flex w-50">
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Pension Empleado:</label>
+                                        <select id="labelSelectName2" v-model="selectPensionEmpleado">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Provision Cesantias:</label>
+                                        <select id="labelSelectName2" v-model="selectCesantias">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Intereses Cesantias:</label>
+                                        <select id="labelSelectName2" v-model="selectInteresesCesantias">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -188,6 +192,13 @@
                                     <div class="form-control">
                                         <label class="form-label" for="labelSelectName2">Auxilio Transporte:</label>
                                         <select id="labelSelectName2" v-model="selectTransporte">
+                                            <option value="0" selected>Seleccione</option>
+                                            <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label" for="labelSelectName2">Aprendiz SENA:</label>
+                                        <select id="labelSelectName2" v-model="selectAprendiz">
                                             <option value="0" selected>Seleccione</option>
                                             <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
                                         </select>

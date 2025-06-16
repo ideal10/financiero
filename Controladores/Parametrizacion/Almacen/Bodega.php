@@ -15,10 +15,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Bodega/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/crear/"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/parametrizacion/almacen/bodega/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Bodegas";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -34,12 +34,12 @@
         public function ver($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/crear/"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Bodegas";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -56,9 +56,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Parametrizacion/Almacen/Bodega/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/almacen/bodega/crear/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Parametrizacion/Almacen/Bodega/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/parametrizacion/almacen/bodega/buscar/"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];

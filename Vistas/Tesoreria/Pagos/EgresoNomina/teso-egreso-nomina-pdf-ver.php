@@ -1,5 +1,6 @@
 <?php
     $arrData = $data['data'];
+    $intTipoEgreso = $data['tipo_egreso'];
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
             private $intConsecutivo;
@@ -216,7 +217,7 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
-        $pdf->MultiCell(150,4,formatNum($arrData['valortotal']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,4,formatNum($intTipoEgreso != 1 ? $arrData['valortotal'] : $arrData['valorpago']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFillColor(51, 153, 204);
@@ -226,7 +227,7 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
-        $pdf->MultiCell(150,4,getValorLetras($arrData['valortotal']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,4,getValorLetras($intTipoEgreso != 1 ? $arrData['valortotal'] : $arrData['valorpago']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
 
@@ -275,7 +276,7 @@
 
             $pdf->SetFillColor(255,255,255);
             $pdf->SetTextColor(0,0,0);
-            $pdf->MultiCell(40,4,formatNum($arrData['valortotal']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,4,formatNum($intTipoEgreso != 1 ? $arrData['valortotal'] : $arrData['valorpago']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 
             if($pdf->GetY()>250){
                 $pdf->AddPage();

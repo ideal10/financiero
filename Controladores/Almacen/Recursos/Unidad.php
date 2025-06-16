@@ -14,10 +14,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/crear/"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/almacen/recursos/unidad/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Unidad de medida";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -33,13 +33,13 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/crear/"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
                     "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/InveUnidad/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Unidad de medida";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -56,9 +56,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Unidad/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/crear/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Unidad/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/buscar/"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];

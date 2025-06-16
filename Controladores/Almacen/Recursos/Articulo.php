@@ -14,10 +14,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/Aalmacen/recursos/articulo/crear/"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Articulos";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -33,13 +33,13 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Aalmacen/recursos/articulo/crear/"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Articulos";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -56,9 +56,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Almacen/Recursos/Articulo/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/Aalmacen/recursos/articulo/crear/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inve-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/Almacen/Recursos/Articulo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/articulo/buscar/"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
