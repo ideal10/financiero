@@ -323,7 +323,8 @@
             $arrTipoContrato = [
                 1=>"INDEFINIDO",
                 2=>"FIJO",
-                3=>"OBRA O LABOR"
+                3=>"OBRA O LABOR",
+                4=>"APRENDIZ",
             ];
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -701,9 +702,9 @@
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
         WHERE NOT EXISTS (
-            SELECT 1 
-            FROM ccp_registro_contrato re 
-            WHERE re.cdp = cdp.consvigencia 
+            SELECT 1
+            FROM ccp_registro_contrato re
+            WHERE re.cdp = cdp.consvigencia
             AND re.vigencia = cdp.vigencia
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
@@ -715,9 +716,9 @@
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
         WHERE NOT EXISTS (
-            SELECT 1 
-            FROM ccp_registro_contrato re 
-            WHERE re.cdp = cdp.consvigencia 
+            SELECT 1
+            FROM ccp_registro_contrato re
+            WHERE re.cdp = cdp.consvigencia
             AND re.vigencia = cdp.vigencia
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'

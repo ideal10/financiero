@@ -108,6 +108,7 @@
                                                 <option value="1">Indefinido</option>
                                                 <option value="2">Fijo</option>
                                                 <!--<option value="3">Obra o labor</option>-->
+                                                <option value="4">Aprendiz</option>
                                             </select>
                                         </div>
                                         <div class="form-control">
@@ -126,7 +127,7 @@
                                             <label class="form-label">Nombre de la obra o labor <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="text" v-model="txtNombreLabor">
                                         </div>
-                                        <div class="form-control" v-if="selectContrato == 2">
+                                        <div class="form-control" v-if="selectContrato == 2 || selectContrato == 4">
                                             <label class="form-label">Fecha de terminación <span class="text-danger fw-bolder">*</span>:</label>
                                             <input type="date" v-model="txtFechaTerminacion">
                                         </div>
