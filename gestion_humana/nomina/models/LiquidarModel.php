@@ -40,8 +40,8 @@
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -86,7 +86,8 @@
                         $data['tercero_arl'],
                         $data['tercero_afp'],
                         $data['tercero_fondo'],
-                        $data['seccion']
+                        $data['seccion'],
+                        $data['tipo_contrato']
                     ]);
                 }
             }
@@ -481,6 +482,7 @@
                             "pitec"=>$arrVacaciones['paga_para'],
                             "pesap"=>$arrVacaciones['paga_para'],
                             "periodo"=>$contrato['dias'],
+                            "tipo_contrato"=>$contrato['tipo'],
                             "novedad"=>2,
                             "tipo"=>"01",
                             "contrato_id"=>$idFuncionario
@@ -560,6 +562,8 @@
                     $arrNovedades[$j]['seccion'] = $presupuesto['seccion'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                     $arrNovedades[$j]['periodo'] = $contrato['dias'];
+                    $arrNovedades[$j]['tipo_contrato'] = $contrato['tipo'];
+
                 }
                 sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));

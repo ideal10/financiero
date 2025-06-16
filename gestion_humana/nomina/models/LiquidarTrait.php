@@ -99,6 +99,7 @@
                         "fuente"=>$det['fuente'],
                         "centro"=>$det['centro'],
                         "seccion"=>$det['seccion'],
+                        "tipo_contrato"=>$det['tipo_contrato'],
                     ));
                 }
                 array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
@@ -185,7 +186,8 @@
             }
             return intval($totalUvt);
         }
-        public function calcNovedad($det,$arrFondoSolidario){
+        public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales){
+            $intSalario = $det['tipo_contrato'] != 4 ? $det['salario'] : $arrVariablesGenerales['salario'];
             $intBaseIBC = 0;
             $intBasePara = 0;
             $intBaseArl = 0;
@@ -212,13 +214,13 @@
                 }
             }
             if($det['pse'] == "S"){
-                $intBaseIBC = $det['salario']/$det['periodo']*$intDias;
+                $intBaseIBC = $intSalario/$det['periodo']*$intDias;
 
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
             }
             if($det['psr']=="S"){
-                $intBaseIBC = $det['salario']/$det['periodo']*$intDias;
+                $intBaseIBC = $intSalario/$det['periodo']*$intDias;
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
             }
@@ -245,7 +247,7 @@
             }
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                $intBasePara = $det['total'];
+                $intBasePara = $det['tipo_contrato'] != 4 ? $det['total'] : $intSalario;
                 if($det['pccf'] =="S"){$intAporteCcf = $intBasePara*$det['aporte_ccf'];}
                 if($det['picbf'] =="S"){$intAporteIcbf = $intBasePara*$det['aporte_icbf'];}
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
@@ -254,7 +256,7 @@
             }
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
-                    $intBaseIBC = ($det['salario']/$det['periodo'])*$intDias;
+                    $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
                     $intSaludEmpleado = 0;
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpresa = $intTotalSalud;
@@ -272,11 +274,11 @@
                     }
                 }
                 if($det['parl']=="S"){
-                    $intBaseArl = ($det['salario']/$det['periodo'])*$intDias;
+                    $intBaseArl = ($intSalario/$det['periodo'])*$intDias;
                     $intArl = $det['parl']*$intBaseArl;
                 }
                 if($det['pccf']=="S"){
-                    $intBasePara = ($det['salario']/$det['periodo'])*$intDias;
+                    $intBasePara = ($intSalario/$det['periodo'])*$intDias;
                     //Parafiscales
                     $intAporteCcf = $intBasePara*$det['aporte_ccf'];
                     $intAporteIcbf = $intBasePara*$det['aporte_icbf'];
