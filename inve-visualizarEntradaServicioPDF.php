@@ -260,7 +260,7 @@
 	$titulo03 = "$nombreAlmacenista, actuando en calidad de $cargoAlmacenista, certifica la entrada de los elementos relacionados.";
 	$titulo03 = strtoupper($titulo03);
 
-	$sql_articulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo ORDER BY cod_articulo ASC";
+	$sql_articulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo ORDER BY CAST(cod_articulo AS UNSIGNED) ASC";
 	$arrArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sql_articulos), MYSQLI_ASSOC);
 
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
