@@ -102,6 +102,7 @@
                     det.tipopago as tipo_pago,
                     det.idfuncionario as id,
                     det.detalle as descripcion,
+                    det.tipo_contrato,
                     vap.nombre as nombre_variable,
                     det.vinculacion,
                     det.ptto_salario,
