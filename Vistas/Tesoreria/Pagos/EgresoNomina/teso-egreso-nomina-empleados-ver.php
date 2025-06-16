@@ -52,7 +52,7 @@
     </div>
     <div class="form-control w-25">
         <label class="form-label">Total:</label>
-        <input type="text" :value="formatMoney(objEgreso.valortotal)" class="text-right" disabled>
+        <input type="text" :value="formatMoney(objEgreso.valorpago)" class="text-right" disabled>
     </div>
 </div>
 <div class="table-responsive overflow-auto" style="height:50vh">
@@ -80,7 +80,7 @@
             </tr>
             <tr class="bg-secondary text-right fw-bold">
                 <td colspan="6">Total:</td>
-                <td>{{formatMoney(objEgreso.valortotal)}}</td>
+                <td>{{formatMoney(objEgreso.valorpago)}}</td>
             </tr>
         </tbody>
     </table>

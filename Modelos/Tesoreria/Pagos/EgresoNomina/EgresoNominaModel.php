@@ -303,12 +303,14 @@
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['banco'] = getNombreBanco($request[$i]['cuentabanco']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                    $request[$i]['pago_format'] = formatNum($request[$i]['valorpago']);
                     $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
                 for ($i=0; $i < $totalRecords; $i++) {
                     $requestFull[$i]['banco'] = getNombreBanco($requestFull[$i]['cuentabanco']);
                     $requestFull[$i]['nombre'] = getNombreTercero($requestFull[$i]['tercero']);
                     $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valortotal']);
+                    $requestFull[$i]['pago_format'] = formatNum($requestFull[$i]['valorpago']);
                     $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
                 }
             }
