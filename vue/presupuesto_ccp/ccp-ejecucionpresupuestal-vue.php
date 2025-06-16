@@ -479,7 +479,7 @@
                     
                     array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
+                    //array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
                     
                 }
 
@@ -549,7 +549,7 @@
 
                     array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
 
-                    array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva);
+                    //array_push($cuentasCcpetUsadasEgreso, $cxpNominaNueva);
                     
                 }
 
@@ -564,13 +564,13 @@
                 }
 
                 //cxp nomina
-                $sqlrCxpN = "SELECT DISTINCT HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND ( SUBSTRING(HD.cuenta, 1, 3) = '2.1' OR SUBSTRING(HD.cuenta, 1, 3) = '2.2' OR SUBSTRING(HD.cuenta, 1, 3) = '2.4') AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom $crit_vig_gasto_det_nom GROUP BY HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago ORDER BY HD.cuenta ASC ";
+                /* $sqlrCxpN = "SELECT DISTINCT HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND ( SUBSTRING(HD.cuenta, 1, 3) = '2.1' OR SUBSTRING(HD.cuenta, 1, 3) = '2.2' OR SUBSTRING(HD.cuenta, 1, 3) = '2.4') AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom $crit_vig_gasto_det_nom GROUP BY HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago ORDER BY HD.cuenta ASC ";
                 $respCxpN = mysqli_query($linkmulti, $sqlrCxpN);
                 while($rowCxpN = mysqli_fetch_row($respCxpN)){
                     array_push($rowCxpN, $unidad);
                     array_push($rowCxpN, $nombre);
                     array_push($cuentasCcpetUsadasCxp, $rowCxpN);
-                }
+                } */
 
                 //cxp nomina Nueva
 
@@ -586,13 +586,13 @@
                 }
 
                 //Cxp Inversion Nomina
-                $sqlrCxpInvN = "SELECT DISTINCT HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, SUM(HD.valor), HD.vigencia_gasto FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HD.estado='P' AND SUBSTRING(HD.cuenta, 1, 3) = '2.3' AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom $crit_vig_gasto_det_nom GROUP BY HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, HD.vigencia_gasto";
+                /* $sqlrCxpInvN = "SELECT DISTINCT HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, SUM(HD.valor), HD.vigencia_gasto FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HD.estado='P' AND SUBSTRING(HD.cuenta, 1, 3) = '2.3' AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom $crit_vig_gasto_det_nom GROUP BY HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, HD.vigencia_gasto";
                 $respCxpInvN = mysqli_query($linkmulti, $sqlrCxpInvN);
                 while($rowCxpInvN = mysqli_fetch_row($respCxpInvN)){
                     array_push($rowCxpInvN, $unidad);
                     array_push($rowCxpInvN, $nombre);
                     array_push($cuentasCcpetUsadasCxpInv, $rowCxpInvN);
-                }
+                } */
 
                 //egreso funcionamiento
                 $sqlrEgreso = "SELECT DISTINCT TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor) FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_orden = TE.id_orden AND ( SUBSTRING(TD.cuentap, 1, 3) = '2.1' OR SUBSTRING(TD.cuentap, 1, 3) = '2.2' OR SUBSTRING(TD.cuentap, 1, 3) = '2.4') AND TE.estado != 'N' AND TE.estado != 'R' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td $crit_vig_gasto_det_td GROUP BY TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago ORDER BY TD.cuentap ASC ";
