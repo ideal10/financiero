@@ -7,6 +7,7 @@ var app = new Vue({
             isLoading:false,
             isModal:false,
             arrPago:[],
+            arrHoras:[],
             arrParafiscales:[],
             arrTerceros:[],
             arrTercerosCopy:[],
@@ -25,6 +26,7 @@ var app = new Vue({
             selectPensionEmpleador:0,
             selectCesantias:0,
             selectInteresesCesantias:0,
+            selectAprendiz:0,
             selectHoras:0,
             txtResultados:0,
             txtBuscar:"",
@@ -55,6 +57,7 @@ var app = new Vue({
             this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
             this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
             this.selectHoras=objData.data.horas_mensuales == -1 ? 0 : objData.data.horas_mensuales;
+            this.selectAprendiz=objData.data.aprendiz_sena == -1 ? 0 : objData.data.aprendiz_sena;
             //Parámetros para fiscales
             this.selectCaja= objData.data.cajacompensacion == -1 ? 0 : objData.data.cajacompensacion;
             this.selectIcbf= objData.data.icbf == -1 ? 0 : objData.data.icbf;
@@ -108,6 +111,7 @@ var app = new Vue({
                 transporte:this.selectTransporte,
                 aprueba:this.objTercero.documento,
                 horas_mensuales:this.selectHoras,
+                aprendiz_sena:this.selectAprendiz
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -126,12 +130,12 @@ var app = new Vue({
                     vueContext.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueContext.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
-                    vueContext.isLoading = false;
                 }
             });
         },
