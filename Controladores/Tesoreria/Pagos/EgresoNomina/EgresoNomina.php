@@ -495,23 +495,19 @@
                                     $arr['presupuesto'] = $arrPtto;
                                     array_push($arrTemp,$arr);
                                 }
-                                /* Pendiente por revisar fondo de solidaridad
                                 //FONDO
                                 if($det['valor_fondo']){
                                     $arr = $det;
+                                    $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
                                     $arr['nombre_entidad'] = $arr['nombre_fondo'];
                                     $arr['documento_entidad'] = $arr['tercero_fondo'];
                                     $arr['nombre_tipo'] = "FONDO DE SOLIDARIDAD";
                                     $arr['variable_pago'] = $arr['tipo_pago'];
                                     $arr['tipo_pago'] = "FS";
                                     $arr['valor_neto'] = $arr['valor_fondo'];
-                                    $arrPtto = $det['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
-                                        return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                    }))[0];
-                                    $arr['presupuesto'] = $arrPtto;
+                                    $arr['presupuesto'] = [];
                                     array_push($arrTemp,$arr);
-                                }*/
+                                }
 
                                 //ARL
                                 if($det['valor_arl']){
