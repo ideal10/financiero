@@ -223,6 +223,12 @@
         $con = new Mysql();
         $sql = "SELECT * FROM configbasica WHERE estado='S'";
         $request = $con->select($sql);
+        $request['sena_nombre'] = $request['sena_doc'] != "" ? getNombreTercero($request['sena_doc']): "";
+        $request['cajac_nombre'] = $request['cajac_doc'] != "" ? getNombreTercero($request['cajac_doc']) : "";
+        $request['icbf_nombre'] = $request['icbf_doc'] != "" ? getNombreTercero($request['icbf_doc']) : "";
+        $request['istec_nombre'] = $request['istec_doc'] != "" ? getNombreTercero($request['istec_doc']) : "";
+        $request['esap_nombre'] = $request['esap_cod'] != "" ? getNombreTercero($request['esap_cod']) : "";
+        $request['arl_nombre'] = $request['arl_doc'] != "" ? getNombreTercero($request['arl_doc']) : "";
         $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
         $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
@@ -1870,6 +1876,14 @@
 		$request = $con->select_all($sql);
 		return $request;
 	}
+    function firmaCargo($cargo){
+        $con = new Mysql();
+        $sql="SELECT cedulanit as documento,(SELECT nombrecargo FROM planaccargos WHERE codcargo='$cargo') as cargo
+        FROM planestructura_terceros WHERE codcargo='$cargo' AND estado='S'";
+        $request = $con->select($sql);
+        $request['nombre'] = getNombreTercero($request['documento']);
+        return $request;
+    }
     function getError($codigo){
         throw new Exception(ERRORES[$codigo]);
     }

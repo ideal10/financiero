@@ -1,4 +1,6 @@
 <?php
+    /* Pagos */
+
     //Pagos de nómina
     $router->setRoute("tesoreria/pagos/nomina/menu/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/menu");
     $router->setRoute("tesoreria/pagos/nomina/empleados/crear/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/crearEmpleados");
