@@ -171,15 +171,17 @@
                     array_push($arrNewData,$det);
                 }
                 $totalNeto+=$total;
-                array_push($arrNewData,array(
-                    "tipo"=>"total",
-                    "tercero"=>$tercero,
-                    "total_neto"=> $total,
-                    "tipo_dato"=>$tipo,
-                    "nombre"=>$arrDet[0]['nombre'])
-                );
+                if($total > 0){
+                    array_push($arrNewData,array(
+                        "tipo"=>"total",
+                        "tercero"=>$tercero,
+                        "total_neto"=> $total,
+                        "tipo_dato"=>$tipo,
+                        "nombre"=>$arrDet[0]['nombre'])
+                    );
+                }
             }
-            array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));
+            if($totalNeto > 0){array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));}
             return $arrNewData;
         }
         public function getBuscar(){
