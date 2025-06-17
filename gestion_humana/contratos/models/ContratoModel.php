@@ -323,7 +323,7 @@
             $request = $this->select($sql);
             $return ="";
             if(empty($request)){
-                $sql = "INSERT INTO hum_contratos(tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,automatico)
+                $sql = "INSERT INTO hum_contratos(tercero, tipo, periodo, fecha_inicial, fecha_final, banco,cuenta, cargo_id, jornada, contrato,automatico)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
                     $this->strTercero,

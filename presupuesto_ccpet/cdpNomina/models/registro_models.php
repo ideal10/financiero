@@ -56,7 +56,10 @@
 			$data = [];
 			$maxVersion = $this->versionGastos;
 			$id = 0;
-			$sql = "SELECT cedulanit, SUM(devendias) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
+			$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE netopagar > 0 AND id_nom = ?";
+			$arrData = array($nomina);
+			$this->update($sql,$arrData);
+			$sql = "SELECT cedulanit, SUM(totaldev) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
 			$vliq = $this->select_all($sql);
 			foreach ($vliq as &$liq) {
 				
@@ -71,14 +74,25 @@
 						$tipoGasto = $liq["ptto_pago"];
 					}
 					$conceptoCuenta = $this->concepto_cuenta($liq["tipopago"], $tipoCuenta);
+					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					if($tipoCuenta == 'IN' || $tipoCuenta == 'IT'){
 						$vproyecto = $liq["bpin"];
 						$vprogramatico = $liq["indicador_producto"];
 						$vfuente = $liq["fuente"];
 					} else {
-						$vproyecto = $vprogramatico = $vfuente = '';
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+						$vproyecto = $vprogramatico = '';
 					}
-					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
 					$id++;
@@ -114,7 +128,7 @@
 					$nombre_proye = $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "";
 					$nombre_programati =  $this->nombre_programatico($vprogramatico) ?? '';
 				} else {
-					$vproyecto = $vprogramatico = $vfuente = $nombre_proye = $nombre_programati = '';
+					$vproyecto = $vprogramatico = $nombre_proye = $nombre_programati = '';
 				}
 				
 				if($liq["ssaludemp"] > 0){// SALUD EMPRESA
@@ -122,6 +136,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($salud, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'S'.$salud;
 					$id++;
 					$dataArray = array(
@@ -152,6 +179,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($pension, $tipoCuenta,'privado');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'P'.$pension;
 					$id++;
 					$dataArray = array(
@@ -182,6 +222,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($arl, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$arl;
 					$id++;
 					$dataArray = array(
@@ -212,6 +265,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($ccf, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$ccf;
 					$id++;
 					$dataArray = array(
@@ -242,6 +308,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($icbf, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$icbf;
 					$id++;
 					$dataArray = array(
@@ -272,6 +351,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($sena, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$sena;
 					$id++;
 					$dataArray = array(
@@ -302,6 +394,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($instec, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$instec;
 					$id++;
 					$dataArray = array(
@@ -332,6 +437,19 @@
 					$conceptoCuenta = $this->concepto_cuenta($esap, $tipoCuenta,'N/A');
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
+					if($tipoCuenta != 'IN' && $tipoCuenta != 'IT'){
+						$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+						if (!empty($fuentes)) {
+							$totalFuentes = count($fuentes);
+							if($totalFuentes == 1){
+								$vfuente = $fuentes[0]['codigo_fuente'];
+							}else{
+								$vfuente = '';
+							}
+						} else {
+							$vfuente = '';
+						}
+					}
 					$tpago = 'F'.$esap;
 					$id++;
 					$dataArray = array(
