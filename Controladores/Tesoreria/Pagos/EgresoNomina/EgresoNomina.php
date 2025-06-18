@@ -588,7 +588,7 @@
                                     $arr['nombre_tipo'] = "INSTITUOS TÉCNICOS";
                                     $arr['variable_pago'] = $arr['tipo_pago'];
                                     $arr['tipo_pago'] = "F";
-                                    $det['valor_neto'] = $arr['valor_aporte_inst'];
+                                    $arr['valor_neto'] = $arr['valor_aporte_inst'];
                                     $arrPtto = $arr['presupuesto'];
                                     $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                         return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
