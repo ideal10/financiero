@@ -395,6 +395,7 @@
             }
             foreach ($arrTerceros as $tercero) {
                 $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
+
                 $arrTemp = [];
 
                 $totalValor = 0;
@@ -643,26 +644,17 @@
                 if($intTipoEgreso == 1 && $totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
-                    foreach ($arrTemp as $data) {
-                        $totalNeto+=$data['valor_neto'];
-                        $total = count($arrLiquidacion);
-                        if($total > 0){
-                            $flag = true;
-                            for ($i=0; $i <  $total; $i++) {
-                                $e = $arrLiquidacion[$i];
-                                if($data['documento_entidad'] == $e['documento_entidad'] && $data['tipo_pago'] == $e['tipo_pago']
-                                && $data['type']== "det" && $e['type'] == "det" && $data['documento'] == $e['documento']){
-                                    $arrLiquidacion[$i]['valor_neto'] += $arrLiquidacion[$i]['valor_neto'];
-                                    $flag = false;
-                                    break;
-                                }
-                            }
-                            if($flag){
-                                array_push($arrLiquidacion,$data);
-                            }
-                        }else{
-                            array_push($arrLiquidacion,$data);
+                    $arrEntidades = array_unique(array_column($arrTemp,'documento_entidad'));
+                    foreach ($arrEntidades as $entidad) {
+                        $totalEntidad = 0;
+                        $detEntidad = array_values(array_filter($arrTemp,function($e)use($entidad){return $e['documento_entidad'] == $entidad;}));
+                        foreach ($detEntidad as $ent) {
+                            $totalEntidad+=$ent['valor_neto'];
+                            $totalNeto+=$ent['valor_neto'];
                         }
+                        $arrEntidad = $detEntidad[0];
+                        $arrEntidad['valor_neto'] = $totalEntidad;
+                        array_push($arrLiquidacion,$arrEntidad);
                     }
                     if($totalNeto > 0){
                         array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
