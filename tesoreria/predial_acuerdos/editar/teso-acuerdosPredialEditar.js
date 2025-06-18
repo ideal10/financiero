@@ -106,7 +106,22 @@ var app = new Vue({
             window.location.href='teso-acuerdosPredialEditar.php?id='+id;
         },
         printPDF:function(){
-            window.open("teso-acuerdosPredialPdf.php?data="+JSON.stringify(this.objPrintData),"_blank");
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action="teso-acuerdosPredialPdf.php";
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data",JSON.stringify(this.objPrintData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
