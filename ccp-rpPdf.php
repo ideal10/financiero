@@ -121,8 +121,8 @@ $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('IDEALSAS');
 $pdf->SetTitle('Certificados');
 $pdf->SetSubject('Certificado de Disponibilidad');
-$pdf->SetMargins(10, 39, 10);// set margins
-$pdf->SetHeaderMargin(39);// set margins
+$pdf->SetMargins(10, 40, 10);// set margins
+$pdf->SetHeaderMargin(40);// set margins
 $pdf->SetFooterMargin(17);// set margins
 $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 $pdf->AddPage();
@@ -227,7 +227,7 @@ while ($con < count($_POST['dcuenta'])) {
     $contadorFuente = $pdf->getNumLines($_POST['dfuente'][$con], 31);
     $contadorCPC = $pdf->getNumLines($_POST['dfuente'][$con], 26);
     $alturamax = max($contadorRubro, $contadorProyecto, $contadorProgramatico, $contadorCCPET, $contadorFuente, $contadorCPC);
-    $altura = $alturamax * 3;
+    $altura = $alturamax * 3.5;
     $pdf->SetFont('helvetica', '', 6);
     $pdf->MultiCell(20, $altura, $rubro, 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(31, $altura, strtolower($_POST['dsecPresupuestal'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
