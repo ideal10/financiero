@@ -1,4 +1,4 @@
-
+<?php headerAdmin($data);?>
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label">Fecha:</label>
@@ -176,4 +176,5 @@
         </div>
     </div>
 </div>
+<?php footerAdmin($data); ?>
 

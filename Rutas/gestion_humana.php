@@ -1,4 +1,9 @@
 <?php
+    /* Procesos */
+
+    //Nómina
+    $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+
     /* Reportes */
 
     //Reporte de nómina por entidad
