@@ -748,9 +748,9 @@
 									$rowrete =mysqli_fetch_row($resrete);
 									$vpor=100;
 									$newval = $rowrete[0]*($vpor/100);
-									if($_POST['ajuste']=='1'){
+									/* if($_POST['ajuste']=='1'){
 										$newval = round($newval,-3);
-									}
+									} */
 									$_POST['mtdescuentos'][]='R';
 									$_POST['mddesvalores'][]= $newval;
 									$_POST['mddesvalores2'][]= $newval;
@@ -812,9 +812,9 @@
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
 													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													if($_POST['ajuste']=='1'){
+													/* if($_POST['ajuste']=='1'){
 														$newval = round($newval,-3);
-													}
+													} */
 													$_POST['mtdescuentos'][]='R';
 													$_POST['mddesvalores'][]= $newval;
 													$_POST['mddesvalores2'][]= $newval;
@@ -828,9 +828,9 @@
 												else
 												{
 													$newval = $row[1]*$retPocentaje;
-													if($_POST['ajuste']=='1'){
+													/* if($_POST['ajuste']=='1'){
 														$newval = round($newval,-3);
-													}
+													} */
 													$_POST['mtdescuentos'][]='R';
 													$_POST['mddesvalores'][]= $newval;
 													$_POST['mddesvalores2'][]= $newval;
@@ -924,9 +924,9 @@
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
 													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													if($_POST['ajuste']=='1'){
+													/* if($_POST['ajuste']=='1'){
 														$newval = round($newval,-3);
-													}
+													} */
 													$_POST['mtdescuentos'][]='R';
 													$_POST['mddesvalores'][]= $newval;
 													$_POST['mddesvalores2'][]= $newval;
@@ -940,9 +940,9 @@
 												else
 												{
 													$newval = $row[1]*$retPocentaje;
-													if($_POST['ajuste']=='1'){
+													/* if($_POST['ajuste']=='1'){
 														$newval = round($newval,-3);
-													}
+													} */
 													$_POST['mtdescuentos'][]='R';
 													$_POST['mddesvalores'][]= $newval;
 													$_POST['mddesvalores2'][]= $newval;
@@ -1039,9 +1039,9 @@
                                         switch ($_POST['dntipoRet'][$x]) {
                                             case 'C':
 												$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100));
-												if($_POST['ajuste']=='1'){
+												/* if($_POST['ajuste']=='1'){
 													$newval = round($newval,-3);
-												}
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
                                                 $_POST['mddesvalores'][] = $newval;
                                                 $_POST['mddesvalores2'][] = $newval;
@@ -1054,9 +1054,9 @@
                                                 break;
                                             default:
 												$newval = $row[1];
-												if($_POST['ajuste']=='1'){
+												/* if($_POST['ajuste']=='1'){
 													$newval = round($newval,-3);
-												}
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
                                                 $_POST['mddesvalores'][] = $newval;
                                                 $_POST['mddesvalores2'][] = $newval;
@@ -1100,9 +1100,9 @@
 		    								{
 		   										$vpor=$row2[5];
 												$newval = $row[1]*($vpor/100);
-												if($_POST['ajuste']=='1'){
+												/* if($_POST['ajuste']=='1'){
 													$newval = round($newval,-3);
-												}
+												} */
 		   										$_POST['mtdescuentos'][]='I';
 	   	   										$_POST['mddesvalores'][]=$newval;
 		   										$_POST['mddesvalores2'][]=$newval;
@@ -1144,9 +1144,9 @@
 									   {
 											$vpor=$row2[5];
 											$newval = $row[1]*($vpor/100);
-											if($_POST['ajuste']=='1'){
+										/* 	if($_POST['ajuste']=='1'){
 												$newval = round($newval,-3);
-											}
+											} */
 											  $_POST['mtdescuentos'][]='I';
 											  $_POST['mddesvalores'][] = $newval;
 											  $_POST['mddesvalores2'][] = $newval;
@@ -1189,9 +1189,9 @@
 											{
 												$vpor=$row2[5];
 												$newval = $row[1]*($vpor/100);
-												if($_POST['ajuste']=='1'){
+												/* if($_POST['ajuste']=='1'){
 													$newval = round($newval,-3);
-												}
+												} */
 												$_POST['mtdescuentos'][]='I';
 												$_POST['mddescuentos'][]=$row[0];
 												$_POST['mdctas'][]=$row3[4];
