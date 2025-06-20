@@ -36,7 +36,7 @@
 
         $totalFacturasPendientes = $rowEstadoPendiente["total"];
 
-        if ($totalFacturasPendientes > 2) {
+        if ($totalFacturasPendientes == 1) {
             if ($rowCorteDet["estado_pago"] == 'V') {
                 if ($cantPago == 0) {
     
@@ -85,7 +85,7 @@
 
         $corteAnt = $rowCorteDet["id_corte"] - 1;
 
-        $sqlFacturaAnterior = "SELECT estado_pago AS estadoPagoAnterior FROM srvcortes_detalle WHERE id_cliente = $rowCorteDet[id_cliente] AND id_corte = $corteAnt";
+        $sqlFacturaAnterior = "SELECT estado_pago AS estadoPagoAnterior FROM srvcortes_detalle WHERE id_cliente = $rowCorteDet[id_cliente] AND id_corte = $corteAnt AND estado_pago != 'PC'";
         $rowFacturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnterior));
 
         $sqlPago = "SELECT * FROM srv_recaudo_factura WHERE numero_factura = $factura AND estado = 'ACTIVO'";

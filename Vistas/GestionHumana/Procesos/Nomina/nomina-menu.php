@@ -2,7 +2,7 @@
 <div>
     <div class="overflow-auto" style="height:70vh">
         <ol class="list-group w-50" >
-            <!--<li @click="window.location.href='<?=URL."/TransCaracterizacionVehiculos/buscarServicio"?>'">Tipo de servicio</li>-->
+            <!--<li @click="window.location.href=''">Tipo de servicio</li>-->
         </ol>
     </div>
 </div>

@@ -1900,5 +1900,14 @@
         $request = $con->select($sql);
         return $request;
     }
+    function getTraits(string $modulo,array $traits){
+        foreach ($traits as $trait ) {
+            if(file_exists(BASE_URL."/Controladores/{$modulo}/Traits/{$trait}.php")){
+                require_once BASE_URL."/Controladores/{$modulo}/Traits/{$trait}.php";
+            }else{
+                getError(5);
+            }
+        }
+    }
 
 ?>

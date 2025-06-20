@@ -1,5 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/LiquidarController.php';
-const URLEXPORT ='gestion_humana/nomina/controllers/LiquidarExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -41,14 +39,7 @@ var app = new Vue({
         }
     },
     mounted() {
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getEdit();
-        }else if(intPageVal == 3){
-            this.getSearch();
-        }else{
-            this.getData();
-        }
+        this.getData();
     },
     methods: {
         getEdit:async function(){
@@ -84,7 +75,7 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Liquidacion/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -100,18 +91,15 @@ var app = new Vue({
             }
         },
         getData:async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/getData");
             const objData = await response.json();
             this.arrNovedades = objData;
         },
         getSelectedNovedad:async function(){
             if(this.selectNovedad !=""){
                 const formData = new FormData();
-                formData.append("action","nov");
                 formData.append("codigo",this.selectNovedad);
-                const response = await fetch(URL,{method:"POST",body:formData});
+                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;

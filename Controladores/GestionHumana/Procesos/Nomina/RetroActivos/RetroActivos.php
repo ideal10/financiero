@@ -1,5 +1,5 @@
 <?php
-    class RetroActivos extends Controllers{
+    class Retroactivos extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -11,17 +11,23 @@
         public function crear(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/menu"],
                 ];
-                $data['titulo_pagina'] = "Egreso de nómina";
-                $data['nombre_tipo_pagina'] = "Menú";
-                $data['modulo'] = "teso";
-                $data['js'] = "/Tesoreria/Pagos/teso_egreso_nomina.js";
-                $this->view->getView($this,"teso-egreso-nomina-menu",$data);
+                $data['titulo_pagina'] = "Retroactivos";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/retroactivos.js";
+                $this->view->getView($this,"nomina-retroactivos-crear",$data);
             }else{
                 header("location: ".URL);
                 die();
+            }
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $request = $this->model->selectNovedades();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
     }

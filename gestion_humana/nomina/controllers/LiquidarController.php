@@ -388,7 +388,7 @@
                     $totalAporteInst+=$intAporteInst;
                     $totalAporteSena+=$intAporteSena;
 
-                    $totalValor+=$intValor;
+                    $totalValor+=$det['total'];
                     $det['valor_ibc'] = $intBaseIBC;
                     $det['valor_ibc_para'] = $intBasePara;
                     $det['valor_ibc_arl'] = $intBaseArl;
