@@ -470,11 +470,11 @@
                 }
 
                 //Cdp funcionamiento, sercicio a la deuda AND fecha BETWEEN '$fechaIni' AND '$fechaFin'
-                $sqlrCdp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area, DET.productoservicio FROM ccpetcdp_detalle AS DET, ccpetcdp CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio ORDER BY DET.cuenta ASC ";
+                $sqlrCdp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area FROM ccpetcdp_detalle AS DET, ccpetcdp CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area ORDER BY DET.cuenta ASC ";
                 $respCdp = mysqli_query($linkmulti, $sqlrCdp);
                 while($rowCdp = mysqli_fetch_row($respCdp)){
 
-                    $sqlrCdpRev = "SELECT SUM(DET.valor) FROM ccpetcdp_detalle AS DET, ccpetcdp CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowCdp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowCdp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowCdp[1]' AND DET.seccion_presupuestal = '$rowCdp[2]' AND DET.codigo_vigenciag = '$rowCdp[3]' AND DET.area = '$rowCdp[8]' AND DET.productoservicio = '$rowCdp[9]' AND DET.medio_pago = '$rowCdp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio ";
+                    $sqlrCdpRev = "SELECT SUM(DET.valor) FROM ccpetcdp_detalle AS DET, ccpetcdp CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowCdp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowCdp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowCdp[1]' AND DET.seccion_presupuestal = '$rowCdp[2]' AND DET.codigo_vigenciag = '$rowCdp[3]' AND DET.area = '$rowCdp[8]' AND DET.medio_pago = '$rowCdp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area ";
                     $respCdpRev = mysqli_query($linkmulti, $sqlrCdpRev);
                     $rowCdpRev = mysqli_fetch_row($respCdpRev);
 
@@ -491,7 +491,6 @@
                     array_push($cdps, $unidad);
                     array_push($cdps, $nombre);
                     array_push($cdps, $rowCdp[8]);
-                    array_push($cdps, $rowCdp[9]);
 
                     array_push($cuentasCcpetUsadasCdp, $cdps);
                 }
