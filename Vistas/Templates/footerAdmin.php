@@ -4,7 +4,7 @@
     <footer>
         <script src="<?=URL?>/sweetalert2/dist/sweetalert2.min.js"></script>
         <script src="<?=URL?>/Librerias/vue/vue.min.js"></script>
-        <script src="<?=media()."/js/functions_generales.js?v=".date('d_m_Y_h_i_s')?>"></script>
+        <script src="<?=media()."/js/funciones_generales.js?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php if(count(explode("/",$data['js'])) > 0) {?>
         <script src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php } else{?>
