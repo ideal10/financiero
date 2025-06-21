@@ -88,15 +88,17 @@
 
         public function get_rubros_presupuestales_funcionamiento($dependencia, $area, $medioPago, $vigGasto, $cuenta) {
             $filtro = $cuenta != '' ? "AND cuenta LIKE '$cuenta%'" : "";
-            $sql = "SELECT cuenta, fuente, producto_servicio AS cpc FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro";
+            //$sql = "SELECT cuenta, fuente, producto_servicio AS cpc FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro";
+            $sql = "SELECT cuenta, fuente FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro GROUP BY cuenta, fuente";
             $data = $this->select_all($sql);
             foreach ($data as $key => $d) {
                 $nombreCuenta = $this->get_name_ccpet($d["cuenta"]);
-                if ($d["cpc"] == "") {
+                $nombreCpc = "";
+                /* if ($d["cpc"] == "") {
                     $nombreCpc = "";
                 } else {
                     $nombreCpc = substr($d["cpc"], 0, 1) <= 4 ? $this->get_name_cpc_bienes($d["cpc"]) : $this->get_name_cpc_servicios($d["cpc"]);
-                }
+                } */
                 $nombreFuente = $this->get_name_fuente($d["fuente"]);
 
                 $data[$key]["nombre_cuenta"] = $nombreCuenta;

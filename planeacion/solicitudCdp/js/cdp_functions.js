@@ -129,7 +129,9 @@ var app = new Vue({
             bpimSeleccionado: '',
             nombreBpinSeleccionado: '',
 
-            configBasica: []
+            configBasica: [],
+
+            requiereCpc: false,
         }
     },
     watch: {
@@ -385,6 +387,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
+            this.requiereCpc = objData.cpc && objData.cpc.length > 0 ? true : false;
             if (option == "cuentaccpet") {
                 this.cuentasccpet = this.cuentasccpetCopy = objData.cuentas;
                 this.modalCuentasCcpet = true;
@@ -400,6 +403,23 @@ var app = new Vue({
                 this.rubros = this.rubrosCopy = objData.data;
                 this.modalRubro = true;
             }
+        },
+
+        async verificarCuentaCpc() {
+            const formData = new FormData();
+            
+            if (this.cuenta == "") {
+                Swal.fire("Atención!","Debe seleccionar primero una cuenta ccpet","warning");
+                return false;
+            }
+            this.isLoading = true;
+            formData.append("action","cpc");
+            formData.append("cuenta",this.cuenta);
+
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.requiereCpc = objData.cpc && objData.cpc.length > 0 ? true : false;
         },
 
         async searchData(option) {
@@ -457,7 +477,7 @@ var app = new Vue({
                 
                 case "modalRubro":
                     search = this.txtSearch.toLowerCase();
-                    this.rubros = [...this.rubrosCopy.filter(e=>e.cuenta.toLowerCase().includes(search) || e.cpc.toLowerCase().includes(search) || e.fuente.toLowerCase().includes(search) || e.nombre_cuenta.toLowerCase().includes(search) || e.nombre_cpc.toLowerCase().includes(search) || e.nombre_fuente.toLowerCase().includes(search))];
+                    this.rubros = [...this.rubrosCopy.filter(e=>e.cuenta.toLowerCase().includes(search) || e.fuente.toLowerCase().includes(search) || e.nombre_cuenta.toLowerCase().includes(search) || e.nombre_cpc.toLowerCase().includes(search) || e.nombre_fuente.toLowerCase().includes(search))];
                     break;
                 default:
                     console.log("Error, opción no encontrada");
@@ -494,7 +514,7 @@ var app = new Vue({
                     // cpc
                     this.codFuente = item.fuente;
                     this.cuenta = item.cuenta;
-                    this.cpc = item.cpc;
+                    //this.cpc = item.cpc;
                     this.rubros = this.rubrosCopy;
                     this.txtSearch = "";
                     this.modalRubro = false;
@@ -550,6 +570,9 @@ var app = new Vue({
                     console.log("Error, opción no encontrada");
                     break;
             }
+
+            this.verificarCuentaCpc();
+            
             this.txtSearch = "";
             if(this.tipoPresupuesto != 2)
                 this.calcularSaldo();
@@ -666,6 +689,11 @@ var app = new Vue({
                 Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
                 return false;
             }
+
+            if(this.requiereCpc && this.cpc == ""){
+                Swal.fire("Atención!","Falta incluir el cpc","warning");
+                return false;
+            }
             
             let dataTemp = [];
 
@@ -697,6 +725,7 @@ var app = new Vue({
             this.valorTotalDet = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.valorTotalDet = this.valorTotalDet.toFixed(2);
             this.cuenta = '';
+            this.cpc = '';
             this.saldo = this.saldo - this.valor;
             this.valor = "";
             this.valorFormat = "";

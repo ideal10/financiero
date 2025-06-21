@@ -253,7 +253,7 @@
                 $critFuenteInv = $tamFuentes>0 ? $_POST["fuentes"][$x] : '';
 
                 //PRESUPUESTO INICIAL DE FUNCIONAMIENTO
-                $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor), area, producto_servicio FROM ccpetinicialgastosfun WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3 $critArea $critFuente $crit_vig_gasto GROUP BY cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, producto_servicio,area ORDER BY cuenta ASC";
+                $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor), area FROM ccpetinicialgastosfun WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3 $critArea $critFuente $crit_vig_gasto GROUP BY cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago,area ORDER BY cuenta ASC";
                 $resp = mysqli_query($linkmulti, $sqlr);
                 while($row = mysqli_fetch_row($resp)){
                     $inicial = [];
@@ -266,7 +266,6 @@
                     array_push($inicial, $unidad);
                     array_push($inicial, $nombre);
                     array_push($inicial, $row[6]);
-                    array_push($inicial, $row[7]);
                     array_push($cuentasCcpetUsadas, $inicial);
                     /* array_push($row, $unidad);
                     array_push($row, $nombre);
@@ -275,7 +274,7 @@
 
                 //adicion funcionamiento
                 //$sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area, clasificador FROM ccpet_adiciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, clasificador ORDER BY cuenta ASC";
-                $sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area, clasificador FROM ccpet_adiciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, clasificador, area ORDER BY cuenta ASC";
+                $sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area FROM ccpet_adiciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, area ORDER BY cuenta ASC";
                 $respAd = mysqli_query($linkmulti, $sqlrAd);
                 while($rowAd = mysqli_fetch_row($respAd)){
                     $adicion = [];
@@ -288,7 +287,6 @@
                     array_push($adicion, $unidad);
                     array_push($adicion, $nombre);
                     array_push($adicion, $rowAd[6]);
-                    array_push($adicion, $rowAd[7]);
                     array_push($cuentasCcpetUsadasAd, $adicion);
                     /* array_push($rowAd, $unidad);
                     array_push($rowAd, $nombre);
@@ -296,7 +294,7 @@
                 }
 
                 //Reduccion funcionamiento
-                $sqlrRed = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area, producto_servicio FROM ccpet_reducciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin'  GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, producto_servicio,area ORDER BY cuenta ASC";
+                $sqlrRed = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area FROM ccpet_reducciones WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin'  GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago,area ORDER BY cuenta ASC";
                 $respRed = mysqli_query($linkmulti, $sqlrRed);
                 while($rowRed = mysqli_fetch_row($respRed)){
                     $reduccion = [];
@@ -309,7 +307,6 @@
                     array_push($reduccion, $unidad);
                     array_push($reduccion, $nombre);
                     array_push($reduccion, $rowRed[6]);
-                    array_push($reduccion, $rowRed[7]);
                     array_push($cuentasCcpetUsadasRed, $reduccion);
                     /* array_push($rowRed, $unidad);
                     array_push($rowRed, $nombre);
@@ -317,7 +314,7 @@
                 }
 
                 //Traslado credito funcionamiento
-                $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area, producto_servicio FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='C' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, area, producto_servicio, area ORDER BY cuenta ASC";
+                $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='C' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, area ORDER BY cuenta ASC";
                 $respCred = mysqli_query($linkmulti, $sqlrCred);
                 while($rowCred = mysqli_fetch_row($respCred)){
                     $credito = [];
@@ -330,7 +327,6 @@
                     array_push($credito, $unidad);
                     array_push($credito, $nombre);
                     array_push($credito, $rowCred[6]);
-                    array_push($credito, $rowCred[7]);
                     array_push($cuentasCcpetUsadasCred, $credito);
                     /* array_push($rowCred, $unidad);
                     array_push($rowCred, $nombre);
@@ -338,7 +334,7 @@
                 }
 
                 //Traslado contracredito funcionamiento
-                $sqlrContraCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area, producto_servicio FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='R' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, area, producto_servicio, area ORDER BY cuenta ASC";
+                $sqlrContraCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor), area FROM ccpet_traslados WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3_inv_cdp $critArea $critFuente $crit_vig_gasto AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo='R' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, area ORDER BY cuenta ASC";
                 $respContraCred = mysqli_query($linkmulti, $sqlrContraCred);
                 while($rowContraCred = mysqli_fetch_row($respContraCred)){
                     $contraCredito = [];
@@ -351,7 +347,6 @@
                     array_push($contraCredito, $unidad);
                     array_push($contraCredito, $nombre);
                     array_push($contraCredito, $rowContraCred[6]);
-                    array_push($contraCredito, $rowContraCred[7]);
                     array_push($cuentasCcpetUsadasContraCred, $contraCredito);
                     /* array_push($rowContraCred, $unidad);
                     array_push($rowContraCred, $nombre);
@@ -591,11 +586,11 @@
                 }
 
                 //rp funcionamiento
-                $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area, DET.productoservicio FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio ORDER BY DET.cuenta ASC ";
+                $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area ORDER BY DET.cuenta ASC ";
                 $respRp = mysqli_query($linkmulti, $sqlrRp);
                 while($rowRp = mysqli_fetch_row($respRp)){
 
-                    $sqlrRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowRp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowRp[1]' AND DET.seccion_presupuestal = '$rowRp[2]' AND DET.codigo_vigenciag = '$rowRp[3]' AND DET.area = '$rowRp[8]' AND DET.productoservicio = '$rowRp[9]' AND DET.medio_pago = '$rowRp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio";
+                    $sqlrRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowRp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowRp[1]' AND DET.seccion_presupuestal = '$rowRp[2]' AND DET.codigo_vigenciag = '$rowRp[3]' AND DET.area = '$rowRp[8]' AND DET.medio_pago = '$rowRp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area";
                     $respRpRev = mysqli_query($linkmulti, $sqlrRpRev);
                     $rowRpRev = mysqli_fetch_row($respRpRev);
 
@@ -611,17 +606,16 @@
                     array_push($rps, $unidad);
                     array_push($rps, $nombre);
                     array_push($rps, $rowRp[8]);
-                    array_push($rps, $rowRp[9]);
 
                     array_push($cuentasCcpetUsadasRp, $rps);
                 }
 
                 //cxp funcionamiento nomina nueva
-                $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area, DET.productoservicio FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.consvigencia = HN.id_rp AND CAB.vigencia = HN.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio ORDER BY DET.cuenta ASC ";
+                $sqlrRp = "SELECT DISTINCT DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), CAB.consvigencia, CAB.vigencia, DET.area FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.consvigencia = HN.id_rp AND CAB.vigencia = HN.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuenta, 1, 3) = '2.1' OR SUBSTRING(DET.cuenta, 1, 3) = '2.2' OR SUBSTRING(DET.cuenta, 1, 3) = '2.4') AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area ORDER BY DET.cuenta ASC ";
                 $respRp = mysqli_query($linkmulti, $sqlrRp);
                 while($rowRp = mysqli_fetch_row($respRp)){
 
-                    $sqlrRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowRp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowRp[1]' AND DET.seccion_presupuestal = '$rowRp[2]' AND DET.codigo_vigenciag = '$rowRp[3]' AND DET.area = '$rowRp[8]' AND DET.productoservicio = '$rowRp[9]' AND DET.medio_pago = '$rowRp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio";
+                    $sqlrRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND DET.cuenta = '$rowRp[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$rowRp[1]' AND DET.seccion_presupuestal = '$rowRp[2]' AND DET.codigo_vigenciag = '$rowRp[3]' AND DET.area = '$rowRp[8]' AND DET.medio_pago = '$rowRp[4]' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det GROUP BY DET.cuenta, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area";
                     $respRpRev = mysqli_query($linkmulti, $sqlrRpRev);
                     $rowRpRev = mysqli_fetch_row($respRpRev);
 
@@ -637,7 +631,6 @@
                     array_push($rps, $unidad);
                     array_push($rps, $nombre);
                     array_push($rps, $rowRp[8]);
-                    array_push($rps, $rowRp[9]);
 
                     array_push($cuentasCcpetUsadasCxp, $rps);
 
@@ -645,7 +638,7 @@
                 }
 
                 //cxp funcionamiento
-                $sqlrCxp = "SELECT DISTINCT DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.area, DET.productoservicio FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuentap, 1, 3) = '2.1' OR SUBSTRING(DET.cuentap, 1, 3) = '2.2' OR SUBSTRING(DET.cuentap, 1, 3) = '2.4') AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det_p GROUP BY DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area, DET.productoservicio ORDER BY DET.cuentap ASC ";
+                $sqlrCxp = "SELECT DISTINCT DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.area FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuentap, 1, 3) = '2.1' OR SUBSTRING(DET.cuentap, 1, 3) = '2.2' OR SUBSTRING(DET.cuentap, 1, 3) = '2.4') AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $critArea_cdp_det $crit_vig_gasto_det_p GROUP BY DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.area ORDER BY DET.cuentap ASC ";
 
                 $respCxp = mysqli_query($linkmulti, $sqlrCxp);
                 while($rowCxp = mysqli_fetch_row($respCxp)){
@@ -659,7 +652,6 @@
                     array_push($cxp, $unidad);
                     array_push($cxp, $nombre);
                     array_push($cxp, $rowCxp[6]);
-                    array_push($cxp, $rowCxp[7]);
                     array_push($cuentasCcpetUsadasCxp, $cxp);
                     /* array_push($rowCxp, $unidad);
                     array_push($rowCxp, $nombre);
@@ -694,7 +686,7 @@
                 }
 
                 //egreso funcionamiento
-                $sqlrEgreso = "SELECT DISTINCT TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor), TD.area, TD.productoservicio FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_orden = TE.id_orden AND ( SUBSTRING(TD.cuentap, 1, 3) = '2.1' OR SUBSTRING(TD.cuentap, 1, 3) = '2.2' OR SUBSTRING(TD.cuentap, 1, 3) = '2.4') AND TE.estado != 'N' AND TE.estado != 'R' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td $critArea_Nom_td $crit_vig_gasto_det_td GROUP BY TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, TD.area, TD.productoservicio ORDER BY TD.cuentap ASC ";
+                $sqlrEgreso = "SELECT DISTINCT TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor), TD.area FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_orden = TE.id_orden AND ( SUBSTRING(TD.cuentap, 1, 3) = '2.1' OR SUBSTRING(TD.cuentap, 1, 3) = '2.2' OR SUBSTRING(TD.cuentap, 1, 3) = '2.4') AND TE.estado != 'N' AND TE.estado != 'R' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td $critArea_Nom_td $crit_vig_gasto_det_td GROUP BY TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, TD.area ORDER BY TD.cuentap ASC ";
                 $respEgreso = mysqli_query($linkmulti, $sqlrEgreso);
                 while($rowEgreso = mysqli_fetch_row($respEgreso)){
                     $egreso = [];
@@ -707,7 +699,6 @@
                     array_push($egreso, $unidad);
                     array_push($egreso, $nombre);
                     array_push($egreso, $rowEgreso[6]);
-                    array_push($egreso, $rowEgreso[7]);
                     array_push($cuentasCcpetUsadasEgreso, $egreso);
                     /* array_push($rowEgreso, $unidad);
                     array_push($rowEgreso, $nombre);

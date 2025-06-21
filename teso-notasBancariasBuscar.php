@@ -36,7 +36,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -47,7 +47,7 @@
                 </div>
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("para");?></tr>
+						<tr><?php menu_desplegable("teso");?></tr>
                         <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add.png"  @click="window.location.href='teso-notasBancariasCrear.php'" class="mgbt" title="Nuevo">
