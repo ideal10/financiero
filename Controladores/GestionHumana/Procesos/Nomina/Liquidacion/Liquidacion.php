@@ -26,7 +26,7 @@
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
                     $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion);
+                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo);
                     if($request > 0){
                         $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones);
                         insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
