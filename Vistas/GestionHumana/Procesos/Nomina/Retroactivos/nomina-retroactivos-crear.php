@@ -15,8 +15,7 @@
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1);">Liquidacion individual</div>
-    <div class="nav-item" @click="showTab(2);">Descuentos</div>
-    <div class="nav-item" @click="showTab(3);">Aportes parafiscales</div>
+    <div class="nav-item" @click="showTab(2);">Aportes parafiscales</div>
 </div>
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
@@ -128,32 +127,6 @@
                         <td class="text-right">{{formatMoney(arrNeto.neto_esap)}}</td>
                     </tr>
                 </tfoot>
-            </table>
-        </div>
-    </div>
-    <div class="nav-content">
-        <div class="overflow-auto" style="height:60vh">
-            <table class="table fw-normal">
-                <thead class="text-center">
-                    <tr>
-                        <th>Empleado</th>
-                        <th>CC/NIT</th>
-                        <th>Cuota</th>
-                        <th>Descripción</th>
-                        <th>Valor</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(data,index) in arrDescuentos" :key="index">
-                        <td v-if="data.type != 'total'">{{data.nombre}}</td>
-                        <td v-if="data.type != 'total'">{{data.documento}}</td>
-                        <td class="text-center" v-if="data.type != 'total'">{{data.cuota}}</td>
-                        <td v-if="data.type != 'total'">{{data.descripcion}}</td>
-                        <td class="text-right" v-if="data.type != 'total'">{{formatMoney(data.valor)}}</td>
-                        <td colspan="4" v-if="data.type == 'total'" class="bg-secondary fw-bold text-right">Total</td>
-                        <td v-if="data.type == 'total'" class="fw-bold text-right">{{formatMoney(data.valor)}}</td>
-                    </tr>
-                </tbody>
             </table>
         </div>
     </div>
