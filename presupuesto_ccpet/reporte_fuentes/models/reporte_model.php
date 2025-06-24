@@ -639,15 +639,18 @@
         }
 
         public function selectFuentes_1(){
-            $sql="SELECT 
-                        SPLIT_PART(codigo_fuente, '_', 1) AS codigo,
+           /*  $sql="SELECT codigo_fuente as codigo, nombre
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' ORDER BY codigo_fuente ASC"; */
+            $sql = "SELECT 
+                        SUBSTRING_INDEX(codigo_fuente, '_', 1) AS codigo,
                         MIN(nombre) AS nombre
                     FROM 
                         ccpet_fuentes_cuipo
                     WHERE 
                         version = '1'
                     GROUP BY 
-                        SPLIT_PART(codigo_fuente, '_', 1)
+                        SUBSTRING_INDEX(codigo_fuente, '_', 1)
                     ORDER BY 
                         codigo ASC";
             $request = $this->select_all($sql);
