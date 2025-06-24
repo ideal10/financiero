@@ -703,13 +703,13 @@
             $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES ('".$_POST["solicitud"]."', '".$_POST["vigencia"]."', '".$_POST["consecutivo"]."')";
             mysqli_query($linkbd, $sqlrInsert);
 
-            create_auditoria("Crear", $_POST["solicitud"]);
+            create_auditoria("Crear", $_POST["consecutivo"]);
 
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
-            create_auditoria("Reversar", $_POST["solicitud"]);
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
 
         //verificar si ya existe un cdp con el mismo consecutivo y estado

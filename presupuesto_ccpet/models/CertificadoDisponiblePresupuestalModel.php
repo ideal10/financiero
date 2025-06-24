@@ -27,6 +27,8 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
 
         }
 
+        $this->create_auditoria("Anular", $this->intConsecutivo);
+
         $sql = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE vigencia = $vigencia AND consecutivo = $this->intConsecutivo";
         $requestSolicitud = $this->select($sql);
         if(!empty($requestSolicitud)){
@@ -34,6 +36,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
             $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE id = ? AND vigencia = ?";
             $requestSolicitud = $this->update($sql,["S", $idSolicitud, $vigencia]);
         }
+
         return $request;
     }
 
@@ -174,6 +177,13 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
     
         return array("saldoCdp" => [$valorCdp, $saldoCdp]);
 
+    }
+
+    private function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Cdp'";
+        $funcion = $this->select($sql_funcion);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$funcion["id"],$accion,$consecutivo);
     }
 }
 
