@@ -693,7 +693,7 @@
     }
     function getBases(){
         $con = new Mysql();
-        $sql = "SELECT codigo,base, usuario FROM redglobal";
+        $sql = "SELECT codigo,base, usuario FROM redglobal AND cuipo = 'S'";
         $request = $con->select_all($sql);
         return $request;
     }
