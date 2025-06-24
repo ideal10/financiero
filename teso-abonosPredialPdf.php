@@ -109,8 +109,8 @@
 		}
 	}
 
-	if($_GET['data']){
-        $arrData = json_decode($_GET['data'],true);
+	if($_POST['data']){
+        $arrData = json_decode($_POST['data'],true);
         $arrCabecera = $arrData['cabecera'];
         $arrDetalle = $arrData['detalle'];
         define("CONSECUTIVO",$arrCabecera['idabono']);
