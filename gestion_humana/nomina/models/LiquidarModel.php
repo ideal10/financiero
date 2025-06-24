@@ -142,7 +142,8 @@
         }
         public function updateLiquidacion(int $intConsecutivo,int $intModo){
             $this->intConsecutivo = $intConsecutivo;
-            $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
+            $arrNomina = $this->select("SELECT novedad_id,retroactivo FROM humnomina WHERE id_nom = $this->intConsecutivo");
+            $this->intIdNovedad = $arrNomina['novedad_id'];
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
             $request = $this->select($sql);
             if(empty($request)){
@@ -151,14 +152,17 @@
                     UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
                     ALTER TABLE humnomina AUTO_INCREMENT = 1";
                     $request = $this->delete($sql);
+                    $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
                 }else{
-                    $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
-                    $request = $this->update($sql,['N']);
+                    $request = $this->update("UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
+                    $this->update("UPDATE humnomina_det SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
                 }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
-                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
-                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
+                if(!$arrNomina['retroactivo']){
+                    $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
+                    $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
+                }
                 $return = $request;
             }else{
                 $return ="existe";

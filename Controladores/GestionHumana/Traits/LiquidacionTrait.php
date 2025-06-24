@@ -102,7 +102,9 @@
                         "tipo_contrato"=>$det['tipo_contrato'],
                     ));
                 }
-                array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
+                if($arrNovedades[$i]['totales']['total_valor'] > 0){
+                    array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
+                }
             }
             return array(
                 "descuentos"=>$arrDescuentos,
@@ -186,8 +188,11 @@
             }
             return intval($totalUvt);
         }
-        public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales){
+        public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0){
             $intSalario = $det['tipo_contrato'] != 4 ? $det['salario'] : $arrVariablesGenerales['salario'];
+            if($intRetroactivo){
+                $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
+            }
             $intBaseIBC = 0;
             $intBasePara = 0;
             $intBaseArl = 0;

@@ -12,18 +12,23 @@
         function __construct(){
             parent::__construct();
         }
-        public function insertLiquidacion(string $strFecha,int $intMes,int $intVigencia,int $intIdNovedad,string $strDescripcion){
+        public function insertLiquidacion(string $strFecha,int $intMes,int $intVigencia,int $intIdNovedad,string $strDescripcion,int $intRetroactivo){
             $this->strFecha = $strFecha;
             $this->intMes = $intMes;
             $this->intVigencia = $intVigencia;
             $this->intIdNovedad = $intIdNovedad;
             $this->strDescripcion = $strDescripcion;
-            $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion) VALUES(?,?,?,?,?,?)";
+            if($intRetroactivo){
+                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,retroactivo) VALUES(?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,1]);
+            }else{
+                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion) VALUES(?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion]);
+                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
+                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
+            }
             $sqlNom = "INSERT INTO hum_nom_cdp_rp (nomina, cdp, rp, codaprobado, vigencia, estado,solicitud) VALUES ( ?,?,?,?,?,?,?)";
-            $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion]);
             $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
-            $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
-            $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             return $request;
         }
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos,array $arrRetenciones){
@@ -328,7 +333,11 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectNovedades(){
+        public function selectNovedades($intRetroactivo=0){
+            $cond="cab.estado ='S' AND cab.prenomina =0";
+            if($intRetroactivo){
+                $cond = "cab.estado ='S' AND cab.prenomina > 0";
+            }
             $sql = "SELECT
             cab.id,
             cab.vigencia,
@@ -337,14 +346,31 @@
             mon.nombre
             FROM hum_novedadespagos_cab cab
             INNER JOIN meses mon ON mon.id = cab.mes
-            WHERE cab.estado ='S' AND cab.prenomina =0 ORDER BY cab.id DESC";
+            WHERE $cond ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectNovedad(int $intConsecutivo){
+        public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0){
             $arrParafiscales = $this->selectParafiscales();
+            $arrGenerales = $this->selectGenerales();
             $this->intConsecutivo = $intConsecutivo;
-
+            $requestRet = [];
+            $condicion ="";
+            if(!$intRetroactivo){
+                //Retenciones
+                $sqlRetencion="SELECT det.valorretencion as retencion,
+                det.docfuncionario as documento,
+                det.tipopago as tipo_pago,
+                cab.tipo_retencion,
+                concat('RETENCIÓN POR ',re.nombre) as descripcion
+                FROM hum_retencionesfun det
+                INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
+                LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
+                WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
+                $requestRet = $this->select_all($sqlRetencion);
+            }else{
+                $condicion = " AND tipo IN ('01','04','05')";
+            }
             //Novedad
             $sql = "SELECT det.tipo,det.idfun as contrato_id,det.documento,det.valorb as salario,
             det.dias,det.valord as total,det.pse,det.psr,det.ppe,det.ppr,det.parl,det.dias_laborados,
@@ -360,21 +386,11 @@
             LEFT JOIN hum_novedadespagos_cab cab ON det.codigo = cab.id
             LEFT JOIN terceros t ON det.documento = t.cedulanit
             LEFT JOIN ccpethumvariables var ON var.codigo = det.tipo
-            WHERE det.codigo = $this->intConsecutivo";
+            WHERE det.codigo = $this->intConsecutivo $condicion";
 
-            //Retenciones
-            $sqlRetencion="SELECT det.valorretencion as retencion,
-            det.docfuncionario as documento,
-            det.tipopago as tipo_pago,
-            cab.tipo_retencion,
-            concat('RETENCIÓN POR ',re.nombre) as descripcion
-            FROM hum_retencionesfun det
-            INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
-            LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
-            WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
+            
 
             $request = $this->select_all($sql);
-            $requestRet = $this->select_all($sqlRetencion);
             $arrTerceros = array_values(array_unique(array_column($request,'documento')));
             $arrContratos = $this->selectContratos();
             $total = count($arrTerceros);
@@ -435,29 +451,39 @@
                 AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
 
                 //Descuentos
-                $mesTemp =$mes < 10 ? "0".$mes : $mes;
-                $fechaDescuento = $vigencia."-".$mesTemp;
-                $sqlDescuentos = "SELECT
-                cab.descripcion,
-                cab.id as id_descuento,
-                cab.id_retencion,
-                cab.idfuncionario,
-                det.valor,
-                det.cuota,
-                det.tipo_pago as tipo
-                FROM humretenempleados cab
-                INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
-                WHERE cab.empleado = '$tercero' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
-                AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
-
+                $arrDescuentos=[];
+                if(!$intRetroactivo){
+                    $mesTemp =$mes < 10 ? "0".$mes : $mes;
+                    $fechaDescuento = $vigencia."-".$mesTemp;
+                    $sqlDescuentos = "SELECT
+                    cab.descripcion,
+                    cab.id as id_descuento,
+                    cab.id_retencion,
+                    cab.idfuncionario,
+                    det.valor,
+                    det.cuota,
+                    det.tipo_pago as tipo
+                    FROM humretenempleados cab
+                    INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
+                    WHERE cab.empleado = '$tercero' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
+                    AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
+                    $arrDescuentos = $this->select_all($sqlDescuentos);
+                }
                 $arrVacaciones = $this->select($sqlVacaciones);
                 $arrIncapacidad = $this->select($sqlIncapacidad);
-                $arrDescuentos = $this->select_all($sqlDescuentos);
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
                     $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
                     if(empty($tipoVacaciones)){
+                        if($intRetroactivo){
+                            $salarioNuevo = $contrato['salario'];
+                            $dias = $contrato['dias'];
+                            $devengado = round(($salarioNuevo/$dias)*$arrVacaciones['dias']);
+                            $retroactivo = $devengado-$arrVacaciones['total'];
+                            $arrVacaciones['total'] = $retroactivo >= 0 ? $retroactivo : 0 ;
+                            $arrVacaciones['salario'] = $salarioNuevo;
+                        }
                         array_push($arrNovedades,[
                             "documento"=>$tercero,
                             "salario"=>$arrVacaciones['salario'],
@@ -512,8 +538,12 @@
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $totalDescuentos = 0;
                     $novedad = $arrNovedades[$j];
+                    $salarioAnterior = $novedad['total'];
+                    $salarioNuevo = $contrato['salario'];
+                    $novedad['salario_nuevo'] = $salarioNuevo;
                     $novedad['descuento'] = 0;
                     $novedad['retencion'] = 0;
+
                     $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                         return $novedad['tipo'] == $e['tipo'];
                     }));
@@ -525,40 +555,63 @@
                         $novedad['descuento'] = $totalDescuentos;
                     }
                     if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
+                        if($intRetroactivo){
+                            $dias = $contrato['dias'];
+                            $devengado = round(($salarioNuevo/$dias)*$novedad['dias_laborados']);
+                            $retroactivo = $devengado-$salarioAnterior;
+                            $novedad['total'] = $retroactivo;
+                        }
                         $novedad['dias'] = $novedad['dias_laborados'];
                     }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
+                        if($intRetroactivo && $novedad['total'] > 0){
+                            if($novedad['tipo']=="04"){
+                                $valor = $arrGenerales['alimentacion'];
+                                $dias = $contrato['dias'];
+                                $devengado = round(($valor/$dias)*$novedad['dias_laborados']);
+                                $retroactivo = $devengado-$novedad['total'];
+                                $novedad['total'] = $retroactivo;
+                            }else{
+                                $valor = $arrGenerales['transporte'];
+                                $dias = $contrato['dias'];
+                                $devengado = round(($valor/$dias)*$novedad['dias_laborados']);
+                                $retroactivo = $devengado-$novedad['total'];
+                                $novedad['total'] = $retroactivo;
+                            }
+                        }
                         $novedad['dias'] = $novedad['dias_laborados'];
                     }
+                    
+                    $novedad['pension'] = $floatPension/100;
+                    $novedad['salud'] = $floatSalud/100;
+                    $novedad['arl'] = $floatArl/100;
+                    $novedad['salud_empresa'] = $arrParafiscales['salud_empresa']['porcentaje']/100;
+                    $novedad['pension_empresa'] = $arrParafiscales['pension_empresa']['porcentaje']/100;
+                    $novedad['aporte_ccf'] = $arrParafiscales['aporte_ccf']['porcentaje']/100;
+                    $novedad['aporte_sena'] = $arrParafiscales['aporte_sena']['porcentaje']/100;
+                    $novedad['aporte_icbf'] = $arrParafiscales['aporte_icbf']['porcentaje']/100;
+                    $novedad['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
+                    $novedad['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
+                    $novedad['tipo_fondo'] = $seguridad['tipo_fondo'];
+                    $novedad['cesantias'] = $seguridad['cesantias'];
+                    $novedad['tercero_afp'] = $seguridad['tercero_afp'];
+                    $novedad['tercero_arl'] = $seguridad['tercero_arl'];
+                    $novedad['tercero_eps'] = $seguridad['tercero_eps'];
+                    $novedad['tercero_fondo'] = $seguridad['tercero_fondo'];
+                    $novedad['ptto_para'] = $presupuesto['ptto_para'];
+                    $novedad['ptto_salario'] = $presupuesto['ptto_salario'];
+                    $novedad['ptto_pago'] = $presupuesto['ptto_pago'];
+                    $novedad['vinculacion'] = $presupuesto['vinculacion'];
+                    $novedad['bpin'] = $presupuesto['bpin'];
+                    $novedad['indicador'] = $presupuesto['indicador'];
+                    $novedad['fuente'] = $presupuesto['fuente'];
+                    $novedad['seccion'] = $presupuesto['seccion'];
+                    $novedad['centro'] = $presupuesto['centro'];
+                    $novedad['periodo'] = $contrato['dias'];
+                    $novedad['tipo_contrato'] = $contrato['tipo'];
                     $arrNovedades[$j] = $novedad;
-                    $arrNovedades[$j]['pension'] = $floatPension/100;
-                    $arrNovedades[$j]['salud'] = $floatSalud/100;
-                    $arrNovedades[$j]['arl'] = $floatArl/100;
-                    $arrNovedades[$j]['salud_empresa'] = $arrParafiscales['salud_empresa']['porcentaje']/100;
-                    $arrNovedades[$j]['pension_empresa'] = $arrParafiscales['pension_empresa']['porcentaje']/100;
-                    $arrNovedades[$j]['aporte_ccf'] = $arrParafiscales['aporte_ccf']['porcentaje']/100;
-                    $arrNovedades[$j]['aporte_sena'] = $arrParafiscales['aporte_sena']['porcentaje']/100;
-                    $arrNovedades[$j]['aporte_icbf'] = $arrParafiscales['aporte_icbf']['porcentaje']/100;
-                    $arrNovedades[$j]['aporte_inst'] = $arrParafiscales['aporte_inst']['porcentaje']/100;
-                    $arrNovedades[$j]['aporte_esap'] = $arrParafiscales['aporte_esap']['porcentaje']/100;
-                    $arrNovedades[$j]['tipo_fondo'] = $seguridad['tipo_fondo'];
-                    $arrNovedades[$j]['cesantias'] = $seguridad['cesantias'];
-                    $arrNovedades[$j]['tercero_afp'] = $seguridad['tercero_afp'];
-                    $arrNovedades[$j]['tercero_arl'] = $seguridad['tercero_arl'];
-                    $arrNovedades[$j]['tercero_eps'] = $seguridad['tercero_eps'];
-                    $arrNovedades[$j]['tercero_fondo'] = $seguridad['tercero_fondo'];
-                    $arrNovedades[$j]['ptto_para'] = $presupuesto['ptto_para'];
-                    $arrNovedades[$j]['ptto_salario'] = $presupuesto['ptto_salario'];
-                    $arrNovedades[$j]['ptto_pago'] = $presupuesto['ptto_pago'];
-                    $arrNovedades[$j]['vinculacion'] = $presupuesto['vinculacion'];
-                    $arrNovedades[$j]['bpin'] = $presupuesto['bpin'];
-                    $arrNovedades[$j]['indicador'] = $presupuesto['indicador'];
-                    $arrNovedades[$j]['fuente'] = $presupuesto['fuente'];
-                    $arrNovedades[$j]['seccion'] = $presupuesto['seccion'];
-                    $arrNovedades[$j]['centro'] = $presupuesto['centro'];
-                    $arrNovedades[$j]['periodo'] = $contrato['dias'];
-                    $arrNovedades[$j]['tipo_contrato'] = $contrato['tipo'];
 
                 }
+                $arrNovedades = array_values(array_filter($arrNovedades,function($e){return $e['total'] > 0;}));
                 sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));
             }

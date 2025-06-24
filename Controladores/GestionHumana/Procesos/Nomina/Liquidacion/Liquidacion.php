@@ -4,8 +4,11 @@
         use LiquidacionTrait;
         public function getData(){
             if(!empty($_SESSION)){
-                $request = $this->model->selectNovedades();
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                if($_POST){
+                    $intRetroactivo = intval($_POST['retroactivo']);
+                    $request = $this->model->selectNovedades($intRetroactivo);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
             }
         }
         public function save(){
@@ -18,11 +21,12 @@
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
-                    $strDescripcion = strClean($arrNovedad['descripcion']);
+                    $intRetroactivo = intval($_POST['retroactivo']);
+                    $strDescripcion = $intRetroactivo? "Retroactivos - ".strClean($arrNovedad['descripcion']) : strClean($arrNovedad['descripcion']);
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
                     $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion);
+                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo);
                     if($request > 0){
                         $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones);
                         insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
@@ -261,15 +265,16 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $intCodigo = intval($_POST['codigo']);
-                    $arrNovedades = $this->model->selectNovedad($intCodigo);
-                    $arrNovedades = $this->getCalcNovedades($arrNovedades);
+                    $intRetroactivo = intval($_POST['retroactivo']);
+                    $arrNovedades = $this->model->selectNovedad($intCodigo,$intRetroactivo);
+                    $arrNovedades = $this->getCalcNovedades($arrNovedades,$intRetroactivo);
                     $arrData = $this->getDataT($arrNovedades);
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
-        public function getCalcNovedades(array $arrNovedades){
+        public function getCalcNovedades(array $arrNovedades,int $intRetroactivo){
             $arrVariablesGenerales = $this->model->selectGenerales();
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
@@ -339,7 +344,7 @@
                     $intAporteEsap = 0;
                     $intArl = 0;
 
-                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales);
+                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo);
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];
