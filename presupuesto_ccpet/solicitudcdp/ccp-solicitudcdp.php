@@ -3,6 +3,7 @@
     require '../../funciones.inc';
     require '../../validaciones.inc';
     require '../../vue/presupuesto_ccp/funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php'; 
     session_start();
 
 	$linkbd = conectar_v7();
@@ -702,10 +703,13 @@
             $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES ('".$_POST["solicitud"]."', '".$_POST["vigencia"]."', '".$_POST["consecutivo"]."')";
             mysqli_query($linkbd, $sqlrInsert);
 
+            create_auditoria("Crear", $_POST["solicitud"]);
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+            create_auditoria("Reversar", $_POST["solicitud"]);
         }
 
         //verificar si ya existe un cdp con el mismo consecutivo y estado
@@ -731,6 +735,8 @@
                         '$user'
                     )";
             mysqli_query($linkbd, $sqlr);
+
+
         }
 
         if(count($_POST["detallesCdp"]) > 0){
@@ -836,6 +842,15 @@
 
         $out['tieneCpc'] = $tieneCpc;
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Cdp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
     header("Content-type: application/json");
