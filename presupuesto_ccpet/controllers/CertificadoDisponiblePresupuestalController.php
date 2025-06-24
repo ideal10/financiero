@@ -69,7 +69,7 @@
                         $request = $this->updateStatus($id, $vigencia);
                         $request = $this->updateStatusIdSolicitud($id_solicitud_cdp['id_solicitud_cdp'], $vigencia);
                         if($request == 1){
-                            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",41,"Anular",$id,"Certificado Presupuestal","ccpet_funciones");
+                            //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",41,"Anular",$id,"Certificado Presupuestal","ccpet_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");

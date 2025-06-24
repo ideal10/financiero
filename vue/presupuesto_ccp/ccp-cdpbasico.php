@@ -3,6 +3,7 @@
     require '../../funciones.inc';
     require '../../validaciones.inc';
     require 'funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -510,10 +511,17 @@
                 }
             }
 
+            
+
+            create_auditoria("Crear", $_POST["consecutivo"]);
+            
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
 
         
@@ -634,6 +642,15 @@
 
         $out['tieneCpc'] = $tieneCpc;
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Cdp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
     header("Content-type: application/json");
