@@ -75,7 +75,7 @@
             AND det.cuenta LIKE '$this->strTipo%'
             AND det.codigo_vigenciag LIKE '$this->strVigencia%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-            AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
+            AND det.tipo_mov = '201' AND cab.tipo_mov = '201' AND cab.estado != 'R'
             GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,
             det.codigo_vigenciag,det.medio_pago,cab.consvigencia,det.productoservicio,det.detalle_sectorial
             ORDER BY det.consvigencia DESC";
