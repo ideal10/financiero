@@ -2,7 +2,7 @@
     /* Procesos */
 
     //Nómina
-    $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/RetroActivos/RetroActivos/crear");
 
     /* Reportes */
 
