@@ -721,6 +721,12 @@
         $request = $con->select($sql);
         return $request["version"];
     }
+    function getNombreCuentaGastosCcpet($cuenta,$version) {
+        $con = new Mysql();
+        $sql = "SELECT nombre  FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+        $request = $con->select($sql);
+        return $request["nombre"];
+    }
     function getVersionIngresosCcpet(){
         $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";

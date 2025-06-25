@@ -63,14 +63,12 @@
             det.tipo_gasto as tipo,
             det.codigo_vigenciag as vigencia_gasto,
             det.medio_pago,
-            cta.nombre as nombre_cuenta,
             coalesce(pro.nombre,'') as nombre_proyecto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.solicita,
             cab.objeto
             FROM ccpetcdp cab
             INNER JOIN ccpetcdp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
-            LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion
             LEFT JOIN ccpproyectospresupuesto pro ON det.bpim = pro.codigo
             WHERE det.area LIKE '$this->strArea%'
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
@@ -82,6 +80,9 @@
             det.codigo_vigenciag,det.medio_pago,cab.consvigencia,det.productoservicio,det.detalle_sectorial
             ORDER BY det.consvigencia DESC";
             $request = $this->select_all($sql);
+            foreach ($request as &$data) {
+                $data['nombre_cuenta'] = getNombreCuentaGastosCcpet($data['cuenta'],$this->intVersion);
+            }
             return $request;
         }
         public function selectSaldoCdp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valorCdp,$productoServicio,$detSectorial){
