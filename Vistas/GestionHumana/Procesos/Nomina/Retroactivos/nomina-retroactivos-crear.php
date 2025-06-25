@@ -1,4 +1,4 @@
-<?php headerAdmin($data);?>
+<?php headerAdmin($data); ?>
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label">Fecha:</label>
