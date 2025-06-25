@@ -1305,10 +1305,10 @@ var app = new Vue({
             //Cxps
 
             const miArraySinDuplicados = this.cuentasCcpetUsadasCxp.reduce((acumulador, valorActual) => {
-                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8]));
+                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]));
                 if (elementoYaExiste) {
                     return acumulador.map((elemento) => {
-                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8]) {
+                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]) {
                             return {
                             ...elemento,
                             5: Number(elemento[5]) + Number(valorActual[5])
@@ -1343,10 +1343,10 @@ var app = new Vue({
             //Egresos
 
             const miArraySinDuplicadosEgresos = this.cuentasCcpetUsadasEgreso.reduce((acumulador, valorActual) => {
-                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8]));
+                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]));
                 if (elementoYaExiste) {
                     return acumulador.map((elemento) => {
-                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8]) {
+                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]) {
                             return {
                             ...elemento,
                             5: Number(elemento[5]) + Number(valorActual[5])
