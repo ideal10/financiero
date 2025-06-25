@@ -127,7 +127,7 @@
         }
         public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $idCdp,$productoServicio,$detSectorial){
             $request = 0;
-            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp";
+            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp AND tipo_mov = 201";
             $arrRps = $this->select_all($sqlrRps);
             foreach ($arrRps as $key => $value) {
                 $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
@@ -147,7 +147,7 @@
         }
         public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$productoServicio,$detSectorial,$idCdp){
             $request = 0;
-            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp";
+            $sqlrRps = "SELECT consvigencia as idrp FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = $idCdp AND tipo_mov = 201";
             $arrRps = $this->select_all($sqlrRps);
             foreach ($arrRps as $key => $value) {
                 $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
