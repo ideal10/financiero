@@ -24,7 +24,6 @@
         public function dispatch(){
             //Se obtiene la ruta nombrada, en caso de no encontrarla, despacha la automática.
             $arrUrl = $this->getRoute();
-
             if(!empty($arrUrl)){
                 $controllerFile = $arrUrl['file'];
                 $controller = $arrUrl['controller'];
@@ -148,4 +147,5 @@
         }
     }
     $router = new Router($url);
+    $router->dispatch();
 ?>
