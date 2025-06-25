@@ -159,8 +159,7 @@
                 AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
                 AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-                AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
-                GROUP BY cab.id_orden";
+                AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
                 $request += $this->select($sql)['valor'];
             }
             return $request;
