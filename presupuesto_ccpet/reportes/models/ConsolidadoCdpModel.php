@@ -85,6 +85,7 @@
             return $request;
         }
         public function selectSaldoCdp($idCdp,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valorCdp,$productoServicio,$detSectorial){
+            $detSectorial = $detSectorial != "0" && $detSectorial !="" ? $detSectorial : "";
             $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetcdp cab
             INNER JOIN ccpetcdp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
