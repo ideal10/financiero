@@ -300,7 +300,8 @@
                         }
                     }
 
-                    $condicionRev = " AND det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+                    $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+                    $condicionRev_det = " AND det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
 
                     echo "
 					    <table class='inicio' >
@@ -372,11 +373,11 @@
                             }
                             if($_POST['resumido']==1)
                             {
-                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
+                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev_det $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
                             }
                             else
                             {
-                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
+                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev_det $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
                             }
                             $res=mysqli_query($linkbd, $sqlr);
                             while($row=mysqli_fetch_row($res))
