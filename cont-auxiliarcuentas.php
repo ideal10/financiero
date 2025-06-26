@@ -146,7 +146,7 @@
 
                     <td class="saludo1" style="width:10%;">Cuenta final:</td>
 					<td style="width:11%;"><input type="text" id="cuenta2" name="cuenta2" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event)" value="<?php echo $_POST['cuenta2']?>">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/find02.png" style='width:20px'></a></td>
-          			<td colspan="2"><input id="ncuenta2"  name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase' readonly></td>
+          			<td colspan="3"><input id="ncuenta2"  name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase' readonly></td>
                 </tr>
                 <tr>
         			<td  class="saludo1" style="width:10%;">Fecha Inicial:</td>
