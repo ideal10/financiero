@@ -438,7 +438,7 @@
                                     <input type='hidden' name='sec_presupuestal[]' v-model="row[4]">
                                     <input type='hidden' name='area[]' v-model="row[9]">
                                     <input type='hidden' name='nombre_area[]' v-model="nombreArea(row[9])">
-                                    <input type='hidden' name='rubro[]' v-model="rubro(row[0], row[10])">
+                                    <input type='hidden' name='rubro[]' v-model="rubro(row[0])">
                                     <input type='hidden' name='nombreRubro[]' v-model="row[1]">
                                     <input type='hidden' name='tipo[]' v-model="row[2]">
                                     <input type='hidden' name='fuente[]' v-model="row[3]">
