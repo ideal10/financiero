@@ -20,12 +20,26 @@
             if(!empty($_SESSION)){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
                 $strArea = strClean($_POST['area']);
+                $strDependencia = strClean($_POST['dependencia']);
+                $strTipo = strClean($_POST['tipo']);
                 $strVigencia = date_format(date_create("now"),"Y");
-                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strVigencia);
+                $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
                 $total = 0;
-                foreach ($arrDatos as &$data) {$total+=$data['total']; $data['format_total'] = formatNum($data['total']);}
+                foreach ($arrDatos as &$data) {
+                    $total+=$data['total']; $data['format_total'] = formatNum($data['total']);
+                    if($data['bpin'] != ""){
+                        $data['rubro'] = $data['indicador_producto']."-".$data['bpin']."-".$data['fuente']."-".$data['dependencia']."-".$data['vigencia_gasto']."-".$data['medio_pago']."-".$data['area'];
+                        $data['descripcion'] = $data['nombre_proyecto'];
+                    }else if($data['bpin'] == "" && $data['productoservicio'] != ""){
+                        $data['rubro'] = $data['cuenta']."-".$data['productoservicio']."-".$data['fuente'];
+                    }else{
+                        $data['rubro'] = $data['cuenta']."-".$data['fuente'];
+                    }
+                }
                 $arrData = [
                     "datos"=>$arrDatos,
                     "totales"=>[

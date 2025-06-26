@@ -74,6 +74,26 @@
                             <input type="date" v-model="txtFechaFinal">
                         </div>
                         <div class="form-control">
+                            <label class="form-label">Dependencias:</label>
+                            <select v-model="selectDependencia">
+                                <option value="">Todas</option>
+                                <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Vigencia del gasto:</label>
+                            <select v-model="selectVigencia">
+                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data.id">{{data.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Tipo:</label>
+                            <select v-model="selectTipo">
+                                <option value="">Todas</option>
+                                <option v-for="(data,index) in arrTipos" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
                             <label class="form-label">Áreas:</label>
                             <select v-model="selectArea">
                                 <option value="">Todas</option>
@@ -90,6 +110,7 @@
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
+                                <th>Rubro</th>
                                 <th>Vigencia</th>
                                 <th>Consecutivo</th>
                                 <th>Fecha solicitud</th>
@@ -102,11 +123,12 @@
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrInfo" :key="index">
+                                <td class="text-nowrap">{{data.rubro}}</td>
                                 <td class="text-center">{{data.vigencia}}</td>
                                 <td class="text-center">{{data.id}}</td>
                                 <td class="text-center">{{data.fecha_solicitud}}</td>
                                 <td class="text-center">{{data.fecha_vencimiento}}</td>
-                                <td>{{data.nombre_area}}</td>
+                                <td class="text-nowrap">{{data.nombre_area}}</td>
                                 <td>{{data.objeto}}</td>
                                 <td class="text-center">
                                     <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
@@ -117,7 +139,7 @@
                                 
                             </tr>
                             <tr  class="bg-secondary fw-bold text-right">
-                                <td colspan="7">Total:</td>
+                                <td colspan="8">Total:</td>
                                 <td >{{arrTotal.format_total}}</td>
                             </tr>
                         </tbody>

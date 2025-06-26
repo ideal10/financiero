@@ -36,41 +36,48 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function selectData(string $strFechaInicial,string $strFechaFinal,string $strArea,string $strVigencia){
+        public function selectData(string $strFechaInicial,string $strFechaFinal,string $strArea,string $strDependencia,string $strTipo,string $strVigencia){
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strVigenciaInicial = $arrFechaInicial[0];
             $this->strVigenciaFinal = $arrFechaFinal[0];
-            $this->strArea = $strArea;
-            $this->strDependencia = $strDependencia;
-            $this->strTipo = $strTipo;
             $this->strVigencia = $strVigencia;
+            if($strTipo != ""){$strTipo = " AND det.cuenta LIKE '$strTipo%'";}
             if($strArea != ""){$strArea = " AND a.codarea = $strArea";}
+            if($strDependencia != ""){$strDependencia = " AND det.dependencia = '$strDependencia'";}
 
-            $sql = "SELECT ps.id, 
+            $sql = "SELECT DISTINCT ps.id, 
             ps.vigencia, 
             ps.consecutivo, 
+            coalesce(sum(det.valor),0) as total,
             date_format(ps.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud, 
             date_format(ps.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento, 
             a.nombrearea AS nombre_area, 
-            ps.objeto, 
-            ps.estado 
+            ps.objeto,
+            ps.estado,
+            det.indicador as indicador_producto,
+            pro.codigo as bpin,
+            det.dependencia,
+            det.fuente,
+            det.cuenta,
+            a.codarea as area,
+            det.id_vig_gasto as vigencia_gasto,
+            det.medio_pago,
+            coalesce(pro.nombre,'') as nombre_proyecto
             FROM plan_solicitud_cdp AS ps 
             INNER JOIN planacareas AS a ON ps.id_area_solicitante = a.codarea 
+            INNER JOIN plan_solicitud_cdp_det AS det ON det.id_solicitud_cdp = ps.consecutivo
+            LEFT JOIN ccpproyectospresupuesto pro ON det.id_bpin = pro.id AND ps.vigencia = pro.vigencia AND pro.idunidadej = det.dependencia
             WHERE ps.vigencia = '$this->strVigencia' AND ps.estado != 'N' AND ps.fecha_solicitud BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
-            $strArea
-            ORDER BY ps.consecutivo DESC";
+            $strArea $strTipo $strDependencia
+            GROUP BY det.cuenta,det.fuente,det.indicador,a.codarea,det.id_bpin,det.dependencia,
+            det.id_vig_gasto,det.medio_pago,ps.consecutivo,det.indicador,det.id_detalle_sectorial
+            ORDER BY det.id_solicitud_cdp DESC";
             $request = $this->select_all($sql);
             foreach ($request as &$data) {
-                $sql = "SELECT coalesce(sum(scdp.valor),0) as valor
-                FROM plan_solicitud_cdp_det AS scdp
-                INNER JOIN pptoseccion_presupuestal AS dependencia ON scdp.dependencia = dependencia.id_seccion_presupuestal
-                INNER JOIN ccpet_vigenciadelgasto AS vig ON scdp.id_vig_gasto = vig.codigo
-                LEFT JOIN ccpproyectospresupuesto AS bpin ON scdp.id_bpin = bpin.id
-                WHERE scdp.id_solicitud_cdp = $data[consecutivo]";
-                $data['total'] = $this->select($sql)['valor'];
+                $data['nombre_cuenta'] = getNombreCuentaGastosCcpet($data['cuenta'],$this->intVersion);
             }
             return $request;
         }
