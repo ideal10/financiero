@@ -54,7 +54,7 @@
                     ->setCellValue('B3', "Desde ".$strFechaInicial." hasta ".$strFechaFinal)
                     ->setCellValue('B4', $strVigencia)
                     ->setCellValue('B5', empty($arrArea) ? "Todas" : $arrArea['codigo']."-".$arrArea['nombre']);
-                    /*
+                    
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
                     -> getFill ()
@@ -173,7 +173,7 @@
                     $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(50);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setWidth(50);
-                    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);*/
+                    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 
                     //----Guardar documento----
                     header('Content-Type: application/vnd.ms-excel');
