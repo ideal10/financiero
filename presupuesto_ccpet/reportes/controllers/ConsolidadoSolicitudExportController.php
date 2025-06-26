@@ -130,7 +130,6 @@
                     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A5")->getFont()->getColor()->setRGB("ffffff");
-                    $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->getColor()->setRGB("ffffff");
 
                     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->setBold(true);
@@ -147,7 +146,7 @@
                         ->setCellValueExplicit ("D$row", $data['fecha_vencimiento'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("E$row", $data['nombre_area'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("F$row", $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("G$row", $estado, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                        ->setCellValueExplicit ("G$row", $estado, PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("H$row", $data['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:h$row")->applyFromArray($borders);
                         $row++;
