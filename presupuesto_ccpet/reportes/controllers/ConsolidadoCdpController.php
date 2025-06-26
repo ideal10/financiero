@@ -46,7 +46,9 @@
                         $det['vigencia_gasto'],
                         $det['valor_cdp'],
                         $det['productoservicio'],
-                        $det['detalle_sectorial']
+                        $det['detalle_sectorial'],
+                        $strFechaInicial,
+                        $strFechaFinal
                     );
                     $arrDatos[$i]['valor_rp'] = $this->selectSaldoRp(
                         $det['cdp'],
@@ -60,7 +62,9 @@
                         $det['medio_pago'],
                         $det['vigencia_gasto'],
                         $det['productoservicio'],
-                        $det['detalle_sectorial']
+                        $det['detalle_sectorial'],
+                        $strFechaInicial,
+                        $strFechaFinal
                     );
                     $arrDatos[$i]['valor_obligacion'] = $this->selectSaldoObligacion(
                         $strFechaInicial,
