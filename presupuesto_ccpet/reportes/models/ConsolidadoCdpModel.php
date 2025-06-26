@@ -70,8 +70,8 @@
             FROM ccpetcdp cab
             INNER JOIN ccpetcdp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN ccpproyectospresupuesto pro ON det.bpim = pro.codigo AND det.vigencia = pro.vigencia AND pro.idunidadej = det.seccion_presupuestal
-            WHERE det.area LIKE '$this->strArea%'
-            AND det.seccion_presupuestal LIKE '$this->strDependencia%'
+            WHERE det.area LIKE '$this->strArea'
+            AND det.seccion_presupuestal LIKE '$this->strDependencia'
             AND det.cuenta LIKE '$this->strTipo%'
             AND det.codigo_vigenciag LIKE '$this->strVigencia%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
