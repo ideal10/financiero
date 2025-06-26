@@ -23,13 +23,6 @@
                 <input type="search" v-model="strBuscar">
             </div>
             <div class="form-control">
-                <label class="form-label">Estados:</label>
-                <select v-model="strEstado">
-                    <option value="">Todo</option>
-                    <option v-for="(data,index) in arrEstados" :value="data.estado.caracter" :class="data.estado.texto_color">{{data.estado.nombre}}</option>
-                </select>
-            </div>
-            <div class="form-control">
                 <label class="form-label" for="">Por página:</label>
                 <select v-model="selectPorPagina">
                     <option value="25">25</option>
@@ -48,7 +41,7 @@
         </div>
     </div>
     <div class="table-responsive" style="height:55vh">
-        <table class="table table-hover fw-normal">
+        <table class="table fw-normal">
             <thead>
                 <tr class="text-center">
                     <th>Código</th>
@@ -60,12 +53,11 @@
                     <th>Concepto</th>
                     <th>Fecha</th>
                     <th>Total</th>
-                    <th>Estado</th>
                     <th>Opciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/tesoreria/pagos/nomina/empleados/ver/1/'+data.id_egreso">
+                <tr v-for="(data,index) in arrData" :key="index">
                     <td class="text-center">{{data.id_egreso}}</td>
                     <td class="text-center">{{data.id_orden}}</td>
                     <td>{{data.tercero}}</td>
@@ -75,13 +67,13 @@
                     <td >{{data.concepto}}</td>
                     <td class="text-center">{{data.fecha}}</td>
                     <td class="text-right">{{data.pago_format}}</td>
-                    <td class="text-center">
-                        <span class="badge" :class="data.estado.clase">{{data.estado.nombre}}</span>
-                    </td>
                     <td>
-                        <div class="d-flex justify-center" v-if="data.estado.caracter == 'S'">
-                            <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                        <div class="d-flex justify-center">
+                            <button type="button"  @click="reflejar(data.id_egreso)" class="btn btn-sm btn-primary btn-primary-hover d-flex justify-between align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                                    <path d="M400-280h160v-80H400v80Zm0-160h280v-80H400v80ZM280-600h400v-80H280v80Zm200 120ZM265-80q-79 0-134.5-55.5T75-270q0-57 29.5-102t77.5-68H80v-80h240v240h-80v-97q-37 8-61 38t-24 69q0 46 32.5 78t77.5 32v80Zm135-40v-80h360v-560H200v160h-80v-160q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H400Z">
+                                    </path>
+                                </svg>
                             </button>
                         </div>
                     </td>
