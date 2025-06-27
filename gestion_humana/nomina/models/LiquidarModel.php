@@ -321,7 +321,10 @@
                         $sector = substr($det['indicador_producto'],0,2);
                         $sector = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo='$sector'")['nombre'];
                     }
+                    $cargo="SELECT c.nombrecargo as cargo FROM hum_contratos cab INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo WHERE cab.id = $det[id]";
+                    $cargo = $this->select($cargo)['cargo'];
                     $det['sector'] = $sector;
+                    $det['cargo'] = $cargo;
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;

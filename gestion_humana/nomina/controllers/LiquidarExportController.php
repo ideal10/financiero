@@ -54,6 +54,7 @@
                     "id"=>$arrFilaEmpleado['id'],
                     "documento"=>$arrFilaEmpleado['documento'],
                     "nombre"=>$arrFilaEmpleado['nombre_tercero'],
+                    "cargo"=>$arrFilaEmpleado['cargo'],
                     "sector"=>$arrFilaEmpleado['sector'],
                     "salario"=>$arrFilaEmpleado['salario'],
                     "dias"=>$arrFilaEmpleado['dias'],
@@ -482,18 +483,20 @@
                     $objPHPExcel->getSheet(1)
                     ->setCellValue('A7', 'Documento')
                     ->setCellValue('B7', "Nombres y apellidos")
-                    ->setCellValue('C7', "Sector")
-                    ->setCellValue('D7', "Básico")
-                    ->setCellValue('E7', "Días");
+                    ->setCellValue('C7', "Cargo")
+                    ->setCellValue('D7', "Sector")
+                    ->setCellValue('E7', "Básico")
+                    ->setCellValue('F7', "Días");
                     $objPHPExcel->getSheet(1)->getColumnDimension("A7")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("B7")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("C7")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("D7")->setAutoSize(true);
+                    $objPHPExcel->getSheet(1)->getColumnDimension("E7")->setAutoSize(true);
 
                     $arrCabecera = $arrDataNomina[0];
                     $arrPagos = $arrCabecera['columnas'];
                     $arrDescuentos = $arrCabecera['columnas_descuentos'];
-                    $col = "F";
+                    $col = "G";
                     foreach ($arrPagos as $det) {
                         $objPHPExcel->getSheet(1)->setCellValue($col."7", "$det[nombre]");
                         $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
@@ -576,14 +579,16 @@
 
                     $row = 8;
                     $arrColumnas = [];
+                    dep($arrDataNomina);exit;
                     foreach ($arrDataNomina as $data) {
-                        $col = "F";
+                        $col = "G";
                         $objPHPExcel->getSheet(1)
                             ->setCellValueExplicit ("A$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
                             ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                            ->setCellValueExplicit ("C$row", $data['sector'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                            ->setCellValueExplicit ("D$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                            ->setCellValueExplicit ("E$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                            ->setCellValueExplicit ("C$row", $data['cargo'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("D$row", $data['sector'], PHPExcel_Cell_DataType :: TYPE_STRING)
+                            ->setCellValueExplicit ("E$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                            ->setCellValueExplicit ("F$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
                         foreach ($data['columnas'] as $det) {
                             $objPHPExcel->getSheet(1)
