@@ -16,7 +16,7 @@
 	 * $sql = "SELECT * FROM TABLA WHERE id = 1;
 	 * $obj->select($sql) Para llamar una fila
 	 *
-	 * Para actualizar datos:
+	 * Para actualizar datos y devolvera 1 si se actualizó correctamente:
 	 *
 	 * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
 	 * $arrData = array("Mengano","Méndez");
@@ -86,6 +86,7 @@
             try {
                 $insert = $this->conexion->prepare($this->strquery);
                 $insert->execute($this->arrValues);
+				
 			    return $this->conexion->lastInsertId();
             } catch (Exception  $e) {
                 $this->getColumnsError($e);

@@ -24,28 +24,6 @@
 
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label m-0" for="">Lectura anterior</label>
-            <input type="text" class="text-center" v-model="lecturaAnterior" readonly>
-        </div>
-
-        <div class="form-control">
-            <label class="form-label m-0" for="">Lectura actual<span class="text-danger fw-bolder">*</span></label>
-            <input type="number" class="text-center" v-model="lecturaActual">
-        </div>
-
-        <div class="form-control">
-            <label class="form-label m-0" for="">Consumo<span class="text-danger fw-bolder">*</span></label>
-            <input type="number" class="text-center" v-model="consumo">
-        </div>
-
-        <div class="form-control">
-            <label class="form-label m-0" for="">Novedad<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" class="colordobleclik" v-model="novedad" @dblclick="isModalNovedades=true;" readonly>
-        </div>
-    </div>
-
-    <div class="d-flex">
-        <div class="form-control">
             <label class="form-label m-0" for="">Motivo<span class="text-danger fw-bolder">*</span></label>
             <input type="text" v-model="motivo">
         </div>
@@ -60,68 +38,85 @@
                     <th>Clase de uso</th>
                     <th>Cargo fijo</th>
                     <th>Consumo</th>
-                    <th>Subisidio cargo fijo</th>
+                    <th>Subsidio cargo fijo</th>
                     <th>Subsidio consumo</th>
-                    <th>Contribucción</th>
+                    <th>Contribución</th>
                     <th>Acuerdo de pago</th>
                     <th>Otros cobros</th>
-                    <th>Deuda</th>
-                    <th>Intereses</th>
+                    <th>Interes moratorio</th>
+                    <th>Total servicio</th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item, index) in arrDetalle" :key="index">
-                    
+                <tr v-for="(item, index) in arrItems" :key="index">
+                    <td class="text-center">{{ item.nombre_servcio }}</td>
+                    <td class="text-center">{{ item.nombre_clase }}</td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.cargo_fijo_formato" @input="formatInputNumberArray(index, 'cargo_fijo_formato', 'cargo_fijo')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.consumo_formato" @input="formatInputNumberArray(index, 'consumo_formato', 'consumo')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.subsidio_cargo_fijo_formato" @input="formatInputNumberArray(index, 'subsidio_cargo_fijo_formato', 'subsidio_cargo_fijo')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.subsidio_consumo_formato" @input="formatInputNumberArray(index, 'subsidio_consumo_formato', 'subsidio_consumo')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.contribucion_formato" @input="formatInputNumberArray(index, 'contribucion_formato', 'contribucion')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.acuerdo_pago_formato" @input="formatInputNumberArray(index, 'acuerdo_pago_formato', 'acuerdo_pago')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.otros_cobros_formato" @input="formatInputNumberArray(index, 'otros_cobros_formato', 'otros_cobros')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="item.interes_mora_formato" @input="formatInputNumberArray(index, 'interes_mora_formato', 'interes_mora')" @change="cambioValores(index)">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-right">{{ viewFormatNumber(item.total_valor_servicio) }}</td>
                 </tr>
             </tbody>
-            <!-- <tfoot>
+            <tfoot>
                 <tr class="bg-secondary fw-bold text-right">
-                    <td colspan="8">Total</td>
-                    <td>{{viewFormatNumber(floatTotalDet)}}</td>
+                    <td colspan="10">Total</td>
+                    <td>{{viewFormatNumber(floatTotalItems)}}</td>
                 </tr>
-            </tfoot> -->
+            </tfoot>
         </table>
-    </div>
-</div>
-
-<div v-show="isModalNovedades" class="modal">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Buscar Novedades</h5>
-                <button type="button" @click="isModalNovedades=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex mt-0">
-                    <div class="form-control justify-between">
-                        <div></div>
-                        <input type="search" placeholder="Buscar código o nombre de novedad" v-model="txtSearchNovedad" @keyup="arrayFilter('novedad')">
-                    </div>
-                </div>
-                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Código novedad</th>
-                                <th>Nombre</th>
-                                <th>Afecta facturación</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item,index) in arrNovedades" :key="index" @dblclick="selectItem('novedad', item)">
-                                <td class="text-center">{{ item.codigo_observacion }}</td>
-                                <td>{{ item.descripcion }}</td>
-                                <td class="text-center">
-                                    <span class="badge" :class="item.afecta_facturacion == 'N' ? 'badge-success' : 'badge-warning'">
-                                        {{ item.afecta_facturacion == 'N' ? 'No afecta facturación' : 'Afecta facturación' }}
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 <?php footerAdmin($data);?>
