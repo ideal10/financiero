@@ -101,7 +101,7 @@
                 $arrFilaEmpleado['pension'] = $intTotalPension;
                 $arrFilaEmpleado['fsp'] = $intTotalFsp;
                 $arrFilaEmpleado['retencion'] = $intTotalRetencion;
-                $arrFilaEmpleado['descuentos'] = $intTotalDescuentos;
+                $arrFilaEmpleado['descuentos'] =$intTotalSalud+$intTotalPension+$intTotalDescuentos;
                 $arrFilaEmpleado['devengado'] = $intTotalDevengado;
                 $arrFilaEmpleado['neto'] = $intTotalDevengado-$intTotalDescuentos;
                 array_push($arrData,$arrFilaEmpleado);
