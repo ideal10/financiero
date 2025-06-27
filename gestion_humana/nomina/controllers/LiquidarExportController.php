@@ -635,7 +635,7 @@
                     $objPHPExcel->getSheet(1)->getColumnDimension("A")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)->getColumnDimension("B")->setAutoSize(true);
                     $objPHPExcel->getSheet(1)
-                    ->mergeCells("A$row:E$row")
+                    ->mergeCells("A$row:F$row")
                     ->setCellValue("A$row", "Total");
 
                     $objPHPExcel-> getSheet (1)
