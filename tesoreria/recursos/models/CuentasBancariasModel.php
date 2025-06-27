@@ -73,7 +73,7 @@
             $sql ="SELECT nic.cuenta as codigo,
             nic.nombre
             FROM cuentasnicsp nic
-            WHERE nic.tipo = 'Auxiliar' AND LEFT(nic.cuenta,4) = '1110' AND nic.estado = 'S'
+            WHERE nic.tipo = 'Auxiliar' AND (LEFT(nic.cuenta,4) = '1110' OR LEFT(nic.cuenta,4) = '1132') AND nic.estado = 'S'
             AND NOT EXISTS (SELECT tb.cuenta FROM tesobancosctas tb WHERE tb.cuenta = nic.cuenta) ORDER BY nic.cuenta";
             $request = $this->select_all($sql);
             return $request;
