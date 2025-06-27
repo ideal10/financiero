@@ -22,7 +22,7 @@
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-                    $fileName = "reporte_consolidado_cdp_".$arrFechaInicial[2].$arrFechaInicial[1].$arrFechaInicial[0].$arrFechaFinal[2].$arrFechaFinal[1].$arrFechaFinal[0].".xlsx";
+                    $fileName = "reporte_consolidado_solicitudes_".$arrFechaInicial[2].$arrFechaInicial[1].$arrFechaInicial[0].$arrFechaFinal[2].$arrFechaFinal[1].$arrFechaFinal[0].".xlsx";
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
                         array(
