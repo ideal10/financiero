@@ -579,7 +579,6 @@
 
                     $row = 8;
                     $arrColumnas = [];
-                    dep($arrDataNomina);exit;
                     foreach ($arrDataNomina as $data) {
                         $col = "G";
                         $objPHPExcel->getSheet(1)
