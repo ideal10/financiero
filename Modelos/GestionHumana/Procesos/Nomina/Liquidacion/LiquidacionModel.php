@@ -563,7 +563,7 @@
                         }
                         $novedad['dias'] = $novedad['dias_laborados'];
                     }else if(($novedad['tipo'] == "04" || $novedad['tipo'] == "05")){
-                        if($intRetroactivo && $novedad['total'] > 0){
+                        if($intRetroactivo && ($arrGenerales['salario']*2) > $salarioNuevo){
                             if($novedad['tipo']=="04"){
                                 $valor = $arrGenerales['alimentacion'];
                                 $dias = $contrato['dias'];
