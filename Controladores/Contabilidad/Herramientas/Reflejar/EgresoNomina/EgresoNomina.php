@@ -15,7 +15,7 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/reflejar/egreso-nomina/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocsccpet.php"],
                 ];
-                $data['titulo_pagina'] = "Pago a empleados egreso de nómina";
+                $data['titulo_pagina'] = "Reflejar egresos de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "teso";

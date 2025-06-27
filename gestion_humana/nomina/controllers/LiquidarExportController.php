@@ -98,11 +98,12 @@
                         $intTotalDescuentos +=$arrColumnaValor[0]['valor'];
                     }
                 }
+                $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos;
                 $arrFilaEmpleado['salud'] = $intTotalSalud;
                 $arrFilaEmpleado['pension'] = $intTotalPension;
                 $arrFilaEmpleado['fsp'] = $intTotalFsp;
                 $arrFilaEmpleado['retencion'] = $intTotalRetencion;
-                $arrFilaEmpleado['descuentos'] =$intTotalSalud+$intTotalPension+$intTotalDescuentos;
+                $arrFilaEmpleado['descuentos'] =$intTotalDescuentos;
                 $arrFilaEmpleado['devengado'] = $intTotalDevengado;
                 $arrFilaEmpleado['neto'] = $intTotalDevengado-$intTotalDescuentos;
                 array_push($arrData,$arrFilaEmpleado);
