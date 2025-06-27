@@ -98,7 +98,7 @@
                         $intTotalDescuentos +=$arrColumnaValor[0]['valor'];
                     }
                 }
-                $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos;
+                $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos+$intTotalFsp;
                 $arrFilaEmpleado['salud'] = $intTotalSalud;
                 $arrFilaEmpleado['pension'] = $intTotalPension;
                 $arrFilaEmpleado['fsp'] = $intTotalFsp;
