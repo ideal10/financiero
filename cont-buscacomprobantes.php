@@ -383,6 +383,18 @@ date_default_timezone_set("America/Bogota");
             $_POST['tipcomp'] = $_GET['tipo_compro'];
             $consulta = " AND numerotipo='" . $_GET['num_compro'] . "'";
             $_POST['oculto'] = '1';
+
+            $tipo_compRev = intval($_POST['tipocomprobante']) + 2000;
+
+            $sqlrRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE numerotipo = '" . $_GET['num_compro'] . "' AND tipo_comp = '$tipo_compRev'";
+            $resRev = mysqli_query($linkbd, $sqlrRev);
+            $numRows = mysqli_num_rows($resRev);
+            $colorRev = '';
+            if ($numRows > 0) {
+                $rowRev = mysqli_fetch_row($resRev);
+                $_POST['estadoRev'] = $rowRev[0] . '-' . $rowRev[1];
+                $colorRev = " style='background-color:#aa0000 ; color:#fff'";
+            }
         }
         if ($_POST['oculto'] == '1') {
             $_POST['concepto'] = "";

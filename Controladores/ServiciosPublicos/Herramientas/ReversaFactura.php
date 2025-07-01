@@ -109,16 +109,72 @@
         public function factura() {
             if(!empty($_SESSION)) {
                 $numeroFactura = (int) $_POST["numero_factura"];
+
                 $requestDatos = $this->model->getDatosUsuario($numeroFactura);
-                $requestConceptos = $this->model->getConceptosFactura($numeroFactura);
-    
-                if ($requestDatos["estado_pago"] == 'S') {
-                    $arrResponse = array("status"=>true, "data" => $requestDatos, "conceptos" => $requestConceptos);    
-                } else {
+                if ($requestDatos["estado_pago"] == false) {
                     $arrResponse = array("status"=>false,"msg"=>"La factura que ingresaste debe estar pendiente de pago");
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    die();
                 }
+                
+                $listadoFacturas = getFacturasPendientePago($requestDatos['id_cliente'], $numeroFactura);
+                $requestConceptos = $this->model->getConceptosFactura($listadoFacturas, $numeroFactura);
+
+                if ($requestConceptos["status"] == false) {
+                    $arrResponse = array("status"=>false,"msg"=>"No se encontraron conceptos para la factura ingresada");
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                $arrResponse = array("status"=>true, "data" => $requestDatos, "conceptos" => $requestConceptos["data"]);    
     
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function saveReversaFactura() {
+            if (!empty($_SESSION)) {
+                $dataCliente = $this->model->getDataCliente((int) $_POST['numero_factura']);
+                // Sanitizar y guardar en $formData
+                $formData = [
+                    'fechaReversion' => strClean($_POST['fecha_reversion']),
+                    'numeroFactura' => (int) $_POST['numero_factura'],
+                    'codUsuario' => strClean($_POST['cod_usuario']),
+                    'nombreCliente' => strClean($_POST['nombre_cliente']),
+                    'documentoCliente' => strClean($_POST['documento_cliente']),
+                    'motivo' => replaceChar(strClean($_POST['motivo'])),
+                    'clienteId' => $dataCliente['data']['id_cliente'],
+                    'corteId' => $dataCliente['data']['id_corte'],
+                ];
+
+                $items = json_decode($_POST['items'], true);
+
+                try {
+                    // // 1. Reversa factura actual
+                    // $requestReversa = $this->model->reversaFactura($formData['numeroFactura']);
+                    // if (!$requestReversa['status']) {
+                    //     throw new Exception("Error al revertir la factura");
+                    // }
+
+                    // // 2. Registra nuevo número de factura
+                    // $requestInsert = $this->model->insertNumFactura($formData['clienteId'],$formData['corteId']);
+                    // if (!$requestInsert['status']) {
+                    //     throw new Exception("Error al insertar el nuevo número de factura");
+                    // }
+                    // $formData['nuevoNumeroFactura'] = $requestInsert['data']['num_factura'];
+                    $formData['nuevoNumeroFactura'] = 65878;
+
+                    // 3. Inserción de datos detalle de la factura
+                    $requestInsertDatos = $this->model->insertDatosFactura($formData, $items);
+                    if (!$requestInsertDatos['status']) {
+                        throw new Exception("Error al insertar datos de factura");
+                    }
+
+                } catch (Exception $e) {
+                    $this->model->reversaGuardado($formData);
+                    $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage());   
+                }
             }
             die();
         }

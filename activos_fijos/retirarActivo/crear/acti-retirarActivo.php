@@ -82,18 +82,23 @@
                         }
                     }
 
-                    foreach ($comprobantes as $comprobante) {
-                        $indice = array_search($activo["placa"], $comprobante);
-
-                        if ($indice) {
-                            $arrayTemp["valorDepreciado"] = round($comprobante["valorDepreciado"], 2);
-                            $arrayTemp["valorADepreciar"] = round($activo["valor"] - $comprobante["valorDepreciado"], 2);
-                            break;
+                    if (!empty($comprobantes)) {
+                        foreach ($comprobantes as $comprobante) {
+                            $indice = array_search($activo["placa"], $comprobante);
+    
+                            if ($indice) {
+                                $arrayTemp["valorDepreciado"] = $comprobante["valorDepreciado"] != "" ? round($comprobante["valorDepreciado"], 2) : 0;
+                                $arrayTemp["valorADepreciar"] = $comprobante["valorDepreciado"] != "" ? round($activo["valor"] - $comprobante["valorDepreciado"], 2) : 0;
+                                break;
+                            }
+                            else {
+                                $arrayTemp["valorDepreciado"] = 0;
+                                $arrayTemp["valorADepreciar"] = 0;
+                            }
                         }
-                        else {
-                            $arrayTemp["valorDepreciado"] = 0;
-                            $arrayTemp["valorADepreciar"] = 0;
-                        }
+                    } else {
+                        $arrayTemp["valorDepreciado"] = 0;
+                        $arrayTemp["valorADepreciar"] = $activo["valor"];
                     }
 
                     array_push($data, $arrayTemp);

@@ -25,7 +25,12 @@ CREATE TABLE trans_cargue_inicial_automotor (id INT NOT NULL AUTO_INCREMENT , pl
 
 -- CREATE TABLE teso_devolucion_comision (id INT NOT NULL AUTO_INCREMENT , fecha DATE NOT NULL , cod_obligacion INT(11) NOT NULL , valor_obligacion FLOAT NOT NULL , valor_devolucion FLOAT NOT NULL , cuenta_bancaria VARCHAR(20) NOT NULL , cuenta_contable VARCHAR(20) NOT NULL , detalle TEXT NOT NULL , estado CHAR(1) NOT NULL , PRIMARY KEY (id), INDEX (cod_obligacion)) ENGINE = MyISAM;
 
-CREATE TABLE `gobernacion_vichada`.`alm_registro_no_contable` (`id` INT NOT NULL AUTO_INCREMENT , `tipo_mov` INT(1) NOT NULL COMMENT '1.Entrada, 2.Salida' , `consecutivo` INT(11) NOT NULL , `fecha` DATE NOT NULL , `rp` INT(11) NOT NULL , `vig_rp` TEXT NOT NULL , `valor_total` FLOAT NOT NULL , `observaciones` TEXT NOT NULL , `estado` CHAR(1) NOT NULL , PRIMARY KEY (`id`), INDEX (`tipo_mov`), INDEX (`consecutivo`), INDEX (`rp`)) ENGINE = MyISAM;
+CREATE TABLE gobernacion_vichada.alm_registro_no_contable (id INT NOT NULL AUTO_INCREMENT , tipo_mov INT(1) NOT NULL COMMENT '1.Entrada, 2.Salida' , consecutivo INT(11) NOT NULL , fecha DATE NOT NULL , rp INT(11) NOT NULL , vig_rp TEXT NOT NULL , valor_total FLOAT NOT NULL , observaciones TEXT NOT NULL , estado CHAR(1) NOT NULL , PRIMARY KEY (id), INDEX (tipo_mov), INDEX (consecutivo), INDEX (rp)) ENGINE = MyISAM;
 
 
-CREATE TABLE `gobernacion_vichada`.`alm_registro_no_contable_det` (`id` INT NOT NULL AUTO_INCREMENT , `registro_id` INT(11) NOT NULL , `cod_articulo` VARCHAR(9) NOT NULL , `bodega` TEXT NOT NULL , `marca` VARCHAR(200) NOT NULL , `modelo` VARCHAR(200) NOT NULL , `serie` TEXT NOT NULL , `cantidad_entrada` INT(11) NOT NULL , `cantidad_salida` INT(11) NOT NULL , `valor_unitario` FLOAT NOT NULL , `valor_total` FLOAT NOT NULL , PRIMARY KEY (`id`), INDEX (`registro_id`), INDEX (`cod_articulo`)) ENGINE = MyISAM;
+CREATE TABLE gobernacion_vichada.alm_registro_no_contable_det (id INT NOT NULL AUTO_INCREMENT , registro_id INT(11) NOT NULL , cod_articulo VARCHAR(9) NOT NULL , bodega TEXT NOT NULL , marca VARCHAR(200) NOT NULL , modelo VARCHAR(200) NOT NULL , serie TEXT NOT NULL , cantidad_entrada INT(11) NOT NULL , cantidad_salida INT(11) NOT NULL , valor_unitario FLOAT NOT NULL , valor_total FLOAT NOT NULL , PRIMARY KEY (id), INDEX (registro_id), INDEX (cod_articulo)) ENGINE = MyISAM;
+
+ALTER TABLE comprobante_det CHANGE cantarticulo cantarticulo DOUBLE NOT NULL;
+ALTER TABLE almginventario_det CHANGE cantidad_entrada cantidad_entrada DOUBLE NOT NULL DEFAULT '0';
+ALTER TABLE almginventario_det CHANGE cantidad_salida cantidad_salida DOUBLE NOT NULL DEFAULT '0';
+

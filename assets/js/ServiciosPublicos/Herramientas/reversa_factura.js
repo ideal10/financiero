@@ -14,16 +14,12 @@ var app = new Vue({
             fechaRev: '',
             numeroFactura: '',
             codigoUsuario: '',
+            nombreCliente: '',
+            documentoCliente: '',
             estrato: '',
-            lecturaAnterior: '0',
-            lecturaActual: '0',
-            consumo: '0',
-            novedad: '0',
             motivo: '',
             arrItems: '',
-            isModalNovedades: false,
-            arrNovedades: [], arrNovedadesCopy: [],
-            txtSearchNovedad: '',
+            floatTotalItems: '0',
             /* Vista */
             intConsecutivo: 0,
             arrConsecutivos: [],
@@ -78,29 +74,78 @@ var app = new Vue({
             if (objData.status) {
                 this.codigoUsuario = objData.data.cod_usuario;
                 this.estrato = objData.data.descripcion;
-                this.lecturaAnterior = objData.data.lectura_anterior;
-                this.lecturaActual = objData.data.lectura_actual;
-                this.consumo = objData.data.consumo_actual;
-                this.novedad = objData.data.codigo_novedad;
-                this.arrItems = objData.conceptos;
+                this.nombreCliente = objData.data.nombre_cliente;
+                this.documentoCliente = objData.data.documento_cliente;
+                this.arrItems = objData.conceptos.map(item => ({
+                    ...item,
+                    cargo_fijo_formato: formatNumber(item.cargo_fijo),
+                    consumo_formato: formatNumber(item.consumo),
+                    subsidio_cargo_fijo_formato: formatNumber(item.subsidio_cargo_fijo),
+                    subsidio_consumo_formato: formatNumber(item.subsidio_consumo),
+                    contribucion_formato: formatNumber(item.contribucion),
+                    acuerdo_pago_formato: formatNumber(item.acuerdo_pago),
+                    otros_cobros_formato: formatNumber(item.otros_cobros),
+                    interes_mora_formato: formatNumber(item.interes_mora)
+                }));
+                this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.total_valor_servicio), 0);
+                this.floatTotalItems = this.floatTotalItems.toFixed(2);
             } else {
-                this.numeroFactura = "";
+                this.numeroFactura = this.codigoUsuario = this.estrato = this.nombreCliente = this.documentoCliente = "";
+                this.arrItems = [];
                 Swal.fire(objData.msg, "", "warning");
             }
         },
 
-        arrayFilter(type) {
-            if (type == 'novedad') {
-                this.arrNovedades = filterArray(this.arrNovedadesCopy, this.txtSearchNovedad, ['codigo_observacion', 'descripcion']);
-            }
+        cambioValores(index) {
+            const item = this.arrItems[index];
+            // Suma los conceptos (ajusta los nombres según tu estructura)
+            const total = 
+                parseFloat(item.cargo_fijo || 0) +
+                parseFloat(item.consumo || 0) -
+                parseFloat(item.subsidio_cargo_fijo || 0) -
+                parseFloat(item.subsidio_consumo || 0) +
+                parseFloat(item.contribucion || 0) +
+                parseFloat(item.acuerdo_pago || 0) +
+                parseFloat(item.otros_cobros || 0) +
+                parseFloat(item.interes_mora || 0);
+
+                this.arrItems[index].total_valor_servicio = total.toFixed(2);
+                this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.total_valor_servicio || 0), 0).toFixed(2);
         },
 
-        selectItem(type, item) {
-            if (type == 'novedad') {
-                this.novedad = item.codigo_observacion;
-                this.arrNovedades = this.arrNovedadesCopy;
-                this.txtSearchNovedad = "";
-                this.isModalNovedades = false;
+        async save() {
+            if (this.fechaRev == "" || this.numeroFactura == "" || this.motivo == "") {
+                Swal.fire("Atención!","Todos los campos con el simbolo (*) son obligatorios!","warning");
+                return false;
+            }
+
+            if (this.arrItems.length == 0) {
+                Swal.fire("Atención!","No se puede guardar si no hay ningún concepto en el detalle del servicio","warning");
+                return false;
+            }
+
+            const result = await mostrarConfirmacion("guardar", "guardar");
+            if (result.isConfirmed) {
+                try {
+                    this.isLoading = true;
+                    const formData = new FormData();
+                    formData.append("fecha_reversion", this.fechaRev);
+                    formData.append("numero_factura", this.numeroFactura);
+                    formData.append("cod_usuario", this.codigoUsuario);
+                    formData.append("nombre_cliente", this.nombreCliente);
+                    formData.append("documento_cliente", this.documentoCliente);
+                    formData.append("motivo", this.motivo);
+                    formData.append("items", JSON.stringify(this.arrItems));
+
+                    const response = await fetch(base_url+"/ServiciosPublicos/Herramientas/ReversaFactura/saveReversaFactura",{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
+                } catch (error) {
+                    Swal.fire("Error al procesar la solicitud", "", "error");
+                } finally {
+                    this.isLoading = false;
+                }
             }
         },
 
@@ -114,9 +159,9 @@ var app = new Vue({
             }
         },
 
-        formatInputNumber(conFormato, sinFormato) {
-            this[conFormato] = formatNumber(this[conFormato]);
-            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        formatInputNumberArray(index, conFormato, sinFormato) {
+            this.arrItems[index][conFormato] = formatNumber(this.arrItems[index][conFormato]);
+            this.arrItems[index][sinFormato] = this.arrItems[index][conFormato].replace(/[^0-9.]/g, "");
         },
     },
 })
