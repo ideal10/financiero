@@ -3,10 +3,8 @@
 	require('comun.inc');
 	session_start();	
 	date_default_timezone_set("America/Bogota");
-    class MYPDF extends TCPDF 
-	{
-        public function Header() 
-		{
+    class MYPDF extends TCPDF {
+        public function Header(){
             $linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
@@ -50,17 +48,9 @@
             $this->SetY(25);
             $this->SetX(40);
 			$this->SetFont('helvetica','B',12);
-            $this->Cell(127,14,'COMPROBANTE TRASLADOS','T',1,'C'); 
-			$this->SetFont('helvetica','B',10);
-			$lineas = $this->getNumLines($_POST['concepto'],160);
-			$lineas2 = $lineas * 5;
-			$this->Cell(30,$lineas2,'CONCEPTO:','LB',0,'C');
-			$this->SetFont('helvetica','',10);
-			$this->MultiCell(160,$lineas2,$_POST['concepto'],'RB','L',0,1,'','');
-
+            $this->Cell(127,14,'COMPROBANTE TRASLADOS','T',1,'C');
 		}
-        public function Footer() 
-		{
+        public function Footer(){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -120,36 +110,33 @@
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
-	$pdf->AddPage();	
+
+	$pdf->AddPage();
+
+	$pdf->SetFont('helvetica','B',10);
+	$lineas = $pdf->getNumLines($_POST['concepto'],160);
+	$lineas2 = $lineas * 5;
+	$pdf->Cell(30,$lineas2,'CONCEPTO:',0,0,'C');
+	$pdf->SetFont('helvetica','',10);
+	$pdf->MultiCell(160,$lineas2,$_POST['concepto'],0,'L',0,1,'','');
+
 	$pdf ->ln(5);
 	$yy=$pdf->GetY();	
-	$pdf->SetY($yy);
-	$yy=$pdf->GetY();	
+	//$pdf->SetY($yy);
+	//$yy=$pdf->GetY();	
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->Cell(0.1);
-	$pdf->Cell(35,5,'Banco',0,0,'C',1); 
-	$pdf->SetY($yy);
-	$pdf->Cell(36);
-	$pdf->Cell(25,5,'No TRANS.',0,0,'C',1);
-	$pdf->SetY($yy);
-	$pdf->Cell(62);
-	$pdf->Cell(13,5,'CC-O',0,0,'C',1);
-	$pdf->SetY($yy);
+	$pdf->Cell(36,5,'Banco',0,0,'C',1); 
+	$pdf->Cell(26,5,'No TRANS.',0,0,'C',1);
+	$pdf->Cell(14,5,'CC-O',0,0,'C',1);
 	$pdf->SetFont('helvetica','B',7);
-	$pdf->Cell(76);
-	$pdf->Cell(35,5,'CTA BANCO ORIGEN',0,0,'C',1);
-	$pdf->SetY($yy);
-	$pdf->Cell(112);
-	$pdf->MultiCell(13,5,'CC-D',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-	$pdf->SetY($yy);
-	$pdf->Cell(126);
-	$pdf->MultiCell(35,5,'CTA BANCO DESTINO',0,'C',1,1,'','',true,'',false,true,0,'M',true);
-	$pdf->SetY($yy);
-	$pdf->Cell(162);
-	$pdf->MultiCell(28,5,'Valor',0,'C',1,1,'','',true,'',false,true,0,'M',true);
+	$pdf->Cell(36,5,'CTA BANCO ORIGEN',0,0,'C',1);
+	$pdf->MultiCell(14,5,'CC-D',0,'C',1,0,'','',true,'',false,true,0,'M',true);
+	$pdf->MultiCell(36,5,'CTA BANCO DESTINO',0,'C',1,0,'','',true,'',false,true,0,'M',true);
+	$pdf->MultiCell(28,5,'Valor',0,'C',1,0,'','',true,'',false,true,0,'M',true);
 	$pdf->SetFont('helvetica','',6);
-	$pdf->ln(1);
+	$pdf->ln(5);
 	$con=0;
 	while ($con<count($_POST['dnbancos']))
 	{	
