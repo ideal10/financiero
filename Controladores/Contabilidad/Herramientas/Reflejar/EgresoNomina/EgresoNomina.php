@@ -19,7 +19,7 @@
                 $data['titulo_pagina'] = "Reflejar egresos de nómina";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "teso";
+                $data['modulo'] = "cont";
                 $data['js'] = "/Contabilidad/Herramientas/Reflejar/egreso_nomina.js";
                 $this->view->getView($this,"egreso-nomina-buscar",$data);
             }else{
@@ -40,7 +40,7 @@
                 $data['titulo_pagina'] = "Reflejar egreso de nómina";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "teso";
+                $data['modulo'] = "cont";
                 $data['consecutivo'] = $intId;
                 $data['js'] = "/Contabilidad/Herramientas/Reflejar/egreso_nomina.js";
                 $this->view->getView($this,"egreso-nomina-ver",$data);
@@ -128,7 +128,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectDatos($intId);
+                    $request = $this->model->selectDato($intId);
                     if(!empty($request)){
                         $arrResponse = array(
                             "status"=>true,

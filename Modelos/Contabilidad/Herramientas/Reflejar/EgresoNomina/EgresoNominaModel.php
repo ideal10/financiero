@@ -142,7 +142,7 @@
                         $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$strCuenta);
                         $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$request['banco']);
                         $data['nombre_tipo'] = $arrRetencion['nombre'];
-                    }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" ){
+                    }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" || $data['tipo'] == "FS"){
                         $arrConceptos = getConceptoDet($data['ndes'],2,$arrPtto['ptto_para'],$data['centro_costo'],"","",false,"credito");
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
@@ -155,6 +155,9 @@
                         $arrConceptos[0] = $arrDebito;
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
+                        if($arrConceptos[0]['cuenta'] == ""){
+                            dep($arrConceptos);
+                        }
                     }
                     $data['conceptos'] = $arrConceptos;
                 }
