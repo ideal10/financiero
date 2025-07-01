@@ -3,9 +3,9 @@
 	require('comun.inc');
 	session_start();	
 	date_default_timezone_set("America/Bogota");
-    class MYPDF extends TCPDF {
-        public function Header(){
-            $linkbd=conectar_v7();
+	class MYPDF extends TCPDF {
+		public function Header(){
+			$linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
@@ -16,7 +16,7 @@
 			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-            $this->RoundedRect(10, 10, 190, 29, 1,'1001' );
+			$this->RoundedRect(10, 10, 190, 29, 1,'1001' );
 			$this->Cell(30,29,'','R',0,'L'); 
 			$this->SetY(10);
 			$this->SetX(40);
@@ -45,12 +45,12 @@
 			$this->Cell(157.5);
 			$this->Cell(33,7,'Fecha: '.$_POST['fecha'],0,0,'L');
 			$this->SetY(20);
-            $this->SetY(25);
-            $this->SetX(40);
+			$this->SetY(25);
+			$this->SetX(40);
 			$this->SetFont('helvetica','B',12);
-            $this->Cell(127,14,'COMPROBANTE TRASLADOS','T',1,'C');
+			$this->Cell(127,14,'COMPROBANTE TRASLADOS','T',1,'C');
 		}
-        public function Footer(){
+		public function Footer(){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -90,9 +90,9 @@
 			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 
-        }
-    }
-    $pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);
+		}
+	}
+	$pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
@@ -100,9 +100,9 @@
 	$pdf->SetTitle('Comprobante');
 	$pdf->SetSubject('Comprobante');
 	$pdf->SetKeywords('Comprobante');
-    $pdf->SetMargins(10, 45, 10);// set margins
-    $pdf->SetHeaderMargin(45);// set margins
-    $pdf->SetFooterMargin(17);// set margins
+	$pdf->SetMargins(10, 45, 10);// set margins
+	$pdf->SetHeaderMargin(45);// set margins
+	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
 	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
@@ -141,10 +141,10 @@
 	while ($con<count($_POST['dnbancos']))
 	{	
 		if($vv>=170)
-        { 
-            $pdf->AddPage();
-            $vv=$pdf->gety();
-        }
+		{ 
+			$pdf->AddPage();
+			$vv=$pdf->gety();
+		}
 		if ($con%2==0)
 		{
 			$pdf->SetFillColor(245,245,245);
@@ -163,16 +163,73 @@
 		$con=$con+1;
 	}
 	$pdf->ln(2);
-    $pdf->Cell(164,5,'Total','T',0,'R');
-    $pdf->SetX(174);
+	$pdf->Cell(164,5,'Total','T',0,'R');
+	$pdf->SetX(174);
 	$pdf->Cell(26,5,$_POST['totalcf'],'T',0,'C');
 	$pdf ->ln(5);	
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->MultiCell(190,4,'SON: '.$_POST['letras'],'T','L');
-	$pdf->ln(25);
-	
+	$pdf->ln(5);
+
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
+
+	$sql_comp = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '10' AND numerotipo = '".$_POST['idcomp']."' GROUP BY cuenta ORDER BY cuenta ASC"; 
+	$row_comp = mysqli_fetch_all(mysqli_query($linkbd, $sql_comp), MYSQLI_ASSOC);
+
+	foreach ($row_comp as $key => $comprobante) {
+        $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
+        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_comp[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
+    }
+
+	if (!empty($row_comp)) {
+		$pdf->SetFont('helvetica','B',8);
+		$pdf->SetFillColor(153,221,255);
+		$pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->ln();
+		$pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(40,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(60,10,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,"Debito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(30,10,"Credito","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->ln();
+        $pdf->SetFont('helvetica','',8);
+        $pdf->SetFillColor(255,255,255);
+        $totalDebito = $totalCredito = 0;
+        foreach ($row_comp as $comprobante) {
+            $saldoCuenta = round($comprobante["valdebito"],2) - round($comprobante["valcredito"], 2);
+            if($saldoCuenta < 0){
+                $ValDebito = 0;
+                $ValCredito = $saldoCuenta*(-1);
+            }else{
+                $ValDebito = $saldoCuenta;
+                $ValCredito = 0;
+            }
+            $height = $pdf->getNumLines($comprobante['detalle'])*7;
+            $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+            $totalDebito += $ValDebito;
+            $totalCredito += $ValCredito;
+            $pdf->ln();
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
+        }
+
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+		
+	}
+
+	$pdf->ln(25);
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='11' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
 	while ($row = mysqli_fetch_row($res)) {
