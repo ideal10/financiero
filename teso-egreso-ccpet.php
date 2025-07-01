@@ -985,7 +985,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 								<td class="saludo1" style="width:10%;">Tipo de Entrada:</td>
 								<td>
-									<select name="selectipo" onChange="refrescar()" onKeyUp="return tabular(event,this)"
+									<select name="selectipo" disabled onChange="refrescar()" onKeyUp="return tabular(event,this)"
 										style="width:100%;">
 										<option value="rp" <?php if ($_POST['selectipo'] == "rp") {
 											echo "SELECTED";
