@@ -1662,8 +1662,14 @@ table.table.table-base{
     .form-number span,.form-icon span{
         height: 1.9rem;
     }
-    .form-control input, .form-control select,.form-control .select-multiple{
+    .form-control input, .form-control select{
         height: 2rem;
+        font-size: 0.8rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .form-control .select-multiple{
+        height: 1.85rem;
         font-size: 0.8rem;
         padding-left: 1rem;
         padding-right: 1rem;
