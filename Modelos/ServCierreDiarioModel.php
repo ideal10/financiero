@@ -84,10 +84,10 @@
             $sql = "SELECT id, fecha, fecha_cierre, observaciones, total_recaudos 
             FROM srv_cierre_diario 
             WHERE id > 0 $searchFecha $searchCodigo
-            ORDER BY id $limit";
+            ORDER BY id DESC $limit";
             $row = $this->select_all($sql);
 
-            $sql_total = "SELECT COUNT(*) AS total FROM srv_cierre_diario ORDER BY id";
+            $sql_total = "SELECT COUNT(*) AS total FROM srv_cierre_diario ORDER BY id DESC";
             $total_registros = $this->select($sql_total)["total"];
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
