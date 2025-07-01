@@ -626,6 +626,7 @@ table.table.table-base{
 .select-multiple{
     display: flex;
     align-items: center;
+    height: 1.4rem;
 }
 .select-multiple-content{
     list-style:none;
@@ -1572,8 +1573,14 @@ table.table.table-base{
     .form-control{
         margin: 0.2rem;
     }
-    .form-control input, .form-control select,.form-control .select-multiple{
+    .form-control input, .form-control select{
         height: 1.5rem;
+        padding-left: 0.7rem;
+        padding-right: 0.7rem;
+        width: 100%;
+    }
+    .form-control .select-multiple{
+        height: 1.4rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         width: 100%;
