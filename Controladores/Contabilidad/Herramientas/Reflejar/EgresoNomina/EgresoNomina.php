@@ -11,8 +11,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
+                    "reflejar" => ["mostrar"=>true,"funcion"=>"reflejar()","nombre"=>"Reflejar masivo"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal.php"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/reflejar/egreso-nomina/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/egreso-nomina/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocsccpet.php"],
                 ];
                 $data['titulo_pagina'] = "Reflejar egresos de nómina";
@@ -26,17 +27,68 @@
                 die();
             }
         }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = intval($params);
+                $data['botones'] = [
+                    "reflejar" => ["mostrar"=>true,"funcion"=>"reflejar($intId)"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/egreso-nomina/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal.php"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/egreso-nomina/ver/$intId"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/egreso-nomina/buscar"],
+                ];
+                $data['titulo_pagina'] = "Reflejar egreso de nómina";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "teso";
+                $data['consecutivo'] = $intId;
+                $data['js'] = "/Contabilidad/Herramientas/Reflejar/egreso_nomina.js";
+                $this->view->getView($this,"egreso-nomina-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function reflejar(){
             if(!empty($_SESSION)){
                 if($_POST){
                     $intId = intval($_POST['id']);
-                    $request = $this->model->selectDatos($intId);
-                    if(!empty($request)){
-                        $requestComp = setComprobanteCab($intId,$request['fecha'],$request['concepto'],$request['valorpago'],17,1,true);
+                    $intModo = intval($_POST['masivo']);
+                    $arrResponse = $this->setReflejar($intId,$intModo);
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function setReflejar($intId,$intModo){
+            if(!$intModo){
+                $request = $this->model->selectDato($intId);
+                if(!empty($request)){
+                    $requestComp = setComprobanteCab($intId,$request['fecha'],$request['concepto'],$request['valorpago'],17,1,true);
+                    if($requestComp > 0){
+                        $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                        foreach ($request['detalle'] as $data) {
+                            $requestDet = setComprobanteDet("",$data['centro_costo'],17,$intId,$data['valor'],$data['tercero'],$data['nombre_tipo'],$request['vigencia'],2,"",1,$data['conceptos']);
+                            if($requestDet < 1){
+                                $arrResponse = array("status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo.");
+                                break;
+                            }
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                }
+            }else{
+                $request = $this->model->selectDatos();
+                if(!empty($request)){
+                    foreach ($request as $cab) {
+                        $requestComp = setComprobanteCab($intId,$cab['fecha'],$cab['concepto'],$cab['valorpago'],17,1,true);
                         if($requestComp > 0){
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
-                            foreach ($request['detalle'] as $data) {
-                                $requestDet = setComprobanteDet("",$data['centro_costo'],17,$intId,$data['valor'],$data['tercero'],$data['nombre_tipo'],$request['vigencia'],2,"",1,$data['conceptos']);
+                            foreach ($cab['detalle'] as $det) {
+                                $requestDet = setComprobanteDet("",$det['centro_costo'],17,$intId,$det['valor'],$det['tercero'],$det['nombre_tipo'],$cab['vigencia'],2,"",1,$det['conceptos']);
                                 if($requestDet < 1){
                                     $arrResponse = array("status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo.");
                                     break;
@@ -45,13 +97,12 @@
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
                         }
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
                     }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
                 }
             }
-            die();
+            return $arrResponse;
         }
         public function getBuscar(){
             if(!empty($_SESSION)){
@@ -77,16 +128,15 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
-                    $intTipoEgreso = intval($_POST['tipo_egreso']);
-                    $request = $this->model->selectDatos($intId,$intTipoEgreso);
+                    $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>$this->model->selectConsecutivos($intTipoEgreso)
+                            "consecutivos"=>getConsecutivos("tesoegresosnomina","id_egreso")
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>$this->model->selectConsecutivos($intTipoEgreso)[0]['id']);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoegresosnomina","id_egreso")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

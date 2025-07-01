@@ -41,7 +41,7 @@
         </div>
     </div>
     <div class="table-responsive" style="height:55vh">
-        <table class="table fw-normal">
+        <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
                     <th>Código</th>
@@ -57,7 +57,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(data,index) in arrData" :key="index">
+                <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/egreso-nomina/ver/'+data.id_egreso">
                     <td class="text-center">{{data.id_egreso}}</td>
                     <td class="text-center">{{data.id_orden}}</td>
                     <td>{{data.tercero}}</td>
