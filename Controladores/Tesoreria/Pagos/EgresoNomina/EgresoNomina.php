@@ -431,7 +431,7 @@
                             //Salud empleado
                             if($det['valor_salud_empleado'] > 0){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $arr['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arr['nombre_eps'];
                                 $arr['documento_entidad'] = $arr['tercero_eps'];
                                 $arr['nombre_tipo'] = "SALUD EMPLEADO";
@@ -445,7 +445,7 @@
                             //Salud empresa
                             if($det['valor_salud_empresa']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $arr['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arr['nombre_eps'];
                                 $arr['documento_entidad'] = $arr['tercero_eps'];
                                 $arr['nombre_tipo'] = "SALUD EMPRESA";
@@ -463,7 +463,7 @@
                             //Pension empleado
                             if($det['valor_pension_empleado'] > 0){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arr['nombre_afp'];
                                 $arr['documento_entidad'] = $arr['tercero_afp'];
                                 $arr['nombre_tipo'] = "PENSION EMPLEADO";
@@ -478,7 +478,7 @@
                             //Pension empresa
                             if($det['valor_pension_empresa']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $arr['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arr['nombre_afp'];
                                 $arr['documento_entidad'] = $arr['tercero_afp'];
                                 $arr['nombre_tipo'] = "PENSION EMPRESA";
@@ -496,7 +496,7 @@
                             //FONDO
                             if($det['valor_fondo']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arr['nombre_fondo'];
                                 $arr['documento_entidad'] = $arr['tercero_fondo'];
                                 $arr['nombre_tipo'] = "FONDO DE SOLIDARIDAD";
@@ -510,7 +510,7 @@
                             //ARL
                             if($det['valor_arl']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrArl['inversion'] : $arr['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrArl['inversion'] : ($arr['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['arl_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['arl_doc'];
                                 $arr['nombre_tipo'] = "ARL";
@@ -528,7 +528,7 @@
                             //SENA
                             if($det['valor_aporte_sena']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSena['inversion'] : $arr['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSena['inversion'] : ($arr['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['sena_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['sena_doc'];
                                 $arr['nombre_tipo'] = "SENA";
@@ -545,7 +545,7 @@
                             //CCF
                             if($det['valor_aporte_ccf']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrCcf['inversion'] : $arr['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrCcf['inversion'] : ($arr['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['cajac_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['cajac_doc'];
                                 $arr['nombre_tipo'] = "CAJA DE COMPENSACIÓN FAMILIAR";
@@ -562,7 +562,7 @@
                             //ICBF
                             if($det['valor_aporte_icbf']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $arr['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrIcbf['inversion'] : ($arr['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['icbf_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['icbf_doc'];
                                 $arr['nombre_tipo'] = "ICBF";
@@ -579,7 +579,7 @@
                             //INSTITUTOS
                             if($det['valor_aporte_inst']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrInst['inversion'] : $arr['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrInst['inversion'] : ($arr['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['istec_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['istec_doc'];
                                 $arr['nombre_tipo'] = "INSTITUOS TÉCNICOS";
@@ -596,7 +596,7 @@
                             //ESAP
                             if($det['valor_aporte_esap']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrEsap['inversion'] : $arr['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc'];
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrEsap['inversion'] : ($arr['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc']);
                                 $arr['nombre_entidad'] = $arrConfig['esap_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['esap_cod'];
                                 $arr['nombre_tipo'] = "ESAP";
