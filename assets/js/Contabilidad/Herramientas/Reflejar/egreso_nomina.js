@@ -143,8 +143,10 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("id",id);
                     formData.append("masivo",id != "" ? 0 : 1)
+                    app.isLoading = true;
                     const response = await fetch(base_url+"/Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/reflejar",{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("",objData.msg,"success");
                     }else{
