@@ -146,6 +146,12 @@ var app = new Vue({
                 
                 this.isLoading = false;
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
+
+                if (objData.status) {
+                    setTimeout(function(){
+                        window.location.href=base_url+'/servicios-publicos/herramientas/reversa-factura/buscar/';
+                    },1500);
+                }
             }
         },
 
