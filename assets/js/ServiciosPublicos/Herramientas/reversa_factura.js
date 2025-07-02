@@ -18,8 +18,11 @@ var app = new Vue({
             documentoCliente: '',
             estrato: '',
             motivo: '',
-            arrItems: '',
+            arrItems: [], arrItemsCopy: [],
             floatTotalItems: '0',
+            /* Buscar */
+            txtSearch: '',
+            arrData: [],
             /* Vista */
             intConsecutivo: 0,
             arrConsecutivos: [],
@@ -87,6 +90,7 @@ var app = new Vue({
                     otros_cobros_formato: formatNumber(item.otros_cobros),
                     interes_mora_formato: formatNumber(item.interes_mora)
                 }));
+                this.arrItemsCopy = this.arrItems;
                 this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.total_valor_servicio), 0);
                 this.floatTotalItems = this.floatTotalItems.toFixed(2);
             } else {
@@ -125,28 +129,44 @@ var app = new Vue({
             }
 
             const result = await mostrarConfirmacion("guardar", "guardar");
-            if (result.isConfirmed) {
-                try {
-                    this.isLoading = true;
-                    const formData = new FormData();
-                    formData.append("fecha_reversion", this.fechaRev);
-                    formData.append("numero_factura", this.numeroFactura);
-                    formData.append("cod_usuario", this.codigoUsuario);
-                    formData.append("nombre_cliente", this.nombreCliente);
-                    formData.append("documento_cliente", this.documentoCliente);
-                    formData.append("motivo", this.motivo);
-                    formData.append("items", JSON.stringify(this.arrItems));
+            if (result.isConfirmed) {  
+                this.isLoading = true;
+                const formData = new FormData();
+                formData.append("fecha_reversion", this.fechaRev);
+                formData.append("numero_factura", this.numeroFactura);
+                formData.append("cod_usuario", this.codigoUsuario);
+                formData.append("nombre_cliente", this.nombreCliente);
+                formData.append("documento_cliente", this.documentoCliente);
+                formData.append("motivo", this.motivo);
+                formData.append("items", JSON.stringify(this.arrItems));
+                formData.append("items_contabilidad", JSON.stringify(this.arrItemsCopy));
 
-                    const response = await fetch(base_url+"/ServiciosPublicos/Herramientas/ReversaFactura/saveReversaFactura",{method:"POST",body:formData});
-                    const objData = await response.json();
-
-                    Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
-                } catch (error) {
-                    Swal.fire("Error al procesar la solicitud", "", "error");
-                } finally {
-                    this.isLoading = false;
-                }
+                const response = await fetch(base_url+"/ServiciosPublicos/Herramientas/ReversaFactura/saveReversaFactura",{method:"POST",body:formData});
+                const objData = await response.json();
+                
+                this.isLoading = false;
+                Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
             }
+        },
+
+        /* --------------------------
+            MÉTODOS BUSCAR
+        --------------------------- */
+        async getSearch(intPagina=1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("search_text", this.txtSearch);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/ServiciosPublicos/Herramientas/ReversaFactura/getDataSearch",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
         },
 
         /* --------------------------

@@ -89,7 +89,7 @@
                     <td>
                         <div class="d-flex">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="item.acuerdo_pago_formato" @input="formatInputNumberArray(index, 'acuerdo_pago_formato', 'acuerdo_pago')" @change="cambioValores(index)">
+                                <input type="text" class="text-right" v-model="item.acuerdo_pago_formato" @input="formatInputNumberArray(index, 'acuerdo_pago_formato', 'acuerdo_pago')" @change="cambioValores(index)" readonly>
                             </div>
                         </div>
                     </td>
