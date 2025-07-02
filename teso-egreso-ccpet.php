@@ -267,6 +267,7 @@ if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cu
 			//document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
 			descuentos = document.form2.totaldes.value;
 			valorc = valorp - descuentos;
+            document.form2.calculaRetencion.value = 0;
 			document.form2.valorcheque.value = valorc;
 			document.form2.valoregreso.value = valorp;
 			document.form2.valorretencion.value = descuentos;
@@ -505,6 +506,8 @@ if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cu
             // Mostrar valores formateados
             document.getElementById('input_base_' + index).value = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(base);
             document.getElementById('span_valor_' + index).innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(nuevoValor);
+
+            document.form2.calculaRetencion.value = 1;
 
             actualizarTotal();
         }
