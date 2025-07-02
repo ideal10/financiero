@@ -627,6 +627,7 @@ table.table.table-base{
     display: flex;
     align-items: center;
     height: 1.4rem;
+    overflow: hidden;
 }
 .select-multiple-content{
     list-style:none;
