@@ -39,6 +39,8 @@
                 return $inv["cantidad_saldo"] != 0;
             });
 
+            $row_inventario = array_values($row_inventario); // Reinicia los índices
+
             return $row_inventario;
         }
 

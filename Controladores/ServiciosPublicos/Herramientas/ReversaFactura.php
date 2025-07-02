@@ -16,10 +16,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/crear/"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Reversa Factura";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -35,13 +35,13 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                 ];
                 $data['titulo_pagina'] = "Reversa Factura";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -58,9 +58,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios_publicos/herramientas/reversa_factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
@@ -149,32 +149,72 @@
                 ];
 
                 $items = json_decode($_POST['items'], true);
+                $itemsContabilidad = json_decode($_POST['items_contabilidad'], true);
 
                 try {
-                    // // 1. Reversa factura actual
-                    // $requestReversa = $this->model->reversaFactura($formData['numeroFactura']);
-                    // if (!$requestReversa['status']) {
-                    //     throw new Exception("Error al revertir la factura");
-                    // }
+                    // 1. Reversa factura actual
+                    $requestReversa = $this->model->reversaFactura($formData['numeroFactura']);
+                    if (!$requestReversa['status']) {
+                        throw new Exception("Error al revertir la factura");
+                    }
 
-                    // // 2. Registra nuevo número de factura
-                    // $requestInsert = $this->model->insertNumFactura($formData['clienteId'],$formData['corteId']);
-                    // if (!$requestInsert['status']) {
-                    //     throw new Exception("Error al insertar el nuevo número de factura");
-                    // }
-                    // $formData['nuevoNumeroFactura'] = $requestInsert['data']['num_factura'];
-                    $formData['nuevoNumeroFactura'] = 65878;
+                    // 2. Registra nuevo número de factura
+                    $requestInsert = $this->model->insertNumFactura($formData['clienteId'],$formData['corteId']);
+                    if (!$requestInsert['status']) {
+                        throw new Exception("Error al insertar el nuevo número de factura");
+                    }
+                    $formData['nuevoNumeroFactura'] = $requestInsert['num_factura'];
 
                     // 3. Inserción de datos detalle de la factura
                     $requestInsertDatos = $this->model->insertDatosFactura($formData, $items);
-                    if (!$requestInsertDatos['status']) {
+                    if (!$requestInsertDatos) {
                         throw new Exception("Error al insertar datos de factura");
                     }
+
+                    // 4. Reversión contable de la factura
+                    $requestReversaCont = $this->model->reversaContabilidad($formData['numeroFactura'], $formData['fechaReversion'], $formData['documentoCliente'], $itemsContabilidad);
+                    if (!$requestReversaCont) {
+                        throw new Exception("Error al insertar reversion contable de factura");
+                    }
+
+                    // 5. Inserta documento de reversion en servicios publicos
+                    $documentoId = $this->model->insertDocumentoRev($formData);
+                    if ($documentoId < 0) {
+                        throw new Exception("Error al insertar datos de documento de reversion");
+                    }
+                    
+                    // 6. Inserta auditoria de movimiento
+                    $this->model->auditoria($documentoId);
+                    
+                    $arrResponse = array("status"=>true,"msg"=>"Guardado ha sido exitoso","id" => $documentoId);   
 
                 } catch (Exception $e) {
                     $this->model->reversaGuardado($formData);
                     $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage());   
                 }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDataSearch() {
+            if(!empty($_SESSION)) {
+                $txtSearch = $_POST["search_text"];
+                $limitePagina = $_POST["limite_pagina"];
+                $paginaActual = $_POST["pagina_actual"];
+                $request = $this->model->getDataFacturasReversadas($txtSearch, $limitePagina, $paginaActual);
+                $total_paginas = $request['total'];
+                $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+                $arrResponse = array(
+                    "data" => $request["data"],
+                    "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

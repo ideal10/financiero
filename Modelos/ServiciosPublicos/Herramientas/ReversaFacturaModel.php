@@ -100,10 +100,6 @@
             $sqlFactura = "SELECT MAX(num_factura) + 1 AS num_factura FROM srvfacturas";
             $nuevaFactura = $this->select($sqlFactura)["num_factura"];
 
-            if (empty($nuevaFactura)) {
-                throw new Exception("No se pudo generar un nuevo número de factura");
-            }
-
             $sqlInsert = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES (?, ?, ?, ?)";
             $request = $this->insert($sqlInsert, [$clienteId, $corteId, $nuevaFactura, 'S']);
             if (!empty($request) && $request > 0) {
@@ -116,7 +112,7 @@
         public function insertDatosFactura($formData, $items) {
             $sqlFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, subsidio_cf, subsidio_cb, contribucion_cf, acuerdo_pago, venta_medidor, interes_mora, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-            $sqlDetalle = "INSERT INTO srvdetalle_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sqlDetalle = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $corteId = $formData['corteId'];
             $clienteId = $formData['clienteId'];
@@ -155,16 +151,7 @@
                     $interesMora,            // interes_mora
                     "ACTIVO"                 // estado
                 ];
-
-                $dataFactura = [
-                    "1","1","1","1","1","1","1","1","1","1","1","1","1","1","1","1"
-                ];
-                // dep($dataFactura);
-                $requestFactura = $this->insert($sqlFactura, $dataFactura); 
-                
-                if (empty($requestFactura) || $requestFactura < 0) {
-                    throw new Exception("Error al guardar en srvfacturas");
-                }
+                $requestFactura = $this->insert($sqlFactura, $dataFactura);
 
                 $detalles = [
                     [$corteId, $clienteId, $numeroFactura, "101", "$fecha", $servicioId, 1, $cargoFijo, 0, "S"],
@@ -177,15 +164,113 @@
                     [$corteId, $clienteId, $numeroFactura, "101", "$fecha", $servicioId, 10, $interesMora, 0, "S"],
                 ];
             
-                // foreach ($detalles as $detalle) {
-                //     $requestDet = $this->insert($sqlDetalle, $detalle);
-                //     if (empty($requestDet) || $requestDet < 0) {
-                //         throw new Exception("Error al guardar en srvdetalle_facturacion");
-                //     }
-                // }
+                foreach ($detalles as $detalle) {
+                    if ($detalle[7] > 0 || $detalle[8] > 0) {
+                        $requestDet = $this->insert($sqlDetalle, $detalle);
+                    }
+                }
             }
 
             return true;
+        }
+
+        public function reversaContabilidad($numeroFactura, $fecha, $documentoCliente, $items) {
+            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
+            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $tipoComprobante = 2029;
+            $idComprobante = "$tipoComprobante $numeroFactura";
+            $vigencia = date('Y', strtotime($fecha));
+
+            $dataCab = [
+                $numeroFactura,                                     //numerotipo
+                $tipoComprobante,                                   //tipo_comp
+                "$fecha",                                           //fecha
+                "Reversión de la factura número $numeroFactura",    //concepto
+                "1"                                                 //estado
+            ];
+
+            $this->insert($sqlComprobanteCab, $dataCab);
+
+            foreach ($items as $key => $item) {
+                $servicioId = $item['servicio_id'];
+                $sqlServicio = "SELECT nombre, cc, cargo_fijo_u, consumo_u, subsidio_cf_u, subsidio_cs_u, contribucion_u, acuerdo_pago FROM srvservicios WHERE id = '$servicioId'";
+                $rowServicio = $this->select($sqlServicio);
+
+                // Array de conceptos a reversar
+                $conceptos = [
+                    ['valor' => $item['cargo_fijo'], 'unidad' => $rowServicio['cargo_fijo_u'], 'tipo' => 'SS', 'desc' => 'cargo fijo'],
+                    ['valor' => $item['consumo'], 'unidad' => $rowServicio['consumo_u'], 'tipo' => 'CL', 'desc' => 'consumo'],
+                    ['valor' => $item['subsidio_cargo_fijo'], 'unidad' => $rowServicio['subsidio_cf_u'], 'tipo' => 'SB', 'desc' => 'subsidio cargo fijo'],
+                    ['valor' => $item['subsidio_consumo'], 'unidad' => $rowServicio['subsidio_cs_u'], 'tipo' => 'SB', 'desc' => 'subsidio consumo'],
+                    ['valor' => $item['contribucion'], 'unidad' => $rowServicio['contribucion_u'], 'tipo' => 'CB', 'desc' => 'contribución'],
+                    ['valor' => $item['otros_cobros'], 'unidad' => $rowServicio['cargo_fijo_u'], 'tipo' => 'SS', 'desc' => 'otros cobros'],
+                ];
+
+
+                foreach ($conceptos as $concepto) {
+                    if ($concepto['valor'] > 0) {
+                        $arrCuentas = getConceptoDet($concepto['unidad'], 10, $concepto['tipo'], $rowServicio['cc']);
+                        $cuentaDebito = '';
+                        $cuentaCredito = '';
+                        foreach ($arrCuentas as $cuenta) {
+                            if ($cuenta['debito'] == 'S') $cuentaDebito = $cuenta['cuenta'];
+                            if ($cuenta['credito'] == 'S') $cuentaCredito = $cuenta['cuenta'];
+                        }
+                        // Debito
+                        $arrDataDebito = [
+                            "$idComprobante",
+                            $cuentaCredito,
+                            "$documentoCliente",
+                            "$rowServicio[cc]",
+                            "Reversion del concepto {$concepto['desc']} del servicio {$rowServicio['nombre']}",
+                            $concepto['valor'],
+                            0,
+                            '1',
+                            "$vigencia"
+                        ];
+
+                        // Credito
+                        $arrDataCredito = [
+                            "$idComprobante",
+                            $cuentaDebito,
+                            "$documentoCliente",
+                            "$rowServicio[cc]",
+                            "Reversion del concepto {$concepto['desc']} del servicio {$rowServicio['nombre']}",
+                            0,
+                            $concepto['valor'],
+                            '1',
+                            "$vigencia"
+                        ];
+
+                        $this->insert($sqlComprobanteDet, $arrDataDebito);
+                        $this->insert($sqlComprobanteDet, $arrDataCredito);
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        public function insertDocumentoRev ($formData) {
+            $sql = "INSERT INTO srv_facturas_reversadas (fecha, motivo, factura_ant, factura_nue, estado) VALUES (?, ?, ?, ?, ?)";
+
+            $arrData = [
+                "$formData[fechaReversion]",        //fecha
+                "$formData[motivo]",                //motivo
+                $formData['numeroFactura'],         //factura_ant
+                $formData['nuevoNumeroFactura'],    //factura_nue
+                'S'                                 //estado
+            ];
+
+            $request = $this->insert($sql, $arrData);
+            return $request;
+        }
+
+        public function auditoria($id) {
+            $sql_funcion = "SELECT id FROM srv_funciones WHERE nombre = 'Reversion Factura'";
+            $funcion = $this->select($sql_funcion);
+
+            insertAuditoria("srv_auditoria","id_srv_funciones",$funcion["id"],"Crear",$id);
         }
 
         public function reversaGuardado ($formData) {
@@ -193,7 +278,53 @@
             $this->delete($sql);
 
             $sql = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $formData[numeroFactura]";
-            $request = $this->update($sql, ['S']);
+            $this->update($sql, ['S']);
+
+            $sql = "DELETE FROM srvfacturas WHERE num_factura = $formData[nuevoNumeroFactura]";
+            $this->delete($sql);
+
+            $sql = "DELETE FROM srvdetalles_facturacion WHERE numero_facturacion = $formData[nuevoNumeroFactura]";
+            $this->delete($sql);
+
+            $sql = "DELETE FROM comprobante_cab WHERE tipo_comp = 2029 AND numerotipo = $formData[numeroFactura]";
+            $this->delete($sql);
+
+            $sql = "DELETE FROM comprobante_det WHERE tipo_comp = 2029 AND numerotipo = $formData[numeroFactura]";
+            $this->delete($sql);
+        }
+
+        public function getDataFacturasReversadas($txtSearch, $limitePagina, $paginaActual) {
+            $limit = $search = $inicio = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($txtSearch != "") {
+                $search = "AND reversado.id LIKE '$txtSearch' OR cliente.cod_usuario LIKE '$txtSearch' OR reversado.factura_ant = '$txtSearch'";
+            }
+
+            $sql = "SELECT reversado.id, cliente.cod_usuario, reversado.fecha, reversado.factura_ant, reversado.factura_nue, reversado.motivo
+            FROM srv_facturas_reversadas reversado
+            INNER JOIN srvcortes_detalle detalle ON reversado.factura_nue = detalle.numero_facturacion
+            INNER JOIN srvclientes cliente ON detalle.id_cliente = cliente.id
+            WHERE reversado.id > 0 $search
+            ORDER BY reversado.id DESC $limit";
+            $row = $this->select_all($sql);
+
+            $sqlTotal = "SELECT COUNT(*) AS total 
+            FROM srv_facturas_reversadas reversado
+            INNER JOIN srvcortes_detalle detalle ON reversado.factura_nue = detalle.numero_facturacion
+            INNER JOIN srvclientes cliente ON detalle.id_cliente = cliente.id
+            WHERE reversado.id > 0 $search";
+
+            $totalRegistros = $this->select($sqlTotal)["total"];
+            $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            return array("data"=>$row,"total"=>$totalPages);
         }
     }
 ?>

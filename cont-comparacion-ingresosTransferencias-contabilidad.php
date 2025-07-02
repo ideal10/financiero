@@ -191,8 +191,7 @@
 
                             if ($rowReciboCaja['mediopago'] == 1) {
                                 $medioPago = "CSF";
-                            }
-                            elseif ($rowReciboCaja['mediopago'] == 2) {
+                            }else {
                                 $medioPago = "SSF";
                             }
 
