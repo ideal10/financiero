@@ -88,6 +88,11 @@
                             <label class="form-label m-0" for="">Observaciones<span class="text-danger fw-bolder">*</span></label>
                             <input type="text" v-model="txtObservaciones">
                         </div>
+
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Tercero destinatario</label>
+                            <input type="text" class="colordobleclik" v-model="txtTerceroDestinatario" @dblclick="isModalTerceros=true;" readonly>
+                        </div>
                     </div>
 
                     <h2 class="titulos m-0">Detalle articulos</h2>         
@@ -226,6 +231,79 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="isModalTerceros" class="modal">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Terceros</h5>
+                            <button type="button" @click="isModalTerceros=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            
+                            <div class="d-flex">
+                                <div class="form-control justify-between">
+                                    <label class="form-label m-0" for=""></label>
+                                    <input type="search" v-model="txtSearchTercero" placeholder="Busca por documento o nombre">
+                                </div>
+
+                                <div class="form-control w-25">
+                                    <label class="form-label m-0" for="">Por página:</label>
+                                    <select class="text-center" v-model="selectPorPagina">
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                        <option value="250">250</option>
+                                        <option value="500">500</option>
+                                        <option value="1000">1000</option>
+                                        <option value="">Todo</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control justify-between text-center w-25">
+                                    <label class="form-label m-0" for=""></label>
+                                    <button type="button" @click="getDataTerceros()" class="btn btn-primary">Buscar</button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden" >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Documento</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-show="arrTerceros.length == 0">
+                                            <td colspan="2">
+                                                <div style="text-align: center; font-size:large" class="h4 text-center">
+                                                    No hay terceros creados
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr v-for="(item,index) in arrTerceros" :key="index" @dblclick="fillDataFromModal('Tercero', item)">
+                                            <td class="text-center">{{ item.cedulanit }}</td>
+                                            <td>{{ item.nombre }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div v-if="arrTerceros.length > 0" class="list-pagination-container">
+                                <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
+                                <ul class="list-pagination">
+                                    <li v-show="paginaActual > 1" @click="getDataTerceros(paginaActual = 1)"><< </li>
+                                    <li v-show="paginaActual > 1" @click="getDataTerceros(--paginaActual)"><</li>
+                                    <li v-for="(pagina,index) in arrBotones" :class="getDataTerceros == pagina ? 'active' : ''" @click="getDataTerceros(pagina)" :key="index">{{pagina}}</li>
+                                    <li v-show="paginaActual < intTotalPaginas" @click="getDataTerceros(++paginaActual)">></li>
+                                    <li v-show="paginaActual < intTotalPaginas" @click="getDataTerceros(paginaActual = intTotalPaginas)" >>></li>
+                                </ul>
                             </div>
                         </div>
                     </div>

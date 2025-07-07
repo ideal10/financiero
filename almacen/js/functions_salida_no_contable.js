@@ -20,6 +20,7 @@ var app = new Vue({
             // Cabecera
             txtfecha: '',
             txtObservaciones: '',
+            txtTerceroDestinatario: '',
             //Detalle articulos
             bodegas: [],
             selectBodega: '',
@@ -33,6 +34,10 @@ var app = new Vue({
             arrItems: [],
             floatTotalItems: 0,
         
+            /* Modal terceros */
+            isModalTerceros: false,
+            arrTerceros: [],
+            txtSearchTercero: '',
             /* Modal articulos */
             modalArticulos: false,
             arrArticulos: [], arrArticulosCopy: [],
@@ -68,6 +73,25 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.bodegas = objData.bodegas;
+            await this.getDataTerceros();
+            this.isLoading = false;
+        },
+
+        async getDataTerceros(intPagina=1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("action", "getTerceros");
+            formData.append("search_text", this.txtSearchTercero);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrTerceros = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
         },
 
@@ -107,6 +131,9 @@ var app = new Vue({
                 this.txtSearchArticulo = "";
                 this.arrArticulos = this.arrArticulosCopy;
                 this.intCantidadSalida = this.floatValorTotal = 0;
+            } else if (option == "Tercero") {
+                this.txtTerceroDestinatario = items.cedulanit;
+                this.isModalTerceros = false;
             }
         },
 
@@ -209,6 +236,7 @@ var app = new Vue({
             formData.append("action", "save");
             formData.append("fecha", this.txtfecha);
             formData.append("observaciones", this.txtObservaciones);
+            formData.append("tercero_destinatario", this.txtTerceroDestinatario);
             formData.append("valor_total", parseFloat(this.floatTotalItems));            
             formData.append("items", JSON.stringify(this.arrItems));
 

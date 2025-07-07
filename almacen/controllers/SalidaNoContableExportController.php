@@ -171,6 +171,16 @@
                 $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
 				$row_firma = $con->select($sql_firma);
 
+                $sql_documento = "SELECT tercero_destinatario FROM alm_registro_no_contable WHERE id = $arr_cab[id]";
+                $row_documento = $con->select($sql_documento);
+
+                if (!empty($row_documento['tercero_destinatario'])) {
+                    $documentoTercero = $row_documento['tercero_destinatario'];
+                    $nombreTercero = getNombreTercero($documentoTercero);
+                } else {
+                    $documentoTercero = $nombreTercero = "";
+                }
+
 				$nombre_almacenista = strtoupper($row_firma["funcionario"]);
 				$documento_almacenista = strtoupper($row_firma["documento"]);
 
@@ -187,14 +197,14 @@
                 $this->SetFillColor(255,255,255);
                 $this->MultiCell(70,4," NOMBRE: $nombre_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
+                $this->cell(70,4," NOMBRE: $nombreTercero",'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
                 $this->MultiCell(70,4," DOCUMENTO: $documento_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $documentoTercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);

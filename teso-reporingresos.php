@@ -143,40 +143,7 @@
 			<div class="subpantallap">
 				<?php
 					$oculto=$_POST['oculto'];
-					if($_POST['oculto']==2){
-						$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
-						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
-						//********Comprobante contable en 000000000000
-						$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-						mysqli_query($linkbd, $sqlr);
-						//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-						if($row[10]=='1'){
-							$sqlr="update tesoliquidapredial set estado='S' where id_predial=$row[4]";
-							mysqli_query($linkbd, $sqlr);
-						}
-						if($row[10]=='2'){
-							$sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-							mysqli_query($linkbd, $sqlr);		 
-						}
-						if($row[10]=='3'){
-							$sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-							mysqli_query($linkbd, $sqlr);
-						} 
-						//******** RECIBO DE CAJA ANULAR 'N'	 
-						$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
-						$resp = mysqli_query($linkbd, $sqlr);
-						while($r=mysqli_fetch_row($resp)){
-							$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-							mysqli_query($linkbd, $sqlr);
-						}	
-						$sqlr="delete from pptorecibocajappto where idrecibo=$row[0]";
-						$resp=mysqli_query($linkbd, $sqlr); 
-					}
+					
 
 					$oculto=$_POST['oculto'];
 					if($_POST['oculto']){
@@ -191,9 +158,22 @@
 						$listaTipo= array();
 						$listaEstado = array();
 						
-						function consultar_ingresos($cod,$v=1){
+						function consultar_ingresos($cod,$v=1, $tipo=''){
 							if ($v==1) {
-								$sqlr = "SELECT T2.codigo,T2.nombre FROM tesoreciboscaja_det T1 INNER JOIN tesoingresos T2 ON T1.ingreso=T2.codigo WHERE T1.id_recibos='$cod'";
+                                
+                                switch ($tipo) {
+                                    case '1':
+                                        $tablaIngresos = 'tesoingresos_predial';
+                                        break;
+                                    case '2':
+                                        $tablaIngresos = 'tesoingresos_ica';
+                                        break;
+                                    default:
+                                        $tablaIngresos = 'tesoingresos';
+                                        break;
+                                }
+
+								$sqlr = "SELECT T2.codigo,T2.nombre FROM tesoreciboscaja_det T1 INNER JOIN $tablaIngresos T2 ON T1.ingreso=T2.codigo WHERE T1.id_recibos='$cod'";
 							}else{
 								$sqlr = "SELECT T2.codigo,T2.nombre FROM tesosinreciboscaja_det T1 INNER JOIN tesoingresos T2 ON T1.ingreso=T2.codigo WHERE T1.id_recibos='$cod'";
 							}
@@ -267,7 +247,8 @@
 							$iter2 = 'saludo2';
 							$tipos = array('Predial','Industria y Comercio','Otros Recaudos');
 							while ($row =mysqli_fetch_row($resp)){
-								$ingresos = consultar_ingresos($row[0],1);
+
+								$ingresos = consultar_ingresos($row[0],1, $row[10]);
 								echo "
 								<tr>
 									<td class='$iter'>$row[0]</td>
@@ -287,7 +268,7 @@
 								$listaConcepto[] = $row[11];
 								$listaFecha[] = $row[2];
 								$listaUsuario[] = $row[12];
-								$listaValor[] = number_format($row[8],2);
+								$listaValor[] = round($row[8],2);
 								$listaLiquidacion[] = $row[4];
 								$listaTipo[] = $tipos[$row[10]-1];
 								$listaEstado[] = $row[9];
@@ -322,7 +303,7 @@
 								$listaConcepto[] = $row[11];
 								$listaFecha[] = $row[2];
 								$listaUsuario[] = $row[12]." ".$ntercero;
-								$listaValor[] = number_format($row[8],2);
+								$listaValor[] = round($row[8],2);
 								$listaLiquidacion[] = $row[4];
 								$listaTipo[] = ">INGRESOS PROPIOS";
 								$listaEstado[] = $row[9];
