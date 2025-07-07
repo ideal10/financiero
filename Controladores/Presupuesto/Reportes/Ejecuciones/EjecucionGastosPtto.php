@@ -29,6 +29,7 @@
                     "dependencias"=>getSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
                     "fuentes"=>getFuentesCcpet(),
+                    "areas"=>getAreasPlaneacion(),
                     "secciones"=>getBases()
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
@@ -43,10 +44,11 @@
                     $arrDependencias = json_decode($_POST['dependencias'],true);
                     $arrTipos = json_decode($_POST['tipos'],true);
                     $arrVigencias = json_decode($_POST['vigencias'],true);
+                    $arrAreas = json_decode($_POST['areas'],true);   
                     $strSituacion = strClean($_POST['situacion']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
-                    $request = $this->model->selectDatos($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos);
+                    $request = $this->model->selectDatos($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas);
                 }
             }
             die();

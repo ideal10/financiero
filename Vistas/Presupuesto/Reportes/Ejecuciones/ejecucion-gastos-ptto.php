@@ -13,8 +13,8 @@
                 <label class="form-label mb-0" for="">Situación:</label>
                 <select v-model="selectSituacion">
                     <option value="">Todo</option>
-                    <option value="csf">CSF</option>
-                    <option value="ssf">SSF</option>
+                    <option value="CSF">CSF</option>
+                    <option value="SSF">SSF</option>
                 </select>
             </div>
         </div>
@@ -96,6 +96,26 @@
                             <label :for="'multipleVigencia'+index" >
                                 <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.id+'-'+data.nombre" :id="'multipleVigencia'+index" :checked="data.is_checked">
                                 {{data.id+'-'+data.nombre}}
+                            </label>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="form-control">
+                <label class="form-label mb-0" for="">Areas:</label>
+                <div class="select-wrapper">
+                    <div class="select-multiple" id="selectMultipleAreas" onclick="showMultipleSelect(this)"> Seleccione</div>
+                    <ul class="select-multiple-content d-none">
+                        <li>
+                            <label for="multipleAreasAll" >
+                                <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleAreasAll">
+                                Todos
+                            </label>
+                        </li>
+                        <li  v-for="(data,index) in arrAreas" :key="index">
+                            <label :for="'multipleAreaCheck'+index" >
+                                <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" id="'multipleAreaCheck'+index" :checked="data.is_checked">
+                                {{data.codigo+'-'+data.nombre}}
                             </label>
                         </li>
                     </ul>
