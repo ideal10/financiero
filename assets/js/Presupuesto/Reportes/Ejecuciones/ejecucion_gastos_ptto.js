@@ -85,8 +85,9 @@ var app = new Vue({
             formData.append("fecha_final",this.strFechaFinal)
             formData.append("situacion",this.selectSituacion)
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/generar",{method:"POST",body:formData})
-            const objData = response.json()
+            const objData = await response.json()
             console.log(objData)
+            this.$refs.tablaDatos.innerHTML = objData.html;
         }
     },
 })

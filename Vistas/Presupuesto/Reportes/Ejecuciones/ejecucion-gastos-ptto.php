@@ -60,25 +60,26 @@
                 </div>
             </div>
             <div class="form-control">
-                <label class="form-label mb-0" for="">Fuentes:</label>
+                <label class="form-label mb-0" for="">Areas:</label>
                 <div class="select-wrapper">
-                    <div class="select-multiple" id="selectMultipleFuentes" onclick="showMultipleSelect(this)"> Seleccione</div>
+                    <div class="select-multiple" id="selectMultipleAreas" onclick="showMultipleSelect(this)"> Seleccione</div>
                     <ul class="select-multiple-content d-none">
-                        <li >
-                            <label for="multipleFuentesAll" >
-                                <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleFuentesAll">
+                        <li>
+                            <label for="multipleAreasAll" >
+                                <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleAreasAll">
                                 Todos
                             </label>
                         </li>
-                        <li  v-for="(data,index) in arrFuentes" :key="index">
-                            <label :for="'multipleFuente'+index" >
-                                <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleFuente'+index" :checked="data.is_checked">
+                        <li  v-for="(data,index) in arrAreas" :key="index">
+                            <label :for="'multipleAreaCheck'+index" >
+                                <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" id="'multipleAreaCheck'+index" :checked="data.is_checked">
                                 {{data.codigo+'-'+data.nombre}}
                             </label>
                         </li>
                     </ul>
                 </div>
             </div>
+            
         </div>
         <div class="d-flex">
             <div class="form-control">
@@ -102,19 +103,19 @@
                 </div>
             </div>
             <div class="form-control">
-                <label class="form-label mb-0" for="">Areas:</label>
+                <label class="form-label mb-0" for="">Fuentes:</label>
                 <div class="select-wrapper">
-                    <div class="select-multiple" id="selectMultipleAreas" onclick="showMultipleSelect(this)"> Seleccione</div>
+                    <div class="select-multiple" id="selectMultipleFuentes" onclick="showMultipleSelect(this)"> Seleccione</div>
                     <ul class="select-multiple-content d-none">
-                        <li>
-                            <label for="multipleAreasAll" >
-                                <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleAreasAll">
+                        <li >
+                            <label for="multipleFuentesAll" >
+                                <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleFuentesAll">
                                 Todos
                             </label>
                         </li>
-                        <li  v-for="(data,index) in arrAreas" :key="index">
-                            <label :for="'multipleAreaCheck'+index" >
-                                <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" id="'multipleAreaCheck'+index" :checked="data.is_checked">
+                        <li  v-for="(data,index) in arrFuentes" :key="index">
+                            <label :for="'multipleFuente'+index" >
+                                <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleFuente'+index" :checked="data.is_checked">
                                 {{data.codigo+'-'+data.nombre}}
                             </label>
                         </li>
@@ -148,60 +149,54 @@
         </div>
     </div>
     <div class="table-responsive" style="height:50vh">
-        <table class="table table-hover fw-normal">
+        <table class="table fw-normal">
             <thead>
-                <tr class="text-center">
-                    <th>Rubro</th>
-                    <th>Descripción</th>
-                    <th>Sector</th>
-                    <th>Programa</th>
-                    <th>Producto</th>
-                    <th>Fuente</th>
-                    <th>Situación de fondos</th>
-                    <th>Inicial</th>
-                    <th>Adición anterior</th>
-                    <th>Adición actual</th>
-                    <th>Total adición</th>
-                    <th>Reducción anterior</th>
-                    <th>Reducción actual</th>
-                    <th>Total reducción</th>
-                    <th>Crédito anterior</th>
-                    <th>Crédito actual</th>
-                    <th>Total crédito</th>
-                    <th>Contracrédito anterior</th>
-                    <th>Contracrédito actual</th>
-                    <th>Total contracrédito</th>
-                    <th>Disponibilidad anterior</th>
-                    <th>Liberación de disponibilidad anterior</th>
-                    <th>Disponibilidad actual</th>
-                    <th>Liberación de disponibilidad actual</th>
-                    <th>Total disponibilidad</th>
-                    <th>Total liberación de disponibilidad</th>
-                    <th>Definitivo</th>
-                    <th>%</th>
-                    <th>Saldo por apropiar</th>
-                    <th>Compromiso anterior</th>
-                    <th>Liberación de compromiso anterior</th>
-                    <th>Compromiso actual</th>
-                    <th>Liberación de compromiso actual</th>
-                    <th>Total compromisos</th>
-                    <th>Total liberación de compromisos</th>
-                    <th>Compromisos definitivo</th>
-                    <th>Saldo por comprometer</th>
-                    <th>%</th>
-                    <th>Obligaciones anteriores</th>
-                    <th>Obligaciones actuales</th>
-                    <th>Total obligaciones</th>
-                    <th>Saldo compromisos por obligar</th>
-                    <th>Pagos anteriores</th>
-                    <th>Pagos actuales</th>
-                    <th>Total pagos</th>
-                    <th>Saldo</th>
-                </tr>
+                
             </thead>
-            <tbody>
-                <tr>
-                    
+            <tbody ref="tablaDatos">
+                <tr class="text-center bg-blue-water fw-bold">
+                    <td>Rubro</td>
+                    <td>Descripción</td>
+                    <td>Sector</td>
+                    <td>Programa</td>
+                    <td>Producto</td>
+                    <td>Fuente</td>
+                    <td>Situación</td>
+                    <td>Inicial</td>
+                    <td>Adición anterior</td>
+                    <td>Adición actual</td>
+                    <td>Reducción anterior</td>
+                    <td>Reducción actual</td>
+                    <td>Crédito anterior</td>
+                    <td>Crédito actual</td>
+                    <td>Contracrédito anterior</td>
+                    <td>Contracrédito actual</td>
+                    <td>Disponibilidad anterior</td>
+                    <td>Liberación de disponibilidad anterior</td>
+                    <td>Disponibilidad actual</td>
+                    <td>Liberación de disponibilidad actual</td>
+                    <td>Total disponibilidad</td>
+                    <td>Total liberación de disponibilidad</td>
+                    <td>Definitivo</td>
+                    <td>%</td>
+                    <td>Saldo por apropiar</td>
+                    <td>Compromiso anterior</td>
+                    <td>Liberación de compromiso anterior</td>
+                    <td>Compromiso actual</td>
+                    <td>Liberación de compromiso actual</td>
+                    <td>Total compromisos</td>
+                    <td>Total liberación de compromisos</td>
+                    <td>Compromisos definitivo</td>
+                    <td>Saldo por comprometer</td>
+                    <td>%</td>
+                    <td>Obligaciones anteriores</td>
+                    <td>Obligaciones actuales</td>
+                    <td>Total obligaciones</td>
+                    <td>Saldo compromisos por obligar</td>
+                    <td>Pagos anteriores</td>
+                    <td>Pagos actuales</td>
+                    <td>Total pagos</td>
+                    <td>Saldo</td>
                 </tr>
             </tbody>
         </table>
