@@ -1404,6 +1404,9 @@ table.table.table-base{
 .bg-yellow{
     background-color: var(--color-yellow) !important;
 }
+.bg-gray{
+    background-color: var(--color-gray-light) !important;
+}
 .bg{
     background-color: var(--color-background) !important;
 }
