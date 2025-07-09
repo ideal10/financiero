@@ -22,6 +22,8 @@
             $row_rps = array_filter($row_rps, function($rp) {
                 return $rp["saldo"] != 0;
             });
+
+            $row_rps = array_values($row_rps); // Reinicia los índices
             
             return $row_rps;
         }

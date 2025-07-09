@@ -202,6 +202,7 @@
                 for ($i=0; $i < $total; $i++) {
                     //Agrego en arrPredios si el predio no se encuentra registrado
                     if(!in_array($request[$i]['codigo_catastro'],$arrPrediosCompDet)){
+
                         $avaluo = $request[$i]['valor_avaluo'];
                         $tasa = abs($request[$i]['tasa_por_mil']);
                         $predial = ($avaluo *$tasa)/1000;
@@ -215,15 +216,24 @@
 
                         $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 21 : 20;
 
-                        $request[$i]['formato_avaluo'] = number_format($avaluo,0,",",".");
-                        $request[$i]['formato_predial'] = number_format($predial,0,",",".");
-                        $request[$i]['formato_ambiental'] = number_format($ambiental,0,",",".");
-                        $request[$i]['predial'] = $predial;
-                        $request[$i]['ambiental'] = $ambiental;
-                        $request[$i]['concepto_predio'] = $tipoPredio;
-                        $request[$i]['concepto_ambiental'] = 33;
-                        $request[$i]['tasa'] = $tasa;
-                        array_push($arrPredios,$request[$i]);
+                        $sqlr = "SELECT TB2.predial, TB2.descuentos, TB2.medioambiente FROM tesoliquidapredial AS TB1, tesoliquidapredial_det AS TB2 WHERE TB1.codigocatastral = '".$request[$i]['codigo_catastro']."' AND TB1.idpredial = TB2.idpredial AND TB2.vigliquidada = '".$this->strVigencia."' ";
+                        $result = mysqli_query($this->linkbd,$sqlr);
+                        if($result && mysqli_num_rows($result) > 0){
+                            $row = mysqli_fetch_assoc($result);
+                            $predial = $row['predial'] + $row['descuento'];
+                            $ambiental = $row['ambiental'];
+                        
+
+                            $request[$i]['formato_avaluo'] = number_format($avaluo,0,",",".");
+                            $request[$i]['formato_predial'] = number_format($predial,0,",",".");
+                            $request[$i]['formato_ambiental'] = number_format($ambiental,0,",",".");
+                            $request[$i]['predial'] = $predial;
+                            $request[$i]['ambiental'] = $ambiental;
+                            $request[$i]['concepto_predio'] = $tipoPredio;
+                            $request[$i]['concepto_ambiental'] = 33;
+                            $request[$i]['tasa'] = $tasa;
+                            array_push($arrPredios,$request[$i]);
+                        }
                     }
                 }
             }

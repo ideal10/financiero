@@ -155,7 +155,7 @@
             $sql_total = "SELECT COUNT(*) AS total_row
             FROM alm_registro_no_contable AS alm
             WHERE alm.tipo_mov = 2 $fecha $search";
-            $total_registros = $this->select($sql_total)["total"];
+            $total_registros = $this->select($sql_total)["total_row"];
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
