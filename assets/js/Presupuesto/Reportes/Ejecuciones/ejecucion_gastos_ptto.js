@@ -70,10 +70,6 @@ var app = new Vue({
                 arrFuentesOpciones = selectMultipleFuentes.getAttribute("data-values").split(",")
                 arrFuentesOpciones = arrFuentesOpciones.map(function(e){return `'${e.split("-")[0]}'`})
             }
-            if(selectMultipleAreas.getAttribute("data-values")){
-                arrAreasOpciones = selectMultipleAreas.getAttribute("data-values").split(",")
-                arrAreasOpciones = arrAreasOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
             const formData = new FormData()
             formData.append("secciones",JSON.stringify(arrSeccionesOpciones))
             formData.append("dependencias",JSON.stringify(arrDependenciasOpciones))

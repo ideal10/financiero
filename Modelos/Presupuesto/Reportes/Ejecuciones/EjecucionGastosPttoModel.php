@@ -201,8 +201,8 @@
                 det.medio_pago, det.area,sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.fecha AND cab.tipo_mov='201' AND det.tipo_mov='201'
-                BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
+                AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+                AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $strTipo AND det.bpim = '' 
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
@@ -218,8 +218,8 @@
                 sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.fecha AND cab.tipo_mov='201' AND det.tipo_mov='201'
-                BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
+                AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+                AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea AND det.bpim != '' 
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
@@ -231,8 +231,8 @@
                     coalesce(sum(det.valor),0) as valor   
                     FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                     WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.fecha AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
-                    BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
+                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
+                    AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                     AND det.cuenta = '$data[cuenta]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' AND det.area = '$data[area]'
                     GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                     ORDER BY det.cuenta ASC";
@@ -241,14 +241,15 @@
                     coalesce(sum(det.valor),0) as valor  
                     FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                     WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.fecha AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
-                    BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
+                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
+                    AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
                     AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]'
                     GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                     ORDER BY det.cuenta ASC";
                 }
-                $valor = $this->select($sql)['valor'];
+                $arrRev = $this->select($sql);
+                $valor = empty($arrRev) ? 0 : $arrRev['valor'];
                 $data['valor'] -=$valor; 
             }
             return $request;
@@ -413,7 +414,7 @@
             $strTipo="";
             $strTipoOtro="";
             $strSituacion=$arrFiltros['medio_pago'] != "" ? "AND det.medio_pago = '$arrFiltros[medio_pago]'"  : ""; 
-            $strArea=" AND det.area = $arrFiltros[area]";
+            $strArea= isset($arrFiltros['area']) ? " AND det.area = $arrFiltros[area]" :"";
             $strDependencia=" AND det.seccion_presupuestal = $arrFiltros[dependencia]";
             
             if(!empty($arrTipos)){
@@ -470,18 +471,17 @@
             $arrEgresosCuentas = [];
             $arrObligacionesCuentasAnterior = [];
             $arrEgresosCuentasAnterior = [];
-            $arrBloque = [$arrNominaNuevo,$arrOrdenPagos,$arrNomina];
+            $arrBloque = [$arrNominaNueva,$arrOrdenPagos,$arrNomina];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrObligacionesCuentas[] = $cuenta; } }
 
             $arrBloque = [$arrEgresos,$arrEgresosNomina];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrEgresosCuentas[] = $cuenta; } }
 
-            $arrBloque = [$arrNominaNuevoAnterior,$arrOrdenPagosAnterior,$arrNominaAnterior];
+            $arrBloque = [$arrNominaNuevaAnterior,$arrOrdenPagosAnterior,$arrNominaAnterior];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrObligacionesCuentasAnterior[] = $cuenta; } }
 
             $arrBloque = [$arrEgresosAnterior,$arrEgresosNominaAnterior];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrEgresosCuentasAnterior[] = $cuenta; } }
-
             $arrBloqueCuentas = [
                 "inicial"=>$arrInicial,
                 "adicion"=>$arrAdicion,
