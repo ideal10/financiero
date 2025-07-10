@@ -2,14 +2,40 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
     session_start();
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ERROR);
+    // ini_set('display_errors', '1');
+    // ini_set('display_startup_errors', '1');
+    // error_reporting(E_ERROR);
     class SalidaNoContableModel extends Mysql{
         public function getAllBodegas() {
             $sql_bodegas = "SELECT id_cc AS id, nombre FROM almbodegas WHERE estado = 'S'";
             $row_bodegas = $this->select_all($sql_bodegas);
             return $row_bodegas;
+        }
+
+        public function getAllTerceros($txtSearch, $limitePagina, $paginaActual) {
+            $limit = $inicio = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre
+            FROM terceros WHERE cedulanit LIKE '$txtSearch%'
+            OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE '%$txtSearch%' $limit";
+            $row = $this->select_all($sql);
+
+            $sqlTotal = "SELECT COUNT(*) AS total
+            FROM terceros WHERE cedulanit LIKE '$txtSearch%'
+            OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE '%$txtSearch%'";
+            $totalRegistros = $this->select($sqlTotal)["total"];
+            $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            return array("data"=>$row,"total"=>$totalPages);
         }
 
         public function getAllArticulos($bodega_id) {
@@ -39,6 +65,8 @@
                 return $inv["cantidad_saldo"] != 0;
             });
 
+            $row_inventario = array_values($row_inventario); // Reinicia los índices
+
             return $row_inventario;
         }
 
@@ -60,8 +88,8 @@
         }
 
         public function insertSalidaNoContable($form) {
-            $sql = "INSERT INTO alm_registro_no_contable (tipo_mov, consecutivo, fecha, valor_total, observaciones, estado) VALUES (?, ?, ?, ?, ?, ?)";
-            $data = [2, $form["consecutivo"], $form["fecha"], $form["valor_total"], $form["observaciones"], 'S'];
+            $sql = "INSERT INTO alm_registro_no_contable (tipo_mov, consecutivo, fecha, valor_total, observaciones, tercero_destinatario, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            $data = [2, $form["consecutivo"], $form["fecha"], $form["valor_total"], $form["observaciones"], $form["tercero_destinatario"], 'S'];
             $id = $this->insert($sql, $data);
 
             $sql_funcion = "SELECT id FROM alm_funciones WHERE nombre = 'Salida No Contable'";
@@ -127,7 +155,7 @@
             $sql_total = "SELECT COUNT(*) AS total_row
             FROM alm_registro_no_contable AS alm
             WHERE alm.tipo_mov = 2 $fecha $search";
-            $total_registros = $this->select($sql_total)["total"];
+            $total_registros = $this->select($sql_total)["total_row"];
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 

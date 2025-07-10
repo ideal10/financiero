@@ -98,6 +98,8 @@ var app = new Vue({
         txtResultadosClasificadores:0,
         isClasificador:false,
 
+        departamento: false,
+
     },
 
     mounted: async function(){
@@ -183,6 +185,7 @@ var app = new Vue({
             this.txtResultadosProgramas = this.arrProgramas.length;
             this.txtResultadosSectores = this.arrSectores.length;
             this.selectOrden = objData.data.orden;
+            if(objData.data.tipo_entidad == 'Dptal') this.departamento = true
         },
         search:function(type=""){
             let search = "";
@@ -1062,7 +1065,7 @@ var app = new Vue({
             if(this.tipo_cuenta != '-1'){
                 if(this.tipo_cuenta == 'I'){
                     app.showModal_cuentas = true;
-                    await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentasIng')
+                    await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentasIng&dependencia=' + this.selectUnidadEjecutora)
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
                         });
@@ -1088,7 +1091,7 @@ var app = new Vue({
             if(this.cuenta != ''){
                 if(this.tipo_cuenta != '-1'){
                     if(this.tipo_cuenta == 'I'){
-                        await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=buscarCuentaIngreso&cuenta=' + this.cuenta)
+                        await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=buscarCuentaIngreso&cuenta=' + this.cuenta + '&dependencia=' + this.selectUnidadEjecutora)
                         .then((response) => {
                             if(response.data.resultBusquedaCuenta.length > 0){
                                 if(response.data.resultBusquedaCuenta[0][1] == 'C'){
@@ -1206,7 +1209,7 @@ var app = new Vue({
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
             if(this.tipo_cuenta == 'I'){
-                axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=filtrarCuentasIngreso', keywordCuenta)
+                axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=filtrarCuentasIngreso&dependencia=' + this.selectUnidadEjecutora, keywordCuenta)
                 .then((response) => {
                     app.cuentasCcpet = response.data.cuentasCcpet;
 

@@ -132,13 +132,15 @@
         }
 
         private function insert_cont_det($tercero, $cuenta, $concepto, $valor, $consecutivo, $rp, $vigencia, $docBeneficiario, $obligacion) {
-            $sqlrObligacion = "SELECT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = $obligacion and estado = 'S'";
+            $sqlrObligacion = "SELECT cuenta_deb, seccion_presupuestal FROM tesoordenpago_cuenta WHERE id_orden = $obligacion and estado = 'S'";
             //$sql_radicar_destino = "SELECT cuenta_debito, seccion_presupuestal FROM ccpetdc_detalle WHERE idrp = $rp AND vigencia = $vigencia";
 
             $row_radicar_destino = $this->select($sqlrObligacion);
             $cuentaCred = $row_radicar_destino["cuenta_deb"];
 
-            $sql_centro_costo = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp  = '$row_radicar_destino[seccion_presupuestal]'";
+            $intSeccionPresupuestal = intval($row_radicar_destino["seccion_presupuestal"]);
+
+            $sql_centro_costo = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp  = '$row_radicar_destino[seccion_presupuestal]' OR id_sp = '$intSeccionPresupuestal')";
             $row_centro_costo = $this->select($sql_centro_costo);
             $cc = $row_centro_costo["id_cc"];
 

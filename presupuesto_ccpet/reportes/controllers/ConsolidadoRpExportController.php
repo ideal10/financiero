@@ -422,7 +422,7 @@
                         ->setCellValueExplicit ("O$row", $data['indicador_producto'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("P$row", $data['fuente'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("Q$row", $data['nombre_fuente'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("R$row", $data['detalle_sectorial'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                        ->setCellValueExplicit ("R$row", $data['detalle_sectorial'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("S$row", $data['nombre_detalle_sectorial'], PHPExcel_Cell_DataType :: TYPE_STRING);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:S$row")->applyFromArray($borders);
                         $row++;

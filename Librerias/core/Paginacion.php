@@ -264,6 +264,15 @@
         if($intPaginas != 0){
             $limit = " LIMIT $intInicio,$intPaginas";
         }
+        if($strCodigo != ""){
+            $strCodigo = " AND cab.id = '$strCodigo'";
+        }
+        if($strTercero != ""){
+            $strTercero = " AND cab.tercero = '$strTercero'";
+        }
+        if($strTipoContrato != ""){
+            $strTipoContrato = " AND cab.tipo = '$strTipoContrato'";
+        }
         $sql = "SELECT
         cab.id,
         cab.tercero,
@@ -293,8 +302,8 @@
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
-        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        $strCodigo $strTercero
         ORDER BY cab.id DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -304,8 +313,8 @@
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
         LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
         LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-        WHERE cab.id LIKE '$strCodigo%' AND cab.tercero LIKE '$strTercero%' AND cab.tipo LIKE '$strTipoContrato%'
-        AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%' OR c.nombrecargo LIKE '$strBuscar%')
+        $strCodigo $strTercero
         ORDER BY cab.id";
 
         $request = $con->select_all($sql);
@@ -314,7 +323,8 @@
             $arrTipoContrato = [
                 1=>"INDEFINIDO",
                 2=>"FIJO",
-                3=>"OBRA O LABOR"
+                3=>"OBRA O LABOR",
+                4=>"APRENDIZ",
             ];
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -668,7 +678,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
-    function getPaginacionCdp(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
+    function getPaginacionCdpContratos(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
         $intVigencia = date_format(date_create("now"),'Y');
         $con = new Mysql();
         $limit ="";
@@ -689,19 +699,29 @@
         det.bpim,
         plan.nombrearea as nombre_area
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM ccp_registro_contrato re
+            WHERE re.cdp = cdp.consvigencia
+            AND re.vigencia = cdp.vigencia
+        )
+        AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
 
         $sqlTotal = "SELECT *
         FROM ccpetcdp cdp
-        LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia AND (re.cdp = 0 OR re.cdp != '')
         LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
         LEFT JOIN planacareas plan ON det.area = plan.codarea
-        WHERE cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM ccp_registro_contrato re
+            WHERE re.cdp = cdp.consvigencia
+            AND re.vigencia = cdp.vigencia
+        )
+        AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
 

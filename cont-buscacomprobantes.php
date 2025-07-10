@@ -383,6 +383,18 @@ date_default_timezone_set("America/Bogota");
             $_POST['tipcomp'] = $_GET['tipo_compro'];
             $consulta = " AND numerotipo='" . $_GET['num_compro'] . "'";
             $_POST['oculto'] = '1';
+
+            $tipo_compRev = intval($_POST['tipocomprobante']) + 2000;
+
+            $sqlrRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE numerotipo = '" . $_GET['num_compro'] . "' AND tipo_comp = '$tipo_compRev'";
+            $resRev = mysqli_query($linkbd, $sqlrRev);
+            $numRows = mysqli_num_rows($resRev);
+            $colorRev = '';
+            if ($numRows > 0) {
+                $rowRev = mysqli_fetch_row($resRev);
+                $_POST['estadoRev'] = $rowRev[0] . '-' . $rowRev[1];
+                $colorRev = " style='background-color:#aa0000 ; color:#fff'";
+            }
         }
         if ($_POST['oculto'] == '1') {
             $_POST['concepto'] = "";
@@ -857,18 +869,18 @@ date_default_timezone_set("America/Bogota");
                         echo "
 							<tr class='$co'>
 								<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
-								<input type='hidden' name='dncuentas[]' value='" . ucfirst(strtolower($_POST['dncuentas'][$x])) . "'/>
+								<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
 								<input type='hidden' name='dterceros[]' value='" . $_POST['dterceros'][$x] . "'/>
 								<input type='hidden' name='dnterceros[]' value='" . buscatercero($_POST['dterceros'][$x]) . "'/>
 								<input type='hidden' name='dccs[]' value='" . $_POST['dccs'][$x] . "'/>
-								<input type='hidden' name='ddetalles[]' value='" . ucfirst(strtolower($_POST['ddetalles'][$x])) . "'/>
+								<input type='hidden' name='ddetalles[]' value='" . $_POST['ddetalles'][$x] . "'/>
 
 								<td>" . $_POST['dcuentas'][$x] . "</td>
-								<td>" . ucfirst(strtolower($_POST['dncuentas'][$x])) . "</td>
+								<td>" . $_POST['dncuentas'][$x] . "</td>
 								<td>" . $_POST['dterceros'][$x] . "</td>
 								<td>" . buscatercero($_POST['dterceros'][$x]) . "</td>
 								<td>" . $_POST['dccs'][$x] . "</td>
-								<td>" . ucfirst(strtolower($_POST['ddetalles'][$x])) . "</td>
+								<td>" . $_POST['ddetalles'][$x] . "</td>
 								<td><input type='text' name='ddebitos[]' value='" . $_POST['ddebitos'][$x] . "' class='inpnovisibles' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' onChange='calcular();' $lectura style='width:100%;text-align:right;'/></td>
 								<td><input type='text' name='dcreditos[]' value='" . $_POST['dcreditos'][$x] . "' class='inpnovisibles'  onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' onChange='calcular();' $lectura style='width:100%; text-align:right;'/></td>
 								<td ><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>

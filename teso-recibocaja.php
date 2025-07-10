@@ -650,6 +650,11 @@ require __DIR__ . '/vendor/autoload.php';
                 </table>
             </div>
             <?php
+                $sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id DESC LIMIT 1";
+                $respSec = mysqli_query($linkbd, $sqlrSec);
+                $rowSec = mysqli_fetch_row($respSec);
+                $seccion_presupuestal = str_pad($rowSec[0], 2, "0", STR_PAD_LEFT);
+
                 if($_POST['oculto']=='2'){
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
                     $fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
@@ -868,7 +873,11 @@ require __DIR__ . '/vendor/autoload.php';
                                                                 $vi=$valorcred;
                                                             }
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            /* if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
+                                                            } */
+
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -917,7 +926,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$row[8];
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1016,7 +1025,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$row[6];
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1121,7 +1130,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1196,7 +1205,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1272,7 +1281,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1375,7 +1384,7 @@ require __DIR__ . '/vendor/autoload.php';
 
                                                             if($valorcred>0)
                                                             {
-                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                                 mysqli_query($linkbd,$sqlrPresu);
                                                                 $sqlrPresu="";
                                                             }
@@ -1456,7 +1465,7 @@ require __DIR__ . '/vendor/autoload.php';
 
                                                             if($valorcred>0)
                                                             {
-                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                                 mysqli_query($linkbd,$sqlrPresu);
                                                                 $sqlrPresu="";
                                                             }
@@ -1573,7 +1582,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                             }
 
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1622,7 +1631,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$row[8];
 
-                                                            $sqlrPresu = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu = "";
                                                         }
@@ -1718,7 +1727,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$row[6];
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1817,7 +1826,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1890,7 +1899,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -1963,7 +1972,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                         {
                                                             $vi=$valorcred;
 
-                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                            $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($vi,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd,$sqlrPresu);
                                                             $sqlrPresu="";
                                                         }
@@ -2063,7 +2072,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                             $valorcred=$valorAlumbrado;
                                                             if($valorcred>0)
                                                             {
-                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                                 mysqli_query($linkbd,$sqlrPresu);
                                                                 $sqlrPresu="";
                                                             }
@@ -2135,7 +2144,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                             
                                                             if($valorcred>0)
                                                             {
-                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '16', 'CSF', '1')";
+                                                                $sqlrPresu="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,".round($valorcred,0).",'$vigusu','N','$codigoIng', '$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
                                                                 mysqli_query($linkbd,$sqlrPresu);
                                                                 $sqlrPresu="";
                                                             }
@@ -2413,7 +2422,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                                     }
                                                                 }
                                                             }
-                                                            $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '16', 'CSF', '1')";
+                                                            $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
                                                             mysqli_query($linkbd, $sqlt);
                                                         }
                                                     }break;
@@ -2444,7 +2453,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
                                                                         //}
 
-                                                                        $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '16', 'CSF', '1')";
+                                                                        $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
                                                                     }
                                                                 }
@@ -2474,7 +2483,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
                                                                         //}
 
-                                                                        $sqlr="INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '16', 'CSF', '1')";
+                                                                        $sqlr="INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
                                                                     }
                                                                 }
@@ -2504,7 +2513,7 @@ require __DIR__ . '/vendor/autoload.php';
                                                                             $valorcuentabanco = $valorcuentabanco + ($valordeb-0);
                                                                         //}
 
-                                                                        $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '16', 'CSF', '1')";
+                                                                        $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
                                                                         mysqli_query($linkbd,$sqlr);
                                                                     }
                                                                 }
@@ -2657,7 +2666,9 @@ require __DIR__ . '/vendor/autoload.php';
 
                                                 $tipoIng = $row[0] == 'R' ? 'R' : 'N';
 
-                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '16', 'CSF', '1')";//echo "$sqlr";
+                                                $seccion_presupuestal = $rowi[11] != '' ? $rowi[11] : $seccion_presupuestal;
+
+                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '$seccion_presupuestal', 'CSF', '1')";//echo "$sqlr";
                                                 mysqli_query($linkbd,$sqlr);
                                             }
                                             //**** busqueda cuenta presupuestal*****

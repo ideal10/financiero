@@ -62,14 +62,14 @@
 	$fechaInicio = date('d-m-Y',strtotime($rowCorte[1]));
 	$diasFacturados = $rowCorte[2];
 
-	$sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId ORDER BY CD.numero_facturacion ASC";
+	$sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId AND CD.estado_pago NOT IN ('N', 'R', 'PE') ORDER BY CD.numero_facturacion ASC";
 	$resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
 	while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
 		
 		$datos = [];
 
 		$sqlAsigServ = "SELECT estado_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[codUsuario] AND id_servicio = 2";
-		$rowAsigServ = mysqli_fetch_assoc(mysqli_fetch_row($linkbd, $sqlAsigServ));
+		$rowAsigServ = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAsigServ));
 
 		if ($rowAsigServ["estado_medidor"] == 1) {
 			$determinacionConsumo = 1;

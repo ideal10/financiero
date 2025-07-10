@@ -21,6 +21,7 @@
                     $arrVariablesPara = $this->selectVariablesPara();
                     $arrParametros = $this->selectParametrosNomina();
                     $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
+                    $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
                     $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
                     $arrAlimento = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
                     $arrPension = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
@@ -67,31 +68,35 @@
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
                             }
-                            $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : $det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial'];
-                            $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : $det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial'];
-                            $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial'];
-                            $arlTipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['comercial'];
-                            $icbfTipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial'];
-                            $senaTipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial'];
-                            $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
-                            $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial'];
+                            $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : ($det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial']);
+                            $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : ($det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial']);
+                            $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : ($det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial']);
+                            $arlTipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : ($det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['comercial']);
+                            $icbfTipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : ($det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial']);
+                            $senaTipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : ($det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial']);
+                            $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : ($det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial']);
+                            $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : ($det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial']);
                             //Salario
                             if($det['tipo_pago'] == "01"){
-                                $tipo = $det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F" ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
+                                if($det['tipo_contrato'] == 4){
+                                    $tipo = $det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : ($det['ptto_para'] =="F" ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc']);
+                                }else{
+                                    $tipo = $det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : ($det['ptto_para'] =="F" ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc']);
+                                }
                                 if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
                                     $total += $det['total'];
                                 }
                             }
                             //Transporte
                             if($det['tipo_pago'] == "05"){
-                                $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
+                                $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : ($det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc']);
                                 if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
                                     $total += $det['total'];
                                 }
                             }
                             //Alimentación
                             if($det['tipo_pago'] == "04"){
-                                $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
+                                $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : ($det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc']);
                                 if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
                                     $total += $det['total'];
                                 }
@@ -142,7 +147,7 @@
                         $intTotal+=$total;
                     }
                     $arrCuentas = array_values(array_filter($arrCuentas,function($e){return $e['valor'] > 0;}));
-                    usort($arrCuentas, 'tipo_pago');
+                    usort($arrCuentas, function($a,$b){return $a['tipo_pabo'] > $b['tipo_pago'];});
                     $arrLiquidacion['detalle'] = $arrCuentas;
                     $arrResponse = array("status"=>true,"data"=>$arrLiquidacion,"total"=>$intTotal);
                 }else{

@@ -964,14 +964,14 @@
 													}
 													else
 													{
-														if($row[6] == '1')//Tercero si (1)
-														{
+														/* if($row[6] == '1')//Tercero si (1)
+														{ */
 															$sipi = 0;
 															$sqlr1="SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 															$res1 = mysqli_query($linkbd, $sqlr1);
 															$totalcli = mysqli_num_rows($res1);
-															if($totalcli == 2)
-															{
+															/* if($totalcli == 2)
+															{ */
 																while ($row1 = mysqli_fetch_row($res1))
 																{
 																	if(($row1[0] == '') || ($row1[1] == '') || ($row1[2] == ''))
@@ -1009,20 +1009,20 @@
 																	$_POST['permisoac'] = 1;
 																	$_POST['vporcentaje'] = 0;
 																}
-															}
+															/* }
 															else
 															{
 																echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos debe contener minimo dos opciones agregadas');</script>";
 																$_POST['permisoac'] = 1;
 																$_POST['vporcentaje'] = 0;
-															}
-														}
+															} */
+														/* }
 														else
 														{
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos es del tipo ');</script>";
 															$_POST['permisoac'] = 1;
 															$_POST['vporcentaje'] = 0;
-														}
+														} */
 													}
 
 													if($_POST['permisoac'] != 1)

@@ -39,7 +39,7 @@
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
                     $opcion = "";
-                    if($arrCabecera['codigo'] == 0){
+                    if($arrCabecera['codigo'] === 0){
                         $opcion = 1;
                         $id = $this->selectConsecutivo()-1;
                         $request = $this->insertTesoIngreso($arrCabecera);

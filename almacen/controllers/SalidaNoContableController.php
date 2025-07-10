@@ -26,6 +26,27 @@
             die();
         }
 
+        public function getTerceros() {
+            if(!empty($_SESSION)){
+                $txtSearch = $_POST["search_text"];
+                $limitePagina = $_POST["limite_pagina"];
+                $paginaActual = $_POST["pagina_actual"];
+                $request = $this->getAllTerceros($txtSearch, $limitePagina, $paginaActual);
+                $total_paginas = $request['total'];
+                $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+                $arrResponse = array(
+                    "data" => $request["data"],
+                    "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         public function save() {
             if(!empty($_SESSION)){
                 $items = [];
@@ -33,7 +54,8 @@
                     "consecutivo" => $this->getConsecKardex(2),
                     "fecha" => $_POST["fecha"],
                     "valor_total" => (float) round($_POST["valor_total"], 2),
-                    "observaciones" => ucfirst(mb_strtolower(strClean(replaceChar($_POST["observaciones"]))))
+                    "observaciones" => ucfirst(mb_strtolower(strClean(replaceChar($_POST["observaciones"])))),
+                    "tercero_destinatario" => $_POST['tercero_destinatario']
                 ];
 
                 $data = json_decode($_POST["items"], true);
@@ -132,6 +154,8 @@
             $obj->anular();
         } else if($_POST["action"] == "getDataView") {
             $obj->getInitialDataView();
+        } else if ($_POST["action"] == "getTerceros") {
+            $obj->getTerceros();
         }
     }
 

@@ -120,6 +120,7 @@ var app = new Vue({
 			this.arrData = objData.dataSolicitud;
 			this.agruparInformacion();
 			this.sumaTotal = this.arrData.reduce((acc, obj) => acc + Number(obj.valor), 0);
+			
 			this.isLoading = false
 		},
 

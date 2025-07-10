@@ -3,6 +3,7 @@
 	require '../../validaciones.inc';
     require '../../funciones.inc';
     require 'funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php';
 
     session_start();
 
@@ -361,35 +362,43 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "SELECT restriccion_fechas FROM configbasica";
-        $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
-        $restriccionFechas = $row[0];
-
-        if($restriccionFechas == 'S'){
-            $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
-            $res = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($res);
-            $fechaMax = $row[0];
-            $fechaMax = date("Y-m-d", strtotime($fechaMax));
-
-            if($fechaf < $fechaMax){
-                $out['error'] = true;
-                $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
-                echo json_encode($out);
-                exit();
-            }
-        }
+        
         
         
         if($_POST["tipoDeMovimiento"] == '201'){
+            
+            $sqlr = "SELECT restriccion_fechas FROM configbasica";
+            $res = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($res);
+            $restriccionFechas = $row[0];
+
+            if($restriccionFechas == 'S'){
+                $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
+                $res = mysqli_query($linkbd, $sqlr);
+                $row = mysqli_fetch_row($res);
+                $fechaMax = $row[0];
+                $fechaMax = date("Y-m-d", strtotime($fechaMax));
+
+                if($fechaf < $fechaMax){
+                    $out['error'] = true;
+                    $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
+                    echo json_encode($out);
+                    exit();
+                }
+            }
+
             $estado = 'S';
             $sqlrUpdateSolicitud = "UPDATE ccp_registro_contrato SET estado = 'A' WHERE codigo = '".$_POST["reg_contrato"]."'";
             mysqli_query($linkbd, $sqlrUpdateSolicitud);
+
+            create_auditoria("Crear", $_POST["consecutivo"]);
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetrp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
 
         
@@ -495,6 +504,15 @@
             $out['insertaBien'] = false;
         }
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Rp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
 

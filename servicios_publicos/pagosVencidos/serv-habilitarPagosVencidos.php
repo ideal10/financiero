@@ -17,11 +17,6 @@
     
     if ($action == "habilitar") {
         $factura = $_GET['id'];
-       
-        $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
-
-        $corteAnt = $rowCorte["numero_corte"] - 1;
 
         $sqlPago = "SELECT * FROM srv_recaudo_factura WHERE numero_factura = $factura AND estado = 'ACTIVO'";
         $resPago = mysqli_query($linkbd, $sqlPago);
@@ -31,28 +26,33 @@
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
         $cantAcuerdo = mysqli_num_rows($resAcuerdo);
 
-        $sqlCorteDet = "SELECT id_corte, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+        $sqlCorteDet = "SELECT id_corte, estado_pago, id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $factura";
         $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
 
-        if ($rowCorteDet["id_corte"] == $corteAnt) {
+        $clienteId = $rowCorteDet["id_cliente"];
 
+        $sqlEstadoPendiente = "SELECT COUNT(*) as total FROM srvcortes_detalle WHERE id_cliente = $clienteId AND estado_pago = 'S'";
+        $rowEstadoPendiente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstadoPendiente));
+
+        $totalFacturasPendientes = $rowEstadoPendiente["total"];
+
+        if ($totalFacturasPendientes == 1) {
             if ($rowCorteDet["estado_pago"] == 'V') {
-
                 if ($cantPago == 0) {
-
+    
                     if ($cantAcuerdo == 0) {
-
+    
                         $sqlHabilita = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $factura";
                         mysqli_query($linkbd, $sqlHabilita);
-
+    
                         $usuario = $_SESSION["usuario"];
                         $cedula = $_SESSION["cedulausu"];
                         $ip = getRealIP();
                         $hoy = date("Y-m-d H:i:s");
-
+    
                         $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (7, 'Cambia estado', '$cedula', '$usuario', '$ip', '$hoy', $factura)";   
                         mysqli_query($linkbd, $sqlAuditoria);
-
+    
                         //ok
                         $out["status"] = "100";
                     } 
@@ -70,9 +70,8 @@
                 //error la factura no se encuentra en estado vencido
                 $out["status"] = "102";
             }
-        }
-        else {
-            //error solo puede habilitar facturas del corte anterior al que esta activo
+        } else {
+            /* Mas de dos facturas pendientes de pago */
             $out["status"] = "101";
         }
     }
@@ -81,15 +80,12 @@
 
         $factura = $_GET['id'];
 
-        $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
-
-        $corteAnt = $rowCorte["numero_corte"] - 1;
-
-        $sqlCorteDet = "SELECT id_cliente, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+        $sqlCorteDet = "SELECT id_cliente, estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
         $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
 
-        $sqlFacturaAnterior = "SELECT estado_pago AS estadoPagoAnterior FROM srvcortes_detalle WHERE id_cliente = $rowCorteDet[id_cliente] AND id_corte = $corteAnt";
+        $corteAnt = $rowCorteDet["id_corte"] - 1;
+
+        $sqlFacturaAnterior = "SELECT estado_pago AS estadoPagoAnterior FROM srvcortes_detalle WHERE id_cliente = $rowCorteDet[id_cliente] AND id_corte = $corteAnt AND estado_pago NOT IN ('PC', 'N')";
         $rowFacturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnterior));
 
         $sqlPago = "SELECT * FROM srv_recaudo_factura WHERE numero_factura = $factura AND estado = 'ACTIVO'";
@@ -100,7 +96,7 @@
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
         $cantAcuerdo = mysqli_num_rows($resAcuerdo);
 
-        if ($rowCorteDet["estado_pago"] == 'S') {
+        if ($rowCorteDet["estado_pago"] != "P" || $rowCorteDet["estado_pago"] == "A" || $rowCorteDet["estado_pago"] == "N" || $rowCorteDet["estado_pago"] == "R") {
 
             if ($rowFacturaAnterior["estadoPagoAnterior"] == "P") {
 
@@ -143,6 +139,50 @@
         }
         else {
             //estado de pago no esta pendiente de pago
+            $out["status"] = "101";
+        }
+    }
+
+    if ($action == "recalcular") {
+        $factura = $_GET['id'];
+
+        $sqlCorte = "SELECT estado_pago, id_cliente, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+
+        $estadoFactura = $rowCorte["estado_pago"];
+        $clienteId = $rowCorte["id_cliente"];
+        $corteId = $rowCorte["id_corte"];
+
+        if ($estadoFactura == 'V' || $estadoFactura == 'S') {
+            $sqlFacturaAnt = "SELECT numero_facturacion, estado_pago FROM srvcortes_detalle WHERE id_corte = $corteId - 1 AND id_cliente = $clienteId";
+            $rowFacturaAnt = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnt));
+
+            $facturaAnterior = $rowFacturaAnt["numero_facturacion"];
+            $estadoFacturaAnterior = $rowFacturaAnt["estado_pago"];
+
+            if ($estadoFacturaAnterior == 'V') {
+                $sqlParametros = "SELECT porcentaje FROM srvparametros WHERE id = 1";
+                $rowParametros = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlParametros));
+                $porcentajeIntereses = $rowParametros["porcentaje"] / 10;
+
+                for ($i=1; $i <= 3; $i++) { 
+                    $deuda = round(consultaValorServicio($facturaAnterior, $i), 2);
+                    $intereses = round(($deuda * $porcentajeIntereses) + consultaValorInteres($facturaAnterior, $i), 2);
+                    $sqlUpdateFactura = "UPDATE srvfacturas SET deuda_anterior = $deuda, interes_mora = $intereses WHERE num_factura = $factura AND id_servicio = $i";
+                    mysqli_query($linkbd, $sqlUpdateFactura);
+                    $sqlUpdateDetalle = "UPDATE srvdetalles_facturacion SET credito = $deuda WHERE numero_facturacion = $factura AND id_servicio = $i AND id_tipo_cobro = 8";
+                    mysqli_query($linkbd, $sqlUpdateDetalle);
+                    $sqlUpdateDetalle = "UPDATE srvdetalles_facturacion SET credito = $intereses WHERE numero_facturacion = $factura AND id_servicio = $i AND id_tipo_cobro = 10";
+                    mysqli_query($linkbd, $sqlUpdateDetalle);
+                }
+                
+                $out["status"] = "100";
+            } else {
+                /* Estado factura anterior distinto a vencida */
+                $out["status"] = "102";
+            }
+        } else {
+            /* Estado factura distinto a vencido y pendiente de pago */
             $out["status"] = "101";
         }
     }

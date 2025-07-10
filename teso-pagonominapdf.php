@@ -14,6 +14,17 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			if($_POST['estado']!='S'){
+				$this->StartTransform();
+				$this->SetY(14);
+				$this->Setx(100);
+				$this->SetFont('helvetica','B',66);
+				$this->SetTextColor(255,192,203);
+				$this->Rotate(6);
+				$this->Cell(10,0,'ANULADO',0,0,'L',false,0,0,false,'T','C');
+				$this->StopTransform();
+			}
+			$this->SetTextColor(0,0,0);
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -30,10 +41,11 @@
 			$this->SetY(23);
 			$this->SetX(36);
 			$this->SetFont('helvetica','B',9);
-			$this->Cell(251,12,"COMPROBANTE EGRESO DE NOMINA",'T',0,'C'); 
+			$this->Cell(251,12,"COMPROBANTE EGRESO DE NOMINA",'T',0,'C');
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
+
 			$mov='';
 			if(isset($_POST['movimiento']))
 			{
@@ -57,7 +69,7 @@
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
 			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
-			}
+		}
 		public function Footer() 
 		{
 			$linkbd=conectar_v7();

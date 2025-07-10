@@ -108,12 +108,12 @@
                     $sqlGastos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_adiciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' ";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' ";
 
                     $sqlIngresos = "SELECT COALESCE(SUM(valor),0) as total,COALESCE(codigo_vigenciag,'') as vigencia
                     FROM ccpet_adiciones
                     WHERE estado='S'  AND fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='G' ";
+                    AND codigo_vigenciag like '$this->strGasto%' AND fuente LIKE '$fuente%' AND tipo_cuenta='I' ";
 
                     $arrIngresos = $con->select_all($sqlIngresos);
                     $arrGastos = $con->select_all($sqlGastos);
@@ -639,9 +639,20 @@
         }
 
         public function selectFuentes_1(){
-            $sql="SELECT codigo_fuente as codigo, nombre
+           /*  $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
-            WHERE version = '1' ORDER BY codigo_fuente ASC";
+            WHERE version = '1' ORDER BY codigo_fuente ASC"; */
+            $sql = "SELECT 
+                        SUBSTRING_INDEX(codigo_fuente, '_', 1) AS codigo,
+                        MIN(nombre) AS nombre
+                    FROM 
+                        ccpet_fuentes_cuipo
+                    WHERE 
+                        version = '1'
+                    GROUP BY 
+                        SUBSTRING_INDEX(codigo_fuente, '_', 1)
+                    ORDER BY 
+                        codigo ASC";
             $request = $this->select_all($sql);
             if(!empty($request)){
                 $total = count($request);

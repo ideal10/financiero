@@ -1,0 +1,14 @@
+<?php
+    /* Recursos */
+
+    //Catalogo de cuentas
+    $router->setRoute("contabilidad/recursos/catalogo-cuentas/buscar/","Contabilidad/Recursos/CatalogoCuentas/buscar");
+    $router->setRoute("contabilidad/recursos/catalogo-cuentas/crear/","Contabilidad/Recursos/CatalogoCuentas/crear");
+    $router->setRoute("contabilidad/recursos/catalogo-cuentas/ver/","Contabilidad/Recursos/CatalogoCuentas/ver");
+
+    /* Herramientas */
+
+    //Reflejar documentos
+    $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/buscar/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/buscar");
+    $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/ver/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/ver");
+?>

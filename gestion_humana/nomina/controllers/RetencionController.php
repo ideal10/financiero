@@ -18,6 +18,8 @@
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData) || empty($_POST['fecha']) || empty($_POST['novedad'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }else if($this->selectCodigoRetencion() ==""){
+                    $arrResponse = array("status"=>false,"msg"=>"No existe ninguna retención para nómina, por favor crearla.");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
                     $arrNovedad = json_decode($_POST['novedad'],true);

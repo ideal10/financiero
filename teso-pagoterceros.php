@@ -747,15 +747,19 @@
 									$resrete = mysqli_query($linkbd,$sqlrete);
 									$rowrete =mysqli_fetch_row($resrete);
 									$vpor=100;
+									$newval = $rowrete[0]*($vpor/100);
+									/* if($_POST['ajuste']=='1'){
+										$newval = round($newval,-3);
+									} */
 									$_POST['mtdescuentos'][]='R';
-									$_POST['mddesvalores'][]=$rowrete[0]*($vpor/100);
-									$_POST['mddesvalores2'][]=$rowrete[0]*($vpor/100);
+									$_POST['mddesvalores'][]= $newval;
+									$_POST['mddesvalores2'][]= $newval;
 									$_POST['mddescuentos'][]=35;
 									$_POST['mdctas'][]=243615001;
 									$_POST['consecutivo'][]=0;
 									$_POST['centroCosto'][]='01';
 									$_POST['mdndescuentos'][]=buscaretencion(34);
-									$totalpagar+=$rowrete[0]*($vpor/100);
+									$totalpagar+= $newval;
 								}
 								$query="SELECT conta_pago FROM tesoparametros";
 								$resultado=mysqli_query($linkbd,$query);
@@ -807,28 +811,35 @@
 												$retPocentaje = $rowOrden[0]/$valorTotal;
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
-
+													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[4];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 												else
 												{
+													$newval = $row[1]*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=$row[1]*$retPocentaje;
-													$_POST['mddesvalores2'][]=$row[1]*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[4];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=$row[1]*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 											}
 										}
@@ -912,27 +923,35 @@
 
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
+													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[2];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 												else
 												{
+													$newval = $row[1]*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=$row[1]*$retPocentaje;
-													$_POST['mddesvalores2'][]=$row[1]*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[2];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=$row[1]*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 											}
 										}
@@ -1019,26 +1038,34 @@
 
                                         switch ($_POST['dntipoRet'][$x]) {
                                             case 'C':
+												$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
-                                                $_POST['mddesvalores'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
-                                                $_POST['mddesvalores2'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $_POST['mddesvalores'][] = $newval;
+                                                $_POST['mddesvalores2'][] = $newval;
                                                 $_POST['mddescuentos'][] = $row[0];
                                                 $_POST['mdctas'][] = $row1['cuenta'];
                                                 $_POST['consecutivo'][] = $row[2];
                                                 $_POST['centroCosto'][] = '01';
                                                 $_POST['mdndescuentos'][] = buscaretencion($row[0]);
-                                                $totalpagar += ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $totalpagar += $newval;
                                                 break;
                                             default:
+												$newval = $row[1];
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
-                                                $_POST['mddesvalores'][] = $row[1];
-                                                $_POST['mddesvalores2'][] = $row[1];
+                                                $_POST['mddesvalores'][] = $newval;
+                                                $_POST['mddesvalores2'][] = $newval;
                                                 $_POST['mddescuentos'][] = $row[0];
                                                 $_POST['mdctas'][] = $row1['cuenta'];
                                                 $_POST['consecutivo'][] = $row[2];
                                                 $_POST['centroCosto'][] = '01';
                                                 $_POST['mdndescuentos'][] = buscaretencion($row[0]);
-                                                $totalpagar += $row[1];
+                                                $totalpagar += $newval;
                                         }
 									}
 								}
@@ -1072,15 +1099,19 @@
 		   									if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 		    								{
 		   										$vpor=$row2[5];
+												$newval = $row[1]*($vpor/100);
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
 		   										$_POST['mtdescuentos'][]='I';
-	   	   										$_POST['mddesvalores'][]=$row[1]*($vpor/100);
-		   										$_POST['mddesvalores2'][]=$row[1]*($vpor/100);
+	   	   										$_POST['mddesvalores'][]=$newval;
+		   										$_POST['mddesvalores2'][]=$newval;
 												$_POST['mddescuentos'][]=$row[0];
 											   	$_POST['mdctas'][]=$row3[4];
 												$_POST['consecutivo'][]=$row[4];
 												$_POST['centroCosto'][]=$row3[5];
 											   	$_POST['mdndescuentos'][]=buscaingreso($row[0]);
-											   	$totalpagar+=$row[1]*($vpor/100);
+											   	$totalpagar+= $newval;
 												break;
 											   	//$nv=buscaingreso($row[0]);
 											   	//echo "ing:$nv";
@@ -1111,16 +1142,20 @@
 									  {
 										  if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 									   {
-											 $vpor=$row2[5];
+											$vpor=$row2[5];
+											$newval = $row[1]*($vpor/100);
+										/* 	if($_POST['ajuste']=='1'){
+												$newval = round($newval,-3);
+											} */
 											  $_POST['mtdescuentos'][]='I';
-											  $_POST['mddesvalores'][]=$row[1]*($vpor/100);
-											  $_POST['mddesvalores2'][]=$row[1]*($vpor/100);
+											  $_POST['mddesvalores'][] = $newval;
+											  $_POST['mddesvalores2'][] = $newval;
 											  $_POST['mddescuentos'][]=$row[0];
 											  $_POST['mdctas'][]=$row3[4];
 											  $_POST['consecutivo'][]=$row[4];
 											  $_POST['centroCosto'][]=$row3[5];
 											  $_POST['mdndescuentos'][]=buscaingreso($row[0]);
-											  $totalpagar+=$row[1]*($vpor/100);
+											  $totalpagar+= $newval;
 											  //$nv=buscaingreso($row[0]);
 											  //echo "ing:$nv";
 											  break;
@@ -1153,15 +1188,20 @@
 											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 											{
 												$vpor=$row2[5];
+												$newval = $row[1]*($vpor/100);
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
 												$_POST['mtdescuentos'][]='I';
-													$_POST['mddesvalores'][]=$row[1]*($vpor/100);
-												$_POST['mddesvalores2'][]=$row[1]*($vpor/100);
 												$_POST['mddescuentos'][]=$row[0];
 												$_POST['mdctas'][]=$row3[4];
 												$_POST['consecutivo'][]=$row[4];
-											    $_POST['centroCosto'][]=$row3[5];
+												$_POST['centroCosto'][]=$row3[5];
 												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
-												$totalpagar+=$row[1]*($vpor/100);
+												$_POST['mddesvalores'][] = $newval;
+												$_POST['mddesvalores2'][]= $newval;
+												$totalpagar+= $newval;
+												
 												break;
 											}
 										}

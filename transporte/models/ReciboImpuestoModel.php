@@ -139,7 +139,7 @@
             $intContador = 0;
             foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
-                $totalIngresos = count($arrIngresos)-1;
+                $totalIngresos = count(array_filter($arrIngresos,function($e){return $e!=0;}))-1;
                 $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;
@@ -165,7 +165,6 @@
                         $strTabla = "trans_sanciones_det";
                     }
                     $arrIngresosDet = getIngresosDet($ingreso,$strTabla);
-
                     foreach ($arrIngresosDet as $ingresoDet) {
                         $strTercero = $arrLiquidacion['propietario'];
                         $strCentroCosto = "01";
@@ -255,10 +254,16 @@
         }
 
         public function anularRecaudo($id) {
-            $sql_anular = "UPDATE trans_recaudo_impuesto SET estado = ? WHERE id = $id";
-            $row_anular = $this->update($sql_anular, ["N"]);
+            $sql = "SELECT liquidacion_id FROM trans_recaudo_impuesto WHERE id = $id";
+            $request = $this->select($sql);
+            $row_anular = 0;
+            if (!empty($request)) {
+                $idLiquidacion = $request['liquidacion_id'];
+                $sql_anular = "UPDATE trans_recaudo_impuesto SET estado = ? WHERE id = $id";
+                $row_anular = $this->update($sql_anular, ["N"]);
 
-            if ($row_anular == 1) {
+                $this->update("UPDATE trans_impuesto_cab SET estado=? WHERE id = $idLiquidacion",['S']);
+                $this->update("UPDATE trans_impuesto_det SET estado=? WHERE impuesto_id = $idLiquidacion",['S']);
                 $this->update("UPDATE comprobante_cab SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
                 $this->update("UPDATE comprobante_det SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
                 $this->create_auditoria("Anular", $id);

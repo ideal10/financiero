@@ -287,6 +287,8 @@ var app = new Vue({
                 .then(
                     (response)=>{
 
+                        console.log(response.data);
+
                         app.cuentasCcpet = response.data.cuentasCcpet;
                         app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                         app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
@@ -591,7 +593,6 @@ var app = new Vue({
                             ramas.push(element[6]);
                             ramas.push(element[7]);
                             ramas.push(element[8]);
-                            ramas.push(element[9]);
                             ramas.push(element[5]);
 
                         }else{
@@ -720,7 +721,6 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push('');
                             ramas.push(total);
                             ramas.push(totalAd);
                             ramas.push(totalRed);
@@ -736,7 +736,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
 
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8] && cuentaArbol[10] == element[9]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8]));
                         if(resultArbolFuente == undefined){
 
                             if(resultadoBusqueda[6] == 'C'){
@@ -751,10 +751,7 @@ var app = new Vue({
                                 ramas.push(element[6]);
                                 ramas.push(element[7]);
                                 ramas.push(element[8]);
-                                ramas.push(element[9]);
                                 ramas.push(element[5]);
-
-
 
                                 this.arbolFuncionamiento.push(ramas);
                             }
@@ -796,7 +793,6 @@ var app = new Vue({
                             ramas.push(element[6]);
                             ramas.push(element[7]);
                             ramas.push(element[8]);
-                            ramas.push(element[9]);
                             ramas.push(0);
                             ramas.push(element[5]);
 
@@ -818,7 +814,6 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push('');
                             ramas.push(0);
                             ramas.push(total);
                         }
@@ -827,7 +822,7 @@ var app = new Vue({
                     }else{
 
                         //    ramas.push('');
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8] && cuentaArbol[10] == element[9]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8]));
                         if(resultArbolFuente == undefined){
 
                             if(resultadoBusqueda[6] == 'C'){
@@ -842,7 +837,6 @@ var app = new Vue({
                                 ramas.push(element[6]);
                                 ramas.push(element[7]);
                                 ramas.push(element[8]);
-                                ramas.push(element[9]);
                                 ramas.push(0);
                                 ramas.push(element[5]);
 
@@ -852,7 +846,7 @@ var app = new Vue({
                         }else{
                             this.arbolFuncionamiento.forEach((elementAd, index) => {
 
-                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4] && elementAd[9] == element[8] && elementAd[10] == element[9]){
+                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4] && elementAd[9] == element[8]){
 
                                     this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
@@ -869,10 +863,9 @@ var app = new Vue({
 
             });
 
-
             this.arbolFuncionamiento.forEach((elemnt, index) => {
                 //if(elemnt[2] == 'C'){
-                    var cant = 12 - elemnt.length;
+                    var cant = 11 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
                             this.arbolFuncionamiento[index].push(0);
@@ -912,7 +905,6 @@ var app = new Vue({
                             ramas.push(element[6]);
                             ramas.push(element[7]);
                             ramas.push(element[8]);
-                            ramas.push(element[9]);
                             ramas.push(0);
                             ramas.push(0);
                             ramas.push(element[5]);
@@ -936,7 +928,6 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push('');
                             ramas.push(0);
                             ramas.push(0);
 
@@ -946,7 +937,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
 
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8] && cuentaArbol[10] == element[9]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8]));
                         if(resultArbolFuente == undefined){
                             if(resultadoBusqueda[6] == 'C'){
                                 var ramas = [];
@@ -960,7 +951,6 @@ var app = new Vue({
                                 ramas.push(element[6]);
                                 ramas.push(element[7]);
                                 ramas.push(element[8]);
-                                ramas.push(element[9]);
                                 ramas.push(0);
                                 ramas.push(0);
                                 ramas.push(element[5]);
@@ -971,7 +961,7 @@ var app = new Vue({
                         }else{
                             this.arbolFuncionamiento.forEach((elementAd, index) => {
 
-                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4] && elementAd[9] == element[8] && elementAd[10] == element[9]){
+                                if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4] && elementAd[9] == element[8]){
 
                                     this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
@@ -990,7 +980,7 @@ var app = new Vue({
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
                 //if(elemnt[2] == 'C'){
-                    var cant = 14 - elemnt.length;
+                    var cant = 13 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
                             this.arbolFuncionamiento[index].push(0);
@@ -1032,7 +1022,6 @@ var app = new Vue({
                             ramas.push(element[6]);
                             ramas.push(element[7]);
                             ramas.push(element[8]);
-                            ramas.push(element[9]);
                             ramas.push(0);
                             ramas.push(0);
                             ramas.push(0);
@@ -1056,7 +1045,6 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push('');
                             ramas.push(0);
                             ramas.push(0);
                             ramas.push(0);
@@ -1066,7 +1054,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
 
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8] && cuentaArbol[10] == element[9]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8]));
                         if(resultArbolFuente == undefined){
 
                             if(resultadoBusqueda[6] == 'C'){
@@ -1081,7 +1069,6 @@ var app = new Vue({
                                 ramas.push(element[6]);
                                 ramas.push(element[7]);
                                 ramas.push(element[8]);
-                                ramas.push(element[9]);
                                 ramas.push(0);
                                 ramas.push(0);
                                 ramas.push(0);
@@ -1093,7 +1080,7 @@ var app = new Vue({
                         }else{
                             this.arbolFuncionamiento.forEach((elementCred, index) => {
 
-                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4] && elementCred[9] == element[8] && elementCred[10] == element[9]){
+                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4] && elementCred[9] == element[8]){
 
                                     this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
@@ -1112,7 +1099,7 @@ var app = new Vue({
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
                 //if(elemnt[2] == 'C'){
-                    var cant = 15 - elemnt.length;
+                    var cant = 14 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
                             this.arbolFuncionamiento[index].push(0);
@@ -1153,7 +1140,6 @@ var app = new Vue({
                             ramas.push(element[6]);
                             ramas.push(element[7]);
                             ramas.push(element[8]);
-                            ramas.push(element[9]);
                             ramas.push(0);
                             ramas.push(0);
                             ramas.push(0);
@@ -1178,7 +1164,6 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push('');
                             ramas.push(0);
                             ramas.push(0);
                             ramas.push(0);
@@ -1188,7 +1173,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
 
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8] && cuentaArbol[10] == element[9]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4] && cuentaArbol[9] == element[8]));
                         if(resultArbolFuente == undefined){
 
                             if(resultadoBusqueda[6] == 'C'){
@@ -1203,7 +1188,6 @@ var app = new Vue({
                                 ramas.push(element[6]);
                                 ramas.push(element[7]);
                                 ramas.push(element[8]);
-                                ramas.push(element[9]);
                                 ramas.push(0);
                                 ramas.push(0);
                                 ramas.push(0);
@@ -1216,7 +1200,7 @@ var app = new Vue({
                         }else{
                             this.arbolFuncionamiento.forEach((elementCred, index) => {
 
-                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4] && elementCred[9] == element[8] && elementCred[10] == element[9]){
+                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4] && elementCred[9] == element[8]){
 
                                     this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
@@ -1236,7 +1220,7 @@ var app = new Vue({
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
                 //if(elemnt[2] == 'C'){
-                    var cant = 16 - elemnt.length;
+                    var cant = 15 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
                             this.arbolFuncionamiento[index].push(0);
@@ -1257,17 +1241,17 @@ var app = new Vue({
                 }
 
             }); */
-
+            console.log(this.arbolFuncionamiento);
             this.arbolFuncionamiento.forEach((element, index) => {
                 var def = 0;
                 //if(element[2] == 'C'){
 
-                    var inicial = element[11];
-                    var adicion = element[12];
-                    var reduccion = element[13];
-                    var credito = element[14];
+                    var inicial = element[10];
+                    var adicion = element[11];
+                    var reduccion = element[12];
+                    var credito = element[13];
 
-                    var contracredito = element[15];
+                    var contracredito = element[14];
 
                     def = parseFloat(inicial) + parseFloat(adicion) - parseFloat(reduccion) + parseFloat(credito) - parseFloat(contracredito);
                     this.arbolFuncionamiento[index].push(def);
@@ -1281,9 +1265,9 @@ var app = new Vue({
 
                 this.arbolFuncionamiento.forEach((elementCdp, index) => {
 
-                    if(elementCdp[0] == element[0] && elementCdp[3] == element[1] && elementCdp[4] == element[2] && elementCdp[5] == element[3] && elementCdp[6] == element[4] && elementCdp[9] == element[8] && elementCdp[10] == element[9]){
+                    if(elementCdp[0] == element[0] && elementCdp[3] == element[1] && elementCdp[4] == element[2] && elementCdp[5] == element[3] && elementCdp[6] == element[4] && elementCdp[9] == element[8]){
 
-                        var cant = 17 - this.arbolFuncionamiento[index].length;
+                        var cant = 16 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
                                 this.arbolFuncionamiento[index].push(0);
@@ -1302,9 +1286,9 @@ var app = new Vue({
 
                 this.arbolFuncionamiento.forEach((elementRp, index) => {
 
-                    if(elementRp[0] == element[0] && elementRp[3] == element[1] && elementRp[4] == element[2] && elementRp[5] == element[3] && elementRp[6] == element[4] && elementRp[9] == element[8] && elementRp[10] == element[9]){
+                    if(elementRp[0] == element[0] && elementRp[3] == element[1] && elementRp[4] == element[2] && elementRp[5] == element[3] && elementRp[6] == element[4] && elementRp[9] == element[8]){
 
-                        var cant = 18 - this.arbolFuncionamiento[index].length;
+                        var cant = 17 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
                                 this.arbolFuncionamiento[index].push(0);
@@ -1321,10 +1305,10 @@ var app = new Vue({
             //Cxps
 
             const miArraySinDuplicados = this.cuentasCcpetUsadasCxp.reduce((acumulador, valorActual) => {
-                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8] && elemento[9] == valorActual[9]));
+                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]));
                 if (elementoYaExiste) {
                     return acumulador.map((elemento) => {
-                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8] && elemento[9] == valorActual[9]) {
+                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]) {
                             return {
                             ...elemento,
                             5: Number(elemento[5]) + Number(valorActual[5])
@@ -1341,8 +1325,8 @@ var app = new Vue({
 
                 this.arbolFuncionamiento.forEach((elementCxp, index) => {
 
-                    if(elementCxp[0] == element[0] && elementCxp[3] == element[1] && elementCxp[4] == element[2] && elementCxp[5] == element[3] && elementCxp[6] == element[4] && elementCxp[9] == element[8] && elementCxp[10] == element[9]){
-                        var cant = 19 - this.arbolFuncionamiento[index].length;
+                    if(elementCxp[0] == element[0] && elementCxp[3] == element[1] && elementCxp[4] == element[2] && elementCxp[5] == element[3] && elementCxp[6] == element[4] && elementCxp[9] == element[8]){
+                        var cant = 18 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
                                 this.arbolFuncionamiento[index].push(0);
@@ -1359,10 +1343,10 @@ var app = new Vue({
             //Egresos
 
             const miArraySinDuplicadosEgresos = this.cuentasCcpetUsadasEgreso.reduce((acumulador, valorActual) => {
-                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8] && elemento[9] == valorActual[9]));
+                const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]));
                 if (elementoYaExiste) {
                     return acumulador.map((elemento) => {
-                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[8] == valorActual[8] && elemento[9] == valorActual[9]) {
+                        if (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4] && elemento[7] == valorActual[7] && elemento[8] == valorActual[8]) {
                             return {
                             ...elemento,
                             5: Number(elemento[5]) + Number(valorActual[5])
@@ -1379,8 +1363,8 @@ var app = new Vue({
 
                 this.arbolFuncionamiento.forEach((elementEgreso, index) => {
                     
-                    if(elementEgreso[0] == element[0] && elementEgreso[3] == element[1] && elementEgreso[4] == element[2] && elementEgreso[5] == element[3] && elementEgreso[6] == element[4] && elementEgreso[9] == element[8] && elementEgreso[10] == element[9]){
-                        var cant = 20 - this.arbolFuncionamiento[index].length;
+                    if(elementEgreso[0] == element[0] && elementEgreso[3] == element[1] && elementEgreso[4] == element[2] && elementEgreso[5] == element[3] && elementEgreso[6] == element[4] && elementEgreso[9] == element[8]){
+                        var cant = 19 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
                                 this.arbolFuncionamiento[index].push(0);
@@ -1397,7 +1381,7 @@ var app = new Vue({
 
             this.arbolFuncionamiento.forEach((elemnt, index) => {
                 //if(elemnt[2] == 'C'){
-                    var cant = 21 - elemnt.length;
+                    var cant = 20 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
                             this.arbolFuncionamiento[index].push(0);
@@ -1410,8 +1394,8 @@ var app = new Vue({
             this.arbolFuncionamiento.forEach((element, index) => {
                 var saldo = 0;
                 if(element[2] == 'C'){
-                    var definitivo = element[16];
-                    var cdps = element[17];
+                    var definitivo = element[15];
+                    var cdps = element[16];
                     saldo = parseFloat(definitivo) - parseFloat(cdps);
                     this.arbolFuncionamiento[index].push(saldo);
                 }
@@ -1436,7 +1420,6 @@ var app = new Vue({
                         }
                     });
                     ramas.push('A');
-                    ramas.push('');
                     ramas.push('');
                     ramas.push('');
                     ramas.push('');
@@ -1557,7 +1540,6 @@ var app = new Vue({
                         }
                     });
                     ramas.push('A');
-                    ramas.push('');
                     ramas.push('');
                     ramas.push('');
                     ramas.push('');
@@ -1690,7 +1672,6 @@ var app = new Vue({
                     ramas.push('');
                     ramas.push('');
                     ramas.push('');
-                    ramas.push('');
 
                     var totalIniInv = 0;
                     this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
@@ -1807,7 +1788,6 @@ var app = new Vue({
                         }
                     });
                     ramas.push('A');
-                    ramas.push('');
                     ramas.push('');
                     ramas.push('');
                     ramas.push('');
@@ -1933,7 +1913,6 @@ var app = new Vue({
                         }
                     });
                     ramas.push('A');
-                    ramas.push('');
                     ramas.push('');
                     ramas.push('');
                     ramas.push('');
@@ -2082,7 +2061,6 @@ var app = new Vue({
                     ramas.push(unidadInv);
                     ramas.push(unidadNomInv);
                     ramas.push(areaInv);
-                    ramas.push('');
                     ramas.push(totalIniInv);
 
                     //Adicion
@@ -2225,31 +2203,31 @@ var app = new Vue({
 
             await this.arbol.forEach(element => {
                 if(element[0].length == 1 && element[2] == 'A'){
-                    sumInicial += Number.parseFloat(element[11]);
-                    sumAdicion += Number.parseFloat(element[12]);
-                    sumReduccion += Number.parseFloat(element[13]);
-                    sumCredito += Number.parseFloat(element[14]);
-                    sumContraCredito += Number.parseFloat(element[15]);
-                    sumDefinitivo += Number.parseFloat(element[16]);
-                    sumCdp += Number.parseFloat(element[17]);
-                    sumRp += Number.parseFloat(element[18]);
-                    sumCxp += Number.parseFloat(element[19]);
-                    sumEgreso += Number.parseFloat(element[20]);
-                    sumSaldo += Number.parseFloat(element[21]);
+                    sumInicial += Number.parseFloat(element[10]);
+                    sumAdicion += Number.parseFloat(element[11]);
+                    sumReduccion += Number.parseFloat(element[12]);
+                    sumCredito += Number.parseFloat(element[13]);
+                    sumContraCredito += Number.parseFloat(element[14]);
+                    sumDefinitivo += Number.parseFloat(element[15]);
+                    sumCdp += Number.parseFloat(element[16]);
+                    sumRp += Number.parseFloat(element[17]);
+                    sumCxp += Number.parseFloat(element[18]);
+                    sumEgreso += Number.parseFloat(element[19]);
+                    sumSaldo += Number.parseFloat(element[20]);
                 }
 
                 if(element[0].substring(0, 2) !== '2.' && element[2] == 'C'){
-                    sumInicial += Number.parseFloat(element[11]);
-                    sumAdicion += Number.parseFloat(element[12]);
-                    sumReduccion += Number.parseFloat(element[13]);
-                    sumCredito += Number.parseFloat(element[14]);
-                    sumContraCredito += Number.parseFloat(element[15]);
-                    sumDefinitivo += Number.parseFloat(element[16]);
-                    sumCdp += Number.parseFloat(element[17]);
-                    sumRp += Number.parseFloat(element[18]);
-                    sumCxp += Number.parseFloat(element[19]);
-                    sumEgreso += Number.parseFloat(element[20]);
-                    sumSaldo += Number.parseFloat(element[21]);
+                    sumInicial += Number.parseFloat(element[10]);
+                    sumAdicion += Number.parseFloat(element[11]);
+                    sumReduccion += Number.parseFloat(element[12]);
+                    sumCredito += Number.parseFloat(element[13]);
+                    sumContraCredito += Number.parseFloat(element[14]);
+                    sumDefinitivo += Number.parseFloat(element[15]);
+                    sumCdp += Number.parseFloat(element[16]);
+                    sumRp += Number.parseFloat(element[17]);
+                    sumCxp += Number.parseFloat(element[18]);
+                    sumEgreso += Number.parseFloat(element[19]);
+                    sumSaldo += Number.parseFloat(element[20]);
                 }
             });
 
@@ -2298,17 +2276,17 @@ var app = new Vue({
 
                 if(element[0].length == 1){
 
-                    sumInicial += Number.parseFloat(element[11]);
-                    sumAdicion += Number.parseFloat(element[12]);
-                    sumReduccion += Number.parseFloat(element[13]);
-                    sumCredito += Number.parseFloat(element[14]);
-                    sumContraCredito += Number.parseFloat(element[15]);
-                    sumDefinitivo += Number.parseFloat(element[16]);
-                    sumCdp += Number.parseFloat(element[17]);
-                    sumRp += Number.parseFloat(element[18]);
-                    sumCxp += Number.parseFloat(element[19]);
-                    sumEgreso += Number.parseFloat(element[20]);
-                    sumSaldo += Number.parseFloat(element[21]);
+                    sumInicial += Number.parseFloat(element[10]);
+                    sumAdicion += Number.parseFloat(element[11]);
+                    sumReduccion += Number.parseFloat(element[12]);
+                    sumCredito += Number.parseFloat(element[13]);
+                    sumContraCredito += Number.parseFloat(element[14]);
+                    sumDefinitivo += Number.parseFloat(element[15]);
+                    sumCdp += Number.parseFloat(element[16]);
+                    sumRp += Number.parseFloat(element[17]);
+                    sumCxp += Number.parseFloat(element[18]);
+                    sumEgreso += Number.parseFloat(element[19]);
+                    sumSaldo += Number.parseFloat(element[20]);
                 }
 
                 /* if(element[2] == 'C'){
@@ -2369,17 +2347,17 @@ var app = new Vue({
             
             await this.arbolInversion.forEach(element => {
                 if(element[2] == 'C'){
-                    sumInicial += Number.parseFloat(element[11]);
-                    sumAdicion += Number.parseFloat(element[12]);
-                    sumReduccion += Number.parseFloat(element[13]);
-                    sumCredito += Number.parseFloat(element[14]);
-                    sumContraCredito += Number.parseFloat(element[15]);
-                    sumDefinitivo += Number.parseFloat(element[16]);
-                    sumCdp += Number.parseFloat(element[17]);
-                    sumRp += Number.parseFloat(element[18]);
-                    sumCxp += Number.parseFloat(element[19]);
-                    sumEgreso += Number.parseFloat(element[20]);
-                    sumSaldo += Number.parseFloat(element[21]);
+                    sumInicial += Number.parseFloat(element[10]);
+                    sumAdicion += Number.parseFloat(element[11]);
+                    sumReduccion += Number.parseFloat(element[12]);
+                    sumCredito += Number.parseFloat(element[13]);
+                    sumContraCredito += Number.parseFloat(element[14]);
+                    sumDefinitivo += Number.parseFloat(element[15]);
+                    sumCdp += Number.parseFloat(element[16]);
+                    sumRp += Number.parseFloat(element[17]);
+                    sumCxp += Number.parseFloat(element[18]);
+                    sumEgreso += Number.parseFloat(element[19]);
+                    sumSaldo += Number.parseFloat(element[20]);
                 }
             });
 

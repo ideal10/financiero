@@ -339,11 +339,7 @@
 					debe indicarle el nombre de la tabla y un array con los nuevos registros
 					*/
 
-					insertFuncionesAuditoria("trans_funciones",["Registro automotor"]);
-					insertFuncionesAuditoria("trans_funciones",["Recaudo impuesto"]);
-					insertFuncionesAuditoria("teso_funciones",["Devolucion comision"]);
-					insertFuncionesAuditoria("alm_funciones",["Entrada no contable"]);
-					insertFuncionesAuditoria("alm_funciones",["Salida no contable"]);
+					insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
 				?>
 			</form>
 		</div>

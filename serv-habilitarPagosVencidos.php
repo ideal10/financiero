@@ -92,6 +92,22 @@
 							</td>
 						</tr>
 					</table>
+
+					<table class="inicio ancho">
+						<tr>
+							<td class="titulos" colspan="6">Recalcular deuda e intereses</td>
+						</tr>
+
+						<tr>
+							<td class="textonew01" style="width: 10%;">Número de factura con deuda: *</td>
+							<td style="width: 15%;">
+								<input type="number" v-model="facturaRecalcular" style="width: 100%;" autocomplete="off">
+							</td>
+							<td colspan="2" style="padding-bottom:0px">
+                                <button type="button" @click="recalcularDeuda()" class="btn btn-primary">Recalcular deuda</button>
+							</td>
+						</tr>
+					</table>
 				</article>
 			</section>
 		</form>

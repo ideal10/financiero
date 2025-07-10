@@ -141,6 +141,9 @@
                                 "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
+                                "descuentos"=>$det['descuentos'],
+                                "sector"=>$det['sector'],
+                                "cargo"=>$det['cargo']
                             ));
                         }
                         $netoAporteCcf += $totalAporteCcf;
@@ -269,6 +272,7 @@
             die();
         }
         public function getCalcNovedades(array $arrNovedades){
+            $arrVariablesGenerales = $this->selectGenerales();
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
             $arrFondoSolidario = $this->selectFondoSolidario();
@@ -291,7 +295,6 @@
             $netoTotalDescuentos = 0;
             $netoTotalPagado = 0;
             $total = count($arrNovedades);
-            //dep($arrNovedades);exit;
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
                 $totalBaseIBC = 0;
@@ -338,7 +341,7 @@
                     $intAporteEsap = 0;
                     $intArl = 0;
 
-                    $data = $this->calcNovedad($det,$arrFondoSolidario);
+                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales);
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];
@@ -386,7 +389,7 @@
                     $totalAporteInst+=$intAporteInst;
                     $totalAporteSena+=$intAporteSena;
 
-                    $totalValor+=$intValor;
+                    $totalValor+=$det['total'];
                     $det['valor_ibc'] = $intBaseIBC;
                     $det['valor_ibc_para'] = $intBasePara;
                     $det['valor_ibc_arl'] = $intBaseArl;

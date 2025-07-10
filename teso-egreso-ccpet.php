@@ -7,6 +7,8 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 
+require 'Librerias/core/Helpers.php';
+
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
 
@@ -265,6 +267,7 @@ if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cu
 			//document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
 			descuentos = document.form2.totaldes.value;
 			valorc = valorp - descuentos;
+            document.form2.calculaRetencion.value = 0;
 			document.form2.valorcheque.value = valorc;
 			document.form2.valoregreso.value = valorp;
 			document.form2.valorretencion.value = descuentos;
@@ -504,6 +507,8 @@ if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cu
             document.getElementById('input_base_' + index).value = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(base);
             document.getElementById('span_valor_' + index).innerText = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 }).format(nuevoValor);
 
+            document.form2.calculaRetencion.value = 1;
+
             actualizarTotal();
         }
 
@@ -706,6 +711,15 @@ if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cu
     if ($_POST['comision'] == 'S') {
 		$isComision = ' checked ';
 	}
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM teso_funciones WHERE nombre = 'Obligacion'";
+        global $linkbd_V7;
+        $res = mysqli_query($linkbd_V7, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("teso_auditoria","teso_funciones_id",$row["id"],$accion,$consecutivo);
+    }
 
 	?>
 	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -2758,6 +2772,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 
 						}
+
+                        create_auditoria("Crear", $idorden);
 					/* } */
 				} else {
 					$sqlrCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES('$_POST[cxp]', 2011, '$fechaf', '$_POST[descripcion]', '$_POST[valorcxp]', '$_POST[valorcxp]', 0, 1)";
@@ -2822,6 +2838,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					/* $sqlrCuetas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ('$_POST[cxp]', '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[tipomovimiento]', '".$_SESSION['nickusu']."', 'S')";
 										 mysqli_query($linkbd_V7, $sqlrCuetas); */
 					/* } */
+
+                    create_auditoria("Reversar", $_POST['cxp']);
 
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reversado la Orden de pago con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					echo "<script>funcionmensaje();</script>";

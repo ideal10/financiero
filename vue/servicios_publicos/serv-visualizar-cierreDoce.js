@@ -1,3 +1,4 @@
+const URLPDF = "serv-cierre-diario-doce-ver-pdf.php";
 var app = new Vue({
     el: '#myapp',
 	data:{
@@ -46,12 +47,41 @@ var app = new Vue({
                 app.totalCaja = response.data.totalCaja; 
                 app.totalBanco = response.data.totalBanco; 
                 app.ingresos = response.data.detalles;
-                console.log(response.data.detalles);
             });
         },
 
         redireccionar: function() {
             location.href = "serv-cierreDiarioDOCE.php";
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            let fecha = document.getElementById('fecha').value;
+            let fechaCierre = document.getElementById('diaCierre').value;
+
+            addField("consecutivo", this.numCierre);
+            addField("fecha", fecha);
+            addField("fecha_cierre", fechaCierre);
+            addField("total_caja", this.totalCaja);
+            addField("total_banco", this.totalBanco);
+            addField("total_recaudo", this.totalRecaudo);
+            addField("items", JSON.stringify(this.ingresos));
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     }
 });

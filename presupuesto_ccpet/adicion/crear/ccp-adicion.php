@@ -44,6 +44,14 @@
         $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
         return $request;
     }
+
+    function tipoEntidad(){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql = "SELECT orden FROM configbasica WHERE estado = 'S'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        return $request;
+    }
     function selectSectores(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
@@ -63,7 +71,8 @@
             "programas"=>selectProgramas(),
             "orden"=>selectOrden(),
             "clasificadores"=>selectClasificadores(),
-            "clasificadores_programados"=>selectClasificadoresProgramados()
+            "clasificadores_programados"=>selectClasificadoresProgramados(),
+            "tipo_entidad"=>tipoEntidad()
         );
         $out['data'] = $arrData;
     }
@@ -246,6 +255,8 @@
         $cuentasCcpet = array();
         //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
 
+        $dependencia = $_GET['dependencia'];
+
         $sqlr = "SELECT 
         t1.id,
         IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
@@ -253,7 +264,8 @@
         t1.padre, t1.nivel, t1.version, t1.tipo
         FROM cuentasingresosccpet t1
         WHERE t1.version = $maxVersionIngresos
-        ORDER BY t1.id ASC";
+        AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
+        ORDER BY codigoP ASC";
 
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
@@ -282,6 +294,8 @@
 
         $cuentasCcpet = array();
 
+        $dependencia = $_GET['dependencia'];
+
         //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $sqlr = "
             SELECT 
@@ -291,12 +305,13 @@
             t1.padre, t1.nivel, t1.version, t1.tipo
             FROM cuentasingresosccpet t1
             WHERE t1.version = $maxVersionIngresos
+            AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
             AND t1.codigo LIKE '$_GET[inicioCuenta]%'
             AND CONCAT_WS(' ',
                 IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)),
                 IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar))
             ) LIKE '%$keywordCuenta%'
-            ORDER BY t1.id ASC
+            ORDER BY codigoP ASC
         ";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
@@ -324,6 +339,8 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
+        $dependencia = $_GET['dependencia'];
+
         //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
         $sqlr = "
             SELECT 
@@ -332,8 +349,9 @@
             t1.padre, t1.nivel, t1.version, t1.tipo
             FROM cuentasingresosccpet t1
             WHERE t1.version = $maxVersionIngresos
+            AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
             AND IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) = '$cuenta'
-            ORDER BY t1.id ASC
+            ORDER BY codigoP ASC
         ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){

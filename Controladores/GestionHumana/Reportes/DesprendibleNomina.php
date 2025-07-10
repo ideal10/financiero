@@ -1,0 +1,169 @@
+<?php
+    class DesprendibleNomina extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function reporte(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/GestionHumana/Reportes/DesprendibleNomina/reporte"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportarDatos()"],
+                ];
+                $data['titulo_pagina'] = "Desprendible de nómina";
+                $data['nombre_tipo_pagina'] = "Reporte";
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Reportes/desprendible_nomina.js";
+                $this->view->getView($this,"desprendible-nomina",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function pdf($params){
+            if(!empty($_SESSION)){
+                $arrParams = explode(",",$params);
+                $intId = intval($arrParams[0]);
+                $strFechaInicial = strClean($arrParams[1]);
+                $strFechaFinal = strClean($arrParams[2]);
+                $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal);
+                $data['fecha_inicial'] =date_format(date_create($strFechaInicial),"d/m/Y");
+                $data['fecha_final'] =date_format(date_create($strFechaFinal),"d/m/Y");
+                $data['titulo_pagina'] = "DESPRENDIBLE DE NÓMINA";
+                $data['modulo'] = "GESTIÓN HUMANA";
+                $data['nombre_archivo'] ="desprendible_nomina_".rand()*1000;
+                $data['data'] = $request;
+                $this->view->getView($this,"desprendible-nomina-pdf",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function getBuscar(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intPaginas = intval($_POST['paginas']);
+                    $intPaginaNow = intval($_POST['pagina']);
+                    $strCodigo = strClean($_POST['codigo']);
+                    $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
+                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                    $strTipoContrato = strClean($_POST['tipo_contrato']);
+                    $strBuscar = replaceChar(strClean($_POST['buscar']));
+                    if($strTipo == "contratos_laborales"){
+                        $request = getPaginacionContratos($intPaginas,$intPaginaNow,$strBuscar,$strCodigo,$strTercero,$strTipoContrato);
+                    }
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getDesprendible(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intId = intval($_POST['id']);
+                    $strFechaInicial = strClean($_POST['fecha_inicial']);
+                    $strFechaFinal = strClean($_POST['fecha_final']);
+                    $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal);
+                    if(!empty($request)){
+                        $arrResponse = array("status"=>true,"data"=>$request);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No hay datos");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function calcularReporte($intId,$strFechaInicial,$strFechaFinal){
+            $arrResponse = [];
+            $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal);
+            if(!empty($request)){
+                $arrLiquidacion = [];
+                $totalDias = 0;
+                $totalGeneralIngresos = 0;
+                $totalGeneralDescuentos = 0;
+                $arrNominas = array_values(array_unique(array_column($request,"id_nom")));
+                foreach ($arrNominas as $nomina) {
+                    $totalDescuentos = 0;
+                    $totalPension=0;
+                    $totalSalud=0;
+                    $totalRetencion=0;
+                    $totalIngresos=0;
+                    $totalFondo=0;
+                    $arrIngresos = [];
+                    $detalle = array_values(array_filter($request,function($e)use($nomina){return $nomina == $e['id_nom'];}));
+
+                    $arrDescuentos = $this->model->selectDescuentos($intId,$nomina);
+                    foreach ($arrDescuentos as $desc) {$totalDescuentos+=$desc['total'];}
+
+                    foreach ($detalle as $det) {
+                        $totalFondo +=$det['valor_fondo'];
+                        $totalSalud +=$det['valor_salud_empleado'];
+                        $totalPension +=$det['valor_pension_empleado'];
+                        $totalRetencion+=$det['valor_retencion'];
+                        $totalIngresos+=$det['total'];
+                        if($det['tipo_pago'] == "01"){$totalDias+=$det['dias'];}
+                        if($det['total'] > 0){
+                            array_push($arrIngresos,array(
+                                "nombre"=>$det['descripcion'],
+                                "total"=>$det['total'],
+                            ));
+                        }
+                    }
+                    if($totalSalud > 0){
+                        array_push($arrDescuentos,array(
+                            "nombre"=>"APORTE A SALUD",
+                            "total"=>$totalSalud,
+                        ));
+                    }
+                    if($totalPension > 0){
+                        array_push($arrDescuentos,array(
+                            "nombre"=>"APORTE A PENSIÓN",
+                            "total"=>$totalPension,
+                        ));
+                    }
+                    if($totalFondo > 0){
+                        array_push($arrDescuentos,array(
+                            "nombre"=>"FSP",
+                            "total"=>$totalFondo,
+                        ));
+                    }
+                    if($totalRetencion > 0){
+                        array_push($arrDescuentos,array(
+                            "nombre"=>"RETENCIÓN EN LA FUENTE",
+                            "total"=>$totalRetencion,
+                        ));
+                    }
+                    $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud;
+                    $totalGeneralIngresos +=$totalIngresos;
+                    $totalGeneralDescuentos +=$totalDescuentos;
+
+                    array_push($arrLiquidacion,array(
+                        "titulo"=>"Nómina No. ".$detalle[0]['id_nom']." mes de ".$detalle[0]['mes']." del ".$detalle[0]['vigencia'],
+                        "ingresos"=>$arrIngresos,
+                        "descuentos"=>$arrDescuentos,
+                        "total_descuentos"=>$totalDescuentos,
+                        "total_ingresos"=>$totalIngresos,
+                        "total_neto"=>$totalIngresos-$totalDescuentos,
+                    ));
+                }
+                $arrTercero = [
+                    "nombre"=>$request[0]['documento'],
+                    "tercero"=>$request[0]['nombre'],
+                    "cargo"=>$request[0]['nombre_cargo'],
+                    "dias"=>$totalDias,
+                    "total_ingresos"=>$totalGeneralIngresos,
+                    "total_descuentos"=>$totalGeneralDescuentos,
+                    "neto"=>$totalGeneralIngresos-$totalGeneralDescuentos
+                ];
+                $arrResponse = array("data"=>$arrLiquidacion,"tercero"=>$arrTercero);
+            }
+            return $arrResponse;
+        }
+    }
+?>

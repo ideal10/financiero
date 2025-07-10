@@ -16,7 +16,7 @@
 	 * $sql = "SELECT * FROM TABLA WHERE id = 1;
 	 * $obj->select($sql) Para llamar una fila
 	 *
-	 * Para actualizar datos:
+	 * Para actualizar datos y devolvera 1 si se actualizó correctamente:
 	 *
 	 * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
 	 * $arrData = array("Mengano","Méndez");
@@ -26,11 +26,11 @@
 	 *
 	 * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
 	 * $request = $obj->delete($sql); // devuelve 'ok'
-	 * 
+	 *
 	 * Para truncar una tabla:
 	 * $sql "TRUNCATE TABLE nombre_tabla";
 	 * $request = $obj->truncate($sql); //devuelve true
-	 * 
+	 *
 	 * Para seleccionar registros con parametros para evitar inyección de código
 	 * $sql = "SELECT campos FROM nombre_tabla WHERE cuenta = :cuenta AND fecha = :fechaf";
 	 * params = array(
@@ -38,7 +38,7 @@
 	 * 	':fechaf' => $fechaf
 	 * );
 	 * $request = $this->select_all_conParametros($sql, $params);
-	 * 
+	 *
 	 * para eliminar un registros con parametros para evitar inyección de código
 	 * public function delete_conParametros(string $query, $params = []) {
 	 * 	$this->strquery = $query;
@@ -59,21 +59,39 @@
 			$this->conexion = new Conexion($base,$user);
 			$this->conexion = $this->conexion->conect();
 		}
-
+        private function getColumnsError(Exception $e){
+            $chars = str_split($this->strquery);
+            $arrColumns = array_filter($chars,function($e){return $e=="?";});
+            $totalChars = count($chars);
+            $totalColumns = count($arrColumns);
+            $totalValues = count($this->arrValues);
+            $totalDifference = abs($totalColumns-$totalValues);
+            $cont = 0;
+            for ($i=0; $i < $totalChars ; $i++) {
+                if($chars[$i] == "?"){
+                    $value = gettype($this->arrValues[$cont]) == "string" ? "'".$this->arrValues[$cont]."'" : $this->arrValues[$cont];
+                    $chars[$i] = $value;
+                    $cont++;
+                }
+            }
+            $chars = implode($chars);
+            throw new Exception($e->getMessage().": columns = $totalColumns, sent values = $totalValues, difference = $totalDifference, failed query = $chars");
+        }
 		//Insertar un registro
 		public function insert(string $query, array $values)
 		{
 			$this->strquery = $query;
 			$this->arrValues = $values;
-			$insert = $this->conexion->prepare($this->strquery);
-			$resInsert = $insert->execute($this->arrValues);
-			if($resInsert)
-			{
-				$lastInsert = $this->conexion->lastInsertId();
-			}else{
-				$lastInsert = 0;
-			}
-			return $lastInsert;
+            $insert = 0;
+            try {
+                $insert = $this->conexion->prepare($this->strquery);
+                $insert->execute($this->arrValues);
+				
+			    return $this->conexion->lastInsertId();
+            } catch (Exception  $e) {
+                $this->getColumnsError($e);
+            }
+
 		}
 		//Busca un registro
 		public function select(string $query)
@@ -98,9 +116,13 @@
 		{
 			$this->strquery = $query;
 			$this->arrValues = $values;
-			$update = $this->conexion->prepare($this->strquery);
-			$resExecute = $update->execute($this->arrValues);
-			return $resExecute;
+            $update = 0;
+            try {
+                $update = $this->conexion->prepare($this->strquery);
+			    return $update->execute($this->arrValues);
+            } catch (Exception  $e) {
+                $this->getColumnsError($e);
+            }
 		}
 		//Eliminar un registros
 		public function delete(string $query)
@@ -115,7 +137,7 @@
 		public function truncate(string $query) {
 			$this->strquery = $query;
 			$truncate = $this->conexion->prepare($this->strquery);
-			$respTruncate = $truncate->execute();	
+			$respTruncate = $truncate->execute();
 			return $respTruncate;
 		}
 

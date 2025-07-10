@@ -17,6 +17,7 @@
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
+    require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
     session_start();
@@ -223,6 +224,12 @@
         $con = new Mysql();
         $sql = "SELECT * FROM configbasica WHERE estado='S'";
         $request = $con->select($sql);
+        $request['sena_nombre'] = $request['sena_doc'] != "" ? getNombreTercero($request['sena_doc']): "";
+        $request['cajac_nombre'] = $request['cajac_doc'] != "" ? getNombreTercero($request['cajac_doc']) : "";
+        $request['icbf_nombre'] = $request['icbf_doc'] != "" ? getNombreTercero($request['icbf_doc']) : "";
+        $request['istec_nombre'] = $request['istec_doc'] != "" ? getNombreTercero($request['istec_doc']) : "";
+        $request['esap_nombre'] = $request['esap_cod'] != "" ? getNombreTercero($request['esap_cod']) : "";
+        $request['arl_nombre'] = $request['arl_doc'] != "" ? getNombreTercero($request['arl_doc']) : "";
         $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
         $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
@@ -638,6 +645,18 @@
         $request = $con->select_all($sql);
         return $request;
     }
+    function getTiposGastosCcpet(){
+        $con = new Mysql();
+        $sql = "SELECT nombre,inicio_cuenta as codigo FROM ccpettipo_gasto WHERE estado = 'S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getAreasPlaneacion(){
+        $con = new Mysql();
+        $sql = "SELECT nombrearea as nombre,codarea as codigo FROM planacareas WHERE estado = 'S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getMeses(){
         return array(
             "01"=>"Enero",
@@ -687,7 +706,7 @@
     }
     function getBases(){
         $con = new Mysql();
-        $sql = "SELECT codigo,base, usuario FROM redglobal";
+        $sql = "SELECT codigo,base, usuario,nombre FROM redglobal WHERE cuipo = 'S'";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -715,6 +734,19 @@
         $request = $con->select($sql);
         return $request["version"];
     }
+    function getNombreCuentaGastosCcpet($cuenta,$version="") {
+        $con = new Mysql();
+        $sql = "SELECT nombre  FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+        $request = $con->select($sql);
+        return $request["nombre"];
+    }
+    function getCuentasGastosCcpet(){
+        $version = getVersionGastosCcpet();
+        $con = new Mysql();
+        $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasccpet WHERE version = $version";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getVersionIngresosCcpet(){
         $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";
@@ -726,6 +758,13 @@
         $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
         $request = $con->select($sql);
         return $request["version"];
+    }
+    function getFuentesCcpet(){
+        $version = getVersionFuentesCcpet();
+        $con = new Mysql();
+        $sql = "SELECT codigo_fuente as codigo, nombre FROM ccpet_fuentes_cuipo WHERE version = $version";
+        $request = $con->select_all($sql);
+        return $request;
     }
     function search_id_bpin($bpin, $vigencia) {
         $con = new Mysql();
@@ -1870,8 +1909,38 @@
 		$request = $con->select_all($sql);
 		return $request;
 	}
+    function firmaCargo($cargo){
+        $con = new Mysql();
+        $sql="SELECT cedulanit as documento,(SELECT nombrecargo FROM planaccargos WHERE codcargo='$cargo') as cargo
+        FROM planestructura_terceros WHERE codcargo='$cargo' AND estado='S'";
+        $request = $con->select($sql);
+        $request['nombre'] = getNombreTercero($request['documento']);
+        return $request;
+    }
     function getError($codigo){
         throw new Exception(ERRORES[$codigo]);
+    }
+    function getVariablesParafiscales(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
+        FROM humparafiscalesccpet_det WHERE estado = 'S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getParametrosNomina(){
+        $con = new Mysql();
+        $sql = "SELECT * FROM humparametrosliquida";
+        $request = $con->select($sql);
+        return $request;
+    }
+    function getTraits(string $modulo,array $traits){
+        foreach ($traits as $trait ) {
+            if(file_exists(BASE_URL."/Controladores/{$modulo}/Traits/{$trait}.php")){
+                require_once BASE_URL."/Controladores/{$modulo}/Traits/{$trait}.php";
+            }else{
+                getError(5);
+            }
+        }
     }
 
 ?>

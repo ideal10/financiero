@@ -53,16 +53,18 @@ var app = new Vue({
             this.arrLiquidaciones = objData.liquidaciones;
         },
         getLiquidacion: async function(){
-            const formData = new FormData();
-            formData.append("action","liquidacion");
-            formData.append("id",this.selectLiquidacion);
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            if(objData.status){
-                this.objLiquidacion = objData.data;
-                this.txtTotal = objData.total;
-            }else{
-                Swal.fire("Error",objData.msg,"error");
+            if(this.selectLiquidacion != ""){
+                const formData = new FormData();
+                formData.append("action","liquidacion");
+                formData.append("id",this.selectLiquidacion);
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                if(objData.status){
+                    this.objLiquidacion = objData.data;
+                    this.txtTotal = objData.total;
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
             }
         },
         changeLiquidacion:async function(){

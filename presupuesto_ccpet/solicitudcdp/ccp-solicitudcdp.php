@@ -3,6 +3,7 @@
     require '../../funciones.inc';
     require '../../validaciones.inc';
     require '../../vue/presupuesto_ccp/funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php'; 
     session_start();
 
 	$linkbd = conectar_v7();
@@ -56,7 +57,7 @@
     if($action == 'solicitudesCdp'){
 
         $solicitudesCdp = [];
-        $sqlr = "SELECT * FROM plan_solicitud_cdp WHERE estado = 'S'";
+        $sqlr = "SELECT * FROM plan_solicitud_cdp WHERE estado = 'S' ORDER BY consecutivo DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($solicitudesCdp, $row);
@@ -650,11 +651,35 @@
 
 
     if($action == 'guardarCdp'){
+        
+
+        if($_POST["tipoDeMovimiento"] != '201'){
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+		    $_POST["fecha"] = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        }
+        
 
         $user = $_SESSION['nickusu'];
         $estado = '';
         $area_solicitante = $_POST["areaSolicitante"];
+
         if($_POST["tipoDeMovimiento"] == '201'){
+
+            $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."'";
+            $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
+            $fechaUltimo = mysqli_fetch_row($resFecha)[0];
+
+            if ($fechaUltimo) {
+                $fechaNueva = date_create($_POST["fecha"]);
+                $fechaAnterior = date_create($fechaUltimo);
+
+                if ($fechaNueva < $fechaAnterior) {
+                    $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (".$fechaUltimo.")";
+                    echo json_encode($out); 
+                    return;
+                }
+            }
+
             $estado = 'S';
 
             $consecutivo = 0;
@@ -678,35 +703,20 @@
             $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES ('".$_POST["solicitud"]."', '".$_POST["vigencia"]."', '".$_POST["consecutivo"]."')";
             mysqli_query($linkbd, $sqlrInsert);
 
+            create_auditoria("Crear", $_POST["consecutivo"]);
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
-
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
         //verificar si ya existe un cdp con el mismo consecutivo y estado
 
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
         
-        
-        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."'";
-        $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
-        $fechaUltimo = mysqli_fetch_row($resFecha)[0];
-
-        if ($fechaUltimo) {
-            $fechaNueva = date_create($_POST["fecha"]);
-            $fechaAnterior = date_create($fechaUltimo);
-
-            if ($fechaNueva < $fechaAnterior) {
-                $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (".$fechaUltimo.")";
-                echo json_encode($out); 
-                return;
-            }
-        }
 
         // Verificar que no haya CDP duplicado antes de insertar
         if(mysqli_num_rows($res) == 0){
@@ -725,6 +735,8 @@
                         '$user'
                     )";
             mysqli_query($linkbd, $sqlr);
+
+
         }
 
         if(count($_POST["detallesCdp"]) > 0){
@@ -781,7 +793,8 @@
                     $divipola = $_POST["detallesCdp"][$x][19];
                     $chip = $_POST["detallesCdp"][$x][20];
                     $productoservicio = $_POST["detallesCdp"][$x][4];
-                    $detalle_sectorial = ''; // falta detalle sectoria reversion
+                    $detalle_sectorial = $_POST["detallesCdp"][$x][22]; // falta detalle sectoria reversion
+                    $area_solicitante = $_POST["detallesCdp"][$x][21];
                 }
 
                 if($bpim == 'null'){
@@ -829,6 +842,15 @@
 
         $out['tieneCpc'] = $tieneCpc;
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Cdp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
     header("Content-type: application/json");

@@ -624,11 +624,17 @@
 						$floatTotalCredito += $data['credito'];
 						$pdf->SetFillColor(245,245,245);
 						$pdf->SetFont('helvetica','',6);
-						$nombre = $pdf->getNumLines($data['nombre_comp'],30);
-						$concepto = $pdf->getNumLines($data['concepto'],35);
-						$nombreTercero = $pdf->getNumLines($data['nombre_tercero'],25);
-						$max = max($nombre,$nombreTercero,$concepto);
-						$height = 3*$max;
+
+						$max = max(
+                            $pdf->getNumLines($data['nombre_comp'], 30),
+                            $pdf->getNumLines($data['concepto'], 35),
+                            $pdf->getNumLines($data['nombre_tercero'], 25)
+                        );
+						$height = max(4, 3.5 * $max);
+                        if($pdf->GetY() + $height > 270) { // 245 en lugar de 250
+                            $pdf->AddPage();
+                        }
+
 						$pdf->MultiCell(10,$height,$data['id_det'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(15,$height,$data['fecha_format'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(30,$height,$data['nombre_comp'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -641,9 +647,6 @@
 						$pdf->MultiCell(20,$height,formatNum($data['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->ln();
 						$fill = !$fill;
-						if($pdf->GetY()>250){
-							$pdf->AddPage();
-						}
 					}
 					$pdf->SetFillColor(153,221,255);
 					$pdf->SetFont('helvetica','B',6);
@@ -685,11 +688,17 @@
 						$floatTotalCredito += $data['credito'];
 						$pdf->SetFillColor(245,245,245);
 						$pdf->SetFont('helvetica','',6);
-						$nombre = $pdf->getNumLines($data['nombre_comp'],30);
-						$concepto = $pdf->getNumLines($data['concepto'],25);
-						$nombreTercero = $pdf->getNumLines($data['nombre_tercero'],25);
-						$max = max($nombre,$nombreTercero,$concepto);
-						$height = 3*$max;
+
+						$max = max(
+                            $pdf->getNumLines($data['nombre_comp'], 30),
+                            $pdf->getNumLines($data['concepto'], 35),
+                            $pdf->getNumLines($data['nombre_tercero'], 25)
+                        );
+						$height = max(4, 3.5 * $max);
+                        if($pdf->GetY() + $height > 270) { 
+                            $pdf->AddPage();
+                        }
+
 						$pdf->MultiCell(10,$height,$data['id_det'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(15,$height,$data['fecha_format'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(30,$height,$data['nombre_comp'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -702,9 +711,6 @@
 						$pdf->MultiCell(20,$height,formatNum($data['credito'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->ln();
 						$fill = !$fill;
-						if($pdf->GetY()>230){
-							$pdf->AddPage();
-						}
 					}
 					$pdf->SetFillColor(153,221,255);
 					$pdf->SetFont('helvetica','B',6);
@@ -736,11 +742,16 @@
 					foreach ($arrNotas as $nota) {
 						$pdf->SetFillColor(245,245,245);
 						$pdf->SetFont('helvetica','',6);
-						$nomComp = $pdf->getNumLines($nota['nom_comprobante'],30);
-						$numComp = $pdf->getNumLines($nota['num_comprobante'],25);
-						$descripcion = $pdf->getNumLines($nota['nota'],75);
-						$max = max($nomComp,$numComp,$descripcion);
-						$height = 3*$max;
+
+						$max = max(
+                            $pdf->getNumLines($nota['nom_comprobante'],30),
+                            $pdf->getNumLines($nota['num_comprobante'],25),
+                            $pdf->getNumLines($nota['nota'],75)
+                        );
+						$height = max(4, 3.5 * $max);
+                        if($pdf->GetY() + $height > 270) {
+                            $pdf->AddPage();
+                        }
 						$pdf->MultiCell(10,$height,$conta,"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(15,$height,$nota['fechaaux'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 						$pdf->MultiCell(30,$height,$nota['tiponota'] == 'G'  ? "Observación General" : $nota['nom_comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -751,9 +762,6 @@
 						$conta++;
 						$pdf->ln();
 						$fill = !$fill;
-						if($pdf->GetY()>230){
-							$pdf->AddPage();
-						}
 					}
 				}
 				$pdf->ln();

@@ -126,6 +126,8 @@
 				{
 					$chk=" ";
 				}
+
+                $checkRev = $_POST['sinReversion'] == '1' ? 'checked' : '';
 			?>
     		<table  align="center" class="inicio" >
       			<tr>
@@ -144,7 +146,7 @@
 
                     <td class="saludo1" style="width:10%;">Cuenta final:</td>
 					<td style="width:11%;"><input type="text" id="cuenta2" name="cuenta2" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event)" value="<?php echo $_POST['cuenta2']?>">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/find02.png" style='width:20px'></a></td>
-          			<td colspan="2"><input id="ncuenta2"  name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase' readonly></td>
+          			<td colspan="4"><input id="ncuenta2"  name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2']?>" style='width:98%;text-transform:uppercase' readonly></td>
                 </tr>
                 <tr>
         			<td  class="saludo1" style="width:10%;">Fecha Inicial:</td>
@@ -182,6 +184,11 @@
                     <td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> </td>
 
 					<td class="saludo1">Resumido</td><td><input id="resumido" type="checkbox" name="resumido" value="1" onClick="" <?php echo $chk;  ?>></td>
+
+                    <td class="saludo1">Sin Reversion</td>
+                    <td>
+                        <input id="sinReversion" type="checkbox" name="sinReversion" value="1" onClick="" <?php echo $checkRev;  ?>>
+                    </td>
 					<td></td>
                	</tr>
     		</table>
@@ -280,6 +287,22 @@
 						$cuentanterior=$cuentanterior." OR comprobante_det.cuenta='$cuentav[$j]'";
                     }
 
+                    $docReversados = [];
+                    //Validar comprobantes de reversion
+                    if($_POST['sinReversion'] == 1){
+                        //buscar los comprobantes revesados con sus pares
+
+                        $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
+                        $resRev = mysqli_query($linkbd, $sqrlRev);
+                        while($rowRev = mysqli_fetch_row($resRev)){
+                            array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
+                            array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
+                        }
+                    }
+
+                    $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+                    $condicionRev_det = " AND det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+
                     echo "
 					    <table class='inicio' >
                             <tr><td colspan='10' class='titulos'>Auxiliar por Cuenta</td></tr>
@@ -296,7 +319,7 @@
                                 <td class='titulos2'>Nuevo Saldo</td>
                             </tr>";
 
-                    $sqlr12="select  comprobante_det.cuenta,sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) from comprobante_cab,comprobante_det where comprobante_det.cuenta BETWEEN '$_POST[cuenta]' AND '$_POST[cuenta2]' AND (LENGTH(comprobante_det.cuenta) = 9 OR LENGTH(comprobante_det.cuenta) = 10) and  comprobante_cab.fecha BETWEEN '' AND '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                    $sqlr12="select  comprobante_det.cuenta,sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) from comprobante_cab,comprobante_det where comprobante_det.cuenta BETWEEN '$_POST[cuenta]' AND '$_POST[cuenta2]' AND (LENGTH(comprobante_det.cuenta) = 9 OR LENGTH(comprobante_det.cuenta) = 10) and  comprobante_cab.fecha BETWEEN '' AND '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1' $condicionRev $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 					$res12=mysqli_query($linkbd, $sqlr12);
                     $cuentainicial='';
                     while ($row12 =mysqli_fetch_row($res12))
@@ -309,7 +332,7 @@
                         /* if(($fechaf <= $fechafa and $fechaf2 > $fechafa) && (substr($fechaf,0,4)==$agetra))
                         {  */
                             if(strlen($row12[0]) > 8){
-                                $sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where comprobante_det.cuenta = '$row12[0]' and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' $condicioninic $critcons $critcons2 AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
+                                $sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where comprobante_det.cuenta = '$row12[0]' and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' $condicionRev $condicioninic $critcons $critcons2 AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
                                 //echo $sqlr;
                                 $res=mysqli_query($linkbd, $sqlr);
                                 $row =mysqli_fetch_row($res);
@@ -317,7 +340,7 @@
                             }
                         /* } */
 
-                        $sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row12[0]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons12 $critcons3 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                        $sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row12[0]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1' $condicionRev  $critcons12 $critcons3 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                         $res=mysqli_query($linkbd, $sqlr);
                         $saldoperant=0;
                         while ($row =mysqli_fetch_row($res)){$saldoperant=$row[1];}
@@ -350,11 +373,11 @@
                             }
                             if($_POST['resumido']==1)
                             {
-                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
+                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev_det $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
                             }
                             else
                             {
-                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
+                                $sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row12[0]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $condicionRev_det $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
                             }
                             $res=mysqli_query($linkbd, $sqlr);
                             while($row=mysqli_fetch_row($res))

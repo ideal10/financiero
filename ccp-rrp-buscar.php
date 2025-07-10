@@ -112,7 +112,7 @@
                                     <label class="form-label m-0" for="">Por estado:</label>
                                     <select class="text-center" v-model="estado">
                                         <option value="S" class="text-success">Activo</option>
-                                        <option value="R" class="text-danger">Reservado</option>
+                                        <option value="R" class="text-danger">Reversado</option>
                                         <option value="P" class="text-primary">Pagado</option>
                                         <option value="N" style="color: #444;">Nulo</option>
                                         <option value="">Todo</option>

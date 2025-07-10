@@ -13,6 +13,7 @@
         private $intVigencia;
         private $intTotal;
         private $strDescripcion;
+        private $strCodigoRetencion;
 
         function __construct(){
             parent::__construct();
@@ -39,8 +40,8 @@
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -85,7 +86,8 @@
                         $data['tercero_arl'],
                         $data['tercero_afp'],
                         $data['tercero_fondo'],
-                        $data['seccion']
+                        $data['seccion'],
+                        $data['tipo_contrato']
                     ]);
                 }
             }
@@ -125,8 +127,9 @@
             $this->intTotal = $intTotal;
             $this->strFecha = $strFecha;
             $this->intIdNovedad = $arrNovedad['id'];
-            $sql = "INSERT INTO hum_retencionesfun_cab (novedad_id,total,fecha) VALUES(?,?,?)";
-            $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha]);
+            $this->strCodigoRetencion = $this->selectCodigoRetencion();
+            $sql = "INSERT INTO hum_retencionesfun_cab (novedad_id,total,fecha,tipo_retencion) VALUES(?,?,?,?)";
+            $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha,$this->strCodigoRetencion]);
             return $request;
         }
         public function updateRetencion(int $intConsecutivo,string $strFecha,int $intTotal){
@@ -139,7 +142,8 @@
         }
         public function updateLiquidacion(int $intConsecutivo,int $intModo){
             $this->intConsecutivo = $intConsecutivo;
-            $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
+            $arrNomina = $this->select("SELECT novedad_id,retroactivo FROM humnomina WHERE id_nom = $this->intConsecutivo");
+            $this->intIdNovedad = $arrNomina['novedad_id'];
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
             $request = $this->select($sql);
             if(empty($request)){
@@ -148,14 +152,17 @@
                     UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
                     ALTER TABLE humnomina AUTO_INCREMENT = 1";
                     $request = $this->delete($sql);
+                    $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
                 }else{
-                    $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
-                    $request = $this->update($sql,['N']);
+                    $request = $this->update("UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
+                    $this->update("UPDATE humnomina_det SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
                 }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
-                $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
-                $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
+                if(!$arrNomina['retroactivo']){
+                    $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
+                    $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
+                }
                 $return = $request;
             }else{
                 $return ="existe";
@@ -296,6 +303,7 @@
                 det.idfuncionario as id,
                 det.detalle as descripcion,
                 vap.nombre as nombre_variable,
+                det.indicador_producto,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
@@ -303,8 +311,34 @@
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE det.id_nom = $this->intConsecutivo";
-                $request['detalle'] = $this->select_all($sql);
+                $arrDetalle = $this->select_all($sql);
+                $total = count($arrDetalle);
+                for ($i=0; $i < $total ; $i++) {
+                    $det = $arrDetalle[$i];
+                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $sector ="FUNCIONAMIENTO";
+                    if($det['indicador_producto'] != ""){
+                        $sector = substr($det['indicador_producto'],0,2);
+                        $sector = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo='$sector'")['nombre'];
+                    }
+                    $cargo="SELECT c.nombrecargo as cargo FROM hum_contratos cab INNER JOIN planaccargos c ON cab.cargo_id = c.codcargo WHERE cab.id = $det[id]";
+                    $cargo = $this->select($cargo)['cargo'];
+                    $det['sector'] = $sector;
+                    $det['cargo'] = $cargo;
+                    $arrDetalle[$i] = $det;
+                }
+                $request['detalle'] = $arrDetalle;
             }
+            return $request;
+        }
+        public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT cab.*,det.nombre
+            FROM humnomina_det_desc cab
+            LEFT JOIN humvariablesretenciones det ON det.codigo = cab.tipo_retencion
+            WHERE cab.id_nom = $this->intConsecutivo AND cab.tipo_pago = '$strTipoPago' AND cab.contrato_id = $intContrato
+            AND cab.tipo_descuento = 'DE' AND cab.estado = 'S'";
+            $request = $this->select_all($sql);
             return $request;
         }
         public function selectNovedades(){
@@ -455,6 +489,7 @@
                             "pitec"=>$arrVacaciones['paga_para'],
                             "pesap"=>$arrVacaciones['paga_para'],
                             "periodo"=>$contrato['dias'],
+                            "tipo_contrato"=>$contrato['tipo'],
                             "novedad"=>2,
                             "tipo"=>"01",
                             "contrato_id"=>$idFuncionario
@@ -534,6 +569,8 @@
                     $arrNovedades[$j]['seccion'] = $presupuesto['seccion'];
                     $arrNovedades[$j]['centro'] = $presupuesto['centro'];
                     $arrNovedades[$j]['periodo'] = $contrato['dias'];
+                    $arrNovedades[$j]['tipo_contrato'] = $contrato['tipo'];
+
                 }
                 sort($arrNovedades);
                 array_push($arrData,array("novedades"=>$arrNovedades,"descuentos"=>$arrDescuentos,"parafiscales"=>$arrParafiscales,"retenciones"=>$arrRetenciones));
@@ -711,6 +748,11 @@
                     $request[$i]['is_checked'] = 0;
                 }
             }
+            return $request;
+        }
+        public function selectCodigoRetencion(){
+            $sql = "SELECT COALESCE(codigo,'') as codigo FROM tesoretenciones WHERE  estado = 'S' AND nomina ='1'";
+            $request = $this->select($sql)['codigo'];
             return $request;
         }
     }

@@ -258,7 +258,7 @@
 								<td class='titulos2'>Descuentos</td>
 								<td class='titulos2'>Total</td>
 								<td class='titulos2'>Recibo Caja</td>
-								<td class='titulos2'>Fecha Recibo Caja</td>
+								<td class='titulos2'>Fecha de Pago</td>
 							</tr>";
 							//echo "nr:".$nr;
 							$iter='saludo1';

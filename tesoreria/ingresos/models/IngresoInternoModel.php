@@ -431,6 +431,7 @@
             tr.tipo_mov,
             tr.recaudado,
             tr.cuentabanco,
+            tsr.medio_pago,
             tr.mediopago
             FROM tesosinreciboscaja tr
             LEFT JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp

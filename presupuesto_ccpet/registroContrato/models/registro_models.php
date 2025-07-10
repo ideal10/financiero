@@ -27,7 +27,7 @@
             $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cdp.valor
             FROM ccpetcdp cdp
             INNER JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
-            WHERE cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '')
+            WHERE cdp.tipo_mov = '201' AND (re.cdp = 0 OR re.cdp != '') AND re.estado <> 'N'
             ORDER BY cdp.consvigencia DESC";
             $cdps = $this->select_all($sql);
 
@@ -311,8 +311,8 @@
         }
         /* Create data */
         public function insert_cab($data, $items) {
-            $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
-            $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
+            /* $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
+            $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]); */
             $consecutivo = $this->get_search_consecutivo();
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
             objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";

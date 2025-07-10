@@ -407,7 +407,7 @@ var app = new Vue({
         },
 
         exportData:function(type=1){
-            if(app.arrFullData.length == 0){
+            if(app.arrFullData.length == 0 && type == 2){
                 Swal.fire("Atención!", "No puede exportar sin datos","warning")
                 return false
 

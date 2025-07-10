@@ -1,177 +1,43 @@
-<?php 	
+<?php
+	require"comun.inc";
+	require"funciones.inc";
+	require "funcionesSP.inc.php";
+	session_start();
+	$linkbd=conectar_v7();
+	ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ERROR);
 
-$arreglo=Array();
-$arreglo[]=Array();
-$cuentas=Array();
-$cuentas[]=Array();
+	// $sql = "SELECT SUM(cargo_f) AS cargo_fijo, SUM(subsidio_cf) AS subsidio_cf, SUM(consumo_b + consumo_c + consumo_s) AS consumo, SUM(subsidio_cb + subsidio_cc + subsidio_cs) AS subsidio_cs FROM srvfacturas WHERE cliente = 48 AND corte >= 15 AND id_servicio = 1";
+	// $row = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
 
+	// $cargoFijo = round($row[0]['cargo_fijo'], 2);
+	// $subsidioCf = round($row[0]['subsidio_cf'], 2);
+	// $consumo = round($row[0]['consumo'], 2);
+	// $subsidioCs = round($row[0]['subsidio_cs'], 2);
 
+	// $totalCargoFijo = $cargoFijo - $subsidioCf;
+	// dep($totalCargoFijo);
 
-/////////////////////////////
-$cuenta=Array('110101','110102','110201','110202','110203','110301','1201');
+	// $totalConsumo = $consumo - $subsidioCs;
+	// dep($totalConsumo);
 
-$cuentaPadre=Array('1','11','12','1101','1102','1103');
-
-generaArreglo();
-//cuentasPadre();
-$temp=Array();
-$aux=$cuenta;
-
-
-$i=0;
-while (list($clave, $valor) = each($aux)) { 
-	//if(sizeof($aux)>1){
-		if(strlen($valor)>1){
-		$nuevoArreglo=generaCuenta($valor);
-		echo "<br>Valor: ".$valor;
-		 echo "<b>contador: ".$i."</b><br>";
-		$subs=substr($valor, 0,strlen($valor)-2);
-		$subs1=substr($valor, 0,strlen($valor)-1);
-		if (in_array($subs1, $cuentaPadre)) {
-    	$cuentas[$subs1]['ppto']+=$nuevoArreglo[0];
-		$cuentas[$subs1]['cdp']+=$nuevoArreglo[1];
-		$cuentas[$subs1]['rp']+=$nuevoArreglo[2];
-		$temp[$i]=$subs1;
-		}else{
-		$cuentas[$subs]['ppto']+=$nuevoArreglo[0];
-		$cuentas[$subs]['cdp']+=$nuevoArreglo[1];
-		$cuentas[$subs]['rp']+=$nuevoArreglo[2];
-		$temp[$i]=$subs;
-		}
+	//id, tercero, placa, estado, fecha_cambio, motivo, usuario
+	$sql = "SELECT responsable, placa_nueva, fecha_compra FROM acti_activos_inicial ORDER BY id ASC";
+	$items = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
+	$i = 1;
+	foreach ($items as $item) {
+		$sqlInsert = "INSERT INTO acticrearact_det_responsable (id, tercero, placa, estado, fecha_cambio, motivo, usuario) 
+		VALUES (
+			$i,
+			'$item[responsable]',
+			'$item[placa_nueva]',
+			'S',
+			'$item[fecha_compra]',
+			'',
+			''
+		)";
 		
-		
-		if($i==sizeof($aux)-1){
-		$aux=array_unique($temp);
-		reset($aux);
-		unset($temp);
-	    $i=-1;
-		}
-	}else{
-		break;
+		mysqli_query($linkbd, $sqlInsert);
+		$i +=1;
 	}
-    $i++;
-}
-
-echo $cuentas['1']['ppto']."******";
-echo $cuentas['11']['ppto']."******";
-echo $cuentas['12']['ppto']."******";
-
-function cuentasPadre(){
-
-global $cuentas;
-
-$cuentas['1']['ppto']=0;
-$cuentas['1']['cdp']=0;
-$cuentas['1']['rp']=0;
-$cuentas['1']['tipo']='Padre';
-////////////////////////////
-$cuentas['11']['ppto']=0;
-$cuentas['11']['cdp']=0;
-$cuentas['11']['rp']=0;
-$cuentas['11']['tipo']='Padre';
-////////////////////////////
-$cuentas['12']['ppto']=0;
-$cuentas['12']['cdp']=0;
-$cuentas['12']['rp']=0;
-$cuentas['12']['tipo']='Padre';
-////////////////////////////
-$cuentas['1101']['ppto']=0;
-$cuentas['1101']['cdp']=0;
-$cuentas['1101']['rp']=0;
-$cuentas['1101']['tipo']='Padre';
-///////////////////////////
-$cuentas['1102']['ppto']=0;
-$cuentas['1102']['cdp']=0;
-$cuentas['1102']['rp']=0;
-$cuentas['1102']['tipo']='Padre';
-///////////////////////////
-$cuentas['1103']['ppto']=0;
-$cuentas['1103']['cdp']=0;
-$cuentas['1103']['rp']=0;
-$cuentas['1103']['tipo']='Padre';	
-}
-
-
-function generaArreglo(){
-global $cuentas;
-$cuentas['1']['ppto']=0;
-$cuentas['1']['cdp']=0;
-$cuentas['1']['rp']=0;
-$cuentas['1']['tipo']='Padre';
-////////////////////////////
-$cuentas['11']['ppto']=0;
-$cuentas['11']['cdp']=0;
-$cuentas['11']['rp']=0;
-$cuentas['11']['tipo']='Padre';
-////////////////////////////
-$cuentas['12']['ppto']=0;
-$cuentas['12']['cdp']=0;
-$cuentas['12']['rp']=0;
-$cuentas['12']['tipo']='Padre';
-////////////////////////////
-$cuentas['1101']['ppto']=0;
-$cuentas['1101']['cdp']=0;
-$cuentas['1101']['rp']=0;
-$cuentas['1101']['tipo']='Padre';
-///////////////////////////
-$cuentas['1102']['ppto']=0;
-$cuentas['1102']['cdp']=0;
-$cuentas['1102']['rp']=0;
-$cuentas['1102']['tipo']='Padre';
-///////////////////////////
-$cuentas['1103']['ppto']=0;
-$cuentas['1103']['cdp']=0;
-$cuentas['1103']['rp']=0;
-$cuentas['1103']['tipo']='Padre';	
-$cuentas['110101']['ppto']=100000;
-$cuentas['110101']['cdp']=1120000;
-$cuentas['110101']['rp']=1120000;
-$cuentas['110101']['tipo']='Auxiliar';
-/////////////////////////////
-$cuentas['110102']['ppto']=100000;
-$cuentas['110102']['cdp']=1200000;
-$cuentas['110102']['rp']=500000;
-$cuentas['110102']['tipo']='Auxiliar';
-////////////////////////
-$cuentas['110201']['ppto']=100000;
-$cuentas['110201']['cdp']=400000;
-$cuentas['110201']['rp']=300000;
-$cuentas['110201']['tipo']='Auxiliar';
-///////////////////
-$cuentas['110202']['ppto']=100000;
-$cuentas['110202']['cdp']=45411;
-$cuentas['110202']['rp']=4545454;
-$cuentas['110202']['tipo']='Auxiliar';
-///////////////////
-$cuentas['110203']['ppto']=100000;
-$cuentas['110203']['cdp']=45411;
-$cuentas['110203']['rp']=4545454;
-$cuentas['110203']['tipo']='Auxiliar';
-///////////////////
-$cuentas['110301']['ppto']=100000;
-$cuentas['110301']['cdp']=45411;
-$cuentas['110301']['rp']=4545454;
-$cuentas['110301']['tipo']='Auxiliar';
-/////////////////////////////
-$cuentas['1201']['ppto']=100000;
-$cuentas['1201']['cdp']=1200000;
-$cuentas['1201']['rp']=500000;
-$cuentas['1201']['tipo']='Auxiliar';
-}
-
-function generaCuenta($cuenta){
-global $cuentas;
-$arreglo=Array($cuentas[$cuenta]['ppto'],$cuentas[$cuenta]['cdp'],$cuentas[$cuenta]['rp'],$cuentas[$cuenta]['tipo']);
-return $arreglo;	
-}
-
-
-function verArreglo($arreglo){
-
-	foreach ($arreglo as $key => $value) {
-		echo $key." : ".$value."<br>";
-	}
-}
-
-?>
-

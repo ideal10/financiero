@@ -528,15 +528,15 @@
                                             <tr>
                                                 <th>Rubro</th>
                                                 <th>Nombre CCPET</th>
-                                                <th>Nombre CPC</th>
+                                                <!-- <th>Nombre CPC</th> -->
                                                 <th>Nombre fuente</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(rubro,index) in rubros" :key="index" @click="selectItem('modalRubro', rubro)">
-                                                <td>{{rubro.cuenta}}-{{rubro.cpc}}-{{rubro.fuente}}</td>
-                                                <td style="width: 25%;">{{rubro.nombre_cuenta}}</td>
-                                                <td style="width: 25%;">{{rubro.nombre_cpc}}</td>
+                                                <td style="width: 25%;">{{rubro.cuenta}}-{{rubro.fuente}}</td>
+                                                <td >{{rubro.nombre_cuenta}}</td>
+                                                <!-- <td style="width: 25%;">{{rubro.nombre_cpc}}</td> -->
                                                 <td style="width: 25%;">{{rubro.nombre_fuente}}</td>
                                             </tr>
                                         </tbody>

@@ -5,6 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require 'Librerias/core/Helpers.php';
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -364,6 +365,15 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
         }
         if (isset($_POST['orden']) && isset($_POST['vigenciaop'])) {
             $_POST['saldocxp'] = generaSaldoCXP($_POST['orden'], $_POST['vigenciaop']);
+        }
+
+        function create_auditoria(string $accion, int $consecutivo) {
+            $sql_funcion = "SELECT id FROM teso_funciones WHERE nombre = 'Egreso'";
+            global $linkbd;
+            $res = mysqli_query($linkbd, $sql_funcion);
+            $row = mysqli_fetch_assoc($res);
+
+            insertAuditoria("teso_auditoria","teso_funciones_id",$row["id"],$accion,$consecutivo);
         }
 
         ?>
@@ -1472,6 +1482,8 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 }
                             }
 
+                            create_auditoria("Crear", $_POST['egreso']);
+
                             echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
                         }
                     } else {
@@ -1543,6 +1555,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 
                     cargartrazas('teso', 'tesoordenpago', 'update', "$op", '', $op, '', '', $sqlr);
 
+                    create_auditoria("Reversar", $_POST['egreso']);
 
                     echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reversado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
                 }

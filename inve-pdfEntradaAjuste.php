@@ -211,7 +211,7 @@
         $codigo = substr($det["codigo_articulo"], 4, 5);
         $sql_articulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
         $row_articulo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_articulo));
-        $row_det[$key]["nombre_articulo"] = ucfirst(mb_strtolower(replaceChar(strClean($row_articulo["nombre"]))));
+        $row_det[$key]["nombre_articulo"] = strtoupper(replaceChar(strClean($row_articulo["nombre"])));
     }
 
     $arr_det = $row_det;
