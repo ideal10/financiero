@@ -177,14 +177,14 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
-	$sql_paa = "SELECT paa.duracionest,paa.dias, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fecharegistro, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa
+	$sql_paa = "SELECT paa.duracionest,paa.dias, modalidad.nombre AS nombre_modalidad, fuente.nombre AS nombre_fuente, paa.fechaestinicio, paa.contacto_respon, paa.valortotalest AS valor_estimado, paa.descripcion FROM contraplancompras AS paa
 	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
 	$row_paa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_paa));
 	$nombreModalidad = $row_paa["nombre_modalidad"];
 	$nombreFuente = $row_paa["nombre_fuente"];
-	$codMes = $año = date("m", strtotime($row_paa["fecharegistro"]));
+	$codMes = $año = date("m", strtotime($row_paa["fechaestinicio"]));
 	$duracionEstimada = $row_paa["duracionest"];
     $dias = $row_paa["dias"];
 	$responsable = strtoupper($row_paa["contacto_respon"]);
