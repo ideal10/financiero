@@ -224,17 +224,13 @@
                                 $programa=$detalle['programa'];
                                 $producto=$detalle['producto'];
                                 $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
-                                $rubro = "$detalle[indicador]-$detalle[bpim]-$detalle[fuente]-$detalle[seccion_presupuestal]-$detalle[vigencia_gasto]";
-                            }else{
-                                $rubro = $detalle['cuenta'];
                             }
                         }else{
                             $nombre = isset($detalle['tipo_inversion']) ? "$detalle[tipo_inversion]: $detalle[nombre]" : $nombre; 
-                            $rubro = $detalle['codigo'];
                         }
                         $htmlBody.='
                             <tr class="'.$estilosTipo.'">
-                                <td class="text-start">'.$rubro.'</td>
+                                <td class="text-start">'.$detalle['rubro'].'</td>
                                 <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
                                 <td>'.$fuente.'</td>
                                 <td>'.$detalle['medio_pago'].'</td>
@@ -470,6 +466,7 @@
                         return $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo);
                     });
                     if(!empty($capturas)){
+                        $cuenta['rubro'] = $cuenta['codigo'];
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
                         array_push($arrCuentasFinal,$cuenta);
                     }
@@ -488,6 +485,7 @@
                         }));
 
                         if($flag){
+                            $usada['rubro'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
                             $usada['nombre'] = $cuenta['nombre'];
@@ -520,6 +518,7 @@
             for ($i=0; $i < $total; $i++) { 
                 $cuenta = $arrCuentas[$i];
                 if(isset($cuenta['tipo_inversion'])){
+                    
                     $totalCodigo = count(str_split($cuenta['codigo']));
                     $cuenta['longitud'] = $totalCodigo;
                     $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
@@ -530,7 +529,13 @@
                         }
                     });
                     if(!empty($capturas)){
+                        $codigoFormato = "";
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
+                        if($cuenta['tipo_inversion'] == "programa"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2]);}
+                        if($cuenta['tipo_inversion'] == "subprograma"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2,4]);}
+                        if($cuenta['tipo_inversion'] == "producto"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2,3]);}
+                        if($cuenta['tipo_inversion'] == "programatico"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2,3,3]);}
+                        $cuenta['rubro'] = $codigoFormato;
                         array_push($arrCuentasFinal,$cuenta);
 
                     }
@@ -549,6 +554,8 @@
                             && $e['area']== $usada['area'];
                         }));
                         if($flag){
+                            $indicador = formatCodigo($usada['indicador'],[2,2,3,3]);
+                            $usada['rubro'] = "$indicador-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];
                             $usada['programa'] = $cuenta['programa'];
@@ -561,6 +568,7 @@
             }
             return $arrCuentasFinal;
         }
+        
         public function filtrarCuentasValores($arrData,$cuenta,$tipo){
             $arrCuentas = array_filter($arrData,function($e)use($cuenta,$tipo){
                 if($tipo == "funcionamiento"){

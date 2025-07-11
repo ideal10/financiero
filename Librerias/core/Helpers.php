@@ -1942,5 +1942,15 @@
             }
         }
     }
+    function formatCodigo(string $codigo,array $patron,string $separador="."){
+        $posicion = 0;
+        $resultado = [];
+        foreach ($patron as $longitud) {
+            $resultado[] = substr($codigo,$posicion,$longitud);
+            $posicion+=$longitud;
+        }
+        $resultado = implode($separador,$resultado);
+        return $resultado;
+    }
 
 ?>
