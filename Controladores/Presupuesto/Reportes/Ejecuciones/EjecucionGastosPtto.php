@@ -209,13 +209,14 @@
                     ';
                     $detalles = $dependencia['detalle'];
                     foreach ($detalles as $detalle) {
-                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white" : "bg-gray fw-bold";
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray fw-bold";
                         $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
                         $sector ="";
                         $programa="";
                         $producto="";
+                        $auxiliar ="";
                         if($detalle['tipo']=="C"){
                             $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
                             $fuente = $fuente['codigo']." - ".$fuente['nombre'];
@@ -225,11 +226,12 @@
                                 $producto=$detalle['producto'];
                                 $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
                             }
+                            $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }else{
                             $nombre = isset($detalle['tipo_inversion']) ? "$detalle[tipo_inversion]: $detalle[nombre]" : $nombre; 
                         }
                         $htmlBody.='
-                            <tr class="'.$estilosTipo.'">
+                            <tr class="'.$estilosTipo.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
                                 <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
                                 <td>'.$fuente.'</td>
@@ -370,6 +372,8 @@
                 "fecha_final_anterior"=>$strFechaFinalAnterior,
                 "fecha_inicial"=>$strFechaInicial,
                 "fecha_final"=>$strFechaFinal,
+                "fecha_inicial_formato"=>date_format(date_create($strFechaInicial),"d/m/Y"),
+                "fecha_final_formato"=>date_format(date_create($strFechaFinal),"d/m/Y"),
                 "vigencia_inicial"=>$intVigenciaInicial,
                 "vigencia_final"=>$intVigenciaFinal,
                 "medio_pago"=>$strPago,
@@ -485,7 +489,11 @@
                         }));
 
                         if($flag){
+                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
+                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
+                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
                             $usada['rubro'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
                             $usada['nombre'] = $cuenta['nombre'];
@@ -529,7 +537,7 @@
                         }
                     });
                     if(!empty($capturas)){
-                        $codigoFormato = "";
+                        $codigoFormato = $cuenta['codigo'];
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
                         if($cuenta['tipo_inversion'] == "programa"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2]);}
                         if($cuenta['tipo_inversion'] == "subprograma"){$codigoFormato = formatCodigo($cuenta['codigo'],[2,2,4]);}
@@ -555,7 +563,13 @@
                         }));
                         if($flag){
                             $indicador = formatCodigo($usada['indicador'],[2,2,3,3]);
+                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
+                            $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
+                            $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
+                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+
                             $usada['rubro'] = "$indicador-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];
                             $usada['programa'] = $cuenta['programa'];
