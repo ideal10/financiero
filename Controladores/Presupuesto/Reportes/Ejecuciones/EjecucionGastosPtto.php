@@ -88,6 +88,24 @@
                 $htmlBody.='
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
+                        <td class="text-start">Total gastos</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_disponibilidad_definitivo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_compromisos_definitivo']).'</td>
+                        <td class="text-center">'.$seccion['gastos']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['pagos']).'</td>
+                        <td class="text-center">'.$seccion['gastos']['porcentaje_pagos'].'</td>
+                    </tr>
+                    <tr class="fw-bold bg-blue-light">
+                        <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
                         <td></td>
                         <td></td>
@@ -126,6 +144,24 @@
                 foreach ($dependencias as $dependencia) {
                     $htmlBody.='<tr class="bg-secondary fw-bold" ><td colspan="16">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
                     $htmlBody.='
+                        <tr class="fw-bold bg-blue-light">
+                            <td class="text-start"></td>
+                            <td class="text-start">Total gastos</td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['inicial']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['definitivo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_disponibilidad_definitivo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_compromisos_definitivo']).'</td>
+                            <td class="text-center">'.$dependencia['gastos']['porcentaje_ejecucion'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['obligacion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['pagos']).'</td>
+                            <td class="text-center">'.$dependencia['gastos']['porcentaje_pagos'].'</td>
+                        </tr>
                         <tr class="fw-bold bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos funcionamiento</td>
@@ -214,6 +250,24 @@
             $html.='</thead>
                 <tbody>
                     <tr class="bg-secondary fw-bold" ><th colspan="16">Total general</th></tr>
+                    <tr class="fw-bold bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_disponibilidad_definitivo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_compromisos_definitivo']).'</td>
+                        <td class="text-center">'.$arrDatos['gastos']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['pagos']).'</td>
+                        <td class="text-center">'.$arrDatos['gastos']['porcentaje_pagos'].'</td>
+                    </tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
@@ -323,30 +377,37 @@
              */
             $arrGeneralBaseFuncionamiento = [];
             $arrGeneralBaseInversion = [];
+            $arrGeneralBaseGastos = [];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralDependenciaFuncionamiento = [];
                 $arrGeneralDependenciaInversion = [];
+                $arrGeneralDependenciaGastos = [];
                 foreach ($arrDependenciasLoop as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
                     $dependencia['funcionamiento'] = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
                     $dependencia['inversion'] = $this->setCuentaGeneralDatos($arrDetalle,"inversion");
+                    $dependencia['gastos'] = $this->setCuentaGeneralDatos([$dependencia['funcionamiento'],$dependencia['inversion']],"general");
                     $dependencia['detalle'] = $arrDetalle;
                     $arrGeneralDependenciaFuncionamiento[] = $dependencia['funcionamiento'];
                     $arrGeneralDependenciaInversion[] = $dependencia['inversion'];
+                    $arrGeneralDependenciaGastos[] = $dependencia['gastos'];
                 }
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
                 $base['funcionamiento'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaFuncionamiento,"general");
                 $base['inversion'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaInversion,"general");
+                $base['gastos'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaGastos,"general");
                 $base['dependencias'] = $arrDependenciasLoop;
                 $arrGeneralBaseFuncionamiento[] = $base['funcionamiento'];
                 $arrGeneralBaseInversion[] = $base['inversion'];
+                $arrGeneralBaseGastos[] = $base['gastos'];
             }
             return [
                 "datos"=>$arrBases,
+                "gastos"=>$this->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
                 "funcionamiento"=>$this->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
                 "inversion"=>$this->setCuentaGeneralDatos($arrGeneralBaseInversion,"general")
             ];
@@ -374,7 +435,6 @@
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
             $arrCuentasUsadas = $this->setCuentaDatos($arrBloqueCuentas,"funcionamiento");
-
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
             $arrTemp = [];
@@ -564,11 +624,10 @@
         public function setCuentaDatos($arrBloqueCuentas,$tipo){
             $arrCuentasUsadas = [];
             $arrCuentas = [];
-           
             foreach ($arrBloqueCuentas as $cuentas) { foreach ($cuentas as $cuenta) { array_push($arrCuentas,$cuenta); } }
             foreach ($arrCuentas as $cuenta) {
                 $flag = empty($this->filtrarCuentasValores($arrCuentasUsadas,$cuenta,$tipo));
-                if($flag){
+                if($flag && $cuenta['fuente'] !=""){
                     $inicial = 0;
                     //Periodo actual
                     $adicion = 0;

@@ -5,7 +5,13 @@
         }
         public function selectInicial($con,$intVigenciaInicial,$intVigenciaFinal,$strDependencia, $strVigencia, $strFuente, $strSituacion, $strArea ,$strTipo,$modo){
             if($modo=="funcionamiento"){
-                $sql = "SELECT det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago, det.area,sum(det.valor) as valor 
+                $sql = "SELECT det.cuenta, 
+                det.fuente, 
+                det.seccion_presupuestal, 
+                det.vigencia_gasto, 
+                det.medio_pago, 
+                CASE WHEN det.area IS NULL THEN '' END as area,
+                sum(det.valor) as valor 
                 FROM ccpetinicialgastosfun det
                 WHERE (vigencia = '$intVigenciaInicial' OR vigencia = '$intVigenciaFinal')
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $strTipo
@@ -19,7 +25,7 @@
                 det.medio_pago, 
                 det.indicador_producto as indicador, 
                 det.vigencia_gasto, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 cab.nombre,
                 sum(det.valorcsf) as valorcsf, 
                 sum(det.valorssf) as valorssf 
@@ -34,7 +40,13 @@
         }
         public function selectAdicion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
-                $sql = "SELECT det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag as vigencia_gasto, det.medio_pago, det.area,sum(det.valor) as valor  
+                $sql = "SELECT det.cuenta, 
+                det.fuente, 
+                det.seccion_presupuestal, 
+                det.codigo_vigenciag as vigencia_gasto, 
+                det.medio_pago, 
+                CASE WHEN det.area IS NULL THEN '' END as area,
+                sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
@@ -48,7 +60,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
@@ -61,7 +73,13 @@
         }
         public function selectReduccion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
-                $sql = "SELECT det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag as vigencia_gasto, det.medio_pago, det.area,sum(det.valor) as valor 
+                $sql = "SELECT det.cuenta, 
+                det.fuente, 
+                det.seccion_presupuestal, 
+                det.codigo_vigenciag as vigencia_gasto, 
+                det.medio_pago, 
+                CASE WHEN det.area IS NULL THEN '' END as area,
+                sum(det.valor) as valor 
                 FROM ccpet_reducciones det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
@@ -76,7 +94,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
@@ -89,7 +107,13 @@
         }
         public function selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo,$tipo){
             if($modo=="funcionamiento"){
-                $sql = "SELECT det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag as vigencia_gasto, det.medio_pago, det.area,sum(det.valor) as valor  
+                $sql = "SELECT det.cuenta, 
+                det.fuente, 
+                det.seccion_presupuestal, 
+                det.codigo_vigenciag as vigencia_gasto, 
+                det.medio_pago, 
+                CASE WHEN det.area IS NULL THEN '' END as area,
+                sum(det.valor) as valor  
                 FROM ccpet_traslados det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND det.tipo = '$tipo'
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
@@ -104,7 +128,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor    
                 FROM ccpet_traslados det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND det.tipo = '$tipo'
@@ -126,7 +150,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago,det.area,sum(det.valor) as valor 
+                det.medio_pago,CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor 
                 FROM ccpetcdp_detalle AS det, ccpetcdp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
@@ -140,13 +164,13 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor 
                 FROM ccpetcdp_detalle AS det, ccpetcdp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $tipo AND det.bpim != '' 
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
             }
             $request = $con->select_all($sql);
@@ -163,7 +187,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago,det.area,sum(det.valor) as valor 
+                det.medio_pago,CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor 
                 FROM ccpetrp_detalle AS det, ccpetrp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
@@ -178,13 +202,13 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor 
                 FROM ccpetrp_detalle AS det, ccpetrp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $tipo AND det.bpim != '' 
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
             }
 
@@ -198,7 +222,7 @@
                 det.fuente, 
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
-                det.medio_pago, det.area,sum(det.valor) as valor  
+                det.medio_pago, CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
                 AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
@@ -214,15 +238,14 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
                 AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea AND det.bpim != '' 
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
-                ORDER BY det.cuenta ASC";
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
             $request = $this->select_all($sql);
             foreach ($request as &$data) {
@@ -245,8 +268,7 @@
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
                     AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]'
-                    GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
-                    ORDER BY det.cuenta ASC";
+                    GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
                 }
                 $arrRev = $this->select($sql);
                 $valor = empty($arrRev) ? 0 : $arrRev['valor'];
@@ -262,7 +284,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
@@ -278,46 +300,13 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
                 AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND cab.estado != 'R' AND det.bpim != '' 
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea
-                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
-                ORDER BY det.cuentap ASC";
-            }
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        public function selectNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
-            if($modo=="funcionamiento"){
-                $sql = "SELECT DISTINCT 
-                det.cuenta, 
-                det.fuente, 
-                det.seccion_presupuestal, 
-                det.vigencia_gasto, 
-                det.medio_pago,
-                sum(det.valor) as valor  
-                FROM humnom_presupuestal AS det, humnomina_aprobado AS cab 
-                WHERE cab.id_nom = det.id_nom AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado!='N' AND det.estado='P' AND det.bpin = '' 
-                $strDependencia $strVigencia $strFuente $strSituacion $strTipo
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
-                ORDER BY det.cuenta ASC";
-            }else{
-                $sql = "SELECT DISTINCT 
-                det.bpin as bpim,
-                det.indicador, 
-                det.fuente, 
-                det.seccion_presupuestal, 
-                det.vigencia_gasto, 
-                det.medio_pago,
-                sum(det.valor) as valor 
-                FROM humnom_presupuestal AS det, humnomina_aprobado AS cab 
-                WHERE cab.id_nom = det.id_nom AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado!='N' AND det.estado='P' AND det.bpin != '' 
-                $strDependencia $strVigencia $strFuente $strSituacion
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
-                ORDER BY det.cuenta ASC";
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
             $request = $this->select_all($sql);
             return $request;
@@ -330,7 +319,7 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
@@ -347,15 +336,14 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, 
-                det.area,
+                CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim != '' 
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea 
-                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
-                ORDER BY det.cuentap ASC";
+                GROUP BY det.bpim, det.indicador_producto,det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
             $request = $this->select_all($sql);
             return $request;
@@ -392,7 +380,7 @@
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado = 'S'  AND det.bpin != '' 
                 AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                 $strDependencia $strVigencia $strFuente $strSituacion
-                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
+                GROUP BY det.bpin,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
                 ORDER BY det.cuentap ASC";
             }
             $request = $this->select_all($sql);
@@ -449,7 +437,6 @@
             $arrCompromisosLiberados = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
             $arrNominaNueva = $this->selectNominaNueva($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
             $arrOrdenPagos = $this->selectOrdenPago($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
-            $arrNomina = $this->selectNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
             $arrEgresos = $this->selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
             $arrEgresosNomina = $this->selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipoOtro,$modo);
 
@@ -463,7 +450,6 @@
             $arrCompromisosLiberadosAnterior = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
             $arrNominaNuevaAnterior = $this->selectNominaNueva($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
             $arrOrdenPagosAnterior = $this->selectOrdenPago($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
-            $arrNominaAnterior = $this->selectNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
             $arrEgresosAnterior = $this->selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
             $arrEgresosNominaAnterior = $this->selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipoOtro,$modo);
 
