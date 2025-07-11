@@ -23,7 +23,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Secciones:</label>
                     <div class="select-wrapper">
-                        <div class="select-multiple" id="selectMultipleSecciones" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple" id="selectMultipleSecciones" data-default="01" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleSeccionesAll" >
@@ -65,9 +65,9 @@
         <div class="d-flex">
             <div class="w-50 d-flex">
                 <div class="form-control">
-                    <label class="form-label mb-0" for="">Vigencia del gasto:</label>
-                    <div class="select-wrapper">
-                        <div class="select-multiple" id="selectMultipleVigencias" onclick="showMultipleSelect(this)"> Seleccione</div>
+                    <label class="form-label mb-0">Vigencia del gasto:</label>
+                    <div class="select-wrapper" >
+                        <div class="select-multiple" data-default="1" id="selectMultipleVigencias" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleVigenciasAll" >
@@ -89,7 +89,8 @@
                     <div class="select-wrapper">
                         <div class="select-multiple" id="selectMultipleFuentes" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
-                            <li >
+                            <input type="search" placeholder="buscar" data-type="search">
+                            <li>
                                 <label for="multipleFuentesAll" >
                                     <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleFuentesAll">
                                     Todos
@@ -108,8 +109,8 @@
             <div class="w-50 d-flex">
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Tipo:</label>
-                    <div class="select-wrapper">
-                        <div class="select-multiple" id="selectMultipleTipos" onclick="showMultipleSelect(this)"> Seleccione</div>
+                    <div class="select-wrapper" >
+                        <div class="select-multiple" data-default="2.1" id="selectMultipleTipos" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleTiposAll" >
@@ -133,7 +134,7 @@
             </div>
         </div>
     </div>
-    <div class="table-responsive" style="height:50vh" ref="tablaDatos">
+    <div class="table-responsive" style="height:60vh" ref="tablaDatos">
     </div>
 <!--     <?php getComponent("paginacion",'buscar');?> -->
 <?php footerAdmin($data); ?>

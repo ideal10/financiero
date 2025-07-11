@@ -1005,6 +1005,26 @@ function showMultipleSelect(element){
     const nextElement = element.nextElementSibling;
     if(nextElement.classList.contains("d-none")){
         nextElement.classList.remove("d-none");
+		const listChildren = Array.from(nextElement.getElementsByTagName("li"));
+		let inputSearch = Array.from(nextElement.getElementsByTagName("input")).filter(function(e){
+			return e.getAttribute("data-type") && e.getAttribute("data-type")=="search";
+		});
+		if(inputSearch.length > 0){
+			inputSearch = inputSearch[0];
+			inputSearch.addEventListener("keyup",function(){
+				const valor = inputSearch.value;
+				listChildren.forEach(function(e){
+					const input = e.children[0].children[0];
+					if(input.value != "all"){
+						if(input.value.includes(valor.toLowerCase())){
+							e.classList.remove("d-none");
+						}else{
+							e.classList.add("d-none");
+						}
+					}
+				});
+			});
+		}
     }else{
         nextElement.classList.add("d-none");
     }
@@ -1013,17 +1033,18 @@ function getCheckMultipleSelect(element,flag){
     const arrCheckBoxes = [];
     const listParent = element.parentElement.parentElement.parentElement;
     const selectHeader = listParent.previousElementSibling;
-    const listChildren = Array.from(listParent.children);
+    const listChildren = Array.from(listParent.getElementsByTagName("li"));
+	
     const checkAll = listChildren[0].children[0].children[0];
     if(flag){
         listChildren.forEach(li => {
-            const checkBox = li.children[0].children[0];
-            if(checkBox.value != "all" && checkAll.checked){
-                checkBox.checked = true;
-                arrCheckBoxes.push(checkBox.value);
-            }else if(checkBox.value != "all" && !checkAll.checked){
-                checkBox.checked = false;
-            }
+			const checkBox = li.children[0].children[0];
+			if(checkBox.value != "all" && checkAll.checked && !li.classList.contains("d-none")){
+				checkBox.checked = true;
+				arrCheckBoxes.push(checkBox.value);
+			}else if(checkBox.value != "all" && !checkAll.checked && !li.classList.contains("d-none")){
+				checkBox.checked = false;
+			}
         });
     }else{
         listChildren.forEach(li => {
@@ -1041,6 +1062,41 @@ function getCheckMultipleSelect(element,flag){
         selectHeader.setAttribute("data-values","");
         selectHeader.innerHTML = "Seleccione";
     }
+}
+function setDefaultCheckMultipleSelect(){
+	setTimeout(function(){
+		const multiSelects = document.querySelectorAll(".select-wrapper");
+		multiSelects.forEach(e => { 
+			const arrCheckBoxes = [];
+			const selectChildren = e.children;
+			const selectHeader = selectChildren[0];
+			const selectList = selectChildren[1];
+			const listChildren = Array.from(selectList.getElementsByTagName("li"));
+			if(selectHeader.getAttribute("data-default")){
+				const arrDefault = selectHeader.getAttribute("data-default").split(",");
+				for (let i = 0; i < listChildren.length; i++) {
+					const li = listChildren[i];
+					const checkBox = li.children[0].children[0];
+					if(arrDefault.length > 0){
+						if(checkBox.value != "all"){
+	
+							const arrValue = checkBox.value.split("-");
+							const code = arrValue[0];
+							if(arrDefault.filter(function(e){return e == code;}).length > 0){
+								checkBox.checked = true
+								arrCheckBoxes.push(checkBox.value);
+							}
+						}
+					}
+				}
+				if(arrCheckBoxes.length > 0 ){
+					const selectedItems = arrCheckBoxes.join();
+					selectHeader.setAttribute("data-values",selectedItems);
+					selectHeader.innerHTML = selectedItems;
+				}
+			}
+		});
+	},200);
 }
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
@@ -1079,13 +1135,14 @@ document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
     dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
-    multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
+    multiSelects.forEach(e => { if(!e.contains(event.target)){e.children[1].classList.add("d-none")} });
 })
 window.addEventListener("load", function(){
-    const vueFlag = typeof Vue !== 'undefined' ? true : false;
+	const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
-        document.querySelector(".cinta").style.display = "none";
+		document.querySelector(".cinta").style.display = "none";
     }
+	setDefaultCheckMultipleSelect();
     setNewStyleFile();
     getNavInfo();
     validCurrentPage();

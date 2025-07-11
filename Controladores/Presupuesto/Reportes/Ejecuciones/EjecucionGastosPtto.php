@@ -57,6 +57,7 @@
             die();
         }
         public function getHtml($arrDatos){
+            $colspan=17;
             $arrSecciones = $arrDatos['datos'];
             $arrFuentes = getFuentesCcpet();
             $html='
@@ -75,16 +76,17 @@
                         <th>Definitivo</th>
                         <th>Disponibilidad</th>
                         <th>Compromisos</th>
-                        <th>% ejecución de presupuesto</th>
+                        <th>% Compromisos en ejecución</th>
                         <th>Obligaciones</th>
                         <th>Pagos</th>
-                        <th>% ejecución de pagos</th>
+                        <th>% Pagos en ejecución</th>
+                        <th>Saldo por disponer</th>
                     </tr>
             ';
             $htmlBody="";
             foreach ($arrSecciones as $seccion) {
                 $dependencias = $seccion['dependencias'];
-                $htmlBody.='<tr class="bg-secondary fw-bold" ><th colspan="16">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</th></tr>';
+                $htmlBody.='<tr class="bg-secondary fw-bold" ><th colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</th></tr>';
                 $htmlBody.='
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
@@ -103,6 +105,7 @@
                         <td class="text-right">'.formatNum($seccion['gastos']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['pagos']).'</td>
                         <td class="text-center">'.$seccion['gastos']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_apropiar']).'</td>
                     </tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
@@ -121,6 +124,7 @@
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['pagos']).'</td>
                         <td class="text-center">'.$seccion['funcionamiento']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_apropiar']).'</td>
                     </tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
@@ -139,10 +143,11 @@
                         <td class="text-right">'.formatNum($seccion['inversion']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['pagos']).'</td>
                         <td class="text-center">'.$seccion['inversion']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['saldo_por_apropiar']).'</td>
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
-                    $htmlBody.='<tr class="bg-secondary fw-bold" ><td colspan="16">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='<tr class="bg-secondary fw-bold" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
                     $htmlBody.='
                         <tr class="fw-bold bg-blue-light">
                             <td class="text-start"></td>
@@ -161,6 +166,7 @@
                             <td class="text-right">'.formatNum($dependencia['gastos']['obligacion']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['pagos']).'</td>
                             <td class="text-center">'.$dependencia['gastos']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_apropiar']).'</td>
                         </tr>
                         <tr class="fw-bold bg-blue-light">
                             <td class="text-start"></td>
@@ -179,6 +185,7 @@
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['obligacion']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['pagos']).'</td>
                             <td class="text-center">'.$dependencia['funcionamiento']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_apropiar']).'</td>
                         </tr>
                         <tr class="fw-bold bg-blue-light">
                             <td class="text-start"></td>
@@ -197,6 +204,7 @@
                             <td class="text-right">'.formatNum($dependencia['inversion']['obligacion']).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['pagos']).'</td>
                             <td class="text-center">'.$dependencia['inversion']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['saldo_por_apropiar']).'</td>
                         </tr>
                     ';
                     $detalles = $dependencia['detalle'];
@@ -242,6 +250,7 @@
                                 <td class="text-right">'.formatNum($detalle['obligacion']).'</td>
                                 <td class="text-right">'.formatNum($detalle['pagos']).'</td>
                                 <td class="text-center">'.$detalle['porcentaje_pagos'].'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo_por_apropiar']).'</td>
                             </tr>
                         ';
                     }
@@ -249,7 +258,7 @@
             }
             $html.='</thead>
                 <tbody>
-                    <tr class="bg-secondary fw-bold" ><th colspan="16">Total general</th></tr>
+                    <tr class="bg-secondary fw-bold" ><th colspan="'.$colspan.'">Total general</th></tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
@@ -267,6 +276,7 @@
                         <td class="text-right">'.formatNum($arrDatos['gastos']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['pagos']).'</td>
                         <td class="text-center">'.$arrDatos['gastos']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_apropiar']).'</td>
                     </tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
@@ -285,6 +295,7 @@
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['pagos']).'</td>
                         <td class="text-center">'.$arrDatos['funcionamiento']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_apropiar']).'</td>
                     </tr>
                     <tr class="fw-bold bg-blue-light">
                         <td class="text-start"></td>
@@ -303,6 +314,7 @@
                         <td class="text-right">'.formatNum($arrDatos['inversion']['obligacion']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['pagos']).'</td>
                         <td class="text-center">'.$arrDatos['inversion']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['saldo_por_apropiar']).'</td>
                     </tr>
                 '.$htmlBody.'
                 </tbody>
@@ -417,13 +429,18 @@
             $arrCuentas = [];
             $arrCuentasInversion = [];
             $arrCuentasFuncionamiento = [];
-            if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
-                $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
-            }
-            if(!in_array("'2.3'",$arrTipos)){
-                $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
-            }
-            if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+            if(!empty($arrTipos)){
+                if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                }
+                if(!in_array("'2.3'",$arrTipos)){
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+                if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+            }else{
                 $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
                 $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
             }
@@ -749,7 +766,6 @@
             $totalObligaciones =$cuenta['obligacion'];
             $totalPagos = $cuenta['pagos'];
             $definitivo = $cuenta['inicial']+$cuenta['adicion']-$cuenta['reduccion']+$cuenta['credito']-$cuenta['contracredito'];
-
             $disponibilidadDefinitivo = $totalDisponibilidad-$totalDisponibilidadLiberados;
             $compromisosDefinitivo = $totalCompromisos-$totalCompromisosLiberados;
 
@@ -763,7 +779,7 @@
             $porcentajePorComprometer = $saldoPorComprometer > 0 ? (round(($compromisosDefinitivo/$saldoPorComprometer),2)*100)."%" : "0%";
             $porcentajeEjecucion = $definitivo > 0 ? (round(($compromisosDefinitivo/$definitivo),2)*100)."%" : "0%";
             $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
-
+            
             $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
             $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos'];
 
@@ -783,7 +799,7 @@
             $cuenta['porcentaje_ejecucion'] = $porcentajeEjecucion;
             $cuenta['total_obligaciones'] = $totalObligaciones;
             $cuenta['saldo_por_obligar'] = $saldoPorObligar;
-            $cuenta['porcentaje_pagos'] = $porcentajeEjecucion;
+            $cuenta['porcentaje_pagos'] = $porcentajePagos;
             $cuenta['saldo'] = $saldo;
             return $cuenta;
         }
