@@ -36,6 +36,20 @@
                 GROUP BY cab.idunidadej,cab.codigo,det.id_fuente,det.indicador_producto,det.vigencia_gasto,det.area";
             }
             $request = $con->select_all($sql);
+            //Cuando el registro tenga ambos valores mayores a  0, se duplica el registro para asignarle el medio de pago correspondiente
+            if($modo=="inversion"){
+                foreach ($request as $det) {
+                    if($det['medio_pago'] == "CSF"  && $det['valorcsf'] > 0 && $det['valorssf'] > 0 ){
+                        $nuevo = $det;
+                        $nuevo['medio_pago'] ="SSF";
+                        array_push($request,$nuevo);
+                    }else if($det['medio_pago'] == "SSF"  && $det['valorcsf'] > 0 && $det['valorssf'] > 0 ){
+                        $nuevo = $det;
+                        $nuevo['medio_pago'] ="CSF";
+                        array_push($request,$nuevo);
+                    }
+                }
+            }
             return $request;
         }
         public function selectAdicion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
@@ -538,5 +552,19 @@
             }
             return $arrBloqueCuentas;
         }
+        public function selectSeccionesPresupuestales(){
+            $arrBases = getBases();
+            $arrDependencias = [];
+            foreach ($arrBases as $base) {
+                $con = connectBase($base['base'], $base['usuario']);
+                $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as seccion FROM pptoseccion_presupuestal WHERE estado='S'";
+                $dependencias = $con->select_all($sql);
+                foreach ($dependencias as $dependencia) {
+                    array_push($arrDependencias,$dependencia);
+                }
+            }
+            return $arrDependencias;
+        }
+        
     }
 ?>

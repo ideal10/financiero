@@ -110,7 +110,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Tipo:</label>
                     <div class="select-wrapper" >
-                        <div class="select-multiple" data-default="2.1" id="selectMultipleTipos" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple" data-default="2.1,2.2,2.3" id="selectMultipleTipos" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleTiposAll" >
