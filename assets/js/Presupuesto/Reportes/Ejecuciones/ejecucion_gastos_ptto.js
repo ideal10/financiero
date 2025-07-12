@@ -14,6 +14,7 @@ var app = new Vue({
             arrDependencias:[],
             arrFuentes:[],
             arrAreas:[],
+            arrExportData:[],
             arrVigencias:[
                 {id:1,nombre:"Vigencia actual"},
                 {id:2,nombre:"Reservas"},
@@ -28,7 +29,7 @@ var app = new Vue({
         this.getDatos()  
     },
     methods: {
-         getDatos:async function(){
+        getDatos:async function(){
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/getDatos");
             const objData = await response.json();
             this.arrDependencias = objData.dependencias;
@@ -84,7 +85,26 @@ var app = new Vue({
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/generar",{method:"POST",body:formData})
             const objData = await response.json()
             this.isLoading = false;
+            this.arrExportData = objData.datos;
             this.$refs.tablaDatos.innerHTML = objData.html;
-        }
+        },
+        exportData:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            urlExport = base_url+"/ModuloPlantilla/excelBuscar";
+            form.action = base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel";
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data",JSON.stringify(this.arrExportData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
 })
