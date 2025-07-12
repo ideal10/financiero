@@ -281,7 +281,11 @@
                     $rowCxp = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxp));
 
                     //cxp nomina
-                    $sqlCxpNomina = "SELECT COALESCE(SUM(HD.valor),0) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND HD.cuenta NOT LIKE '2.3%' AND HD.seccion_presupuestal LIKE '$secPresu' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago' AND HD.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
+                    /* $sqlCxpNomina = "SELECT COALESCE(SUM(HD.valor),0) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND HD.cuenta NOT LIKE '2.3%' AND HD.seccion_presupuestal LIKE '$secPresu' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago' AND HD.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
+                    $rowCxpNomina = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxpNomina)); */
+
+                    //cxp nomina nueva
+                    $sqlCxpNomina = "SELECT COALESCE(SUM(DET.valor),0) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND CAB.estado!='R' AND CAB.estado != 'N' AND DET.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND DET.cuenta NOT LIKE '2.3%' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.medio_pago LIKE '$medioPago' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
                     $rowCxpNomina = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxpNomina));
 
                     //egreso
@@ -744,7 +748,7 @@
                     // cxp nomina
                     $cxpNom = array();
 
-                    $sqlCxpNomina = "SELECT HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor), HD.producto FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND HD.seccion_presupuestal LIKE '$secPresu' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago' AND HD.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, HD.producto ";
+                    $sqlCxpNomina = "SELECT DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.productoservicio FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND CAB.estado!='N' AND CAB.estado != 'R' AND DET.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.medio_pago LIKE '$medioPago' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.productoservicio ";
                     $resCxpNomina = mysqli_query($linkbd, $sqlCxpNomina);
                     while ($rowCxpNomina = mysqli_fetch_row($resCxpNomina)) {
                         
@@ -944,7 +948,10 @@
                             $rowCxp = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxp));
 
                             //cxp nomina
-                            $sqlCxpNomina = "SELECT COALESCE(SUM(HD.valor),0) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND HD.seccion_presupuestal LIKE '$seccionPresupuestal' AND HD.vigencia_gasto LIKE '$vigenciaGasto' AND HD.medio_pago LIKE '$medioDePago' AND HD.fuente LIKE '$fuente'";
+                            /* $sqlCxpNomina = "SELECT COALESCE(SUM(HD.valor),0) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND HD.seccion_presupuestal LIKE '$seccionPresupuestal' AND HD.vigencia_gasto LIKE '$vigenciaGasto' AND HD.medio_pago LIKE '$medioDePago' AND HD.fuente LIKE '$fuente'"; */
+
+                            //CXP nomina nueva
+                            $sqlCxpNomina = "SELECT COALESCE(SUM(DET.valor),0) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND CAB.estado!='N' AND CAB.estado != 'R' AND DET.cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$seccionPresupuestal' AND DET.codigo_vigenciag LIKE '$vigenciaGasto' AND DET.medio_pago LIKE '$medioDePago' AND DET.fuente LIKE '$fuente'";
                             $rowCxpNomina = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxpNomina));
 
                             $datosBase[$i][16] = $rowCxp[0] + $rowCxpNomina[0];
