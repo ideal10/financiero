@@ -418,7 +418,8 @@
                 $arrGeneralDependenciaFuncionamiento = [];
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
-                foreach ($arrDependenciasLoop as &$dependencia) {
+                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['codigo'];});
+                foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
                     $dependencia['funcionamiento'] = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
@@ -435,7 +436,7 @@
                 $base['funcionamiento'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaFuncionamiento,"general");
                 $base['inversion'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaInversion,"general");
                 $base['gastos'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaGastos,"general");
-                $base['dependencias'] = $arrDependenciasLoop;
+                $base['dependencias'] = $arrDependenciasBase;
                 $arrGeneralBaseFuncionamiento[] = $base['funcionamiento'];
                 $arrGeneralBaseInversion[] = $base['inversion'];
                 $arrGeneralBaseGastos[] = $base['gastos'];
