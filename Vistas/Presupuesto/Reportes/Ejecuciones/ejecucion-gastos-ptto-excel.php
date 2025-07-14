@@ -376,6 +376,8 @@
         ->setCellValue("AK$row", $seccion['inversion']['pagos'])
         ->setCellValue("AL$row", $seccion['inversion']['pagos'])
         ->setCellValue("AM$row", $seccion['inversion']['saldo']);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
         $row++;
 
         $dependencias = $seccion['dependencias'];
