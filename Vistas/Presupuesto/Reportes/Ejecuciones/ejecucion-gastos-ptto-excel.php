@@ -384,7 +384,7 @@
         foreach($dependencias as $dependencia){
             $objPHPExcel->setActiveSheetIndex(0)
             ->mergeCells("A$row:AM$row")
-            ->setCellValue("A$row", "Sección: $dependencia[codigo] - $dependencia[nombre]");
+            ->setCellValue("A$row", "Dependencia: $dependencia[codigo] - $dependencia[nombre]");
             $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
             $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
             $row++;
