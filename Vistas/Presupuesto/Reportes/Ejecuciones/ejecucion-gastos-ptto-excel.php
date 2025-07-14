@@ -100,7 +100,7 @@
             )
         ),
     );
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM3")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM4")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
     $objPHPExcel->getActiveSheet()->getStyle('A1:AM1')->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle('A2:AM2')->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle('A3:AM3')->applyFromArray($borders);
@@ -147,7 +147,7 @@
     ->setCellValue("AL$row", $arrData['gastos']['pagos'])
     ->setCellValue("AM$row", $arrData['gastos']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM3")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
     $row = 6;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -191,7 +191,7 @@
     ->setCellValue("AL$row", $arrData['funcionamiento']['pagos'])
     ->setCellValue("AM$row", $arrData['funcionamiento']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM3")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
     $row = 7;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -235,7 +235,7 @@
     ->setCellValue("AL$row", $arrData['inversion']['pagos'])
     ->setCellValue("AM$row", $arrData['inversion']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM3")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
     $row = 8;
     $arrSecciones = $arrData['datos'];
     $arrFuentes = getFuentesCcpet();
@@ -588,13 +588,10 @@
                 ->setCellValue("AL$row", $det['pagos'])
                 ->setCellValue("AM$row", $det['saldo']);
                 $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-                if($det['tipo']=="C"){
-                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('fff');
-                }else{
-                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('eee');
-                }
-                if($resaltar){
+                if($det['tipo']=="C" && $resaltar){
                     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('f8ba00');
+                }else{
+                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('eeeeee');
                 }
                 $row++;
             }
