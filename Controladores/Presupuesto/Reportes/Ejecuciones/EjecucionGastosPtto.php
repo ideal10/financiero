@@ -26,9 +26,10 @@
         }
         public function excel(){
             if(!empty($_SESSION)){
+                $entidad = configBasica();
                 $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
-                $data['modulo'] = "PRESUPUESTO";
-                $data['nombre_archivo'] ="reporte_ejecucion_gastos_".rand()*1000;
+                $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
+                $data['nombre_archivo'] ="reporte_ejecucion_gastos_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
                 $data['data'] = $_POST['data'];
                 $data['objeto'] = $this;
                 $this->view->getView($this,"ejecucion-gastos-ptto-excel",$data);
