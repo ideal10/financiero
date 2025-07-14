@@ -588,8 +588,11 @@
                 ->setCellValue("AL$row", $det['pagos'])
                 ->setCellValue("AM$row", $det['saldo']);
                 $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-                if($det['tipo']=="C" && $resaltar){
-                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('f8ba00');
+                if($det['tipo']=="C"){
+                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('ffffff');
+                    if($resaltar){
+                        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('f8ba00');
+                    }
                 }else{
                     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('eeeeee');
                 }
