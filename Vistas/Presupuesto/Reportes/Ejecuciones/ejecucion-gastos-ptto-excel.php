@@ -539,7 +539,7 @@
                 }else{
                     $nombre = isset($det['tipo_inversion']) ? "$det[tipo_inversion]: $det[nombre]" : $nombre; 
                 }
-                $resaltar = $this->validarPresupuesto(
+                $resaltar = $data['objeto']->validarPresupuesto(
                     $det['definitivo'],
                     $det['total_disponibilidad_definitivo'],
                     $det['total_compromisos_definitivo'],

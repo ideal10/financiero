@@ -30,6 +30,7 @@
                 $data['modulo'] = "PRESUPUESTO";
                 $data['nombre_archivo'] ="reporte_ejecucion_gastos_".rand()*1000;
                 $data['data'] = $_POST['data'];
+                $data['objeto'] = $this;
                 $this->view->getView($this,"ejecucion-gastos-ptto-excel",$data);
             }else{
                 header("location: ".URL);
