@@ -23,17 +23,17 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Secciones:</label>
                     <div class="select-wrapper">
-                        <div class="select-multiple" id="selectMultipleSecciones" data-default="01" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple" id="selectMultipleSecciones" data-default="1" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleSeccionesAll" >
-                                    <input type="checkbox"  value="all" onchange="getCheckMultipleSelect(this,true)" id="multipleSeccionesAll">
+                                    <input type="checkbox"  value="all" @click="filtrar(true,'','all')" onchange="getCheckMultipleSelect(this,true)" id="multipleSeccionesAll">
                                     Todos
                                 </label>
                             </li>
                             <li  v-for="(data,index) in arrSecciones" :key="index">
                                 <label :for="'multipleSeccionCheck'+index" >
-                                    <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" id="'multipleSeccionCheck'+index" :checked="data.is_checked">
+                                    <input type="checkbox"  @click="filtrar(true,data)" onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" id="'multipleSeccionCheck'+index" :checked="data.is_checked">
                                     {{data.codigo+'-'+data.nombre}}
                                 </label>
                             </li>
@@ -43,7 +43,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Dependencias:</label>
                     <div class="select-wrapper">
-                        <div class="select-multiple" id="selectMultipleDependencias" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple" id="selectMultipleDependencias" data-default="1" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleDependenciasAll" >
@@ -67,7 +67,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0">Vigencia del gasto:</label>
                     <div class="select-wrapper" >
-                        <div class="select-multiple" data-default="1" id="selectMultipleVigencias" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple" id="selectMultipleVigencias" data-default="1" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleVigenciasAll" >
@@ -110,7 +110,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Tipo:</label>
                     <div class="select-wrapper" >
-                        <div class="select-multiple" data-default="2.1,2.2,2.3" id="selectMultipleTipos" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple"  @change="filtrar" id="selectMultipleTipos" data-default="1,2,3" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleTiposAll" >
@@ -119,8 +119,8 @@
                                 </label>
                             </li>
                             <li  v-for="(data,index) in arrTipos" :key="index">
-                                <label :for="'multipleTipo'+index" >
-                                    <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleTipo'+index" :checked="data.is_checked">
+                                <label :for="'multipleTipo'+index">
+                                    <input type="checkbox"  @change="filtrar" onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleTipo'+index" :checked="data.is_checked">
                                     {{data.codigo+'-'+data.nombre}}
                                 </label>
                             </li>

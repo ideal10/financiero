@@ -1,3 +1,4 @@
+import { setDefaultCheckMultipleSelect } from "../../../Modulos/selectMultiple.js";
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -12,6 +13,7 @@ var app = new Vue({
             arrSecciones:[],
             arrTipos:[],
             arrDependencias:[],
+            arrDependenciasCopia:[],
             arrFuentes:[],
             arrAreas:[],
             arrExportData:[],
@@ -26,17 +28,23 @@ var app = new Vue({
         }
     },
     mounted() {
-        this.getDatos()  
+        const vueObject = this;
+        Vue.nextTick(async function(){
+            await this.getDatos()  
+            this.filtrar();
+            setDefaultCheckMultipleSelect();
+        }.bind(vueObject));
     },
     methods: {
         getDatos:async function(){
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/getDatos");
             const objData = await response.json();
             this.arrDependencias = objData.dependencias;
+            this.arrDependenciasCopia = objData.dependencias;
             this.arrTipos = objData.tipos;
-            this.arrAreas = objData.areas;
             this.arrFuentes = objData.fuentes;
             this.arrSecciones = objData.secciones;
+            this.arrSecciones[0].is_checked=true;
         },
         generar:async function(){
             const selectMultipleSecciones = document.querySelector("#selectMultipleSecciones")
@@ -44,13 +52,11 @@ var app = new Vue({
             const selectMultipleTipos = document.querySelector("#selectMultipleTipos")
             const selectMultipleVigencias = document.querySelector("#selectMultipleVigencias")
             const selectMultipleFuentes = document.querySelector("#selectMultipleFuentes")
-            const selectMultipleAreas = document.querySelector("#selectMultipleAreas")
             let arrSeccionesOpciones = []
             let arrDependenciasOpciones = []
             let arrTiposOpciones = []
             let arrVigenciasOpciones = []
             let arrFuentesOpciones = []
-            let arrAreasOpciones = [];
             if(selectMultipleSecciones.getAttribute("data-values")){
                 arrSeccionesOpciones = selectMultipleSecciones.getAttribute("data-values").split(",")
                 arrSeccionesOpciones = arrSeccionesOpciones.map(function(e){return `'${e.split("-")[0]}'`})
@@ -77,7 +83,6 @@ var app = new Vue({
             formData.append("tipos",JSON.stringify(arrTiposOpciones))
             formData.append("vigencias",JSON.stringify(arrVigenciasOpciones))
             formData.append("fuentes",JSON.stringify(arrFuentesOpciones))
-            formData.append("areas",JSON.stringify(arrAreasOpciones))
             formData.append("fecha_inicial",this.strFechaInicial)
             formData.append("fecha_final",this.strFechaFinal)
             formData.append("situacion",this.selectSituacion)
@@ -92,7 +97,6 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            urlExport = base_url+"/ModuloPlantilla/excelBuscar";
             form.action = base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel";
             function addField(name,value){
                 const input = document.createElement("input");
@@ -106,5 +110,41 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
+        filtrar:function(flag=false,data = "",tipo=""){
+            const selectMultipleDependencias = document.querySelector("#selectMultipleDependencias");
+            const multipleSeccionesAll = document.querySelector("#multipleSeccionesAll");
+            if(data!=""){
+                let index = this.arrSecciones.findIndex(function(e){return e.codigo == data.codigo});
+                const seccion = this.arrSecciones[index];
+                seccion.is_checked = !seccion.is_checked;
+                this.arrSecciones[index] = seccion;
+            }
+            let arrSecciones = [];
+            if(tipo=="all"){
+                for (let index = 0; index < this.arrSecciones.length; index++) {
+                    this.arrSecciones[index].is_checked = multipleSeccionesAll.checked
+                }
+                arrSecciones = this.arrSecciones;
+            }else{
+                arrSecciones = this.arrSecciones.filter(function(e){return e.is_checked==true});
+            }
+            const valoresDefecto = !flag ? selectMultipleDependencias.getAttribute("data-default").split(",") : [];
+            let arrDependencias =[];
+            arrSecciones.forEach(seccion => {
+                const dependencias = this.arrDependenciasCopia.filter(function(e){ return seccion.codigo == e.codigo || seccion.codigo == e.seccion;});
+                for (let i = 0; i < dependencias.length; i++) {
+                    const dependencia = dependencias[i];
+                    if(valoresDefecto.filter(function(e){return e == i+1}).length > 0){
+                        dependencia.is_checked = true;
+                    }else{
+                        dependencia.is_checked = false;
+                    }
+                    arrDependencias.push(dependencia);
+                }
+            });
+            selectMultipleDependencias.setAttribute("data-values","");
+            selectMultipleDependencias.innerHTML="Seleccione";
+            this.arrDependencias = arrDependencias; 
+        }
     },
 })

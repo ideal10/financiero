@@ -52,6 +52,7 @@
         public function generar(){
             if(!empty($_SESSION)){
                 if($_POST){
+                    
                     $arrSecciones = json_decode($_POST['secciones'],true);
                     $arrFuentes = json_decode($_POST['fuentes'],true);
                     $arrDependencias = json_decode($_POST['dependencias'],true);
@@ -418,7 +419,7 @@
                 $arrGeneralDependenciaFuncionamiento = [];
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
-                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['codigo'];});
+                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['codigo'] || $base['codigo'] == $e['seccion'];});
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);

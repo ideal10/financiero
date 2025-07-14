@@ -6,9 +6,9 @@
         <script src="<?=URL?>/Librerias/vue/vue.min.js"></script>
         <script src="<?=media()."/js/funciones_generales.js?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php if(count(explode("/",$data['js'])) > 0) {?>
-        <script src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
+        <script type="module" src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php } else{?>
-        <script src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
+        <script type="module" src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php }?>
     </footer>
 	</body>

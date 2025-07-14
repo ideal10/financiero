@@ -1063,41 +1063,6 @@ function getCheckMultipleSelect(element,flag){
         selectHeader.innerHTML = "Seleccione";
     }
 }
-function setDefaultCheckMultipleSelect(){
-	setTimeout(function(){
-		const multiSelects = document.querySelectorAll(".select-wrapper");
-		multiSelects.forEach(e => { 
-			const arrCheckBoxes = [];
-			const selectChildren = e.children;
-			const selectHeader = selectChildren[0];
-			const selectList = selectChildren[1];
-			const listChildren = Array.from(selectList.getElementsByTagName("li"));
-			if(selectHeader.getAttribute("data-default")){
-				const arrDefault = selectHeader.getAttribute("data-default").split(",");
-				for (let i = 0; i < listChildren.length; i++) {
-					const li = listChildren[i];
-					const checkBox = li.children[0].children[0];
-					if(arrDefault.length > 0){
-						if(checkBox.value != "all"){
-	
-							const arrValue = checkBox.value.split("-");
-							const code = arrValue[0];
-							if(arrDefault.filter(function(e){return e == code;}).length > 0){
-								checkBox.checked = true
-								arrCheckBoxes.push(checkBox.value);
-							}
-						}
-					}
-				}
-				if(arrCheckBoxes.length > 0 ){
-					const selectedItems = arrCheckBoxes.join();
-					selectHeader.setAttribute("data-values",selectedItems);
-					selectHeader.innerHTML = selectedItems;
-				}
-			}
-		});
-	},200);
-}
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
         const shortcut = document.querySelector("#strShortcut").value;
@@ -1135,14 +1100,14 @@ document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
     dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
-    multiSelects.forEach(e => { if(!e.contains(event.target)){e.children[1].classList.add("d-none")} });
+    multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
 	const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
 		document.querySelector(".cinta").style.display = "none";
     }
-	setDefaultCheckMultipleSelect();
+	//setDefaultCheckMultipleSelect();
     setNewStyleFile();
     getNavInfo();
     validCurrentPage();
