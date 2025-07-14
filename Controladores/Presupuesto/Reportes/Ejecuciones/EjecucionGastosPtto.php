@@ -259,6 +259,7 @@
                             $detalle['pagos'],
                             $detalle['saldo_por_apropiar']
                         );
+                        if($resaltar){$resaltar = 'bg-warning fw-bold';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
@@ -450,19 +451,19 @@
             ];
         }
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
-            $clase = "";
+            $flag=false;
             if($definitivo < 0){
-                $clase = " bg-warning fw-bold";
+                $flag = true;
             }else if($saldo < 0 ){
-                $clase = " bg-warning fw-bold";
+                $flag = true;
             }else if($compromiso > $disponibilidad){
-                $clase = " bg-warning fw-bold";
+                $flag = true;
             }else if($obligacion > $compromiso){
-                $clase = " bg-warning fw-bold";
+                $flag = true;
             }else if($egreso > $obligacion){
-                $clase = " bg-warning fw-bold";
+                $flag = true;
             }
-            return $clase;
+            return $flag;
         }
         public function filtrarCuentas($con,$arrFiltros){
             $arrTipos = $arrFiltros['tipos'];
