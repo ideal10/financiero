@@ -198,8 +198,6 @@
                 $numRegistros = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
 
                 if ($numRegistros["valor"] == 0) {
-                    $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
-            
                     if ($medioPago == "caja") {
                         $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
                         $resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
@@ -289,6 +287,8 @@
                         $consumo[$i] = $consumo[$i] - $subConsumo[$i];
                     }
             
+                    $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
+
                     $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado, descuento_intereses) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', '$medioPago', '$cuentaDebito', '$concepto', $valorPago, '$usuario', 'ACTIVO', '$porcentajeDescuento')";
                     mysqli_query($linkbd, $sqlRecaudoFactura);
             
