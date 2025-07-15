@@ -366,6 +366,7 @@
                 $fechaComoEntero = strtotime($fecha);
                 $vigencia = date("Y", $fechaComoEntero);
                 $porcentajeDesc = $recaudo["descuento_interses"];
+                $numeroFactura = $recaudo['numero_factura'];
 
                 $sql_bloqueo = "SELECT count(*) as valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$recaudo[fecha_recuado]'  AND dom.valor_inicial =  '$_SESSION[cedulausu]'";
                 $request = $this->select($sql_bloqueo);
@@ -373,6 +374,20 @@
                 if ($request >= 1) {
                     $delete_cont = "DELETE FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
                     $this->delete($delete_cont);
+
+                    $delete_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
+                    $this->delete($delete_cab);
+
+                    $sqlCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
+                    $valuesCabecera = [
+                        $consecutivo, 
+                        $tipoComprobante, 
+                        "$fecha",
+                        "Pago completo de la factura $numeroFactura",
+                        "1"
+                    ];
+
+                    $this->insert($sqlCabecera, $valuesCabecera);
 
                     $facturas = $cargoFijo = $consumo = $subCargoFijo = $subConsumo = $contribucion = $acuerdoPago = $saldoInicial = $interesMoratorio = $desincentivo = [];
 
