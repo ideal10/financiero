@@ -110,7 +110,7 @@
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Tipo:</label>
                     <div class="select-wrapper" >
-                        <div class="select-multiple"  @change="filtrar" id="selectMultipleTipos" data-default="1,2,3" onclick="showMultipleSelect(this)"> Seleccione</div>
+                        <div class="select-multiple"  id="selectMultipleTipos" data-default="1,2,3" onclick="showMultipleSelect(this)"> Seleccione</div>
                         <ul class="select-multiple-content d-none">
                             <li >
                                 <label for="multipleTiposAll" >
@@ -120,7 +120,7 @@
                             </li>
                             <li  v-for="(data,index) in arrTipos" :key="index">
                                 <label :for="'multipleTipo'+index">
-                                    <input type="checkbox"  @change="filtrar" onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleTipo'+index" :checked="data.is_checked">
+                                    <input type="checkbox"  onchange="getCheckMultipleSelect(this)" :value="data.codigo+'-'+data.nombre" :id="'multipleTipo'+index" :checked="data.is_checked">
                                     {{data.codigo+'-'+data.nombre}}
                                 </label>
                             </li>
