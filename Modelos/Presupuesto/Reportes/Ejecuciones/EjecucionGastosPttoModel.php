@@ -79,7 +79,7 @@
                 FROM ccpet_adiciones det 
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
-                $strDependencia $strVigenciaOtro $strFuente $strSituacion $strArea
+                $strDependencia $strVigencia $strFuente $strSituacion $strArea
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area";
             }
             $request = $con->select_all($sql);
@@ -113,7 +113,7 @@
                 FROM ccpet_reducciones det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
-                $strDependencia $strVigenciaOtro $strFuente $strSituacion $strArea
+                $strDependencia $strVigencia $strFuente $strSituacion $strArea
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area";
             }
             $request = $con->select_all($sql);
@@ -131,7 +131,7 @@
                 FROM ccpet_traslados det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND det.tipo = '$tipo'
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
-                $strDependencia $strVigenciaOtro $strFuente $strSituacion $strArea $strTipo
+                $strDependencia $strVigencia $strFuente $strSituacion $strArea $strTipo
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
             }else{
@@ -147,7 +147,7 @@
                 FROM ccpet_traslados det
                 WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND det.tipo = '$tipo'
                 AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
-                $strDependencia $strVigenciaOtro $strFuente $strSituacion $strArea
+                $strDependencia $strVigencia $strFuente $strSituacion $strArea
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area";
             }
             $request = $con->select_all($sql);
