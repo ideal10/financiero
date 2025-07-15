@@ -806,15 +806,16 @@
             return $arrCuentasUsadas;
         }
         public function setTotalyPorcentajes($cuenta){
-            $totalDisponibilidad = $cuenta['disponibilidad'];
-            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados'];
+            $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
+            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
 
-            $totalCompromisos = $cuenta['compromisos'];
-            $totalCompromisosLiberados = $cuenta['compromisos_liberados'];
+            $totalCompromisos = $cuenta['compromisos']+$cuenta['compromisos_anterior'];
+            $totalCompromisosLiberados = $cuenta['compromisos_liberados']+$cuenta['compromisos_liberados_anterior'];
 
             $totalObligaciones =$cuenta['obligacion'];
             $totalPagos = $cuenta['pagos'];
             $definitivo = $cuenta['inicial']+$cuenta['adicion']-$cuenta['reduccion']+$cuenta['credito']-$cuenta['contracredito'];
+            
             $disponibilidadDefinitivo = $totalDisponibilidad-$totalDisponibilidadLiberados;
             $compromisosDefinitivo = $totalCompromisos-$totalCompromisosLiberados;
 
