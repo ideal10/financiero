@@ -403,7 +403,11 @@
         public function selectCuentas($con,$arrFiltros,$modo){
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $strFechaFinal = $arrFiltros['fecha_final'];
-            $strFechaFinalAnterior = $arrFiltros['fecha_final_anterior'];
+            $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaFinal);
+            $fechaAnterior->modify("-1 day");
+            $strFechaInicialAnterior = date('Y-01-01');
+            $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
+
             $intVigenciaInicial = $arrFiltros['vigencia_inicial'];
             $intVigenciaFinal = $arrFiltros['vigencia_final'];
             $arrTipos = $arrFiltros['tipos'];
@@ -454,18 +458,18 @@
             $arrEgresos = $this->selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
             $arrEgresosNomina = $this->selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipoOtro,$modo);
 
-            $arrAdicionAnterior = $this->selectAdicion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
-            $arrReduccionAnterior = $this->selectReduccion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
-            $arrCreditoAnterior = $this->selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"C");
-            $arrContracreditoAnterior = $this->selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"R");
-            $arrDisponibilidadAnterior = $this->selectDisponibilidad($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"201");
-            $arrDisponibilidadLiberadosAnterior = $this->selectDisponibilidad($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
-            $arrCompromisosAnterior = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"201");
-            $arrCompromisosLiberadosAnterior = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
-            $arrNominaNuevaAnterior = $this->selectNominaNueva($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
-            $arrOrdenPagosAnterior = $this->selectOrdenPago($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
-            $arrEgresosAnterior = $this->selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
-            $arrEgresosNominaAnterior = $this->selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinalAnterior,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipoOtro,$modo);
+            $arrAdicionAnterior = $this->selectAdicion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
+            $arrReduccionAnterior = $this->selectReduccion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
+            $arrCreditoAnterior = $this->selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"C");
+            $arrContracreditoAnterior = $this->selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"R");
+            $arrDisponibilidadAnterior = $this->selectDisponibilidad($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"201");
+            $arrDisponibilidadLiberadosAnterior = $this->selectDisponibilidad($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
+            $arrCompromisosAnterior = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"201");
+            $arrCompromisosLiberadosAnterior = $this->selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo,"4");
+            $arrNominaNuevaAnterior = $this->selectNominaNueva($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipo,$modo);
+            $arrOrdenPagosAnterior = $this->selectOrdenPago($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
+            $arrEgresosAnterior = $this->selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigenciaOtro,$strFuente,$strSituacion,$strArea,$strTipoOtro,$modo);
+            $arrEgresosNominaAnterior = $this->selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicialAnterior,$strFechaFinalAnterior,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipoOtro,$modo);
 
             $arrObligacionesCuentas = [];
             $arrEgresosCuentas = [];

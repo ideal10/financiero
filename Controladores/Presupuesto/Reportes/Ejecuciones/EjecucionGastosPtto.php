@@ -79,11 +79,10 @@
             $html='
             <table class="table fw-normal">
                 <thead>
-                    <tr class="text-center bg-blue-water fw-bold">
+                    <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>
                         <th>Fuente</th>
-                        <th>Situación</th>
                         <th>Inicial</th>
                         <th>Adición</th>
                         <th>Reducción</th>
@@ -103,12 +102,11 @@
             $htmlBody="";
             foreach ($arrSecciones as $seccion) {
                 $dependencias = $seccion['dependencias'];
-                $htmlBody.='<tr class="bg-secondary fw-bold" ><th colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</th></tr>';
+                $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
                 $htmlBody.='
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['gastos']['inicial']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['adicion']).'</td>
@@ -125,10 +123,9 @@
                         <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_apropiar']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_comprometer']).'</td>
                     </tr>
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['inicial']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['adicion']).'</td>
@@ -145,10 +142,9 @@
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_apropiar']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_comprometer']).'</td>
                     </tr>
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos inversión</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['inversion']['inicial']).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['adicion']).'</td>
@@ -167,12 +163,11 @@
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
-                    $htmlBody.='<tr class="bg-secondary fw-bold" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
                     $htmlBody.='
-                        <tr class="fw-bold bg-blue-light">
+                        <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos</td>
-                            <td></td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['inicial']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['adicion']).'</td>
@@ -189,10 +184,9 @@
                             <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_apropiar']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_comprometer']).'</td>
                         </tr>
-                        <tr class="fw-bold bg-blue-light">
+                        <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos funcionamiento</td>
-                            <td></td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['inicial']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['adicion']).'</td>
@@ -209,10 +203,9 @@
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_apropiar']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_comprometer']).'</td>
                         </tr>
-                        <tr class="fw-bold bg-blue-light">
+                        <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos inversión</td>
-                            <td></td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['inicial']).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['adicion']).'</td>
@@ -232,7 +225,7 @@
                     ';
                     $detalles = $dependencia['detalle'];
                     foreach ($detalles as $detalle) {
-                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray fw-bold";
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
                         $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
@@ -261,13 +254,12 @@
                             $detalle['pagos'],
                             $detalle['saldo_por_apropiar']
                         );
-                        if($resaltar){$resaltar = 'bg-warning fw-bold';}
+                        if($resaltar){$resaltar = 'bg-warning';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
                                 <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
                                 <td>'.$fuente.'</td>
-                                <td>'.$detalle['medio_pago'].'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial']).'</td>
                                 <td class="text-right">'.formatNum($detalle['adicion']).'</td>
                                 <td class="text-right">'.formatNum($detalle['reduccion']).'</td>
@@ -289,11 +281,10 @@
             }
             $html.='</thead>
                 <tbody>
-                    <tr class="bg-secondary fw-bold" ><th colspan="'.$colspan.'">Total general</th></tr>
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-secondary" ><td colspan="'.$colspan.'">Total general</td></tr>
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['inicial']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['adicion']).'</td>
@@ -310,10 +301,9 @@
                         <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_apropiar']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_comprometer']).'</td>
                     </tr>
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['inicial']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['adicion']).'</td>
@@ -330,10 +320,9 @@
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_apropiar']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_comprometer']).'</td>
                     </tr>
-                    <tr class="fw-bold bg-blue-light">
+                    <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos inversión</td>
-                        <td></td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['inicial']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['adicion']).'</td>
@@ -390,13 +379,9 @@
             /*
              * Condiciones de búsqueda
              */
-            $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaFinal);
-            $fechaAnterior->modify("-1 month -1 day");
-            $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
             $intVigenciaInicial = explode("-",$strFechaInicial)[0];
             $intVigenciaFinal = explode("-",$strFechaFinal)[0];
             $arrFiltros = [
-                "fecha_final_anterior"=>$strFechaFinalAnterior,
                 "fecha_inicial"=>$strFechaInicial,
                 "fecha_final"=>$strFechaFinal,
                 "fecha_inicial_formato"=>date_format(date_create($strFechaInicial),"d/m/Y"),
