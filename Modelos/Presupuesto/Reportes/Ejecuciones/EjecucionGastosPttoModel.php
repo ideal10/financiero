@@ -403,11 +403,10 @@
         public function selectCuentas($con,$arrFiltros,$modo){
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $strFechaFinal = $arrFiltros['fecha_final'];
-            $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaFinal);
+            $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaInicial);
             $fechaAnterior->modify("-1 day");
             $strFechaInicialAnterior = date('Y-01-01');
             $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
-
             $intVigenciaInicial = $arrFiltros['vigencia_inicial'];
             $intVigenciaFinal = $arrFiltros['vigencia_final'];
             $arrTipos = $arrFiltros['tipos'];
