@@ -131,7 +131,7 @@ var app = new Vue({
             const valoresDefecto = !flag ? selectMultipleDependencias.getAttribute("data-default").split(",") : [];
             let arrDependencias =[];
             arrSecciones.forEach(seccion => {
-                const dependencias = this.arrDependenciasCopia.filter(function(e){ return seccion.codigo == e.codigo || seccion.codigo == e.seccion;});
+                const dependencias = this.arrDependenciasCopia.filter(function(e){ return seccion.codigo == e.unidad;});
                 for (let i = 0; i < dependencias.length; i++) {
                     const dependencia = dependencias[i];
                     if(valoresDefecto.filter(function(e){return e == i+1}).length > 0){

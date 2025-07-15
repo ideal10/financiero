@@ -563,6 +563,7 @@
                 $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as seccion FROM pptoseccion_presupuestal WHERE estado='S'";
                 $dependencias = $con->select_all($sql);
                 foreach ($dependencias as $dependencia) {
+                    $dependencia['unidad'] = $base['codigo']; 
                     array_push($arrDependencias,$dependencia);
                 }
             }
