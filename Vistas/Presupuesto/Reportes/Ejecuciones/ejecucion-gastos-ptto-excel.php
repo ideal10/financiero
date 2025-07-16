@@ -5,7 +5,7 @@
     $arrData = json_decode($_POST['data'],true);
 
     $objPHPExcel = new PHPExcel();
-    $objPHPExcel->getActiveSheet()->getStyle('A:AM')->applyFromArray(
+    $objPHPExcel->getActiveSheet()->getStyle('A:AN')->applyFromArray(
         array(
             'alignment' => array(
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
@@ -22,9 +22,9 @@
         ->setKeywords("usuarios phpexcel")
         ->setCategory("reportes");
     $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:AM1')
-        ->mergeCells('A2:AM2')
-        ->mergeCells('A4:AM4')
+        ->mergeCells('A1:AN1')
+        ->mergeCells('A2:AN2')
+        ->mergeCells('A4:AN4')
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo)
         ->setCellValue('A4', "Total general");
@@ -63,11 +63,12 @@
         ->setCellValue('AF3', 'Saldo por comprometer')
         ->setCellValue('AG3', 'Obligaciones anteriores')
         ->setCellValue('AH3', 'Obligaciones actuales')
-        ->setCellValue('AI3', 'Saldo compromisos por obligar')
-        ->setCellValue('AJ3', 'Pagos anteriores')
-        ->setCellValue('AK3', 'Pagos actuales')
-        ->setCellValue('AL3', 'Pagos totales')
-        ->setCellValue('AM3', 'Saldo obligaciones');
+        ->setCellValue('AI3', 'Obligaciones totales')
+        ->setCellValue('AJ3', 'Saldo compromisos por obligar')
+        ->setCellValue('AK3', 'Pagos anteriores')
+        ->setCellValue('AL3', 'Pagos actuales')
+        ->setCellValue('AM3', 'Pagos totales')
+        ->setCellValue('AN3', 'Saldo obligaciones');
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -87,7 +88,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A3:AM3")
+        -> getStyle ("A3:AN3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -100,11 +101,11 @@
             )
         ),
     );
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AM4")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
-    $objPHPExcel->getActiveSheet()->getStyle('A1:AM1')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A2:AM2')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A3:AM3')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle("A3:AM3")->getFont()->setBold(true);
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A4:AN4")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+    $objPHPExcel->getActiveSheet()->getStyle('A1:AN1')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:AN2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A3:AN3')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle("A3:AN3")->getFont()->setBold(true);
     $row = 5;
     $objPHPExcel->setActiveSheetIndex(0)
     ->setCellValue("A$row", '')
@@ -141,13 +142,14 @@
     ->setCellValue("AF$row", $arrData['gastos']['saldo_por_comprometer'])
     ->setCellValue("AG$row", $arrData['gastos']['obligacion_anterior'])
     ->setCellValue("AH$row", $arrData['gastos']['obligacion'])
-    ->setCellValue("AI$row", $arrData['gastos']['saldo_por_obligar'])
-    ->setCellValue("AJ$row", $arrData['gastos']['pagos_anterior'])
-    ->setCellValue("AK$row", $arrData['gastos']['pagos'])
+    ->setCellValue("AI$row", $arrData['gastos']['total_obligaciones'])
+    ->setCellValue("AJ$row", $arrData['gastos']['saldo_por_obligar'])
+    ->setCellValue("AK$row", $arrData['gastos']['pagos_anterior'])
     ->setCellValue("AL$row", $arrData['gastos']['pagos'])
-    ->setCellValue("AM$row", $arrData['gastos']['saldo']);
-    $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    ->setCellValue("AM$row", $arrData['gastos']['pagos'])
+    ->setCellValue("AN$row", $arrData['gastos']['saldo']);
+    $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
     $row = 6;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -185,13 +187,14 @@
     ->setCellValue("AF$row", $arrData['funcionamiento']['saldo_por_comprometer'])
     ->setCellValue("AG$row", $arrData['funcionamiento']['obligacion_anterior'])
     ->setCellValue("AH$row", $arrData['funcionamiento']['obligacion'])
-    ->setCellValue("AI$row", $arrData['funcionamiento']['saldo_por_obligar'])
-    ->setCellValue("AJ$row", $arrData['funcionamiento']['pagos_anterior'])
-    ->setCellValue("AK$row", $arrData['funcionamiento']['pagos'])
+    ->setCellValue("AI$row", $arrData['funcionamiento']['total_obligaciones'])
+    ->setCellValue("AJ$row", $arrData['funcionamiento']['saldo_por_obligar'])
+    ->setCellValue("AK$row", $arrData['funcionamiento']['pagos_anterior'])
     ->setCellValue("AL$row", $arrData['funcionamiento']['pagos'])
-    ->setCellValue("AM$row", $arrData['funcionamiento']['saldo']);
-    $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    ->setCellValue("AM$row", $arrData['funcionamiento']['pagos'])
+    ->setCellValue("AN$row", $arrData['funcionamiento']['saldo']);
+    $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
     $row = 7;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -229,23 +232,24 @@
     ->setCellValue("AF$row", $arrData['inversion']['saldo_por_comprometer'])
     ->setCellValue("AG$row", $arrData['inversion']['obligacion_anterior'])
     ->setCellValue("AH$row", $arrData['inversion']['obligacion'])
-    ->setCellValue("AI$row", $arrData['inversion']['saldo_por_obligar'])
-    ->setCellValue("AJ$row", $arrData['inversion']['pagos_anterior'])
-    ->setCellValue("AK$row", $arrData['inversion']['pagos'])
+    ->setCellValue("AI$row", $arrData['inversion']['total_obligaciones'])
+    ->setCellValue("AJ$row", $arrData['inversion']['saldo_por_obligar'])
+    ->setCellValue("AK$row", $arrData['inversion']['pagos_anterior'])
     ->setCellValue("AL$row", $arrData['inversion']['pagos'])
-    ->setCellValue("AM$row", $arrData['inversion']['saldo']);
-    $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    ->setCellValue("AM$row", $arrData['inversion']['pagos'])
+    ->setCellValue("AN$row", $arrData['inversion']['saldo']);
+    $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
     $row = 8;
     $arrSecciones = $arrData['datos'];
     $arrFuentes = getFuentesCcpet();
     foreach ($arrSecciones as $seccion) {
 
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells("A$row:AM$row")
+        ->mergeCells("A$row:AN$row")
         ->setCellValue("A$row", "Sección: $seccion[codigo] - $seccion[nombre]");
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $row++;
 
         $objPHPExcel->setActiveSheetIndex(0)
@@ -283,13 +287,14 @@
         ->setCellValue("AF$row", $seccion['gastos']['saldo_por_comprometer'])
         ->setCellValue("AG$row", $seccion['gastos']['obligacion_anterior'])
         ->setCellValue("AH$row", $seccion['gastos']['obligacion'])
-        ->setCellValue("AI$row", $seccion['gastos']['saldo_por_obligar'])
-        ->setCellValue("AJ$row", $seccion['gastos']['pagos_anterior'])
-        ->setCellValue("AK$row", $seccion['gastos']['pagos'])
+        ->setCellValue("AI$row", $seccion['gastos']['total_obligaciones'])
+        ->setCellValue("AJ$row", $seccion['gastos']['saldo_por_obligar'])
+        ->setCellValue("AK$row", $seccion['gastos']['pagos_anterior'])
         ->setCellValue("AL$row", $seccion['gastos']['pagos'])
-        ->setCellValue("AM$row", $seccion['gastos']['saldo']);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        ->setCellValue("AM$row", $seccion['gastos']['pagos'])
+        ->setCellValue("AN$row", $seccion['gastos']['saldo']);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
         $row++;
         $objPHPExcel->setActiveSheetIndex(0)
@@ -327,13 +332,14 @@
         ->setCellValue("AF$row", $seccion['funcionamiento']['saldo_por_comprometer'])
         ->setCellValue("AG$row", $seccion['funcionamiento']['obligacion_anterior'])
         ->setCellValue("AH$row", $seccion['funcionamiento']['obligacion'])
-        ->setCellValue("AI$row", $seccion['funcionamiento']['saldo_por_obligar'])
-        ->setCellValue("AJ$row", $seccion['funcionamiento']['pagos_anterior'])
-        ->setCellValue("AK$row", $seccion['funcionamiento']['pagos'])
+        ->setCellValue("AI$row", $seccion['funcionamiento']['total_obligaciones'])
+        ->setCellValue("AJ$row", $seccion['funcionamiento']['saldo_por_obligar'])
+        ->setCellValue("AK$row", $seccion['funcionamiento']['pagos_anterior'])
         ->setCellValue("AL$row", $seccion['funcionamiento']['pagos'])
-        ->setCellValue("AM$row", $seccion['funcionamiento']['saldo']);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        ->setCellValue("AM$row", $seccion['funcionamiento']['pagos'])
+        ->setCellValue("AN$row", $seccion['funcionamiento']['saldo']);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
 
         $row++;
         $objPHPExcel->setActiveSheetIndex(0)
@@ -371,22 +377,23 @@
         ->setCellValue("AF$row", $seccion['inversion']['saldo_por_comprometer'])
         ->setCellValue("AG$row", $seccion['inversion']['obligacion_anterior'])
         ->setCellValue("AH$row", $seccion['inversion']['obligacion'])
-        ->setCellValue("AI$row", $seccion['inversion']['saldo_por_obligar'])
-        ->setCellValue("AJ$row", $seccion['inversion']['pagos_anterior'])
-        ->setCellValue("AK$row", $seccion['inversion']['pagos'])
+        ->setCellValue("AI$row", $seccion['inversion']['total_obligaciones'])
+        ->setCellValue("AJ$row", $seccion['inversion']['saldo_por_obligar'])
+        ->setCellValue("AK$row", $seccion['inversion']['pagos_anterior'])
         ->setCellValue("AL$row", $seccion['inversion']['pagos'])
-        ->setCellValue("AM$row", $seccion['inversion']['saldo']);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        ->setCellValue("AM$row", $seccion['inversion']['pagos'])
+        ->setCellValue("AN$row", $seccion['inversion']['saldo']);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
         $row++;
 
         $dependencias = $seccion['dependencias'];
         foreach($dependencias as $dependencia){
             $objPHPExcel->setActiveSheetIndex(0)
-            ->mergeCells("A$row:AM$row")
+            ->mergeCells("A$row:AN$row")
             ->setCellValue("A$row", "Dependencia: $dependencia[codigo] - $dependencia[nombre]");
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
             $row++;
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -424,13 +431,14 @@
             ->setCellValue("AF$row", $dependencia['gastos']['saldo_por_comprometer'])
             ->setCellValue("AG$row", $dependencia['gastos']['obligacion_anterior'])
             ->setCellValue("AH$row", $dependencia['gastos']['obligacion'])
-            ->setCellValue("AI$row", $dependencia['gastos']['saldo_por_obligar'])
-            ->setCellValue("AJ$row", $dependencia['gastos']['pagos_anterior'])
-            ->setCellValue("AK$row", $dependencia['gastos']['pagos'])
+            ->setCellValue("AI$row", $dependencia['gastos']['total_obligaciones'])
+            ->setCellValue("AJ$row", $dependencia['gastos']['saldo_por_obligar'])
+            ->setCellValue("AK$row", $dependencia['gastos']['pagos_anterior'])
             ->setCellValue("AL$row", $dependencia['gastos']['pagos'])
-            ->setCellValue("AM$row", $dependencia['gastos']['saldo']);
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            ->setCellValue("AM$row", $dependencia['gastos']['pagos'])
+            ->setCellValue("AN$row", $dependencia['gastos']['saldo']);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
             $row++;
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -468,13 +476,14 @@
             ->setCellValue("AF$row", $dependencia['funcionamiento']['saldo_por_comprometer'])
             ->setCellValue("AG$row", $dependencia['funcionamiento']['obligacion_anterior'])
             ->setCellValue("AH$row", $dependencia['funcionamiento']['obligacion'])
-            ->setCellValue("AI$row", $dependencia['funcionamiento']['saldo_por_obligar'])
-            ->setCellValue("AJ$row", $dependencia['funcionamiento']['pagos_anterior'])
-            ->setCellValue("AK$row", $dependencia['funcionamiento']['pagos'])
+            ->setCellValue("AI$row", $dependencia['funcionamiento']['total_obligaciones'])
+            ->setCellValue("AJ$row", $dependencia['funcionamiento']['saldo_por_obligar'])
+            ->setCellValue("AK$row", $dependencia['funcionamiento']['pagos_anterior'])
             ->setCellValue("AL$row", $dependencia['funcionamiento']['pagos'])
-            ->setCellValue("AM$row", $dependencia['funcionamiento']['saldo']);
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            ->setCellValue("AM$row", $dependencia['funcionamiento']['pagos'])
+            ->setCellValue("AN$row", $dependencia['funcionamiento']['saldo']);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
             $row++;
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -512,13 +521,14 @@
             ->setCellValue("AF$row", $dependencia['inversion']['saldo_por_comprometer'])
             ->setCellValue("AG$row", $dependencia['inversion']['obligacion_anterior'])
             ->setCellValue("AH$row", $dependencia['inversion']['obligacion'])
-            ->setCellValue("AI$row", $dependencia['inversion']['saldo_por_obligar'])
-            ->setCellValue("AJ$row", $dependencia['inversion']['pagos_anterior'])
-            ->setCellValue("AK$row", $dependencia['inversion']['pagos'])
+            ->setCellValue("AI$row", $dependencia['inversion']['total_obligaciones'])
+            ->setCellValue("AJ$row", $dependencia['inversion']['saldo_por_obligar'])
+            ->setCellValue("AK$row", $dependencia['inversion']['pagos_anterior'])
             ->setCellValue("AL$row", $dependencia['inversion']['pagos'])
-            ->setCellValue("AM$row", $dependencia['inversion']['saldo']);
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
-            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            ->setCellValue("AM$row", $dependencia['inversion']['pagos'])
+            ->setCellValue("AN$row", $dependencia['inversion']['saldo']);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
+            $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
             $row++;
             
             $detalle = $dependencia['detalle'];
@@ -584,19 +594,20 @@
                 ->setCellValue("AF$row", $det['saldo_por_comprometer'])
                 ->setCellValue("AG$row", $det['obligacion_anterior'])
                 ->setCellValue("AH$row", $det['obligacion'])
-                ->setCellValue("AI$row", $det['saldo_por_obligar'])
-                ->setCellValue("AJ$row", $det['pagos_anterior'])
-                ->setCellValue("AK$row", $det['pagos'])
+                ->setCellValue("AI$row", $det['total_obligaciones'])
+                ->setCellValue("AJ$row", $det['saldo_por_obligar'])
+                ->setCellValue("AK$row", $det['pagos_anterior'])
                 ->setCellValue("AL$row", $det['pagos'])
-                ->setCellValue("AM$row", $det['saldo']);
-                $objPHPExcel->getActiveSheet()->getStyle("A$row:AM$row")->applyFromArray($borders);
+                ->setCellValue("AM$row", $det['pagos'])
+                ->setCellValue("AN$row", $det['saldo']);
+                $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
                 if($det['tipo']=="C"){
-                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('ffffff');
+                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('ffffff');
                     if($resaltar){
-                        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('f8ba00');
+                        $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('f8ba00');
                     }
                 }else{
-                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AM$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('eeeeee');
+                    $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('eeeeee');
                 }
                 $row++;
             }
@@ -642,6 +653,7 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('AK')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('AL')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('AM')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AN')->setAutoSize(true);
     //----Guardar documento----
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strNombreArchivo.'.xlsx"');

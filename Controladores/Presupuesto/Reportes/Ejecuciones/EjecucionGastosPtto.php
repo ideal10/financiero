@@ -109,10 +109,10 @@
                         <td class="text-start">Total gastos</td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['gastos']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($seccion['gastos']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['gastos']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['gastos']['credito']).'</td>
-                        <td class="text-right">'.formatNum($seccion['gastos']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['total_compromisos_definitivo']).'</td>
@@ -128,10 +128,10 @@
                         <td class="text-start">Total gastos funcionamiento</td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($seccion['funcionamiento']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['funcionamiento']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['funcionamiento']['credito']).'</td>
-                        <td class="text-right">'.formatNum($seccion['funcionamiento']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['total_compromisos_definitivo']).'</td>
@@ -147,10 +147,10 @@
                         <td class="text-start">Total gastos inversión</td>
                         <td></td>
                         <td class="text-right">'.formatNum($seccion['inversion']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($seccion['inversion']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['inversion']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['inversion']['credito']).'</td>
-                        <td class="text-right">'.formatNum($seccion['inversion']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['total_compromisos_definitivo']).'</td>
@@ -170,10 +170,10 @@
                             <td class="text-start">Total gastos</td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['inicial']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['gastos']['adicion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['gastos']['reduccion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['gastos']['credito']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['gastos']['contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_contracredito']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['total_disponibilidad_definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['total_compromisos_definitivo']).'</td>
@@ -189,10 +189,10 @@
                             <td class="text-start">Total gastos funcionamiento</td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['inicial']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['adicion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['reduccion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['credito']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_contracredito']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_disponibilidad_definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_compromisos_definitivo']).'</td>
@@ -208,10 +208,10 @@
                             <td class="text-start">Total gastos inversión</td>
                             <td></td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['inicial']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['inversion']['adicion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['inversion']['reduccion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['inversion']['credito']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['inversion']['contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_contracredito']).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['total_disponibilidad_definitivo']).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['total_compromisos_definitivo']).'</td>
@@ -261,10 +261,10 @@
                                 <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
                                 <td>'.$fuente.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial']).'</td>
-                                <td class="text-right">'.formatNum($detalle['adicion']).'</td>
-                                <td class="text-right">'.formatNum($detalle['reduccion']).'</td>
-                                <td class="text-right">'.formatNum($detalle['credito']).'</td>
-                                <td class="text-right">'.formatNum($detalle['contracredito']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_adicion']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_reduccion']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_credito']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_contracredito']).'</td>
                                 <td class="text-right">'.formatNum($detalle['definitivo']).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_disponibilidad_definitivo']).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_compromisos_definitivo']).'</td>
@@ -287,10 +287,10 @@
                         <td class="text-start">Total gastos</td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['gastos']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['gastos']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['gastos']['credito']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['gastos']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['total_compromisos_definitivo']).'</td>
@@ -306,10 +306,10 @@
                         <td class="text-start">Total gastos funcionamiento</td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['credito']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_compromisos_definitivo']).'</td>
@@ -325,10 +325,10 @@
                         <td class="text-start">Total gastos inversión</td>
                         <td></td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['inversion']['adicion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['inversion']['reduccion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['inversion']['credito']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['inversion']['contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_contracredito']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['total_disponibilidad_definitivo']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['total_compromisos_definitivo']).'</td>
@@ -350,7 +350,6 @@
              */
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
-            //dep($arrBases);exit;
             $arrBasesTemp = [];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
@@ -812,9 +811,15 @@
             $totalCompromisos = $cuenta['compromisos']+$cuenta['compromisos_anterior'];
             $totalCompromisosLiberados = $cuenta['compromisos_liberados']+$cuenta['compromisos_liberados_anterior'];
 
-            $totalObligaciones =$cuenta['obligacion'];
-            $totalPagos = $cuenta['pagos'];
-            $definitivo = $cuenta['inicial']+$cuenta['adicion']-$cuenta['reduccion']+$cuenta['credito']-$cuenta['contracredito'];
+            $totalObligaciones =$cuenta['obligacion']+$cuenta['obligacion_anterior'];
+            $totalPagos = $cuenta['pagos']+$cuenta['pagos_anterior'];
+
+            $totalAdicion = $cuenta['adicion']+$cuenta['adicion_anterior'];
+            $totalReduccion = $cuenta['reduccion']+$cuenta['reduccion_anterior'];
+            $totalCredito = $cuenta['credito']+$cuenta['credito_anterior'];
+            $totalContracredito = $cuenta['contracredito']+$cuenta['contracredito_anterior'];
+
+            $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion+$totalCredito-$totalContracredito;
             
             $disponibilidadDefinitivo = $totalDisponibilidad-$totalDisponibilidadLiberados;
             $compromisosDefinitivo = $totalCompromisos-$totalCompromisosLiberados;
@@ -834,6 +839,10 @@
             $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos'];
 
             $cuenta['total'] = $total;
+            $cuenta['total_adicion'] = $totalAdicion;
+            $cuenta['total_reduccion'] = $totalReduccion;
+            $cuenta['total_credito'] = $totalCredito;
+            $cuenta['total_contracredito'] = $totalContracredito;
             $cuenta['definitivo'] = $definitivo;
             $cuenta['total_disponibilidad'] = $totalDisponibilidad;
             $cuenta['total_disponibilidad_liberado'] = $totalDisponibilidadLiberados;
