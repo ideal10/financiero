@@ -63,7 +63,7 @@
 			$this->Cell(15,5,'Fecha ',0,0,'C'); 
 			$this->SetY(43);
 			$this->Cell(10);
-			$this->Cell(55,5,'Tipo Comp - No Comp',0,0,'C');
+			$this->Cell(65,5,'Tipo Comp - No Comp',0,0,'C');
 			$this->SetY(43);
         	$this->Cell(75.1);
 			$this->Cell(41,5,'Tercero',0,0,'C');
@@ -95,7 +95,7 @@
 
 			$this->SetY(-15);
 			$this->SetFont('Helvetica','I',10);
-			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
+			$this->Cell(0, 10, 'Impreso por: Software - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
 		}
 	}
 
@@ -142,11 +142,11 @@
 
 		$pdf->Cell(15,4,''.$_POST['fechas'][$con],0,0,'L',1);//descrip
 
-		$pdf->Cell(55,4,substr(''.$_POST['tipocomps'][$con].'-'.$_POST['ncomps'][$con],0,50),0,0,'L',1);//descrip
+		$pdf->Cell(65,4,substr(''.$_POST['tipocomps'][$con].'-'.$_POST['ncomps'][$con],0,50),0,0,'L',1);//descrip
 
 		$pdf->Cell(63,4,''.$_POST['terceros'][$con].' - '.substr($_POST['nterceros'][$con],0,50),0,0,'L',1);//descrip
 		
-		$pdf->Cell(8,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
+		$pdf->Cell(2,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
 
 		$pdf->Cell(31,4,''.number_format($_POST['saldanteriores'][$con],2),0,0,'R',1);//descrip
 		$pdf->Cell(30,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
