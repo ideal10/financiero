@@ -144,7 +144,7 @@
 
 		$pdf->Cell(65,4,substr(''.$_POST['tipocomps'][$con].'-'.$_POST['ncomps'][$con],0,50),0,0,'L',1);//descrip
 
-		$pdf->Cell(63,4,''.$_POST['terceros'][$con].' - '.substr($_POST['nterceros'][$con],0,50),0,0,'L',1);//descrip
+		$pdf->Cell(60,4,''.$_POST['terceros'][$con].' - '.substr($_POST['nterceros'][$con],0,50),0,0,'L',1);//descrip
 		
 		$pdf->Cell(2,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
 
