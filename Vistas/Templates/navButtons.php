@@ -2,7 +2,7 @@
 <div class="bg-white group-btn p-1" id="newNavStyle">
     <!-- NUEVO -->
     <?php if($data['botones']['nuevo']['mostrar']) { ?>
-    <button type="button" @click="window.location.href='<?=$data['botones']['nuevo']['url']?>'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+    <button type="button" onclick="window.location.href='<?=$data['botones']['nuevo']['url']?>'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
         <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
     </button>
@@ -36,14 +36,14 @@
     <?php } ?>
     <!-- VENTANA -->
     <?php if($data['botones']['ventana']['mostrar']) { ?>
-    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('<?=$data['botones']['ventana']['url']?>','',''); mypop.focus();">
+    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('<?=$data['botones']['ventana']['url']?>','',''); mypop.focus();">
         <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
     </button>
     <?php } ?>
     <!-- DUPLICAR VENTANA -->
     <?php if($data['botones']['duplicar_ventana']['mostrar']) { ?>
-    <button type="button" @click="mypop=window.open('<?=$data['botones']['duplicar_ventana']['url']?>','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+    <button type="button" onclick="mypop=window.open('<?=$data['botones']['duplicar_ventana']['url']?>','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
         <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
     </button>
