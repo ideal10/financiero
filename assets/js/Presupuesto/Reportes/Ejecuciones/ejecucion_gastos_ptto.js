@@ -50,7 +50,6 @@ const app = {
             this.selectSecciones = [this.arrSecciones[0].codigo];
             this.selectDependencias = [this.filterDependencias[0].codigo];
             this.selectVigencias = [this.arrVigencias[0].id];
-            //this.selectFuentes = [this.arrFuentes[0].codigo];
             const tipos = [];
             this.arrTipos.forEach(function(e){tipos.push(e.codigo)});
             this.selectTipos = tipos;
