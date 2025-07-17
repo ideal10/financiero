@@ -117,24 +117,28 @@
         if (!empty($_SESSION)){
             $consec = $_GET["consec"];
 
-            $sqlRec = "SELECT cod_usuario, numero_factura, valor_pago, estado FROM srv_recaudo_factura WHERE codigo_recaudo = $consec";
+            $sqlRec = "SELECT cod_usuario, fecha_recaudo, numero_factura, valor_pago, estado FROM srv_recaudo_factura WHERE codigo_recaudo = $consec";
             $rowRec = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlRec));
 
-            $sqlFac = "SELECT estado FROM srvcortes_detalle AS DF, srvcortes AS SC WHERE DF.numero_facturacion = $rowRec[numero_factura] AND DF.id_corte = SC.numero_corte";
-            $rowFac = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFac));
+            $fecha = $rowRec['fecha_recaudo'];
+            $cedula = $_SESSION['cedulausu'];
+
+            $sql_bloqueo = "SELECT COUNT(*) AS valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_final <= '$fecha' AND dom.valor_inicial = '$cedula'";
+            $request = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bloqueo));
+            if ($request["valor"] >= 1) {$resp = true;} else {$resp = false;}
+
 
             if ($rowRec["estado"] == "REVERSADO") {
                 $out["estado"] = "N";
             }
-            else if ($rowRec["estado"] == "ACTIVO") {
-                if ($rowFac["estado"] == "S") {
+            else if ($rowRec["estado"] == "ACTIVO") {                
+                if ($resp) {
                     $out["estado"] = "S";
                     $out["codUsu"] = $rowRec["cod_usuario"];
                     $out["numFactura"] = $rowRec["numero_factura"];
                     $out["valor"] = $rowRec["valor_pago"];
-                }
-                else  if ($rowFac["estado"] == "C") {
-                    $out["estado"] = "C";
+                } else {
+                    $out['estado'] = "C";
                 }
             }
         }
