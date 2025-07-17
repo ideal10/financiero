@@ -107,6 +107,7 @@
     $objPHPExcel->getActiveSheet()->getStyle('A3:AN3')->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle("A3:AN3")->getFont()->setBold(true);
     $row = 5;
+    $formato = "#,##0.00";
     $objPHPExcel->setActiveSheetIndex(0)
     ->setCellValue("A$row", '')
     ->setCellValue("B$row", 'Total gastos')
@@ -150,6 +151,7 @@
     ->setCellValue("AN$row", $arrData['gastos']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
 
     $row = 6;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -195,6 +197,7 @@
     ->setCellValue("AN$row", $arrData['funcionamiento']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
 
     $row = 7;
     $objPHPExcel->setActiveSheetIndex(0)
@@ -240,6 +243,8 @@
     ->setCellValue("AN$row", $arrData['inversion']['saldo']);
     $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+    $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
+
     $row = 8;
     $arrSecciones = $arrData['datos'];
     $arrFuentes = getFuentesCcpet();
@@ -295,6 +300,7 @@
         ->setCellValue("AN$row", $seccion['gastos']['saldo']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
 
         $row++;
         $objPHPExcel->setActiveSheetIndex(0)
@@ -340,6 +346,7 @@
         ->setCellValue("AN$row", $seccion['funcionamiento']['saldo']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
 
         $row++;
         $objPHPExcel->setActiveSheetIndex(0)
@@ -385,6 +392,8 @@
         ->setCellValue("AN$row", $seccion['inversion']['saldo']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+        $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
+
         $row++;
 
         $dependencias = $seccion['dependencias'];
@@ -439,6 +448,7 @@
             ->setCellValue("AN$row", $dependencia['gastos']['saldo']);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
             $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
             $row++;
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -484,6 +494,7 @@
             ->setCellValue("AN$row", $dependencia['funcionamiento']['saldo']);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
             $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
             $row++;
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -529,6 +540,7 @@
             ->setCellValue("AN$row", $dependencia['inversion']['saldo']);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
             $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
+            $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
             $row++;
             
             $detalle = $dependencia['detalle'];
@@ -600,6 +612,7 @@
                 ->setCellValue("AL$row", $det['pagos'])
                 ->setCellValue("AM$row", $det['pagos'])
                 ->setCellValue("AN$row", $det['saldo']);
+                $objPHPExcel->getActiveSheet()->getStyle("E$row:AN$row")->getNumberFormat()->setFormatCode($formato);
                 $objPHPExcel->getActiveSheet()->getStyle("A$row:AN$row")->applyFromArray($borders);
                 if($det['tipo']=="C"){
                     $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:AN$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('ffffff');
