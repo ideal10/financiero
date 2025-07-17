@@ -1,6 +1,5 @@
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { setDefaultCheckMultipleSelect } from "../../../Modulos/selectMultiple.js";
 const app = {
     components:{
         "multiselect":Multiselect,

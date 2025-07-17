@@ -1,4 +1,4 @@
-import {filterArray} from "../functions/arrays.js"
+import {filterArray} from "../../utils/arrays.js";
 export default{
     template:`
         <div class="form-control" v-clickout>
