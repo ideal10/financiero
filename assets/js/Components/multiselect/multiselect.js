@@ -2,13 +2,16 @@ import {filterArray} from "../functions/arrays.js"
 export default{
     template:`
         <div class="form-control" v-clickout>
-            <label class="form-label mb-0" :for="'selectMultiple'+tag" @click="show">{{title}}:</label>
+            <span class="form-label mb-0" @click="show">{{title}}:</span>
             <div class="select-multiple-container d-flex position-relative">
                 <div class="select-multiple" :id="'selectMultiple'+tag" @click="show"> {{showData}}</div>
+                <div class="position-absolute w-100 h-100 d-flex justify-end align-items-center" @click="show">
+                    <svg xmlns="http://www.w3.org/2000/svg" stroke-width="30" stroke="#000000" class="fs-" height="18px" viewBox="0 -960 960 960" width="18px" fill="#1f1f1f"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg>
+                </div>
                 <ul class="select-multiple-content" v-show="isShow">
                     <input v-show="search=='true'" type="search" placeholder="buscar" v-model="strSearch">
                     <li>
-                        <label :for="tag+'All'" >
+                        <label :for="'selectMultiple'+tag+'All'" >
                             <input type="checkbox"  v-model="intCheckAll"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
                             Todos
                         </label>
@@ -63,6 +66,7 @@ export default{
             showData:"",
             valueData:"",
             strSearch:"",
+            dataFiltered:[],
         }
     },
     provide(){
@@ -135,6 +139,7 @@ export default{
     computed:{
         filteredOptions:function(){
             const result = filterArray(this.options, this.strSearch);
+            this.dataFiltered = result;
             return result;
         },
     },
