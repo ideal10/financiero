@@ -30,7 +30,7 @@ export default{
             type:String,
             default:"",
         },
-        values:{ //Son los valores que se van tomar en cuenta al momento de guardarse en la variable utilizada
+        values:{ //Son los valores que se van tomar en cuenta al momento de actualizar la propiedad enlazada con v-model
             type:Array,
             default:[],
         },
