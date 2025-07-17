@@ -24,13 +24,3 @@ export function filterArray(array, searchTerm, searchFields = [], caseSensitive 
         });
     });
 }
-/**
-    * Formatea un número con separadores de miles y decimales (ej: "1234.56" → "1,234.56").
-    * @param {string|number} number - Valor a formatear.
-    * @returns {string} Número formateado o cadena vacía si no hay entrada.
-*/
-/**
-    * Formatea un valor numérico a formato de moneda (USD).
-    * @param {string|number} valor - Valor a formatear.
-    * @returns {string} Valor formateado con símbolo $ y separadores de miles.
-*/

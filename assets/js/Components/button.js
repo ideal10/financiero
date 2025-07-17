@@ -27,27 +27,27 @@ export default {
         </button>
     `,
     props:{
-        btn:{
+        btn:{ //Al usar esta propiedad, muestra un botón con icono y color por defecto
             type:String,
             default:""
         },
-        color:{
+        color:{ // Cambia el color del botón
             type:String,
             default:"white"
         },
-        size:{
+        size:{ // Cambia el tamaño del botón
             type:String,
             default:"sm"
         },
-        icon:{
+        icon:{ // Cambia el icono
             type:String,
             default:"",
         },
-        type:{
+        type:{ // Cambia el tipo de botón, button o submit
             type:String,
             default:"button",
         },
-        title:{
+        title:{ // Titulo del botón que se muestra al pasar el cursor sobre el mismo
             type:String,
             default:"",
         }
