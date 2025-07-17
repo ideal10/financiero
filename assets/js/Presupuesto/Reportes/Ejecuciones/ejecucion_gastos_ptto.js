@@ -1,6 +1,11 @@
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
 import { setDefaultCheckMultipleSelect } from "../../../Modulos/selectMultiple.js";
-var app = new Vue({
-    el:"#myapp",
+const app = {
+    components:{
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption,
+    },
     data() {
         return {
             isLoading:false,
@@ -9,11 +14,15 @@ var app = new Vue({
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
             selectSituacion:"",
-            selectTipo:"",
+            selectSecciones:[],
+            selectDependencias:[],
+            selectVigencias:[],
+            selectFuentes:[],
+            selectTipos:[],
+            selectCuentas:[],
             arrSecciones:[],
             arrTipos:[],
             arrDependencias:[],
-            arrDependenciasCopia:[],
             arrFuentes:[],
             arrAreas:[],
             arrExportData:[],
@@ -28,55 +37,31 @@ var app = new Vue({
         }
     },
     mounted() {
-        const vueObject = this;
-        Vue.nextTick(async function(){
-            await this.getDatos()  
-            this.filtrar();
-            setDefaultCheckMultipleSelect();
-        }.bind(vueObject));
+        this.getDatos()  
     },
     methods: {
         getDatos:async function(){
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/getDatos");
             const objData = await response.json();
             this.arrDependencias = objData.dependencias;
-            this.arrDependenciasCopia = objData.dependencias;
             this.arrTipos = objData.tipos;
             this.arrFuentes = objData.fuentes;
             this.arrSecciones = objData.secciones;
-            this.arrSecciones[0].is_checked=true;
+            this.selectSecciones = [this.arrSecciones[0].codigo];
+            this.selectDependencias = [this.filterDependencias[0].codigo];
+            this.selectVigencias = [this.arrVigencias[0].id];
+            //this.selectFuentes = [this.arrFuentes[0].codigo];
+            const tipos = [];
+            this.arrTipos.forEach(function(e){tipos.push(e.codigo)});
+            this.selectTipos = tipos;
         },
         generar:async function(){
-            const selectMultipleSecciones = document.querySelector("#selectMultipleSecciones")
-            const selectMultipleDependencias = document.querySelector("#selectMultipleDependencias")
-            const selectMultipleTipos = document.querySelector("#selectMultipleTipos")
-            const selectMultipleVigencias = document.querySelector("#selectMultipleVigencias")
-            const selectMultipleFuentes = document.querySelector("#selectMultipleFuentes")
-            let arrSeccionesOpciones = []
-            let arrDependenciasOpciones = []
-            let arrTiposOpciones = []
-            let arrVigenciasOpciones = []
-            let arrFuentesOpciones = []
-            if(selectMultipleSecciones.getAttribute("data-values")){
-                arrSeccionesOpciones = selectMultipleSecciones.getAttribute("data-values").split(",")
-                arrSeccionesOpciones = arrSeccionesOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
-            if(selectMultipleDependencias.getAttribute("data-values")){
-                arrDependenciasOpciones = selectMultipleDependencias.getAttribute("data-values").split(",")
-                arrDependenciasOpciones = arrDependenciasOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
-            if(selectMultipleTipos.getAttribute("data-values")){
-                arrTiposOpciones = selectMultipleTipos.getAttribute("data-values").split(",")
-                arrTiposOpciones = arrTiposOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
-            if(selectMultipleVigencias.getAttribute("data-values")){
-                arrVigenciasOpciones = selectMultipleVigencias.getAttribute("data-values").split(",")
-                arrVigenciasOpciones = arrVigenciasOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
-            if(selectMultipleFuentes.getAttribute("data-values")){
-                arrFuentesOpciones = selectMultipleFuentes.getAttribute("data-values").split(",")
-                arrFuentesOpciones = arrFuentesOpciones.map(function(e){return `'${e.split("-")[0]}'`})
-            }
+
+            let arrSeccionesOpciones = this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrDependenciasOpciones = this.selectDependencias.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
             const formData = new FormData()
             formData.append("secciones",JSON.stringify(arrSeccionesOpciones))
             formData.append("dependencias",JSON.stringify(arrDependenciasOpciones))
@@ -110,41 +95,17 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
-        filtrar:function(flag=false,data = "",tipo=""){
-            const selectMultipleDependencias = document.querySelector("#selectMultipleDependencias");
-            const multipleSeccionesAll = document.querySelector("#multipleSeccionesAll");
-            if(data!=""){
-                let index = this.arrSecciones.findIndex(function(e){return e.codigo == data.codigo});
-                const seccion = this.arrSecciones[index];
-                seccion.is_checked = !seccion.is_checked;
-                this.arrSecciones[index] = seccion;
-            }
-            let arrSecciones = [];
-            if(tipo=="all"){
-                for (let index = 0; index < this.arrSecciones.length; index++) {
-                    this.arrSecciones[index].is_checked = multipleSeccionesAll.checked
-                }
-                arrSecciones = this.arrSecciones;
-            }else{
-                arrSecciones = this.arrSecciones.filter(function(e){return e.is_checked==true});
-            }
-            const valoresDefecto = !flag ? selectMultipleDependencias.getAttribute("data-default").split(",") : [];
-            let arrDependencias =[];
-            arrSecciones.forEach(seccion => {
-                const dependencias = this.arrDependenciasCopia.filter(function(e){ return seccion.codigo == e.unidad;});
-                for (let i = 0; i < dependencias.length; i++) {
-                    const dependencia = dependencias[i];
-                    if(valoresDefecto.filter(function(e){return e == i+1}).length > 0){
-                        dependencia.is_checked = true;
-                    }else{
-                        dependencia.is_checked = false;
-                    }
-                    arrDependencias.push(dependencia);
-                }
-            });
-            selectMultipleDependencias.setAttribute("data-values","");
-            selectMultipleDependencias.innerHTML="Seleccione";
-            this.arrDependencias = arrDependencias; 
-        }
     },
-})
+    computed:{
+        filterDependencias:function(){
+            const dependencias = [];
+            const secciones = this.selectSecciones;
+            const result = this.arrDependencias.filter(function(e){
+                return secciones.filter(function(s){return s == e.unidad; }).length > 0
+            })
+            result.forEach(e => { dependencias.push(e.codigo) });
+            return result;
+        }
+    }
+}
+Vue.createApp(app).mount("#myapp");

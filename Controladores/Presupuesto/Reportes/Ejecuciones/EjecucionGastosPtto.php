@@ -17,6 +17,7 @@
                 ];
                 $data['titulo_pagina'] = "Ejecución presupuestal de gastos";
                 $data['modulo'] = "ccpet";
+                $data['vue'] =true;
                 $data['js'] = "Presupuesto/Reportes/Ejecuciones/ejecucion_gastos_ptto.js";
                 $this->view->getView($this,"ejecucion-gastos-ptto",$data);
             }else{
