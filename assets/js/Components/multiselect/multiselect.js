@@ -4,56 +4,56 @@ export default{
         <div class="form-control" v-clickout>
             <label class="form-label mb-0" :for="'selectMultiple'+tag" @click="show">{{title}}:</label>
             <div class="select-multiple-container d-flex position-relative">
-                <div class="select-multiple" :id="'selectMultiple'+tag" :data-default="defaultData" :data-values="showData" @click="show"> {{showData}}</div>
+                <div class="select-multiple" :id="'selectMultiple'+tag" @click="show"> {{showData}}</div>
                 <ul class="select-multiple-content" v-show="isShow">
                     <input v-show="search=='true'" type="search" placeholder="buscar" v-model="strSearch">
                     <li>
                         <label :for="tag+'All'" >
-                            <input type="checkbox"  value="all"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
+                            <input type="checkbox"  v-model="intCheckAll"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
                             Todos
                         </label>
                     </li>
-                    <slot :options="filteredOptions" />
+                    <slot :options="filteredOptions"/>
                 </ul>
             </div>
         </div>
     `,
     props:{
-        title:{
+        title:{ //Titulo o nombre de la etiqueta
             type:String,
-            default:""
+            default:"" 
         },
-        format:{
+        format:{ //Separador para formatear los datos seleccionados
             type:String,
             default:"",
         },
-        values:{
+        values:{ //Son los valores que se van tomar en cuenta al momento de guardarse en la variable utilizada
             type:Array,
             default:[],
         },
-        tag:{
+        showup:{ //Son las llaves del arreglo que se utilizarán al mostrar el resultado de los datos seleccionados
+            type:Array,
+            default:[],
+        },
+        tag:{ //Etiqueta para diferenciar el seleccionador de los demás
             type:String,
             default:""
         },
-        defaultData:{
-            type:String,
-            default:""
-        },
-        placeholder:{
+        placeholder:{ //Texto por defecto al cargar el seleccionador
             type:String,
             default:"Seleccione"
         },
-        options:{
+        options:{ //Son las opciones a mostrar dentro del seleccionador
             type:Array,
             default:[]
         },
-        search:{
+        search:{ //Habilita si el seleccionador tiene buscador o no
             type:String,
             default:"",
         },
-        modelValue:{
-            type:String,
-            default:"",
+        modelValue:{ //Propiedad que se enlaza con la directiva v-model
+            type:Array,
+            default:[],
         }
     },
     data(){
@@ -61,34 +61,59 @@ export default{
             isShow:false,
             intCheckAll:false,
             showData:"",
+            valueData:"",
             strSearch:"",
+        }
+    },
+    provide(){
+        //Proveeo este componente para hacer las injecciones en sus componentes hijos 
+        //para utilizar todas sus propiedades y métodos
+        return{
+            multiSelect:this,
         }
     },
     mounted(){
         this.validSelected();
     },
     methods:{
+        //Asigna valores por defecto
+        setDefault:function(){
+            const defaultKey= [Object.keys(this.options[0])[0]];
+            this.filteredOptions.forEach(e => {
+                if(this.modelValue.filter(function(n){return e[defaultKey] == n;}).length){
+                    e.is_checked = true;
+                }
+            });
+            this.getChecked();
+        },
+        //Si no hay datos seleccionados, me muestra el valor asignado en el placeholder
         validSelected:function(){
             if(this.showData == ""){
                 this.showData = this.placeholder;
             }
         },
+        //Muestra los datos seleccionados
         getChecked:function(){
-
-            const arrValues = this.values.length > 0 ? this.values : Object.keys(this.options[0])[0];
+            const format = this.format;
+            const arrValues = this.values.length > 0 ? this.values : [Object.keys(this.options[0])[0]];
+            const arrShowUp = this.showup.length > 0 ? this.showup : [Object.keys(this.options[0])[0]];
             const arrData = this.options.filter(function(e){return e.is_checked});
             const arrShow = [];
             const arrResult = [];
             arrData.forEach(function(e){
-                arrValues.forEach(function(key){
-                    
-                });
-                arrShow.push([e.id+'-'+e.nombre]);
+                const tempValues = [];
+                const tempShowUp = [];
+                arrValues.forEach(function(key){tempValues.push(e[key]);});
+                arrShowUp.forEach(function(key){tempShowUp.push(e[key]);});
+                arrResult.push(tempValues.join(format));
+                arrShow.push(tempShowUp.join(format));
             });
             this.showData = arrShow.join(",");
+            this.valueData = arrResult;
             this.validSelected();
-            this.$emit("update:modelValue",this.showData);
+            this.$emit("update:modelValue",this.valueData);
         },
+        //Selecciona todas o ninguna de las opciones
         checkAll:function(){
             this.intCheckAll = !this.intCheckAll;
             this.filteredOptions.forEach(e => {
@@ -96,6 +121,13 @@ export default{
             });
             this.getChecked();
         },
+        //Selecciona una opción
+        checkOption:function(index){
+            this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
+            this.getChecked();
+            this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
+        },
+        //Muestra o no las opciones
         show:function(){
             this.isShow = !this.isShow;
         },
@@ -106,7 +138,17 @@ export default{
             return result;
         },
     },
+    watch:{
+        //Se observa una vez la propiedad para monitorear cualquier cambio en la misma 
+        //con el propósito de asignar los valores por defecto
+        modelValue:{
+            once:true,
+            handler(){ this.setDefault();}
+        }
+    },
     directives:{
+        // Se crea la directiva para cerrar el contenedor de las opciones al momento de hacer
+        // un click por fuera del seleccionador
         clickout:{
             mounted(el, binding) {
                 document.addEventListener("click",function(e){
