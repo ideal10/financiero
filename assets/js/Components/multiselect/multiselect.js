@@ -144,6 +144,11 @@ export default{
         modelValue:{
             once:true,
             handler(){ this.setDefault();}
+        },
+        filteredOptions:{
+            handler(){
+                this.getChecked();
+            }
         }
     },
     directives:{
