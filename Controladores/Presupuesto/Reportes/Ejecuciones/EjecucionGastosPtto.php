@@ -531,7 +531,6 @@
                     }
                 }
             }
-            //Se depura las cuentas sin captura del arbol
             return $arrCuentasFinal;
         }
         public function filtrarInversion($con,$arrFiltros){
@@ -692,8 +691,8 @@
             $arrCuentas = [];
             foreach ($arrBloqueCuentas as $cuentas) { foreach ($cuentas as $cuenta) { array_push($arrCuentas,$cuenta); } }
             foreach ($arrCuentas as $cuenta) {
-                $flag = empty($this->filtrarCuentasValores($arrCuentasUsadas,$cuenta,$tipo));
-                if($flag && $cuenta['fuente'] !=""){
+                $flag = boolval(empty($this->filtrarCuentasValores($arrCuentasUsadas,$cuenta,$tipo)) && $cuenta['fuente'] !="");
+                if($flag){
                     $inicial = 0;
                     //Periodo actual
                     $adicion = 0;
@@ -806,6 +805,7 @@
             return $arrCuentasUsadas;
         }
         public function setTotalyPorcentajes($cuenta){
+            
             $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
             $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
 
@@ -837,7 +837,9 @@
             $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
             
             $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
-            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos'];
+            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+
+            $cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$cuenta['credito_anterior']+$cuenta['contracredito_anterior']+$cuenta['disponibilidad_anterior']+
+            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior'];
 
             $cuenta['total'] = $total;
             $cuenta['total_adicion'] = $totalAdicion;
