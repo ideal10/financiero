@@ -118,7 +118,9 @@
                 $strCuenta = $arrRetencion['cuenta'];
                 $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
+                $totalPago = 0;
                 foreach ($arrDetalle as &$data) {
+                    $totalPago +=$data['valor'];
                     $sqlPtto = "SELECT ptto_salario,ptto_pago, ptto_para,cc as centro_costo 
                     FROM humnomina_det 
                     WHERE id_nom = $data[id_orden] AND cedulanit = '$data[ntercero_det]'";
@@ -155,12 +157,10 @@
                         $arrConceptos[0] = $arrDebito;
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
-                        if($arrConceptos[0]['cuenta'] == ""){
-                            dep($arrConceptos);
-                        }
                     }
                     $data['conceptos'] = $arrConceptos;
                 }
+                $request['valorpago'] = $totalPago;
                 $request['detalle'] = $arrDetalle;
             }
             return $request;
@@ -170,16 +170,17 @@
             $request = $this->select_all($sql);
             if(!empty($request)){
                 foreach ($request as &$cab) {
+                    $totalPago = 0;
                     $sqlDesc =  "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
                     FROM humvariablesretenciones AS T1
                     INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
                     WHERE T1.beneficiario = '$cab[tercero]' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
-                    if($cab['tercero'] == ""){dep($cab);exit;}
                     $arrRetencion = $this->select($sqlDesc);
                     $strCuenta = $arrRetencion['cuenta'];
                     $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $cab[id_orden]";
                     $arrDetalle = $this->select_all($sqlDet);
                     foreach ($arrDetalle as &$data) {
+                        $totalPago +=$data['valor'];
                         $sqlPtto = "SELECT ptto_salario,ptto_pago, ptto_para,cc as centro_costo 
                         FROM humnomina_det 
                         WHERE id_nom = $data[id_orden] AND cedulanit = '$data[ntercero_det]'";
@@ -219,6 +220,7 @@
                         }
                         $data['conceptos'] = $arrConceptos;
                     }
+                    $cab['valorpago'] = $totalPago;
                     $cab['detalle'] = $arrDetalle;
                 }
                 unset($cab,$data);
