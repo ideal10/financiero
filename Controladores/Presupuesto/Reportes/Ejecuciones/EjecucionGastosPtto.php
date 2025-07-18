@@ -31,12 +31,13 @@
                 $intTipo = intval($_POST['tipo']);
                 $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
                 $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
-                $data['nombre_archivo'] ="reporte_ejecucion_gastos_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
                 $data['data'] = $_POST['data'];
                 $data['objeto'] = $this;
                 if($intTipo == 1){
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
                     $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
                 }else{
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
                     $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
                 }
             }else{
