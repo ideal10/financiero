@@ -1,14 +1,16 @@
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
+import Button from "../../../Components/button.js";
 const app = {
     components:{
         "multiselect":Multiselect,
         "multiselect-option":MultiselectOption,
+        "app-button":Button
     },
     data() {
         return {
             isLoading:false,
-
+            isModalExcel:false,
             //Variables
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
@@ -76,7 +78,7 @@ const app = {
             this.arrExportData = objData.datos;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
-        exportData:function(){
+        exportData:function(tipo){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -89,6 +91,7 @@ const app = {
                 form.appendChild(input);
             }
             addField("data",JSON.stringify(this.arrExportData));
+            addField("tipo",tipo);
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

@@ -1,4 +1,20 @@
 <?php headerAdmin($data); ?>
+<div v-show="isModalExcel" class="modal">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Exportar excel</h5>
+                <button type="button" @click="isModalExcel=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-center flex-column w-75 p-4">
+                    <app-button btn="excel" class="mb-2" @click="exportData(1)">Reporte general</app-button>
+                    <app-button btn="excel" @click="exportData(2)">Reporte detallado</app-button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
     <div>
         <div class="d-flex">
             <div class="w-50 d-flex">
@@ -73,5 +89,5 @@
             </div>
         </div>
     </div>
-    <div class="table-responsive" style="height:60vh" ref="tablaDatos"></div>
+    <div class="table-responsive" style="height:55vh" ref="tablaDatos"></div>
 <?php footerAdmin($data); ?>
