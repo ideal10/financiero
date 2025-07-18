@@ -38,8 +38,8 @@
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
             $valorCxp = 0;
-            $documentos = '';
-            $egresosRelacionados = '';
+            $documentos = [];
+            $egresosRelacionados = [];
             $saldoPorEjecu = 0;
 
             $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."'";
@@ -59,11 +59,23 @@
                 $row_cxp = mysqli_fetch_row($res_cxp);
                 
                 if($row_cxp[1] != ''){
-                    $documentos .= $row_cxp[1];
+                    //agregar al array de documentos solo si no existe ya
+                    $documentosArray = explode(' - ', $row_cxp[1]);
+                    foreach($documentosArray as $documento){
+                        if(!in_array($documento, $documentos)){
+                            array_push($documentos, $documento);
+                        }
+                    }
                 }
 
                 if($row_cxp[2] != ''){
-                    $egresosRelacionados .= $row_cxp[2];
+                    //agregar al array de egresos relacionados solo si no existe ya
+                    $egresosArray = explode(' - ', $row_cxp[2]);
+                    foreach($egresosArray as $egreso){
+                        if(!in_array($egreso, $egresosRelacionados)){
+                            array_push($egresosRelacionados, $egreso);
+                        }
+                    }
                 }
 
                 $valorCxp += $row_cxp[0];
@@ -82,7 +94,13 @@
                 $valorCxp += $row_cxp_nom[0];
 
                 if($row_cxp_nom[1] != ''){
-                    $documentos .= $row_cxp_nom[1];
+                    //agregar al array de documentos solo si no existe ya
+                    $documentosArray = explode(', ', $row_cxp_nom[1]);
+                    foreach($documentosArray as $documento){
+                        if(!in_array($documento, $documentos)){
+                            array_push($documentos, $documento);
+                        }
+                    }
                 }
                 /* $saldoPorEjecutar = 0;
                 $saldoPorEjecutar = $row_det['valor'] - $row_cxp_nom[0];
@@ -110,7 +128,8 @@
 
             $total = 0;
             $total = $valorRp + $adicion;
-
+            $egresosRelacionados = implode(', ', $egresosRelacionados);
+            $documentos = implode(', ', $documentos);
             array_push($det, $saldoPorEjecu);
             array_push($det, $adicion);
             array_push($det, $total);
