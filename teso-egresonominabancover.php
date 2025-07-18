@@ -108,7 +108,6 @@
 			}
 			function iratras(){
 				var idcta=document.getElementById('ncomp').value;
-				//location.href="teso-buscaegresonominabanco.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
                 location.href="teso-buscaegresonominabanco.php?idcta="+idcta;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta){
@@ -129,8 +128,6 @@
 				}
 			}
             function funcionmensaje(){
-				//var codi = document.form2.egreso.value;
-				/* var codi =document.getElementById('egreso').value; */
 				document.location.href = "teso-buscaegresonominabanco.php";
 			}
 		</script>
@@ -531,7 +528,7 @@
 						}
 						$sql="UPDATE tesoegresosnomina SET banco='$_POST[banco]',cheque='$vartipos',cuentabanco='$_POST[cb]',pago='$_POST[tipop]' WHERE id_egreso= $_POST[egreso] ";
 						if(mysqli_query($linkbd,$sql)){
-							$sqlr="UPDATE comprobante_det SET cheque='$vartipos',cuenta='$_POST[banco]' WHERE tipo_comp=17 AND numerotipo=$_POST[egreso] AND (detalle LIKE '%banco%' OR  detalle LIKE '%Banco%')";
+							$sqlr = "UPDATE comprobante_det SET cheque = '$vartipos', cuenta = '".$_POST['banco']."' WHERE tipo_comp = '17' AND numerotipo = '".$_POST['egreso']."' AND (detalle LIKE '%banco%' OR  detalle LIKE '%Banco%')";
 							mysqli_query($linkbd,$sqlr);
 							if($bancoant!=$_POST['banco'] || $chequeant!=$vartipos || $tipoant!=$_POST['tipop']){
 							$sqlr="INSERT INTO tesoegresosnomina_banco(id_egreso,banco_ant,banco_nu,fecha_mod,usuario,objeto,cheque_ant,cheque_nu,tipo_ant,tipo_nu,cuentabanco_ant,cuentanbanco_nu) VALUES ('$_POST[egreso]','$bancoant','$_POST[banco]','$fechaf','$_SESSION[nickusu]','$_POST[concepto]','$chequeant','$vartipos','$tipoant','$_POST[tipop]','$cuentabanant','$_POST[cb]')";
