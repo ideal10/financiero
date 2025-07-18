@@ -861,6 +861,7 @@
             $cuenta['porcentaje_ejecucion'] = $porcentajeEjecucion;
             $cuenta['total_obligaciones'] = $totalObligaciones;
             $cuenta['saldo_por_obligar'] = $saldoPorObligar;
+            $cuenta['total_pagos'] = $totalPagos;
             $cuenta['porcentaje_pagos'] = $porcentajePagos;
             $cuenta['saldo'] = $saldo;
             return $cuenta;
