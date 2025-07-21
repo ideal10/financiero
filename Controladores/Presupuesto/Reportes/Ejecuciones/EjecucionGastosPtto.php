@@ -13,11 +13,33 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/ejecuciones/gastos"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"isModalExcel = true"],
                 ];
                 $data['titulo_pagina'] = "Ejecución presupuestal de gastos";
                 $data['modulo'] = "ccpet";
+                $data['vue'] =true;
                 $data['js'] = "Presupuesto/Reportes/Ejecuciones/ejecucion_gastos_ptto.js";
                 $this->view->getView($this,"ejecucion-gastos-ptto",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function excel(){
+            if(!empty($_SESSION)){
+                $entidad = configBasica();
+                $intTipo = intval($_POST['tipo']);
+                $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
+                $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
+                $data['data'] = $_POST['data'];
+                $data['objeto'] = $this;
+                if($intTipo == 1){
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
+                }else{
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
+                }
             }else{
                 header("location: ".URL);
                 die();
@@ -26,13 +48,22 @@
         public function getDatos(){
             if(!empty($_SESSION)){
                 $arrData = [
-                    "dependencias"=>getSeccionesPresupuestales(),
+                    "dependencias"=>$this->model->selectSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
                     "fuentes"=>getFuentesCcpet(),
                     "areas"=>getAreasPlaneacion(),
-                    "secciones"=>getBases()
+                    "secciones"=>getBases(),
+                    "clasificadores"=>$this->model->selectClasificadores()
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getCuentasCcpet(){
+            if($_POST){
+                $tipo = strClean($_POST['tipo']);
+                $request = getArbolCuentasGastos($tipo);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -42,13 +73,29 @@
                     $arrSecciones = json_decode($_POST['secciones'],true);
                     $arrFuentes = json_decode($_POST['fuentes'],true);
                     $arrDependencias = json_decode($_POST['dependencias'],true);
+                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
                     $arrTipos = json_decode($_POST['tipos'],true);
                     $arrVigencias = json_decode($_POST['vigencias'],true);
                     $arrAreas = json_decode($_POST['areas'],true);   
                     $strSituacion = strClean($_POST['situacion']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
-                    $request = $this->getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas);
+                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
+                    $strCuentaFinal = strClean($_POST['cuenta_final']);
+                    $request = $this->getReporte(
+                        $strFechaInicial,
+                        $strFechaFinal,
+                        $strSituacion,
+                        $arrSecciones,
+                        $arrDependencias,
+                        $arrFuentes,
+                        $arrVigencias,
+                        $arrTipos,
+                        $arrAreas,
+                        $arrClasificadores,
+                        $strCuentaInicial,
+                        $strCuentaFinal,
+                    );
                     $html = $this->getHtml($request);
                     $arrResponse = ["datos"=>$request,"html"=>$html];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -56,151 +103,311 @@
             }
             die();
         }
-        public function getHtml($arrSecciones){
+        public function getHtml($arrDatos){
+            $colspan=19;
+            $arrSecciones = $arrDatos['datos'];
             $arrFuentes = getFuentesCcpet();
-            $html="";
+            $html='
+            <table class="table fw-normal">
+                <thead>
+                    <tr class="text-center bg-blue-water">
+                        <th>Rubro</th>
+                        <th>Descripción</th>
+                        <th>Fuente</th>
+                        <th>Inicial</th>
+                        <th>Adición</th>
+                        <th>Reducción</th>
+                        <th>Crédito</th>
+                        <th>Contracrédito</th>
+                        <th>Definitivo</th>
+                        <th>Disponibilidad</th>
+                        <th>Compromisos</th>
+                        <th>% Compromisos</th>
+                        <th>Obligaciones</th>
+                        <th>Pagos</th>
+                        <th>% Pagos</th>
+                        <th>Saldo por disponer</th>
+                        <th>Saldo por comprometer</th>
+                        <th>Cuentas por pagar</th>
+                        <th>Compromisos por ejecutar</th>
+                    </tr>
+            ';
+            $htmlBody="";
             foreach ($arrSecciones as $seccion) {
                 $dependencias = $seccion['dependencias'];
-                $html.='
-                    <tr class="bg-secondary fw-bold" ><td colspan="42">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>
-                    <tr class="text-center bg-blue-water fw-bold">
-                        <td>Rubro</td>
-                        <td>Descripción</td>
-                        <td>Sector</td>
-                        <td>Programa</td>
-                        <td>Producto</td>
-                        <td>Fuente</td>
-                        <td>Situación</td>
-                        <td>Inicial</td>
-                        <td>Adición anterior</td>
-                        <td>Adición actual</td>
-                        <td>Reducción anterior</td>
-                        <td>Reducción actual</td>
-                        <td>Crédito anterior</td>
-                        <td>Crédito actual</td>
-                        <td>Contracrédito anterior</td>
-                        <td>Contracrédito actual</td>
-                        <td>Disponibilidad anterior</td>
-                        <td>Liberación de disponibilidad anterior</td>
-                        <td>Disponibilidad actual</td>
-                        <td>Liberación de disponibilidad actual</td>
-                        <td>Total disponibilidad</td>
-                        <td>Definitivo</td>
-                        <td>%</td>
-                        <td>Saldo por apropiar</td>
-                        <td>Compromiso anterior</td>
-                        <td>Liberación de compromiso anterior</td>
-                        <td>Compromiso actual</td>
-                        <td>Liberación de compromiso actual</td>
-                        <td>Total compromisos</td>
-                        <td>Total liberación de compromisos</td>
-                        <td>Compromisos definitivo</td>
-                        <td>Saldo por comprometer</td>
-                        <td>%</td>
-                        <td>Obligaciones anteriores</td>
-                        <td>Obligaciones actuales</td>
-                        <td>Total obligaciones</td>
-                        <td>Saldo compromisos por obligar</td>
-                        <td>Pagos anteriores</td>
-                        <td>Pagos actuales</td>
-                        <td>Total pagos</td>
-                        <td>Saldo</td>
+                $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
+                $htmlBody.='
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$seccion['gastos']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['pagos']).'</td>
+                        <td class="text-center">'.$seccion['gastos']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['gastos']['saldo_por_pagar']).'</td>
+                    </tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos funcionamiento</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$seccion['funcionamiento']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['pagos']).'</td>
+                        <td class="text-center">'.$seccion['funcionamiento']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['funcionamiento']['saldo_por_pagar']).'</td>
+                    </tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos inversión</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$seccion['inversion']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['pagos']).'</td>
+                        <td class="text-center">'.$seccion['inversion']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($seccion['inversion']['saldo_por_pagar']).'</td>
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
-                    $html.='<tr class="bg-secondary fw-bold" ><td colspan="46">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
-                    $areas = $dependencia['areas'];
-                    foreach ($areas as $area) {
-                        $html.='<tr class="bg-secondary fw-bold" ><td colspan="46">Area: '.$area['codigo']." - ".$area['nombre'].'</td></tr>';
-                        $detalles = $area['detalle'];
-                        foreach ($detalles as $detalle) {
-                            $estilosTipo = $detalle['tipo'] =="C" ? "bg-white" : "bg-gray fw-bold";
-                            $rubro = "";
-                            $nombre = $detalle['nombre'];
-                            $fuente ="";
-                            $sector ="";
-                            $programa="";
-                            $producto="";
-                            if($detalle['tipo']=="C"){
-                                $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
-                                $fuente = $fuente['codigo']." - ".$fuente['nombre'];
-                                if(isset($detalle['bpim'])){
-                                    $sector =$detalle['sector'];
-                                    $programa=$detalle['programa'];
-                                    $producto=$detalle['producto'];
-                                    $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
-                                    $rubro = "$detalle[indicador]-$detalle[bpim]-$detalle[fuente]-$detalle[seccion_presupuestal]-$detalle[vigencia_gasto]";
-                                }else{
-                                    $rubro = $detalle['cuenta'];
-                                }
-                            }else{
-                                $nombre = isset($detalle['tipo_inversion']) ? "$detalle[tipo_inversion]: $detalle[nombre]" : $nombre; 
-                                $rubro = $detalle['codigo'];
+                    $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='
+                        <tr class="bg-blue-light">
+                            <td class="text-start"></td>
+                            <td class="text-start">Total gastos</td>
+                            <td></td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['inicial']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['total_contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['definitivo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['disponibilidad_actual']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['compromisos_actual']).'</td>
+                            <td class="text-center">'.$dependencia['gastos']['porcentaje_ejecucion'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['obligacion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['pagos']).'</td>
+                            <td class="text-center">'.$dependencia['gastos']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_apropiar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_comprometer']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_obligar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['gastos']['saldo_por_pagar']).'</td>
+                        </tr>
+                        <tr class="bg-blue-light">
+                            <td class="text-start"></td>
+                            <td class="text-start">Total gastos funcionamiento</td>
+                            <td></td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['inicial']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['definitivo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['disponibilidad_actual']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['compromisos_actual']).'</td>
+                            <td class="text-center">'.$dependencia['funcionamiento']['porcentaje_ejecucion'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['obligacion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['pagos']).'</td>
+                            <td class="text-center">'.$dependencia['funcionamiento']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_apropiar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_comprometer']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_obligar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['funcionamiento']['saldo_por_pagar']).'</td>
+                        </tr>
+                        <tr class="bg-blue-light">
+                            <td class="text-start"></td>
+                            <td class="text-start">Total gastos inversión</td>
+                            <td></td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['inicial']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_adicion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_reduccion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_credito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['total_contracredito']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['definitivo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['disponibilidad_actual']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['compromisos_actual']).'</td>
+                            <td class="text-center">'.$dependencia['inversion']['porcentaje_ejecucion'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['obligacion']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['pagos']).'</td>
+                            <td class="text-center">'.$dependencia['inversion']['porcentaje_pagos'].'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['saldo_por_apropiar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['saldo_por_comprometer']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['saldo_por_obligar']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['inversion']['saldo_por_pagar']).'</td>
+                        </tr>
+                    ';
+                    $detalles = $dependencia['detalle'];
+                    foreach ($detalles as $detalle) {
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
+                        $rubro = "";
+                        $nombre = $detalle['nombre'];
+                        $fuente ="";
+                        $sector ="";
+                        $programa="";
+                        $producto="";
+                        $auxiliar ="";
+                        if($detalle['tipo']=="C"){
+                            $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
+                            $fuente = $fuente['codigo']." - ".$fuente['nombre'];
+                            if(isset($detalle['bpim'])){
+                                $sector =$detalle['sector'];
+                                $programa=$detalle['programa'];
+                                $producto=$detalle['producto'];
+                                $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
                             }
-                            $html.='
-                                <tr class="'.$estilosTipo.'">
-                                    <td class="text-start">'.$rubro.'</td>
-                                    <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
-                                    <td>'.$sector.'</td>
-                                    <td>'.$programa.'</td>
-                                    <td>'.$producto.'</td>
-                                    <td>'.$fuente.'</td>
-                                    <td>'.$detalle['medio_pago'].'</td>
-                                    <td>'.formatNum($detalle['inicial']).'</td>
-                                    <td>'.formatNum($detalle['adicion_anterior']).'</td>
-                                    <td>'.formatNum($detalle['adicion']).'</td>
-                                    <td>'.formatNum($detalle['reduccion_anterior']).'</td>
-                                    <td>'.formatNum($detalle['reduccion']).'</td>
-                                    <td>'.formatNum($detalle['credito_anterior']).'</td>
-                                    <td>'.formatNum($detalle['credito']).'</td>
-                                    <td>'.formatNum($detalle['contracredito_anterior']).'</td>
-                                    <td>'.formatNum($detalle['contracredito']).'</td>
-                                    <td>'.formatNum($detalle['disponibilidad_anterior']).'</td>
-                                    <td>'.formatNum($detalle['disponibilidad_liberados_anterior']).'</td>
-                                    <td>'.formatNum($detalle['disponibilidad']).'</td>
-                                    <td>'.formatNum($detalle['disponibilidad_liberados']).'</td>
-                                    <td>'.formatNum($detalle['total_disponibilidad']).'</td>
-                                    <td>'.formatNum($detalle['definitivo']).'</td>
-                                    <td>%</td>
-                                    <td>Saldo por apropiar</td>
-                                    <td>Compromiso anterior</td>
-                                    <td>Liberación de compromiso anterior</td>
-                                    <td>Compromiso actual</td>
-                                    <td>Liberación de compromiso actual</td>
-                                    <td>Total compromisos</td>
-                                    <td>Total liberación de compromisos</td>
-                                    <td>Compromisos definitivo</td>
-                                    <td>Saldo por comprometer</td>
-                                    <td>%</td>
-                                    <td>Obligaciones anteriores</td>
-                                    <td>Obligaciones actuales</td>
-                                    <td>Total obligaciones</td>
-                                    <td>Saldo compromisos por obligar</td>
-                                    <td>Pagos anteriores</td>
-                                    <td>Pagos actuales</td>
-                                    <td>Total pagos</td>
-                                    <td>Saldo</td>
-                                </tr>
-                            ';
+                            $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
+                        }else{
+                            $nombre = isset($detalle['tipo_inversion']) ? "$detalle[tipo_inversion]: $detalle[nombre]" : $nombre; 
                         }
+                        $resaltar = $this->validarPresupuesto(
+                            $detalle['definitivo'],
+                            $detalle['disponibilidad_actual'],
+                            $detalle['compromisos_actual'],
+                            $detalle['obligacion'],
+                            $detalle['pagos'],
+                            $detalle['saldo_por_apropiar']
+                        );
+                        if($resaltar){$resaltar = 'bg-warning';}
+                        $htmlBody.='
+                            <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
+                                <td class="text-start">'.$detalle['rubro'].'</td>
+                                <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
+                                <td>'.$fuente.'</td>
+                                <td class="text-right">'.formatNum($detalle['inicial']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_adicion']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_reduccion']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_credito']).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_contracredito']).'</td>
+                                <td class="text-right">'.formatNum($detalle['definitivo']).'</td>
+                                <td class="text-right">'.formatNum($detalle['disponibilidad_actual']).'</td>
+                                <td class="text-right">'.formatNum($detalle['compromisos_actual']).'</td>
+                                <td class="text-center">'.$detalle['porcentaje_ejecucion'].'</td>
+                                <td class="text-right">'.formatNum($detalle['obligacion']).'</td>
+                                <td class="text-right">'.formatNum($detalle['pagos']).'</td>
+                                <td class="text-center">'.$detalle['porcentaje_pagos'].'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo_por_apropiar']).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo_por_comprometer']).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo_por_obligar']).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo_por_pagar']).'</td>
+                            </tr>
+                        ';
                     }
                 }
             }
+            $html.='</thead>
+                <tbody>
+                    <tr class="bg-secondary" ><td colspan="'.$colspan.'">Total general</td></tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$arrDatos['gastos']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['pagos']).'</td>
+                        <td class="text-center">'.$arrDatos['gastos']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['gastos']['saldo_por_pagar']).'</td>
+                    </tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos funcionamiento</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$arrDatos['funcionamiento']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['pagos']).'</td>
+                        <td class="text-center">'.$arrDatos['funcionamiento']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['funcionamiento']['saldo_por_pagar']).'</td>
+                    </tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total gastos inversión</td>
+                        <td></td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['inicial']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_adicion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_reduccion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_credito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['total_contracredito']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['definitivo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['disponibilidad_actual']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['compromisos_actual']).'</td>
+                        <td class="text-center">'.$arrDatos['inversion']['porcentaje_ejecucion'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['obligacion']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['pagos']).'</td>
+                        <td class="text-center">'.$arrDatos['inversion']['porcentaje_pagos'].'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['saldo_por_apropiar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['saldo_por_comprometer']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['saldo_por_obligar']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['inversion']['saldo_por_pagar']).'</td>
+                    </tr>
+                '.$htmlBody.'
+                </tbody>
+            </table>';
             return $html;
         }
-        public function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas){
+        public function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
             /*
              * Conexión a bases de datos
              */
-            $arrDependenciasLoop = getSeccionesPresupuestales();
-            $arrAreasLoop = getAreasPlaneacion();
+            $arrClasificadores = $this->model->selectClasificadores("det",$arrClasificadores);
+            $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
             $arrBasesTemp = [];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
-                    $base = array_filter($arrBases,function($e)use($seccion){
-                        return $seccion == "'$e[codigo]'";
-                    })[0];
+                    $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
                     $con = connectBase($base['base'], $base['usuario']);
                     $base['conexion'] = $con;
                     array_push($arrBasesTemp,$base);
@@ -216,31 +423,22 @@
             }
             if(!empty($arrDependencias)){
                 $arrTemp = [];
-                foreach ($arrDependenciasLoop as $data) {
+                foreach ($arrDependenciasLoop as $data) { 
                     if(in_array("'$data[codigo]'",$arrDependencias)){$arrTemp[] = $data;}
                 }
                 $arrDependenciasLoop = $arrTemp;
-            }
-            if(!empty($arrAreas)){
-                $arrTemp = [];
-                foreach ($arrAreasLoop as $data) {
-                    if(in_array("'$data[codigo]'",$arrAreas)){$arrTemp[] = $data;}
-                }
-                $arrAreasLoop = $arrTemp;
             }
             
             /*
              * Condiciones de búsqueda
              */
-            $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaFinal);
-            $fechaAnterior->modify("-1 month -1 day");
-            $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
             $intVigenciaInicial = explode("-",$strFechaInicial)[0];
             $intVigenciaFinal = explode("-",$strFechaFinal)[0];
             $arrFiltros = [
-                "fecha_final_anterior"=>$strFechaFinalAnterior,
                 "fecha_inicial"=>$strFechaInicial,
                 "fecha_final"=>$strFechaFinal,
+                "fecha_inicial_formato"=>date_format(date_create($strFechaInicial),"d/m/Y"),
+                "fecha_final_formato"=>date_format(date_create($strFechaFinal),"d/m/Y"),
                 "vigencia_inicial"=>$intVigenciaInicial,
                 "vigencia_final"=>$intVigenciaFinal,
                 "medio_pago"=>$strPago,
@@ -249,41 +447,83 @@
                 "vigencias"=>$arrVigencias,
                 "tipos"=>$arrTipos,
                 "areas"=>$arrAreas,
+                "clasificadores"=>$arrClasificadores,
+                "cuenta_inicial"=>$strCuentaInicial,
+                "cuenta_final"=>$strCuentaFinal
             ];
-
             /*
              * Consultas presupuestales
              */
+            $arrGeneralBaseFuncionamiento = [];
+            $arrGeneralBaseInversion = [];
+            $arrGeneralBaseGastos = [];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
-                foreach ($arrDependenciasLoop as &$dependencia) {
-                    foreach ($arrAreasLoop as &$area) {
-                        $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
-                        $arrFiltros['area'] = "'$area[codigo]'";
-                        $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
-                        $area['detalle'] = $arrDetalle;
-                    }
-                    $dependencia['areas'] = $arrAreasLoop;
+                $arrGeneralDependenciaFuncionamiento = [];
+                $arrGeneralDependenciaInversion = [];
+                $arrGeneralDependenciaGastos = [];
+                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
+                foreach ($arrDependenciasBase as &$dependencia) {
+                    $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
+                    $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
+                    $dependencia['funcionamiento'] = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                    $dependencia['inversion'] = $this->setCuentaGeneralDatos($arrDetalle,"inversion");
+                    $dependencia['gastos'] = $this->setCuentaGeneralDatos([$dependencia['funcionamiento'],$dependencia['inversion']],"general");
+                    $dependencia['detalle'] = $arrDetalle;
+                    $arrGeneralDependenciaFuncionamiento[] = $dependencia['funcionamiento'];
+                    $arrGeneralDependenciaInversion[] = $dependencia['inversion'];
+                    $arrGeneralDependenciaGastos[] = $dependencia['gastos'];
                 }
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
-                $base['dependencias'] = $arrDependenciasLoop;
+                $base['funcionamiento'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaFuncionamiento,"general");
+                $base['inversion'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaInversion,"general");
+                $base['gastos'] = $this->setCuentaGeneralDatos($arrGeneralDependenciaGastos,"general");
+                $base['dependencias'] = $arrDependenciasBase;
+                $arrGeneralBaseFuncionamiento[] = $base['funcionamiento'];
+                $arrGeneralBaseInversion[] = $base['inversion'];
+                $arrGeneralBaseGastos[] = $base['gastos'];
             }
-            return $arrBases;
+            return [
+                "datos"=>$arrBases,
+                "gastos"=>$this->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
+                "funcionamiento"=>$this->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
+                "inversion"=>$this->setCuentaGeneralDatos($arrGeneralBaseInversion,"general")
+            ];
+        }
+        public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
+            $flag=false;
+            if($definitivo < 0){
+                $flag = true;
+            }else if($saldo < 0 ){
+                $flag = true;
+            }else if($compromiso > $disponibilidad){
+                $flag = true;
+            }else if($obligacion > $compromiso){
+                $flag = true;
+            }else if($egreso > $obligacion){
+                $flag = true;
+            }
+            return $flag;
         }
         public function filtrarCuentas($con,$arrFiltros){
             $arrTipos = $arrFiltros['tipos'];
             $arrCuentas = [];
             $arrCuentasInversion = [];
             $arrCuentasFuncionamiento = [];
-            if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
-                $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
-            }
-            if(!in_array("'2.3'",$arrTipos)){
-                $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
-            }
-            if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+            if(!empty($arrTipos)){
+                if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                }
+                if(!in_array("'2.3'",$arrTipos)){
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+                if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+            }else{
                 $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
                 $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
             }
@@ -294,58 +534,24 @@
         public function filtrarFuncionamiento($con,$arrFiltros){
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
-            $arrCuentasUsadas = $this->setCuentaDatos($arrBloqueCuentas,"funcionamiento");
-
+            $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
             $arrTemp = [];
             $arrCuentas = getCuentasGastosCcpet();
-            /* usort($arrCuentas, function($a, $b) {
-                return version_compare($a['codigo'], $b['codigo']);
-            }); */
             $total = count($arrCuentas);
             //Se crea el arbol con las cuentas usadas
             for ($i=0; $i < $total; $i++) { 
                 $cuenta = $arrCuentas[$i];
                 if($cuenta['tipo'] == "A"){
                     $totalCodigo = count(str_split($cuenta['codigo']));
+                    $cuenta['longitud'] = $totalCodigo;
                     $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
                         return $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo);
                     });
-                    if($cuenta['codigo']=="2.1.1.01.03.001"){dep($capturas);exit;}
                     if(!empty($capturas)){
-                        foreach ($capturas as $captura) {
-                            $cuenta['inicial']+=$captura['inicial'];
-                            $cuenta['adicion']+=$captura['adicion'];
-                            $cuenta['reduccion']+=$captura['reduccion'];
-                            $cuenta['credito']+=$captura['credito'];
-                            $cuenta['contracredito']+=$captura['contracredito'];
-                            $cuenta['disponibilidad']+=$captura['disponibilidad'];
-                            $cuenta['compromisos']+=$captura['compromisos'];
-                            $cuenta['disponibilidad_liberados']+=$captura['disponibilidad_liberados'];
-                            $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
-                            $cuenta['obligacion']+=$captura['obligacion'];
-                            $cuenta['pagos']+=$captura['pagos'];
-
-                            $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
-                            $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
-                            $cuenta['credito_anterior']+=$captura['credito_anterior'];
-                            $cuenta['contracredito_anterior']+=$captura['contracredito_anterior'];
-                            $cuenta['disponibilidad_anterior']+=$captura['disponibilidad_anterior'];
-                            $cuenta['compromisos_anterior']+=$captura['compromisos_anterior'];
-                            $cuenta['disponibilidad_liberados_anterior']+=$captura['disponibilidad_liberados_anterior'];
-                            $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
-                            $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
-                            $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
-                        }
-                        $totalDisponibilidad = $cuenta['disponibilidad']-$cuenta['disponibilidad_liberados'];
-                        $totalCompromisos = $cuenta['compromisos']-$cuenta['compromisos_liberados'];
-                        $definitivo = $cuenta['inicial']+$cuenta['adicion']-$cuenta['reduccion']+$cuenta['credito']-$captura['contracredito'];
-                        $saldo = $definitivo-$totalCompromisos;
-                        $cuenta['total_disponibilidad'] = $totalDisponibilidad;
-                        $cuenta['total_compromisos'] = $totalCompromisos;
-                        $cuenta['definitivo'] = $definitivo;
-                        $cuenta['saldo'] = $saldo;
+                        $cuenta['rubro'] = $cuenta['codigo'];
+                        $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
                         array_push($arrCuentasFinal,$cuenta);
                     }
                 }
@@ -363,6 +569,11 @@
                         }));
 
                         if($flag){
+                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
+                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
+                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            $usada['rubro'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
                             $usada['nombre'] = $cuenta['nombre'];
@@ -372,30 +583,25 @@
                     }
                 }
             }
-            //Se depura las cuentas sin captura del arbol
             return $arrCuentasFinal;
         }
         public function filtrarInversion($con,$arrFiltros){
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrDatos = $this->model->selectCuentas($con,$arrFiltros,"inversion");
             $arrBloqueCuentas = $arrDatos['bloque'];
-            $arrCuentasUsadas = $this->setCuentaDatos($arrBloqueCuentas,"inversion");
+            $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"inversion");
             $arrCuentas = $arrDatos['cuentas'];
-            foreach ($arrBloqueCuentas as $cuentas) {
-                foreach ($cuentas as $cuenta) {
-                    $arrCuentasUsadas[] = $cuenta; 
-                }
-            }
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"indicador");
             $arrCuentasFinal = [];
             $arrTemp = [];
             $total = count($arrCuentas);
-            
             //Se crea el arbol con las cuentas usadas
             for ($i=0; $i < $total; $i++) { 
                 $cuenta = $arrCuentas[$i];
                 if(isset($cuenta['tipo_inversion'])){
+                    
                     $totalCodigo = count(str_split($cuenta['codigo']));
+                    $cuenta['longitud'] = $totalCodigo;
                     $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
                         if($cuenta['tipo_inversion']=="subprograma"){
                             return substr($cuenta['codigo'],0,$totalCodigo-4) == substr($e['indicador'],0,$totalCodigo-4);
@@ -404,30 +610,8 @@
                         }
                     });
                     if(!empty($capturas)){
-                        foreach ($capturas as $captura) {
-                            $cuenta['inicial']+=$captura['inicial'];
-                            $cuenta['adicion']+=$captura['adicion'];
-                            $cuenta['reduccion']+=$captura['reduccion'];
-                            $cuenta['credito']+=$captura['credito'];
-                            $cuenta['contracredito']+=$captura['contracredito'];
-                            $cuenta['disponibilidad']+=$captura['disponibilidad'];
-                            $cuenta['compromisos']+=$captura['compromisos'];
-                            $cuenta['disponibilidad_liberados']+=$captura['disponibilidad_liberados'];
-                            $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
-                            $cuenta['obligacion']+=$captura['obligacion'];
-                            $cuenta['pagos']+=$captura['pagos'];
-
-                            $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
-                            $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
-                            $cuenta['credito_anterior']+=$captura['credito_anterior'];
-                            $cuenta['contracredito_anterior']+=$captura['contracredito_anterior'];
-                            $cuenta['disponibilidad_anterior']+=$captura['disponibilidad_anterior'];
-                            $cuenta['compromisos_anterior']+=$captura['compromisos_anterior'];
-                            $cuenta['disponibilidad_liberados_anterior']+=$captura['disponibilidad_liberados_anterior'];
-                            $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
-                            $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
-                            $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
-                        }
+                        $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
+                        $cuenta['rubro'] = $cuenta['codigo'];
                         array_push($arrCuentasFinal,$cuenta);
                     }
                 }
@@ -445,6 +629,14 @@
                             && $e['area']== $usada['area'];
                         }));
                         if($flag){
+                            $indicador = formatCodigo($usada['indicador'],[2,2,3,3]);
+                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
+                            $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
+                            $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
+                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+
+                            $usada['rubro'] = "$indicador-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];
                             $usada['programa'] = $cuenta['programa'];
@@ -470,12 +662,113 @@
             });
             return $arrCuentas;
         }
-        public function setCuentaDatos($arrBloqueCuentas,$tipo){
+        public function setCuentaGeneralDatos($arrDetalle,$tipo){
+            $cuenta = [];
+            if($tipo=="funcionamiento"){
+                $arrGeneral = array_filter($arrDetalle,function($e){return $e['longitud'] == 1 && !isset($e['tipo_inversion']);});
+            }else if($tipo=="inversion"){
+                $arrGeneral = array_filter($arrDetalle,function($e){return $e['longitud'] == 2 && isset($e['tipo_inversion']);});
+            }else if($tipo=="general"){
+                $arrGeneral = $arrDetalle;
+            }
+            foreach ($arrGeneral as $captura) {
+                $cuenta['inicial']+=$captura['inicial'];
+                $cuenta['adicion']+=$captura['adicion'];
+                $cuenta['reduccion']+=$captura['reduccion'];
+                $cuenta['credito']+=$captura['credito'];
+                $cuenta['contracredito']+=$captura['contracredito'];
+                $cuenta['disponibilidad']+=$captura['disponibilidad'];
+                $cuenta['compromisos']+=$captura['compromisos'];
+                $cuenta['disponibilidad_liberados']+=$captura['disponibilidad_liberados'];
+                $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
+                $cuenta['obligacion']+=$captura['obligacion'];
+                $cuenta['pagos']+=$captura['pagos'];
+
+                $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
+                $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
+                $cuenta['credito_anterior']+=$captura['credito_anterior'];
+                $cuenta['contracredito_anterior']+=$captura['contracredito_anterior'];
+                $cuenta['disponibilidad_anterior']+=$captura['disponibilidad_anterior'];
+                $cuenta['compromisos_anterior']+=$captura['compromisos_anterior'];
+                $cuenta['disponibilidad_liberados_anterior']+=$captura['disponibilidad_liberados_anterior'];
+                $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
+                $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
+                $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
+            }
+            $cuenta = $this->setTotalyPorcentajes($cuenta);
+            return $cuenta;
+        }
+        public function setCuentaMayorDatos($cuenta,$capturas){
+            foreach ($capturas as $captura) {
+                $cuenta['inicial']+=$captura['inicial'];
+                $cuenta['adicion']+=$captura['adicion'];
+                $cuenta['reduccion']+=$captura['reduccion'];
+                $cuenta['credito']+=$captura['credito'];
+                $cuenta['contracredito']+=$captura['contracredito'];
+                $cuenta['disponibilidad']+=$captura['disponibilidad'];
+                $cuenta['compromisos']+=$captura['compromisos'];
+                $cuenta['disponibilidad_liberados']+=$captura['disponibilidad_liberados'];
+                $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
+                $cuenta['obligacion']+=$captura['obligacion'];
+                $cuenta['pagos']+=$captura['pagos'];
+
+                $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
+                $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
+                $cuenta['credito_anterior']+=$captura['credito_anterior'];
+                $cuenta['contracredito_anterior']+=$captura['contracredito_anterior'];
+                $cuenta['disponibilidad_anterior']+=$captura['disponibilidad_anterior'];
+                $cuenta['compromisos_anterior']+=$captura['compromisos_anterior'];
+                $cuenta['disponibilidad_liberados_anterior']+=$captura['disponibilidad_liberados_anterior'];
+                $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
+                $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
+                $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
+            }
+            $cuenta = $this->setTotalyPorcentajes($cuenta);
+            return $cuenta;
+        }
+        public function setCuentaDatos($strCuentaInicial,$strCuentaFinal,$arrBloqueCuentas,$arrClasificadores,$tipo){
             $arrCuentasUsadas = [];
-            dep($arrBloqueCuentas);exit;
-            foreach ($arrBloqueCuentas as $cuentas) {
-                //$datos = $arrBloqueCuentas[$cuentas];
-                foreach ($cuentas as $cuenta) {
+            $arrCuentas = [];
+            foreach ($arrBloqueCuentas as $cuentas) { 
+                foreach ($cuentas as $cuenta) { 
+                    if(isset($cuenta['indicador'])){
+                        $cuenta['formato'] = formatCodigo($cuenta['indicador'],[2,2,3,3]);
+                    }
+                    if(!empty($arrClasificadores)){
+                        foreach ($arrClasificadores as $clasificador) {
+                            $arrClasificador = explode("-",$clasificador);
+                            if(count($arrClasificador) == 2){
+                                if($cuenta['cuenta'] == $arrClasificador[0] && $cuenta['fuente'] == $arrClasificador[1]){
+                                    array_push($arrCuentas,$cuenta); 
+                                }
+                            }else{
+                                if($cuenta['indicador'] == $arrClasificador[0] && $cuenta['bpim'] == $arrClasificador[1]
+                                && $cuenta['fuente'] == $arrClasificador[2]){
+                                    array_push($arrCuentas,$cuenta);
+                                }
+                            }
+                        }
+                    }else{
+                        array_push($arrCuentas,$cuenta); 
+                    }
+                } 
+            }
+            if($strCuentaInicial != "" || $strCuentaFinal != ""){
+                $arrCuentaInicial = str_split($strCuentaInicial);
+                $arrCuentaFinal = str_split($strCuentaFinal);
+                $totalCuentaInicial = count($arrCuentaInicial);
+                $totalCuentaFinal = count($arrCuentaFinal);
+                $arrCuentas = array_filter($arrCuentas,function($e)use($strCuentaInicial,$strCuentaFinal,$totalCuentaInicial,$totalCuentaFinal){
+                    if(isset($e['indicador'])){
+                        return substr($e['formato'],0,$totalCuentaInicial) == $strCuentaInicial || substr($e['formato'],0,$totalCuentaFinal) == $strCuentaFinal ;
+                    }else{
+                        return substr($e['cuenta'],0,$totalCuentaInicial) == $strCuentaInicial || substr($e['cuenta'],0,$totalCuentaFinal) == $strCuentaFinal ;
+                    }
+                });
+            }
+            foreach ($arrCuentas as $cuenta) {
+                $flag = boolval(empty($this->filtrarCuentasValores($arrCuentasUsadas,$cuenta,$tipo)) && $cuenta['fuente'] !="");
+                if($flag){
                     $inicial = 0;
                     //Periodo actual
                     $adicion = 0;
@@ -579,21 +872,78 @@
                     $cuenta['compromisos_liberados_anterior'] = $compromisosLiberadosAnterior;
                     $cuenta['obligacion_anterior'] = $obligacionAnterior;
                     $cuenta['pagos_anterior'] = $pagosAnterior;
-                    
-                    $totalDisponibilidad = $disponibilidad-$disponibilidadLiberados;
-                    $totalCompromisos = $compromisos-$compromisosLiberados;
-
-                    $definitivo = $inicial+$adicion-$reduccion+$credito-$contracredito;
-                    $saldo = $definitivo-$totalCompromisos;
-
-                    $cuenta['total_disponibilidad'] = $totalDisponibilidad;
-                    $cuenta['total_compromisos'] = $totalCompromisos;
-                    $cuenta['definitivo'] = $definitivo;
-                    $cuenta['saldo'] = $saldo;
-                    array_push($arrCuentasUsadas,$cuenta);
+                    $cuenta = $this->setTotalyPorcentajes($cuenta);
+                    if($cuenta['total']> 0){
+                        array_push($arrCuentasUsadas,$cuenta);
+                    }
                 }
             }
+            
             return $arrCuentasUsadas;
+        }
+        public function setTotalyPorcentajes($cuenta){
+            
+            $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
+            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
+
+            $totalCompromisos = $cuenta['compromisos']+$cuenta['compromisos_anterior'];
+            $totalCompromisosLiberados = $cuenta['compromisos_liberados']+$cuenta['compromisos_liberados_anterior'];
+
+            $totalObligaciones =$cuenta['obligacion']+$cuenta['obligacion_anterior'];
+            $totalPagos = $cuenta['pagos']+$cuenta['pagos_anterior'];
+
+            $totalAdicion = $cuenta['adicion']+$cuenta['adicion_anterior'];
+            $totalReduccion = $cuenta['reduccion']+$cuenta['reduccion_anterior'];
+            $totalCredito = $cuenta['credito']+$cuenta['credito_anterior'];
+            $totalContracredito = $cuenta['contracredito']+$cuenta['contracredito_anterior'];
+
+            $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion+$totalCredito-$totalContracredito;
+            
+            $disponibilidadDefinitivo = $totalDisponibilidad-$totalDisponibilidadLiberados;
+            $compromisosDefinitivo = $totalCompromisos-$totalCompromisosLiberados;
+
+            $saldoPorApropiar = $definitivo-$disponibilidadDefinitivo;
+            $saldoPorComprometer = $definitivo-$compromisosDefinitivo;
+            $saldoPorObligar = $compromisosDefinitivo-$totalObligaciones;
+            $saldoPorPagar = $totalObligaciones-$totalPagos;
+            
+            $porcentajeApropiado = $definitivo > 0 ? (round(($disponibilidadDefinitivo/$definitivo),2)*100)."%" : "0%";
+            $porcentajePorApropiar = $definitivo > 0 ? (round(($saldoPorApropiar/$definitivo),2)*100)."%" : "0%";
+            $porcentajePorComprometer = $saldoPorComprometer > 0 ? (round(($compromisosDefinitivo/$saldoPorComprometer),2)*100)."%" : "0%";
+            $porcentajeEjecucion = $definitivo > 0 ? (round(($compromisosDefinitivo/$definitivo),2)*100)."%" : "0%";
+            $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
+            
+            $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
+            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+
+            $cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$cuenta['credito_anterior']+$cuenta['contracredito_anterior']+$cuenta['disponibilidad_anterior']+
+            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior'];
+
+            $cuenta['total'] = $total;
+            $cuenta['total_adicion'] = $totalAdicion;
+            $cuenta['total_reduccion'] = $totalReduccion;
+            $cuenta['total_credito'] = $totalCredito;
+            $cuenta['total_contracredito'] = $totalContracredito;
+            $cuenta['definitivo'] = $definitivo;
+            $cuenta['disponibilidad_actual'] = $cuenta['disponibilidad']-$cuenta['disponibilidad_liberados'];
+            $cuenta['compromisos_actual'] = $cuenta['compromisos']-$cuenta['compromisos_liberados'];
+            $cuenta['total_disponibilidad'] = $totalDisponibilidad;
+            $cuenta['total_disponibilidad_liberado'] = $totalDisponibilidadLiberados;
+            $cuenta['total_disponibilidad_definitivo'] = $disponibilidadDefinitivo;
+            $cuenta['porcentaje_apropiado'] = $porcentajeApropiado;
+            $cuenta['saldo_por_apropiar'] = $saldoPorApropiar;
+            $cuenta['porcentaje_por_apropiar'] = $porcentajePorApropiar;
+            $cuenta['total_compromisos'] = $totalCompromisos;
+            $cuenta['total_compromisos_liberado'] = $totalCompromisosLiberados;
+            $cuenta['total_compromisos_definitivo'] = $compromisosDefinitivo;
+            $cuenta['saldo_por_comprometer'] = $saldoPorComprometer;
+            $cuenta['porcentaje_por_comprometer'] = $porcentajePorComprometer;
+            $cuenta['porcentaje_ejecucion'] = $porcentajeEjecucion;
+            $cuenta['total_obligaciones'] = $totalObligaciones;
+            $cuenta['saldo_por_obligar'] = $saldoPorObligar;
+            $cuenta['total_pagos'] = $totalPagos;
+            $cuenta['porcentaje_pagos'] = $porcentajePagos;
+            $cuenta['saldo_por_pagar'] = $saldoPorPagar;
+            return $cuenta;
         }
         
     }

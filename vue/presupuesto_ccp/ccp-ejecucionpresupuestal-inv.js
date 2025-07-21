@@ -1180,7 +1180,7 @@ var app = new Vue({
                     ramas.push(element[6]);
                     this.nombreProgramatico.forEach(function logArrayElements(elementProgramatico, index, array) {
                         if(elementProgramatico[0] == element[6]){
-                            ramas.push('Programatico: ' + elementProgramatico[1].toLowerCase());
+                            ramas.push('Indicador: ' + elementProgramatico[1].toLowerCase());
                         }
                     });
                     ramas.push('A');
@@ -1550,6 +1550,35 @@ var app = new Vue({
         formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
+
+        rubro: function(rubro, cpc){
+            let partrubro = rubro.substring(0, 3).trim();
+
+            if(!partrubro.includes('.')){
+                if(rubro.length <= 2){
+                    return rubro;
+                }else if(rubro.length == 4){
+                    let formattedStr = rubro.slice(0, -2) + "." + rubro.slice(-2);
+                    return formattedStr;
+                }else if(rubro.length == 8){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4);
+                    return formattedStr;
+                }else if(rubro.length == 7){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4).padStart(3, '0');
+                    return formattedStr;
+                }else if(rubro.length == 9){
+                    let formattedStr = rubro.slice(0, 2) + "." + rubro.slice(2, 4) + "." + rubro.slice(4, 7) + "." + rubro.slice(7);
+                    return formattedStr;
+                }else{
+                    let parts = rubro.split("-");
+                    parts[0] = parts[0].slice(0, 2) + "." + parts[0].slice(2, 4) + "." + parts[0].slice(4, 7) + "." + parts[0].slice(7);
+                    let formattedStr = parts.join("-");
+                    return formattedStr;
+                }
+            }
+
+            return (cpc != '' && cpc != null) ? rubro + '-' + cpc : rubro;
+        },
 
     }
 });

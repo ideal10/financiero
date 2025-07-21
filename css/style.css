@@ -1187,7 +1187,18 @@ table.table.table-base{
 .flex-nowrap{
     flex-wrap: nowrap!important;
 }
-
+.position-relative{
+    position: relative !important;
+}
+.position-absolute{
+    position: absolute !important;
+}
+.position-fixed{
+    position: fixed !important;
+}
+.position-sticky{
+    position: sticky !important;
+}
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
 }
