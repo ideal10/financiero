@@ -1,4 +1,4 @@
-<?php headerAdmin($data); ?>
+<?php headerAdmin($data); getModal("modalCuentasGastosCcpet");?>
 <div v-show="isModalExcel" class="modal">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
@@ -52,10 +52,6 @@
                         </multiselect-option>
                     </template>
                 </multiselect>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="w-50 d-flex">
                 <multiselect tag="vigencia"  title="Vigencia del gasto"  format="-"  :values="['id']"  :showup="['id','nombre']" 
                     :options="arrVigencias"  v-model="selectVigencias">
                     <template v-slot="{options}">
@@ -64,6 +60,18 @@
                         </multiselect-option>
                     </template>
                 </multiselect>
+            </div>
+        </div>
+        <div class="d-flex">
+            <div class="w-50 d-flex">
+                <div class="form-control">
+                    <label class="form-label mb-0" for="">Rubro inicial:</label>
+                    <input type="input" v-model="strCuentaInicial" class="bg-warning cursor-pointer" @dblclick="modalCuentasGastosPtto = true;getCuentasCcpet();selectTipoRango=1">
+                </div>
+                <div class="form-control">
+                    <label class="form-label mb-0" for="">Rubro final:</label>
+                    <input type="input" v-model="strCuentaFinal" class="bg-warning cursor-pointer" @dblclick="modalCuentasGastosPtto = true;getCuentasCcpet();selectTipoRango=2">
+                </div>
                 <multiselect tag="fuentes"  title="Fuentes"  format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
                     :options="arrFuentes"  v-model="selectFuentes">
                     <template v-slot="{options}">
@@ -79,6 +87,14 @@
                     <template v-slot="{options}">
                         <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipos'+index" :data="data">
                             {{data.codigo+'-'+data.nombre}}
+                        </multiselect-option>
+                    </template>
+                </multiselect>
+                <multiselect tag="clasificadores"  title="Clasificadores"  format="-" :values="['id']"  :showup="['id','nombre']" 
+                    :options="arrClasificadores"  v-model="selectClasificadores">
+                    <template v-slot="{options}">
+                        <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'clasificadores'+index" :data="data">
+                            {{data.id+'-'+data.nombre}}
                         </multiselect-option>
                     </template>
                 </multiselect>
