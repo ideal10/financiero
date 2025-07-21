@@ -40,6 +40,9 @@
             det.valor,
             det.fuente,
             pro.nombre as nombre_proyecto,
+            rp.consvigencia as rp,
+            rp.fecha as fecha_rp,
+            rp.valor as valor_rp,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre_tercero,
@@ -52,6 +55,8 @@
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             LEFT JOIN tesobancosctas cta ON cta.ncuentaban = cab.cuentabanco
             LEFT JOIN terceros tb ON cta.tercero = tb.cedulanit
+            LEFT JOIN tesoordenpago todet ON cab.id_orden = todet.id_orden
+            LEFT JOIN ccpetrp rp ON todet.id_rp = rp.consvigencia AND rp.vigencia = todet.vigencia 
             WHERE det.tipo_mov='201' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.vigencia BETWEEN YEAR('$this->strFechaInicial') AND YEAR('$this->strFechaFinal') AND det.estado = 'S' AND cab.estado = 'S'
             AND cab.tipo_mov='201' AND det.fuente like '$this->strFuente%' AND cab.tercero like '$this->strTercero%'

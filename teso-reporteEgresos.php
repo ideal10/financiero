@@ -126,6 +126,9 @@
                                     <th class="bg-primary text-white">Vigencia del gasto</th>
                                     <th class="bg-primary text-white">Medio pago</th>
                                     <th class="bg-primary text-white">Valor</th>
+                                    <th class="bg-primary text-white">No de compromiso</th>
+                                    <th class="bg-primary text-white">Fecha Rp</th>
+                                    <th class="bg-primary text-white">Valor Rp</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -146,6 +149,9 @@
                                     <td>{{data.vigencia}}</td>
                                     <td>{{data.medio_pago}}</td>
                                     <td>{{formatNum(data.valor)}}</td>
+                                    <td>{{data.rp}}</td>
+                                    <td>{{data.fecha_rp}}</td>
+                                    <td>{{formatNum(data.valor_rp)}}</td>
                                 </tr>
                             </tbody>
                         </table>
