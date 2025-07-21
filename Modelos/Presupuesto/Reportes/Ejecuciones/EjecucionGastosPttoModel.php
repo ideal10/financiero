@@ -509,7 +509,49 @@
                 "egresos_anterior"=>$arrEgresosCuentasAnterior,
             ];
             if($modo =="inversion"){
-                return ["bloque"=>$arrBloqueCuentas,"cuentas"=>getCuentasGastosInversion()];
+                $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
+                $arrSectores = $con->select_all($sql);
+
+                $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
+                $arrProgramas = $con->select_all($sql);
+
+                $sql = "SELECT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
+                $arrProductos = $con->select_all($sql);
+
+                $sql = "SELECT cod_producto,codigo_indicador as codigo, indicador_producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY codigo_indicador";
+                $arrProgramatico = $con->select_all($sql);
+
+                $arrCuentas = [];
+                foreach ($arrSectores as $sector) {
+                    $arrCuentas[]= ["codigo"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
+                    $totalSector = strlen($sector['codigo']);
+                    $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
+                    foreach ($programas as $programa) {
+                        $arrCuentas[] = ["codigo"=>$programa['codigo'],"nombre"=>$programa['nombre'],"tipo_inversion"=>"programa","tipo"=>"A"];
+                        $arrCuentas[] = ["codigo"=>$programa['codigo'].$programa['codigo_subprograma'],"nombre"=>$programa['nombre_subprograma'],"tipo_inversion"=>"subprograma","tipo"=>"A"];
+
+                        $totalPrograma = strlen($programa['codigo']);
+                        $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
+                        foreach ($productos as $producto) {
+                            $arrCuentas[] = ["codigo"=>$producto['codigo'],"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
+                            $totalProducto = strlen($producto['codigo']);
+                            $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
+                            foreach ($programaticos as $programatico) {
+                                $arrCuentas[] = [
+                                    "codigo"=>$programatico['codigo'],
+                                    "nombre"=>$programatico['nombre'],
+                                    "tipo_inversion"=>"programatico",
+                                    "sector"=>$sector['codigo'],
+                                    "programa"=>$programa['codigo'],
+                                    "subprograma"=>$programa['codigo'].$programa['codigo_subprograma'],
+                                    "producto"=>$producto['codigo'],
+                                    "tipo"=>"A",
+                                ];
+                            }
+                        }
+                    }
+                }
+                return ["bloque"=>$arrBloqueCuentas,"cuentas"=>$arrCuentas];
             }
             return $arrBloqueCuentas;
         }
@@ -527,22 +569,6 @@
             }
             return $arrDependencias;
         }
-        public function selectClasificadores($modo="cab",$clasificadores=[]){
-            $rubros = [];
-            if($modo=="cab"){
-                $sql = "SELECT id,nombre FROM ccpet_clasificadorgastos_cab WHERE estado = 1";
-                $rubros = $this->select_all($sql);
-            }else{
-                if(!empty($clasificadores)){
-                    $clasificadores = implode(",",$clasificadores);
-                    $sql = "SELECT rubros FROM ccpet_clasificadorgastos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
-                    $request = $this->select_all($sql);
-                    foreach ($request as $data) {
-                        $rubros[] = $data['rubros'];
-                    }
-                }
-            }
-            return $rubros;
-        }
+        
     }
 ?>
