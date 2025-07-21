@@ -4891,17 +4891,35 @@
 	function array_zero($valor) {
 		if($valor!=0){return $valor;}
 	}
-	function buscadatofuncionario($tercero,$item){
+	
+	function buscadatofuncionario($tercero, $item) {
 		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
-		$sqlr="
-		SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
+		$linkbd->set_charset("utf8");
+		
+		$tercero = mysqli_real_escape_string($linkbd, $tercero);
+		$item = mysqli_real_escape_string($linkbd, $item);
+		
+		$sqlr = "SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 		FROM hum_funcionarios T1
-		WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
+		INNER JOIN hum_funcionarios T2 ON 
+			T2.codfun = T1.codfun AND 
+			T2.descripcion LIKE '%$tercero%' AND 
+			T2.estado = 'S' AND 
+			T2.item = 'DOCTERCERO'
+		WHERE 
+			T1.item = '$item' AND 
+			T1.estado = 'S'
 		GROUP BY T1.codfun
-		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)
+		LIMIT 1";
+		$res = mysqli_query($linkbd, $sqlr);
+
+		$valor = '';
+		if ($res && mysqli_num_rows($res) > 0) {
+			$r = mysqli_fetch_row($res);
+			$valor = $r[0] ?? '';
+		}
+		
 		return $valor;
 	}
 	function buscasectoremp($empresa,$tipo){
