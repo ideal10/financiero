@@ -129,6 +129,7 @@
                                     <th class="bg-primary text-white">No de compromiso</th>
                                     <th class="bg-primary text-white">Fecha Rp</th>
                                     <th class="bg-primary text-white">Valor Rp</th>
+                                    <th class="bg-primary text-white">Contrato</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -152,6 +153,7 @@
                                     <td>{{data.rp}}</td>
                                     <td>{{data.fecha_rp}}</td>
                                     <td>{{formatNum(data.valor_rp)}}</td>
+                                    <td>{{data.contrato_rp}}</td>
                                 </tr>
                             </tbody>
                         </table>

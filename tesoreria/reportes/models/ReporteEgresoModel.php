@@ -43,6 +43,7 @@
             rp.consvigencia as rp,
             rp.fecha as fecha_rp,
             rp.valor as valor_rp,
+            rp.contrato as contrato_rp,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre_tercero,
