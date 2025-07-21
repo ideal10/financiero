@@ -1468,8 +1468,8 @@ var app = new Vue({
                 const detalle = vueContext.detalles[i];
                 let credito = isNaN (detalle[15]) || detalle[15] == "" || detalle[15] == undefined ? 0 : detalle[15];
                 let contraCredito = isNaN (detalle[16])|| detalle[16]=="" || detalle[15] == undefined ? 0 : detalle[16];
-                credito = Math.round(parseFloat(credito));
-                contraCredito = Math.round(parseFloat(contraCredito));
+                credito = parseFloat(credito);
+                contraCredito = parseFloat(contraCredito);
                 if(vueContext.arrFuentes.length > 0){
                     let flag = false;
                     for (let j = 0; j < vueContext.arrFuentes.length; j++) {
