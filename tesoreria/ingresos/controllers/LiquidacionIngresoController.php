@@ -156,7 +156,7 @@
                 if(!empty($request)){
                     $sqlCaja = "SELECT estado FROM tesosinreciboscaja WHERE id_recaudo = $id";
                     $estadoCaja = $this->select($sqlCaja);
-                    if($estadoCaja && $estadoCaja['estado'] == "N") {
+                    if(($estadoCaja && $estadoCaja['estado'] == "N") || !$estadoCaja){
                         if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
                             $request = $this->updateStatusBuscar($id);
                             if($request == 1){
