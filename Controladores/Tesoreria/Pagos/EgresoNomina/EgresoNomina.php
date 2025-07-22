@@ -640,22 +640,6 @@
                 if($intTipoEgreso == 1 && $totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                 }else if($intTipoEgreso == 2){
-                    /*
-                    $arrEntidades = array_unique(array_column($arrTemp,'documento_entidad'));
-                    foreach ($arrEntidades as $entidad) {
-                        $totalEntidad = 0;
-                        $detEntidad = array_values(array_filter($arrTemp,function($e)use($entidad){return $e['documento_entidad'] == $entidad;}));
-                        foreach ($detEntidad as $ent) {
-                            $totalEntidad+=$ent['valor_neto'];
-                            $totalNeto+=$ent['valor_neto'];
-                        }
-                        $arrEntidad = $detEntidad[0];
-                        $arrEntidad['valor_neto'] = $totalEntidad;
-                        array_push($arrLiquidacion,$arrEntidad);
-                    }
-                    if($totalNeto > 0){
-                        array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
-                    }*/
                     $arrEntidadesTemp = [];
                     foreach ($arrTemp as $temp) {
                         if(!empty($arrEntidadesTemp)){
