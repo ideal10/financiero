@@ -292,11 +292,11 @@
                         }
                         $resaltar = $this->validarPresupuesto(
                             $detalle['definitivo'],
-                            $detalle['disponibilidad_actual'],
-                            $detalle['compromisos_actual'],
-                            $detalle['obligacion'],
-                            $detalle['pagos'],
-                            $detalle['saldo_por_apropiar']
+                            $detalle['total_disponibilidad_definitivo'],
+                            $detalle['total_compromisos_definitivo'],
+                            $detalle['total_obligaciones'],
+                            $detalle['total_pagos'],
+                            $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
                         );
                         if($resaltar){$resaltar = 'bg-warning';}
                         $htmlBody.='

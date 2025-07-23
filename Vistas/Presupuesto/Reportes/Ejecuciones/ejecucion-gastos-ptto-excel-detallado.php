@@ -621,9 +621,9 @@
                         $det['definitivo'],
                         $det['total_disponibilidad_definitivo'],
                         $det['total_compromisos_definitivo'],
-                        $det['obligacion'],
-                        $det['pagos'],
-                        $det['saldo_por_apropiar']
+                        $det['total_obligaciones'],
+                        $det['total_pagos'],
+                        $det['definitivo']-$det['total_disponibilidad_definitivo']
                     );
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue("A$row", $det['rubro'])
