@@ -2,7 +2,7 @@
     $strNombreArchivo = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
-    $strSituacion = $_POST['situacion'];
+    $strSituacion = $_POST['situacion'] != "" ? $_POST['situacion'] : "Todo";
     $strFechaInicial = implode("/",array_reverse(explode("-",$_POST['fecha_inicial'])));
     $strFechaFinal = implode("/",array_reverse(explode("-",$_POST['fecha_final'])));
     $arrData = json_decode($_POST['data'],true);
@@ -41,12 +41,13 @@
             ->mergeCells('A1:S1')
             ->mergeCells('A2:S2')
             ->mergeCells('A11:S11')
+            ->mergeCells('B3:S3')
+            ->mergeCells('B4:S4')
             ->mergeCells('B5:S5')
             ->mergeCells('B6:S6')
             ->mergeCells('B7:S7')
             ->mergeCells('B8:S8')
             ->mergeCells('B9:S9')
-            ->mergeCells('B10:S10')
             ->setCellValue('A1', $strModulo)
             ->setCellValue('A2', $strTitulo)
             ->setCellValue('A3', "Fecha")
@@ -56,26 +57,26 @@
             ->setCellValue('A7', "Vigencias del gasto")
             ->setCellValue('A8', "Tipos")
             ->setCellValue('A9', "Clasificadores")
-            ->setCellValue('A12', "Total general")
-            ->setCellValue('A11', 'Rubro')
-            ->setCellValue('B11', 'Descripción')
-            ->setCellValue('C11', 'Fuente')
-            ->setCellValue('D11', 'Inicial')
-            ->setCellValue('E11', 'Adición')
-            ->setCellValue('F11', 'Reducción')
-            ->setCellValue('G11', 'Crédito')
-            ->setCellValue('H11', 'Contracrédito')
-            ->setCellValue('I11', 'Definitivo')
-            ->setCellValue('J11', 'Disponibilidad')
-            ->setCellValue('K11', 'Compromisos')
-            ->setCellValue('L11', '% Compromisos')
-            ->setCellValue('M11', 'Obligaciones')
-            ->setCellValue('N11', 'Pagos')
-            ->setCellValue('O11', '% Pagos')
-            ->setCellValue('P11', 'Saldo por disponer')
-            ->setCellValue('Q11', 'Saldo por comprometer')
-            ->setCellValue('R11', 'Cuentas por pagar')
-            ->setCellValue('S11', 'Compromisos por ejecutar')
+            ->setCellValue('A10', 'Rubro')
+            ->setCellValue('B10', 'Descripción')
+            ->setCellValue('C10', 'Fuente')
+            ->setCellValue('D10', 'Inicial')
+            ->setCellValue('E10', 'Adición')
+            ->setCellValue('F10', 'Reducción')
+            ->setCellValue('G10', 'Crédito')
+            ->setCellValue('H10', 'Contracrédito')
+            ->setCellValue('I10', 'Definitivo')
+            ->setCellValue('J10', 'Disponibilidad')
+            ->setCellValue('K10', 'Compromisos')
+            ->setCellValue('L10', '% Compromisos')
+            ->setCellValue('M10', 'Obligaciones')
+            ->setCellValue('N10', 'Pagos')
+            ->setCellValue('O10', '% Pagos')
+            ->setCellValue('P10', 'Saldo por disponer')
+            ->setCellValue('Q10', 'Saldo por comprometer')
+            ->setCellValue('R10', 'Cuentas por pagar')
+            ->setCellValue('S10', 'Compromisos por ejecutar')
+            ->setCellValue('A11', "Total general")
             ->setCellValue('B3', "Desde $strFechaInicial hasta $strFechaFinal")
             ->setCellValue('B4', $strSituacion)
             ->setCellValue('B5', $strSecciones)
@@ -118,8 +119,8 @@
         $objPHPExcel-> getActiveSheet ()->getStyle ("A8")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $objPHPExcel-> getActiveSheet ()->getStyle ("A9")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $objPHPExcel-> getActiveSheet ()->getStyle ("A10")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A10:S10")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $objPHPExcel-> getActiveSheet ()->getStyle ("A11:S11")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A12:S12")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $objPHPExcel->getActiveSheet()->getStyle('A1:S1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:S2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:S3')->applyFromArray($borders);
@@ -139,8 +140,7 @@
         $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->setBold(true);
         $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle("A10")->getFont()->setBold(true);
-        $objPHPExcel->getActiveSheet()->getStyle("A11:S11")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A10:S10")->getFont()->setBold(true);
         $row = 12;
         $formato = "#,##0.00";
         $objPHPExcel->setActiveSheetIndex(0)
