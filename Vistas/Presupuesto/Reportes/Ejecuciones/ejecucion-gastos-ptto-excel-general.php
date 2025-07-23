@@ -16,7 +16,7 @@
     $strDependencias = !empty($arrDependencias) ? implode(", ",$arrDependencias) : "Todo";
     $strVigencias = !empty($arrVigencias) ? implode(", ",$arrVigencias) : "Todo";
     $strTipos = !empty($arrTipos) ? implode(", ",$arrTipos) : "Todo";
-    $strClasificadores = !empty($arrClasificadores) ? implode(", ",$arrClasificadores) : "Todo";
+    $strClasificadores = !empty($arrClasificadores) ? implode(", ",$arrClasificadores) : "Ninguno";
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getProperties()
     ->setCreator("IDEAL 10")
