@@ -12,12 +12,11 @@
     $arrTipos = array_column(json_decode($_POST['tipo_cuentas'],true),"seleccionado");
     $arrClasificadores = array_column(json_decode($_POST['clasificadores'],true),"seleccionado");
     
-    $strSecciones = !empty($arrSecciones) ? implode($arrSecciones) : "Todo";
-    $strDependencias = !empty($arrDependencias) ? implode($arrDependencias) : "Todo";
-    $strVigencias = !empty($arrVigencias) ? implode($arrVigencias) : "Todo";
-    $strTipos = !empty($arrTipos) ? implode($arrTipos) : "Todo";
-    $strClasificadores = !empty($arrClasificadores) ? implode($arrClasificadores) : "Todo";
-
+    $strSecciones = !empty($arrSecciones) ? implode(", ",$arrSecciones) : "Todo";
+    $strDependencias = !empty($arrDependencias) ? implode(", ",$arrDependencias) : "Todo";
+    $strVigencias = !empty($arrVigencias) ? implode(", ",$arrVigencias) : "Todo";
+    $strTipos = !empty($arrTipos) ? implode(", ",$arrTipos) : "Todo";
+    $strClasificadores = !empty($arrClasificadores) ? implode(", ",$arrClasificadores) : "Todo";
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getProperties()
     ->setCreator("IDEAL 10")
