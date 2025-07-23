@@ -55,33 +55,36 @@
                     $this->dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
                     $this->dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
 
-                    $dateRange = " AND fecha_recaudo >= '$this->dateInicio' AND fecha_recaudo <= '$this->dateFinal'";
+                    $dateRange = " AND recaudo.fecha_recaudo >= '$this->dateInicio' AND recaudo.fecha_recaudo <= '$this->dateFinal'";
                 }
                 $sql = "SELECT 
-                        id,
-                        codigo_recaudo as consecutivo,
-                        DATE(fecha_recaudo) as fecha,
-                        DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
-                        cod_usuario, 
-                        suscriptor as nombre,
-                        numero_factura,
-                        descuento_intereses as descuento,
-                        medio_pago,
-                        valor_pago,
-                        usuario as realiza,
-                        estado 
-                        FROM srv_recaudo_factura
-                        WHERE cod_usuario LIKE '$this->strCodigo%' AND codigo_recaudo LIKE '$this->strConsecutivo%'
-                        AND numero_factura LIKE '$this->strFactura%' $dateRange 
-                        ORDER BY fecha DESC LIMIT $startRows, $perPage
+                        recaudo.id,
+                        recaudo.codigo_recaudo as consecutivo,
+                        DATE(recaudo.fecha_recaudo) as fecha,
+                        DATE_FORMAT(recaudo.fecha_recaudo,'%d/%m/%Y') as fecha_recaudo,
+                        recaudo.cod_usuario, 
+                        recaudo.suscriptor as nombre,
+                        recaudo.numero_factura,
+                        recaudo.descuento_intereses as descuento,
+                        recaudo.medio_pago,
+                        recaudo.valor_pago,
+                        recaudo.usuario as realiza,
+                        recaudo.estado,
+                        banco.ncuentaban AS cuenta_bancaria
+                        FROM srv_recaudo_factura recaudo
+                        JOIN tesobancosctas banco ON recaudo.numero_cuenta = banco.cuenta
+                        WHERE recaudo.cod_usuario LIKE '$this->strCodigo%' AND recaudo.codigo_recaudo LIKE '$this->strConsecutivo%'
+                        AND recaudo.numero_factura LIKE '$this->strFactura%' $dateRange 
+                        ORDER BY recaudo.codigo_recaudo DESC LIMIT $startRows, $perPage
                         
                 ";
                 $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
                 $totalRows = intval(mysqli_query($this->linkbd,
                 "SELECT count(*) as total 
-                FROM srv_recaudo_factura
-                WHERE cod_usuario LIKE '$this->strCodigo%' 
-                AND numero_factura LIKE '$this->strFactura%' AND codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")->fetch_assoc()['total']);
+                FROM srv_recaudo_factura recaudo
+                JOIN tesobancosctas banco ON recaudo.numero_cuenta = banco.cuenta
+                WHERE recaudo.cod_usuario LIKE '$this->strCodigo%' 
+                AND recaudo.numero_factura LIKE '$this->strFactura%' AND recaudo.codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")->fetch_assoc()['total']);
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                 $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
             }

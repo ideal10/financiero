@@ -105,6 +105,8 @@
                                     <th>N Cuotas</th>
                                     <th>Valor cuota</th>
                                     <th>Cuotas facturadas</th>
+                                    <th>Medio de pago</th>
+                                    <th>Cuenta bancaria</th>
                                     <th>Estado de acuerdo</th>
                                 </tr>
                             </thead>
@@ -120,6 +122,8 @@
                                     <td class="text-center">{{data.cuotasFacturadas}} / {{data.numCuotas}}</td>
                                     <td class="text-center">{{formatNumero(data.valueCuota)}}</td>
                                     <td class="text-center">{{data.numCuotasFacturadas}}</td>
+                                    <td class="text-center">{{ data.medio_pago }}</td>
+                                    <td class="text-center">{{ data.cuenta_bancaria }}</td>
                                     <td class="text-center">
                                         <span :class="[data.estado_acuerdo == 'Reversado' ? 'badge-danger' : data.estado_acuerdo == 'Finalizado' ? 'badge-primary' :
                                         data.estado_acuerdo =='Activo' ? 'badge-success' : 'badge-danger']"class="badge">
