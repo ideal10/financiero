@@ -18,6 +18,7 @@
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
+    require_once BASE_URL."/Librerias/core/Validator.php";
     require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
     session_start();
@@ -2019,6 +2020,9 @@
             }
         }
         return $arrCuentas;
+    }
+    function validator(){
+        return new Validator();
     }
 
 ?>
