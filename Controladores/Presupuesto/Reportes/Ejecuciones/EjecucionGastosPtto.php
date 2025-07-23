@@ -31,7 +31,6 @@
                 $intTipo = intval($_POST['tipo']);
                 $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
                 $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
-                $data['data'] = $_POST['data'];
                 $data['objeto'] = $this;
                 if($intTipo == 1){
                     $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;

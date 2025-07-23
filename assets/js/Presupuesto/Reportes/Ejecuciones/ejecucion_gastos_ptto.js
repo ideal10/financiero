@@ -111,6 +111,41 @@ const app = {
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
         exportData:function(tipo){
+            const selectSecciones = this.selectSecciones;
+            const selectDependencias = this.selectDependencias;
+            const selectTipos = this.selectTipos;
+            const selectVigencias = this.selectVigencias;
+            const selectClasificadores = this.selectClasificadores;
+            let arrSecciones = this.arrSecciones.filter(function(e){ 
+                e.seleccionado = e.codigo+" - "+e.nombre;
+                return selectSecciones.filter(function(f){
+                    return f == e.codigo;
+                }).length > 0
+            });
+            let arrDependencias = this.arrDependencias.filter(function(e){ 
+                e.seleccionado = e.codigo+" - "+e.nombre;
+                return selectDependencias.filter(function(f){
+                    return f == e.codigo;
+                }).length > 0
+            });
+            let arrTipos = this.arrTipos.filter(function(e){ 
+                e.seleccionado = e.codigo+" - "+e.nombre;
+                return selectTipos.filter(function(f){
+                    return f == e.codigo;
+                }).length > 0
+            });
+            let arrVigencias = this.arrVigencias.filter(function(e){ 
+                e.seleccionado = e.id+" - "+e.nombre;
+                return selectVigencias.filter(function(f){
+                    return f == e.id;
+                }).length > 0
+            });
+            let arrClasificadores = this.arrClasificadores.filter(function(e){ 
+                e.seleccionado = e.id+" - "+e.nombre;
+                return selectClasificadores.filter(function(f){
+                    return f == e.id;
+                }).length > 0
+            });
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -124,6 +159,15 @@ const app = {
             }
             addField("data",JSON.stringify(this.arrExportData));
             addField("tipo",tipo);
+            addField("fecha_inicial",this.strFechaInicial);
+            addField("fecha_final",this.strFechaFinal);
+            addField("situacion",this.selectSituacion);
+            addField("secciones",JSON.stringify(arrSecciones));
+            addField("dependencias",JSON.stringify(arrDependencias));
+            addField("vigencia",JSON.stringify(arrVigencias));
+            addField("tipo_cuentas",JSON.stringify(arrTipos));
+            addField("clasificadores",JSON.stringify(arrClasificadores));
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

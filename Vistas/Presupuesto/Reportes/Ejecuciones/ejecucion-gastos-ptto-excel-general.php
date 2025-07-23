@@ -2,8 +2,21 @@
     $strNombreArchivo = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
-    $intTipo = intval($_POST['tipo']);
-    $arrData = json_decode($data['data'],true);
+    $strSituacion = $_POST['situacion'];
+    $strFechaInicial = implode("/",array_reverse(explode("-",$_POST['fecha_inicial'])));
+    $strFechaFinal = implode("/",array_reverse(explode("-",$_POST['fecha_final'])));
+    $arrData = json_decode($_POST['data'],true);
+    $arrSecciones = array_column(json_decode($_POST['secciones'],true),"seleccionado");
+    $arrDependencias = array_column(json_decode($_POST['dependencias'],true),"seleccionado");
+    $arrVigencias = array_column(json_decode($_POST['vigencia'],true),"seleccionado");
+    $arrTipos = array_column(json_decode($_POST['tipo_cuentas'],true),"seleccionado");
+    $arrClasificadores = array_column(json_decode($_POST['clasificadores'],true),"seleccionado");
+    
+    $strSecciones = !empty($arrSecciones) ? implode($arrSecciones) : "Todo";
+    $strDependencias = !empty($arrDependencias) ? implode($arrDependencias) : "Todo";
+    $strVigencias = !empty($arrVigencias) ? implode($arrVigencias) : "Todo";
+    $strTipos = !empty($arrTipos) ? implode($arrTipos) : "Todo";
+    $strClasificadores = !empty($arrClasificadores) ? implode($arrClasificadores) : "Todo";
 
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getProperties()
@@ -27,30 +40,50 @@
         $objPHPExcel->setActiveSheetIndex(0)
             ->mergeCells('A1:S1')
             ->mergeCells('A2:S2')
-            ->mergeCells('A4:S4')
+            ->mergeCells('A11:S11')
+            ->mergeCells('B5:S5')
+            ->mergeCells('B6:S6')
+            ->mergeCells('B7:S7')
+            ->mergeCells('B8:S8')
+            ->mergeCells('B9:S9')
+            ->mergeCells('B10:S10')
             ->setCellValue('A1', $strModulo)
             ->setCellValue('A2', $strTitulo)
-            ->setCellValue('A4', "Total general");
+            ->setCellValue('A4', "Fecha")
+            ->setCellValue('A5', "Situacion")
+            ->setCellValue('A6', "Secciones")
+            ->setCellValue('A7', "Dependencias")
+            ->setCellValue('A8', "Vigencias del gasto")
+            ->setCellValue('A9', "Tipos")
+            ->setCellValue('A10', "Clasificadores")
+            ->setCellValue('A11', "Total general");
         $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A3', 'Rubro')
-            ->setCellValue('B3', 'Descripción')
-            ->setCellValue('C3', 'Fuente')
-            ->setCellValue('D3', 'Inicial')
-            ->setCellValue('E3', 'Adición')
-            ->setCellValue('F3', 'Reducción')
-            ->setCellValue('G3', 'Crédito')
-            ->setCellValue('H3', 'Contracrédito')
-            ->setCellValue('I3', 'Definitivo')
-            ->setCellValue('J3', 'Disponibilidad')
-            ->setCellValue('K3', 'Compromisos')
-            ->setCellValue('L3', '% Compromisos')
-            ->setCellValue('M3', 'Obligaciones')
-            ->setCellValue('N3', 'Pagos')
-            ->setCellValue('O3', '% Pagos')
-            ->setCellValue('P3', 'Saldo por disponer')
-            ->setCellValue('Q3', 'Saldo por comprometer')
-            ->setCellValue('R3', 'Cuentas por pagar')
-            ->setCellValue('S3', 'Compromisos por ejecutar');
+            ->setCellValue('B4', "Desde $strFechaInicial hasta $strFechaFinal")
+            ->setCellValue('B5', $strSituacion)
+            ->setCellValue('B6', $strSecciones)
+            ->setCellValue('B7', $strDependencias)
+            ->setCellValue('B8', $strVigencias)
+            ->setCellValue('B9', $strTipos)
+            ->setCellValue('B10', $strClasificadores)
+            ->setCellValue('A12', 'Rubro')
+            ->setCellValue('B12', 'Descripción')
+            ->setCellValue('C12', 'Fuente')
+            ->setCellValue('D12', 'Inicial')
+            ->setCellValue('E12', 'Adición')
+            ->setCellValue('F12', 'Reducción')
+            ->setCellValue('G12', 'Crédito')
+            ->setCellValue('H12', 'Contracrédito')
+            ->setCellValue('I12', 'Definitivo')
+            ->setCellValue('J12', 'Disponibilidad')
+            ->setCellValue('K12', 'Compromisos')
+            ->setCellValue('L12', '% Compromisos')
+            ->setCellValue('M12', 'Obligaciones')
+            ->setCellValue('N12', 'Pagos')
+            ->setCellValue('O12', '% Pagos')
+            ->setCellValue('P12', 'Saldo por disponer')
+            ->setCellValue('Q12', 'Saldo por comprometer')
+            ->setCellValue('R12', 'Cuentas por pagar')
+            ->setCellValue('S12', 'Compromisos por ejecutar');
 
         $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A1")
@@ -70,12 +103,6 @@
             -> getStyle ('A1:A2')
             -> getAlignment ()
             -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-        $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("A3:S3")
-            -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-            -> getStartColor ()
-            -> setRGB ('99ddff');
         $borders = array(
             'borders' => array(
                 'allborders' => array(
@@ -84,12 +111,29 @@
                 )
             ),
         );
-        $objPHPExcel-> getActiveSheet ()->getStyle ("A4:S4")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A11:S11")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
+        $objPHPExcel-> getActiveSheet ()->getStyle ("A12:S12")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('99ddff');
         $objPHPExcel->getActiveSheet()->getStyle('A1:S1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:S2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:S3')->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle("A3:S3")->getFont()->setBold(true);
-        $row = 5;
+        $objPHPExcel->getActiveSheet()->getStyle('A4:S4')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A5:S5')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:S6')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A7:S7')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A8:S8')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A9:S9')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A10:S10')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A11:S11')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle('A12:S12')->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A5")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A6")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A8")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A9")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A10")->getFont()->setBold(true);
+        $objPHPExcel->getActiveSheet()->getStyle("A11:S11")->getFont()->setBold(true);
+        $row = 13;
         $formato = "#,##0.00";
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", '')
@@ -101,8 +145,8 @@
         ->setCellValue("G$row", $arrData['gastos']['total_credito'])
         ->setCellValue("H$row", $arrData['gastos']['total_contracredito'])
         ->setCellValue("I$row", $arrData['gastos']['definitivo'])
-        ->setCellValue("J$row", $arrData['gastos']['total_disponibilidad_definitivo'])
-        ->setCellValue("K$row", $arrData['gastos']['total_compromisos_definitivo'])
+        ->setCellValue("J$row", $arrData['gastos']['disponibilidad_actual'])
+        ->setCellValue("K$row", $arrData['gastos']['compromisos_actual'])
         ->setCellValue("L$row", $arrData['gastos']['porcentaje_ejecucion'])
         ->setCellValue("M$row", $arrData['gastos']['obligacion'])
         ->setCellValue("N$row", $arrData['gastos']['pagos'])
@@ -115,7 +159,7 @@
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:S$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
         $objPHPExcel->getActiveSheet()->getStyle("D$row:S$row")->getNumberFormat()->setFormatCode($formato);
 
-        $row = 6;
+        $row = 14;
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", '')
         ->setCellValue("B$row", 'Total gastos funcionamiento')
@@ -126,8 +170,8 @@
         ->setCellValue("G$row", $arrData['funcionamiento']['total_credito'])
         ->setCellValue("H$row", $arrData['funcionamiento']['total_contracredito'])
         ->setCellValue("I$row", $arrData['funcionamiento']['definitivo'])
-        ->setCellValue("J$row", $arrData['funcionamiento']['total_disponibilidad_definitivo'])
-        ->setCellValue("K$row", $arrData['funcionamiento']['total_compromisos_definitivo'])
+        ->setCellValue("J$row", $arrData['funcionamiento']['disponibilidad_actual'])
+        ->setCellValue("K$row", $arrData['funcionamiento']['compromisos_actual'])
         ->setCellValue("L$row", $arrData['funcionamiento']['porcentaje_ejecucion'])
         ->setCellValue("M$row", $arrData['funcionamiento']['obligacion'])
         ->setCellValue("N$row", $arrData['funcionamiento']['pagos'])
@@ -140,7 +184,7 @@
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:S$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
         $objPHPExcel->getActiveSheet()->getStyle("D$row:S$row")->getNumberFormat()->setFormatCode($formato);
 
-        $row = 7;
+        $row = 15;
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", '')
         ->setCellValue("B$row", 'Total gastos inversión')
@@ -151,8 +195,8 @@
         ->setCellValue("G$row", $arrData['inversion']['total_credito'])
         ->setCellValue("H$row", $arrData['inversion']['total_contracredito'])
         ->setCellValue("I$row", $arrData['inversion']['definitivo'])
-        ->setCellValue("J$row", $arrData['inversion']['total_disponibilidad_definitivo'])
-        ->setCellValue("K$row", $arrData['inversion']['total_compromisos_definitivo'])
+        ->setCellValue("J$row", $arrData['inversion']['disponibilidad_actual'])
+        ->setCellValue("K$row", $arrData['inversion']['compromisos_actual'])
         ->setCellValue("L$row", $arrData['inversion']['porcentaje_ejecucion'])
         ->setCellValue("M$row", $arrData['inversion']['obligacion'])
         ->setCellValue("N$row", $arrData['inversion']['pagos'])
@@ -165,7 +209,7 @@
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:S$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ('dbeafe');
         $objPHPExcel->getActiveSheet()->getStyle("D$row:S$row")->getNumberFormat()->setFormatCode($formato);
 
-        $row = 8;
+        $row = 16;
         $arrSecciones = $arrData['datos'];
         $arrFuentes = getFuentesCcpet();
         foreach ($arrSecciones as $seccion) {
@@ -187,8 +231,8 @@
             ->setCellValue("G$row", $seccion['gastos']['total_credito'])
             ->setCellValue("H$row", $seccion['gastos']['total_contracredito'])
             ->setCellValue("I$row", $seccion['gastos']['definitivo'])
-            ->setCellValue("J$row", $seccion['gastos']['total_disponibilidad_definitivo'])
-            ->setCellValue("K$row", $seccion['gastos']['total_compromisos_definitivo'])
+            ->setCellValue("J$row", $seccion['gastos']['disponibilidad_actual'])
+            ->setCellValue("K$row", $seccion['gastos']['compromisos_actual'])
             ->setCellValue("L$row", $seccion['gastos']['porcentaje_ejecucion'])
             ->setCellValue("M$row", $seccion['gastos']['obligacion'])
             ->setCellValue("N$row", $seccion['gastos']['pagos'])
@@ -212,8 +256,8 @@
             ->setCellValue("G$row", $seccion['funcionamiento']['total_credito'])
             ->setCellValue("H$row", $seccion['funcionamiento']['total_contracredito'])
             ->setCellValue("I$row", $seccion['funcionamiento']['definitivo'])
-            ->setCellValue("J$row", $seccion['funcionamiento']['total_disponibilidad_definitivo'])
-            ->setCellValue("K$row", $seccion['funcionamiento']['total_compromisos_definitivo'])
+            ->setCellValue("J$row", $seccion['funcionamiento']['disponibilidad_actual'])
+            ->setCellValue("K$row", $seccion['funcionamiento']['compromisos_actual'])
             ->setCellValue("L$row", $seccion['funcionamiento']['porcentaje_ejecucion'])
             ->setCellValue("M$row", $seccion['funcionamiento']['obligacion'])
             ->setCellValue("N$row", $seccion['funcionamiento']['pagos'])
@@ -237,8 +281,8 @@
             ->setCellValue("G$row", $seccion['inversion']['total_credito'])
             ->setCellValue("H$row", $seccion['inversion']['total_contracredito'])
             ->setCellValue("I$row", $seccion['inversion']['definitivo'])
-            ->setCellValue("J$row", $seccion['inversion']['total_disponibilidad_definitivo'])
-            ->setCellValue("K$row", $seccion['inversion']['total_compromisos_definitivo'])
+            ->setCellValue("J$row", $seccion['inversion']['disponibilidad_actual'])
+            ->setCellValue("K$row", $seccion['inversion']['compromisos_actual'])
             ->setCellValue("L$row", $seccion['inversion']['porcentaje_ejecucion'])
             ->setCellValue("M$row", $seccion['inversion']['obligacion'])
             ->setCellValue("N$row", $seccion['inversion']['pagos'])
@@ -272,8 +316,8 @@
                 ->setCellValue("G$row", $dependencia['gastos']['total_credito'])
                 ->setCellValue("H$row", $dependencia['gastos']['total_contracredito'])
                 ->setCellValue("I$row", $dependencia['gastos']['definitivo'])
-                ->setCellValue("J$row", $dependencia['gastos']['total_disponibilidad_definitivo'])
-                ->setCellValue("K$row", $dependencia['gastos']['total_compromisos_definitivo'])
+                ->setCellValue("J$row", $dependencia['gastos']['disponibilidad_actual'])
+                ->setCellValue("K$row", $dependencia['gastos']['compromisos_actual'])
                 ->setCellValue("L$row", $dependencia['gastos']['porcentaje_ejecucion'])
                 ->setCellValue("M$row", $dependencia['gastos']['obligacion'])
                 ->setCellValue("N$row", $dependencia['gastos']['pagos'])
@@ -297,8 +341,8 @@
                 ->setCellValue("G$row", $dependencia['funcionamiento']['total_credito'])
                 ->setCellValue("H$row", $dependencia['funcionamiento']['total_contracredito'])
                 ->setCellValue("I$row", $dependencia['funcionamiento']['definitivo'])
-                ->setCellValue("J$row", $dependencia['funcionamiento']['total_disponibilidad_definitivo'])
-                ->setCellValue("K$row", $dependencia['funcionamiento']['total_compromisos_definitivo'])
+                ->setCellValue("J$row", $dependencia['funcionamiento']['disponibilidad_actual'])
+                ->setCellValue("K$row", $dependencia['funcionamiento']['compromisos_actual'])
                 ->setCellValue("L$row", $dependencia['funcionamiento']['porcentaje_ejecucion'])
                 ->setCellValue("M$row", $dependencia['funcionamiento']['obligacion'])
                 ->setCellValue("N$row", $dependencia['funcionamiento']['pagos'])
@@ -322,8 +366,8 @@
                 ->setCellValue("G$row", $dependencia['inversion']['total_credito'])
                 ->setCellValue("H$row", $dependencia['inversion']['total_contracredito'])
                 ->setCellValue("I$row", $dependencia['inversion']['definitivo'])
-                ->setCellValue("J$row", $dependencia['inversion']['total_disponibilidad_definitivo'])
-                ->setCellValue("K$row", $dependencia['inversion']['total_compromisos_definitivo'])
+                ->setCellValue("J$row", $dependencia['inversion']['disponibilidad_actual'])
+                ->setCellValue("K$row", $dependencia['inversion']['compromisos_actual'])
                 ->setCellValue("L$row", $dependencia['inversion']['porcentaje_ejecucion'])
                 ->setCellValue("M$row", $dependencia['inversion']['obligacion'])
                 ->setCellValue("N$row", $dependencia['inversion']['pagos'])
@@ -373,10 +417,10 @@
                     ->setCellValue("E$row", $det['total_adicion'])
                     ->setCellValue("F$row", $det['total_reduccion'])
                     ->setCellValue("G$row", $det['total_credito'])
-                    ->setCellValue("H$row", $dependencia['inversion']['total_contracredito'])
+                    ->setCellValue("H$row", $det['total_contracredito'])
                     ->setCellValue("I$row", $det['definitivo'])
-                    ->setCellValue("J$row", $det['total_disponibilidad_definitivo'])
-                    ->setCellValue("K$row", $det['total_compromisos_definitivo'])
+                    ->setCellValue("J$row", $det['disponibilidad_actual'])
+                    ->setCellValue("K$row", $det['compromisos_actual'])
                     ->setCellValue("L$row", $det['porcentaje_ejecucion'])
                     ->setCellValue("M$row", $det['obligacion'])
                     ->setCellValue("N$row", $det['pagos'])
