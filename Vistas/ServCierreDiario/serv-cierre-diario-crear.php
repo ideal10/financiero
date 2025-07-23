@@ -57,6 +57,7 @@
                 <th>Tipo de recaudo</th>
                 <th>Consecutivo</th>
                 <th>Código usuario</th>
+                <th>Número factura</th>
                 <th>Valor</th>
                 <th>Forma de pago</th>
                 <th>Número cuenta</th>
@@ -67,6 +68,7 @@
                 <td>{{ item.tipo_recaudo }}</td>
                 <td>{{ item.consecutivo }}</td>
                 <td>{{ item.cod_usuario }}</td>
+                <td>{{ item.numero_factura }}</td>
                 <td>{{ viewFormatNumber(item.valor_pago) }}</td>
                 <td>{{ item.medio_pago }}</td>
                 <td>{{ item.num_banco }}</td>
