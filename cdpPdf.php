@@ -295,6 +295,13 @@
     $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
     $cuentasInv = $row_cuentas_inv;
 
+    if(count($data) == 0) {
+
+        $sqlrCpdDet = "SELECT cuenta, fuente as codFuente, indicador_producto AS codIndicador, bpim, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia'";
+        $rowCdepDet = mysqli_fetch_all(mysqli_query($linkbd, $sqlrCpdDet), MYSQLI_ASSOC);
+        $data = $rowCdepDet;
+    }
+
     $arrCodigoSectorial = [];
     $arrCodigoSectorialGasto = [];
     $sql = "SELECT co.codigo as codigo_sectorial, co.concepto as nombre_sectorial,
