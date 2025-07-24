@@ -297,7 +297,7 @@
 
     if(count($data) == 0) {
 
-        $sqlrCpdDet = "SELECT cuenta, fuente as codFuente, indicador_producto AS codIndicador, bpim, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia'";
+        $sqlrCpdDet = "SELECT cuenta, fuente as codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia'";
         $rowCdepDet = mysqli_fetch_all(mysqli_query($linkbd, $sqlrCpdDet), MYSQLI_ASSOC);
         $data = $rowCdepDet;
     }
