@@ -152,7 +152,6 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearchData = objData.full_data;
-            console.log(objData.data);
             this.txtResultados = this.arrSearchData.length;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
@@ -176,13 +175,12 @@ var app = new Vue({
             if(type=="cod_ingreso")search = this.objIngreso.codigo;
             if(type=="cod_fuente")search = this.objFuente.codigo;
             if(type=="cod_rev")search = this.objRev.codigo;
-
             if(type=="modal_tercero"){
                 this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosTercero = this.arrTercerosCopy.length;
             }else if(type=="modal_ingreso"){
-                this.arrIngresosCopy = [...this.arrIngresos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                this.txtResultadosTercero = this.arrIngresosCopy.length;
+                this.arrIngresosCopy = [...this.arrIngresos.filter(e=>e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosIngreso = this.arrIngresosCopy.length;
             }else if(type=="modal_fuente"){
                 this.arrFuentesCopy = [...this.arrFuentes.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosFuente = this.arrFuentesCopy.length;
@@ -490,10 +488,5 @@ var app = new Vue({
                 this.getSearch(1);
             }
         },
-        txtSearchIngreso(newVal) {
-            if (newVal.length === 0 || newVal.length >= 1) {
-                this.getSearch(1);
-            }
-    },
-}
+    }
 })
