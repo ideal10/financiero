@@ -239,6 +239,7 @@
                                 <th class="titulosnew00" style="width:10%;">Contrato</th>
                                 <th class="titulosnew00" >Fecha Contrato</th>
                                 <th class="titulosnew00" >Fecha Terminación</th>
+                                <th class="titulosnew00" >Plazo(meses/dias)</th>
                                 <th class="titulosnew00" >Registro Presupuestal</th>
                                 <th class="titulosnew00" >Vigencia</th>
                                 <th class="titulosnew00" >CDP</th>
@@ -264,6 +265,7 @@
                                 <td  style=" font: 120% sans-serif; padding-left:5px; text-align:left;">{{ detalle[0] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[5] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[13] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[14] }} / {{ detalle[15]  }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[1] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[2] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[3] }}</td>
