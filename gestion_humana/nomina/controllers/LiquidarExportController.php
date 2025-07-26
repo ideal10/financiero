@@ -49,7 +49,9 @@
             $arrData = [];
             for ($i=0; $i < $totalFilas ; $i++) {
                 $fila = $arrFilasNomina[$i];
-                $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){return $e['documento'] == $fila && $e['valor_neto'] > 0;}))[0];
+                $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){
+                    return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES") === false;
+                }))[0];
                 $arrFilaEmpleado = [
                     "id"=>$arrFilaEmpleado['id'],
                     "documento"=>$arrFilaEmpleado['documento'],
