@@ -342,6 +342,7 @@
                     $intArl = 0;
 
                     $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales);
+
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];

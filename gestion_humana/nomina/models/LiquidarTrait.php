@@ -219,6 +219,7 @@
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
             }
+            
             if($det['psr']=="S"){
                 $intBaseIBC = $intSalario/$det['periodo']*$intDias;
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
@@ -255,15 +256,17 @@
                 if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
             }
             if(isset($det['novedad'])){
+                
                 if($det['pse'] =="S"){
                     $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
-                    $intSaludEmpleado = 0;
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
-                    $intSaludEmpresa = $intTotalSalud;
+                    $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
+                    $intSaludEmpleado = 0;
+
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
+                    $intTotalPension = $totalPorcentajePension*$intBaseIBC;
+                    $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
                     $intPensionEmpleado = 0;
-                    $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpresa = $intTotalPension;
 
                     //Fondo Solidario
                     $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
@@ -272,6 +275,9 @@
                     if(!empty($arrPorcentajeFondo)){
                         $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                     }
+                }
+                if($det['ppr']=="S" && $det['novedad'] == "2"){
+                    
                 }
                 if($det['parl']=="S"){
                     $intBaseArl = ($intSalario/$det['periodo'])*$intDias;
@@ -287,7 +293,6 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
