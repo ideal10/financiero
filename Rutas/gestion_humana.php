@@ -1,6 +1,15 @@
 <?php
     /* Procesos */
 
+    //Contratos
+    $router->setRoute("gestion-humana/procesos/contratos/menu/","GestionHumana/Procesos/Contratos/ContratosMenu/menu");
+    $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/crear/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/crear");
+    $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/ver/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/ver");
+    $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/buscar/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/buscar");
+    
+    $router->setRoute("gestion-humana/procesos/contratos/motivos-retiro/buscar/","GestionHumana/Procesos/Contratos/MotivosRetiro/MotivosRetiro/buscar");
+    $router->setRoute("gestion-humana/procesos/contratos/novedades-contratos/buscar/","GestionHumana/Procesos/Contratos/NovedadesContratos/NovedadesContratos/buscar");
+
     //Nómina
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
 
