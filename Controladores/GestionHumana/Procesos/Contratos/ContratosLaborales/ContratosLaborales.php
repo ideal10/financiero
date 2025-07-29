@@ -93,6 +93,7 @@
                         $arrCuenta = $arrData['cuenta_bancaria'];
                         $arrCargo = $arrData['cargo'];
                         $arrTercero = $arrData['tercero'];
+                        $arrFormaPago = json_decode($_POST['forma_pago'],true);
                         $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
                         $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
                         if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
@@ -163,7 +164,8 @@
                             }
     
                             if($request > 0){
-                                $request_ptto = $this->model->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,$intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador);
+                                $request_ptto = $this->model->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,
+                                $intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador,$arrFormaPago);
                                 if($request_ptto > 0){
                                     $request_seguridad = $this->model->insertSeguridad($id,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
                                         $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);

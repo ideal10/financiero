@@ -152,6 +152,8 @@
                 LEFT JOIN ccpproyectospresupuesto cp ON ptto.id_bpin = cp.id
                 WHERE ptto.contrato_id = $this->intConsecutivo ORDER BY ptto.id DESC LIMIT 1";
 
+                $sqlPttoPago = "SELECT * FROM hum_contratos_ptto_pagos  WHERE contrato_id = $this->intConsecutivo AND estado = 'S'";
+
                 $sqlSeguridad = "SELECT *,DATE_FORMAT(fecha_eps,'%Y-%m-%d') as fecha_eps,
                 DATE_FORMAT(fecha_afp,'%Y-%m-%d') as fecha_afp,
                 DATE_FORMAT(fecha_arl,'%Y-%m-%d') as fecha_arl,
@@ -178,6 +180,7 @@
                 $request['jornada'] = json_decode($request['jornada'],JSON_UNESCAPED_UNICODE);
                 $request['contrato'] = json_decode($request['contrato'],JSON_UNESCAPED_UNICODE);
                 $request['ptto'] = $this->select($sqlPtto);
+                $request['ptto_pagos'] = $this->select_all($sqlPttoPago);
                 $request['seguridad']=$this->select($sqlSeguridad);
                 $request['requisitos'] = $this->select_all($sqlRequisitos);
             }
@@ -353,7 +356,7 @@
             return $return;
         }
         public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,string $intUnidad,string $intSeccion,
-        string $strCentro,string $strPttoPara,string $strFuente,string $intIdbpin,string $strIndicador){
+        string $strCentro,string $strPttoPara,string $strFuente,string $intIdbpin,string $strIndicador,array $arrFormaPago){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
@@ -379,6 +382,11 @@
                 $this->intIdbpin,
                 $this->strIndicador
             ]);
+            $this->update("UPDATE hum_contratos_ptto_pagos SET estado = ? WHERE contrato_id = $this->intConsecutivo",['N']);
+            foreach ($arrFormaPago as $data) {
+                $sql = "INSERT INTO hum_contratos_ptto_pagos (contrato_id,unidad,seccion,centro,porcentaje) VALUES(?,?,?,?,?)";
+                $this->insert($sql,[$this->intConsecutivo,$data['unidad']['codigo'],$data['seccion']['codigo'],$data['centro']['codigo'],$data['porcentaje']]);
+            }
             return $request;
         }
         public function insertSeguridad(int $intConsecutivo,string $strTerceroEps,string $strTerceroArl,string $strTerceroAfp,string $strTerceroFondo,string $strFechaEps,string $strFechaArl,string $strFechaAfp,

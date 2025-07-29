@@ -51,6 +51,7 @@ var app = new Vue({
             txtJornadaLdFinal:"",
             txtCuentaBancaria:"",
             txtNombreLabor:"",
+            txtFormaPorcentaje:0,
             selectBancos:"00",
             selectUnidad:"-1",
             selectSeccion:"-1",
@@ -72,6 +73,9 @@ var app = new Vue({
             selectSectorData:0,
             selectProgramaData:0,
             selectProductoData:0,
+            selectPagoUnidad:"-1",
+            selectPagoSeccion:"-1",
+            selectPagoCentro:"-1",
             arrData:[],
             arrFuentes:[],
             arrFuentesCopy:[],
@@ -94,6 +98,7 @@ var app = new Vue({
             arrClausulas:[],
             arrPeriodos:[],
             arrRiesgos:[],
+            arrFormasPago:[],
             terceroType:1,
             objTercero:{codigo:"",nombre:""},
             objEps:{codigo:"",nombre:"",cedulanit:""},
@@ -240,9 +245,7 @@ var app = new Vue({
                 this.selectPttoPagos = data.ptto.ptto_pago;
                 this.selectPttoPara = data.ptto.ptto_para;
                 this.selectUnidad = data.ptto.unidad_id;
-                this.changeUnidad();
                 this.selectSeccion = data.ptto.seccion_id;
-                this.changeUnidad('seccion');
                 this.selectCentro = data.ptto.cc_id;
                 this.selectPagoCesantias = data.seguridad.cesantias;
                 this.selectRiesgo = data.seguridad.riesgo_id;
@@ -254,6 +257,16 @@ var app = new Vue({
                 this.txtFechaAfp = data.seguridad.fecha_afp;
                 this.txtFechaFondo = data.seguridad.fecha_fondo;
                 this.txtEstado = data.estado;
+                const arrFormasPago = [];
+                data.ptto_pagos.forEach(p => {
+                    arrFormasPago.push({
+                        unidad:[...app.arrUnidades].filter(function(e){return e.codigo == p.unidad })[0],
+                        seccion:[...app.arrSecciones].filter(function(e){return e.codigo == p.seccion })[0],
+                        centro:[...app.arrCentros].filter(function(e){return e.codigo == p.centro })[0],
+                        porcentaje:p.porcentaje,
+                    });
+                });
+                this.arrFormasPago = arrFormasPago;
             }else{
                 window.location.href=base_url+'/gestion-humana/procesos/contratos/contratos-laborales/ver/'+objData.consecutivo;
             }
@@ -438,6 +451,7 @@ var app = new Vue({
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("automatico",app.isAutomatico ? 1 : 0);
                     formData.append("descuentos",JSON.stringify(arrDescuentosNomina));
+                    formData.append("forma_pago",JSON.stringify(app.arrFormasPago));
                     formData.append("vinculacion",app.selectVinculacion);
                     formData.append("ptto_salario",app.selectPttoSalario);
                     formData.append("ptto_pagos",app.selectPttoPagos);
@@ -543,6 +557,8 @@ var app = new Vue({
                 this.arrObligaciones.splice(index,1);
             }else if(type==2){
                 this.arrClausulas.splice(index,1);
+            }else if(type==3){
+                this.arrFormasPago.splice(index,1);
             }
         },
         addClausula:function(){
@@ -557,15 +573,37 @@ var app = new Vue({
             this.txtClausula = "";
             this.txtParagrafo = "";
         },
-        changeUnidad:function(type="unidad"){
-            if(type=="seccion"){
-                this.selectCentro = -1;
-                this.arrCentrosCopy = [...this.arrCentros.filter(e=>e.seccion == app.selectSeccion)];
-            }else{
-                this.arrSeccionesCopy = [...this.arrSecciones.filter(e=>e.unidad == app.selectUnidad)];
-                this.arrCentrosCopy = [];
-                this.selectSeccion = -1;
+        addFormaPago:function(){
+            const arr = this.arrFormasPago.filter(function(e){
+                return e.unidad.codigo == app.selectPagoUnidad && e.seccion.codigo == app.selectPagoSeccion
+                && e.centro.codigo == app.selectPagoCentro;
+            });
+            if(this.selectPagoUnidad < 0 || this.selectPagoSeccion < 0 || this.selectPagoCentro < 0){
+                Swal.fire("Atención!","Seleccione la forma de pago","warning");
+                return false;
             }
+            if(this.txtFormaPorcentaje == "" || this.txtFormaPorcentaje <= 0){
+                Swal.fire("Atención!","El porcentaje debe ser mayor a 0%","warning");
+                return false;
+            }
+            if(this.txtFormaPorcentaje > 100){
+                Swal.fire("Atención!","El porcentaje no puede ser mayor a 100%","warning");
+                return false;
+            }
+            if(this.totalFormaPorcentaje+this.txtFormaPorcentaje > 100){
+                Swal.fire("Atención!","El porcentaje total supera el 100%","warning");
+                return false;
+            }
+            if(arr.length > 0){
+                Swal.fire("Atención!","Esta forma de pago ya ha sido agregada, intente con otra.","warning");
+                return false;
+            }
+            this.arrFormasPago.push({
+                unidad:[...app.arrUnidades].filter(function(e){return e.codigo == app.selectPagoUnidad })[0],
+                seccion:[...app.arrSecciones].filter(function(e){return e.codigo == app.selectPagoSeccion })[0],
+                centro:[...app.arrCentros].filter(function(e){return e.codigo == app.selectPagoCentro })[0],
+                porcentaje:app.txtFormaPorcentaje,
+            });
         },
         changeCuenta:function(){
             this.txtCuentaBancaria = JSON.parse(JSON.stringify([...this.objTercero.cuentas.filter(e=>e.codigo == app.selectBancos)][0].cuenta));
@@ -683,4 +721,23 @@ var app = new Vue({
            window.location.href=base_url+'/gestion-humana/procesos/contratos/contratos-laborales/ver/'+id;
         },
     },
+    computed:{
+        filteredPagoSecciones:function(){
+            return this.arrSecciones.filter(e=>e.unidad == app.selectPagoUnidad)
+        },
+        filteredPagoCentros:function(){
+            return this.arrCentros.filter(e=>e.seccion == app.selectPagoSeccion);
+        },
+        filteredSecciones:function(){
+            return this.arrSecciones.filter(e=>e.unidad == app.selectUnidad)
+        },
+        filteredCentros:function(){
+            return this.arrCentros.filter(e=>e.seccion == app.selectSeccion);
+        },
+        totalFormaPorcentaje:function(){
+            let total = 0;
+            this.arrFormasPago.forEach(e => { total+=parseFloat(e.porcentaje); });
+            return total;
+        }
+    }
 })
