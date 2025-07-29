@@ -58,7 +58,7 @@
             $resRev = mysqli_query($linkbd, $sqlrRev);
             $rowRev = mysqli_fetch_assoc($resRev);
 
-            $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
+            $valorRp = round($row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'] , 2);
 
             $comas = [",", ";"];
 
