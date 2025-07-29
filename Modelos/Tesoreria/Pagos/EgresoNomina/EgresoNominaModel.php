@@ -398,7 +398,7 @@
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
                     $det['descuentos'] = [];
-                    if(strpos($det['descripcion'],"VACACIONES") === false){
+                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
                         $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     }
                     $arrDetalle[$i] = $det;
