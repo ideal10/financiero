@@ -20,7 +20,7 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "hum";
-                $data['js'] = "/GestionHumana/Procesos/ContratosLaborales/contratos.js";
+                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-buscar",$data);
             }else{
                 header("location: ".URL);
@@ -40,7 +40,7 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['modulo'] = "hum";
-                $data['js'] = "/GestionHumana/Procesos/ContratosLaborales/contratos.js";
+                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-crear",$data);
             }else{
                 header("location: ".URL);
@@ -63,7 +63,7 @@
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "hum";
-                $data['js'] = "/GestionHumana/Procesos/ContratosLaborales/contratos.js";
+                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-ver",$data);
             }else{
                 header("location: ".URL);
