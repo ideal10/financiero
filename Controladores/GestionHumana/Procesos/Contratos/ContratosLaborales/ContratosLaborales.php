@@ -70,6 +70,18 @@
                 die();
             }
         }
+        public function pdf(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "CONTRATO LABORAL";
+                $data['modulo'] = "GESTIÓN HUMANA";
+                $data['nombre_archivo'] ="contrato_laboral_".rand()*1000;
+                $data['con'] = $this->model;
+                $this->view->getView($this,"contratos-pdf",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function initialData(){
             if(!empty($_SESSION)){
                 $arrResponse = array(
