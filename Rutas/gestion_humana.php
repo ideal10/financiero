@@ -6,6 +6,7 @@
     $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/crear/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/crear");
     $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/ver/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/ver");
     $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/buscar/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/buscar");
+    $router->setRoute("gestion-humana/procesos/contratos/contratos-laborales/pdf/","GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/pdf");
     
     $router->setRoute("gestion-humana/procesos/contratos/motivos-retiro/buscar/","GestionHumana/Procesos/Contratos/MotivosRetiro/MotivosRetiro/buscar");
     $router->setRoute("gestion-humana/procesos/contratos/novedades-contratos/buscar/","GestionHumana/Procesos/Contratos/NovedadesContratos/NovedadesContratos/buscar");

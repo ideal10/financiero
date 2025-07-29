@@ -668,7 +668,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/pdf";
+            form.action=base_url+"/gestion-humana/procesos/contratos/contratos-laborales/pdf";
 
             function addField(name,value){
                 const input = document.createElement("input");

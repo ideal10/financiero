@@ -76,7 +76,7 @@
                 $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
             }
         }
-        
+
         $strFileName = $data['nombre_archivo'];
         $arrFecha = explode("-",$arrData['fecha_ingreso']);
         $arrMeses = getMeses();
@@ -184,7 +184,6 @@
         }
         define("CONTRATO",$strTipoContrato);
         define("FECHA",$arrData['fecha_ingreso']);
-        $file = "contrato_".bin2hex(random_bytes(6)).'.pdf';
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
         // set document information
@@ -247,7 +246,7 @@
         $pdf->SetFont('helvetica','',10);
         $pdf->cell(95,4,"NIT ".$strNit,'',0,'L',1);
 
-        $pdf->Output($file, 'I');
+        $pdf->Output($strFileName, 'I');
 
         
     }
