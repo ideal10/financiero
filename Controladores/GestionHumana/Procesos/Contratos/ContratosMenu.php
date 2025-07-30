@@ -4,7 +4,7 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/menu/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/menu"],
                 ];
                 $data['titulo_pagina'] = "Contratos laborales";
                 $data['nombre_tipo_pagina'] ="Menú";
