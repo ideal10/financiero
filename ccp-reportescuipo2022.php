@@ -4299,13 +4299,22 @@
 									//OBLIGACIONES NOMINA
 									{
 										$cx = 0;
-										$sqlcxpnom = "
+                                        $sqlcxpnom = "
+										SELECT HN.id_nom, T1.indicador_producto, T1.bpim, T1.productoservicio,SUBSTRING_INDEX(T1.fuente, '_', 1), T1.medio_pago, T1.valor, T1.consvigencia, T1.seccion_presupuestal, T1.chip, T1.codigo_politicap, T1.tipo_mov, T1.codigo_vigenciag,   T1.detalle_sectorial
+										FROM ccpetrp_detalle AS T1
+										INNER JOIN ccpetrp AS T2
+										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta LIKE '$rowcta[0]%'
+                                        INNER JOIN humnomina_aprobado AS HN ON HN.id_rp = T2.consvigencia AND HN.vigencia = T2.vigencia
+										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND HN.estado != 'N' AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
+										ORDER BY consvigencia";
+
+										/* $sqlcxpnom = "
 										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal, T2.chip
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina_aprobado AS T3 ON T1.nomina = T3.id_nom
 										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T3.estado != 'N' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
-										ORDER BY T1.nomina";
+										ORDER BY T1.nomina"; */
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
 										$totalcx = mysqli_num_rows($rescxpnom);
 										while($rowcxpnom = mysqli_fetch_row($rescxpnom)){
