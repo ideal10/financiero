@@ -311,7 +311,6 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe seleccionar la fuente","warning");
                 return false;
             }
-
             if(app.arrData.length>0){
                 let flag = true;
                 for (let i = 0; i < app.arrData.length; i++) {
@@ -331,7 +330,7 @@ var app = new Vue({
                 if(flag){
                     this.arrData.push({
                         ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
-                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                        fuente: this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
                         seccion:app.arrSecciones.filter(e=>e.codigo == app.selectSeccion)[0],
                         valor:app.txtValorSinFormato
                     })
@@ -346,7 +345,7 @@ var app = new Vue({
             }else{
                 this.arrData.push({
                     ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                    fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                    fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
                     seccion:app.arrSecciones.filter(e=>e.codigo == app.selectSeccion)[0],
                     valor:app.txtValorSinFormato
                 })

@@ -351,27 +351,17 @@ var app = new Vue({
                         let fuentes = this.objIngreso.fuentes
                         fuentes.forEach(e => {
                             let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
-                            console.log(e);
-                            if(e.codigo !=null){
-                                this.arrData.push({
-                                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                                    fuente:JSON.parse(JSON.stringify(e)),
-                                    centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
-                                    valor:calculo
-                                })
-                            }else{
-                                this.arrData.push({
-                                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                                    fuente:{codigo:"",nombre:""},
-                                    centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
-                                    valor:calculo
-                                })
-                            }
+                            this.arrData.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify( e )) : {codigo:"",nombre:""},
+                                centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
                         });
                     }else{
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
-                            fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                            fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
                             centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                             valor:app.txtValor
                         })
@@ -387,7 +377,7 @@ var app = new Vue({
                         let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                            fuente:e.codigo ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
+                            fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
                             centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                             valor:calculo
                         })
@@ -395,7 +385,7 @@ var app = new Vue({
                 }else{
                     this.arrData.push({
                         ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
+                        fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
                         centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                         valor:app.txtValor
                     })
