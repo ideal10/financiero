@@ -74,9 +74,7 @@ var app = new Vue({
             : `$${formattedInteger}`;
         },
         getData:async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getData");
             const objData = await response.json();
             this.arrContratos = objData.contratos;
             this.arrContratosCopy = objData.contratos;
@@ -98,11 +96,10 @@ var app = new Vue({
             }
         },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
@@ -134,7 +131,7 @@ var app = new Vue({
                 });
                 this.recalDias();
             }else{
-                window.location.href='hum-nomina-vacaciones-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -149,7 +146,7 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -185,7 +182,6 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","save");
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("contrato",JSON.stringify(app.objContrato));
                     formData.append("fecha",app.txtFecha);
@@ -197,14 +193,14 @@ var app = new Vue({
                     formData.append("check_para",app.checkPara == true ? "S" : "N");
                     formData.append("data",JSON.stringify(app.arrVacaciones));
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-vacaciones-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+objData.id;
                             },1500);
                         }
                     }else{
@@ -229,7 +225,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.num_vaca);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Estado actualizado","","success");
@@ -251,7 +247,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-vacaciones-editar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+id;
         },
         setValue:function(event){
             const input = event.target.value;
