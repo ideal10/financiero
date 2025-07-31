@@ -18,6 +18,22 @@
     $router->setRoute("gestion-humana/procesos/contratos/contratos-novedades/ver/","GestionHumana/Procesos/Contratos/ContratosNovedades/ContratosNovedades/ver");
 
     //Nómina
+    $router->setRoute("gestion-humana/procesos/nomina/menu/","GestionHumana/Procesos/Nomina/NominaMenu/menu");
+    
+    $router->setRoute("gestion-humana/procesos/nomina/descuentos/buscar/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/buscar");
+    $router->setRoute("gestion-humana/procesos/nomina/descuentos/crear/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/descuentos/ver/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/ver");
+    $router->setRoute("gestion-humana/procesos/nomina/descuentos/plantilla/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/plantilla");
+
+    
+
+    $router->setRoute("gestion-humana/procesos/nomina/vacaciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/incapacidades/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/preliquidacion/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/retenciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidaciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/solicitud-cdp/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/aprobar-nomina/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
 
     /* Reportes */

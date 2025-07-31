@@ -1,11 +1,5 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../Librerias/core/Mysql.php';
-    session_start();
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    class AutorizacionDescuentosModel extends Mysql{
+    class DescuentosModel extends Mysql{
         private $intConsecutivo;
         private $strDescripcion;
         private $strFecha;

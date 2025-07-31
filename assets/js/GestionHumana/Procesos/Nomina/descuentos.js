@@ -4,6 +4,7 @@ var app = new Vue({
     data() {
         return {
             isLoading:false,
+            isModal:false,
             isModalContrato:false,
             intPageVal: "",
             intPagina:1,
@@ -42,6 +43,7 @@ var app = new Vue({
             selectModoPago:"CSF",
             selectRetencion:"",
             selectSsf:"",
+            inputFile:"",
         }
     },
     mounted() {
@@ -74,7 +76,7 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables_pago;
             this.arrVariablesRet = objData.variables_ret;
@@ -153,11 +155,11 @@ var app = new Vue({
             }
         },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.arrCuotas = [];
@@ -199,7 +201,7 @@ var app = new Vue({
                     );
                 }
             }else{
-                window.location.href='hum-nomina-descuentos-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -216,7 +218,7 @@ var app = new Vue({
             formData.append("pagina",this.intPagina);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -271,13 +273,13 @@ var app = new Vue({
                     formData.append("data",JSON.stringify(app.arrCuotas));
                     formData.append("modo_pago",app.selectModoPago);
                     formData.append("variable_retencion",app.selectModoPago =="CSF" ? app.selectRetencion : app.selectSsf);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-descuentos-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -306,7 +308,7 @@ var app = new Vue({
                     formData.append("contrato",item.idfuncionario);
                     formData.append("retencion",item.id_retencion);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Estado actualizado","","success");
@@ -328,7 +330,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-descuentos-editar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+id;
         },
         setValue:function(event){
             const input = event.target.value;
@@ -370,6 +372,74 @@ var app = new Vue({
         selectItem:function ({...data}){
             this.objContrato = data;
             this.isModalContrato = false;
+        },
+        getFile:function(element){
+            this.inputFile = element.event.target.files;
+        },
+        getPlantilla: async function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action="";
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","plantilla");
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+        upload:async function(){
+            let inputFile = this.inputFile;
+            if(inputFile.length == 0){
+                Swal.fire("Error","Debe subir el archivo.","error");
+                return false;
+            }
+            if(this.intVigencia == "" || this.intVigencia <= 0){
+                Swal.fire("Error","Debe ingresar una vigencia.","error");
+                return false;
+            }
+            let file = inputFile[0];
+            let arrNombre = file.name.split(".");
+            let extension = arrNombre[arrNombre.length-1];
+            if(extension != "xlsx"){
+                Swal.fire("Error","El tipo de archivo es incorrecto.","error");
+                return false;
+            }
+            let formData = new FormData();
+            formData.append("action","upload");
+            formData.append("file",file);
+            formData.append("vigencia",this.intVigencia);
+            Swal.fire({
+                title:"¿Estás segur@ de cargar?",
+                text:"Los datos guardados serán reemplazados por los nuevos.",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        await app.getInitial();
+                        app.isModal = false;
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
     },
 })

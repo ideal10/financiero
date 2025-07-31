@@ -1,5 +1,13 @@
 <?php
     class ContratosMenu extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
         public function menu(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
