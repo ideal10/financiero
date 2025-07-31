@@ -376,25 +376,6 @@ var app = new Vue({
         getFile:function(element){
             this.inputFile = element.event.target.files;
         },
-        getPlantilla: async function(){
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            form.action="";
-
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
-            }
-
-            addField("action","plantilla");
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        },
         upload:async function(){
             let inputFile = this.inputFile;
             if(inputFile.length == 0){
@@ -418,7 +399,7 @@ var app = new Vue({
             formData.append("vigencia",this.intVigencia);
             Swal.fire({
                 title:"¿Estás segur@ de cargar?",
-                text:"Los datos guardados serán reemplazados por los nuevos.",
+                text:"",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
@@ -428,7 +409,7 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/upload",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){

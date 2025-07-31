@@ -20,19 +20,18 @@
         ->setKeywords("usuarios phpexcel")
         ->setCategory("reportes");
     $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:H1')
-        ->mergeCells('A2:H2')
+        ->mergeCells('A1:G1')
+        ->mergeCells('A2:G2')
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo);
     $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A3', 'Código')
-        ->setCellValue('B3', 'Placa')
-        ->setCellValue('C3', 'CC/NIT')
-        ->setCellValue('D3', 'Nombre')
-        ->setCellValue('E3', 'Concepto')
-        ->setCellValue('F3', 'Fecha')
-        ->setCellValue('G3', 'Total')
-        ->setCellValue('H3', 'Estado');
+        ->setCellValue('A3', 'Contrato laboral')
+        ->setCellValue('B3', 'Valor')
+        ->setCellValue('C3', 'Cuotas')
+        ->setCellValue('D3', 'Modo de pago')
+        ->setCellValue('E3', 'Variable de retención')
+        ->setCellValue('F3', 'Tipo de pago')
+        ->setCellValue('G3', 'Descripción');
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -52,7 +51,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A3:H3")
+        -> getStyle ("A3:G3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -65,35 +64,29 @@
             )
         ),
     );
+    /* $validation = $objPHPExcel->setActiveSheetIndex(0)->getCell("D$row")->getDataValidation();
+    $validation->setType(PHPExcel_Cell_DataValidation::TYPE_LIST)
+    ->setErrorStyle(PHPExcel_Cell_DataValidation::STYLE_INFORMATION)
+    ->setAllowBlank(false)
+    ->setShowInputMessage(true)
+    ->setShowErrorMessage(true)
+    ->setShowDropDown(true)
+    ->setFormula1('"CSF,SSF"'); */
 
-    $objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
 
-    $objPHPExcel->getActiveSheet()->getStyle("A3:H3")->getFont()->setBold(true);
-    $row = 4;
-    foreach ($arrData as $data) {
-        $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue ("A$row", $data['id_recaudo'])
-        ->setCellValue ("B$row", $data['placa'])
-        ->setCellValue ("C$row", $data['tercero'])
-        ->setCellValue ("D$row", $data['nombre'])
-        ->setCellValue ("E$row", $data['concepto'])
-        ->setCellValue ("F$row", $data['fecha'])
-        ->setCellValue ("G$row", $data['valortotal'])
-        ->setCellValue ("H$row", getEstado($data['estado'])['nombre']);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
-        $row++;
-    }
+    $objPHPExcel->getActiveSheet()->getStyle("A3:G3")->getFont()->setBold(true);
+
 
     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
     //----Guardar documento----
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strFileName.'.xlsx"');

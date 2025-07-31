@@ -73,9 +73,9 @@
         }
         public function plantilla(){
             if(!empty($_SESSION)){
-                $data['titulo_pagina'] = "CONTRATO LABORAL";
+                $data['titulo_pagina'] = "PLANTILLA DESCUENTOS DE NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="descuentos_nomina_".rand()*1000;
+                $data['nombre_archivo'] ="plantilla_descuentos_nomina_".rand()*1000;
                 $this->view->getView($this,"descuentos-plantilla",$data);
             }else{
                 header("location: ".URL);
