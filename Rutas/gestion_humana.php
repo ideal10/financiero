@@ -25,10 +25,14 @@
     $router->setRoute("gestion-humana/procesos/nomina/descuentos/ver/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/ver");
     $router->setRoute("gestion-humana/procesos/nomina/descuentos/plantilla/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/plantilla");
 
-    
+    $router->setRoute("gestion-humana/procesos/nomina/vacaciones/buscar/","GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/buscar");
+    $router->setRoute("gestion-humana/procesos/nomina/vacaciones/crear/","GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/vacaciones/ver/","GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/ver");
 
-    $router->setRoute("gestion-humana/procesos/nomina/vacaciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
-    $router->setRoute("gestion-humana/procesos/nomina/incapacidades/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/incapacidades/buscar/","GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/buscar");
+    $router->setRoute("gestion-humana/procesos/nomina/incapacidades/crear/","GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/incapacidades/ver/","GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/ver");
+
     $router->setRoute("gestion-humana/procesos/nomina/preliquidacion/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
     $router->setRoute("gestion-humana/procesos/nomina/retenciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
     $router->setRoute("gestion-humana/procesos/nomina/liquidaciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
