@@ -64,14 +64,6 @@
             )
         ),
     );
-    /* $validation = $objPHPExcel->setActiveSheetIndex(0)->getCell("D$row")->getDataValidation();
-    $validation->setType(PHPExcel_Cell_DataValidation::TYPE_LIST)
-    ->setErrorStyle(PHPExcel_Cell_DataValidation::STYLE_INFORMATION)
-    ->setAllowBlank(false)
-    ->setShowInputMessage(true)
-    ->setShowErrorMessage(true)
-    ->setShowDropDown(true)
-    ->setFormula1('"CSF,SSF"'); */
 
     $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);

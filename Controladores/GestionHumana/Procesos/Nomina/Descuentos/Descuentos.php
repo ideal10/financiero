@@ -212,68 +212,69 @@
         }
         public function upload(){
             if(!empty($_SESSION)){
-                //$this->resetTables();exit;
-
-                $intVigencia = intval($_POST['vigencia']);
+                $arrContratos = $this->model->selectContratos();
                 $tmpfname = $_FILES['file']['tmp_name'];
                 $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
                 $lastRow = $sheet->getHighestRow();
-                $lastColumnString = $sheet->getHighestColumn();
-                $startColumnInt = PHPExcel_Cell::columnIndexFromString("I");
-                $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
-                $arrData = [];
-                $strTipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B4")->getValue()))));
-                $tipo = $this->select("SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '$strTipo'");
-                if(empty($tipo)){
-                    $tipo = $this->insert("INSERT INTO trans_caracterizacion_tipo (nombre) VALUES(?)",[$strTipo]);
-                }else{
-                    $tipo = $tipo['id'];
-                }
-                insertAuditoria("trans_auditoria","trans_funciones_id",100,"Crear",$intVigencia,"Base gravable","trans_funciones");
-                $this->delete("DELETE FROM trans_base_gravable WHERE tipo = $tipo AND vigencia = $intVigencia");
-                //Formatos
+                $errores = [];
+                $objFecha = new DateTime();
+                //insertAuditoria("trans_auditoria","trans_funciones_id",100,"Crear",$intVigencia,"Base gravable","trans_funciones");
                 for ($i=4; $i <= $lastRow ; $i++) {
-                    $marca = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("D$i")->getValue()))));
-                    if($marca !=""){
-                        $clase = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("C$i")->getValue()))));
-                        $id = strClean($sheet->getCell("A$i")->getValue());
-                        $tipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B$i")->getValue()))));
-                        $linea = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("E$i")->getValue()))));
-                        $cilindraje = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("F$i")->getValue()))));
-                        $capacidad = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("G$i")->getValue()))));
-                        $pasajeros = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("H$i")->getValue()))));
-
-
-                        $arrTablas = $this->checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea);
-                        $colModelo = "I";
-                        for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
-                            $modelo = $sheet->getCell($colModelo."3")->getValue();
-                            $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
-                            if($modelo!="" && $valor!=""){
-                                $data = array(
-                                    "id"=>$id,
-                                    "tipo"=>$arrTablas[0]['id'],
-                                    "clase"=>$arrTablas[1]['id'],
-                                    "marca"=>$arrTablas[5]['id'],
-                                    "linea"=>$arrTablas[6]['id'],
-                                    "cilindraje"=>$arrTablas[2]['id'],
-                                    "capacidad"=>$arrTablas[4]['id'],
-                                    "pasajeros"=>$arrTablas[3]['id'],
-                                    "modelo"=>$modelo,
-                                    "valor"=>$valor,
-                                    "vigencia"=>$intVigencia
-                                );
-                                array_push($arrData,$data);
-                            }
-                            $colModelo++;
+                    //$contrato = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("A$i")->getValue()))));
+                    $intContrato = intval($sheet->getCell("A$i")->getValue());
+                    $intValorDeuda = doubleval($sheet->getCell("B$i")->getValue());
+                    $intCuotas = intval($sheet->getCell("C$i")->getValue());
+                    $strModoPago = strtoupper(replaceChar(strClean($sheet->getCell("D$i")->getValue())));
+                    $strVariableRetencion = replaceChar(strClean($sheet->getCell("E$i")->getValue()));
+                    $variablePago = replaceChar(strClean($sheet->getCell("F$i")->getValue()));
+                    $strDescripcion = strtoupper(replaceChar(strClean($sheet->getCell("G$i")->getValue())));
+                    if($intContrato == "" || $intValorDeuda=="" || $intCuotas=="" || $strModoPago =="" || $strVariableRetencion =="" || $variablePago == "" || $strDescripcion==""){
+                        array_push($errores,[
+                            "fila"=>$i,
+                            "contrato"=>$intContrato,
+                            "cuotas"=>$intCuotas,
+                            "modo_pago"=>$strModoPago,
+                            "retencion"=>$strVariableRetencion,
+                            "tipo_pago"=>$variablePago,
+                            "descripcion"=>$strDescripcion,
+                        ]);
+                    }else{
+                        $arrCuotas = [];
+                        $strFecha = $objFecha->format("Y-m-d");
+                        $strTercero = array_values(array_filter($arrContratos,function($e) use($intContrato){return $intContrato == $e['codigo'];}))[0]['tercero'];
+                        $intValorCuota = round($intValorDeuda/$intCuotas);
+                        for ($j=0; $j < $intCuotas ; $j++) { 
+                            $mes = clone $objFecha;
+                            $mes->modify("last day of +$j month");
+                            array_push($arrCuotas,[
+                                "tipo_pago"=>$variablePago,
+                                "cuota"=>$j+1,
+                                "valor"=>$intValorCuota,
+                                "mes"=>$mes->format("Y-m"),
+                                "estado"=>"S"
+                            ]);
                         }
+                        $request = $this->model->insertData(
+                            $strDescripcion,
+                            $strFecha,
+                            $intContrato,
+                            $intValorDeuda,
+                            $intCuotas,
+                            $strModoPago,
+                            $strVariableRetencion,
+                            $strTercero
+                        );
+                        $this->model->insertDet($request,$arrCuotas);
                     }
-
                 }
-                $request = $this->insertData($arrData);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                if(empty($errores)){
+                    $arrResponse = array("status"=>true,"msg"=>"Descuentos cargados correctamente.");
+                }else {
+                    $arrResponse = array("status"=>false,"msg"=>"Algunos descuentos no se han podido cargar.","errores"=>$errores);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

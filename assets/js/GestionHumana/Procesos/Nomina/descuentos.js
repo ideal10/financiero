@@ -1,4 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/AutorizacionDescuentosController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -26,6 +25,7 @@ var app = new Vue({
             arrVariablesPago:[],
             arrVariablesRet:[],
             arrVariablesSsf:[],
+            arrErrores:[],
             arrCuotas:[],
             txtEstado:"",
             txtValor:"",
@@ -382,10 +382,6 @@ var app = new Vue({
                 Swal.fire("Error","Debe subir el archivo.","error");
                 return false;
             }
-            if(this.intVigencia == "" || this.intVigencia <= 0){
-                Swal.fire("Error","Debe ingresar una vigencia.","error");
-                return false;
-            }
             let file = inputFile[0];
             let arrNombre = file.name.split(".");
             let extension = arrNombre[arrNombre.length-1];
@@ -394,9 +390,7 @@ var app = new Vue({
                 return false;
             }
             let formData = new FormData();
-            formData.append("action","upload");
             formData.append("file",file);
-            formData.append("vigencia",this.intVigencia);
             Swal.fire({
                 title:"¿Estás segur@ de cargar?",
                 text:"",
@@ -414,11 +408,12 @@ var app = new Vue({
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        await app.getInitial();
                         app.isModal = false;
                     }else{
+                        app.arrErrores = objData.errores;
                         Swal.fire("Error",objData.msg,"error");
                     }
+                    app.getSearch();
                 }
             });
         },

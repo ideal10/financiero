@@ -2,7 +2,7 @@
 <?php headerAdmin($data);?>
 <!-- MODALES-->
 <div v-show="isModal" class="modal">
-    <div class="modal-dialog modal-md">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Cargar descuentos</h5>
@@ -24,6 +24,18 @@
                         </div>
                     </div>
                 </div>
+                <ul class="p-0 m-0">
+                    <li class="text-danger d-flex" v-for="(data,index) in arrErrores" :key="index">
+                        <p class="me-2">Fila {{data.fila}}, falta:</p>
+                        <p class="me-2" v-if="data.contrato ==''">contrato laboral</p>
+                        <p class="me-2" v-if="data.valor ==''">valor</p>
+                        <p class="me-2" v-if="data.cuotas ==''">cuotas</p>
+                        <p class="me-2" v-if="data.modo_pago ==''">modo de pago</p>
+                        <p class="me-2" v-if="data.retencion ==''">variable retención</p>
+                        <p class="me-2" v-if="data.tipo_pago ==''">variable pago</p>
+                        <p class="me-2" v-if="data.descripcion ==''">descripción</p>
+                    </li>
+                </ul>
             </div>
         </div>
     </div>
