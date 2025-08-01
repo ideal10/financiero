@@ -1,4 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/NovedadesController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -101,7 +100,7 @@ var app = new Vue({
             formData.append("action","get");
             formData.append("anio",this.selectVigencia);
             formData.append("mes",this.selectMes);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrVariablesPago = objData.variables;
             this.selectTipoPago = "03";
@@ -124,11 +123,10 @@ var app = new Vue({
             }
         },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
@@ -152,7 +150,7 @@ var app = new Vue({
                 this.txtEstado = data.estado;
                 this.txtPrenomina = data.prenomina;
             }else{
-                window.location.href='hum-nomina-novedades-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -167,7 +165,7 @@ var app = new Vue({
             formData.append("pagina",this.intPagina);
             formData.append("buscar",strBuscar);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -273,14 +271,14 @@ var app = new Vue({
                     formData.append("descripcion",app.txtDescripcion);
                     formData.append("data",JSON.stringify(data));
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-novedades-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+objData.id;
                             },1500);
                         }
                     }else{
@@ -305,7 +303,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Estado actualizado","","success");
@@ -334,7 +332,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","delete");
                     formData.append("id",item.id);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Preliquidacion/Preliquidacion/delData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
@@ -355,7 +353,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-novedades-editar?id='+id;
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/preliquidacion/ver/'+id;
         },
         setValueElement:function(valor){
             const numericValue = valor.replace(/[^0-9,]/g, "");
@@ -443,7 +441,6 @@ var app = new Vue({
         },
         generarEmpleados(){
             let intDiasMes = this.arrMeses.filter(function(e){return e.id == app.selectMes})[0].dias;
-            console.log(intDiasMes);
             if(this.tipoPago != ""){
                 const arrPago = this.arrVariablesPago[app.indexOtros];
                 const arrDetPago =  this.arrVariablesPago[app.indexOtros].detalle;

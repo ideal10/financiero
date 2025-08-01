@@ -1,20 +1,85 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/NovedadesModel.php';
-    session_start();
-
-    class NovedadesController extends NovedadesModel{
+    class Preliquidacion extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Preliquidación";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
+                $this->view->getView($this,"preliquidacion-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Preliquidación";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
+                $this->view->getView($this,"preliquidacion-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/ver/$intId"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Preliquidación";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/preliquidacion.js";
+                $this->view->getView($this,"preliquidacion-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function getData(){
             if(!empty($_SESSION)){
                 $intMes = intval($_POST['mes']);
                 $intAnio = intval($_POST['anio']);
                 $arrResponse = [
-                    "meses"=>$this->selectMeses(),
-                    "contratos"=>$this->selectContratos($intAnio,$intMes),
-                    "hora"=>$this->selectHorasMensuales(),
-                    "variables"=>$this->selectVariablesPago(),
-                    "generales"=>$this->selectGenerales()
+                    "meses"=>$this->model->selectMeses(),
+                    "contratos"=>$this->model->selectContratos($intAnio,$intMes),
+                    "hora"=>$this->model->selectHorasMensuales(),
+                    "variables"=>$this->model->selectVariablesPago(),
+                    "generales"=>$this->model->selectGenerales()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -33,15 +98,15 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
+                        $request = $this->model->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
                         $id = $request;
                     }else{
                         $opcion = 2;
                         $id = $intConsecutivo;
-                        $request = $this->updateData($intConsecutivo,$strFecha,$intMes,$intAnio,$strDescripcion);
+                        $request = $this->model->updateData($intConsecutivo,$strFecha,$intMes,$intAnio,$strDescripcion);
                     }
                     if($request > 0){
-                        $this->insertDet($id,$strDescripcion,$arrData);
+                        $this->model->insertDet($id,$strDescripcion,$arrData);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",2,"Crear",$request,"Preliquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
@@ -60,20 +125,20 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->selectEdit($intId);
+                $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
                     $intMes = $request['mes'];
                     $intAnio = $request['vigencia'];
-                    $arrMeses = $this->selectMeses();
+                    $arrMeses = $this->model->selectMeses();
                     //$intDiasMes = array_values(array_filter($arrMeses,function($e) use($request){return $request['mes'] == $e['id'];}))[0]['dias'];
-                    $arrGenerales = $this->selectGenerales();
-                    $horaMensual = $this->selectHorasMensuales();
+                    $arrGenerales = $this->model->selectGenerales();
+                    $horaMensual = $this->model->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
                     $arrDetExtras = $request['novedad_extra'];
                     $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
-                    $arrVariables = $this->selectVariablesPago();
+                    $arrVariables = $this->model->selectVariablesPago();
                     $totalVariables = count($arrVariables);
-                    $arrContratos = $this->selectContratos($intAnio,$intMes);
+                    $arrContratos = $this->model->selectContratos($intAnio,$intMes);
                     unset($request['novedad_pago'],$request['novedad_extra']);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $e = $arrVariables[$i];
@@ -313,7 +378,7 @@
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -322,7 +387,7 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $request = $this->model->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar estado",$id,"Preliquidaciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
@@ -336,7 +401,7 @@
         public function delData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $request = $this->deleteData($id);
+                $request = $this->model->deleteData($id);
                 if($request == "ok"){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Eliminar",$id,"Preliquidaciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true,"msg"=>"Se ha eliminado correctamente.");
@@ -348,22 +413,4 @@
             die();
         }
     }
-
-    if($_POST){
-        $obj = new NovedadesController();
-        if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action']=="edit"){
-            $obj->getEdit();
-        }else if($_POST['action']=="search"){
-            $obj->getSearch();
-        }else if($_POST['action']=="change"){
-            $obj->changeData();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action']=="delete"){
-            $obj->delData();
-        }
-    }
-
 ?>
