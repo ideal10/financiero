@@ -50,9 +50,16 @@
         public function ver($params){
             if(!empty($_SESSION)){
                 $intId = $params;
+                $request = $this->model->selectEdit($intId);
+                $btnGuardar = false;
+                if($request['estado'] == "S" && $request['prenomina']==0){
+                    $btnGuardar = true;
+                }else if($request['prenomina'] > 0){
+                    $btnGuardar = false;
+                }
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$btnGuardar,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/ver/$intId"],
