@@ -1,46 +1,44 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/ValidarModel.php';
-    require_once '../models/LiquidarTrait.php';
-    session_start();
-
-    class ValidarController extends ValidarModel{
-        use LiquidarTrait;
-        public function getData(){
-            if(!empty($_SESSION)){
-                $request = $this->selectLiquidaciones();
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+    getTraits("GestionHumana",["LiquidacionTrait"]);
+    class Validar extends Controllers{
+        use LiquidacionTrait;
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
             }
         }
-        public function save(){
+        public function ver($params){
             if(!empty($_SESSION)){
-                $arrData = json_decode($_POST['data'],true);
-                $arrNovedad = json_decode($_POST['novedad'],true);
-                if( empty($arrData) || empty($arrNovedad)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                }else{
-                    $strFecha = strClean($_POST['fecha']);
-                    $intMes = intval($arrNovedad['mes']);
-                    $intVigencia = intval($arrNovedad['vigencia']);
-                    $intIdNovedad = intval($arrNovedad['id']);
-                    $request = $this->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad);
-                    if($request > 0){
-                        $this->insertLiquidacionDet($request,$arrData);
-                        insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
-                    }
-                }
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                $intId = $params;
+                $data['botones'] = [
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/validar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Validar liquidación";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/validar.js";
+                $this->view->getView($this,"validar",$data);
+            }else{
+                header("location: ".URL);
+                die();
             }
-            die();
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $request = $this->model->selectLiquidaciones();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
         }
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->selectLiquidacion($intId);
+                $request = $this->model->selectLiquidacion($intId);
                 if(!empty($request)){
                     $arrLiquidacion = [];
                     $arrDet = $request['detalle'];
@@ -231,7 +229,7 @@
         }
         public function validData($intVigencia,$intMes, $arrLiquidacion){
             $totalLiquidacion = count($arrLiquidacion);
-            $arrFormato = $this->selectFormato($intVigencia,$intMes);
+            $arrFormato = $this->model->selectFormato($intVigencia,$intMes);
             $arrTerceros = array_values(array_unique(array_column($arrFormato,"documento")));
             foreach ($arrTerceros as $tercero) {
                 $detLiquidacion = array_filter($arrLiquidacion,function($e) use($tercero){return $tercero == $e['documento'];});
@@ -299,15 +297,4 @@
             return $arrLiquidacion;
         }
     }
-    if($_POST){
-        $obj = new ValidarController();
-        if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action']=="edit"){
-            $obj->getEdit();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }
-    }
-
 ?>

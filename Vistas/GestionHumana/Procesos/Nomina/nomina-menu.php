@@ -12,8 +12,8 @@
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/aprobar/buscar'">Aprobar liquidación</li>
         </ol>
         <ol class="list-group w-50" >
-            <li onclick="window.location.href='hum-ams-raw_planillas'">Carga de planilla</li>
-            <li onclick="window.location.href='hum-nomina-validar'">Validar liquidación</li>
+            <li onclick="window.location.href='<?=URL?>/hum-ams-raw_planillas'">Carga de planilla</li>
+            <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/validar'">Validar liquidación</li>
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/retroactivos'">Retroactivos</li>
         </ol>
     </div>

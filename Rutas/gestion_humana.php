@@ -55,6 +55,7 @@
     $router->setRoute("gestion-humana/procesos/nomina/aprobar/crear/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/crear");
     $router->setRoute("gestion-humana/procesos/nomina/aprobar/ver/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/ver");
 
+    $router->setRoute("gestion-humana/procesos/nomina/validar/","GestionHumana/Procesos/Nomina/Validar/Validar/ver");
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
 
     /* Reportes */
