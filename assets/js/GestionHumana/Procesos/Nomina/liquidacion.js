@@ -1,5 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/LiquidarController.php';
-const URLEXPORT ='gestion_humana/nomina/controllers/LiquidarExportController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -52,11 +50,10 @@ var app = new Vue({
     },
     methods: {
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 const detalle = objData.data.detalle;
@@ -71,7 +68,7 @@ var app = new Vue({
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
             }else{
-                window.location.href='hum-nomina-liquidar-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -84,7 +81,7 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -102,16 +99,15 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrNovedades = objData;
         },
         getSelectedNovedad:async function(){
             if(this.selectNovedad !=""){
                 const formData = new FormData();
-                formData.append("action","nov");
                 formData.append("codigo",this.selectNovedad);
-                const response = await fetch(URL,{method:"POST",body:formData});
+                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
@@ -124,7 +120,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=URLEXPORT;
+            form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion/excel";
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -166,13 +162,13 @@ var app = new Vue({
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("fecha",app.txtFecha);
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
-                            window.location.href='hum-nomina-liquidar-editar?id='+objData.id;
+                            window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.id;
                         },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -196,7 +192,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("modo",modo);
                     formData.append("id",item.id);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
@@ -218,7 +214,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-liquidar-editar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);

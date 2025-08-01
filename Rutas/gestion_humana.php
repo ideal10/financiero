@@ -41,7 +41,11 @@
     $router->setRoute("gestion-humana/procesos/nomina/retenciones/crear/","GestionHumana/Procesos/Nomina/Retenciones/Retenciones/crear");
     $router->setRoute("gestion-humana/procesos/nomina/retenciones/ver/","GestionHumana/Procesos/Nomina/Retenciones/Retenciones/ver");
 
-    $router->setRoute("gestion-humana/procesos/nomina/liquidaciones/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion/buscar/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/buscar");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/ver");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
+
     $router->setRoute("gestion-humana/procesos/nomina/solicitud-cdp/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
     $router->setRoute("gestion-humana/procesos/nomina/aprobar-nomina/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
