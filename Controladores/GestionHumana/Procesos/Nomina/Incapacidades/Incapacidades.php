@@ -1,18 +1,83 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/IncapacidadModel.php';
-    session_start();
-
-    class IncapacidadController extends IncapacidadModel{
+    class Incapacidades extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Incapacidades";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
+                $this->view->getView($this,"incapacidades-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
+                ];
+                $data['titulo_pagina'] = "Incapacidades";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
+                $this->view->getView($this,"incapacidades-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/ver/$intId"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Incapacidades";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
+                $this->view->getView($this,"incapacidades-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function getData(){
             if(!empty($_SESSION)){
                 $arrResponse = [
-                    "meses"=>$this->selectMeses(),
-                    "contratos"=>$this->selectContratos(),
-                    "licencias"=>$this->selectLicencias(),
-                    "porcentajes"=>$this->selectPorcentajes(),
-                    "generales"=>$this->selectGenerales()
+                    "meses"=>$this->model->selectMeses(),
+                    "contratos"=>$this->model->selectContratos(),
+                    "licencias"=>$this->model->selectLicencias(),
+                    "porcentajes"=>$this->model->selectPorcentajes(),
+                    "generales"=>$this->model->selectGenerales()
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -48,7 +113,7 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->insertData(
+                        $request = $this->model->insertData(
                             $strFecha,
                             $strFechaInicial,
                             $strFechaFinal,
@@ -68,7 +133,7 @@
                     }else{
                         $opcion = 2;
                         $id = $intConsecutivo;
-                        $request = $this->updateData(
+                        $request = $this->model->updateData(
                             $intConsecutivo,
                             $strFecha,
                             $strFechaInicial,
@@ -87,7 +152,7 @@
                         );
                     }
                     if($request > 0){
-                        $this->insertDet($id,$arrData,$arrContrato,$strTipo);
+                        $this->model->insertDet($id,$arrData,$arrContrato,$strTipo);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",7,"Crear",$request,"Novedad de incapacidades","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
@@ -108,11 +173,11 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->selectEdit($intId);
+                $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrLicencias = $this->selectLicencias();
-                    $arrContratos = $this->selectContratos();
-                    $arrMeses = $this->selectMeses();
+                    $arrLicencias = $this->model->selectLicencias();
+                    $arrContratos = $this->model->selectContratos();
+                    $arrMeses = $this->model->selectMeses();
                     $contrato = array_values(array_filter($arrContratos,function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
                     $contrato['salario'] = $request['salario'];
                     $request['contrato'] = $contrato;
@@ -125,8 +190,8 @@
                     "meses"=>$arrMeses,
                     "contratos"=>$arrContratos,
                     "licencias"=>$arrLicencias,
-                    "porcentajes"=>$this->selectPorcentajes(),
-                    "generales"=>$this->selectGenerales(),
+                    "porcentajes"=>$this->model->selectPorcentajes(),
+                    "generales"=>$this->model->selectGenerales(),
                     "consecutivos"=>getConsecutivos("hum_incapacidades","num_inca"));
                 }else{
                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_incapacidades ","num_inca")-1);
@@ -143,7 +208,7 @@
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
                 $strTercero = strClean($_POST['tercero']);
-                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strTercero);
+                $request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strTercero);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -152,7 +217,7 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
-                $request = $this->updateStatus($id,$estado);
+                $request = $this->model->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",7,"Editar estado",$id,"Novedad de incapacidades","hum_funciones");
                     $arrResponse = array("status"=>true);
@@ -164,20 +229,4 @@
             die();
         }
     }
-
-    if($_POST){
-        $obj = new IncapacidadController();
-        if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action']=="edit"){
-            $obj->getEdit();
-        }else if($_POST['action']=="search"){
-            $obj->getSearch();
-        }else if($_POST['action']=="change"){
-            $obj->changeData();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }
-    }
-
 ?>
