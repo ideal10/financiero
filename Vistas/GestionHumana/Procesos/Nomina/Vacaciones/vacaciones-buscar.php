@@ -77,6 +77,6 @@
             </tr>
         </tbody>
     </table>
-    <?php getComponent("paginacion")?>
 </div>
+<?php getComponent("paginacion")?>
 <?php footerAdmin($data); ?>
