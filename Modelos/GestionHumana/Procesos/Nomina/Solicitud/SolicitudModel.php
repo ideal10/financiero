@@ -1,10 +1,4 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../Librerias/core/Mysql.php';
-    session_start();
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ERROR);
     class SolicitudModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
@@ -83,14 +77,14 @@
             cdp.cdp,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
-            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             AND cab.vigencia = $this->intVigencia $strLiquidacion
             ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
-            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             AND cab.vigencia = $this->intVigencia $strLiquidacion
             ORDER BY cab.consecutivo DESC";
@@ -127,10 +121,10 @@
             nov.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
-            INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '')
+            INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '') 
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia ORDER BY cab.id_nom DESC";
+            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;
         }

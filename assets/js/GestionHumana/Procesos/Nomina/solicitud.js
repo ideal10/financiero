@@ -46,18 +46,15 @@ var app = new Vue({
     },
     methods: {
         getData: async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/getData");
             const objData = await response.json();
             this.arrLiquidaciones = objData.liquidaciones;
         },
         getLiquidacion: async function(){
             if(this.selectLiquidacion != ""){
                 const formData = new FormData();
-                formData.append("action","liquidacion");
                 formData.append("id",this.selectLiquidacion);
-                const response = await fetch(URL,{method:"POST",body:formData});
+                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/getLiquidacion",{method:"POST",body:formData});
                 const objData = await response.json();
                 if(objData.status){
                     this.objLiquidacion = objData.data;
@@ -87,11 +84,10 @@ var app = new Vue({
             : `$${formattedInteger}`;
         },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.txtConsecutivo = objData.data.consecutivo;
@@ -113,14 +109,14 @@ var app = new Vue({
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/solicitud/ver/'+objData.consecutivo;
             }
         },
         exportData:function(){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=URLEXPORT;
+            form.action=base_url+"/gestion-humana/procesos/nomina/solicitud/pdf";
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";
@@ -145,7 +141,7 @@ var app = new Vue({
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -183,13 +179,13 @@ var app = new Vue({
                     formData.append("total",app.txtTotal);
                     formData.append("data",JSON.stringify(app.objLiquidacion));
                     formData.append("consecutivo",app.txtConsecutivo);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/solicitud/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -215,7 +211,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","change");
                     formData.append("id",item.consecutivo);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Solicitud/Solicitud/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
@@ -237,7 +233,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='ccpet-solicitud-nomina-cdp-editar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/solicitud/ver/'+id;
         },
     },
 })

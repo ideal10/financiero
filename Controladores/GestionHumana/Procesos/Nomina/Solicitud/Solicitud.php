@@ -1,13 +1,92 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../models/SolicitudModel.php';
-    session_start();
-
-    class SolicitudController extends SolicitudModel{
+    class Solicitud extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Solicitud de CDP";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/solicitud.js";
+                $this->view->getView($this,"solicitud-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
+                ];
+                $data['titulo_pagina'] = "Solicitud de CDP";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/solicitud.js";
+                $this->view->getView($this,"solicitud-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/ver/$intId"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Solicitud de CDP";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/solicitud.js";
+                $this->view->getView($this,"solicitud-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function pdf(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "FORMATO SOLICITUD CERTIFICADO DISPONIBILIDAD PRESUPUESTAL NÓMINA";
+                $data['modulo'] = "GESTIÓN HUMANA";
+                $data['nombre_archivo'] ="solicitud_nomina_".rand()*1000;
+                $data['con'] = $this->model;
+                $this->view->getView($this,"solicitud-pdf",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function getData(){
             if(!empty($_SESSION)){
                 $arrData = array(
-                    "liquidaciones"=>$this->selectLiquidaciones()
+                    "liquidaciones"=>$this->model->selectLiquidaciones()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
@@ -15,11 +94,11 @@
         public function getLiquidacion(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['id']);
-                $arrLiquidacion = $this->selectLiquidacion($intId);
+                $arrLiquidacion = $this->model->selectLiquidacion($intId);
                 if(!empty($arrLiquidacion)){
-                    $arrVariablesPago = $this->selectVariablesPago();
-                    $arrVariablesPara = $this->selectVariablesPara();
-                    $arrParametros = $this->selectParametrosNomina();
+                    $arrVariablesPago = $this->model->selectVariablesPago();
+                    $arrVariablesPara = $this->model->selectVariablesPara();
+                    $arrParametros = $this->model->selectParametrosNomina();
                     $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
                     $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
                     $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
@@ -34,7 +113,7 @@
                     $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
 
 
-                    $arrCuentasCcpet = $this->selectCcpetNomina();
+                    $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];
                     $arrCuentas = [];
                     $intTotal = 0;
@@ -170,16 +249,16 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->insertData($strFecha,$strDescripcion,$intLiquidacion,$intTotal);
+                        $request = $this->model->insertData($strFecha,$strDescripcion,$intLiquidacion,$intTotal);
                         $intConsecutivo = $request;
                     }else{
                         $opcion = 2;
-                        $request = $this->updateData($intConsecutivo,$strFecha);
+                        $request = $this->model->updateData($intConsecutivo,$strFecha);
                     }
                     if($request > 0){
                         if($opcion == 1){
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Crear",$request,"Solicitud cdp nomina","ccpet_funciones");
-                            $this->insertDet($request,$arrData['detalle']);
+                            $this->model->insertDet($request,$arrData['detalle']);
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Editar",$intConsecutivo,"Solicitud cdp nomina","ccpet_funciones");
@@ -198,11 +277,11 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->selectEdit($intId);
+                $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->selectConsecutivos());
+                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos());
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>$this->model->selectConsecutivo()-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -218,7 +297,7 @@
                 $strLiquidacion = strClean($_POST['liquidacion']);
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
-                $request = $this->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
+                $request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -226,7 +305,7 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
-                $request = $this->updateStatus($id);
+                $request = $this->model->updateStatus($id);
                 if($request == 1){
                     insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Anular",$request,"Solicitud cdp nomina","ccpet_funciones");
                     $arrResponse = array("status"=>true);
@@ -238,23 +317,6 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
-        }
-    }
-
-    if($_POST){
-        $obj = new SolicitudController();
-        if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action']=="edit"){
-            $obj->getEdit();
-        }else if($_POST['action']=="search"){
-            $obj->getSearch();
-        }else if($_POST['action']=="change"){
-            $obj->changeData();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }else if($_POST['action']=="liquidacion"){
-            $obj->getLiquidacion();
         }
     }
 
