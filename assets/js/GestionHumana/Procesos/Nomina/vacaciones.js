@@ -1,4 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/VacacionesController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
