@@ -51,7 +51,10 @@
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/ver/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/ver");
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/pdf/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/pdf");
 
-    $router->setRoute("gestion-humana/procesos/nomina/aprobar-nomina/buscar/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/aprobar/buscar/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/buscar");
+    $router->setRoute("gestion-humana/procesos/nomina/aprobar/crear/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/crear");
+    $router->setRoute("gestion-humana/procesos/nomina/aprobar/ver/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/ver");
+
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
 
     /* Reportes */

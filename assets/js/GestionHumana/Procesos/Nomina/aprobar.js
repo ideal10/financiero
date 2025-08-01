@@ -45,10 +45,8 @@ var app = new Vue({
     },
     methods: {
         getData:async function(){
-            let formData = new FormData();
-            formData.append("action","get");
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getData");
             const objData = await response.json();
             this.isLoading = false;
             this.arrLiquidaciones = objData.liquidaciones;
@@ -65,12 +63,11 @@ var app = new Vue({
             }
         },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
@@ -94,18 +91,17 @@ var app = new Vue({
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-nomina-aprobar-visualizar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(){
             const formData = new FormData();
-            formData.append("action","search");
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
             formData.append("liquidacion",this.searchLiquidacion);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrSearch = objData;
@@ -159,14 +155,14 @@ var app = new Vue({
                         formData.append("nomina_rev",intIdNomina);
                     }
                     app.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-aprobar-visualizar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+objData.id;
                             },1500);
                         }
                     }else{
@@ -204,7 +200,7 @@ var app = new Vue({
                     formData.append("id",item.id);
                     formData.append("nomina",item.nomina);
                     formData.append("fecha",item.fecha_n);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Anulado correctamente","","success");
@@ -226,7 +222,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-aprobar-visualizar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);

@@ -1,13 +1,75 @@
 <?php
-    require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../models/AprobarModel.php';
-    session_start();
-   /*  ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
- */
-    class AprobarController extends AprobarModel{
+    class Aprobar extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Aprobar liquidación";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
+                $this->view->getView($this,"aprobar-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                ];
+                $data['titulo_pagina'] = "Aprobar liquidación";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
+                $this->view->getView($this,"aprobar-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/ver/$intId"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Aprobar liquidación";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
+                $this->view->getView($this,"aprobar-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function save(){
             if(!empty($_SESSION)){
                 $arrTercero = json_decode($_POST['tercero'],true);
@@ -23,15 +85,15 @@
                         $intMes = intval($arrLiquidacion['mes']);
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
-                        $request = $this->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
+                        $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                         if($request > 0){
                             $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
-                            $requestComp = $this->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
+                            $requestComp = $this->model->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
                             if($requestComp > 0){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                $detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+                                $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
                                 $detalle = $this->orderData($detalle,$strMes);
-                                $this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+                                $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
@@ -50,7 +112,7 @@
                         $intNomina = intval($_POST['nomina_rev']);
                         $strFecha = strClean($_POST['fecha_rev']);
                         $intAprobado = intval($_POST['aprobado']);
-                        $request = $this->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
+                        $request = $this->model->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
                         if($request > 0){
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$request);
                         }else if($request == "aprob"){
@@ -76,9 +138,9 @@
             $total = count($detalle);
             $arrCuentas = [];
             if($total > 0){
-                $arrVariablesPago = $this->selectVariablesPago();
-                $arrParametros = $this->selectParametrosNomina();
-                $arrVariablesPara = $this->selectVariablesPara();
+                $arrVariablesPago = $this->model->selectVariablesPago();
+                $arrParametros = $this->model->selectParametrosNomina();
+                $arrVariablesPara = $this->model->selectVariablesPara();
                 $arrConfigBasica = configBasica();
                 $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
                 $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
@@ -128,9 +190,9 @@
                     //Salarios
                     if($det['total'] > 0 && $det['tipo_pago'] == "01"){
                          if($det['tipo_contrato'] == 4){
-                            $tipo = $det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : $det['ptto_para'] =="F" ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc'];
+                            $tipo = ($det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : $det['ptto_para'] =="F") ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc'];
                         }else{
-                            $tipo = $det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F" ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
+                            $tipo = ($det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F") ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
                         }
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
@@ -145,7 +207,7 @@
                     }
                     //Transporte
                     if($det['total'] > 0 && $det['tipo_pago'] == "05"){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F") ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
@@ -159,7 +221,7 @@
                     }
                     //Alimentación
                     if($det['total'] > 0 && $det['tipo_pago'] == "04"){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F") ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
@@ -187,7 +249,7 @@
                     /********************************Seguridad social*********************************** */
                     //Pension empresa
                     if($det['valor_pension_empresa'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $det['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['tercero_afp'],
@@ -201,7 +263,7 @@
                     }
                     //Pension empleado
                     if($det['valor_pension_empleado'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
@@ -217,7 +279,7 @@
                     }
                     //Salud empresa
                     if($det['valor_salud_empresa'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['tercero_eps'],
@@ -231,7 +293,7 @@
                     }
                     //Salud empleado
                     if($det['valor_salud_empleado'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $det['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['documento'],
@@ -248,7 +310,7 @@
                     /********************************Parafiscales*********************************** */
                     //CCF
                     if($det['valor_aporte_ccf'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F") ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['cajac_doc'] !="0" && $arrConfigBasica['cajac_doc'] != "" ? $arrConfigBasica['cajac_doc'] : $det['documento'],
@@ -262,7 +324,7 @@
                     }
                     //ARL
                     if($det['valor_arl'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F") ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$det['tercero_arl'],
@@ -276,7 +338,7 @@
                     }
                     //ICBF
                     if($det['valor_aporte_icbf'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F") ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['icbf_doc'] !="0" && $arrConfigBasica['icbf_doc'] != "" ? $arrConfigBasica['icbf_doc'] : $det['documento'],
@@ -290,7 +352,7 @@
                     }
                     //SENA
                     if($det['valor_aporte_sena'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F") ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['sena_doc'] !="0" && $arrConfigBasica['sena_doc'] != "" ? $arrConfigBasica['sena_doc'] : $det['documento'],
@@ -304,7 +366,7 @@
                     }
                     //ESAP
                     if($det['valor_aporte_esap'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F") ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['esap_cod'] != "0" && $arrConfigBasica['esap_cod'] != "" ? $arrConfigBasica['esap_cod'] : $det['documento'],
@@ -318,7 +380,7 @@
                     }
                     //Institutos
                     if($det['valor_aporte_esap'] > 0){
-                        $tipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F") ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['istec_doc'] != "0" && $arrConfigBasica['istec_doc'] != "" ? $arrConfigBasica['istec_doc'] :  $det['documento'],
@@ -340,11 +402,11 @@
                 $cuenta="";
                 $tipoRetencion = $desc['tipo_retencion'];
                 if($desc['tipo_descuento'] =="DE"){
-                    $arrCuenta = $this->selectCuentaDescuento($desc['tipo_retencion']);
+                    $arrCuenta = $this->model->selectCuentaDescuento($desc['tipo_retencion']);
                     $cuenta = $arrCuenta['cuenta'];
                     $documento = $arrCuenta['beneficiario'];
                 }else{
-                    $tipoRetencion = $this->selectCuentaRetencion($tipoRetencion);
+                    $tipoRetencion = $this->model->selectCuentaRetencion($tipoRetencion);
                     $documento = $arrConfigBasica['nit'] != "" && $arrConfigBasica['nit'] !="0" ? $arrConfigBasica['nit'] : $det['documento'];
                 }
                 if($desc['valor'] > 0){
@@ -369,9 +431,9 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $arrData = array(
-                    "liquidaciones" =>$this->selectLiquidaciones(),
+                    "liquidaciones" =>$this->model->selectLiquidaciones(),
                     "terceros"=>getTerceros(),
-                    "aprobados"=>$this->selectAprobados()
+                    "aprobados"=>$this->model->selectAprobados()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
@@ -380,7 +442,7 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->selectEdit($intId);
+                $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
                     $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob","tipo_mov",201));
                 }else{
@@ -396,7 +458,7 @@
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
                 $strLiquidacion = strClean($_POST['liquidacion']);
-                $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
+                $request = $this->model->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -407,7 +469,7 @@
                 if(checkBlock($_SESSION['cedulausu'],$strFechaFinal )){
                     $id = intval($_POST['id']);
                     $nomina = intval($_POST['nomina']);
-                    $request = $this->updateStatus($id,$nomina);
+                    $request = $this->model->updateStatus($id,$nomina);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
                         $arrResponse = array("status"=>true);
@@ -424,20 +486,4 @@
             die();
         }
     }
-
-    if($_POST){
-        $obj = new AprobarController();
-        if($_POST['action'] == "save"){
-            $obj->save();
-        }else if($_POST['action']=="edit"){
-            $obj->getEdit();
-        }else if($_POST['action']=="search"){
-            $obj->getSearch();
-        }else if($_POST['action']=="change"){
-            $obj->changeData();
-        }else if($_POST['action']=="get"){
-            $obj->getData();
-        }
-    }
-
 ?>
