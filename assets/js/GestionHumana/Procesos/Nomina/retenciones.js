@@ -1,4 +1,3 @@
-const URL ='gestion_humana/nomina/controllers/RetencionController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -36,11 +35,10 @@ var app = new Vue({
     },
     methods: {
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.arrNovedades = objData.novedades;
@@ -53,7 +51,7 @@ var app = new Vue({
                 this.arrData = objData.data.detalle;
                 this.arrData.forEach(e => {e.retencion_formato = this.formatMoney(e.retencion);});
             }else{
-                window.location.href='hum-nomina-retenciones-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(){
@@ -62,7 +60,7 @@ var app = new Vue({
             formData.append("fecha_inicial",this.searchFechaInicial);
             formData.append("fecha_final",this.searchFechaFinal);
             formData.append("codigo",this.searchCodigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrSearch = objData;
             this.arrSearchCopy = objData;
@@ -71,16 +69,15 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrNovedades = objData;
         },
         getSelectedNovedad:async function(){
             if(this.selectNovedad !=""){
                 const formData = new FormData();
-                formData.append("action","nov");
                 formData.append("codigo",this.selectNovedad);
-                const response = await fetch(URL,{method:"POST",body:formData});
+                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrData = objData;
                 this.arrData.forEach(e => {
@@ -114,13 +111,13 @@ var app = new Vue({
                     formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return app.selectNovedad == e.id})[0]));
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("total",total);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nomina-retenciones-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -147,7 +144,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         app.getSearch();
@@ -169,7 +166,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nomina-retenciones-editar?id='+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);

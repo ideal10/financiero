@@ -125,7 +125,9 @@
                 $arrTotales = $arrNovedades[$i]['totales'];
                 $arrVariables = [];
                 foreach ($arrNovDet as $det) {
-                    array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
+                    if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                        array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
+                    }
                     if($det['tipo'] != "06" || $det['tipo'] != "17"){$totalDevengado+=$det['total'];}
                     if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
                 }

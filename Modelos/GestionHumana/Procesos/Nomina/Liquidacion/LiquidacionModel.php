@@ -543,7 +543,13 @@
                     $novedad['salario_nuevo'] = $salarioNuevo;
                     $novedad['descuento'] = 0;
                     $novedad['retencion'] = 0;
-
+                    
+                    $arrNovedadDescuento = [];
+                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                        $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+                            return $novedad['tipo'] == $e['tipo'];
+                        }));
+                    }
                     $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                         return $novedad['tipo'] == $e['tipo'];
                     }));
