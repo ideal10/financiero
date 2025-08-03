@@ -78,7 +78,7 @@ $objFont->setSize(12);
 $objFont->setBold(true);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A5')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+/* $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); */
 $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
 
@@ -90,11 +90,18 @@ $objPHPExcel-> getActiveSheet ()
 -> setRGB ('61CBF3');
 
 $objPHPExcel-> getActiveSheet ()
--> getStyle ("A6:J6")
+-> getStyle ("A5:J5")
 -> getFill ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
 -> setRGB ('4D93D9');
+
+$objPHPExcel-> getActiveSheet ()
+-> getStyle ("A6:J6")
+-> getFill ()
+-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+-> getStartColor ()
+-> setRGB ('53A1CA');
 
 $borders = array(
     'borders' => array(
