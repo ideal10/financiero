@@ -11,4 +11,7 @@
     //Reflejar documentos
     $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/buscar/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/buscar");
     $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/ver/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/ver");
+
+    $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/buscar/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/buscar");
+    $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/ver/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/ver");
 ?>
