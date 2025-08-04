@@ -50,6 +50,14 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+            function excell2()
+			{
+				document.form2.action="cont-auxiliarcuentaexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 			function auxiliarcuentatercero()
 			{
 				var cell = document.form2.cuenta.value;
@@ -75,6 +83,7 @@
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+                    <a onClick="excell2()" class="mgbt"><img src="imagenes/excel.png" title="Excel Ant"></a>
 					<a href="cont-auxiliarescontabilidad.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 
