@@ -62,7 +62,7 @@
 						<ol id="lista2">
                             <li class='mgbt3' onClick="location.href='hum-ams-raw_planillas'">Carga de planilla</li>
                             <li class='mgbt3' onClick="location.href='hum-nomina-validar'">Validar liquidación</li>
-							<li class='mgbt3' onClick="location.href='http://localhost/financiero/gestion-humana/procesos/nomina/retroactivos'">Generar Retroactivos de nominas</li>
+							<li class='mgbt3' onClick="location.href='gestion-humana/procesos/nomina/retroactivos'">Generar Retroactivos de nominas</li>
 						</ol>
 					</td>
 				</tr>
