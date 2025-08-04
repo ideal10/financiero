@@ -310,7 +310,10 @@
                 $total = count($arrDetalle);
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
-                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $det['descuentos'] = [];
+                    if(strpos($det['descripcion'],"VAVACACIONES - SUELDO PERSONAL DE NOMINACACIONES") === false){
+                        $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    }
                     $sector ="FUNCIONAMIENTO";
                     if($det['indicador_producto'] != ""){
                         $sector = substr($det['indicador_producto'],0,2);
@@ -544,11 +547,16 @@
                     $novedad['descuento'] = 0;
                     $novedad['retencion'] = 0;
 
-                    $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
-                        return $novedad['tipo'] == $e['tipo'];
-                    }));
+                    $arrNovedadDescuento = [];
+                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                        $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+                            return $novedad['tipo'] == $e['tipo'];
+                        }));
+                    }
                     if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
-                        $novedad['retencion'] = $arrRetenciones[0]['retencion'];
+                        if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                            $novedad['retencion'] = $arrRetenciones[0]['retencion'];
+                        }
                     }
                     if(!empty($arrNovedadDescuento)){
                         foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}

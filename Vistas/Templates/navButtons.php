@@ -7,6 +7,13 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
     </button>
     <?php } ?>
+    <!-- CARGAR -->
+    <?php if($data['botones']['cargar']['mostrar']) { ?>
+    <button type="button" @click="<?=$data['botones']['cargar']['funcion']?>" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <span><?=$data['botones']['cargar']['nombre'] != "" ? $data['botones']['cargar']['nombre'] : "Cargar"?></span>
+        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/></svg>
+    </button>
+    <?php } ?>
     <!-- GUARDAR -->
     <?php if($data['botones']['guardar']['mostrar']) { ?>
     <button type="button" @click="<?=$data['botones']['guardar']['funcion']?>" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
