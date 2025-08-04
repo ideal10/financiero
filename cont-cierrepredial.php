@@ -134,11 +134,23 @@ date_default_timezone_set("America/Bogota");
         $_POST['cuentaemipre'] = $row[0];
         $_POST['ncuentaemipre'] = buscacuenta($_POST['cuentaemipre']);
     }//**** resultado
+    $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL'";
+    $res = mysqli_query($linkbd, $sqlr);
+    while ($row = mysqli_fetch_row($res)) {
+        $_POST['cuentaemiprerural'] = $row[0];
+        $_POST['ncuentaemiprerural'] = buscacuenta($_POST['cuentaemiprerural']);
+    }//**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentarecpre'] = $row[0];
         $_POST['ncuentarecpre'] = buscacuenta($_POST['cuentarecpre']);
+    }//**** resultado
+    $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL'";
+    $res = mysqli_query($linkbd, $sqlr);
+    while ($row = mysqli_fetch_row($res)) {
+        $_POST['cuentarecprerural'] = $row[0];
+        $_POST['ncuentarecprerural'] = buscacuenta($_POST['cuentarecprerural']);
     }//**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
     $res = mysqli_query($linkbd, $sqlr);
@@ -206,6 +218,15 @@ date_default_timezone_set("America/Bogota");
                         readonly>
                     <input type="hidden" value="" name="bcep"><input id="ncuentaemipre" name="ncuentaemipre"
                         type="hidden" value="<?php echo $_POST['ncuentaemipre'] ?>" size="80" readonly>
+
+                    <input id="cuentaemiprerural" name="cuentaemiprerural" type="hidden"
+                        value="<?php echo $_POST['cuentaemiprerural'] ?>" size="15"
+                        onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                        onBlur="buscactacu(event)"
+                        onClick="document.getElementById('cuentaemiprerural').focus();document.getElementById('cuentaemiprerural').select();"
+                        readonly>
+                    <input type="hidden" value="" name="bcep"><input id="ncuentaemiprerural" name="ncuentaemiprerural"
+                        type="hidden" value="<?php echo $_POST['ncuentaemiprerural'] ?>" size="80" readonly>
                     <input id="cuentarecpre" name="cuentarecpre" type="hidden"
                         value="<?php echo $_POST['cuentarecpre'] ?>" size="15"
                         onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
@@ -214,6 +235,14 @@ date_default_timezone_set("America/Bogota");
                         readonly>
                     <input type="hidden" value="" name="bcrp"><input id="ncuentarecpre" name="ncuentarecpre"
                         type="hidden" value="<?php echo $_POST['ncuentarecpre'] ?>" size="80" readonly>
+                    <input id="cuentarecprerural" name="cuentarecprerural" type="hidden"
+                        value="<?php echo $_POST['cuentarecprerural'] ?>" size="15"
+                        onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                        onBlur="buscactaci(event)"
+                        onClick="document.getElementById('cuentarecprerural').focus();document.getElementById('cuentarecprerural').select();"
+                        readonly>
+                    <input type="hidden" value="" name="bcrp"><input id="ncuentarecprerural" name="ncuentarecprerural"
+                        type="hidden" value="<?php echo $_POST['ncuentarecprerural'] ?>" size="80" readonly>
                     <input id="cuentaemibom" name="cuentaemibom" type="hidden"
                         value="<?php echo $_POST['cuentaemibom'] ?>" size="15"
                         onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
@@ -347,6 +376,51 @@ date_default_timezone_set("America/Bogota");
                                 $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta2 . "','" . $ncuenta2 . "','$row[1]','01'," . abs($saldo) . ",0)";
                                 mysqli_query($linkbd, $sqlr);
                                 $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta . "','" . $ncuenta . "','$row[1]','01',0," . abs($saldo) . ")";
+                                mysqli_query($linkbd, $sqlr);
+                            }
+                            $i += 1;
+                        }
+                        $totaldebs += $row[2];
+                        $totalcreds += $row[3];
+                        $totalsaldos += $saldo;
+                        $aux = $co;
+                        $co = $co2;
+                        $co2 = $aux;
+                    }
+
+                    $cuenta3 = $_POST['cuentaemiprerural'];
+                    $ncuenta3 = buscacuenta($cuenta3);
+                    $cuenta4 = $_POST['cuentarecprerural'];
+                    $ncuenta4 = buscacuenta($cuenta4);
+                    
+                    $sqlr = "select distinct comprobante_det.cuenta, comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito)  from comprobante_cab,comprobante_det where comprobante_det.tercero like '%$_POST[tercero]%' and comprobante_det.cuenta between '$cuenta3' and '$cuenta3' and  comprobante_cab.fecha between 	'$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' " . $critcons . " AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                    $res = mysqli_query($linkbd, $sqlr);
+                    $cuentainicial = '';
+                    $saldo = 0;
+                    $i = 1;
+                    echo "<tr class='ejemplo'><td>$cuenta3</td><td colspan='6'>" . buscacuenta($cuenta3) . "</td></tr>";
+                    while ($row = mysqli_fetch_row($res)) {
+                        $saldo = $row[2] - $row[3];
+                        echo "
+								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								 	<td>$row[0]</td>
+								 	<td>" . buscacuenta($row[0]) . "</td>
+								 	<td>$row[1]</td>
+								 	<td>" . buscatercero($row[1]) . "</td>
+								 	<td style='text-align:right;'>$row[2]</td>
+								 	<td style='text-align:right;'>$row[3]</td>
+								 	<td style='text-align:right;'>$saldo</td></tr>";
+                        if ($saldo != 0) {
+                            if ($saldo < 0) {
+                                $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta3 . "','" . $ncuenta3 . "','$row[1]','01'," . abs($saldo) . ",0)";
+                                mysqli_query($linkbd, $sqlr);
+                                $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta4 . "','" . $ncuenta4 . "','$row[1]','01',0," . abs($saldo) . ")";
+                                mysqli_query($linkbd, $sqlr);
+                            }
+                            if ($saldo > 0) {
+                                $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta4 . "','" . $ncuenta4 . "','$row[1]','01'," . abs($saldo) . ",0)";
+                                mysqli_query($linkbd, $sqlr);
+                                $sqlr = "insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'" . $cuenta3 . "','" . $ncuenta3 . "','$row[1]','01',0," . abs($saldo) . ")";
                                 mysqli_query($linkbd, $sqlr);
                             }
                             $i += 1;
