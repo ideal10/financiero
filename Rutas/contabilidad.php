@@ -6,6 +6,13 @@
     $router->setRoute("contabilidad/recursos/catalogo-cuentas/crear/","Contabilidad/Recursos/CatalogoCuentas/crear");
     $router->setRoute("contabilidad/recursos/catalogo-cuentas/ver/","Contabilidad/Recursos/CatalogoCuentas/ver");
 
+
+    /* Procesos */
+
+    //Comprobante
+    $router->setRoute("contabilidad/procesos/comprobantes/buscar/","Contabilidad/Procesos/Comprobante/buscar");
+    $router->setRoute("contabilidad/procesos/comprobantes/crear/","Contabilidad/Procesos/Comprobante/crear");
+
     /* Herramientas */
 
     //Reflejar documentos

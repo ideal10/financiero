@@ -2025,4 +2025,26 @@
         return new Validator();
     }
 
+    function getAllTipoComprobantes($modulo = '', $fijo = '') {
+        $con = new Mysql();
+        $sql = "SELECT codigo, nombre, fijo FROM tipo_comprobante WHERE codigo < 2000";
+
+        if ($modulo != '') {
+            $sql .= " AND id_cat = '$modulo'";
+        }
+
+        if ($fijo != '') {
+            $sql .= "  AND fijo = '$fijo'";
+        }
+
+        $row = $con->select_all($sql);
+        return $row;
+    }
+
+    function getAllCentroCostos() {
+        $con = new Mysql();
+        $sql = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
+        $row = $con->select_all($sql);
+        return $row;
+    }
 ?>

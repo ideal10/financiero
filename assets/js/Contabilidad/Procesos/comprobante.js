@@ -1,0 +1,447 @@
+import { viewFormatNumber } from "../../utils/generales.js";
+import Button from "../../Components/button.js";
+const app = ({
+    components: {"boton": Button},
+    data() {
+        return {
+            /* General */
+            isLoading:false,
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+            /* Crear */     
+            selectTipoComprobante: '',
+            arrTipoComprobantes: [],
+            intConsecutivo: '',
+            txtFecha: '',
+            floatValorTotalDebito: '0',
+            floatValorTotalCredito: '0',
+            floatDiferencia: '0',
+            txtConcepto: '',
+            txtNumeroCuenta: '',
+            txtNombreCuenta: '',
+            txtSearchCuenta: '',
+            arrCuentas: [],
+            isModalCuentas: false,
+            txtDocumentoTercero: '',
+            txtNombreTercero: '',
+            arrTerceros: [],
+            isModalTercero: false,
+            txtSearchTercero: '',
+            selectCentroCosto: '',
+            arrCentroCostos: [],
+            txtDetalle: '',
+            floatValorDebito: '0',
+            floatValorDebitoFormat: '0',
+            floatValorCredito: '0',
+            floatValorCreditoFormat: '0',
+            arrItems: [],
+            inputFile: "",
+            /* Vista */
+            /* Buscar */
+            arrCategorias: [],
+            selectCategoria: '',
+            bloqueoEditar: '',
+            txtEstado: '1',
+            arrConsecutivos: [],
+            txtReversion: [],
+            arrReversion: [],
+        }
+    },
+    mounted() {
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 2){
+            this.getInitialSearch();
+        }else if(intPageVal == 3){
+            
+        }else{
+            this.getInitialData();
+        }
+    },
+    methods: {
+        /* --------------------------
+            MÉTODOS PARA CREAR
+        --------------------------- */
+        async getInitialData() {
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/getInitialData",{method:"POST"});
+            const objData = await response.json();
+            this.arrTipoComprobantes = objData.tipo_comprobantes;
+            this.arrCentroCostos = objData.centro_costos;
+        },
+
+        async getConsecutivo() {
+            if (this.selectTipoComprobante == "") {
+                return false;
+            }
+
+            let formData = new FormData();
+            formData.append("tipo_comprobante", this.selectTipoComprobante);
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/getConsecutivo",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.intConsecutivo = objData.consecutivo;
+        },
+
+        async despliegaModal(type) {
+            if (type == "Cuentas") {
+                await this.getCuentasContables();
+                this.isModalCuentas = true;
+            } else if (type == "Terceros") {
+                await this.getTerceros();
+                this.isModalTercero = true;
+            }
+        },
+
+        async searchNombre(type, campo) {
+            if (campo == "") {
+                return false;
+            }
+            
+            if (type == 'Cuenta') {
+                let formData = new FormData();
+                let cuentaContable = campo;
+                formData.append("cuenta", cuentaContable);
+                const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/nombreCuentaContable",{method:"POST",body:formData});
+                const objData = await response.json();
+
+                if (objData.status) {
+                    this.txtNombreCuenta = objData.nombre;
+                } else {
+                    this.txtNumeroCuenta = this.txtNombreCuenta = "";
+                    Swal.fire(objData.msg, "", "warning");
+                }
+            } else if (type == 'Tercero') {
+                let formData = new FormData();
+                let documento = campo;
+                formData.append("documento", documento);
+                const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/nombreTercero",{method:"POST",body:formData});
+                const objData = await response.json();
+                if (objData.status) {
+                    this.txtNombreTercero = objData.nombre;
+                } else {
+                    this.txtDocumentoTercero = this.txtNombreTercero = "";
+                    Swal.fire(objData.msg, "", "warning");
+                }
+            }
+        },
+
+        async getCuentasContables(intPagina=1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            this.isLoading = true;
+            formData.append("search", this.txtSearchCuenta);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/cuentasContables",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrCuentas = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+        },
+
+        async getTerceros(intPagina=1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            this.isLoading = true;
+            formData.append("search", this.txtSearchTercero);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/terceros",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrTerceros = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+        },
+
+        async selectItem(type, data) {
+            if (type == 'Cuenta') {
+                this.txtNumeroCuenta = data.cuenta;
+                this.txtNombreCuenta = data.nombre;
+                this.isModalCuentas = false;
+            } else if (type == 'Tercero') {
+                this.txtNombreTercero = data.nombre;
+                this.txtDocumentoTercero = data.cedulanit;
+                this.isModalTercero = false;
+            }
+        },
+
+        addItem() {
+            if (this.txtNumeroCuenta == "" || this.txtDocumentoTercero == "" || this.selectCentroCosto == "" || this.txtDetalle == "") {
+                Swal.fire("Atención!","Los campos con (*) en el detalle comprobante contable son obligatorios","warning");
+                return false;
+            }
+
+            this.arrItems.push({
+                "numero_cuenta": this.txtNumeroCuenta,
+                "cuenta": this.txtNumeroCuenta + ' - ' + this.txtNombreCuenta,
+                "documento": this.txtDocumentoTercero,
+                "tercero": this.txtDocumentoTercero + ' - ' + this.txtNombreTercero,
+                "nombre_centro_costo": this.selectCentroCosto.nombre,
+                "centro_costo": this.selectCentroCosto.id_cc,
+                "detalle": this.txtDetalle,
+                "valor_debito": this.floatValorDebito,
+                "valor_debito_format": formatNumber(this.floatValorDebito),
+                "valor_credito": this.floatValorCredito,
+                "valor_credito_format": formatNumber(this.floatValorCredito),
+            });
+
+            this.calcularTotales();
+        },
+
+        calcularTotales() {
+            this.floatValorTotalDebito = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valor_debito), 0);
+            this.floatValorTotalDebito = this.floatValorTotalDebito.toFixed(2);
+
+            this.floatValorTotalCredito = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valor_credito), 0);
+            this.floatValorTotalCredito = this.floatValorTotalCredito.toFixed(2);
+
+            this.floatDiferencia = this.floatValorTotalDebito - this.floatValorTotalCredito;
+
+            this.txtNumeroCuenta = this.txtNombreCuenta = this.txtDocumentoTercero = this.txtNombreTercero = "";
+            this.floatValorDebito = this.floatValorDebitoFormat = this.floatValorCredito = this.floatValorCreditoFormat = '0';
+        },
+
+        eliminarItem(index) {
+            this.arrItems.splice(index, 1);
+            this.calcularTotales();
+        },
+
+        async descargarFormato() {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            urlExport = base_url+"/Contabilidad/Procesos/Comprobante/excelFormato";
+            form.action=urlExport;
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        capturarFormato(event){
+            this.inputFile = "";
+            this.inputFile = event.target.files;
+        },       
+
+        async cargueFormato() {
+            let inputFile = this.inputFile;
+
+            if(inputFile.length == 0){
+                Swal.fire("Error","Debe subir la plantilla.","error");
+                return false;
+            }
+
+            let file = inputFile[0];
+            let extension = file.name.split(".")[1];
+
+            if(extension != "xlsx"){
+                Swal.fire("Error","El archivo es incorrecto; por favor, utiliza nuestra plantilla.","error");
+                return false;
+            }
+
+            let formData = new FormData();
+            formData.append("file",file);
+
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/cargueFormato",{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if (objData.status) {
+                this.arrItems = objData.data;
+                this.calcularTotales();
+            } else {
+                Swal.fire(objData.msg, "", "warning");
+            }
+
+            this.inputFile = "";
+            document.getElementById('inputFileElementId').value = "";
+        },
+
+        async save() {
+            if (this.selectTipoComprobante == "" || this.intConsecutivo == "" || this.txtFecha == "" || this.txtConcepto == "") {
+                Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
+                return false;
+            }
+
+            if (this.arrItems.length == 0) {
+                Swal.fire("Atención!","No puedes guardar un comprobante contable sin haber agregado ningún detalle","warning");
+                return false;
+            }
+
+            if (this.floatDiferencia != 0 || this.floatDiferencia != '0') {
+                Swal.fire("Atención!","La diferencia del comprobante debe ser siempre 0, revisa el detalle del comprobante","warning");
+                return false;
+            }
+
+            const result = await mostrarConfirmacion("guardar", "guardar");
+
+            if (result.isConfirmed) {  
+                // this.isLoading = true;
+                const formData = new FormData();
+                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                formData.append("fecha", this.txtFecha);
+                formData.append("concepto", this.txtConcepto);
+                formData.append("items", JSON.stringify(this.arrItems));
+
+                const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/save",{method:"POST",body:formData});
+                const objData = await response.json();
+                
+                this.isLoading = false;
+                Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
+
+                if (objData.status) {
+                    let categoria = objData.categoria;
+                    let tipoComprobante = this.selectTipoComprobante;
+                    let consecutivo = objData.consecutivo;
+                    setTimeout(function(){
+                        window.location.href=base_url+'/contabilidad/procesos/comprobantes/buscar/'+categoria+'/'+tipoComprobante+'/'+consecutivo;
+                    },1500);
+                }
+            }
+        },
+
+        /* --------------------------
+            MÉTODOS BUSCAR
+        --------------------------- */
+        async getInitialSearch() {
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/getInitialSearch",{method:"POST"});
+            const objData = await response.json();
+            this.arrCategorias = objData.categorias;
+
+            let txtParametros = this.$refs.intConsecutivo.value;
+            if (txtParametros !== "" || txtParametros != null) {
+                let arrParametros = txtParametros.split(',');
+                this.selectCategoria = arrParametros[0];
+                this.getTipoComprobantes();
+                this.selectTipoComprobante = arrParametros[1];
+                this.getDataComprobante(arrParametros[2]);
+            }
+        },
+
+        async getTipoComprobantes() {
+            if (this.selectCategoria == "") {
+                return false;
+            }
+            this.intConsecutivo = this.txtFecha = this.txtConcepto = this.selectTipoComprobante = "";
+            this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
+            this.arrItems = this.arrConsecutivos = [];
+            const formData = new FormData();
+            formData.append("categoria", this.selectCategoria);
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/tipoComprobantes",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrTipoComprobantes = objData.tipo_comprobantes;
+        },
+
+        async getDataComprobante(consecutivo = '') {
+            if (this.selectCategoria == "" || this.selectTipoComprobante == "") {
+                this.intConsecutivo = this.txtFecha = this.txtConcepto = this.selectTipoComprobante = "";
+                this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
+                this.arrItems = this.arrConsecutivos = [];
+                return false;
+            }
+
+            this.isLoading = true;
+            const formData = new FormData();
+            formData.append("tipo_comprobante", this.selectTipoComprobante);
+            formData.append("consecutivo", consecutivo);
+            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/dataComprobante",{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if (objData.status) {
+                this.intConsecutivo = objData.arr_cabecera.numerotipo;
+                this.txtEstado = objData.arr_cabecera.estado;
+                this.bloqueoEditar = objData.fijo;
+                this.txtFecha = objData.arr_cabecera.fecha;
+                this.txtConcepto = objData.arr_cabecera.concepto;
+                this.arrItems = objData.arr_items;
+                this.arrConsecutivos = objData.consecutivos;
+                this.arrReversion = objData.rev_comprobante;
+                this.calcularTotales();
+            } else {
+                this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
+                this.txtEstado = "1";
+                this.bloqueoEditar = "S";
+                this.arrItems = this.arrConsecutivos = this.arrReversion = [];
+                this.floatDiferencia = this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
+            }
+
+            this.arrReversion.length
+            this.isLoading = false;
+        },
+
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/excelBuscar"
+            }else if(type=="pdf"){
+                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/pdfBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("categoria",this.selectCategoria);
+            addField("tipo_comprobante",this.selectTipoComprobante);
+            addField("consecutivo",this.intConsecutivo);
+            addField("fecha",this.txtFecha);
+            addField("concepto",this.txtConcepto);
+            addField("concepto",this.txtEstado);
+            addField("items",JSON.stringify(this.arrItems));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+        /* --------------------------
+            MÉTODOS VER
+        --------------------------- */
+       
+        /* --------------------------
+            MÉTODOS GENERALES
+        --------------------------- */
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
+        formatInputNumber(conFormato, sinFormato) {
+            this[conFormato] = formatNumber(this[conFormato]);
+            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        },
+
+        formatInputNumberArray(index, conFormato, sinFormato) {
+            this.arrItems[index][conFormato] = formatNumber(this.arrItems[index][conFormato]);
+            this.arrItems[index][sinFormato] = this.arrItems[index][conFormato].replace(/[^0-9.]/g, "");
+            this.calcularTotales();
+        },
+
+        nextItem:function(type){
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            this.getDataComprobante(id);
+        },
+    },
+})
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = viewFormatNumber;
+App.mount("#myapp");
