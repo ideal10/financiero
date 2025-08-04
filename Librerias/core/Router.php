@@ -84,7 +84,7 @@
             $arrRouteContent = [];
             foreach ($arrUrl as $name) {
                 $content = $this->arrRoutes[$strName];
-                $params = !empty($content['params']) ? implode("/",explode(",",$content['params'])) : "";
+                $params = !empty($content['params']) ? implode("/",explode(",",$content['params']))."/" : "";
                 $route = $content['name'].$params;
                 if($route == $strUrlNormalized){
                     $arrRouteContent = $content;
