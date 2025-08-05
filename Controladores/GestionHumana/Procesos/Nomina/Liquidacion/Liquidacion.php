@@ -2,6 +2,90 @@
     getTraits("GestionHumana",["LiquidacionTrait"]);
     class Liquidacion extends Controllers{
         use LiquidacionTrait;
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['titulo_pagina'] = "Liquidación";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"liquidacion-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Liquidación";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"liquidacion-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/crear"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/ver/$intId"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/liquidacion/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Liquidación";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"liquidacion-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function excel(){
+            if(!empty($_SESSION)){
+                $data['titulo_pagina'] = "LIQUIDACIÓN";
+                $data['modulo'] = "GESTIÓN HUMANA";
+                $data['nombre_archivo'] ="liquidacion_nomina_".rand()*1000;
+                $data['data'] = $request;
+                
+                $this->view->getView($this,"liquidacion-excel",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function getData(){
             if(!empty($_SESSION)){
                 if($_POST){

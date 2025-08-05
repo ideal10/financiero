@@ -16,10 +16,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                 ];
                 $data['titulo_pagina'] = "Reversa Factura";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -35,13 +35,13 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                 ];
                 $data['titulo_pagina'] = "Reversa Factura";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -58,9 +58,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/buscar"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
