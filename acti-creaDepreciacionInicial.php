@@ -140,6 +140,12 @@ date_default_timezone_set("America/Bogota");
                                 <td class="text-right">{{formatNumero(activo.saldo)}}</td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="bg-secondary fw-bold text-right">
+                                <td colspan="8">Total a depreciar:</td>
+                                <td>{{formatNumero(floatTotalADepreciar)}}</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
 
