@@ -739,13 +739,13 @@
 		  					}
 							$total=(($row["saldofinal"]-$row["saldoinicial"])/$row["saldoinicial"])*100;
 							$estilo='';
-							/* if(abs($total)>15)
+							if(abs($total)==0)
 							{
-								$estilo='background-color:yellow;';
-							} */
+								$estilo='background-color:#80b3ff;';
+							}
 
 
-							echo "<tr class='$co' style='text-transform:uppercase; ' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td width='8%' $negrilla>".$row['cuenta']."</td>
 							<td  width='25%' $negrilla>".$row['nombrecuenta']."</td>
