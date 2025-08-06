@@ -149,7 +149,7 @@ var app = new Vue({
 
                 if (objData.status) {
                     setTimeout(function(){
-                        window.location.href=base_url+'/servicios-publicos/herramientas/reversa-factura/buscar/';
+                        window.location.href=base_url+'/servicios-publicos/herramientas/reversa-factura/buscar';
                     },1500);
                 }
             }
