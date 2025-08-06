@@ -13,6 +13,7 @@ var app = new Vue({
             cuentas: [],
             cuentas_copy: [],
             activos: [],
+            floatTotalADepreciar: '0',
             modalCuentas: false,
             txtSearchCuenta: '',
             numResultadosCuentas: 0,
@@ -70,6 +71,8 @@ var app = new Vue({
                 const objData = await response.json();
                 this.isLoading = false;
                 this.activos = objData.activos;
+                this.floatTotalADepreciar = this.activos.reduce((acc, item) => acc + parseFloat(item.valorADepreciar), 0);
+                this.floatTotalADepreciar = this.floatTotalADepreciar.toFixed(2);
             }
             else {
                 Swal.fire("Error","Todos los campos con * son obligatorios","error");
