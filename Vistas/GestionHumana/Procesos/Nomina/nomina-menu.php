@@ -8,7 +8,7 @@
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/preliquidacion/buscar'">Preliquidación de nómina</li>
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/retenciones/buscar'">Aplicar retenciones</li>
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/pagos/buscar'">Crear pago empleados y descuentos</li>
-            <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/planilla/buscar'">Crear planilla</li>
+            <!-- <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/liquidacion/buscar'">Crear planilla</li> -->
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/solicitud/buscar'">Solicitud de CDP de nómina</li>
             <li onclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/aprobar/buscar'">Aprobar liquidación</li>
         </ol>

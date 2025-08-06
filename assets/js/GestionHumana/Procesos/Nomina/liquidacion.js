@@ -68,7 +68,7 @@ var app = new Vue({
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
             }else{
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -120,7 +120,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion/excel";
+            form.action=base_url+"/gestion-humana/procesos/nomina/pagos/excel";
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -168,7 +168,7 @@ var app = new Vue({
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
-                            window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.id;
+                            window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
                         },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -214,7 +214,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+id;
+           window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
         },
         formatMoney:function(valor){
             valor = new String(valor);
