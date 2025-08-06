@@ -120,7 +120,7 @@
                         <a href="descargartxt.php?id=VARIACIONES_TRIMESTRALES.txt&dire=archivos" target="_blank" class="mgbt">
                             <img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion">
                         </a><?php } ?>
-					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
 					<a><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="generar()"/></a>
 				</td>
