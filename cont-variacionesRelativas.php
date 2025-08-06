@@ -97,6 +97,14 @@
 					else{cali.item(i).checked = false;document.getElementById("todoscten").value=0;}
 				}
 			}
+
+            function direccionaCuentaGastos(row) {
+                var cell = row.getElementsByTagName("td")[0];
+                var id = cell.innerHTML;
+                var fech = document.getElementById("fecha").value;
+                var fech1 = document.getElementById("fecha2").value;
+                window.open("cont-auxiliarcuenta.php?cod=" + id + "&fec=" + fech + "&fec1=" + fech1);
+            }
 		</script>
 	</head>
 	<body>
@@ -300,6 +308,9 @@
 						$_POST['fecha3']='01'.'/'.$mes1.'/'.$vig;
 						$_POST['fecha4']=$numero.'/'.$mes2.'/'.$vig;
 						$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];
+
+                        echo "<input type='hidden' name='fecha' id='fecha' value='".$_POST['fecha']."'>";
+                        echo "<input type='hidden' name='fecha2' id='fecha2' value='".$_POST['fecha2']."'>";
 						/* echo "Fechas:".$_POST['fecha'].'  '.$_POST['fecha2']."<br>";
 						echo "Fechas:".$_POST['fecha3'].'  '.$_POST['fecha4']."<br>"; */
 						/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
@@ -699,6 +710,7 @@
 						$co='saludo1a';
 						$co2='saludo2';
 						$totalrelativo = 0;
+                        
 						while($row=mysqli_fetch_assoc($res))
 						{	  //echo "hola ".$row["saldofinal"];
 							if(strlen($row["cuenta"])==6)
@@ -712,6 +724,7 @@
 									// $ncuentachipno[]=buscacuenta($row[1]);
 								}
 	  						}
+                            
 	   						$negrilla="style='font-weight:bold'";
 							$notas="";
 							if (strlen($row["cuenta"])==($dignivmax) )
@@ -721,6 +734,7 @@
 								//$_POST[tdebito]+=$row[4];
 								//$_POST[tcredito]+=$row[5];
 		 					}
+                            $dobleclick = "";
 		 					$totalrelativo=$row["saldofinal"]-$row["saldoinicial"];
 	 						if($niveles[$_POST['nivel']]==strlen($row["cuenta"]))
 		  					{
@@ -736,6 +750,7 @@
 								$negrilla=" ";
 								$_POST['tsaldoant']+=$row["saldoinicial"];
 								$_POST['tsaldofinal']+=$row["saldofinal"];
+                                $dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
 		  					}
 							$total=(($row["saldofinal"]-$row["saldoinicial"])/$row["saldoinicial"])*100;
 							$estilo='';
@@ -745,7 +760,7 @@
 							}
 
 
-							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							echo "<tr class='$co' style='text-transform:uppercase; $estilo' $dobleclick onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td width='8%' $negrilla>".$row['cuenta']."</td>
 							<td  width='25%' $negrilla>".$row['nombrecuenta']."</td>
