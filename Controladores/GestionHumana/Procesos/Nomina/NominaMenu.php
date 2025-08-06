@@ -12,7 +12,7 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
                 ];
                 $data['titulo_pagina'] = "Trámites de nómina";
                 $data['nombre_tipo_pagina'] ="Menú";

@@ -311,7 +311,7 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $det['descuentos'] = [];
-                    if(strpos($det['descripcion'],"VAVACACIONES - SUELDO PERSONAL DE NOMINACACIONES") === false){
+                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
                         $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     }
                     $sector ="FUNCIONAMIENTO";
