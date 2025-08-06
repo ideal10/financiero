@@ -408,15 +408,15 @@
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 						ORDER BY comprobante_det.cuenta";
 
-						foreach($bases as $key => $base){
+						/* foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-							$linkmulti -> set_charset("utf8");
-							$res = mysqli_query($linkmulti, $sqlr3);
+							$linkmulti -> set_charset("utf8"); */
+							$res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
 								$pctasb["$row[0]"][2]+=$row[1];
 							}
-						}
+						/* } */
 
 						$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 						$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
@@ -447,15 +447,15 @@
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
    						ORDER BY comprobante_det.cuenta";
 
-						foreach($bases as $key => $base){
+						/* foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-							$linkmulti -> set_charset("utf8");
-							$res = mysqli_query($linkmulti, $sqlr3);
+							$linkmulti -> set_charset("utf8"); */
+							$res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
 								$pctasb["$row[0]"][2]+=$row[1];
 							}
-						}
+						/* } */
 
    						/* $res=mysqli_query($linkbd_v7, $sqlr3);
 						while ($row = mysqli_fetch_row($res))
@@ -490,16 +490,16 @@
 							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 							ORDER BY comprobante_det.cuenta";
 
-							foreach($bases as $key => $base){
+							/* foreach($bases as $key => $base){
 								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-								$linkmulti -> set_charset("utf8");
-								$res = mysqli_query($linkmulti, $sqlr3);
+								$linkmulti -> set_charset("utf8"); */
+								$res = mysqli_query($linkbd_v7, $sqlr3);
 								while ($row =mysqli_fetch_row($res)){
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]+=$row[1];
 								}
-							}
-
+							/* }
+ */
 							/* $res=mysqli_query($linkbd_v7, $sqlr3);
 							//  sort($pctasb[]);
 							while ($row =mysqli_fetch_row($res))
@@ -551,15 +551,15 @@
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 						ORDER BY comprobante_det.cuenta";
 
-						foreach($bases as $key => $base){
+						/* foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-							$linkmulti -> set_charset("utf8");
-							$res = mysqli_query($linkmulti, $sqlr3);
+							$linkmulti -> set_charset("utf8"); */
+							$res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
 								$pctasb["$row[0]"][1]+=$row[1];
 							}
-						}
+						/* } */
 
 						//**** SALDO INICIAL ***
 						$sqlr3="SELECT DISTINCT
@@ -578,15 +578,15 @@
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
    						ORDER BY comprobante_det.cuenta";
 
-						foreach($bases as $key => $base){
+						/* foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-							$linkmulti -> set_charset("utf8");
-							$res = mysqli_query($linkmulti, $sqlr3);
+							$linkmulti -> set_charset("utf8"); */
+							$res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
 								$pctasb["$row[0]"][1]+=$row[1];
 							}
-						}
+						/* } */
 
    						/* $res=mysqli_query($linkbd_v7, $sqlr3);
   						// echo $sqlr3;
@@ -623,15 +623,15 @@
 							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 							ORDER BY comprobante_det.cuenta";
 
-							foreach($bases as $key => $base){
+							/* foreach($bases as $key => $base){
 								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-								$linkmulti -> set_charset("utf8");
-								$res = mysqli_query($linkmulti, $sqlr3);
+								$linkmulti -> set_charset("utf8"); */
+								$res = mysqli_query($linkbd_v7, $sqlr3);
 								while ($row =mysqli_fetch_row($res)){
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1];
 								}
-							}
+							/* } */
 						}
 /*
    						$res=mysqli_query($linkbd_v7, $sqlr3);
