@@ -18,7 +18,7 @@
 		->setDescription("ACTI")
 		->setKeywords("ACTI")
 		->setCategory("ACTIVOS FIJOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:O1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:P1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Reporte de activos fijos');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:O2")
+		-> getStyle ("A2:P2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -62,7 +62,7 @@
         ),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A2:O2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:P2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Placa')
         ->setCellValue('B2', 'Nombre')
@@ -75,10 +75,11 @@
 		->setCellValue('I2', 'Dependencia')
 		->setCellValue('J2', 'Ubicación')
 		->setCellValue('K2', 'Responsable')
-        ->setCellValue('L2', 'Valor activo')
-        ->setCellValue('M2', 'Valor depreciado')
-        ->setCellValue('N2', 'Valor correción')
-        ->setCellValue('O2', 'Valor por depreciar');
+        ->setCellValue('L2', 'Valor activo en modulo')
+		->setCellValue('M2', 'Valor activo en contabilidad')
+        ->setCellValue('N2', 'Valor depreciado')
+        ->setCellValue('O2', 'Valor correción')
+        ->setCellValue('P2', 'Valor por depreciar');
 
 	$i=3;
     
@@ -97,15 +98,16 @@
 		->setCellValueExplicit ("J$i", $_POST['ubicacion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("K$i", $_POST['responsable'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("L$i", $_POST['valorActivoModulo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$i", $_POST['valorDepreciado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$i", $_POST['valorCorrecion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("O$i", $_POST['ValorXDepreciar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("M$i", $_POST['valorActivo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$i", $_POST['valorDepreciado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("O$i", $_POST['valorCorrecion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("P$i", $_POST['ValorXDepreciar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
         if ($_POST['placa'][$ii] == "") {
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:O$i")->applyFromArray($borders2);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders2);
         }
         else {
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:O$i")->applyFromArray($borders);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
         }
 		
         $i++;
@@ -126,6 +128,7 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('ACTI');
 	//header('Content-Type: application/vnd.ms-excel');
