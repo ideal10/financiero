@@ -220,14 +220,16 @@
                     $intDias++;
                 }
             }
-            if($det['pse'] == "S"){
+            if($det['tipo']== "01"){
                 $intBaseIBC = $intSalario/$det['periodo']*$intDias;
-
+            }else{
+                $intBaseIBC = $det['total'];
+            }
+            if($det['pse'] == "S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
             }
             if($det['psr']=="S"){
-                $intBaseIBC = $intSalario/$det['periodo']*$intDias;
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
             }
