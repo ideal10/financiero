@@ -63,8 +63,9 @@
         $valorAdicion = $_POST['valorAdicion'];
         $valorReduccion = $_POST['valorReduccion'];
         $valorTraslado = $_POST['valorTraslados'];
+        $consecutivo = $_POST['consecutivo'];
 
-        $sqlActo = "UPDATE ccpetacuerdos SET fecha = '$fecha', vigencia = '$vigencia', numero_acuerdo = '$descripcionActo', tipo = '$tipoAcuerdo', valorinicial = $valorInicial, valoradicion = $valorAdicion, valorreduccion = $valorReduccion, valortraslado = $valorTraslado WHERE id_acuerdo = $actoId";
+        $sqlActo = "UPDATE ccpetacuerdos SET fecha = '$fecha', vigencia = '$vigencia', numero_acuerdo = '$descripcionActo', tipo = '$tipoAcuerdo', valorinicial = $valorInicial, valoradicion = $valorAdicion, valorreduccion = $valorReduccion, valortraslado = $valorTraslado, consecutivo = $consecutivo WHERE id_acuerdo = $actoId";
         mysqli_query($linkbd, $sqlActo);
 
         $out['insertaBien'] = true;

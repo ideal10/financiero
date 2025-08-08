@@ -162,6 +162,7 @@ var app = new Vue({
                                             formData.append("valorAdicion", this.valorAdicion);
                                             formData.append("valorReduccion", this.valorReduccion);
                                             formData.append("valorTraslados", this.valorTraslados);
+                                            formData.append("consecutivo", this.consecutivo);
                                             
                                             axios.post('presupuesto_ccpet/actoAdministrativo/editar/ccp-editaActoAdministrativo.php?action=guardarModificacion', formData)
                                             .then((response) => {
