@@ -105,6 +105,7 @@
                     ));
                 }
                 if($arrNovedades[$i]['totales']['total_valor'] > 0){
+                    dep($arrNovedades[$i]['totales']);exit;
                     array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
                 }
             }

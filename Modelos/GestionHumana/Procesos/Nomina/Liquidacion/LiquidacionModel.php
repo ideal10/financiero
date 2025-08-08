@@ -150,13 +150,14 @@
                     UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
                     ALTER TABLE humnomina AUTO_INCREMENT = 1";
                     $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
+                    $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                     $request = $this->delete($sql);
                 }else{
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                     $request = $this->update($sql,['N']);
+                    $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
                 }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
-                $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
                 $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE id_nom = $this->intConsecutivo AND novedad_id = $this->intIdNovedad",[0]);
                 $return = $request;
