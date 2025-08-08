@@ -1,16 +1,18 @@
 <?php headerAdmin($data);?>
+<input type="hidden" value = "2" ref="tipoPago">
 <div class="d-flex">
     <div class="form-control w-25">
-        <label class="form-label">Fecha:</label>
+        <label class="form-label m-0">Fecha:</label>
         <input type="date" v-model="txtFecha">
     </div>
-    <div class="form-control">
-        <label class="form-label">Preliquidaciones:</label>
-        <select v-model="selectNovedad" @change="getSelectedNovedad">
-            <option value="">Seleccione</option>
-            <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.nombre+" - "+data.vigencia+" - "+data.descripcion}}</option>
-        </select>
-    </div>
+    <multiselect tag="pagosEmpleados"   title="Pagos empleados"  format="-"  search="true" :values="['id']"  :showup="['id','mes','vigencia']" 
+        :options="arrLiquidaciones"  @change="getSelectedNovedad" v-model="selectLiquidaciones">
+        <template v-slot="{options}" >
+            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'vigencia'+index" :data="data">
+                {{data.id+" - "+data.mes+" - "+data.vigencia}}
+            </multiselect-option>
+        </template>
+    </multiselect>
 </div>
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
@@ -34,22 +36,14 @@
                         <th>Base Parafiscales</th>
                         <th>Base ARP</th>
                         <th>ARP</th>
-                        <th>Salud empleado</th>
                         <th>Salud empresa</th>
-                        <th>Total salud</th>
-                        <th>Pensión empleado</th>
                         <th>Pensión empresa</th>
-                        <th>Total pensión</th>
-                        <th>FSP</th>
-                        <th>Retencion en la fuente</th>
-                        <th>Otras deducciones</th>
-                        <th>Total deducciones</th>
-                        <th>Neto a pagar</th>
                         <th>CCF</th>
                         <th>SENA</th>
                         <th>ICBF</th>
                         <th>Inst. Técnico</th>
                         <th>ESAP</th>
+                        <th>Neto a pagar</th>
                     </tr>
                 </thead>
                 <tbody ref="tableData">
@@ -64,17 +58,8 @@
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_para)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_arl)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_arl)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empleado)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empresa)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_salud)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_pension_empleado)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_pension_empresa)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_pension)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_fondo)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_retencion)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_descuento)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
-                        <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_ccf)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_sena)}}</td>
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_icbf)}}</td>
@@ -87,17 +72,8 @@
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_base_para)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_base_arl)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_arl)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empleado)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empresa)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empleado)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empresa)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_fondo)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_retencion)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_otros_desc)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_descuentos)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_ccf)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_sena)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_icbf)}}</td>
@@ -110,17 +86,9 @@
                         <td class="text-right" colspan="5">Neto</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_devengado)}}</td>
                         <td class="text-right" colspan="4">{{formatMoney(arrNeto.neto_arl)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_salud_empleado)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_salud)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_pension_empleado)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_pension_empresa)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_pension)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_fsp)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_retencion)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_otros_descuentos)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_descuentos)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_pagado)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_ccf)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_sena)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_icbf)}}</td>

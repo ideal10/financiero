@@ -1,4 +1,5 @@
 <?php headerAdmin($data);?>
+<input type="hidden" value = "1" ref="tipoPago">
 <div class="d-flex">
     <div class="form-control w-50">
         <label class="form-label" for="">Código:</label>

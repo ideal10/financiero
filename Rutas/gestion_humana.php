@@ -18,7 +18,7 @@
     $router->setRoute("gestion-humana/procesos/contratos/contratos-novedades/ver/","GestionHumana/Procesos/Contratos/ContratosNovedades/ContratosNovedades/ver");
 
     /**Nómina */
-    
+
     $router->setRoute("gestion-humana/procesos/nomina/menu/","GestionHumana/Procesos/Nomina/NominaMenu/menu");
     //Descuentos
     $router->setRoute("gestion-humana/procesos/nomina/descuentos/buscar/","GestionHumana/Procesos/Nomina/Descuentos/Descuentos/buscar");
@@ -46,6 +46,11 @@
     $router->setRoute("gestion-humana/procesos/nomina/pagos/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crear");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/ver");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
+    //Planilla
+    $router->setRoute("gestion-humana/procesos/nomina/planilla/buscar/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/buscarPlanilla");
+    $router->setRoute("gestion-humana/procesos/nomina/planilla/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crearPlanilla");
+    $router->setRoute("gestion-humana/procesos/nomina/planilla/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/verPlanilla");
+    $router->setRoute("gestion-humana/procesos/nomina/planilla/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excelPlanilla");
     //Solicitud cdp
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/buscar/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/buscar");
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/crear/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/crear");

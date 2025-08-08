@@ -10,6 +10,72 @@
                 die();
             }
         }
+        public function buscarPlanilla(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+                ];
+                $data['vue'] =true;
+                $data['titulo_pagina'] = "Planilla";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"planilla-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crearPlanilla(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
+                ];
+                $data['vue'] =true;
+                $data['titulo_pagina'] = "Planilla";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"planilla-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function verPlanilla($params){
+            if(!empty($_SESSION)){
+                $intId = $params;
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
+                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/ver/$intId"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
+                ];
+                $data['vue'] =true;
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Planilla";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "hum";
+                $data['js'] = "/GestionHumana/Procesos/Nomina/liquidacion.js";
+                $this->view->getView($this,"planilla-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
@@ -18,6 +84,7 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
                 ];
+                $data['vue'] =true;
                 $data['titulo_pagina'] = "Pago empleados y descuentos";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
@@ -38,6 +105,7 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                 ];
+                $data['vue'] =true;
                 $data['titulo_pagina'] = "Pago empleados y descuentos";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
@@ -61,6 +129,7 @@
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                 ];
+                $data['vue'] =true;
                 $data['consecutivo'] = $intId;
                 $data['titulo_pagina'] = "Pago empleados y descuentos";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -89,8 +158,13 @@
         public function getData(){
             if(!empty($_SESSION)){
                 if($_POST){
+                    $intTipo = intval($_POST['tipo']);
                     $intRetroactivo = intval($_POST['retroactivo']);
-                    $request = $this->model->selectNovedades($intRetroactivo);
+                    if($intTipo == 1){
+                        $request = $this->model->selectNovedades($intRetroactivo);
+                    }else{
+                        $request = $this->model->selectLiquidaciones();
+                    }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -317,12 +391,13 @@
         public function getSearch(){
             if(!empty($_SESSION)){
                 if($_POST){
+                    $intTipo = intval($_POST['tipo']);
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strCodigo = strClean($_POST['codigo']);
-                    $request = $this->model->selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo);
+                    $request = $this->model->selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$intTipo);
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -350,9 +425,36 @@
                 if($_POST){
                     $intCodigo = intval($_POST['codigo']);
                     $intRetroactivo = intval($_POST['retroactivo']);
-                    $arrNovedades = $this->model->selectNovedad($intCodigo,$intRetroactivo);
-                    $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
-                    $arrData = $this->getDataT($arrNovedades);
+                    $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
+                    if(empty($arrLiquidaciones)){
+                        $arrNovedades = $this->model->selectNovedad($intCodigo,$intRetroactivo);
+                        $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
+                        $arrData = $this->getDataT($arrNovedades);
+                    }else{
+                        $arrPlanillas = [];
+                        $arrData = [];
+                        foreach ($arrLiquidaciones as $cab) {
+                            $arrNovedades = $this->model->selectNovedad($cab['novedad_id'],$intRetroactivo);
+                            $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
+                            $arrData = $this->getDataT($arrNovedades);
+                            array_push($arrPlanillas,[
+                                "liquidacion"=>$arrData['liquidacion'],
+                                "neto"=>$arrData['neto'],
+                                "id"=>$cab['novedad_id']
+                            ]);
+                        }
+                        foreach ($arrPlanillas as $cab) {
+                            $id = $cab['id'];
+                            $liquidacion = $cab['liquidacion'];
+                            foreach ($liquidacion as $det) {
+                                if(empty($arrData)){
+                                    
+                                }
+                            }
+                        }
+
+                        dep($arrPlanillas);exit;
+                    }
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }
             }
