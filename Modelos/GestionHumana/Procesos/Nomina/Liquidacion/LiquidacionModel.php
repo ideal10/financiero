@@ -150,6 +150,7 @@
                     UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
                     ALTER TABLE humnomina AUTO_INCREMENT = 1";
                     $request = $this->delete($sql);
+                    $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
                     $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                 }else{
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
