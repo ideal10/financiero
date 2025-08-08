@@ -128,7 +128,7 @@
                             </td>
 
                             <td>
-                                <input type="text" v-model="consecutivo" style="width: 98%;" readonly>
+                                <input type="text" v-model="consecutivo" style="width: 98%;" >
                             </td>
 						</tr>
 

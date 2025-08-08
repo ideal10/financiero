@@ -38,11 +38,12 @@
         $descripcionActo = $_POST['descripcionActo'];
         $tipoAcuerdo = $_POST['tipoAcuerdo'];
         $valorInicial = $_POST['valorInicial'];
+        $consecutivo = $_POST['consecutivo'];
         $valorAdicion = 0;
         $valorReduccion = 0;
         $valorTraslado = 0;
 
-        $sqlActo = "UPDATE ccpetacuerdos SET fecha = '$fecha', vigencia = '$vigencia', numero_acuerdo = '$descripcionActo', tipo = '$tipoAcuerdo', valorinicial = $valorInicial, valoradicion = $valorAdicion, valorreduccion = $valorReduccion, valortraslado = $valorTraslado WHERE id_acuerdo = $actoId";
+        $sqlActo = "UPDATE ccpetacuerdos SET fecha = '$fecha', vigencia = '$vigencia', numero_acuerdo = '$descripcionActo', tipo = '$tipoAcuerdo', valorinicial = $valorInicial, valoradicion = $valorAdicion, valorreduccion = $valorReduccion, valortraslado = $valorTraslado, consecutivo = $consecutivo WHERE id_acuerdo = $actoId";
         mysqli_query($linkbd, $sqlActo);
 
         $out['insertaBien'] = true;

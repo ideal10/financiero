@@ -98,6 +98,7 @@ var app = new Vue({
                                             formData.append("descripcionActo", this.descripcionActo);
                                             formData.append("tipoAcuerdo", this.tipoAcuerdo);
                                             formData.append("valorInicial", this.valorInicial);
+                                            formData.append("consecutivo", this.consecutivo);
                                             
                                             axios.post('presupuesto_ccpet/actoAdministrativo/editar/ccp-editaActoAdministrativo.php?action=guardarInicial', formData)
                                             .then((response) => {
