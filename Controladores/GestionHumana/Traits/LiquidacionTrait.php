@@ -105,8 +105,9 @@
                     ));
                 }
                 if($arrNovedades[$i]['totales']['total_valor'] > 0){
-                    dep($arrNovedades[$i]['totales']);exit;
-                    array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales']));
+                    $id = $arrNovedades[$i]['novedades'][0]['contrato_id'];
+                    $documento = $arrNovedades[$i]['novedades'][0]['documento'];
+                    array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales'],"id"=>$id,"documento"=>$documento));
                 }
             }
             return array(
@@ -302,18 +303,21 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-
+            $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
+            $intSaludEmpresa = ceil($intSaludEmpresa/100)*100;
+            $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
+            $intPensionEmpresa = ceil($intPensionEmpresa/100)*100;
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
                 "base_arl"=>round($intBaseArl),
                 "valor_arl"=>ceil($intArl/100)*100,
-                "valor_salud_empleado"=>ceil($intSaludEmpleado/100)*100,
-                "valor_salud_empresa"=>ceil($intSaludEmpresa/100)*100,
-                "valor_total_salud"=>ceil(($intSaludEmpleado+$intSaludEmpresa)/100)*100,
-                "valor_pension_empleado"=>ceil($intPensionEmpleado/100)*100,
-                "valor_pension_empresa"=>ceil($intPensionEmpresa/100)*100,
-                "valor_total_pension"=>ceil(($intPensionEmpleado+$intPensionEmpresa)/100)*100,
+                "valor_salud_empleado"=>$intSaludEmpleado,
+                "valor_salud_empresa"=>$intSaludEmpresa,
+                "valor_total_salud"=>$intSaludEmpleado+$intSaludEmpresa,
+                "valor_pension_empleado"=>$intPensionEmpleado,
+                "valor_pension_empresa"=>$intPensionEmpresa,
+                "valor_total_pension"=>$intPensionEmpleado+$intPensionEmpresa,
                 "valor_fondo"=>ceil($intFondoSolidario/100)*100,
                 "valor_aporte_ccf"=>ceil($intAporteCcf/100)*100,
                 "valor_aporte_sena"=>ceil($intAporteSena/100)*100,

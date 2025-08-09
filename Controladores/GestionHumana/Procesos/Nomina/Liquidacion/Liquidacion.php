@@ -432,7 +432,6 @@
                         $arrData = $this->getDataT($arrNovedades);
                     }else{
                         $arrPlanillas = [];
-                        $arrData = [];
                         foreach ($arrLiquidaciones as $cab) {
                             $arrNovedades = $this->model->selectNovedad($cab['novedad_id'],$intRetroactivo);
                             $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
@@ -443,17 +442,134 @@
                                 "id"=>$cab['novedad_id']
                             ]);
                         }
+                        $arrTempData = [];
                         foreach ($arrPlanillas as $cab) {
                             $id = $cab['id'];
                             $liquidacion = $cab['liquidacion'];
                             foreach ($liquidacion as $det) {
-                                if(empty($arrData)){
-                                    
+                                if($det['type'] !="total"){
+                                    $total = count($arrTempData);
+                                    if($total > 0){
+                                        $flag = false;
+                                        for ($i=0; $i < $total; $i++) { 
+                                            $data = $arrTempData[$i];
+                                            if($data['documento'] == $det['documento'] && $data['tipo_pago'] == $det['tipo_pago'] && 
+                                            $data['nombre']==$det['nombre']){
+                                                $data['valor_arl']+=$det['valor_arl'];
+                                                $data['valor_salud_empresa']+=$det['valor_salud_empresa'];
+                                                $data['valor_pension_empresa']+=$det['valor_pension_empresa'];
+                                                $data['valor_aporte_ccf']+=$det['valor_aporte_ccf'];
+                                                $data['valor_aporte_sena']+=$det['valor_aporte_sena'];
+                                                $data['valor_aporte_icbf']+=$det['valor_aporte_icbf'];
+                                                $data['valor_aporte_inst']+=$det['valor_aporte_inst'];
+                                                $data['valor_aporte_esap']+=$det['valor_aporte_esap'];
+                                                $arrTempData[$i] = $data;
+                                            }else{
+                                                $flag = true;
+                                                break;
+                                            }
+                                            
+                                        }
+                                        if($flag){array_push($arrTempData,$det); }
+                                    }else{
+                                        array_push($arrTempData,$det);
+                                    }
                                 }
                             }
                         }
+                        $arrTerceros = array_unique(array_column($arrTempData,"documento"));
+                        $arrData = [];
+                        $netoTotalAporteCcf = 0;
+                        $netoTotalAporteEsap = 0;
+                        $netoTotalAporteIcbf = 0;
+                        $netoTotalAporteInst = 0;
+                        $netoTotalAporteSena = 0;
+                        $netoTotalArl = 0;
+                        $netoTotalPensionEmpresa = 0;
+                        $netoTotalSaludEmpresa = 0;
+                        $netoPago = 0;
+                        $netoTotalValor = 0;
+                        foreach ($arrTerceros as $tercero) {
+                            $arr = array_filter($arrTempData,function($e)use($tercero){ return $tercero == $e['documento'];});
+                            $totalAporteCcf = 0;
+                            $totalAporteEsap = 0;
+                            $totalAporteIcbf = 0;
+                            $totalAporteInst = 0;
+                            $totalAporteSena = 0;
+                            $totalArl = 0;
+                            $totalPensionEmpresa = 0;
+                            $totalSaludEmpresa = 0;
+                            $totalPago = 0;
+                            $totalValor = 0;
+                            foreach ($arr as $det) {
+                                $det['valor_descuento'] = 0;
+                                $det['valor_fondo'] = 0;
+                                $det['valor_pension_empleado'] = 0;
+                                $det['valor_retencion'] = 0;
+                                $det['valor_salud_empleado'] = 0;
+                                $det['valor_total_descuentos'] = 0;
+                                $det['valor_total_pension'] = 0;
+                                $det['valor_total_salud'] = 0;
 
-                        dep($arrPlanillas);exit;
+                                $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
+                                +$det['valor_aporte_sena']+$det['valor_arl']+$det['valor_pension_empresa']+$det['valor_salud_empresa'];
+                                $totalPago +=$valorNeto;
+                                $totalAporteCcf += $det['valor_aporte_ccf'];
+                                $totalAporteEsap += $det['valor_aporte_esap'];
+                                $totalAporteIcbf += $det['valor_aporte_icbf'];
+                                $totalAporteInst += $det['valor_aporte_inst'];
+                                $totalAporteSena += $det['valor_aporte_sena'];
+                                $totalArl += $det['valor_arl'];
+                                $totalPensionEmpresa += $det['valor_pension_empresa'];
+                                $totalSaludEmpresa += $det['valor_salud_empresa'];
+                                $totalValor += $det['total'];
+
+                                $det['valor_neto'] = $valorNeto;
+                                array_push($arrData,$det);
+                            }
+                            $netoTotalAporteCcf += $totalAporteCcf;
+                            $netoTotalAporteEsap += $totalAporteEsap;
+                            $netoTotalAporteIcbf += $totalAporteIcbf;
+                            $netoTotalAporteInst += $totalAporteInst;
+                            $netoTotalAporteSena += $totalAporteSena;
+                            $netoTotalArl += $totalArl;
+                            $netoTotalPensionEmpresa += $totalPensionEmpresa;
+                            $netoTotalSaludEmpresa += $totalSaludEmpresa;
+                            $netoPago +=$totalPago;
+                            $netoTotalValor +=$totalValor;
+                            array_push($arrData,[
+                                "type"=>"total",
+                                "total"=>[
+                                    "total_aporte_ccf"=>$totalAporteCcf,
+                                    "total_aporte_esap"=>$totalAporteEsap,
+                                    "total_aporte_icbf"=>$totalAporteIcbf,
+                                    "total_aporte_inst"=>$totalAporteInst,
+                                    "total_aporte_sena"=>$totalAporteSena,
+                                    "total_arl"=>$totalArl,
+                                    "total_pension_empresa"=>$totalPensionEmpresa,
+                                    "total_salud_empresa"=>$totalSaludEmpresa,
+                                    "total_neto"=>$totalPago,
+                                    "total_valor"=>$totalValor,
+                                    "total_base_ibc"=>$totalBaseIBC,
+                                    "total_base_para"=>$totalBasePara,
+                                    "total_base_arl"=>$totalBaseArl,
+                                ]
+                            ]);
+                        }
+                        $data['liquidacion'] = $arrData;
+                        $data['neto'] = [
+                            "neto_devengado"=>$netoTotalValor,
+                            "neto_ccf"=>$netoTotalAporteCcf,
+                            "neto_esap"=>$netoTotalAporteEsap,
+                            "neto_icbf"=>$netoTotalAporteIcbf,
+                            "neto_inst"=>$netoTotalAporteInst,
+                            "neto_sena"=>$netoTotalAporteSena,
+                            "neto_arl"=>$netoTotalArl,
+                            "neto_pension_empresa"=>$netoTotalPensionEmpresa,
+                            "neto_salud_empresa"=>$netoTotalSaludEmpresa,
+                            "neto_pago"=>$netoPago,
+                        ] ;
+                        $arrData = $data;
                     }
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }

@@ -156,6 +156,7 @@ var app = {
             document.body.removeChild(form);
         },
         save:async function(){
+            const vueObject = this;
             if(this.selectNovedad==""){
                 Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
@@ -173,16 +174,16 @@ var app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
-                    formData.append("data",JSON.stringify(app.arrLiquidacion));
-                    formData.append("descuentos",JSON.stringify(app.arrDescuentos));
-                    formData.append("retenciones",JSON.stringify(app.arrRetenciones));
-                    formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("fecha",app.txtFecha);
-                    app.isLoading = true;
+                    formData.append("novedad",JSON.stringify(vueObject.arrNovedades.filter(function(e){return e.id == vueObject.selectNovedad})[0]));
+                    formData.append("data",JSON.stringify(vueObject.arrLiquidacion));
+                    formData.append("descuentos",JSON.stringify(vueObject.arrDescuentos));
+                    formData.append("retenciones",JSON.stringify(vueObject.arrRetenciones));
+                    formData.append("consecutivo",vueObject.txtConsecutivo);
+                    formData.append("fecha",vueObject.txtFecha);
+                    vueObject.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/save",{method:"POST",body:formData});
                     const objData = await response.json();
-                    app.isLoading = false;
+                    vueObject.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
@@ -255,6 +256,9 @@ var app = {
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+        viewEdit:function(id){
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id
+        }
     },
     computed:{
         filterLiquidaciones:function(){

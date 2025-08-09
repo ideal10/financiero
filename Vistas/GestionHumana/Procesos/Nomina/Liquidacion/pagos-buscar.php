@@ -45,7 +45,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/pagos/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="viewEdit(id)">
                 <td class="text-center">{{data.id}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.solicitud}}</td>
