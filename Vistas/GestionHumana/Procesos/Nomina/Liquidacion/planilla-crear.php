@@ -5,11 +5,11 @@
         <label class="form-label m-0">Fecha:</label>
         <input type="date" v-model="txtFecha">
     </div>
-    <multiselect tag="pagosEmpleados"   title="Pagos empleados"  format="-"  search="true" :values="['id']"  :showup="['id','mes','vigencia']" 
+    <multiselect tag="pagosEmpleados"   title="Pagos empleados"  format="-"  search="true" :values="['id']"  :showup="['id']" 
         :options="arrLiquidaciones"  @change="getSelectedNovedad" v-model="selectLiquidaciones">
         <template v-slot="{options}" >
             <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'vigencia'+index" :data="data">
-                {{data.id+" - "+data.mes+" - "+data.vigencia}}
+                {{data.id+" - "+data.mes+" - "+data.vigencia+" - "+data.descripcion}}
             </multiselect-option>
         </template>
     </multiselect>

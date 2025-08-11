@@ -144,12 +144,17 @@
         }
         public function excel(){
             if(!empty($_SESSION)){
-                $data['titulo_pagina'] = "LIQUIDACIÓN";
+                $intTipo = intval($_POST['tipo']);
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="liquidacion_nomina_".rand()*1000;
-                $data['data'] = $request;
-                
-                $this->view->getView($this,"liquidacion-excel",$data);
+                if($intTipo == 1){
+                    $data['titulo_pagina'] = "PAGO EMPLEADOS Y DESCUENTOS";
+                    $data['nombre_archivo'] ="liquidacion_pago_empleados_descuentos_".rand()*1000;
+                    $this->view->getView($this,"pagos-excel",$data);
+                }else{
+                    $data['titulo_pagina'] = "PLANILLA";
+                    $data['nombre_archivo'] ="liquidacion_planilla_".rand()*1000;
+                    $this->view->getView($this,"planilla-excel",$data);
+                }
             }else{
                 header("location: ".URL);
                 die();
@@ -173,20 +178,34 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 $arrNovedad = json_decode($_POST['novedad'],true);
-                if( empty($arrData) || empty($arrNovedad)){
+                $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
+                if( empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    //dep($arrLiquidaciones);exit;
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
                     $intRetroactivo = intval($_POST['retroactivo']);
-                    $strDescripcion = $intRetroactivo? "Retroactivos - ".strClean($arrNovedad['descripcion']) : strClean($arrNovedad['descripcion']);
+                    $strDescripcion ="";
+                    $intTipo = intval($_POST['tipo_pago']);
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
                     $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo);
+                    if($intTipo == 1){
+                        $strDescripcion = strClean($arrNovedad['descripcion']);
+                    }else if($intTipo == 2){
+                        $fecha = date_create($strFecha);
+                        $intVigencia = date_format($fecha,"Y");
+                        $intMes = date_format($fecha,"m");
+                        $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
+                        $intIdNovedad = 0;
+                        $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                    }
+                    $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
+                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
                     if($request > 0){
-                        $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones);
+                        $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
                         insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                     }else{
@@ -200,7 +219,8 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->model->selectLiquidacion($intId);
+                $intTipo = intval($_POST['tipo']);
+                $request = $this->model->selectLiquidacion($intId,$tipo);
                 if(!empty($request)){
                     $arrLiquidacion = [];
                     $arrDet = $request['detalle'];
@@ -379,10 +399,12 @@
                                 ],
                             ),
                         ),
-                        "consecutivos"=>getConsecutivos("humnomina ","id_nom")
+                        "consecutivos"=>$this->model->selectConsecutivos($intTipo),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina ","id_nom")-1);
+                    $consecutivo = $this->model->selectConsecutivos($intTipo);
+                    $consecutivo = $consecutivo[count($consecutivo)-1]['id'];
+                    $arrResponse = array("status"=>false,"consecutivo"=>$consecutivo);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -502,15 +524,6 @@
                             $totalPago = 0;
                             $totalValor = 0;
                             foreach ($arr as $det) {
-                                $det['valor_descuento'] = 0;
-                                $det['valor_fondo'] = 0;
-                                $det['valor_pension_empleado'] = 0;
-                                $det['valor_retencion'] = 0;
-                                $det['valor_salud_empleado'] = 0;
-                                $det['valor_total_descuentos'] = 0;
-                                $det['valor_total_pension'] = 0;
-                                $det['valor_total_salud'] = 0;
-
                                 $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
                                 +$det['valor_aporte_sena']+$det['valor_arl']+$det['valor_pension_empresa']+$det['valor_salud_empresa'];
                                 $totalPago +=$valorNeto;
@@ -557,6 +570,8 @@
                             ]);
                         }
                         $data['liquidacion'] = $arrData;
+                        $data['descuentos'] = [];
+                        $data['retenciones'] = [];
                         $data['neto'] = [
                             "neto_devengado"=>$netoTotalValor,
                             "neto_ccf"=>$netoTotalAporteCcf,

@@ -78,7 +78,11 @@ var app = {
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
             }else{
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
+                if(this.intTipoPago == 1){
+                    window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.consecutivo;
+                }
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -150,6 +154,7 @@ var app = {
             addField("action","excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("tipo",this.intTipoPago);
             addField("data",JSON.stringify(this.arrInfo));
             document.body.appendChild(form);
             form.submit();
@@ -157,7 +162,7 @@ var app = {
         },
         save:async function(){
             const vueObject = this;
-            if(this.selectNovedad==""){
+            if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0){
                 Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
             }
@@ -178,6 +183,8 @@ var app = {
                     formData.append("data",JSON.stringify(vueObject.arrLiquidacion));
                     formData.append("descuentos",JSON.stringify(vueObject.arrDescuentos));
                     formData.append("retenciones",JSON.stringify(vueObject.arrRetenciones));
+                    formData.append("liquidaciones",JSON.stringify(vueObject.filterLiquidaciones));
+                    formData.append("tipo_pago",vueObject.intTipoPago);
                     formData.append("consecutivo",vueObject.txtConsecutivo);
                     formData.append("fecha",vueObject.txtFecha);
                     vueObject.isLoading = true;
@@ -187,7 +194,11 @@ var app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
-                            window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
+                            if(vueObject.intTipoPago == 1){
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
+                            }else{
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
+                            }
                         },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -228,12 +239,16 @@ var app = {
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && app.arrConsecutivos[++index]){
+            if(type=="next" && this.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && app.arrConsecutivos[--index]){
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
+            if(this.intTipoPago == 1){
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
+            }
         },
         formatMoney:function(valor){
             valor = new String(valor);
@@ -257,7 +272,11 @@ var app = {
             tabsContent[tab-1].classList.add("active")
         },
         viewEdit:function(id){
-            window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id
+            if(this.intTipoPago == 1){
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
+            }
         }
     },
     computed:{

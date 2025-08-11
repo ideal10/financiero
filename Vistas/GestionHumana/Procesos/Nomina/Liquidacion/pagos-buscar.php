@@ -45,7 +45,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="viewEdit(id)">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="viewEdit(data.id)">
                 <td class="text-center">{{data.id}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.solicitud}}</td>
