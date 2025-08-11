@@ -319,7 +319,8 @@
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
                                 "descuentos"=>$det['descuentos'],
-                                "sector"=>$det['sector']
+                                "sector"=>$det['sector'],
+                                "cargo"=>$det['nombre_cargo'],
                             ));
                         }
                         $netoAporteCcf += $totalAporteCcf;
@@ -429,7 +430,8 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $intModo = intval($_POST['modo']);
-                $request = $this->model->updateLiquidacion($id,$intModo);
+                $intTipo = intval($_POST['tipo']);
+                $request = $this->model->updateLiquidacion($id,$intModo,$intTipo);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",4,"Anular",$id,"Liquidaciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true,"msg"=>$intModo ? "Liquidacion eliminada con éxito" : "Liquidación anulada con éxito");

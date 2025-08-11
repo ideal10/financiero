@@ -29,8 +29,8 @@
             }
             if($intTipo == 2){
                 foreach ($arrLiquidaciones as $det) {
-                    $sql = "INSERT INTO humnomina_planilla_det (id_nom) VALUES (?)";
-                    $this->insert($sql,[$det['id']]);
+                    $sql = "INSERT INTO humnomina_planilla_det (id_planilla,id_nom) VALUES (?,?)";
+                    $this->insert($sql,[$request,$det['id']]);
                 }
             }
             $sqlNom = "INSERT INTO hum_nom_cdp_rp (nomina, cdp, rp, codaprobado, vigencia, estado,solicitud) VALUES ( ?,?,?,?,?,?,?)";
@@ -52,7 +52,7 @@
                         $data['documento'],
                         $data['salario'],
                         $data['dias'],
-                        $data['total'],
+                        $intTipo == 1 ? $data['total'] : 0,
                         $data['valor_ibc'],
                         $intTipo == 1 ? $data['valor_salud_empleado'] : 0,
                         $intTipo == 2 ? $data['valor_salud_empresa'] : 0,
@@ -145,7 +145,7 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
-        public function updateLiquidacion(int $intConsecutivo,int $intModo){
+        public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
@@ -157,11 +157,17 @@
                     ALTER TABLE humnomina AUTO_INCREMENT = 1";
                     $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
                     $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
+                    $this->delete("DELETE FROM humnomina_planilla_det WHERE id_planilla = $this->intConsecutivo");
                     $request = $this->delete($sql);
                 }else{
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                     $request = $this->update($sql,['N']);
                     $this->update("UPDATE hum_nom_cdp_rp SET estado = ? WHERE nomina = $this->intConsecutivo",['N']);
+                    if($intTipo == 2){
+                        $this->update("UPDATE humnomina_planilla_det SET estado = ? WHERE id_planilla = $this->intConsecutivo",['N']);
+                    }else{
+                        $this->update("UPDATE humnomina_planilla_det SET estado = ? WHERE id_nom = $this->intConsecutivo",['N']);
+                    }
                 }
                 $this->delete("DELETE FROM humnomina_det_desc WHERE id_nom = $this->intConsecutivo");
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE prenomina  = $this->intConsecutivo AND id = $this->intIdNovedad",[0]);
@@ -253,9 +259,11 @@
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
+            $arrPlanilla = $this->select_all("SELECT id_nom as id FROM humnomina_planilla_det WHERE estado = 'S'");
+            $arrPlanilla = array_column($arrPlanilla,"id");
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
+                $request[$i]['planilla'] = in_array($request[$i]['id'],$arrPlanilla);
             }
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -307,12 +315,15 @@
                 det.detalle as descripcion,
                 vap.nombre as nombre_variable,
                 det.indicador_producto,
+                plan.nombrecargo as nombre_cargo,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
                 FROM humnomina_det det
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
+                LEFT JOIN hum_contratos con ON det.idfuncionario = con.id
+                LEFT JOIN planaccargos plan ON con.cargo_id = plan.codcargo
                 WHERE det.id_nom = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sql);
                 $total = count($arrDetalle);
@@ -341,66 +352,72 @@
             LEFT JOIN meses m ON cab.mes = m.id
             WHERE cab.estado = 'S' AND cab.tipo = 1 ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
+            $arrData = [];
             if(!empty($request)){
                 foreach ($request as &$data) {
                     $this->intConsecutivo = $data['id'];
-                    $sql = "SELECT det.id_nom,
-                    det.cedulanit as documento,
-                    det.salbas as salario,
-                    det.diaslab dias,
-                    det.devendias as total,
-                    det.ibc as valor_ibc,
-                    det.salud as valor_salud_empleado,
-                    det.saludemp as valor_salud_empresa,
-                    det.pension as valor_pension_empleado,
-                    det.pensionemp as valor_pension_empresa,
-                    det.fondosolid as valor_fondo,
-                    det.retefte as valor_retencion,
-                    det.otrasdeduc as valor_descuento,
-                    det.totaldeduc as valor_total_descuentos,
-                    det.netopagar as valor_neto,
-                    det.cajacf as valor_aporte_ccf,
-                    det.sena as valor_aporte_sena,
-                    det.icbf as valor_aporte_icbf,
-                    det.instecnicos as valor_aporte_inst,
-                    det.esap as valor_aporte_esap,
-                    det.basepara as valor_ibc_para,
-                    det.basearp as valor_ibc_arl,
-                    det.arp as valor_arl,
-                    det.totalsalud as valor_total_salud,
-                    det.totalpension as valor_total_pension,
-                    det.tipopago as tipo_pago,
-                    det.idfuncionario as id,
-                    det.detalle as descripcion,
-                    vap.nombre as nombre_variable,
-                    det.indicador_producto,
-                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
-                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
-                    ELSE t.razonsocial END AS nombre
-                    FROM humnomina_det det
-                    LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
-                    LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-                    WHERE det.id_nom = $this->intConsecutivo";
-                    $arrDetalle = $this->select_all($sql);
-                    $total = count($arrDetalle);
-                    for ($i=0; $i < $total ; $i++) {
-                        $det = $arrDetalle[$i];
-                        $det['descuentos'] = [];
-                        if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
-                            $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $sql = "SELECT * FROM humnomina_planilla_det WHERE id_nom = $this->intConsecutivo AND estado != 'N'";
+                    $planilla = $this->select($sql);
+                    if(empty($planilla)){
+                        $sql = "SELECT det.id_nom,
+                        det.cedulanit as documento,
+                        det.salbas as salario,
+                        det.diaslab dias,
+                        det.devendias as total,
+                        det.ibc as valor_ibc,
+                        det.salud as valor_salud_empleado,
+                        det.saludemp as valor_salud_empresa,
+                        det.pension as valor_pension_empleado,
+                        det.pensionemp as valor_pension_empresa,
+                        det.fondosolid as valor_fondo,
+                        det.retefte as valor_retencion,
+                        det.otrasdeduc as valor_descuento,
+                        det.totaldeduc as valor_total_descuentos,
+                        det.netopagar as valor_neto,
+                        det.cajacf as valor_aporte_ccf,
+                        det.sena as valor_aporte_sena,
+                        det.icbf as valor_aporte_icbf,
+                        det.instecnicos as valor_aporte_inst,
+                        det.esap as valor_aporte_esap,
+                        det.basepara as valor_ibc_para,
+                        det.basearp as valor_ibc_arl,
+                        det.arp as valor_arl,
+                        det.totalsalud as valor_total_salud,
+                        det.totalpension as valor_total_pension,
+                        det.tipopago as tipo_pago,
+                        det.idfuncionario as id,
+                        det.detalle as descripcion,
+                        vap.nombre as nombre_variable,
+                        det.indicador_producto,
+                        CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                        THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                        ELSE t.razonsocial END AS nombre
+                        FROM humnomina_det det
+                        LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                        LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
+                        WHERE det.id_nom = $this->intConsecutivo";
+                        $arrDetalle = $this->select_all($sql);
+                        $total = count($arrDetalle);
+                        for ($i=0; $i < $total ; $i++) {
+                            $det = $arrDetalle[$i];
+                            $det['descuentos'] = [];
+                            if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                                $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                            }
+                            $sector ="FUNCIONAMIENTO";
+                            if($det['indicador_producto'] != ""){
+                                $sector = substr($det['indicador_producto'],0,2);
+                                $sector = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo='$sector'")['nombre'];
+                            }
+                            $det['sector'] = $sector;
+                            $arrDetalle[$i] = $det;
                         }
-                        $sector ="FUNCIONAMIENTO";
-                        if($det['indicador_producto'] != ""){
-                            $sector = substr($det['indicador_producto'],0,2);
-                            $sector = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo='$sector'")['nombre'];
-                        }
-                        $det['sector'] = $sector;
-                        $arrDetalle[$i] = $det;
+                        $data['detalle'] = $arrDetalle;
+                        array_push($arrData,$data);
                     }
-                    $data['detalle'] = $arrDetalle;
                 }
             }
-            return $request;
+            return $arrData;
         }
         public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;

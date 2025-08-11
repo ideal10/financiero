@@ -23,7 +23,6 @@
                 <th>CC/NIT</th>
                 <th>Básico</th>
                 <th>Dias liquidados</th>
-                <th>Valor</th>
                 <th>IBC</th>
                 <th>Base Parafiscales</th>
                 <th>Base ARP</th>
@@ -45,7 +44,6 @@
                 <td v-if="data.type!='total'">{{data.documento}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.salario)}}</td>
                 <td v-if="data.type!='total'" class="text-center">{{data.dias}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.total)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_para)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_arl)}}</td>
@@ -59,9 +57,8 @@
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_esap)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_neto)}}</td>
 
-                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="5">Total</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_valor)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="4">{{formatMoney(data.total.total_arl)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="8">Total</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_arl)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empresa)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empresa)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_ccf)}}</td>
@@ -74,9 +71,8 @@
         </tbody>
         <tfoot v-if="arrLiquidacion.length > 0">
             <tr class="bg-secondary fw-bold">
-                <td class="text-right" colspan="5">Neto</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_devengado)}}</td>
-                <td class="text-right" colspan="4">{{formatMoney(arrNeto.neto_arl)}}</td>
+                <td class="text-right" colspan="8">Neto</td>
+                <td class="text-right">{{formatMoney(arrNeto.neto_arl)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_pension_empresa)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_ccf)}}</td>

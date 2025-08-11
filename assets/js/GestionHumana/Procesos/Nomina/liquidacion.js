@@ -207,6 +207,7 @@ var app = {
             });
         },
         changeStatus:function(item,modo){
+            const vueObject = this;
             Swal.fire({
                 title:modo == 0 ? "¿Estás seguro de anular esta liquidación?" : "¿Estás seguro de eliminar esta liquidación?",
                 text:"Tendrás que volverla a hacer...",
@@ -222,16 +223,17 @@ var app = {
                     formData.append("action","change");
                     formData.append("modo",modo);
                     formData.append("id",item.id);
+                    formData.append("tipo",vueObject.intTipoPago);
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        app.getSearch();
+                        vueObject.getSearch();
                         Swal.fire(objData.msg,"","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch();
+                    vueObject.getSearch();
                 }
             });
 

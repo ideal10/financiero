@@ -203,7 +203,7 @@
                 -> setRGB ('99ddff');
                 $objPHPExcel->getSheet(0)->getStyle("A$row")->getFont()->setBold(true);
             }
-            $objPHPExcel->getSheet(0)->getStyle("A$row:Z$row")->applyFromArray($borders);
+            $objPHPExcel->getSheet(0)->getStyle("A$row:N$row")->applyFromArray($borders);
             $row++;
         }
 
