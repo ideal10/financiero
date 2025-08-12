@@ -111,8 +111,6 @@
                     $arrSena = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
                     $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
                     $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
-
-
                     $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];
                     $arrCuentas = [];
@@ -226,7 +224,7 @@
                         $intTotal+=$total;
                     }
                     $arrCuentas = array_values(array_filter($arrCuentas,function($e){return $e['valor'] > 0;}));
-                    usort($arrCuentas, function($a,$b){return $a['tipo_pabo'] > $b['tipo_pago'];});
+                    usort($arrCuentas, function($a,$b){return $a['tipo_pago'] > $b['tipo_pago'];});
                     $arrLiquidacion['detalle'] = $arrCuentas;
                     $arrResponse = array("status"=>true,"data"=>$arrLiquidacion,"total"=>$intTotal);
                 }else{

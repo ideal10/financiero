@@ -192,7 +192,7 @@
             return $request;
         }
         public function selectVariablesPara(){
-            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial
+            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
             FROM humparafiscalesccpet_det WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
