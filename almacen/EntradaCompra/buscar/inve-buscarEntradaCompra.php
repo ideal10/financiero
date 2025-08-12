@@ -16,9 +16,8 @@
             $fechaIni = $_POST["fecha_ini"];
             $fechaFin = $_POST["fecha_fin"];
             $searchCampo = $searchFecha = "";
-
+            
             $inicio = ($paginaActual - 1) * $limitePagina;
-
             if ($limitePagina != "") {
                 $limit = "LIMIT $inicio, $limitePagina";
             }
@@ -49,8 +48,8 @@
             WHERE tipomov = 1 AND tiporeg = 01
             $searchCampo $searchFecha
             ORDER BY consec DESC";
-            $row_total = $this->select_all($sql_total);
-            $totalRegistros = count($row_total);
+            $row_total = $this->select($sql_total);
+            $totalRegistros = $row_total['total_row'];
 
             $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
             $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
