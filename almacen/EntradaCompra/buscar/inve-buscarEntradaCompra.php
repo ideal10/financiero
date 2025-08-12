@@ -1,42 +1,127 @@
 <?php
-    require_once '../../../comun.inc';
-    require '../../../funciones.inc';
-    require '../../../funcionesSP.inc.php';
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+    session_start();
+
+    $out = array('error' => false);
+
+    class buscarEntradaCompra extends Mysql {
+        public function searchData() {
+            $limitePagina = $_POST["limite_pagina"];
+            $paginaActual = $_POST["pagina_actual"];
+            $txtSearch = $_POST["txt_search"];
+            $fechaIni = $_POST["fecha_ini"];
+            $fechaFin = $_POST["fecha_fin"];
+            $searchCampo = $searchFecha = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($txtSearch != "") {
+                $searchCampo = " AND (consec LIKE '%$txtSearch%' OR nombre LIKE '%$txtSearch%')";
+            }
+
+            if ($fechaIni != "" && $fechaFin != "") {
+                $searchFecha = " AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+            }
+
+            $sql = "SELECT codigo AS id,
+            consec AS codigo, 
+            fecha,
+            nombre,
+            valortotal,
+            estado
+            FROM almginventario
+            WHERE tipomov = 1 AND tiporeg = 01
+            $searchCampo $searchFecha
+            ORDER BY consec DESC $limit";
+            $row = $this->select_all($sql);
+
+            $sql_total = "SELECT 
+            COUNT(*) AS total_row
+            FROM almginventario
+            WHERE tipomov = 1 AND tiporeg = 01
+            $searchCampo $searchFecha
+            ORDER BY consec DESC";
+            $row_total = $this->select_all($sql_total);
+            $totalRegistros = count($row_total);
+
+            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+
+            $arrResponse = array(
+                "data" => $row,
+                "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas,
+                "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
+            );
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+
+        public function anularEntradaCompra() {
+            $codigo = $_POST['codigo'];
+
+            $sqlArticulos = "SELECT * FROM almginventario_det WHERE tipomov = 1 AND tiporeg = 01 AND codigo = $codigo";
+            $rowArticulos = $this->select_all($sqlArticulos);
+            foreach ($rowArticulos as $articulo) {
+                $saldo = $this->saldoArticulo($articulo['codart']) - $articulo['cantidad_entrada'];
+                
+                if ($saldo < 0) {
+                    $arrResponse = array("status" => false, "msg" => "Esta entrada por compra no puede anularse debido a los saldos de los articulos");
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    return;
+                }
+            }
+
+            $sqlAnulaKardex = "UPDATE almginventario SET estado = ? WHERE tipomov = 1 AND tiporeg = 01 AND consec = $codigo";
+            $requestKardex = $this->update($sqlAnulaKardex, ['N']);
+            $sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 50 AND numerotipo = $codigo";
+            $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
+
+            if ($requestKardex > 0 && $requestCont > 0) {
+                $arrResponse = array("status" => true);
+            } else {
+                $arrResponse = array("status" => false, "msg" => "Error en anular entrada por compra");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+
+        }
+
+        public function saldoArticulo($codArticulo) {
+            $sql = "SELECT 
+            SUM(det.cantidad_entrada) AS total_entrada, 
+            SUM(det.cantidad_salida) AS total_salida
+            FROM almginventario_det det
+            INNER JOIN almginventario cab ON cab.consec = det.codigo AND cab.tipomov = det.tipomov AND cab.tiporeg = det.tiporeg
+            WHERE det.codart = $codArticulo
+            AND cab.estado = 'S'";
+            $row = $this->select($sql);
+
+            $saldo = $row['total_entrada'] - $row['total_salida'];
+            return $saldo;
+        }
+    }
 
     if($_POST){
-        $obj = new Articulo();
-        if($_POST['action']=="search"){
-            $currentPage = intval($_POST['page']); 
-            $obj->search($_POST['search'],$currentPage);
+        $obj = new buscarEntradaCompra();
+        if($_POST['action'] == "searchData"){
+            $obj->searchData();
+        } else if ($_POST['action'] == 'anulaEntrada') {
+            $obj->anularEntradaCompra();
         }
     }
 
-    class Articulo{
-        private $linkbd;
-        private $strCodigoArticulo;
-        private $strCodigoGrupo;
-        private $strCodigoBien;
-        public function __construct() {
-            $this->linkbd = conectar_v7();
-            $this->linkbd->set_charset("utf8");
-        }
-        public function search(string $search,int $currentPage){
-            $perPage = 200;
-            $startRows = ($currentPage-1) * $perPage;
-            $totalRows = 0;
-
-            $sql = "SELECT codigo,tipomov,nombre,consec,DATE(fecha) as fechaorden, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
-            FROM almginventario 
-            WHERE (nombre LIKE '$search%' OR consec LIKE '$search%') AND tiporeg = '01' AND estado ='S' ORDER BY fechaorden DESC LIMIT $startRows, $perPage";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalRows = intval(mysqli_query($this->linkbd,
-                "SELECT count(*) as total 
-                FROM almginventario 
-                WHERE (nombre LIKE '$search%' OR consec LIKE '$search%') AND tiporeg = '01' AND estado ='S'")->fetch_assoc()['total']);
-            $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            die();
-        }
-    }
-?>
+    header("Content-type: application/json");
+    die();

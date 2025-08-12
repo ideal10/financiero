@@ -108,7 +108,7 @@
                 FROM almginventario_det AS det 
                 JOIN almginventario AS cab
                 ON det.codigo = cab.consec AND CONCAT(det.tipomov, det.tiporeg) = CONCAT(cab.tipomov, cab.tiporeg)
-                WHERE det.bodega = '$bodega_id' AND det.codart = $articulo[cod_articulo] $filtroFechas
+                WHERE det.bodega = '$bodega_id' AND det.codart = $articulo[cod_articulo] AND cab.estado = 'S' $filtroFechas
                 ORDER BY cab.codigo ASC";
                 $row_movimientos = $this->select_all($sql_movimientos);
 
