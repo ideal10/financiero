@@ -22,8 +22,9 @@
         public function search(string $search){
             if(!empty($_SESSION)){
                 $request = $this->selectData($search);
+                $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
                 $detalle = $this->selectDetalle($request['codigo_catastro']);
-                $arrResponse = array("data"=>$request,"detalle"=>$detalle);
+                $arrResponse = array("data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 return $arrResponse;
             }
         }
@@ -145,6 +146,39 @@
                 }
             }
             return $request;
+        }
+        public function selectPropietarios($id, $year) {
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+            
+            // Remove quotes around the parameter placeholder
+            $sql = "SELECT nombre_propietario as nombre, documento, orden
+                    FROM predio_propietarios 
+                    WHERE predio_id = ? AND YEAR(updated_at) = ? 
+                    ORDER BY orden ASC";
+            
+            $stmt = $tenant_db->prepare($sql);
+            if (!$stmt) {
+                throw new Exception("Database preparation failed: " . $tenant_db->error);
+            }
+            
+            // Bind parameters - note the date parameter doesn't need quotes
+            $stmt->bind_param('is', $id, $year);
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Query execution failed: " . $stmt->error);
+            }
+            
+            $result = $stmt->get_result();
+            $propietarios = [];
+            
+            // Fetch all rows instead of just one
+            while ($row = $result->fetch_assoc()) {
+                $propietarios[] = $row;
+            }
+            
+            $stmt->close();
+            
+            return $propietarios;
         }
 
     }
@@ -323,7 +357,7 @@
         $request = $obj->search($_GET['search']);
         $cabecera = $request['data'];
         $detalle = $request['detalle'];
-        //dep($request);exit;
+        $propietarios = $request['propietarios'];
 
 
         $pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
@@ -391,6 +425,27 @@
         $pdf->MultiCell(47,4,$cabecera['destino'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln(4);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(51,153,204);
+        $pdf->setTextColor(255);
+        $pdf->cell(277,4,'Propietarios','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFont('helvetica','B',7);
+        $pdf->setTextColor(0);
+        $pdf->cell(100,4,'Nombre','LRTB',0,'L',1);
+        $pdf->cell(100,4,'Documento','LRTB',0,'L',1);
+        $pdf->cell(77,4,'Orden','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->setTextColor(0);
+        foreach($propietarios as $data){
+            $pdf->cell(100,4,$data['nombre'],'',0,'L',1);
+            $pdf->cell(100,4,$data['documento'],'',0,'L',1);
+            $pdf->cell(77,4,$data['orden'],'',0,'L',1);
+            $pdf->ln();
+        }
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(51,153,204);

@@ -370,10 +370,11 @@
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
             $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada){
+            $chrEstado = "S";
             if($intConsecEntrada > 0){
                 mysqli_query($this->linkbd,"UPDATE almginventario SET estado = 'R' WHERE consec = $intConsecEntrada");
+                $chrEstado = "R";
             }
-            $chrEstado = "S";
             $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado)
                     VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','$chrEstado')";
             $request = mysqli_query($this->linkbd,$sql);

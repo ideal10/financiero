@@ -1,4 +1,5 @@
 <?php headerAdmin($data);?>
+<input type="hidden" value = "2" ref="tipoPago">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Fecha Inicial:</label>
@@ -44,7 +45,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/liquidacion/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="viewEdit(data.id)">
                 <td class="text-center">{{data.id}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.solicitud}}</td>
