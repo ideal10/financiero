@@ -1,0 +1,101 @@
+<?php
+	class CdpNomina extends Controllers {
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
+                ];
+                $data['titulo_pagina'] = "CDP de nómina";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "hum";
+                $data['js'] = "/Presupuesto/Procesos/Cdp/cdp_nomina.js";
+                $this->view->getView($this,"cdp-nomina-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+		/* crear */
+		public function get() {
+			if (!empty($_SESSION)) {
+				$arrResponse = array(
+					"tiposDeMovimiento" => $this->model->get_tiposDeMovimiento(),
+					"solicitudes" => $this->model->get_solicitudes()
+				);
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+			}
+			die();
+		}
+		public function dataSolicitud() {
+			if (!empty($_SESSION)) {
+				$nomina = $_POST['nomina'];
+				$vigenCDP = $_POST['vigencia'];
+				$arrResponse = array(
+					"dataSolicitud" => $this->model->get_data_solicitud($nomina,$vigenCDP)
+				);
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+			}
+			die();
+		}
+		public function obtenerFuentes() {
+			if (!empty($_SESSION)) {
+				$tipoGasto = $_POST['tipoGasto'];
+				$proyecto = $_POST['proyecto'];
+				$programatico = $_POST['programatico'];
+				$cuentaPresu = $_POST['cuentaPresu'];
+				$arrResponse = array(
+					"dataFuentes" => $this->model->get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu)
+				);
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+			}
+			die();
+		}
+		
+		public function save() {
+			if (!empty($_SESSION)) {
+				$data = json_decode($_POST['data'], true);
+				$cab = [
+					"fecha" => $data['fecha'],
+					"vigencia" => $data['vigencia'],
+					"solicitud" => $data['solicitud'],
+					"solicitante" => $data['solicitante'],
+					"objeto" =>$data['objeto'],
+					"valor" => $data['valor']
+				];
+				$itemsR = $data['itemsR'];
+				$itemsG = $data['itemsG'];
+				$id = $this->model->insert_cab($cab, $itemsR, $itemsG);
+
+				if ($id > 0) {
+					$arrResponse = array(
+						"status" => true,
+						"msg" => "Guardado exitoso!",
+						"id" => $id
+					);
+				} else {
+					$arrResponse = array(
+						"status" => false,
+						"msg" => "Error en guardado!"
+					);
+				}
+				
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+			}
+			die();
+		}
+	}
+
+?>
