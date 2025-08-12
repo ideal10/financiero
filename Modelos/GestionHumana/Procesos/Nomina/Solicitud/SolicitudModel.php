@@ -118,7 +118,7 @@
             cab.vigencia,
             cab.estado,
             me.nombre as mes,
-            nov.descripcion,
+            cab.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
             INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '') 
@@ -134,7 +134,7 @@
             cab.vigencia,
             cab.estado,
             me.nombre as mes,
-            nov.descripcion,
+            cab.descripcion,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM humnomina cab
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
@@ -192,7 +192,7 @@
             return $request;
         }
         public function selectVariablesPara(){
-            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial
+            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
             FROM humparafiscalesccpet_det WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;

@@ -1,5 +1,10 @@
-var app = new Vue({
-    el:"#myapp",
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
+var app = {
+    components:{
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption,
+    },
     data() {
         return {
             //Filtros y paginacion
@@ -14,6 +19,7 @@ var app = new Vue({
             //Variables
             isLoading:false,
             intPageVal: "",
+            intTipoPago:1,
             txtConsecutivo:0,
             txtMes:"",
             txtVigencia:0,
@@ -30,16 +36,19 @@ var app = new Vue({
             arrLiquidacion:[],
             arrDescuentos:[],
             arrRetenciones:[],
+            arrLiquidaciones:[],
             arrNeto:[],
             arrParafiscales:[],
             arrInfo:[],
             objNovedad:{det:[]},
             txtEstado:"",
             selectNovedad:"",
+            selectLiquidaciones:[],
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoPago = this.$refs.tipoPago.value;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
@@ -53,6 +62,7 @@ var app = new Vue({
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("tipo",this.intTipoPago);
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
@@ -68,7 +78,11 @@ var app = new Vue({
                 this.arrLiquidacion = detalle.liquidacion;
                 this.arrInfo = objData.data;
             }else{
-                window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.consecutivo;
+                if(this.intTipoPago == 1){
+                    window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.consecutivo;
+                }
             }
         },
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -80,6 +94,7 @@ var app = new Vue({
             formData.append("codigo",this.searchCodigo);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
+            formData.append("tipo",this.intTipoPago);
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSearch",{method:"POST",body:formData});
             const objData = await response.json();
@@ -99,14 +114,21 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
+            formData.append("tipo",this.intTipoPago);
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrNovedades = objData;
+            if(this.intTipoPago == 1){
+                this.arrNovedades = objData;
+            }else{
+                this.arrLiquidaciones = objData;
+            }
         },
         getSelectedNovedad:async function(){
-            if(this.selectNovedad !=""){
+            if(this.selectNovedad !="" || this.filterLiquidaciones.length > 0){
                 const formData = new FormData();
+                formData.append("tipo",this.intTipoPago);
                 formData.append("codigo",this.selectNovedad);
+                formData.append("liquidaciones",JSON.stringify(this.filterLiquidaciones));
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrLiquidacion = objData.liquidacion;
@@ -120,7 +142,7 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion/excel";
+            form.action=base_url+"/gestion-humana/procesos/nomina/pagos/excel";
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -132,13 +154,15 @@ var app = new Vue({
             addField("action","excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("tipo",this.intTipoPago);
             addField("data",JSON.stringify(this.arrInfo));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
         save:async function(){
-            if(this.selectNovedad==""){
+            const vueObject = this;
+            if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0){
                 Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
             }
@@ -155,20 +179,26 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("action","save");
-                    formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
-                    formData.append("data",JSON.stringify(app.arrLiquidacion));
-                    formData.append("descuentos",JSON.stringify(app.arrDescuentos));
-                    formData.append("retenciones",JSON.stringify(app.arrRetenciones));
-                    formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("fecha",app.txtFecha);
-                    app.isLoading = true;
+                    formData.append("novedad",JSON.stringify(vueObject.arrNovedades.filter(function(e){return e.id == vueObject.selectNovedad})[0]));
+                    formData.append("data",JSON.stringify(vueObject.arrLiquidacion));
+                    formData.append("descuentos",JSON.stringify(vueObject.arrDescuentos));
+                    formData.append("retenciones",JSON.stringify(vueObject.arrRetenciones));
+                    formData.append("liquidaciones",JSON.stringify(vueObject.filterLiquidaciones));
+                    formData.append("tipo_pago",vueObject.intTipoPago);
+                    formData.append("consecutivo",vueObject.txtConsecutivo);
+                    formData.append("fecha",vueObject.txtFecha);
+                    vueObject.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/save",{method:"POST",body:formData});
                     const objData = await response.json();
-                    app.isLoading = false;
+                    vueObject.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
-                            window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+objData.id;
+                            if(vueObject.intTipoPago == 1){
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
+                            }else{
+                                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
+                            }
                         },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -177,6 +207,7 @@ var app = new Vue({
             });
         },
         changeStatus:function(item,modo){
+            const vueObject = this;
             Swal.fire({
                 title:modo == 0 ? "¿Estás seguro de anular esta liquidación?" : "¿Estás seguro de eliminar esta liquidación?",
                 text:"Tendrás que volverla a hacer...",
@@ -192,16 +223,17 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("modo",modo);
                     formData.append("id",item.id);
+                    formData.append("tipo",vueObject.intTipoPago);
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
-                        app.getSearch();
+                        vueObject.getSearch();
                         Swal.fire(objData.msg,"","success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch();
+                    vueObject.getSearch();
                 }
             });
 
@@ -209,12 +241,16 @@ var app = new Vue({
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && app.arrConsecutivos[++index]){
+            if(type=="next" && this.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && app.arrConsecutivos[--index]){
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/gestion-humana/procesos/nomina/liquidacion/ver/'+id;
+            if(this.intTipoPago == 1){
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
+            }
         },
         formatMoney:function(valor){
             valor = new String(valor);
@@ -237,5 +273,18 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+        viewEdit:function(id){
+            if(this.intTipoPago == 1){
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
+            }
+        }
     },
-})
+    computed:{
+        filterLiquidaciones:function(){
+            return this.arrLiquidaciones.filter(function(e){return e.is_checked;});
+        }
+    }
+}
+Vue.createApp(app).mount("#myapp");
