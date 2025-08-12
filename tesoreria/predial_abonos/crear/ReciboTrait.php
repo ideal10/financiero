@@ -1,9 +1,6 @@
 <?php
-    /* require_once '../../../Librerias/vendor/autoload.php';
-    require '../../../vendor/autoload.php'; */
-
+    require_once '../../../Librerias/vendor/autoload.php';
     require '../../../vendor/autoload.php';
-
 
     use Laravel\Route;
     use Laravel\DB;
@@ -32,14 +29,13 @@
         public function updatePrediosAvaluos($con,$arrAcuerdo,$flag = true){
 
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
-            
                 
             if (!$tenant_db) {
                 throw new \Exception("Error de conexión con la base de datos");
             }
 
             // Iniciar transacción
-            //$tenant_db->begin_transaction();
+            $tenant_db->begin_transaction();
 
             $arrVigencias = $arrAcuerdo['detalle'];
             /* $sql_predios = "SELECT id FROM predios WHERE codigo_catastro='$arrAcuerdo[codigo]'"; */
@@ -50,9 +46,9 @@
                 echo($tenant_db->error);
             }
             $result = $stmt->get_result();
-            $idPredio = $result->fetch_assoc()['id'];
+            $idPredio = $result->fetch_array(MYSQLI_NUM)[0];
 
-            
+            /* $idPredio = mysqli_query($con,$sql_predios)->fetch_assoc()['id']; */
             foreach ($arrVigencias as $d) {
                 $estadoTesoAvaluos = " pago='S'";
                 $estadoPredioAvaluos = " pagado=1";
