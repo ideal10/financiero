@@ -51,7 +51,7 @@
             $result = $stmt->get_result();
             $idPredio = $result->fetch_assoc()['id'];
 
-            /* $idPredio = mysqli_query($con,$sql_predios)->fetch_assoc()['id']; */
+            
             foreach ($arrVigencias as $d) {
                 $estadoTesoAvaluos = " pago='S'";
                 $estadoPredioAvaluos = " pagado=1";
