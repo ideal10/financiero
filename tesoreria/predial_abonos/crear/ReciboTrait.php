@@ -32,13 +32,14 @@
         public function updatePrediosAvaluos($con,$arrAcuerdo,$flag = true){
 
             $tenant_db = DB::connectWithDomain(Route::currentDomain());
+            
                 
             if (!$tenant_db) {
                 throw new \Exception("Error de conexión con la base de datos");
             }
 
             // Iniciar transacción
-            $tenant_db->begin_transaction();
+            //$tenant_db->begin_transaction();
 
             $arrVigencias = $arrAcuerdo['detalle'];
             /* $sql_predios = "SELECT id FROM predios WHERE codigo_catastro='$arrAcuerdo[codigo]'"; */
