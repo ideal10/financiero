@@ -1,6 +1,9 @@
 <?php
-    require_once '../../../Librerias/vendor/autoload.php';
+    /* require_once '../../../Librerias/vendor/autoload.php';
+    require '../../../vendor/autoload.php'; */
+
     require '../../../vendor/autoload.php';
+
 
     use Laravel\Route;
     use Laravel\DB;
@@ -46,7 +49,7 @@
                 echo($tenant_db->error);
             }
             $result = $stmt->get_result();
-            $idPredio = $result->fetch_array(MYSQLI_NUM)[0];
+            $idPredio = $result->fetch_assoc()['id'];
 
             /* $idPredio = mysqli_query($con,$sql_predios)->fetch_assoc()['id']; */
             foreach ($arrVigencias as $d) {
