@@ -224,7 +224,7 @@
                     $intDias++;
                 }
             }
-            if($det['tipo']== "01"){
+            if($det['tipo']== "01" || $det['tipo'] == "40"){
                 $intBaseIBC = $intSalario/$det['periodo']*$intDias;
             }else{
                 $intBaseIBC = $det['total'];

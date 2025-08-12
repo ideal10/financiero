@@ -474,7 +474,7 @@
                                 if($det['type'] !="total"){
                                     $total = count($arrTempData);
                                     if($total > 0){
-                                        $flag = false;
+                                        $flag = true;
                                         for ($i=0; $i < $total; $i++) { 
                                             $data = $arrTempData[$i];
                                             if($data['documento'] == $det['documento'] && $data['tipo_pago'] == $det['tipo_pago'] && 
@@ -488,8 +488,7 @@
                                                 $data['valor_aporte_inst']+=$det['valor_aporte_inst'];
                                                 $data['valor_aporte_esap']+=$det['valor_aporte_esap'];
                                                 $arrTempData[$i] = $data;
-                                            }else{
-                                                $flag = true;
+                                                $flag = false;
                                                 break;
                                             }
                                             
@@ -501,6 +500,7 @@
                                 }
                             }
                         }
+                        
                         $arrTerceros = array_unique(array_column($arrTempData,"documento"));
                         $arrData = [];
                         $netoTotalAporteCcf = 0;
