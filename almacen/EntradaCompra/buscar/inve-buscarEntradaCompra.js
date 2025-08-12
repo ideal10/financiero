@@ -34,6 +34,7 @@ var app = new Vue({
                 return false;
             }
 
+            this.paginaActual = intPagina;
             const formData = new FormData();
             formData.append("action","searchData");
             formData.append("txt_search",this.txtSearch);
