@@ -6,6 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require "Librerias/core/Helpers.php";
 
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
@@ -72,7 +73,7 @@ date_default_timezone_set("America/Bogota");
                         <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
                         <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Certificado de Disponibilidad Presupuestal</li>
                         <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li>
-                        <li onClick="location.href='ccpet-cdp_nomina_newCrear.php'" style="cursor:pointer">CDP N&oacute;mina V2</li>
+                        <li onClick="location.href='<?=URL?>/presupuesto/procesos/cdp/nomina/crear'" style="cursor:pointer">CDP N&oacute;mina V2</li>
                     </ol>
             </tr>
         </table>

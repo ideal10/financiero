@@ -83,9 +83,8 @@ var app = new Vue({
 
 		async get() {
 			const formData = new FormData();
-			formData.append("action","get");
 			this.isLoading = true;
-			const response = await fetch(URL,{method:"POST",body:formData});
+			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/get");
 			const objData = await response.json();
 			this.solicitudes = objData.solicitudes;
 			this.tiposDeMovimiento = objData.tiposDeMovimiento;
@@ -95,18 +94,17 @@ var app = new Vue({
 
 		async getSearch() {
 			const formData = new FormData();
-			formData.append("action","getSearch");
-			const response = await fetch(URL,{method:"POST",body:formData});
+			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSearch");
 			const objData = await response.json();
 		},
 
 		async getVisualizar() {
-			this.id = new URLSearchParams(window.location.search).get('id');
+			/* this.id = new URLSearchParams(window.location.search).get('id');
 			const formData = new FormData();
 			formData.append("action","visualizar");
 			formData.append("id",this.id);
-			const response = await fetch(URL,{method:"POST",body:formData});
-			const objData = await response.json();
+			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSearch",{method:"POST",body:formData});
+			const objData = await response.json(); */
 		},
 
 		async getDataSolicitud(nomina) {
@@ -115,7 +113,7 @@ var app = new Vue({
 			formData.append("nomina",nomina);
 			formData.append("vigencia",this.vigencia);
 			this.isLoading = true;
-			const response = await fetch(URL,{method:"POST",body:formData});
+			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/dataSolicitud",{method:"POST",body:formData});
 			const objData = await response.json();
 			this.arrData = objData.dataSolicitud;
 			this.agruparInformacion();
@@ -199,7 +197,7 @@ var app = new Vue({
 			formData.append("programatico",programatico);
 			formData.append("cuentaPresu",cuentaPresu);
 			this.isLoading = true;
-			const response = await fetch(URL,{method:"POST",body:formData});
+			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/obtenerFuentes",{method:"POST",body:formData});
 			const objData = await response.json();
 			this.dataFuente = objData.dataFuentes;
 			this.isLoading = false;
@@ -366,14 +364,14 @@ var app = new Vue({
 					const formData = new FormData();
 					formData.append("action", "save");
 					formData.append("data", JSON.stringify(payload));
-					const response = await fetch(URL,{method:"POST",body:formData});
+					const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/save",{method:"POST",body:formData});
 					const objData = await response.json();
 					app.isLoading = false;
 					if (objData.status) {
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id){
 							setTimeout(function(){
-								window.location.href ="ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
+								window.location.href =base_url+"/ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
 							},1500);
 						}
 					}
