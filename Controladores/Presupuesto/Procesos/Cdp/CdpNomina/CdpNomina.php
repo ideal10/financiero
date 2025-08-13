@@ -12,15 +12,15 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-cdp-buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/ccp-gestioncdp"],
                 ];
                 $data['titulo_pagina'] = "CDP de nómina";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "hum";
+                $data['modulo'] = "ccpet";
                 $data['js'] = "/Presupuesto/Procesos/Cdp/cdp_nomina.js";
                 $this->view->getView($this,"cdp-nomina-crear",$data);
             }else{

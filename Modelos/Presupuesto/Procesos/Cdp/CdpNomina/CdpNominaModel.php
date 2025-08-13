@@ -22,7 +22,7 @@
 			$data = [];
 			$sql = "SELECT id AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
 			FROM ccpet_solicitudnomina_cdp_cab
-			ORDER BY id ASC";
+			ORDER BY id DESC";
 			$vSolic = $this->select_all($sql);
 			foreach ($vSolic as &$solic) {
 				if ($this->valida_exist_solicitud($solic["idSolicitud"]) == 0) {
@@ -51,13 +51,37 @@
 			$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE netopagar > 0 AND id_nom = ?";
 			$arrData = array($nomina);
 			$this->update($sql,$arrData);
-			$sql = "SELECT cedulanit, SUM(totaldev) AS stotaldev, SUM(saludemp) AS ssaludemp, SUM(pensionemp) AS spensionemp, SUM(cajacf) AS scajacf, SUM(sena) AS ssena, SUM(icbf) AS sicbf, SUM(instecnicos) AS sinstecnicos, SUM(esap) AS sesap, SUM(arp) AS sarp, cc, tipopago, idfuncionario, seccion_presupuestal, vinculacion, ptto_salario, ptto_pago, ptto_para, bpin, indicador_producto, fuente  FROM humnomina_det WHERE id_nom = '$nomina' GROUP BY idfuncionario, tipopago";
+			$sql = "SELECT cedulanit, 
+			SUM(totaldev) AS stotaldev, 
+			SUM(saludemp) AS ssaludemp, 
+			SUM(pensionemp) AS spensionemp, 
+			SUM(cajacf) AS scajacf, 
+			SUM(sena) AS ssena, 
+			SUM(icbf) AS sicbf, 
+			SUM(instecnicos) AS sinstecnicos, 
+			SUM(esap) AS sesap, 
+			SUM(arp) AS sarp, 
+			cc, 
+			tipopago, 
+			idfuncionario, 
+			seccion_presupuestal,
+			vinculacion, 
+			ptto_salario, 
+			ptto_pago, 
+			ptto_para, 
+			bpin, 
+			indicador_producto, 
+			fuente  
+			FROM humnomina_det 
+			WHERE id_nom = '$nomina' 
+			GROUP BY idfuncionario, tipopago";
 			$vliq = $this->select_all($sql);
 			foreach ($vliq as &$liq) {
-				
+				$sqlPago = "SELECT * FROM hum_contratos_ptto_pagos WHERE contrato_id = {$liq['idfuncionario']} AND estado = 'S'";
+				$arrFormasPago = $this->select_all($sqlPago);
+				$nombre_funcionario = getNombreTercero($liq["cedulanit"]);
 				if($liq["stotaldev"] > 0){// SALARIOS Y OTROS PAGOS
 					$sueldo = $this->codigos_parametros('sueldo');
-					$nombre_funcionario = getNombreTercero($liq["cedulanit"]);
 					if($liq["tipopago"] == $sueldo){
 						$tipoCuenta = $this->tipo_cuenta($liq["vinculacion"], $liq["ptto_salario"]);
 						$tipoGasto = $liq["ptto_salario"];
@@ -86,29 +110,59 @@
 						$vproyecto = $vprogramatico = '';
 					}
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
-					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $liq["tipopago"],
-						"valor" => $liq["stotaldev"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["stotaldev"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["stotaldev"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 
 				$tipoCuenta = $this->tipo_cuenta($liq["vinculacion"], $liq["ptto_para"]);
@@ -143,27 +197,57 @@
 					}
 					$tpago = 'S'.$salud;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["ssaludemp"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["ssaludemp"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["ssaludemp"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["spensionemp"] > 0){//PENSION EMPRESA
@@ -186,27 +270,57 @@
 					}
 					$tpago = 'P'.$pension;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["spensionemp"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["spensionemp"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["spensionemp"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["sarp"] > 0){//ARL
@@ -229,27 +343,57 @@
 					}
 					$tpago = 'F'.$arl;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["sarp"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["sarp"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["sarp"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["scajacf"] > 0){//CCF
@@ -272,27 +416,57 @@
 					}
 					$tpago = 'F'.$ccf;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["scajacf"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["scajacf"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["scajacf"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["sicbf"] > 0){//ICBF
@@ -315,27 +489,57 @@
 					}
 					$tpago = 'F'.$icbf;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["sicbf"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["sicbf"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["sicbf"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["ssena"] > 0){//SENA
@@ -358,27 +562,57 @@
 					}
 					$tpago = 'F'.$sena;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["ssena"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["ssena"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["ssena"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["sinstecnicos"] > 0){//INSTEC
@@ -401,27 +635,57 @@
 					}
 					$tpago = 'F'.$instec;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["sinstecnicos"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" =>$nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["sinstecnicos"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["sinstecnicos"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 				
 				if($liq["sesap"] > 0){//ESAP
@@ -444,27 +708,57 @@
 					}
 					$tpago = 'F'.$esap;
 					$id++;
-					$dataArray = array(
-						"id" => $id,
-						"idAux" => $id,
-						"documento" => $liq["cedulanit"],
-						"codFuncionario" => $liq["idfuncionario"],
-						"nomFuncionario" => $nombre_funcionario,
-						"tipoPago" => $tpago,
-						"valor" => $liq["sesap"],
-						"seccionPresu" => $liq["seccion_presupuestal"],
-						"nombreSeccionP" => $nombre_seccionP,
-						"centroCosto" => $liq["cc"],
-						"cuentaPresu" => $cuenta_presu,
-						"NombreCuentaP" => $nombre_cuentaP,
-						"proyecto" => $vproyecto,
-						"nombreProyecto" => $nombre_proye,
-						"programatico" => $vprogramatico,
-						"nombreProgramatico" => $nombre_programati,
-						"fuente" => $vfuente,
-						"tipoGasto" => $tipoGasto
-					);
-					array_push($data, $dataArray);
+					if(!empty($arrFormasPago)){
+						foreach ($arrFormasPago as $pago) {
+							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
+							$porcentaje = $pago['porcentaje']/100;
+							$valor = round(($liq["sesap"]*$porcentaje)/100)*100;
+							$dataArray = array(
+								"id" => $id,
+								"idAux" => $id,
+								"documento" => $liq["cedulanit"],
+								"codFuncionario" => $liq["idfuncionario"],
+								"nomFuncionario" => $nombre_funcionario,
+								"tipoPago" => $liq["tipopago"],
+								"valor" => $valor,
+								"seccionPresu" => $pago["seccion"],
+								"nombreSeccionP" => $nombre_seccionP,
+								"centroCosto" => $pago["centro"],
+								"cuentaPresu" => $cuenta_presu,
+								"NombreCuentaP" =>$nombre_cuentaP,
+								"proyecto" => $vproyecto,
+								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+								"programatico" => $vprogramatico,
+								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+								"fuente" => $vfuente,
+								"tipoGasto" => $tipoGasto
+							);
+							array_push($data, $dataArray);
+						}
+					}else{
+						$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
+						$dataArray = array(
+							"id" => $id,
+							"idAux" => $id,
+							"documento" => $liq["cedulanit"],
+							"codFuncionario" => $liq["idfuncionario"],
+							"nomFuncionario" => $nombre_funcionario,
+							"tipoPago" => $liq["tipopago"],
+							"valor" => $liq["sesap"],
+							"seccionPresu" => $liq["seccion_presupuestal"],
+							"nombreSeccionP" => $nombre_seccionP,
+							"centroCosto" => $liq["cc"],
+							"cuentaPresu" => $cuenta_presu,
+							"NombreCuentaP" =>$nombre_cuentaP,
+							"proyecto" => $vproyecto,
+							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
+							"programatico" => $vprogramatico,
+							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"fuente" => $vfuente,
+							"tipoGasto" => $tipoGasto
+						);
+						array_push($data, $dataArray);
+					}
 				}
 			}
 			return $data;

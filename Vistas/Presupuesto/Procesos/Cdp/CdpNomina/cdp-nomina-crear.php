@@ -75,7 +75,7 @@
                 </tr>
                 <tr>
                     <td colspan="6"> Total:</td>
-                    <td>{{formatonumero(sumaTotal)}}</td>
+                    <td class="text-right">{{formatonumero(sumaTotal)}}</td>
                 </tr>
             </tbody>
         </table>
@@ -86,7 +86,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Solicitudes de Certificados de disponibiidad presupuestal</h5>
+                <h5 class="modal-title">Solicitudes de CDP</h5>
                 <button type="button" @click="modalSolicitud=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">

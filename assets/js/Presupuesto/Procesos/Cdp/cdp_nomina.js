@@ -369,11 +369,11 @@ var app = new Vue({
 					app.isLoading = false;
 					if (objData.status) {
 						Swal.fire("Guardado",objData.msg,"success");
-						/* if(objData.id){
+						if(objData.id){
 							setTimeout(function(){
-								window.location.href ="ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
+								window.location.href =base_url+"/ccp-cdpVisualizar.php?is="+objData.id+"&vig="+app.vigencia;
 							},1500);
-						} */
+						}
 					}
 					else {
 						Swal.fire("Error!",objData.msg,"warning");
