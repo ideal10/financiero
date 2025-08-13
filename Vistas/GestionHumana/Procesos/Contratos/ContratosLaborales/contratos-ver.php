@@ -19,7 +19,7 @@
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
         <div class="d-flex">
-            <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
+            <div :class="[objCargo.requisitos && objCargo.requisitos.length > 0 ? 'w-50': 'w-100' ]" class="me-2">
                 <h2 class="titulos m-0">Contrato laboral</h2>
                 <div class="w-50 d-flex">
                     <div class="form-control">
@@ -162,7 +162,7 @@
             </div>
             <div class="w-50">
                 <h2 class="titulos m-0">Cumplimiento de requisitos del cargo</h2>
-                <div :class="[objCargo.requisitos.length > 0 ? 'w-50': 'd-none']">
+                <div :class="[objCargo.requisitos && objCargo.requisitos.length > 0 ? 'w-50': 'd-none']">
                     <div class="overflow-auto d-flex mt-2" style="height:30vh">
                         <div v-for="(area,i) in objCargo.requisitos" :key="i" class="me-4">
                             <div class="form-control" v-if="area.is_checked" >
