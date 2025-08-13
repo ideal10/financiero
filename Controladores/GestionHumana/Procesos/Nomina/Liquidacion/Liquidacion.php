@@ -182,7 +182,6 @@
                 if( empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    //dep($arrLiquidaciones);exit;
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
@@ -318,9 +317,22 @@
                                 "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
+
                                 "descuentos"=>$det['descuentos'],
                                 "sector"=>$det['sector'],
                                 "cargo"=>$det['nombre_cargo'],
+
+                                "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
+                                "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),
+                                "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa'],0,",","."),
+                                "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado'],0,",","."),
+                                "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa'],0,",","."),
+                                "valor_fondo_formato"=>formatNum($det['valor_fondo'],0,",","."),
+                                "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf'],0,",","."),
+                                "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena'],0,",","."),
+                                "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf'],0,",","."),
+                                "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst'],0,",","."),
+                                "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
                             ));
                         }
                         $netoAporteCcf += $totalAporteCcf;
@@ -447,18 +459,19 @@
         public function getSelectNov(){
             if(!empty($_SESSION)){
                 if($_POST){
+                    $intTipo = intval($_POST['tipo']);
                     $intCodigo = intval($_POST['codigo']);
                     $intRetroactivo = intval($_POST['retroactivo']);
                     $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
                     if(empty($arrLiquidaciones)){
                         $arrNovedades = $this->model->selectNovedad($intCodigo,$intRetroactivo);
-                        $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
+                        $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo,$intTipo);
                         $arrData = $this->getDataT($arrNovedades);
                     }else{
                         $arrPlanillas = [];
                         foreach ($arrLiquidaciones as $cab) {
                             $arrNovedades = $this->model->selectNovedad($cab['novedad_id'],$intRetroactivo);
-                            $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo);
+                            $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo,$intTipo);
                             $arrData = $this->getDataT($arrNovedades);
                             array_push($arrPlanillas,[
                                 "liquidacion"=>$arrData['liquidacion'],
@@ -538,8 +551,19 @@
                                 $totalPensionEmpresa += $det['valor_pension_empresa'];
                                 $totalSaludEmpresa += $det['valor_salud_empresa'];
                                 $totalValor += $det['total'];
-
                                 $det['valor_neto'] = $valorNeto;
+
+                                $det["valor_arl_formato"]=formatNum($det['valor_arl'],0,",",".");
+                                $det["valor_salud_empleado_formato"]=formatNum($det['valor_salud_empleado'],0,",",".");
+                                $det["valor_salud_empresa_formato"]=formatNum($det['valor_salud_empresa'],0,",",".");
+                                $det["valor_pension_empleado_formato"]=formatNum($det['valor_pension_empleado'],0,",",".");
+                                $det["valor_pension_empresa_formato"]=formatNum($det['valor_pension_empresa'],0,",",".");
+                                $det["valor_fondo_formato"]=formatNum($det['valor_fondo'],0,",",".");
+                                $det["valor_aporte_ccf_formato"]=formatNum($det['valor_aporte_ccf'],0,",",".");
+                                $det["valor_aporte_sena_formato"]=formatNum($det['valor_aporte_sena'],0,",",".");
+                                $det["valor_aporte_icbf_formato"]=formatNum($det['valor_aporte_icbf'],0,",",".");
+                                $det["valor_aporte_inst_formato"]=formatNum($det['valor_aporte_inst'],0,",",".");
+                                $det["valor_aporte_esap_formato"]=formatNum($det['valor_aporte_esap'],0,",",".");
                                 array_push($arrData,$det);
                             }
                             $netoTotalAporteCcf += $totalAporteCcf;

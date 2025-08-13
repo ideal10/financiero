@@ -47,14 +47,62 @@
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_para)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_arl)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_arl)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empresa)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_pension_empresa)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_ccf)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_sena)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_icbf)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_inst)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_esap)}}</td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_arl_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_salud_empresa_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_pension_empresa_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_aporte_ccf_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_aporte_sena_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_aporte_icbf_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_aporte_inst_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_aporte_esap_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_neto)}}</td>
 
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="8">Total</td>
@@ -68,9 +116,7 @@
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_esap)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
             </tr>
-        </tbody>
-        <tfoot v-if="arrLiquidacion.length > 0">
-            <tr class="bg-secondary fw-bold">
+            <tr class="bg-secondary fw-bold" v-if="arrLiquidacion.length > 0">
                 <td class="text-right" colspan="8">Neto</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_arl)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
@@ -82,7 +128,7 @@
                 <td class="text-right">{{formatMoney(arrNeto.neto_esap)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_pago)}}</td>
             </tr>
-        </tfoot>
+        </tbody>
     </table>
 </div>
 <?php footerAdmin($data); ?>

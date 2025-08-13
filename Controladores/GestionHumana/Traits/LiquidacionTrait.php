@@ -102,6 +102,17 @@
                         "centro"=>$det['centro'],
                         "seccion"=>$det['seccion'],
                         "tipo_contrato"=>$det['tipo_contrato'],
+                        "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
+                        "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),
+                        "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa'],0,",","."),
+                        "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado'],0,",","."),
+                        "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa'],0,",","."),
+                        "valor_fondo_formato"=>formatNum($det['valor_fondo'],0,",","."),
+                        "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf'],0,",","."),
+                        "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena'],0,",","."),
+                        "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf'],0,",","."),
+                        "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst'],0,",","."),
+                        "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
                     ));
                 }
                 if($arrNovedades[$i]['totales']['total_valor'] > 0){
@@ -194,7 +205,7 @@
             }
             return intval($totalUvt);
         }
-        public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0){
+        public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
             $intSalario = $det['tipo_contrato'] != 4 ? $det['salario'] : $arrVariablesGenerales['salario'];
             if($intRetroactivo){
                 $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
@@ -303,30 +314,38 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-            $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
-            $intSaludEmpresa = ceil($intSaludEmpresa/100)*100;
-            $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
-            $intPensionEmpresa = ceil($intPensionEmpresa/100)*100;
+            $intSaludEmpleado = $intTipo == 1 ? round($intSaludEmpleado/100)*100 : 0;
+            $intPensionEmpleado = $intTipo == 1 ? round($intPensionEmpleado/100)*100 : 0;
+            $intFondoSolidario = $intTipo == 1 ? round($intFondoSolidario/100)*100 : 0;
+
+            $intSaludEmpresa = $intTipo == 2 ? round($intSaludEmpresa/100)*100 : 0;
+            $intPensionEmpresa = $intTipo == 2 ? round($intPensionEmpresa/100)*100 : 0;
+            $intArl = $intTipo == 2 ? round($intArl/100)*100 : 0;
+            $intAporteCcf = $intTipo == 2 ? round($intAporteCcf/100)*100 : 0;
+            $intAporteSena = $intTipo == 2 ? round($intAporteSena/100)*100 : 0;
+            $intAporteIcbf = $intTipo == 2 ? round($intAporteIcbf/100)*100 : 0;
+            $intAporteInst = $intTipo == 2 ? round($intAporteInst/100)*100 : 0;
+            $intAporteEsap = $intTipo == 2 ? round($intAporteEsap/100)*100 : 0;
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
                 "base_arl"=>round($intBaseArl),
-                "valor_arl"=>ceil($intArl/100)*100,
+                "valor_arl"=>$intArl,
                 "valor_salud_empleado"=>$intSaludEmpleado,
                 "valor_salud_empresa"=>$intSaludEmpresa,
                 "valor_total_salud"=>$intSaludEmpleado+$intSaludEmpresa,
                 "valor_pension_empleado"=>$intPensionEmpleado,
                 "valor_pension_empresa"=>$intPensionEmpresa,
                 "valor_total_pension"=>$intPensionEmpleado+$intPensionEmpresa,
-                "valor_fondo"=>ceil($intFondoSolidario/100)*100,
-                "valor_aporte_ccf"=>ceil($intAporteCcf/100)*100,
-                "valor_aporte_sena"=>ceil($intAporteSena/100)*100,
-                "valor_aporte_icbf"=>ceil($intAporteIcbf/100)*100,
-                "valor_aporte_inst"=>ceil($intAporteInst/100)*100,
-                "valor_aporte_esap"=>ceil($intAporteEsap/100)*100
+                "valor_fondo"=>$intFondoSolidario,
+                "valor_aporte_ccf"=>$intAporteCcf,
+                "valor_aporte_sena"=>$intAporteSena,
+                "valor_aporte_icbf"=>$intAporteIcbf,
+                "valor_aporte_inst"=>$intAporteInst,
+                "valor_aporte_esap"=>$intAporteEsap
             ];
         }
-        public function getCalcNovedadesT(array $arrNovedades,$intRetroactivo=0){
+        public function getCalcNovedadesT(array $arrNovedades,$intRetroactivo=0,$intTipo=1){
             $arrVariablesGenerales = $this->selectGeneralesT();
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
@@ -396,7 +415,7 @@
                     $intAporteEsap = 0;
                     $intArl = 0;
 
-                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo);
+                    $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo,$intTipo);
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];

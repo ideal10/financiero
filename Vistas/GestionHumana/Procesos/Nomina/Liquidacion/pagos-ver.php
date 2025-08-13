@@ -63,9 +63,7 @@
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
 
-                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="5">Total</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_valor)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_base_ibc)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="7">Total</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empleado)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empleado)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_fondo)}}</td>
@@ -74,11 +72,8 @@
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_descuentos)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
             </tr>
-        </tbody>
-        <tfoot v-if="arrLiquidacion.length > 0">
-            <tr class="bg-secondary fw-bold">
-                <td class="text-right" colspan="6">Neto</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_devengado)}}</td>
+            <tr class="bg-secondary fw-bold" v-if="arrLiquidacion.length > 0">
+                <td class="text-right" colspan="7">Neto</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empleado)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_pension_empleado)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_fsp)}}</td>
@@ -87,7 +82,7 @@
                 <td class="text-right">{{formatMoney(arrNeto.neto_total_descuentos)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_total_pagado)}}</td>
             </tr>
-        </tfoot>
+        </tbody>
     </table>
 </div>
 <?php footerAdmin($data); ?>

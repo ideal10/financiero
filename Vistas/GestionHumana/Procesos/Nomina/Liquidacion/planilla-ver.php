@@ -80,9 +80,7 @@
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_esap)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
             </tr>
-        </tbody>
-        <tfoot v-if="arrLiquidacion.length > 0">
-            <tr class="bg-secondary fw-bold">
+            <tr class="bg-secondary fw-bold" v-if="arrLiquidacion.length > 0">
                 <td class="text-right" colspan="8">Neto</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_arl)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
@@ -94,7 +92,7 @@
                 <td class="text-right">{{formatMoney(arrNeto.neto_esap)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_total_pagado)}}</td>
             </tr>
-        </tfoot>
+        </tbody>
     </table>
 </div>
 <?php footerAdmin($data); ?>
