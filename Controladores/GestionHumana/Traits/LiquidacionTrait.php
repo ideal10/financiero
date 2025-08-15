@@ -439,7 +439,7 @@
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=0;
                     }else{
-                        $intValor = $det['tipo'] == "40" ? $intBaseIBC : $intValor;
+                        //$intValor = $det['tipo'] == "40" ? $intValor : $intValor;
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=$intNeto;
                     }
