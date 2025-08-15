@@ -334,7 +334,17 @@ var app = new Vue({
 					Object.entries(item).filter(([key]) => !camposAExcluir.has(key))
 				);
 			});
-
+			arrData_aux.forEach(e => {
+				if(e.valor > e.saldo){
+					e.estado = false;
+				}else{
+					e.estado = true;
+				}
+			});
+			if(arrData_aux.filter(function(e){return e.estado ===false}).length > 0){
+				Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
+				return false;
+			}
 			const payload = {
 				fecha: this.fecha,
 				vigencia: this.vigencia,
@@ -345,7 +355,6 @@ var app = new Vue({
 				itemsR: this.arrDataCopy,
 				itemsG: arrData_aux
 			};
-			
 			Swal.fire({
 				title:"¿Estás segur@ de guardar?",
 				text:"",
