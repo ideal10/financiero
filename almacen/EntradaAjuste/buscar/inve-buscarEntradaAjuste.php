@@ -78,7 +78,7 @@
                 $saldo = $this->saldoArticulo($articulo['codart']) - $articulo['cantidad_entrada'];
                 
                 if ($saldo < 0) {
-                    $arrResponse = array("status" => false, "msg" => "Esta entrada por compra no puede anularse debido a los saldos de los articulos");
+                    $arrResponse = array("status" => false, "msg" => "Esta entrada por ajuste no puede anularse debido a los saldos de los articulos");
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                     return;
                 }
@@ -99,7 +99,7 @@
             if ($requestKardex > 0 && $requestCont > 0 && $requestActoAdministrativo) {
                 $arrResponse = array("status" => true);
             } else {
-                $arrResponse = array("status" => false, "msg" => "Error en anular entrada por compra");
+                $arrResponse = array("status" => false, "msg" => "Error en anular entrada por ajuste");
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 
