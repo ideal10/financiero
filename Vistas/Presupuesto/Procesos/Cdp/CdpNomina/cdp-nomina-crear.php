@@ -74,8 +74,9 @@
                     <td class="text-right">{{formatonumero(data.saldo)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="6"> Total:</td>
-                    <td class="text-right">{{formatonumero(sumaTotal)}}</td>
+                    <td colspan="6" class="text-right fw-bold"> Total:</td>
+                    <td class="text-right fw-bold">{{formatonumero(sumaTotal)}}</td>
+                    <td class="text-right fw-bold">{{formatonumero(sumaSaldo)}}</td>
                 </tr>
             </tbody>
         </table>
