@@ -143,45 +143,27 @@ var app = new Vue({
 						fuente: curr.fuente,
 						tipoGasto: curr.tipoGasto,
 						valor: 0,
-						saldo: 0
+						saldo: curr.saldo
 					};
 					this.valorFuentes[vid] = curr.fuente;
 					vid++;
 				}
 				groupedData[key].valor += Number(curr.valor);
 			}
-			/*for (let key in groupedData) {
+			/* for (let key in groupedData) {
 				let grupo = groupedData[key];
-				grupo.saldo = await this.calcularSaldo(grupo.cuentaPresu, grupo.fuente, grupo.tipoGasto, grupo.seccionPresu, grupo.tipoPago);
-			}*/
+				grupo.saldo = await this.calcularSaldo(
+					grupo.cuentaPresu, 
+					grupo.fuente, 
+					grupo.seccionPresu, 
+					grupo.programatico,
+					grupo.proyecto,
+				);
+			} */
 			this.arrDataCopy = Object.values(groupedData);
 		},
 		
-		async calcularSaldo(cuenta, fuente, tipoGasto, seccionPresu, medioPago) {
-			var formData = new FormData();
-			var vig = document.getElementById('vigencia').value;
 		
-			// Agregamos los datos al FormData
-			formData.append("rubro", cuenta);
-			formData.append("fuente", fuente);
-			formData.append("vigencia", vig);
-			formData.append("tipo_gasto", tipoGasto);
-			formData.append("seccion_presupuestal", seccionPresu);
-			formData.append("medio_pago", medioPago);
-			formData.append("vigencia_gasto", this.selectVigenciaGasto);
-		
-			this.loading = true;
-		
-			try {
-				const response = await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData);
-				return response.data.saldoPorCuenta; // Retornamos el saldo
-			} catch (error) {
-				console.error("Error al calcular el saldo:", error);
-				return 0; // En caso de error, retornamos 0
-			} finally {
-				this.loading = false;
-			}
-		},
 
 		async optenerFuentes(tipoGasto, proyecto, programatico, cuentaPresu, fuente, seccionPresu, id = ''){
 			this.objTemporal.proyecto = proyecto;
@@ -257,8 +239,8 @@ var app = new Vue({
 				this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
 			}
 		},
-
-		selectItem(type="", item) {
+		selectItem:  async function (type="", item) {
+			const vueObject=this;
 			if (type=="vSolic") {
 				this.objSolicitud.codigo = item.solicitud;
 				this.objSolicitud.nomina = item.nomina;
@@ -266,16 +248,30 @@ var app = new Vue({
 				this.getDataSolicitud(item.nomina);
 				this.modalSolicitud = false;
 			} else if (type=="vFuente") { 
-				this.arrData = this.arrData.map(arrItem => {
-					if (arrItem.proyecto === this.objTemporal.proyecto && arrItem.programatico === this.objTemporal.programatico && arrItem.cuentaPresu === this.objTemporal.cuentaPresu && arrItem.fuente === this.objTemporal.fuente && arrItem.seccionPresu === this.objTemporal.seccionPresu) {
-						if(this.objTemporal.id == ''){
+				this.arrData = this.arrData.map(function(arrItem) {
+					if (arrItem.proyecto === vueObject.objTemporal.proyecto && arrItem.programatico === vueObject.objTemporal.programatico 
+						&& arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu && arrItem.fuente === vueObject.objTemporal.fuente 
+						&& arrItem.seccionPresu === vueObject.objTemporal.seccionPresu) {
+						if(vueObject.objTemporal.id == ''){
 							arrItem.fuente = item.codigo_fuente;
 						}else{
-							if(this.objTemporal.id == arrItem.id){
+							if(vueObject.objTemporal.id == arrItem.id){
 								arrItem.fuente = item.codigo_fuente;
-								this.valorFuentesG[arrItem.id] = item.codigo_fuente;
+								vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
 							}
 						}
+						var formData = new FormData();
+						formData.append("rubro", arrItem.cuentaPresu);
+						formData.append("fuente", arrItem.fuente);
+						formData.append("tipo_presupuesto", arrItem.programatico != "" ? 3 : 1);
+						formData.append("seccion_presupuestal", arrItem.seccionPresu);
+						formData.append("indicador", arrItem.programatico);
+						formData.append("bpin", arrItem.proyecto);
+						fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
+						.then(function(response){return response.json()})
+						.then(function(data){
+							arrItem.saldo = data.saldo;
+						});
 					}
 					return arrItem; 
 				});

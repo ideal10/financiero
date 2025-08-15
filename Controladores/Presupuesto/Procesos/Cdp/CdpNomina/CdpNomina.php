@@ -63,7 +63,26 @@
 			}
 			die();
 		}
-		
+		public function getSaldo(){
+			if($_SESSION){
+				if($_POST){
+					$saldoParametros = [
+						"cuenta"=>strClean($_POST['rubro']),
+						"fuente"=>strClean($_POST['fuente']),
+						"tipo_presupuesto"=>intval($_POST['tipo_presupuesto']),
+						"dependencia"=>strClean($_POST['seccion_presupuestal']),
+						"medio_pago"=>"CSF",
+						"vig_gasto"=>1,
+						"bpin"=>strClean($_POST['bpin']),
+						"indicador"=>strClean($_POST['indicador']),
+						"vigencia"=>date_format(date_create("now"),"Y"),
+					];
+					$saldo = saldoRubroGastoCcpet($saldoParametros);
+					echo json_encode(["saldo"=>$saldo],JSON_UNESCAPED_UNICODE);
+				}
+			}
+			die();
+		}
 		public function save() {
 			if (!empty($_SESSION)) {
 				$data = json_decode($_POST['data'], true);

@@ -4,13 +4,20 @@
 		private $vigencia;
 		private $versionGastos;
 		private $versionFuentes;
+		private $intVigenciaPago;
+		private $intVigencia;
+		private $medioPago;
 
 		function __construct(){
 			parent::__construct();
 			$this->cedula = $_SESSION["cedulausu"];
+			$this->intVigencia = date_create(date_format("now"),"Y");
 			$this->vigencia = getVigenciaUsuario($this->cedula);
 			$this->versionGastos = getVersionGastosCcpet();
 			$this->versionFuentes = getVersionFuentesCcpet();
+			$this->medioPago = "CSF";
+			$this->intVigenciaPago = 1;
+			$this->intVigencia = date_format(date_create("now"),"Y");
 		}
 
 		public function get_tiposDeMovimiento() {
@@ -112,11 +119,24 @@
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
 
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
+					$id++;
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$valor = round(($liq["stotaldev"]*$porcentaje)/100)*100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -135,7 +155,9 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
+
 							);
 							array_push($data, $dataArray);
 						}
@@ -159,7 +181,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -197,11 +220,23 @@
 					}
 					$tpago = 'S'.$salud;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$valor = round(($liq["ssaludemp"]*$porcentaje)/100)*100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -220,7 +255,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -244,7 +280,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -270,11 +307,23 @@
 					}
 					$tpago = 'P'.$pension;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$valor = round(($liq["spensionemp"]*$porcentaje)/100)*100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -293,7 +342,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -317,7 +367,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -343,10 +394,22 @@
 					}
 					$tpago = 'F'.$arl;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$valor = round(($liq["sarp"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -366,7 +429,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -390,7 +454,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -416,10 +481,22 @@
 					}
 					$tpago = 'F'.$ccf;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion']; 
 							$valor = round(($liq["scajacf"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -439,7 +516,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -463,7 +541,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -489,10 +568,22 @@
 					}
 					$tpago = 'F'.$icbf;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$valor = round(($liq["sicbf"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -512,7 +603,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -536,7 +628,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -562,10 +655,22 @@
 					}
 					$tpago = 'F'.$sena;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$valor = round(($liq["ssena"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -585,7 +690,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -609,7 +715,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -635,10 +742,22 @@
 					}
 					$tpago = 'F'.$instec;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$valor = round(($liq["sinstecnicos"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -658,7 +777,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -682,7 +802,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -708,10 +829,22 @@
 					}
 					$tpago = 'F'.$esap;
 					$id++;
+					$saldoParametros = [
+						"cuenta"=>$cuenta_presu,
+						"fuente"=>$vfuente,
+						"tipo_presupuesto"=>$vproyecto != "" ? 3 : 1,
+						"dependencia"=>$liq['seccion_presupuestal'],
+						"medio_pago"=>$this->medioPago,
+						"vig_gasto"=>$this->intVigenciaPago,
+						"bpin"=>$vproyecto,
+						"indicador"=>$vprogramatico,
+						"vigencia"=>$this->intVigencia,
+					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
 							$valor = round(($liq["sesap"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
@@ -731,7 +864,8 @@
 								"programatico" => $vprogramatico,
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto
+								"tipoGasto" => $tipoGasto,
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 							);
 							array_push($data, $dataArray);
 						}
@@ -755,7 +889,8 @@
 							"programatico" => $vprogramatico,
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
-							"tipoGasto" => $tipoGasto
+							"tipoGasto" => $tipoGasto,
+							"saldo"=>saldoRubroGastoCcpet($saldoParametros),
 						);
 						array_push($data, $dataArray);
 					}
@@ -977,7 +1112,7 @@
 					0,
 					"201",
 					$item["programatico"],
-					"CSF",
+					$this->medioPago,
 					"",
 					"1",
 					"",
