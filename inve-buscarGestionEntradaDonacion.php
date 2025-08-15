@@ -126,7 +126,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(item,index) in arrItems" :key="index" class="text-center" @dblclick="window.location.href='inve-verEntradaAjuste?id='+item.id">
+                                <tr v-for="(item,index) in arrItems" :key="index" class="text-center" @dblclick="window.location.href='inve-verEntradaDonacion?id='+item.id">
                                     <td>{{ item.codigo }}</td>
                                     <td>{{ item.fecha }}</td>
                                     <td class="text-left w-75">{{ item.nombre }}</td>
