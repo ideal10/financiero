@@ -315,10 +315,11 @@
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
             $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada){
+            $chrEstado = "S";
             if($intConsecEntrada > 0){
                 mysqli_query($this->linkbd,"UPDATE almginventario SET estado = 'R' WHERE tipomov=1 AND tiporeg='07' AND consec = $intConsecEntrada");
+                $chrEstado = "R";
             }
-            $chrEstado = "S";
             $sql = "INSERT INTO almginventario (fecha,tipomov,tiporeg,codmov,valortotal,usuario,nombre,consec,bodega1,bodega2,vigenciadoc,cc,estado)
                     VALUES('$strFecha','$intMov','$strTipoRegistro','$intIdrp','$intTotalUsado','$strUsuario','$strDescripcion','$intConsecutivo','$strBodega','$strBodega','$strVigencia','$strCentro','$chrEstado')";
             $request = mysqli_query($this->linkbd,$sql);
@@ -337,9 +338,6 @@
             return $request;
         }
         public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada){
-            if($intConsecEntrada > 0){
-                mysqli_query($this->linkbd,"UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp=51 AND numerotipo = $intConsecEntrada");
-            }
             $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
             VALUES($intConsecutivo,$intTipoComprobante,'$strFecha','$strDescripcion',$intTotalUsado,$intTotalUsado,$intTotalUsado,$intEstado)";
             $request = mysqli_query($this->linkbd,$sql);
