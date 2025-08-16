@@ -483,7 +483,7 @@ var app = new Vue({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-contrato-editar?id='+objData.id;
+                                window.location.href=base_url+'/gestion-humana/procesos/contratos/contratos-laborales/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -574,6 +574,8 @@ var app = new Vue({
             this.txtParagrafo = "";
         },
         addFormaPago:function(){
+            this.totalFormaPorcentaje = parseFloat(this.totalFormaPorcentaje);
+            this.txtFormaPorcentaje = parseFloat(this.txtFormaPorcentaje);
             const arr = this.arrFormasPago.filter(function(e){
                 return e.unidad.codigo == app.selectPagoUnidad && e.seccion.codigo == app.selectPagoSeccion
                 && e.centro.codigo == app.selectPagoCentro;

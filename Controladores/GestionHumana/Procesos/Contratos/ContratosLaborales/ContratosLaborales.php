@@ -150,7 +150,7 @@
                             $floatPension = floatval($_POST['pension']);
                             $id = 0;
                             if($intConsecutivo == 0){
-                                $request = $this->insertContrato(
+                                $request = $this->model->insertContrato(
                                     $strTercero,
                                     $intTipoContrato,
                                     $intPeriodoId,
