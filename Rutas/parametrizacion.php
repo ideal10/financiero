@@ -1,4 +1,15 @@
 <?php
+    /* NOMINA */
+    //Nivel salarial
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/buscar/", "Parametrizacion/Nomina/NivelSalarial/buscar");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/ver/", "Parametrizacion/Nomina/NivelSalarial/ver");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/crear/", "Parametrizacion/Nomina/NivelSalarial/crear");
+
+    //Horas mensuales
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/buscar/", "Parametrizacion/Nomina/HorasMensuales/buscar");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/ver/", "Parametrizacion/Nomina/HorasMensuales/ver");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/crear/", "Parametrizacion/Nomina/HorasMensuales/crear");
+
     /* ALMACEN */
 
     /* Tipo Movimiento */
