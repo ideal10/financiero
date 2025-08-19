@@ -27,6 +27,8 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
@@ -150,19 +152,9 @@
 				document.form2.target="";
 			}
 
-			function reversar()
-			{
-				var estado = document.getElementById('estado').value;
-				var anticipoFacturado = document.getElementById('anticipo_facturado').value;
-
-				if(estado == 'S' && anticipoFacturado == '0')
-				{
-					despliegamodalm('visible','4','Esta Seguro que quiere reversar?','1');   
-				}
-				else
-				{
-					despliegamodalm('visible','2','No se puede reversar ya que tiene dinero ya facturado');
-				}
+			function anular() {
+				document.form2.oculto.value = '101';
+				document.form2.submit();
 			}
 		</script>
 
@@ -188,22 +180,11 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="serv-recaudoAnticipado.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
-					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-
 					<a href="serv-recaudoAnticipadoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
+					<a onclick="anular();" class="mgbt"><img src="imagenes/anular.png" alt="Anular" title="Anular"></a>
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>	
-
                     <a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-
-					<a onClick="reversar();" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar" title="Reversar"></a>
                 </td>
 			</tr>
 		</table>
@@ -216,6 +197,45 @@
 
 		<form name="form2" method="post" action="">
 			<?php 
+				/* Anular recaudo */
+				if (isset($_POST['oculto']) == '101') {
+					$consecutivoAnticipo = $_POST['codban'];
+					
+					$sqlDataAnticipo = "SELECT fecha, anticipo_facturado, estado FROM srvrecaudo_anticipo WHERE id = $consecutivoAnticipo";
+					$rowDataAnticipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataAnticipo));
+
+					$fechaAnticipo = $rowDataAnticipo['fecha'];
+					$anticipoFacturado = $rowDataAnticipo['anticipo_facturado'];
+					$estadoAnticipo = $rowDataAnticipo['estado'];
+
+					/* Valida estado del pago S - activo || N - anulado */
+					if ($estadoAnticipo == 'S') {
+						/* Valida la fecha de bloqueo */
+						$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
+        				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+						$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
+
+						if ($fechaAnticipo >= $fechaBloqueo) {
+
+							//Valida que el valor no haya sido facturado
+							if ($anticipoFacturado == 0) {
+								$sqlAnulaAnticipo = "UPDATE srvrecaudo_anticipo SET estado = 'N' WHERE id = $consecutivoAnticipo";
+								mysqli_query($linkbd, $sqlAnulaAnticipo);
+								$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 40 AND numerotipo = $consecutivoAnticipo";
+								mysqli_query($linkbd, $sqlAnulaContabilidad);
+
+								?><script>Swal.fire("Anulado exitoso!", "", "success");</script><?php	
+							} else {
+								?><script>Swal.fire("Anticipo ya ha tenido facturaciones, no se puede anular!", "", "warning");</script><?php
+							}
+						} else {
+							?><script>Swal.fire("Fecha bloqueada, no puede anular el anticipo!", "", "warning");</script><?php
+						}
+					} else {
+						?><script>Swal.fire("Anticipo no se encuentra activo!", "", "warning");</script><?php
+					}
+				}
+
 				if(@$_POST['oculto'] == "")
 				{				
                     $_POST['codban'] = $_GET['idban'];
