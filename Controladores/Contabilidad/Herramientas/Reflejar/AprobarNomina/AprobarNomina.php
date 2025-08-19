@@ -65,35 +65,14 @@
         public function setReflejar($intId,$intModo){
             if(!$intModo){
                 $request = $this->con->selectEdit($intId);
-                if(!empty($request)){
-                    $strFecha = strClean($request['fecha']);
-                    $intMes = intval(explode("-",$strFecha)[1]);
-                    $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                    $strMes = getMeses()[$intMes];
-                    $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                    $requestComp = setComprobanteCab($request['nomina'],$request['fecha'],$concepto,0,4,1,true);
-                    if($requestComp > 0){
-                        $detalle = $this->con->selectNominaDetalle($request['nomina']);
-                        $detalle = $this->orderData($detalle,$strMes);
-                        $this->con->insertComprobanteDet($request['nomina'],$detalle);
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
-                    }
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
-                }
-            }else{
-                $request = $this->model->selectDatos();
-                if(!empty($request)){
-                    foreach ($request as $cab) {
-                        $request = $this->con->selectEdit($cab['id']);
+                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                    if(!empty($request)){
                         $strFecha = strClean($request['fecha']);
                         $intMes = intval(explode("-",$strFecha)[1]);
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
                         $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                        $requestComp = setComprobanteCab($request['nomina'],$cab['fecha'],$concepto,0,4,1,true);
+                        $requestComp = setComprobanteCab($request['nomina'],$request['fecha'],$concepto,0,4,1,true);
                         if($requestComp > 0){
                             $detalle = $this->con->selectNominaDetalle($request['nomina']);
                             $detalle = $this->orderData($detalle,$strMes);
@@ -101,11 +80,41 @@
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"La fecha para la nómina ".$request['id']." está bloqueada");
+                }
+            }else{
+                $request = $this->model->selectDatos();
+                if(!empty($request)){
+                    foreach ($request as $cab) {
+                        if(checkBlock($_SESSION['cedulausu'],$cab['fecha'])){
+                            $request = $this->con->selectEdit($cab['id']);
+                            $strFecha = strClean($request['fecha']);
+                            $intMes = intval(explode("-",$strFecha)[1]);
+                            $intMes = $intMes < 10 ? "0".$intMes : $intMes;
+                            $strMes = getMeses()[$intMes];
+                            $concepto = "CAUSACION $request[descripcion] MES $strMes";
+                            $requestComp = setComprobanteCab($request['nomina'],$cab['fecha'],$concepto,0,4,1,true);
+                            if($requestComp > 0){
+                                $detalle = $this->con->selectNominaDetalle($request['nomina']);
+                                $detalle = $this->orderData($detalle,$strMes);
+                                $this->con->insertComprobanteDet($request['nomina'],$detalle);
+                                $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina ".$cab['id'].", intente de nuevo.");
+                                break;
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"La fecha para la nómina ".$cab['id']." está bloqueada");
                             break;
                         }
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                    $arrResponse = array("status"=>false,"msg"=>"La nómina no existe.");
                 }
             }
             return $arrResponse;
