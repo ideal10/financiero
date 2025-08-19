@@ -79,10 +79,10 @@
                             $this->con->insertComprobanteDet($request['nomina'],$detalle);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
+                            $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo.");
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                        $arrResponse = array("status"=>false,"msg"=>"La nómina no existe.");
                     }
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"La fecha para la nómina ".$request['id']." está bloqueada");
