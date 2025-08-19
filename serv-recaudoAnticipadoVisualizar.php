@@ -153,8 +153,19 @@
 			}
 
 			function anular() {
-				document.form2.oculto.value = '101';
-				document.form2.submit();
+				Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+				}).then(async function(result) {
+					document.form2.oculto.value = '101';
+					document.form2.submit();	
+				});
 			}
 		</script>
 
