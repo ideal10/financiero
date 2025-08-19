@@ -1,4 +1,3 @@
-const URL ='gestion_humana/contratos/controllers/NivelSalarialController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -23,24 +22,15 @@ var app = new Vue({
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
-        }else{
-            //this.getData();
         }
     },
     methods: {
-        getData:async function(){
-            const formData = new FormData();
-            formData.append("action","get");
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
-            console.log(objData);
-        },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/NivelSalarial/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.txtConsecutivo = objData.data.id_nivel;
@@ -49,13 +39,11 @@ var app = new Vue({
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='hum-nivelSalarialEditar?id='+objData.consecutivo;
+                window.location.href=base_url+'/parametrizacion/nomina/nivel-salarial/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(){
-            const formData = new FormData();
-            formData.append("action","search");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/NivelSalarial/getSearch");
             const objData = await response.json();
             this.arrSearch = objData;
             this.arrSearchCopy = objData;
@@ -82,13 +70,13 @@ var app = new Vue({
                     formData.append("valor",app.txtValor);
                     formData.append("nombre",app.txtNombre);
                     formData.append("consecutivo",app.txtConsecutivo);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/NivelSalarial/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='hum-nivelSalarialEditar?id='+objData.id;
+                                window.location.href=base_url+'/parametrizacion/nomina/nivel-salarial/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -120,7 +108,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id_nivel);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/NivelSalarial/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         let index = app.arrSearch.findIndex(e => e.id == item.id);
@@ -145,7 +133,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='hum-nivelSalarialEditar?id='+id;
+            window.location.href=base_url+'/parametrizacion/nomina/nivel-salarial/ver/'+id;
         },
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
