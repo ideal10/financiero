@@ -166,6 +166,8 @@
 
 							$_POST['estadoPago'] = 'PAGO ANULADO';
 							$color = 'width: 100%; text-align:center; background: #f51414ff;';							
+
+							?><script>Swal.fire("Anulado exitoso!", "", "success");</script><?php	
 						} else {
 							?><script>Swal.fire("Fecha bloqueada, no puede anular el recaudo!", "", "warning");</script><?php	
 						}
