@@ -16,10 +16,10 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear/"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear"],
+                    "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                 ];
                 $data['titulo_pagina'] = "Catalogo De Cuentas";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -35,13 +35,13 @@
         public function ver($params){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                 ];
                 $data['titulo_pagina'] = "Catalogo De Cuentas";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -58,9 +58,9 @@
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear/"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar/"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportExcel()"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];

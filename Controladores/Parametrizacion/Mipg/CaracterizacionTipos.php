@@ -1,0 +1,160 @@
+<?php
+    class CaracterizacionTipos extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/buscar"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion tipos";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "para";
+                $data['js'] = "/Parametrizacion/Mipg/caracterizacion_tipos.js";
+                $this->view->getView($this,"Parametrizacion/Mipg/Caracterizacion/caracterizacion-tipos-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/ver/$params"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/buscar"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion tipos";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "para";
+                $data['consecutivo'] = $params;
+                $data['js'] = "/Parametrizacion/Mipg/caracterizacion_tipos.js";
+                $this->view->getView($this,"Parametrizacion/Mipg/Caracterizacion/caracterizacion-tipos-ver",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/tipos/buscar"],
+                    "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
+                    "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/mipg/caracterizacion/menu"],
+                ];
+                $data['titulo_pagina'] = "Caracterizacion tipos";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "para";
+                $data['js'] = "/Parametrizacion/Mipg/caracterizacion_tipos.js";
+                $this->view->getView($this,"Parametrizacion/Mipg/Caracterizacion/caracterizacion-tipos-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                $arrData = [
+                    "funciones"=>$this->model->selectFunciones()
+                ];
+                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+            }
+        }
+        public function save(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    if(empty($_POST['nombre'])){
+                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    }else{
+                        $strNombre = ucfirst(replaceChar(strClean($_POST['nombre'])));
+                        $intOrden = intval($_POST['orden']);
+                        $intFuncion = intval($_POST['funcion']);
+                        $intConsecutivo = intval($_POST['consecutivo']);
+                        $opcion="";
+                        if($intConsecutivo == 0){
+                            $opcion = 1;
+                            $request = $this->model->insertData($strNombre,$intOrden,$intFuncion);
+                        }else{
+                            $opcion = 2;
+                            $request = $this->model->updateData($intConsecutivo,$strNombre,$intOrden,$intFuncion);
+                        }
+                        if($request > 0){
+                            if($opcion == 1){
+                                insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Crear",$request);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            }else{
+                                insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Editar",$intConsecutivo);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            }
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Este tipo de requisito ya existe, pruebe con otro.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        }
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getEdit(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->model->selectEdit($intId);
+                    if(!empty($request)){
+                        $arrResponse = array("funciones"=>$this->model->selectFunciones(),"status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_caracterizacion_tipo","id"));
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_caracterizacion_tipo ","id")-1);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getSearch(){
+            if(!empty($_SESSION)){
+                $request = $this->model->selectSearch();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function changeData(){
+            if(!empty($_SESSION)){
+                if($_POST){
+                    $id = intval($_POST['id']);
+                    $estado = $_POST['estado'];
+                    $request = $this->model->updateStatus($id,$estado);
+                    if($request == 1){
+                        insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Editar estado",$id);
+                        $arrResponse = array("status"=>true);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+    }
+?>

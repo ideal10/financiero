@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+    
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -162,6 +165,13 @@
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
 						mysqli_query($linkbd,$sqlr);
+
+                        $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+
+                        $stmt = $tenant_db->prepare("UPDATE factura_predials SET deleted_at = NOW() WHERE id = ?");
+                        $stmt->bind_param("i", $_POST['var1']);
+                        $stmt->execute();
+
 					}
 					$crit1 = "";
 					$crit2 = "";

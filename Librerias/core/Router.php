@@ -11,6 +11,7 @@
             $arrRoute = $this->validRoute($route);
             $arrParams = $this->getParams($name,$this->strUrl);
             $this->arrRoutes[$name] = [
+                "name"=>$name,
                 "controller"=>$arrRoute['controller'],
                 "method"=>$arrRoute['method'],
                 "params"=>$arrParams,
@@ -29,6 +30,7 @@
                 $controller = $arrUrl['controller'];
                 $method=$arrUrl['method'];
                 $params=$arrUrl['params'];
+                $route = $arrUrl['route'];
                 $arrControllerFile = explode(".php",$controllerFile);
                 $controllerFile = count($arrControllerFile) > 1 ? $controllerFile : $controllerFile.".php";
                 if(file_exists($controllerFile)){//Validar si el directorio existe
@@ -75,17 +77,23 @@
             return implode("/",$arrName);
         }
         private function getRoute(){
-            $arrUrl = explode("/",$this->normalizeRoute($this->strUrl));
+            $strUrlNormalized = $this->normalizeRoute($this->strUrl);
+            $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
+            $arrUrl = explode("/",$strUrlNormalized);
             $strName = "";
+            $arrRouteContent = [];
             foreach ($arrUrl as $name) {
-                if(isset($this->arrRoutes[$strName])){
+                $content = $this->arrRoutes[$strName];
+                $params = !empty($content['params']) ? implode("/",explode(",",$content['params']))."/" : "";
+                $route = $content['name'].$params;
+                if($route == $strUrlNormalized){
+                    $arrRouteContent = $content;
                     break;
                 }else{
                     $strName.=$name."/";
                     $strName = str_replace(".php","",$strName);
                 }
-            }
-            $arrRouteContent = $this->arrRoutes[$strName];
+            } 
             if(empty($arrRouteContent)){
                 $arrUrl = explode("/",$this->strUrl);
                 $controllerFile = "Controladores/";
@@ -103,12 +111,21 @@
                             $params = str_replace(".php","",$params);
                         }
                         $controllerFile = $controllerFile.$controller;
-                        $arrRouteContent = array("controller"=>$controller,"method"=>$method,"params"=>$params,"file"=>$controllerFile);
+                        $routeName = strtolower(str_replace(".php","",$controller))."/".$method;
+                        $routeName.= $params!= "" ? "/".str_replace(",","/",$params):"";
+                        $url = BASE_URL."/".$routeName;
+                        $arrRouteContent = array("controller"=>$controller,"method"=>$method,"params"=>$params,"file"=>$controllerFile,"route"=>$strName,"url"=>$url);
                         break;
                     }else{
                         $controllerFile.=str_replace(".php","",$cont)."/";
                     }
                 }
+            }else{
+                $routeName = $arrRouteContent['name'];
+                $routeName.= $arrRouteContent['params']!= "" ? $arrRouteContent['params']:"";
+                $url = BASE_URL."/".$routeName;
+                $arrRouteContent['route'] = $strName;
+                $arrRouteContent['url'] = $url;
             }
             return $arrRouteContent;
         }

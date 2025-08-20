@@ -1,6 +1,7 @@
 <?php
     require '../comun.inc';
     require '../funciones.inc';
+    require '../funcionesSP.inc.php';
     header('Cache-control: private'); // Arregla IE 6
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
@@ -84,121 +85,54 @@
         $bodega = $_GET['bodega'];
         $cc = $_GET['cc'];
         $modulo = 3;
-        $listadoArticulos = array();
+        $listadoArticulos = [];
 
-        $codigosEntrada = array();
-        $codigosSalida = array();
+        $sqlArticulos = "SELECT 
+        det.codart AS cod_articulo,
+        SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) AS saldo,
+        SUM(CASE WHEN det.cantidad_entrada > 0 THEN det.valortotal ELSE 0 END) AS total_valor_entradas,
+        SUM(CASE WHEN det.cantidad_salida > 0 THEN det.valortotal ELSE 0 END) AS total_valor_salidas
+        FROM almginventario_det det
+        INNER JOIN almginventario cab ON cab.consec = det.codigo AND cab.tipomov = det.tipomov AND cab.tiporeg = det.tiporeg
+        WHERE det.bodega = 01 
+        AND det.cc = 01
+        AND cab.estado = 'S'
+        GROUP BY det.codart
+        HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
+        $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
+    
+        foreach ($rowArticulos as $key => $articulo) {
+            $datos = array();
+            $saldoValorTotal = $articulo['total_valor_entradas'] - $articulo['total_valor_salidas'];
+            $valorUnitario = $saldoValorTotal / $articulo['saldo'];
 
-        $articulosEntrada = array();
-        $articulosSalida = array();
-
-        //Tipo de comprobantes
-        
-        //Entrada
-        $sqlComprobanteEntrada = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 1";
-        $resComprobanteEntrada = mysqli_query($linkbd, $sqlComprobanteEntrada);
-        while ($rowComprobanteEntrada = mysqli_fetch_row($resComprobanteEntrada)) {
-            $codigosEntrada[] = $rowComprobanteEntrada[0];
-        }
-
-        //En grupa todos los tipos de comprobantes de entrada
-        $entrada = implode(",", $codigosEntrada);
-
-        //Busca todos los movimientos de entrada con la cantidad de articulos y su valor total
-        $sqlComprobantesEntrada = "SELECT numacti, SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp IN ($entrada) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0 AND numacti != '' GROUP BY (numacti)";
-        $resComprobantesEntrada = mysqli_query($linkbd, $sqlComprobantesEntrada);
-        while ($rowComprobantesEntrada = mysqli_fetch_row($resComprobantesEntrada)) {
-            
-            array_push($articulosEntrada, $rowComprobantesEntrada);
-        }
-
-        //Salida
-        $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
-        $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
-        while ($rowComprobanteSalida = mysqli_fetch_row($resComprobanteSalida)) {
-            $codigosSalida[] = $rowComprobanteSalida[0];
-        }
-
-        //En grupa todos los tipos de comprobantes de salida
-        $salida = implode(",", $codigosSalida);
-
-        $sqlComprobantesSalida = "SELECT numacti, SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp IN ($salida) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0 AND numacti != '' GROUP BY (numacti)";
-        $resComprobantesSalida = mysqli_query($linkbd, $sqlComprobantesSalida);
-        while ($rowComprobantesSalida = mysqli_fetch_row($resComprobantesSalida)) {
-            
-            array_push($articulosSalida, $rowComprobantesSalida);
-        }
-        
-        //Recorre el array de articulos de entrada
-        foreach ($articulosEntrada as $key => $articulo) {
-
-            $cantidadSalida = 0;
-            $valorSalida = 0;
-            $saldoArticulo = 0;
-            $codigoArticulo2 = "";
-            $codigoArticulo2 = $articulo[0];
-            $posicion = "";
-            
-            //Busca el codigo de articulo en el array de salidas en la columna codigo y obtiene su  posicion
-            $posicion = array_search($codigoArticulo2, array_column($articulosSalida, 0));
-
-            //Si encuentra la posicion va y busca en el array de salidas y toma la cantidad de articulos de salida y el valor total de esas salidas
-
-            $a = gettype($posicion);
-            //echo $codigoArticulo2 . " - " . $a . "\n"; 
-
-            if ($a != 'boolean') { 
+            $grupo = substr($articulo['cod_articulo'], 0, -5);
+            $codigo = substr($articulo['cod_articulo'], 4);
                 
-                $cantidadSalida = $articulosSalida[$posicion][1];
-                $valorSalida = $articulosSalida[$posicion][2];
-                //echo "Encontro " . $codigoArticulo2 . " - " . $posicion . "\n";
-            }   
-            else {
-                //echo "No encontro " . $codigoArticulo2 . " - " . $posicion .  "\n";
-            }
-            
-            $saldoArticulo = $articulo[1] - $cantidadSalida;
-            
-            if ($saldoArticulo > 0) {
-                
-                $datos = array();
-                $codigoarticulo = "";
-                $codigo = "";
-                $saldoValorTotal = 0;
-                $valorUnitario = 0;
-                $grupo = "";
+            $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
+            $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
 
-                $saldoValorTotal = $articulo[2] - $valorSalida;
-                $valorUnitario = $saldoValorTotal / $saldoArticulo;
+            $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
+            $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
 
-                $codigoarticulo = $articulo[0];
-                $grupo = substr($codigoarticulo, 0, -5);
-                $codigo = substr($codigoarticulo, 4);
-                
-                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+            $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
+            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
 
-                $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+            $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo[cod_articulo]'";
+            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
 
-                $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-                $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+            array_push($datos, $articulo['cod_articulo']);      //codigo articulo
+            array_push($datos, $rowArticulos[0]);               //nombre articulo
+            array_push($datos, $rowGrupoInventario[0]);         //grupo inventario
+            array_push($datos, $articulo['saldo']);             //saldo articulo
+            array_push($datos, $rowArticulosDet[0]);            //unidad
+            array_push($datos, $bodega);                        //bodega
+            array_push($datos, $cc);                            //cc
+            array_push($datos, round($valorUnitario,2));        //valor unitario
+            array_push($datos, $rowArticulos[1]);               //codunspsc
+            array_push($datos, $rowCuentaContableArticulo[0]);  //cuenta contable
 
-                $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codigoarticulo'";
-                $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
-
-                array_push($datos, $codigoarticulo);
-                array_push($datos, $rowArticulos[0]);
-                array_push($datos, $rowGrupoInventario[0]);
-                array_push($datos, $saldoArticulo);
-                array_push($datos, $rowArticulosDet[0]);
-                array_push($datos, $bodega);
-                array_push($datos, $cc);
-                array_push($datos, round($valorUnitario,2));
-                array_push($datos, $rowArticulos[1]);
-                array_push($datos, $rowCuentaContableArticulo[0]);
-                array_push($listadoArticulos, $datos);
-            }
+            array_push($listadoArticulos, $datos);
         }
 
         $out['articulos'] = $listadoArticulos;

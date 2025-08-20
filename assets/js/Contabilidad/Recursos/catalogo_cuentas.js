@@ -148,13 +148,6 @@ var app = new Vue({
             form.target="_blank";
             urlExport = base_url+"/Contabilidad/Recursos/CatalogoCuentas/excelBuscar";
             form.action=urlExport;
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
-            }
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

@@ -389,7 +389,7 @@
                                 <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , Math.round(row[17]) < 0 ? 'colorFila1' : (Math.trunc(row[13]) < Math.trunc(row[14]) ? 'colorFila1' : (Math.trunc(row[14]) < Math.trunc(row[15]) ? 'colorFila1' : (Math.trunc(row[15]) < Math.trunc(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
                                     <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
-                                    <td style="width:5%;">{{ row[0] }}</td>
+                                    <td style="width:5%;">{{ rubro(row[0]) }}</td>
                                     <td>{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[2] }}</td>
                                     <td style="width:4%;">{{ row[3] }}</td>
@@ -409,7 +409,7 @@
 
                                     <input type='hidden' name='vigencia_gasto[]' v-model="row[5]">
                                     <input type='hidden' name='sec_presupuestal[]' v-model="row[4]">
-                                    <input type='hidden' name='rubro[]' v-model="row[0]">
+                                    <input type='hidden' name='rubro[]' v-model="rubro(row[0])">
                                     <input type='hidden' name='nombreRubro[]' v-model="row[1]">
                                     <input type='hidden' name='tipo[]' v-model="row[2]">
                                     <input type='hidden' name='fuente[]' v-model="row[3]">

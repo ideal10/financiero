@@ -656,13 +656,13 @@
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
         INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
-        WHERE TB1.estado='S'  AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') $limit";
+        WHERE TB1.estado='S'  AND (TB2.razonsocial like '%$strBuscar%' || TB1.cuenta like '%$strBuscar%' || TB1.ncuentaban like '%$strBuscar%' || TB1.tercero like '%$strBuscar%') $limit";
 
         $sqlTotal = "SELECT count(*) as total
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
         INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
-        WHERE TB1.estado='S' AND (TB2.razonsocial like '$strBuscar%' || TB1.cuenta like '$strBuscar%' || TB1.ncuentaban like '$strBuscar%' || TB1.tercero like '$strBuscar%') ";
+        WHERE TB1.estado='S' AND (TB2.razonsocial like '%$strBuscar%' || TB1.cuenta like '%$strBuscar%' || TB1.ncuentaban like '%$strBuscar%' || TB1.tercero like '%$strBuscar%') ";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];

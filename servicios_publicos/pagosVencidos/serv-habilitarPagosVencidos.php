@@ -36,7 +36,7 @@
 
         $totalFacturasPendientes = $rowEstadoPendiente["total"];
 
-        if ($totalFacturasPendientes == 1) {
+        if ($totalFacturasPendientes <= 1) {
             if ($rowCorteDet["estado_pago"] == 'V') {
                 if ($cantPago == 0) {
     

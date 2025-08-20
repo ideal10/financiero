@@ -436,7 +436,7 @@
 	   
 	   				<table class="inicio" align="center" >
 						<tr>
-							<td colspan="8" class="titulos">Pago Terceros VIGENCIAS ANTERIORES- Otros Pagos</td>
+							<td colspan="8" class="titulos">Egreso no presupuestal</td>
 							<td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 						</tr>
 						<tr> 

@@ -70,9 +70,20 @@ $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment();
 $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
+$objPHPExcel->getActiveSheet()->mergeCells('A5:J5');
+$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A5', $_POST['cuenta'].' - '.$_POST['ncuenta']);
+$objFont=$objPHPExcel->getActiveSheet()->getStyle('A5')->getFont();
+$objFont->setName('Arial');
+$objFont->setSize(12);
+$objFont->setBold(true);
+$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A5')->getAlignment();
+/* $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); */
+$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+
 
 $objPHPExcel-> getActiveSheet ()
--> getStyle ("A1:F4")
+-> getStyle ("A1:F5")
 -> getFill ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
@@ -84,6 +95,13 @@ $objPHPExcel-> getActiveSheet ()
 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 -> getStartColor ()
 -> setRGB ('4D93D9');
+
+$objPHPExcel-> getActiveSheet ()
+-> getStyle ("A6:J6")
+-> getFill ()
+-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+-> getStartColor ()
+-> setRGB ('53A1CA');
 
 $borders = array(
     'borders' => array(
@@ -120,22 +138,22 @@ $bordersTitle = array(
 );
 
 
-$objPHPExcel->getActiveSheet()->getStyle('A5:J5')->applyFromArray($bordersTitle);
+$objPHPExcel->getActiveSheet()->getStyle('A6:J6')->applyFromArray($bordersTitle);
 
 $objPHPExcel->setActiveSheetIndex(0)
-->setCellValue('A5', 'FECHA')
-->setCellValue('B5', 'TIPO COMP')
-->setCellValue('C5', 'NO COMP')
-->setCellValue('D5', 'CC')
-->setCellValue('E5', 'TERCERO')
-->setCellValue('F5', 'DETALLE')
-->setCellValue('G5', 'SALDO ANT.')
-->setCellValue('H5', 'DEBITO')
-->setCellValue('I5', 'CREDITO')
-->setCellValue('J5', 'NUEVO SALDO')
+->setCellValue('A6', 'FECHA')
+->setCellValue('B6', 'TIPO COMP')
+->setCellValue('C6', 'NO COMP')
+->setCellValue('D6', 'CC')
+->setCellValue('E6', 'TERCERO')
+->setCellValue('F6', 'DETALLE')
+->setCellValue('G6', 'SALDO ANT.')
+->setCellValue('H6', 'DEBITO')
+->setCellValue('I6', 'CREDITO')
+->setCellValue('J6', 'NUEVO SALDO')
 ;
 
-$i = 5;
+$i = 6;
 
 $count = count($_POST['fechas']);
 for ($x = 0; $x <= $count; $x++) {
@@ -160,8 +178,8 @@ for ($x = 0; $x <= $count; $x++) {
 
         // Aplica bordes a las celdas
         $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle('A5:J' . $i)->getFont()->setSize(10);
-        $objPHPExcel->getActiveSheet()->getStyle('G6:J' . $i)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+        $objPHPExcel->getActiveSheet()->getStyle('A6:J' . $i)->getFont()->setSize(10);
+        $objPHPExcel->getActiveSheet()->getStyle('G7:J' . $i)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
         $objPHPExcel->getActiveSheet()->getStyle('A1:J' . $i )->applyFromArray([
             'borders' => [
                 'left' => [
@@ -176,7 +194,7 @@ for ($x = 0; $x <= $count; $x++) {
         ]);
     }
 
-    $objPHPExcel->getActiveSheet()->getStyle('A5:J' . $i)->applyFromArray([
+    $objPHPExcel->getActiveSheet()->getStyle('A6:J' . $i)->applyFromArray([
         'font' => [
             'name' => 'Arial',
             'size' => 9,

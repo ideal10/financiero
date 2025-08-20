@@ -108,7 +108,7 @@
                 FROM almginventario_det AS det 
                 JOIN almginventario AS cab
                 ON det.codigo = cab.consec AND CONCAT(det.tipomov, det.tiporeg) = CONCAT(cab.tipomov, cab.tiporeg)
-                WHERE det.bodega = '$bodega_id' AND det.codart = $articulo[cod_articulo] $filtroFechas
+                WHERE det.bodega = '$bodega_id' AND det.codart = $articulo[cod_articulo] AND cab.estado != 'N' $filtroFechas
                 ORDER BY cab.codigo ASC";
                 $row_movimientos = $this->select_all($sql_movimientos);
 
@@ -131,13 +131,32 @@
                             break;
 
                         case '203':
-                            $nombre_movimiento = "Salida por traslado";
+                            $nombre_movimiento = "Salida por devolutivos";
                             break;
                         
                         case '206':
-                            $nombre_movimiento = "Salida directa";
+                            $nombre_movimiento = "Salida gasto";
                             break;
                         
+                        case '301':
+                            $nombre_movimiento = "Reversión entrada por compra";
+                            break;
+                    
+                        case '304':
+                            $nombre_movimiento = "Reversión entrada por ajuste";
+                            break;
+
+                        case '307':
+                            $nombre_movimiento = "Reversión entrada por donación";
+                            break;
+
+                        case '403':
+                            $nombre_movimiento = "Reversión salida por devolutivos";
+                            break;
+
+                        case '406':
+                            $nombre_movimiento = "Reversión salida por gasto";
+                            break;
                         default:
                             $nombre_movimiento = "N/A";
                             break;

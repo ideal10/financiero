@@ -307,7 +307,7 @@
 						    {
                                 case 'S':	$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Pago Realizado' style='width:20px;'/>";
                                             break;
-                                case 'N':	$imgsem="<img src='imagenes/sema_amarilloOFF.jpg' title='Factura reversada' style='width:20px;'/>";
+                                case 'N':	$imgsem="<img src='imagenes/sema_rojoON.jpg' title='Factura reversada' style='width:20px;'/>";
                                             break;
                                 default:	$imgsem="";
 						    }

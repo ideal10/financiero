@@ -11,7 +11,15 @@
         }
 
         public function getRecaudos($fecha) {
-            $sql = "SELECT codigo_recaudo AS consecutivo, valor_pago, medio_pago, numero_cuenta, cod_usuario FROM srv_recaudo_factura WHERE fecha_recaudo = '$fecha'";
+            $sql = "SELECT 
+                codigo_recaudo AS consecutivo, 
+                valor_pago, 
+                medio_pago, 
+                numero_cuenta, 
+                cod_usuario,
+                numero_factura
+                FROM srv_recaudo_factura 
+                WHERE fecha_recaudo = '$fecha'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {
@@ -23,7 +31,14 @@
         }
 
         public function getAcuerdos($fecha) {
-            $sql = "SELECT codigo_acuerdo AS consecutivo, valor_abonado AS valor_pago, medio_pago, numero_cuenta, cod_usuario FROM srv_acuerdo_cab WHERE fecha_acuerdo = '$fecha'";
+            $sql = "SELECT codigo_acuerdo AS consecutivo, 
+                valor_abonado AS valor_pago, 
+                medio_pago, 
+                numero_cuenta, 
+                cod_usuario,
+                codigo_factura AS numero_factura
+                FROM srv_acuerdo_cab 
+                WHERE fecha_acuerdo = '$fecha'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {

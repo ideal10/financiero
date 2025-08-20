@@ -153,7 +153,6 @@
             $this->intValorTotal = $intValorTotal;
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
             $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
-            //dep($arrDet);exit;
             //Guardo egreso
             $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago,medio_pago,estado)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -398,7 +397,10 @@
                     $det['nombre_arl'] = getNombreTercero($det['tercero_arl']);
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
-                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $det['descuentos'] = [];
+                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                        $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    }
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;

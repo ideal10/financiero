@@ -40,6 +40,8 @@
 					case "6":	if (document.form2.cuentarecpre.value!=""){document.form2.bcc.value='6';}break;
 					case "7":	if (document.form2.cuentaemibom.value!=""){document.form2.bcc.value='7';}break;
 					case "8":	if (document.form2.cuentarecbom.value!=""){document.form2.bcc.value='8';}break;
+                    case "9":	if (document.form2.cuentaemiprerural.value!=""){document.form2.bcc.value='9';}break;
+                    case "10":	if (document.form2.cuentarecprerural.value!=""){document.form2.bcc.value='10';}break;
 				}
 				document.form2.submit();
 			}
@@ -61,6 +63,8 @@
 						case "6":	var direcventana="cuentasgral-ventana01.php?vigencia="+opsession+"&objeto=cuentarecpre&nobjeto=ncuentarecpre";break;
 						case "7":	var direcventana="cuentasgral-ventana01.php?vigencia="+opsession+"&objeto=cuentaemibom&nobjeto=ncuentaemibom";break;
 						case "8":	var direcventana="cuentasgral-ventana01.php?vigencia="+opsession+"&objeto=cuentarecbom&nobjeto=ncuentarecbom";break;
+                        case "9":	var direcventana="cuentasgral-ventana01.php?vigencia="+opsession+"&objeto=cuentaemiprerural&nobjeto=ncuentaemiprerural";break;
+                        case "10":	var direcventana="cuentasgral-ventana01.php?vigencia="+opsession+"&objeto=cuentarecprerural&nobjeto=ncuentarecprerural";break;
 					}
 					document.getElementById('ventana2').src=direcventana;
 				}
@@ -96,6 +100,12 @@
 									break;
 						case "8":	document.form2.cuentarecbom.focus();
 									document.form2.cuentarecbom.select();
+									break;
+                        case "9":	document.form2.cuentaemiprerural.focus();
+									document.form2.cuentaemiprerural.select();
+									break;
+                        case "10":	document.form2.cuentarecprerural.focus();
+									document.form2.cuentarecprerural.select();
 									break;
 					}
 					document.getElementById('valfocus').value='0';
@@ -204,12 +214,27 @@
 	 				$_POST['cuentaemipre']=$row[0];
 	 				$_POST['ncuentaemipre']=buscacuenta($_POST['cuentaemipre']);
 				}//**** resultado
+                //**** resultado
+				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL'";
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($res)) 
+				{
+	 				$_POST['cuentaemiprerural']=$row[0];
+	 				$_POST['ncuentaemiprerural']=buscacuenta($_POST['cuentaemiprerural']);
+				}//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
 				$res=mysqli_query($linkbd, $sqlr);
 				while ($row = mysqli_fetch_row($res)) 
 				{
 	 				$_POST['cuentarecpre']=$row[0];
 	 				$_POST['ncuentarecpre']=buscacuenta($_POST['cuentarecpre']);
+				}//**** resultado
+                $sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL'";
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
+				{
+	 				$_POST['cuentarecprerural']=$row[0];
+	 				$_POST['ncuentarecprerural']=buscacuenta($_POST['cuentarecprerural']);
 				}//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
 				$res=mysqli_query($linkbd, $sqlr);
@@ -260,13 +285,21 @@
       		<table class="inicio">  
      			<tr><td class="titulos" colspan="4">:: Par&aacute;metros de Cierre de Predial</td></tr>
            		<tr>
-        			<td  class="saludo1" style="width:13%;">:: Cuenta Emisora Predial:</td><!--5-->
+        			<td  class="saludo1" style="width:13%;">:: Cuenta Emisora Predial urbano:</td><!--5-->
         			<td><input id="cuentaemipre" name="cuentaemipre" type="text" value="<?php echo $_POST['cuentaemipre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'5');"  onClick="document.getElementById('cuentaemipre').select();"><a href="#" onClick="despliegamodal2('visible','5');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemipre"  name="ncuentaemipre" type="text" value="<?php echo $_POST['ncuentaemipre']?>" size="80" readonly></td>
         		</tr>           
            		<tr>
-        			<td  class="saludo1">:: Cuenta Receptora Predial:</td><!--6-->
+        			<td  class="saludo1">:: Cuenta Receptora Predial urbano:</td><!--6-->
         			<td><input id="cuentarecpre" name="cuentarecpre" type="text" value="<?php echo $_POST['cuentarecpre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'6');"  onClick="document.getElementById('cuentarecpre').select();"><a href="#" onClick="despliegamodal2('visible','6');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecpre"  name="ncuentarecpre" type="text" value="<?php echo $_POST['ncuentarecpre']?>" size="80" readonly></td>
-        		</tr>   
+        		</tr>
+                <tr>
+        			<td  class="saludo1" style="width:13%;">:: Cuenta Emisora Predial rural:</td><!--9-->
+        			<td><input id="cuentaemiprerural" name="cuentaemiprerural" type="text" value="<?php echo $_POST['cuentaemiprerural']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'9');"  onClick="document.getElementById('cuentaemiprerural').select();"><a href="#" onClick="despliegamodal2('visible','9');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemiprerural"  name="ncuentaemiprerural" type="text" value="<?php echo $_POST['ncuentaemiprerural']?>" size="80" readonly></td>
+        		</tr>           
+           		<tr>
+        			<td  class="saludo1">:: Cuenta Receptora Predial rural:</td><!--10-->
+        			<td><input id="cuentarecprerural" name="cuentarecprerural" type="text" value="<?php echo $_POST['cuentarecprerural']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'10');"  onClick="document.getElementById('cuentarecprerural').select();"><a href="#" onClick="despliegamodal2('visible','10');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecprerural"  name="ncuentarecprerural" type="text" value="<?php echo $_POST['ncuentarecprerural']?>" size="80" readonly></td>
+        		</tr>  
             	<tr>
         			<td  class="saludo1">:: Cuenta Emisora Bomberil:</td><!--7-->
         			<td><input id="cuentaemibom" name="cuentaemibom" type="text" value="<?php echo $_POST['cuentaemibom']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'7');"  onClick="document.getElementById('cuentaemibom').select();"><a href="#" onClick="despliegamodal2('visible','7');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemibom"  name="ncuentaemibom" type="text" value="<?php echo $_POST['ncuentaemibom']?>" size="80" readonly></td>
@@ -425,6 +458,42 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
+                    case "9":	$nresul=buscacuenta($_POST['cuentaemiprerural']);
+								if($nresul!='')
+								{
+									echo "
+									<script>
+										document.getElementById('bcc').value='';
+										document.getElementById('ncuentaemiprerural').value='$nresul'; 
+									</script>";
+								}
+								else
+								{
+									echo "
+									<script>
+										document.getElementById('ncuentaemiprerural').value='';
+										document.getElementById('valfocus').value='9';
+										despliegamodalm('visible','2','Cuenta Incorrecta');
+									</script>";
+								}break;
+                    case "10":	$nresul=buscacuenta($_POST['cuentarecprerural']);
+								if($nresul!='')
+								{
+									echo "
+									<script>
+										document.getElementById('bcc').value='';
+										document.getElementById('ncuentarecprerural').value='$nresul'; 
+									</script>";
+								}
+								else
+								{
+									echo "
+									<script>
+										document.getElementById('ncuentarecprerural').value='';
+										document.getElementById('valfocus').value='10';
+										despliegamodalm('visible','2','Cuenta Incorrecta');
+									</script>";
+								}break;
 				}
 				if($_POST['oculto']=="2")
 				{	
@@ -476,6 +545,16 @@
 						{$mencarga=$mencarga."-Cuenta Emisora Predial.--";}
 					}
 					else {$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysqli_error($linkbd)."--";}
+                    //****EMISORA PREDIAL RURAL
+					$sqlr="delete from dominios  where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL' ";
+					if(mysqli_query($linkbd, $sqlr))
+					{
+						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentaemiprerural]','','$_POST[ncuentaemiprerural]','CUENTA_EMISORA_PREDIAL_RURAL','','Cuenta EMISORA PREDIAL RURAL') ";
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysqli_error($linkbd)."--";}
+						else
+						{$mencarga=$mencarga."-Cuenta Emisora Predial Rural.--";}
+					}
+					else {$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysqli_error($linkbd)."--";}
 					//****RECEPTORA PREDIAL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_RECEPTORA_PREDIAL' ";
 					if(mysqli_query($linkbd, $sqlr))
@@ -485,6 +564,15 @@
 						else {$mencarga=$mencarga."-Cuenta Receptora Predial.--";}
 					}
 					else {$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysqli_error($linkbd)."--";}
+                    //****RECEPTORA PREDIAL RURAL
+					$sqlr="delete from dominios  where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL' ";
+					if(mysqli_query($linkbd, $sqlr))
+					{
+						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentarecprerural]','','$_POST[ncuentarecprerural]','CUENTA_RECEPTORA_PREDIAL_RURAL','','Cuenta RECEPTORA PREDIAL RURAL') ";
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysqli_error($linkbd)."--";}
+						else {$mencarga=$mencarga."-Cuenta Receptora Predial Rural.--";}
+					}
+					else {$menerrores=$menerrores."-Cuenta Receptora Predial Rural Error: ".mysqli_error($linkbd)."--";}
 					//**** EMISORA BOMBERIL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_EMISORA_BOMBERIL' ";
 					if(mysqli_query($linkbd, $sqlr))

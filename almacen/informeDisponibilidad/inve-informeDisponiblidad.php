@@ -93,7 +93,11 @@
         $entrada = implode(",", $codigosEntrada);
 
         //Busca todos los movimientos de entrada con la cantidad de articulos y su valor total
-        $sqlComprobantesEntrada = "SELECT numacti, SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp IN ($entrada) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0 AND numacti != '' $filtroGrupo GROUP BY (numacti)";
+        $sqlComprobantesEntrada = "SELECT det.numacti, SUM(det.cantarticulo), SUM(det.valdebito) 
+        FROM comprobante_det AS det
+        JOIN comprobante_cab AS cab ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
+        WHERE det.tipo_comp IN ($entrada) AND det.centrocosto = '$cc' AND det.bodega_ubicacion = '$bodega' AND det.valdebito != 0 AND det.numacti != '' AND cab.estado = '1'
+        GROUP BY (det.numacti)";
         $resComprobantesEntrada = mysqli_query($linkbd, $sqlComprobantesEntrada);
         while ($rowComprobantesEntrada = mysqli_fetch_row($resComprobantesEntrada)) {
             
@@ -110,7 +114,11 @@
         //En grupa todos los tipos de comprobantes de salida
         $salida = implode(",", $codigosSalida);
 
-        $sqlComprobantesSalida = "SELECT numacti, SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp IN ($salida) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0 AND numacti != '' $filtroGrupo GROUP BY (numacti)";
+        $sqlComprobantesSalida = "SELECT det.numacti, SUM(det.cantarticulo), SUM(det.valcredito) 
+        FROM comprobante_det AS det
+        JOIN comprobante_cab AS cab
+        WHERE det.tipo_comp IN ($salida) AND det.centrocosto = '$cc' AND det.bodega_ubicacion = '$bodega' AND det.valcredito != 0 AND det.numacti != '' AND cab.estado = '1'
+        GROUP BY (det.numacti)";
         $resComprobantesSalida = mysqli_query($linkbd, $sqlComprobantesSalida);
         while ($rowComprobantesSalida = mysqli_fetch_row($resComprobantesSalida)) {
             

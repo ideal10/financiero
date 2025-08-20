@@ -855,8 +855,8 @@
 		while($row=mysqli_fetch_row($res))
 		{
 			$ncuentas=substr($row[0],0,1).".".substr($row[0],1,1).".".substr($row[0],2,2).".".substr($row[0],4,2);
-			fputs($Descriptor1,"D;".$ncuentas.";1;".$row[1].";".round($row[2],0)."\r\n");
-			fputs($Descriptor2,"D\t".$ncuentas."\t".'1'."\t".$row[1]."\t".round($row[2],0)."\r\n");
+			fputs($Descriptor1,"D;".$ncuentas.";".$row[1].";".round($row[2],0)."\r\n");
+			fputs($Descriptor2,"D\t".$ncuentas."\t".$row[1]."\t".round($row[2],0)."\r\n");
 
 		}
 		?>

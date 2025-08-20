@@ -413,8 +413,10 @@
 						$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado, codigo_ruta) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S', '$_POST[cod_ruta]') ";	
 
 						$_POST['codban'] = selconsecutivo('srvclientes','id');
+						$clienteId = $_POST['codban'];
+						$servicioId = $_POST['id_estrato'];
 
-						$sql_servicio = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_estrato, fecha_activacion, tarifa_medidor, cargo_fijo, consumo, aforo, estado, estado_medidor) VALUES ('$_POST[id_tercero]', 1, '$_POST[id_estrato]', '$fecha', 'N', 'S', 'S', 'S', 'S', 1)";
+						$sql_servicio = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_estrato, tarifa_medidor, cargo_fijo, consumo, aforo, estado, estado_medidor) VALUES ($clienteId, 1, $servicioId, 'N', 'S', 'S', 'S', 'S', '3')";
 						mysqli_query($linkbd, $sql_servicio);
 
 						$sqlr1 = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('".$_POST['codban']."','".$_POST['direccion']."')";

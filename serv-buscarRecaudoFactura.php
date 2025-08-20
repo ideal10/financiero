@@ -175,7 +175,8 @@
                                         <th class="titulosnew00" style="width: 10%;">Número de factura</th>  
                                         <th class="titulosnew00" style="width: 10%;">Fecha de Recaudo</th>      
                                         <th class="titulosnew00" style="width: 10%;">Descuento</th>    
-                                        <th class="titulosnew00" style="width: 10%;">Medio de pago</th>    
+                                        <th class="titulosnew00" style="width: 10%;">Medio de pago</th>   
+                                        <th class="titulosnew00" style="width: 10%;">Cuenta bancaria</th>    
                                         <th class="titulosnew00" style="width: 10%;">Valor pago</th>    
                                         <th class="titulosnew00" style="width: 10%;">Realiza</th>   
                                         <th class="titulosnew00" style="width: 5%;">Estado</th>   
@@ -199,6 +200,7 @@
                                         <td style="text-align:center">{{data.fecha_recaudo}}</td>
                                         <td style="text-align:center">{{data.descuento}}%</td>
                                         <td style="text-align:center">{{data.medio_pago}}</td>
+                                        <td style="text-align:center">{{data.cuenta_bancaria}}</td>
                                         <td style="text-align:right">{{formatNumero(data.valor_pago)}}</td>
                                         <td style="text-align:center; text-transform:uppercase">{{data.realiza}}</td>
                                         <td style="text-align:center;">

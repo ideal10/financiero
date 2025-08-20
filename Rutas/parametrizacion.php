@@ -1,4 +1,36 @@
 <?php
+    /* MIPG */
+    //Caracterización de cargos
+    $router->setRoute("parametrizacion/mipg/caracterizacion/menu/", "Parametrizacion/Mipg/CaracterizacionMenu/menu");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/buscar/", "Parametrizacion/Mipg/CaracterizacionFunciones/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/ver/", "Parametrizacion/Mipg/CaracterizacionFunciones/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/crear/", "Parametrizacion/Mipg/CaracterizacionFunciones/crear");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/buscar/", "Parametrizacion/Mipg/CaracterizacionRequisitos/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/ver/", "Parametrizacion/Mipg/CaracterizacionRequisitos/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/crear/", "Parametrizacion/Mipg/CaracterizacionRequisitos/crear");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/buscar/", "Parametrizacion/Mipg/CaracterizacionTipos/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/ver/", "Parametrizacion/Mipg/CaracterizacionTipos/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/crear/", "Parametrizacion/Mipg/CaracterizacionTipos/crear");
+
+    /* NOMINA */
+    //Periodos
+    $router->setRoute("parametrizacion/nomina/periodos/buscar/", "Parametrizacion/Nomina/Periodos/buscar");
+    $router->setRoute("parametrizacion/nomina/periodos/ver/", "Parametrizacion/Nomina/Periodos/ver");
+    $router->setRoute("parametrizacion/nomina/periodos/crear/", "Parametrizacion/Nomina/Periodos/crear");
+
+    //Nivel salarial
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/buscar/", "Parametrizacion/Nomina/NivelSalarial/buscar");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/ver/", "Parametrizacion/Nomina/NivelSalarial/ver");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/crear/", "Parametrizacion/Nomina/NivelSalarial/crear");
+
+    //Horas mensuales
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/buscar/", "Parametrizacion/Nomina/HorasMensuales/buscar");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/ver/", "Parametrizacion/Nomina/HorasMensuales/ver");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/crear/", "Parametrizacion/Nomina/HorasMensuales/crear");
+
     /* ALMACEN */
 
     /* Tipo Movimiento */

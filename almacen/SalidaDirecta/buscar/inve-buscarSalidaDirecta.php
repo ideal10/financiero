@@ -1,0 +1,100 @@
+<?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+    session_start();
+
+    $out = array('error' => false);
+
+    class buscarEntradaCompra extends Mysql {
+        public function searchData() {
+            $limitePagina = $_POST["limite_pagina"];
+            $paginaActual = $_POST["pagina_actual"];
+            $txtSearch = $_POST["txt_search"];
+            $fechaIni = $_POST["fecha_ini"];
+            $fechaFin = $_POST["fecha_fin"];
+            $searchCampo = $searchFecha = "";
+            
+            $inicio = ($paginaActual - 1) * $limitePagina;
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($txtSearch != "") {
+                $searchCampo = " AND (consec LIKE '%$txtSearch%' OR nombre LIKE '%$txtSearch%')";
+            }
+
+            if ($fechaIni != "" && $fechaFin != "") {
+                $searchFecha = " AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+            }
+
+            $sql = "SELECT codigo AS id,
+            consec AS codigo, 
+            fecha,
+            nombre,
+            valortotal,
+            estado
+            FROM almginventario
+            WHERE tipomov = 2 AND tiporeg = 06
+            $searchCampo $searchFecha
+            ORDER BY consec DESC $limit";
+            $row = $this->select_all($sql);
+
+            $sql_total = "SELECT 
+            COUNT(*) AS total_row
+            FROM almginventario
+            WHERE tipomov = 2 AND tiporeg = 06
+            $searchCampo $searchFecha
+            ORDER BY consec DESC";
+            $row_total = $this->select($sql_total);
+            $totalRegistros = $row_total['total_row'];
+
+            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+
+            $arrResponse = array(
+                "data" => $row,
+                "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas,
+                "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
+            );
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+
+        public function anularEntradaCompra() {
+            $codigo = $_POST['codigo'];
+
+            $sqlAnulaKardex = "UPDATE almginventario SET estado = ? WHERE tipomov = 2 AND tiporeg = 06 AND consec = $codigo";
+            $requestKardex = $this->update($sqlAnulaKardex, ['N']);
+            $sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 65 AND numerotipo = $codigo";
+            $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
+
+            if ($requestKardex > 0 && $requestCont > 0) {
+                $arrResponse = array("status" => true);
+            } else {
+                $arrResponse = array("status" => false, "msg" => "Error en anular salida de consumo");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+
+        }
+    }
+
+    if($_POST){
+        $obj = new buscarEntradaCompra();
+        if($_POST['action'] == "searchData"){
+            $obj->searchData();
+        } else if ($_POST['action'] == 'anulaEntrada') {
+            $obj->anularEntradaCompra();
+        }
+    }
+
+    header("Content-type: application/json");
+    die();

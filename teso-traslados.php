@@ -34,9 +34,36 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					switch(_num){
 						case '1':	document.getElementById('ventana2').src = "trasladosSSFactivos-ventana01.php";break;
-						case '2':	let direcc =  "trasladosCuentasBancos-ventana01.php?tt=" + tt + "&ncuenta=" + ncuenta + "&cc1=" + cc1 + "&cc2=" + cc2 + "&cuenta1=" + cuenta1 + "&conex=" + conex;
+						case '2':	
+                            let cc = document.form2.cc.value;
+                            let cc2 = document.form2.cc2.value;
+                            if(ncuenta == 1 && cc == ''){
+                                document.getElementById("bgventanamodal2").style.visibility = "hidden";
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: 'Debe seleccionar un centro de costo origen',
+                                    confirmButtonText: 'Continuar',
+                                    confirmButtonColor: '#FF121A',
+                                    timer: 5000
+                                });
+                                return;
+                            }
+                            if(ncuenta == 2 && cc2 == ''){
+                                document.getElementById("bgventanamodal2").style.visibility = "hidden";
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error!',
+                                    text: 'Debe seleccionar un centro de costo destino',
+                                    confirmButtonText: 'Continuar',
+                                    confirmButtonColor: '#FF121A',
+                                    timer: 5000
+                                });
+                                return;
+                            }
+                            let direcc =  "trasladosCuentasBancos-ventana01.php?tt=" + tt + "&ncuenta=" + ncuenta + "&cc1=" + cc1 + "&cc2=" + cc2 + "&cuenta1=" + cuenta1 + "&conex=" + conex;
 									document.getElementById('ventana2').src = direcc;
-									break;
+						break;
 					}
 				}
 			}
