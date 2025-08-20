@@ -4,11 +4,15 @@
     error_reporting(E_ERROR);
     $con = new Mysql();     
     $tipoComprobante = $data['data']['tipo_comprobante'];
+    $fecha = $data['data']['fecha'];
+    $arrFecha = explode("-",$fecha);
+    $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
+    $consecutivo = $data['data']['consecutivo'];
     $sqlTipoComprobante = "SELECT nombre FROM tipo_comprobante WHERE codigo = $tipoComprobante";
     $rowTipoComprobante = $con->select($sqlTipoComprobante);    
     $strFileName = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
-    $strTitulo = $data['titulo_pagina'] . " - " . $rowTipoComprobante['nombre'];
+    $strTitulo = $data['titulo_pagina'] . " - " . $rowTipoComprobante['nombre'] . " - " . $consecutivo . " - " . $strFecha;
     $items = json_decode($data['data']['items'], true);
 
     $objPHPExcel = new PHPExcel();

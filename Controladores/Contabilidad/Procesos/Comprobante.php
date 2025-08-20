@@ -101,6 +101,8 @@ class Comprobante extends Controllers{
             $data['nombre_archivo'] ="comprobante_contable_".$_POST['consecutivo'];
             $data['data'] = [
                 "tipo_comprobante" => $_POST['tipo_comprobante'],
+                "consecutivo" => $_POST['consecutivo'],
+                "fecha" => $_POST['fecha'],
                 "items" => $_POST['items']
             ];
             
