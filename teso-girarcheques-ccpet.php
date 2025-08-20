@@ -1108,8 +1108,8 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 
                     if ($valorProcentaje <= 100) {
                         if ($rowdes[1] == 1) {
-                            $valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 0);
-                            
+                            //$valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 0);
+                            $valordes = round(($valor / $_POST['valororden']) * $rowRete[1], 2);
                         } else {
                             $valordes = round(($valor / $_POST['valororden']) * (($rowdes[0] / 100) * $rowRete[1]), 0);
                         }
@@ -1235,13 +1235,13 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                             if ($rowdes['iva'] > 0 && $rowdes['terceros'] == 1) {
                                                 $val1 = $_POST['dvalores'][$j];
                                                 $val3 = $gddesvalores[$x];
-                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 0);
+                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
                                                 //echo "$val1 ---> ".$_POST['valor']." ---> $val2 ------> $val3";
                                                 //$valordes = round(($val2/100)*$val3,0);
                                             } else {
                                                 $val1 = $_POST['dvalores'][$j];
                                                 $val3 = $gddesvalores[$x];
-                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 0);
+                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
                                                 //echo "$val1 ---> ".$_POST['valor']." ---> $val2 ------> $val3";
                                                 //$valordes = round(($val2/100)*$val3,0);
                                             }
@@ -1275,7 +1275,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                 $row1 = mysqli_fetch_assoc($rst);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "',''," . $valordes . ",0,'1' ,'" . $vigegreso . "')";
+                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "',''," . round($valordes, 2) . ",0,'1' ,'" . $vigegreso . "')";
                                                     mysqli_query($linkbd, $sqlr);
                                                 }
 
@@ -1292,7 +1292,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                 $row1 = mysqli_fetch_assoc($rst);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . $valordes . ",'1' ,'" . $vigegreso . "')";
+                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
                                                     mysqli_query($linkbd, $sqlr);
 
                                                     //$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('6 $ideg','".$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]]."','$_POST[tercero]','$_POST[cc]','Descuento ".$gdndescuentos[$x]."','','".$valordes."','0','1', '".$vigegreso."')";
@@ -1312,7 +1312,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                 $row1 = mysqli_fetch_assoc($rst);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . $valordes . ",'1' ,'" . $vigegreso . "')";
+                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
                                                     mysqli_query($linkbd, $sqlr);
                                                 }
 
@@ -1341,7 +1341,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                             //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 
                                             if ($row1['cuenta'] != '' && $valordes > 0) {
-                                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . $valordes . ",'1' ,'" . $vigegreso . "')";
+                                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
                                                 //	echo $sqlr."<br>";
                                                 mysqli_query($linkbd, $sqlr);
 
@@ -1371,10 +1371,10 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                 $row1 = mysqli_fetch_assoc($rst);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "',''," . $valordes . ",0,'1' ,'" . $vigegreso . "')";
+                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "',''," . round($valordes, 2) . ",0,'1' ,'" . $vigegreso . "')";
                                                     mysqli_query($linkbd, $sqlr);
                                                     if ($valorProcentaje <= 100) {
-                                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . $valordes . ",'1' ,'" . $vigegreso . "')";
+                                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $gdndescuentos[$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
                                                         mysqli_query($linkbd, $sqlr);
                                                     }
                                                 }
@@ -1475,7 +1475,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 
                                 } else {
                                     if ($totdes > 0) {
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . $totdes . ",'1' ,'" . $_POST['vigenciaop'] . "')";
+                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . round($totdes, 2) . ",'1' ,'" . $_POST['vigenciaop'] . "')";
                                         //echo "5 $sqlr </br>";
                                         mysqli_query($linkbd, $sqlr);
                                     }
