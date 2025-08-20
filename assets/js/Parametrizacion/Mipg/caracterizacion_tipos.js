@@ -1,4 +1,3 @@
-const URL ='gestion_humana/contratos/controllers/CaracterizacionFuncionesController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -12,7 +11,9 @@ var app = new Vue({
             txtSearch:"",
             txtResultados:0,
             arrConsecutivos:[],
+            arrFunciones:[],
             selectOrden:1,
+            selectFunciones:"",
             txtEstado:"",
         }
     },
@@ -22,30 +23,37 @@ var app = new Vue({
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
+        }else{
+            this.getData();
         }
     },
     methods: {
+        getData:async function(){
+            const response = await fetch(base_url+"/Parametrizacion/Mipg/CaracterizacionTipos/getData");
+            const objData = await response.json();
+            this.arrFunciones = objData.funciones;
+            this.selectFunciones = this.arrFunciones[0].id;
+        },
         getEdit:async function(){
-            const codigo = new URLSearchParams(window.location.search).get('id');
+            const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
-            formData.append("action","edit");
             formData.append("codigo",codigo);
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Mipg/CaracterizacionTipos/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                this.arrFunciones = objData.funciones;
                 this.txtConsecutivo = objData.data.id;
                 this.txtNombre = objData.data.nombre;
                 this.arrConsecutivos = objData.consecutivos;
                 this.selectOrden = objData.data.orden;
+                this.selectFunciones = objData.data.funcion_id;
                 this.txtEstado = objData.data.estado;
             }else{
-                window.location.href='mipg-caracterizacion-funciones-editar?id='+objData.consecutivo;
+                window.location.href=base_url+'/parametrizacion/mipg/caracterizacion/tipos/ver/'+objData.consecutivo;
             }
         },
         getSearch:async function(){
-            const formData = new FormData();
-            formData.append("action","search");
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Mipg/CaracterizacionTipos/getSearch");
             const objData = await response.json();
             this.arrSearch = objData;
             this.arrSearchCopy = objData;
@@ -56,7 +64,6 @@ var app = new Vue({
                 Swal.fire("Atención!","El campo no puede estar vacio.","warning");
                 return false;
             }
-
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -69,17 +76,17 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","save");
                     formData.append("nombre",app.txtNombre);
                     formData.append("orden",app.selectOrden);
+                    formData.append("funcion",app.selectFunciones);
                     formData.append("consecutivo",app.txtConsecutivo);
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Mipg/CaracterizacionTipos/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href='mipg-caracterizacion-funciones-editar?id='+objData.id;
+                                window.location.href=base_url+'/parametrizacion/mipg/caracterizacion/tipos/ver/'+objData.id;
                             },1500);
                         }else{
                             app.getEdit();
@@ -92,7 +99,8 @@ var app = new Vue({
         },
         search:function(){
             let search = this.txtSearch.toLowerCase();
-            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.motivo.toLowerCase().includes(search))];
+            this.arrSearchCopy = [...this.arrSearch.filter(e=>e.id.toLowerCase().includes(search) || e.nombre_funcion.toLowerCase().includes(search)
+            || e.nombre.toLowerCase().includes(search))];
             this.txtResultados = this.arrSearchCopy.length;
         },
         changeStatus:function(item){
@@ -111,7 +119,7 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Mipg/CaracterizacionTipos/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         let index = app.arrSearch.findIndex(e => e.id == item.id);
@@ -136,7 +144,7 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href='mipg-caracterizacion-funciones-editar?id='+id;
+            window.location.href=base_url+'/parametrizacion/mipg/caracterizacion/tipos/ver/'+id;
         },
     },
 })
