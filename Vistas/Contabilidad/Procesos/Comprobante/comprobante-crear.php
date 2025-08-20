@@ -113,7 +113,7 @@
         </div>
     </div>
 
-    <div class="table-responsive" style="height:55vh">
+    <div class="table-responsive" style="height:35vh">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
