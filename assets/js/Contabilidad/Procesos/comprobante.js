@@ -282,7 +282,7 @@ const app = ({
             const result = await mostrarConfirmacion("guardar", "guardar");
 
             if (result.isConfirmed) {  
-                // this.isLoading = true;
+                this.isLoading = true;
                 const formData = new FormData();
                 formData.append("tipo_comprobante", this.selectTipoComprobante);
                 formData.append("fecha", this.txtFecha);
@@ -313,7 +313,7 @@ const app = ({
             const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/getInitialSearch",{method:"POST"});
             const objData = await response.json();
             this.arrCategorias = objData.categorias;
-
+            this.arrCentroCostos = objData.centro_costos;
             let txtParametros = this.$refs.intConsecutivo.value;
             if (txtParametros !== "" || txtParametros != null) {
                 let arrParametros = txtParametros.split(',');
@@ -375,35 +375,66 @@ const app = ({
             this.isLoading = false;
         },
 
-        async exportData(type) {
-            let urlExport ="";
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            if(type=="excel"){
-                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/excelBuscar"
-            }else if(type=="pdf"){
-                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/pdfBuscar"
+        viewReversion() {
+            if (this.arrReversion == "") return false;
+            const categoria = this.selectCategoria;
+            const tipoComprobante = parseInt(this.selectTipoComprobante) + 2000;
+            const consecutivo = this.intConsecutivo;
+            const urlRev = base_url+"/Contabilidad/Procesos/Comprobante/buscar/"+categoria+"/"+tipoComprobante+"/"+consecutivo;
+            window.open(urlRev);
+        },
+
+        async update() {
+            if (this.arrItems.length == 0) {
+                Swal.fire("Atención!","No puedes guardar un comprobante contable sin haber agregado ningún detalle","warning");
+                return false;
             }
 
-            form.action=urlExport;
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
+            if (this.floatDiferencia != 0 || this.floatDiferencia != '0') {
+                Swal.fire("Atención!","La diferencia del comprobante debe ser siempre 0, revisa el detalle del comprobante","warning");
+                return false;
             }
-            addField("categoria",this.selectCategoria);
-            addField("tipo_comprobante",this.selectTipoComprobante);
-            addField("consecutivo",this.intConsecutivo);
-            addField("fecha",this.txtFecha);
-            addField("concepto",this.txtConcepto);
-            addField("concepto",this.txtEstado);
-            addField("items",JSON.stringify(this.arrItems));
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+
+            const result = await mostrarConfirmacion("actualizar", "actualizar");
+
+            if (result.isConfirmed) {  
+                this.isLoading = true;
+                const formData = new FormData();
+                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                formData.append("consecutivo", this.intConsecutivo);
+                formData.append("fecha", this.txtFecha);
+                formData.append("items", JSON.stringify(this.arrItems));
+
+                const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/update",{method:"POST",body:formData});
+                const objData = await response.json();
+                
+                this.isLoading = false;
+                Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
+            }
+        },
+
+        async anular() {
+            if (this.txtEstado != '1') {
+                return false;
+            }
+
+            const result = await mostrarConfirmacion("anular", "anular");
+        
+            if (result.isConfirmed) {
+                const formData = new FormData();
+                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                formData.append("consecutivo", this.intConsecutivo);
+                formData.append("fecha", this.txtFecha);
+
+                const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/anular",{method:"POST",body:formData});
+                const objData = await response.json();
+
+                Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
+
+                if (objData.status) {
+                    this.txtEstado = "0";
+                }
+            }
         },
         /* --------------------------
             MÉTODOS VER
@@ -439,6 +470,37 @@ const app = ({
                 id = this.arrConsecutivos[index--].id;
             }
             this.getDataComprobante(id);
+        },
+
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/excelBuscar"
+            }else if(type=="pdf"){
+                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/pdfBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("categoria",this.selectCategoria);
+            addField("tipo_comprobante",this.selectTipoComprobante);
+            addField("consecutivo",this.intConsecutivo);
+            addField("fecha",this.txtFecha);
+            addField("concepto",this.txtConcepto);
+            addField("estado",this.txtEstado);
+            addField("items",JSON.stringify(this.arrItems));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 })

@@ -52,7 +52,7 @@
 
         <div class="form-control w-15">
             <label class="form-label m-0" for="">Reversión</label>
-            <span :class="arrReversion !='' ? 'badge-danger' : ''" class="badge">
+            <span :class="arrReversion !='' ? 'badge-danger' : ''" class="badge" @click="viewReversion()">
                 {{ (arrReversion !='') ? arrReversion.tipo_comp + " - " + arrReversion.numerotipo : "" }}
             </span>
         </div>
@@ -66,7 +66,7 @@
 
         <div class="form-control justify-between w-15" v-if="bloqueoEditar == 'N'">
             <label class="form-label" for=""></label>
-            <button type="button" class="btn btn-danger btn-sm m-0">Anular</button>
+            <button type="button" class="btn btn-danger btn-sm m-0" @click="anular()">Anular</button>
         </div>
     </div>
 

@@ -16,10 +16,10 @@ class Comprobante extends Controllers{
         if(!empty($_SESSION)){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear/"],
-                "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
             ];
             $data['titulo_pagina'] = "Comprobante Contable";
             $data['nombre_tipo_pagina'] = "Crear";
@@ -36,11 +36,11 @@ class Comprobante extends Controllers{
     public function ver($params){
         if(!empty($_SESSION)){  
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear/"],
+                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
                 "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
+                "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
             ];
@@ -60,12 +60,12 @@ class Comprobante extends Controllers{
     public function buscar($params){
         if(!empty($_SESSION)){
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear/"],
+                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
                 "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
-                "excel" => ["mostrar"=>true,"funcion"=>"exportExcel()"],
-                "pdf" => ["mostrar"=>true,"funcion"=>"exportData('buscar')"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+                "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
             ];
             $data['titulo_pagina'] = "Comprobante Contable";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -96,11 +96,36 @@ class Comprobante extends Controllers{
 
     public function excelBuscar() {
         if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "FORMATO CARGUE DE COMPROBANTE CONTABLE";
+            $data['titulo_pagina'] = "COMPROBANTE CONTABLE";
             $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] ="formato_comprobante_manual_".rand()*1000;;
-            $data['data'] = $_POST['data'];
-            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-formato-crear",$data,true);
+            $data['nombre_archivo'] ="comprobante_contable_".$_POST['consecutivo'];
+            $data['data'] = [
+                "tipo_comprobante" => $_POST['tipo_comprobante'],
+                "items" => $_POST['items']
+            ];
+            
+            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-excel-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function pdfBuscar() {
+        if(!empty($_SESSION)){
+            $data['titulo_pagina'] = "COMPROBANTE CONTABLE";
+            $data['modulo'] = "CONTABILIDAD";
+            $data['nombre_archivo'] ="comprobante_contable_";
+            $data['data'] = [
+                "categoria" => $_POST['categoria'],
+                "tipo_comprobante" => $_POST['tipo_comprobante'],
+                "consecutivo" => $_POST['consecutivo'],
+                "fecha" => $_POST['fecha'],
+                "concepto" => $_POST['concepto'],
+                "estado" => $_POST['estado'],
+                "items" => $_POST['items']
+            ];
+            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-pdf-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -295,7 +320,7 @@ class Comprobante extends Controllers{
 
     public function getInitialSearch() {
         if (!empty($_SESSION)) {
-            $arrResponse = array("categorias" => $this->model->getAllCategorias());
+            $arrResponse = array("categorias" => $this->model->getAllCategorias(), "centro_costos" => getAllCentroCostos());
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -327,6 +352,53 @@ class Comprobante extends Controllers{
                 $arrResponse = array("status" => false);
             }
             
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function update() {
+        if (!empty($_SESSION)) {
+            $tipoComprobante = $_POST['tipo_comprobante'];
+            $consecutivo = $_POST['consecutivo'];
+            $fecha = $_POST['fecha'];
+            $items = json_decode($_POST['items'], true);
+
+            if (checkBlock($_SESSION['cedulausu'], $fecha)) {
+                if ($this->model->deleteComprobanteDet($tipoComprobante, $consecutivo)) {
+                    if ($this->model->insertComprobanteDet($tipoComprobante, $consecutivo, $fecha, $items)) {
+                        $arrResponse = array("status" => true, "msg" => "Comprobante actualizado con exito!");    
+                    } else {
+                        $arrResponse = array("status" => false, "msg" => "Error al actualizar comprobante");    
+                    }
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error al actualizar comprobante");
+                }
+            } else {
+                $arrResponse = array("status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!");
+            }
+            
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function anular() {
+        if (!empty($_SESSION)) {
+            $tipoComprobante = $_POST['tipo_comprobante'];
+            $consecutivo = $_POST['consecutivo'];
+            $fecha = $_POST['fecha'];
+
+            if (checkBlock($_SESSION['cedulausu'], $fecha)) {
+                if ($this->model->anulaComprobante($tipoComprobante, $consecutivo)) {
+                    $arrResponse = array("status" => true, "msg" => "Comprobante anulado con exito!");    
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error al anular comprobante");    
+                }
+            } else {
+                $arrResponse = array("status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!");
+            }
+
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

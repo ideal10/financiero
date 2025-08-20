@@ -207,4 +207,38 @@ class ComprobanteModel extends Mysql {
         sort($row);
         return $row;
     }
+
+    public function deleteComprobanteDet($tipoComprobante, $consecutivo) {
+        $sql = "DELETE FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
+        $resp = $this->delete($sql);
+        return $resp;
+    }
+
+    public function insertComprobanteDet($tipoComprobante, $consecutivo, $fecha, $items) {
+        $vigencia = date('Y', strtotime($fecha));
+        $sqlDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        foreach ($items as $item) {
+            $dataDet = [
+                "$tipoComprobante $consecutivo",            //id_comp
+                $item['numero_cuenta'],                     //cuenta
+                $item['documento'],                         //tercero
+                $item['centro_costo'],                      //centrocosto
+                $item['detalle'],                           //detalle
+                $item['valor_debito'],                      //valdebito
+                $item['valor_credito'],                     //valcredito
+                '1',                                        //estado
+                "$vigencia"                                 //vigencia
+            ];
+
+            $this->insert($sqlDet, $dataDet);
+        }
+
+        return true;
+    }
+
+    public function anulaComprobante($tipoComprobante, $consecutivo) {
+        $sql = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
+        $resp = $this->update($sql, ['0']);
+        return $resp;
+    }
 }

@@ -2027,15 +2027,17 @@
 
     function getAllTipoComprobantes($modulo = '', $fijo = '') {
         $con = new Mysql();
-        $sql = "SELECT codigo, nombre, fijo FROM tipo_comprobante WHERE codigo < 2000";
+        $searchModulo = $searchFijo = "";
 
         if ($modulo != '') {
-            $sql .= " AND id_cat = '$modulo'";
+            $searchModulo = " AND id_cat = '$modulo'";
         }
 
         if ($fijo != '') {
-            $sql .= "  AND fijo = '$fijo'";
+            $searchFijo = " AND fijo = '$fijo'";
         }
+
+        $sql = "SELECT codigo, nombre, fijo FROM tipo_comprobante WHERE estado = 'S' $searchModulo $searchFijo ORDER BY CONVERT(codigo, SIGNED) ASC";
 
         $row = $con->select_all($sql);
         return $row;
