@@ -714,6 +714,8 @@
 
 							$disponible = $rowAnticipo["valor_total"] - $rowAnticipo["anticipo_facturado"];
 
+							$anticipoFacturado = $rowAnticipo["anticipo_facturado"];
+
 							$querySum = "SELECT SUM(credito) AS credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '101'";
 							$rowSum = mysqli_fetch_assoc(mysqli_query($linkbd, $querySum));									
 							$valorFacturaActual = $rowSum['credito'];
@@ -723,7 +725,9 @@
 								$sqlDetFact = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', $cliente, '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $valorFacturaActual, 0,'S') ";
 								mysqli_query($linkbd, $sqlDetFact);
 
-								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =+ $valorFacturaActual WHERE id = $rowAnticipo[id]";
+								$anticipoFacturado = $anticipoFacturado + $valorFacturaActual;
+
+								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = $anticipoFacturado WHERE id = $rowAnticipo[id]";
 								mysqli_query($linkbd, $updateAnt);
 
 								$insertAntDet = "INSERT INTO srvrecaudo_anticipo_det (id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($rowAnticipo[id], '$fechaImpresion', '101', $valorFacturaActual)";
@@ -736,7 +740,9 @@
 								$sqlDetFact = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', $cliente, '$numero_facturacion2[$i]', '204', '$fechaImpresion', 1, 1, 0, $disponible, 0,'S') ";
 								mysqli_query($linkbd, $sqlDetFact);
 
-								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado =+ $disponible, estado = 'F' WHERE id = $rowAnticipo[id]";
+								$anticipoFacturado = $anticipoFacturado + $disponible;
+
+								$updateAnt = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = $anticipoFacturado, estado = 'F' WHERE id = $rowAnticipo[id]";
 								mysqli_query($linkbd, $updateAnt);
 
 								$insertAntDet = "INSERT INTO srvrecaudo_anticipo_det (id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ($rowAnticipo[id], '$fechaImpresion', '101', $disponible)";
