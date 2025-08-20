@@ -16,6 +16,11 @@
     $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/crear/", "Parametrizacion/Mipg/CaracterizacionTipos/crear");
 
     /* NOMINA */
+    //Periodos
+    $router->setRoute("parametrizacion/nomina/periodos/buscar/", "Parametrizacion/Nomina/Periodos/buscar");
+    $router->setRoute("parametrizacion/nomina/periodos/ver/", "Parametrizacion/Nomina/Periodos/ver");
+    $router->setRoute("parametrizacion/nomina/periodos/crear/", "Parametrizacion/Nomina/Periodos/crear");
+
     //Nivel salarial
     $router->setRoute("parametrizacion/nomina/nivel-salarial/buscar/", "Parametrizacion/Nomina/NivelSalarial/buscar");
     $router->setRoute("parametrizacion/nomina/nivel-salarial/ver/", "Parametrizacion/Nomina/NivelSalarial/ver");
