@@ -21,7 +21,7 @@
 
         <div class="form-control w-50">
             <label class="form-label m-0" for="">Fecha</label>
-            <input type="date" v-model="txtFecha" class="text-center" disabled>
+            <input type="date" v-model="txtFecha" class="text-center" :disabled="bloqueoEditar != 'N'">
         </div>
 
         <div class="form-control w-15">
@@ -61,7 +61,7 @@
     <div class="d-flex">
         <div class="form-control">
             <label class="form-label m-0" for="">Concepto</label>
-            <textarea v-model="txtConcepto" style="resize: none;" placeholder="Descripción del comprobante contable" disabled></textarea>
+            <textarea v-model="txtConcepto" style="resize: none;" placeholder="Descripción del comprobante contable" :disabled="bloqueoEditar != 'N'"></textarea>
         </div>
 
         <div class="form-control justify-between w-15" v-if="bloqueoEditar == 'N'">

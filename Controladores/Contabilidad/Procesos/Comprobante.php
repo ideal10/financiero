@@ -362,11 +362,13 @@ class Comprobante extends Controllers{
             $tipoComprobante = $_POST['tipo_comprobante'];
             $consecutivo = $_POST['consecutivo'];
             $fecha = $_POST['fecha'];
+            $concepto = replaceChar(strClean($_POST['concepto']));
             $items = json_decode($_POST['items'], true);
 
             if (checkBlock($_SESSION['cedulausu'], $fecha)) {
                 if ($this->model->deleteComprobanteDet($tipoComprobante, $consecutivo)) {
                     if ($this->model->insertComprobanteDet($tipoComprobante, $consecutivo, $fecha, $items)) {
+                        $this->model->updateComprobanteCab($tipoComprobante, $consecutivo, $fecha, $concepto);
                         $arrResponse = array("status" => true, "msg" => "Comprobante actualizado con exito!");    
                     } else {
                         $arrResponse = array("status" => false, "msg" => "Error al actualizar comprobante");    
