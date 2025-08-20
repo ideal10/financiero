@@ -1942,7 +1942,6 @@
             }
         }
     }
-<<<<<<< HEAD
     function formatCodigo(string $codigo,array $patron,string $separador="."){
         $posicion = 0;
         $resultado = [];
@@ -1970,8 +1969,6 @@
     function validator(){
         return new Validator();
     }
-=======
->>>>>>> 31d7bb8334a1e2d2f69b7efbc33b36dd1fa1de08
 
     function getAllTipoComprobantes($modulo = '', $fijo = '') {
         $con = new Mysql();
