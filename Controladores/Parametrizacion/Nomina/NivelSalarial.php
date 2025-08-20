@@ -15,7 +15,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/nivel-salarial/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/nivel-salarial/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/parametrizacion/nomina/nivel-salarial/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/nivel-salarial/buscar"],
                 ];
                 $data['titulo_pagina'] = "Nivel salarial";
                 $data['nombre_tipo_pagina'] = "Crear";

@@ -15,7 +15,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/horas-mensuales/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/horas-mensuales/crear"],
-                    "atras" => ["mostrar"=>false,"url"=>URL."/parametrizacion/nomina/horas-mensuales/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/nomina/horas-mensuales/buscar"],
                 ];
                 $data['titulo_pagina'] = "Horas mensuales";
                 $data['nombre_tipo_pagina'] = "Crear";
