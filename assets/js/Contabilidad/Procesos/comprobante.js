@@ -395,6 +395,16 @@ const app = ({
                 return false;
             }
 
+            if (this.txtFecha == "" || this.txtConcepto == "") {
+                Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
+                return false;
+            }
+
+            if (this.txtEstado == '0' || this.arrReversion != "") {
+                Swal.fire("Atención!","El comprobante ya ha sido anulado o tiene reversión","warning");
+                return false;
+            }
+
             const result = await mostrarConfirmacion("actualizar", "actualizar");
 
             if (result.isConfirmed) {  
@@ -403,6 +413,7 @@ const app = ({
                 formData.append("tipo_comprobante", this.selectTipoComprobante);
                 formData.append("consecutivo", this.intConsecutivo);
                 formData.append("fecha", this.txtFecha);
+                formData.append("concepto", this.txtConcepto);
                 formData.append("items", JSON.stringify(this.arrItems));
 
                 const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/update",{method:"POST",body:formData});

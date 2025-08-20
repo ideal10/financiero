@@ -236,6 +236,12 @@ class ComprobanteModel extends Mysql {
         return true;
     }
 
+    public function updateComprobanteCab($tipoComprobante, $consecutivo, $fecha, $concepto) {
+        $sql = "UPDATE comprobante_cab SET fecha = ?, concepto = ? WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
+        $resp = $this->update($sql, ["$fecha", "$concepto"]);
+        return $resp;
+    }
+
     public function anulaComprobante($tipoComprobante, $consecutivo) {
         $sql = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
         $resp = $this->update($sql, ['0']);
