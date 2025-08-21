@@ -96,6 +96,7 @@
                 <th>Dias liquidados</th>
                 <th>Valor</th>
                 <th>IBC</th>
+                <th>ARL</th>
                 <th>Salud empleado</th>
                 <th>Salud empresa</th>
                 <th>Total salud</th>
@@ -123,6 +124,7 @@
                 <td v-if="data.type!='total'" class="text-center">{{data.dias}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.total)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
+                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_arl)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empleado)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empresa)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_salud)}}</td>
@@ -141,6 +143,7 @@
                 <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
 
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="7">Total</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_arl)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empleado)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empresa)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud)}}</td>
@@ -160,6 +163,7 @@
             </tr>
             <tr class="bg-secondary fw-bold" v-if="arrLiquidacion.length > 0">
                 <td class="text-right" colspan="7">Neto</td>
+                <td class="text-right">{{formatMoney(arrNeto.neto_arl)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empleado)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_total_salud)}}</td>
