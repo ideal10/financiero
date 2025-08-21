@@ -97,7 +97,7 @@
 
 			function anular() {
 				Swal.fire({
-                title:"¿Estas segur@ de anular?",
+                title:"Estas segur@ de anular?",
                 text:"",
                 icon: 'warning',
                 showCancelButton:true,
