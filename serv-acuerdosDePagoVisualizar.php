@@ -132,8 +132,10 @@
                 confirmButtonText:"Sí, anular",
                 cancelButtonText:"No, cancelar"
 				}).then(async function(result) {
-					document.form2.oculto.value = '101';
-					document.form2.submit();	
+					if(result.isConfirmed) {
+						document.form2.oculto.value = '101';
+						document.form2.submit();	
+					}
 				});
             }
 
