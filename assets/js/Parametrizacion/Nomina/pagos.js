@@ -1,5 +1,3 @@
-const URL ='gestion_humana/parametros_nomina/editar/hum-parametrosNomina.php';
-
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -12,7 +10,6 @@ var app = new Vue({
             isFiscales:false,
             txtConsecutivo:0,
             txtNombre:"",
-            txtMax:0,
             arrFuncionamiento:[],
             arrTempFuncionamiento:[],
             arrInversion:[],
@@ -28,30 +25,77 @@ var app = new Vue({
             selectTempInversion:0,
             selectComercio:0,
             selectTempComercio:0,
+            txtResults:0,
+            txtSearch:"",
+            arrData:[],
+            arrDataCopy:[],
+            arrConsecutivos:[],
         }
     },
     mounted() {
-        this.getData();
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 2){
+            this.getEdit();
+        }else if(intPageVal == 3){
+            this.getSearch();
+        }else{
+            this.getData();
+        }
     },
     methods: {
-        getData: async function(){
-            let codigo = new URLSearchParams(window.location.search).get('id');
+        getSearch: async function(){
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
             const formData = new FormData();
-            formData.append("action","get");
+            formData.append("id_gia",id);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/getSearch",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrData = objData;
+            this.arrDataCopy = objData;
+            this.txtResults = this.arrData.length;
+            this.isLoading = false;
+            this.$nextTick(() => {
+				const highlightedRow = this.$refs.highlightedRow;
+				if (highlightedRow && highlightedRow.length > 0) {
+					const row = highlightedRow.find(row => row.classList.contains('bg-warning'));
+					if (row) {
+						row.scrollIntoView({ behavior: 'auto', block: 'center' });
+					}
+				}
+			});
+        },
+        search:function(){
+            let search = this.txtSearch.toLowerCase();
+            this.arrDataCopy = [...this.arrData.filter(e=>e.nombre.toLowerCase().includes(search)
+            || e.codigo.toLowerCase().includes(search))];
+            this.txtResults = this.arrDataCopy.length;
+        },
+        getData: async function(){
+            const formData = new FormData();
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/getData",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrFuncionamiento = objData.conceptos.funcionamiento;
+            this.arrTempFuncionamiento = objData.conceptos.temp_funcionamiento;
+            this.arrInversion = objData.conceptos.inversion;
+            this.arrTempInversion = objData.conceptos.temp_inversion;
+            this.arrComercio = objData.conceptos.comercio;
+            this.arrTempComercio = objData.conceptos.temp_comercio;
+            this.arrVariables = objData.variables.filter(function(e){return e.estado=="S"});
+            this.isLoading = false;
+        },
+        getEdit: async function(){
+            await this.getData();
+            const codigo = this.$refs.intConsecutivo.value;
+            const formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
-                this.arrFuncionamiento = objData.conceptos.funcionamiento;
-                this.arrTempFuncionamiento = objData.conceptos.temp_funcionamiento;
-                this.arrInversion = objData.conceptos.inversion;
-                this.arrTempInversion = objData.conceptos.temp_inversion;
-                this.arrComercio = objData.conceptos.comercio;
-                this.arrTempComercio = objData.conceptos.temp_comercio;
-                this.arrVariables = objData.variables.filter(function(e){return e.estado=="S"});
-                this.arrAllVariables = objData.variables;
+                this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = data.codigo;
                 this.txtNombre = data.nombre;
                 this.isProvisiona = data.provision == "S" ? true : false;
@@ -67,8 +111,7 @@ var app = new Vue({
                 this.selectTempComercio=data.gastoscomerctemporal;
                 this.arrSelVariables = data.variables;
             }else{
-                codigo = objData.consecutivo-1;
-                window.location.href="hum-parametrosPagoNominaEditar.php?id="+codigo
+                window.location.href=base_url+'/parametrizacion/nomina/pagos/ver/'+objData.consecutivo;
             }
             this.isLoading = false;
         },
@@ -131,13 +174,16 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","save");
+                    formData.append("consecutivo",vueContext.txtConsecutivo);
                     formData.append("data",JSON.stringify(data));
                     vueContext.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/save",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            window.location.href=base_url+'/parametrizacion/nomina/pagos/ver/'+objData.id;
+                        },2000);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -146,21 +192,6 @@ var app = new Vue({
             });
 
         },
-        editItem:function(type){
-            let vueContext = this;
-            let id = this.txtConsecutivo
-            let index = this.arrAllVariables.findIndex(function(e){return e.codigo == id});
-            if(type=="next" && vueContext.arrAllVariables[++index]){
-                id = this.arrAllVariables[index++].codigo;
-            }else if(type=="prev" && vueContext.arrAllVariables[--index]){
-                id = this.arrAllVariables[index--].codigo;
-            }
-            window.location.href='hum-parametrosPagoNominaEditar.php?id='+id;
-        },
-        iratras:function(type){
-			let id = this.txtConsecutivo;
-			window.location.href="hum-parametrosPagoNominaBuscar.php?id="+id;
-		},
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -170,9 +201,49 @@ var app = new Vue({
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
-        }
-    },
-    computed:{
+        },
+        changeStatus:function(item){
+            const vueThis = this;
+            Swal.fire({
+                title:"¿Estás segur@ de cambiar el estado?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",item.codigo);
+                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/changeData",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        let index = vueThis.arrData.findIndex(e => e.codigo == item.codigo);
+                        vueThis.arrData[index].estado = item.estado =='S' ? 'N' : 'S';
+                        vueThis.arrData[index].is_status = vueThis.arrData[index].estado =='S' ? 1 : 0;
+                        vueThis.getSearch();
+                        Swal.fire("Estado actualizado","","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    vueThis.getSearch();
+                }
+            });
 
-    }
+        },
+        nextItem:function(type){
+            let id = this.txtConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && app.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && app.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+'/parametrizacion/nomina/pagos/ver/'+id;
+        },
+    },
 })
