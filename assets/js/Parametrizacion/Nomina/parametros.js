@@ -1,5 +1,3 @@
-const URL ='gestion_humana/parametros_nomina_config/crear/hum-parametrosNominaConfig.php';
-
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -38,10 +36,8 @@ var app = new Vue({
     },
     methods: {
         getData: async function(){
-            const formData = new FormData();
-            formData.append("action","get");
             this.isLoading = true;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Parametros/getData");
             const objData = await response.json();
             this.arrPago = objData.variables_pago;
             this.arrParafiscales = objData.variables_parafiscales;
@@ -125,10 +121,9 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","save");
                     formData.append("data",JSON.stringify(data));
                     vueContext.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/Parametros/setData",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueContext.isLoading = false;
                     if(objData.status){
@@ -140,7 +135,4 @@ var app = new Vue({
             });
         },
     },
-    computed:{
-
-    }
 })
