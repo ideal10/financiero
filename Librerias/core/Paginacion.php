@@ -329,7 +329,11 @@
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $contrato = $request[$i];
-
+                $sql = "SELECT vinculacion,ptto_salario,ptto_pago,ptto_para 
+                FROM hum_contratos_ptto 
+                WHERE contrato_id = {$contrato['id']}
+                ORDER BY id DESC limit 1";
+                $ptto = $con->select($sql);
                 if($contrato['estado'] =="RENOVADO"){
                     $idContrato = $contrato['id'];
                     $sqlRev = "SELECT
@@ -383,6 +387,7 @@
                 $request[$i]['fecha_final'] = $request[$i]['tipo'] == 1 ? "N/A" : $request[$i]['fecha_final'];
                 $request[$i]['tipo'] = $arrTipoContrato[$request[$i]['tipo']];
                 $request[$i]['estado'] = strtolower(($request[$i]['estado']));
+                $request[$i]['ptto'] = $ptto;
             }
         }
 

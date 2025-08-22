@@ -51,6 +51,10 @@
                 <th>Cargo</th>
                 <th>Salario</th>
                 <th>Periodo de pago</th>
+                <th>Vinculación</th>
+                <th>Salarios</th>
+                <th>Otros pagos</th>
+                <th>Parafiscales</th>
                 <th>Estado</th>
             </tr>
         </thead>
@@ -66,6 +70,10 @@
                 <td>{{data.nombre_cargo}}</td>
                 <td class="text-right">{{formatNum(data.salario)}}</td>
                 <td>{{data.nombre_periodo}}</td>
+                <td class="text-center">{{data.ptto.vinculacion}}</td>
+                <td class="text-center">{{data.ptto.ptto_salario}}</td>
+                <td class="text-center">{{data.ptto.ptto_pago}}</td>
+                <td class="text-center">{{data.ptto.ptto_para}}</td>
                 <td class="text-center"><span :class="[data.estado == 'activo'  ? 'badge-success' : data.estado == 'renovado' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado}}</span></td>
             </tr>
         </tbody>
