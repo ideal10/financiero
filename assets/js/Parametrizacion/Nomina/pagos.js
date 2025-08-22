@@ -179,7 +179,7 @@ var app = new Vue({
                     vueContext.isLoading = true;
                     const response = await fetch(base_url+"/Parametrizacion/Nomina/Pagos/save",{method:"POST",body:formData});
                     const objData = await response.json();
-                    if(objData.status){
+                    if(objData.status && objData.id && vueContext.txtConsecutivo == 0){
                         Swal.fire("Guardado",objData.msg,"success");
                         setTimeout(function(){
                             window.location.href=base_url+'/parametrizacion/nomina/pagos/ver/'+objData.id;

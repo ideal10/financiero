@@ -1,5 +1,3 @@
-const URL ='gestion_humana/tablas_parafiscales/editar/hum-tablasParafiscales.php';
-
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -13,7 +11,6 @@ var app = new Vue({
             txtConsecutivo:0,
             txtNombre:"",
             txtPorcentaje:"",
-            txtMax:0,
             arrFuncionamiento:[],
             arrTempFuncionamiento:[],
             arrInversion:[],
@@ -22,7 +19,6 @@ var app = new Vue({
             arrTempComercio:[],
             arrVariables:[],
             arrSelVariables:[],
-            arrConsecutivos:[],
             selectVariable:"N/A",
             selectTipo:0,
             selectFuncionamiento:0,
@@ -31,39 +27,55 @@ var app = new Vue({
             selectTempInversion:0,
             selectComercio:0,
             selectTempComercio:0,
+            txtPorcentaje:"",
+            txtResults:0,
+            txtSearch:"",
+            arrData:[],
+            arrDataCopy:[]
         }
     },
     mounted() {
-        this.getData();
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 2){
+            this.getEdit();
+        }else if(intPageVal == 3){
+            this.getSearch();
+        }else{
+            this.getData();
+        }
     },
     methods: {
         getData: async function(){
-            let codigo = new URLSearchParams(window.location.search).get('id');
             const formData = new FormData();
-            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/getData",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrFuncionamiento = objData.conceptos.funcionamiento;
+            this.arrTempFuncionamiento = objData.conceptos.temp_funcionamiento;
+            this.arrInversion = objData.conceptos.inversion;
+            this.arrTempInversion = objData.conceptos.temp_inversion;
+            this.arrComercio = objData.conceptos.comercio;
+            this.arrTempComercio = objData.conceptos.temp_comercio;
+            this.arrVariables = objData.variables.filter(function(e){return e.estado=="S"});
+            this.isLoading = false;
+        },
+        getEdit: async function(){
+            await this.getData();
+            const codigo = this.$refs.intConsecutivo.value;
+            const formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
             const vueContext = this;
-            const response = await fetch(URL,{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
-            console.log(objData);
             if(objData.status){
-                const data = objData.data;
-                const parafiscal = data.parafiscal
+                const parafiscal = objData.data
                 const parafiscalVariables = parafiscal.variables;
-                this.arrFuncionamiento = objData.conceptos.funcionamiento;
-                this.arrTempFuncionamiento = objData.conceptos.temp_funcionamiento;
-                this.arrInversion = objData.conceptos.inversion;
-                this.arrTempInversion = objData.conceptos.temp_inversion;
-                this.arrComercio = objData.conceptos.comercio;
-                this.arrTempComercio = objData.conceptos.temp_comercio;
-                this.arrVariables = objData.variables.filter(function(e){return e.estado=="S"});
-                this.arrConsecutivos = data.consecutivos;
+                this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = parafiscal.codigo;
                 this.txtNombre = parafiscal.nombre;
                 this.txtPorcentaje = parafiscal.porcentaje;
                 this.selectTipo = parafiscal.tipo;
-
                 parafiscalVariables.forEach(function(v){
                     vueContext.arrSelVariables.push(
                         {
@@ -78,10 +90,58 @@ var app = new Vue({
                     );
                 });
             }else{
-                codigo = objData.consecutivo;
-                window.location.href="hum-tablasParafiscalesEditar?id="+codigo
+                window.location.href=base_url+'/parametrizacion/nomina/parafiscales/ver/'+objData.consecutivo;
             }
             this.isLoading = false;
+        },
+        getSearch: async function(){
+            const formData = new FormData();
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/getSearch",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrData = objData;
+            this.arrDataCopy = objData;
+            this.txtResults = this.arrData.length;
+            this.isLoading = false;
+        },
+        search:function(){
+            let search = this.txtSearch.toLowerCase();
+            this.arrDataCopy = [...this.arrData.filter(e=>e.nombre.toLowerCase().includes(search)
+            || e.codigo.toLowerCase().includes(search))];
+            this.txtResults = this.arrDataCopy.length;
+        },
+        changeStatus:function(item){
+            const vueThis = this;
+            Swal.fire({
+                title:"¿Estás segur@ de cambiar el estado?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar" 
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",item.codigo);
+                    formData.append("estado",item.estado =='S' ? 'N' : 'S');
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/changeData",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        let index = vueThis.arrData.findIndex(e => e.codigo == item.codigo);
+                        vueThis.arrData[index].estado = item.estado =='S' ? 'N' : 'S';
+                        vueThis.arrData[index].is_status = vueThis.arrData[index].estado =='S' ? 1 : 0;
+                        vueThis.search();
+                        Swal.fire("Estado actualizado","","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    vueThis.search();
+                }
+            });
+
         },
         addVariable:function(){
             const vueContext = this;
@@ -137,17 +197,6 @@ var app = new Vue({
         delVariable:function(index){
             this.arrSelVariables.splice(index,1);
         },
-        editItem:function(type){
-            let vueContext = this;
-            let id = this.txtConsecutivo
-            let index = this.arrConsecutivos.findIndex(function(e){return e.codigo == id});
-            if(type=="next" && vueContext.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].codigo;
-            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].codigo;
-            }
-            window.location.href='hum-tablasParafiscalesEditar.php?id='+id;
-        },
         save: function(){
             const vueContext = this;
             if(this.txtNombre =="" || this.selectTipo == 0 ||  this.txtPorcentaje == ""){
@@ -177,13 +226,16 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("action","save");
+                    formData.append("consecutivo",vueContext.txtConsecutivo);
                     formData.append("data",JSON.stringify(data));
                     vueContext.isLoading = true;
-                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/save",{method:"POST",body:formData});
                     const objData = await response.json();
-                    if(objData.status){
+                    if(objData.status && objData.id && vueContext.txtConsecutivo == 0){
                         Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            window.location.href=base_url+'/parametrizacion/nomina/parafiscales/ver/'+objData.id;
+                        },2000);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -192,8 +244,15 @@ var app = new Vue({
             });
 
         },
+        nextItem:function(type){
+            let id = this.txtConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && app.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && app.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+'/parametrizacion/nomina/parafiscales/ver/'+id;
+        },
     },
-    computed:{
-
-    }
 })

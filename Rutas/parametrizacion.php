@@ -16,6 +16,12 @@
     $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/crear/", "Parametrizacion/Mipg/CaracterizacionTipos/crear");
 
     /* NOMINA */
+
+    //Parafiscales
+    $router->setRoute("parametrizacion/nomina/parafiscales/buscar/", "Parametrizacion/Nomina/Parafiscales/buscar");
+    $router->setRoute("parametrizacion/nomina/parafiscales/ver/", "Parametrizacion/Nomina/Parafiscales/ver");
+    $router->setRoute("parametrizacion/nomina/parafiscales/crear/", "Parametrizacion/Nomina/Parafiscales/crear");
+
     //Variables de pago
     $router->setRoute("parametrizacion/nomina/pagos/buscar/", "Parametrizacion/Nomina/Pagos/buscar");
     $router->setRoute("parametrizacion/nomina/pagos/ver/", "Parametrizacion/Nomina/Pagos/ver");
