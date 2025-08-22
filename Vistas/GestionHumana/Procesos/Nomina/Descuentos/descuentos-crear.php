@@ -62,7 +62,7 @@
         <tbody>
             <tr v-for="(data,index) in arrCuotas" :key="index" >
                 <td class="text-center">{{data.cuota}}</td>
-                <td ><div class="d-flex"><div class="form-control"><input type="month" :value="data.mes"></div></div></td>
+                <td ><div class="d-flex"><div class="form-control"><input type="month" v-model="data.mes"></div></div></td>
                 <td v-if="index < arrCuotas.length-1"><div class="d-flex"><div class="form-control"><input type="text" v-model="data.valor_formateado" @keyup="updateCuotas"></div></div></td>
                 <td v-else><div class="d-flex"><div class="form-control"><input type="text" :value="data.valor_formateado" disabled></div></div></td>
                 <td>
