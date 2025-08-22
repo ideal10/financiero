@@ -382,9 +382,9 @@
 	WHERE idfirmas = '9' 
 	AND estado = 'S' 
 	AND (
-		(fecha_fin IS NOT NULL AND fecha_fin != '' AND '$fecha' BETWEEN fecha AND fecha_fin)
+		(fecha_fin IS NOT NULL AND fecha_fin != '' AND '$fechaf' BETWEEN fecha AND fecha_fin)
 	OR
-		(fecha_fin IS NULL OR fecha_fin = '' AND fecha < '$fechaf')
+		((fecha_fin IS NULL OR fecha_fin = '') AND fecha < '$fechaf')
 	)
 	ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
