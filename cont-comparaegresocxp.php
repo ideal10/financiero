@@ -154,7 +154,7 @@
 								$rowcomp1 = mysqli_fetch_row($rescomp1);
 								$totdec = $totdec + $rowcomp1[0];
 							}
-							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
 								$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
@@ -167,7 +167,7 @@
 							{
 								$estilo = 'background-color:#FFB6C1';
 							}else{
-								if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
+								if (($totdet != $totdec) || ($row[6] != $totcontabilidad)){
 									$estilo = 'background-color:yellow';
 								} else {
 									$estilo = "";
@@ -175,11 +175,11 @@
 							}
 							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'6',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
-									<td style='width:10%;' id='2'>$row[3]</td>
-									<td id='2'>$row[2]</td>
+									<td style='width:10%;' id='2'>$row[4]</td>
+									<td id='2'>$row[3]</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
-									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[5]),2,',','.')."</td>
+									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[6]),2,',','.')."</td>
 									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
 								</tr>";
 							$aux=$co;
