@@ -131,7 +131,7 @@
 								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND TE.fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
+                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones, TE.valortotal FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
 						$resp = mysqli_query($linkbd, $sqlr);
                         $arreglo = Array();
                         $co = "zebra1";
@@ -157,10 +157,10 @@
 							/* $sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){ */
-								$sqlcomp2 = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND SUBSTRING(cuenta,1,4) != '1110'";
+								$sqlcomp2 = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND SUBSTRING(cuenta,1,4) = '1110'";
 								$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
 								$rowcomp2 = mysqli_fetch_row($rescomp2);
-								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
+								$totcontabilidad = round($row[7] - $rowcomp2[0], 2);
 							/* } */
 							
 							if ($row[1] == 'R')
