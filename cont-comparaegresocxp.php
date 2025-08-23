@@ -131,7 +131,7 @@
 								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
+                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
                         $arreglo = Array();
                         $co = "zebra1";
