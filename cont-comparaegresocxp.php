@@ -128,10 +128,10 @@
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
 								$fechaInicial = date('Y-m-d',strtotime($_POST['fechaini']));
 								$fechaFinal = date('Y-m-d',strtotime($_POST['fechafin']));
-								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND fecha<='".$fechaFinal."'";
+								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND TE.fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";echo $sqlr;
+                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
 						$resp = mysqli_query($linkbd, $sqlr);
                         $arreglo = Array();
                         $co = "zebra1";
