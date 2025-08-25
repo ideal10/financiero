@@ -427,7 +427,7 @@
 
 						if($row[0] > 0)//validar cuando la factura tenga saldo
 						{
-							$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = '$_POST[cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
+							$sql = "SELECT * FROM srvcortes_detalle WHERE (estado_pago = 'P' OR estado_pago = 'A') AND id_cliente = '$_POST[cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
 							$res = mysqli_query($linkbd,$sql);
 							$row = mysqli_fetch_row($res);
 

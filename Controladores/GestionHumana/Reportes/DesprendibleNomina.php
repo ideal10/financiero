@@ -139,7 +139,7 @@
                             "total"=>$totalRetencion,
                         ));
                     }
-                    $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud;
+                    $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud+$totalFondo;
                     $totalGeneralIngresos +=$totalIngresos;
                     $totalGeneralDescuentos +=$totalDescuentos;
 

@@ -198,10 +198,10 @@
             return $request;
         }
         public function selectCcpetNomina(){
-            $sql = "SELECT co.cuenta_p as cuenta,co.concepto_nom as tipo_pago, co.tipo, cc.nombre
+            $sql = "SELECT co.cuenta_p as cuenta,co.concepto_cont as tipo_pago, co.tipo, cc.nombre
             FROM ccpetcuentas_concepto_contable co
             LEFT JOIN cuentasccpet cc ON cc.codigo = co.cuenta_p AND cc.version = '$this->intVersion'
-            WHERE co.estado = 'S' AND co.concepto_nom != '' AND co.concepto_nom != 'null'";
+            WHERE co.estado = 'S' AND co.concepto_cont != '' AND co.concepto_cont != 'null'";
             $request = $this->select_all($sql);
             return $request;
         }
