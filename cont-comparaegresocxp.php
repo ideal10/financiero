@@ -103,6 +103,7 @@
 								<td></td>
 								<td></td>
 								<td></td>
+								<td></td>
 								<td>Tesoreria</td>
 								<td>Contabilidad</td>
 								<td>Tesoreria</td>
@@ -181,7 +182,7 @@
 							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'6',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[4]</td>
-									<td style='width:10%;' id='2'>$row[8]</td>
+									<td style='width:10%; text-align:center;' id='2'>$row[8] == 1 ? 'CSF' : 'SSF'</td>
 									<td id='2'>$row[3]</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
