@@ -257,12 +257,12 @@ EOD;
 	$pdf->setFont('times','B',10);
     //$this->Image('imagenes/firma_ricardo_jara.png', 25, 10, 25, 23.9, 'PNG', '', 'T', true, 300, '', false, false, 0, false, false, false);
     // Parámetros: (file, x, y, width, height, type)
-    /* $pdf->Image('imagenes/firma_ricardo_jara.png', 80, $v-20, 60, 30, 'PNG'); */
+    $pdf->Image('imagenes/firma_ricardo_jara.png', 80, $v-20, 60, 30, 'PNG');
 	$pdf->Line(50,$v,160,$v);
-	/* $pdf->Cell(190,6,''."Ricardo Jara Velasquez",0,1,'C',false,0,0,false,'T','C'); */
-    $pdf->Cell(190,6,''."YEIN LEANDRO MEDINA MUNOZ",0,1,'C',false,0,0,false,'T','C');
-	/* $pdf->Cell(190,6,''."Profesional Universitario",0,1,'C',false,0,0,false,'T','C'); */
-    $pdf->Cell(190,6,''."Secretaria de Planeación y Desarrollo Economico",0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''."Ricardo Jara Velasquez",0,1,'C',false,0,0,false,'T','C');
+    //$pdf->Cell(190,6,''."YEIN LEANDRO MEDINA MUNOZ",0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''."Profesional Universitario",0,1,'C',false,0,0,false,'T','C');
+    /* $pdf->Cell(190,6,''."Secretaria de Planeación y Desarrollo Economico",0,1,'C',false,0,0,false,'T','C'); */
 	$pdf->SetFont('helvetica','',7);
 	$pdf->ln(15);
 	$pdf->Cell(80,5,'Elaboro: '.strtoupper($_SESSION['usuario']),'',0,'L');
