@@ -7,10 +7,13 @@
         function __construct(){
             parent::__construct();
         }
-        public function selectLiquidacion(int $intConsecutivo,string $strFechaInicial,string $strFechaFinal){
+        public function selectLiquidacion(int $intConsecutivo,string $strFechaInicial,string $strFechaFinal, $intMes){
             $this->intConsecutivo = $intConsecutivo;
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
+            if($intMes != ""){
+                $intMes = " AND cab.mes = '$intMes'";
+            }
             $sql = "SELECT det.id_nom,
                 det.cedulanit as documento,
                 det.salbas as salario,
@@ -40,7 +43,10 @@
                 det.idfuncionario as id,
                 det.detalle as descripcion,
                 vap.nombre as nombre_variable,
-                cab.id_nom,cab.fecha,m.nombre as mes,
+                cab.id_nom,
+                cab.fecha,
+                m.nombre as mes,
+                cab.descripcion as concepto,
                 cab.vigencia,
                 c.nombrecargo as nombre_cargo,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -53,7 +59,7 @@
                 LEFT JOIN meses m ON cab.mes = m.id
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-                WHERE det.idfuncionario = $this->intConsecutivo AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                WHERE det.idfuncionario = $this->intConsecutivo AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' $intMes
                 ORDER BY det.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;

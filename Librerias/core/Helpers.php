@@ -658,21 +658,28 @@
         $request = $con->select_all($sql);
         return $request;
     }
-    function getMeses(){
-        return array(
-            "01"=>"Enero",
-            "02"=> "Febrero",
-            "03"=> "Marzo",
-            "04"=>"Abril",
-            "05"=>"Mayo",
-            "06"=> "Junio",
-            "07"=> "Julio",
-            "08"=>"Agosto",
-            "09"=>"Septiembre",
-            "10"=>"Octubre",
-            "11"=>"Noviembre",
-            "12"=>"Diciembre"
-        );
+    function getMeses($default=true){
+        if($default){
+            return array(
+                "01"=>"Enero",
+                "02"=> "Febrero",
+                "03"=> "Marzo",
+                "04"=>"Abril",
+                "05"=>"Mayo",
+                "06"=> "Junio",
+                "07"=> "Julio",
+                "08"=>"Agosto",
+                "09"=>"Septiembre",
+                "10"=>"Octubre",
+                "11"=>"Noviembre",
+                "12"=>"Diciembre"
+            );
+        }else{
+            $con = new Mysql();
+            $sql = "SELECT * FROM meses";
+            $request = $con->select_all($sql);
+            return $request;
+        }
     }
     function getValorLetras($valor,$extra="",$upper=true){
         $f = new NumberFormatter("es",NumberFormatter::SPELLOUT);
