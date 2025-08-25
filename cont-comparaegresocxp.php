@@ -97,7 +97,7 @@
 					<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
 						<table class='inicio' align='center'>
 							<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 									</tr>
 							<tr class='titulos ' style='text-align:center;'>
 								<td></td>
@@ -111,6 +111,7 @@
 							<tr class='titulos' style='text-align:center;'>
 								<td id='col1' style='width:7%;'>Num. Egreso</td>
 								<td id='col1' style='width:10%;'>Fecha</td>
+								<td id='col1' style='width:10%;'>Medio de pago</td>
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width:10%;'>Valor Total</td>
 								<td id='col6' style='width:10%;'>Valor Total</td>
@@ -131,7 +132,7 @@
 								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND TE.fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones, TE.valortotal FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
+                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones, TE.valortotal, TEO.medio_pago FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
 						$resp = mysqli_query($linkbd, $sqlr);
                         $arreglo = Array();
                         $co = "zebra1";
@@ -168,7 +169,11 @@
 								$estilo = 'background-color:#FFB6C1';
 							}else{
 								if ((round($totdet,2) != round($totdec,2)) || (round($row[6],2) != round($totcontabilidad,2))){
-									$estilo = 'background-color:yellow';
+                                    if($row[8] != 1){
+                                        $estilo = 'background-color:#51E5FA';
+                                    }else{
+                                        $estilo = 'background-color:yellow';
+                                    }
 								} else {
 									$estilo = "";
 								}
@@ -176,6 +181,7 @@
 							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'6',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[4]</td>
+									<td style='width:10%;' id='2'>$row[8]</td>
 									<td id='2'>$row[3]</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
