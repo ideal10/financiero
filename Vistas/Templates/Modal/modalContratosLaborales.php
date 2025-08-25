@@ -12,7 +12,7 @@
                         <input type="text" v-model="strCodigo" @keyup="getSearch(1,'contratos_laborales')">
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="">Tercero:</label>
+                        <label class="form-label" for="">Documento:</label>
                         <input type="text" v-model="strTercero" @keyup="getSearch(1,'contratos_laborales')">
                     </div>
                     <div class="form-control">
@@ -24,7 +24,7 @@
                         </select>
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="">Buscar:</label>
+                        <label class="form-label" for="">Nombre:</label>
                         <input type="text" v-model="strBuscar" @keyup="getSearch(1,'contratos_laborales')">
                     </div>
                     <div class="form-control">
