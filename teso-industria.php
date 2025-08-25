@@ -1699,7 +1699,23 @@
 								//*****INTERESES INDUSTRIA
 								case 'P16':{
 									if($indinteres>0){
-										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
+										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
+										$res2 = mysqli_query($linkbd,$sqlr2);
+										while($row2 = mysqli_fetch_row($res2))	{
+											if($row2[3]=='N'){				 					  		
+												if($row2[6]=='S'){				 
+													$valordeb = $indinteres;
+													$valorcred = 0;
+												}else{				 
+													$valorcred = $indinteres;
+													$valordeb = 0;
+												}				
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','".$_POST['tercero']."','$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."', '','$valordeb','$valorcred','1','".$_POST['vigencia']."')";
+												mysqli_query($linkbd,$sqlr);	
+											}
+										}
+
+                                        $sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd,$sqlr2);
 										while($row2 = mysqli_fetch_row($res2))	{
 											if($row2[3]=='N'){				 					  		

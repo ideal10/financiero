@@ -69,7 +69,7 @@
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
-                    <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - CXP Tesoreria </td>
+                    <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - CXP Tesoreria - (RETENCIONES)</td>
                     <td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
                     <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">
@@ -109,7 +109,7 @@
 								<td>Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
-								<td id='col1' style='width:7%;'>Id Recaudo</td>
+								<td id='col1' style='width:7%;'>Num. Obligacion</td>
 								<td id='col1' style='width:10%;'>Fecha</td>
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width:10%;'>Valor Total</td>
