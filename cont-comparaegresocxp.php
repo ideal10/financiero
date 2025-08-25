@@ -167,6 +167,7 @@
 							{
 								$estilo = 'background-color:#FFB6C1';
 							}else{
+                                echo "$totdet - $totdec - $row[6] - $totcontabilidad <br>";
 								if ((round($totdet,2) != round($totdec,2)) || (round($row[6],2) != round($totcontabilidad,2))){
 									$estilo = 'background-color:yellow';
 								} else {
