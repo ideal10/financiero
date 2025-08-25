@@ -167,7 +167,7 @@
 							{
 								$estilo = 'background-color:#FFB6C1';
 							}else{
-								if (($totdet != $totdec) || ($row[6] != $totcontabilidad)){
+								if ((round($totdet,2) != round($totdec,2)) || (round($row[6],2) != round($totcontabilidad,2))){
 									$estilo = 'background-color:yellow';
 								} else {
 									$estilo = "";
