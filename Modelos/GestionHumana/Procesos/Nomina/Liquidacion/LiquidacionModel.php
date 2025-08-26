@@ -563,7 +563,7 @@
                     det.tipo_pago as tipo
                     FROM humretenempleados cab
                     INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
-                    WHERE cab.empleado = '$tercero' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
+                    WHERE cab.empleado = '$tercero'
                     AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
                     $arrDescuentos = $this->select_all($sqlDescuentos);
                 }
