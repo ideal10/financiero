@@ -310,6 +310,7 @@ var app = {
                 neto_pago:0,
                 neto_total_descuentos:0,
             }
+            console.log(this.arrLiquidacion);
             this.arrLiquidacion.forEach(e => {
                 if(e.type=="det"){
                     e.valor_arl = this.setValueElement(e.valor_arl_formato);
@@ -342,12 +343,13 @@ var app = {
                     if(this.intTipoPago == 1){
                         let parafiscales =e.valor_arl+e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo;
                         e.valor_neto = valorIbc-(descuentos+parafiscales);
+                        e.valor_total_descuentos = descuentos+parafiscales;
                     }else{
                         let parafiscales =e.valor_arl+e.valor_salud_empresa+e.valor_pension_empresa
                         +e.valor_aporte_ccf+e.valor_aporte_sena+e.valor_aporte_icbf+e.valor_aporte_inst+e.valor_aporte_esap;
                         e.valor_neto = parafiscales;
+                        e.valor_total_descuentos = parafiscales;
                     }
-                    e.valor_total_descuentos = descuentos+parafiscales;
 
                     totalArl += e.valor_arl;
                     totalSaludEmpresa += e.valor_salud_empresa;
