@@ -227,14 +227,14 @@
                             <td>{{data.nombre}}</td>
                             <td>{{data.documento}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width: 150px;">
                                     <div class="form-control">
                                         <input type="text" class="text-right" v-model="data.salario_formateado" @keyup="updateValores">
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="text" class="text-center" v-model="data.dias" @keyup="updateValores">
                                     </div>
@@ -515,14 +515,14 @@
                             <td>{{data.nombre}}</td>
                             <td>{{data.documento}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:150px">
                                     <div class="form-control">
                                         <input type="text" class="text-right" v-model="data.salario_formateado" @keyup="updateValores">
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="text" class="text-center" v-model="data.dias" @keyup="updateValores">
                                     </div>
@@ -803,14 +803,14 @@
                             <td>{{data.nombre}}</td>
                             <td>{{data.documento}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:150px">
                                     <div class="form-control">
                                         <input type="text" class="text-right" v-model="data.salario_formateado" @keyup="updateValores">
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="text" class="text-center" v-model="data.dias" @keyup="updateValores">
                                     </div>
@@ -986,7 +986,7 @@
                             <td>{{data.nombre}}</td>
                             <td>{{data.documento}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="text" class="text-right" v-model="data.salario_formateado" @keyup="updateValores">
                                     </div>
@@ -994,7 +994,7 @@
                             </td>
                             <td class="text-right">{{data.valor_hora_formateado}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.ordinaria_diurna" @keyup="updateValores">
                                     </div>
@@ -1002,7 +1002,7 @@
                             </td>
                             <td class="text-right">{{data.valor_formateado_ordinaria_diurna}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.ordinaria_nocturna" @keyup="updateValores">
                                     </div>
@@ -1010,7 +1010,7 @@
                             </td>
                             <td class="text-right">{{data.valor_formateado_ordinaria_nocturna}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.dominical_diurna" @keyup="updateValores">
                                     </div>
@@ -1018,7 +1018,7 @@
                             </td>
                             <td class="text-right">{{data.valor_formateado_dominical_diurna}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.dominical_nocturna" @keyup="updateValores">
                                     </div>
@@ -1027,7 +1027,7 @@
                             <td class="text-right">{{data.valor_formateado_dominical_nocturna}}</td>
                             <td class="text-right">{{data.total_extra_formateado}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.recargo_nocturno" @keyup="updateValores">
                                     </div>
@@ -1035,7 +1035,7 @@
                             </td>
                             <td class="text-right">{{data.valor_formateado_recargo_nocturno}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.recargo_dominical_diurno" @keyup="updateValores">
                                     </div>
@@ -1043,7 +1043,7 @@
                             </td>
                             <td class="text-right">{{data.valor_formateado_recargo_dominical_diurno}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="number" class="text-center" v-model="data.recargo_dominical_nocturno" @keyup="updateValores">
                                     </div>
@@ -1238,14 +1238,14 @@
                             <td>{{data.nombre}}</td>
                             <td>{{data.documento}}</td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:100px">
                                     <div class="form-control">
                                         <input type="text" class="text-center" v-model="data.dias" @keyup="updateValores">
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex">
+                                <div class="d-flex" style="width:150px">
                                     <div class="form-control">
                                         <input type="text" class="text-right" v-model="data.valor_otros_formateado" @keyup="updateValores">
                                     </div>
