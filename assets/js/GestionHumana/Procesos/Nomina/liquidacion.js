@@ -340,7 +340,7 @@ var app = {
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valorIbc = parseFloat(e.valor_ibc);
                     if(this.intTipoPago == 1){
-                        let parafiscales =e.valor_arl+e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo;
+                        let parafiscales =e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo;
                         e.valor_neto = valorIbc-(descuentos+parafiscales);
                         e.valor_total_descuentos = descuentos+parafiscales;
                     }else{
