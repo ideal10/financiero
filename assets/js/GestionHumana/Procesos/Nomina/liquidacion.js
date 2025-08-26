@@ -310,7 +310,6 @@ var app = {
                 neto_pago:0,
                 neto_total_descuentos:0,
             }
-            console.log(this.arrLiquidacion);
             this.arrLiquidacion.forEach(e => {
                 if(e.type=="det"){
                     e.valor_arl = this.setValueElement(e.valor_arl_formato);
