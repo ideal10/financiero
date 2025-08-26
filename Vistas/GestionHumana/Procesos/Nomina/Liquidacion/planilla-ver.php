@@ -40,7 +40,9 @@
                 <th>Base ARP</th>
                 <th>ARP</th>
                 <th>Salud empresa</th>
+                <th>Total salud</th>
                 <th>Pensión empresa</th>
+                <th>Total pensión</th>
                 <th>CCF</th>
                 <th>SENA</th>
                 <th>ICBF</th>
@@ -61,7 +63,9 @@
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc_arl)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_arl)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empresa)}}</td>
+                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_salud)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_pension_empresa)}}</td>
+                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_pension)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_ccf)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_sena)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_icbf)}}</td>
@@ -72,7 +76,9 @@
                 <td v-if="data.type=='total'" class="text-right fw-bold" colspan="8">Total</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_arl)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empresa)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empresa)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_ccf)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_sena)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_icbf)}}</td>
@@ -84,7 +90,9 @@
                 <td class="text-right" colspan="8">Neto</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_arl)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
+                <td class="text-right">{{formatMoney(arrNeto.neto_total_salud)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_pension_empresa)}}</td>
+                <td class="text-right">{{formatMoney(arrNeto.neto_total_pension)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_ccf)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_sena)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_icbf)}}</td>

@@ -314,18 +314,18 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-            $intSaludEmpleado = $intTipo == 1 ? round($intSaludEmpleado/100)*100 : 0;
-            $intPensionEmpleado = $intTipo == 1 ? round($intPensionEmpleado/100)*100 : 0;
-            $intFondoSolidario = $intTipo == 1 ? round($intFondoSolidario/100)*100 : 0;
+            $intSaludEmpleado = round($intSaludEmpleado/100)*100;
+            $intPensionEmpleado = round($intPensionEmpleado/100)*100;
+            $intFondoSolidario = round($intFondoSolidario/100)*100;
 
-            $intSaludEmpresa = $intTipo == 2 ? round($intSaludEmpresa/100)*100 : 0;
-            $intPensionEmpresa = $intTipo == 2 ? round($intPensionEmpresa/100)*100 : 0;
-            $intArl = $intTipo == 2 ? round($intArl/100)*100 : 0;
-            $intAporteCcf = $intTipo == 2 ? round($intAporteCcf/100)*100 : 0;
-            $intAporteSena = $intTipo == 2 ? round($intAporteSena/100)*100 : 0;
-            $intAporteIcbf = $intTipo == 2 ? round($intAporteIcbf/100)*100 : 0;
-            $intAporteInst = $intTipo == 2 ? round($intAporteInst/100)*100 : 0;
-            $intAporteEsap = $intTipo == 2 ? round($intAporteEsap/100)*100 : 0;
+            $intSaludEmpresa = round($intSaludEmpresa/100)*100;
+            $intPensionEmpresa = round($intPensionEmpresa/100)*100;
+            $intArl = round($intArl/100)*100;
+            $intAporteCcf = round($intAporteCcf/100)*100;
+            $intAporteSena = round($intAporteSena/100)*100;
+            $intAporteIcbf = round($intAporteIcbf/100)*100;
+            $intAporteInst = round($intAporteInst/100)*100;
+            $intAporteEsap = round($intAporteEsap/100)*100;
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),

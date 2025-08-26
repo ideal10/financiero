@@ -335,17 +335,17 @@ var app = {
                     e.valor_aporte_icbf_formato = this.formatMoney(e.valor_aporte_icbf);
                     e.valor_aporte_inst_formato = this.formatMoney(e.valor_aporte_inst);
                     e.valor_aporte_esap_formato = this.formatMoney(e.valor_aporte_esap);
-
+                    e.valor_total_pension = parseFloat(e.valor_pension_empresa)+parseFloat(e.valor_pension_empleado);
+                    e.valor_total_salud = parseFloat(e.valor_salud_empresa)+parseFloat(e.valor_salud_empleado);
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
-                    let parafiscales =e.valor_arl+e.valor_salud_empresa+e.valor_pension_empresa
-                    +e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo+e.valor_aporte_ccf
-                    +e.valor_aporte_sena+e.valor_aporte_icbf+e.valor_aporte_inst+e.valor_aporte_esap;
-                    
                     let valorIbc = parseFloat(e.valor_ibc);
                     if(this.intTipoPago == 1){
+                        let parafiscales =e.valor_arl+e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo;
                         e.valor_neto = valorIbc-(descuentos+parafiscales);
                     }else{
-                        e.valor_neto = descuentos+parafiscales;
+                        let parafiscales =e.valor_arl+e.valor_salud_empresa+e.valor_pension_empresa
+                        +e.valor_aporte_ccf+e.valor_aporte_sena+e.valor_aporte_icbf+e.valor_aporte_inst+e.valor_aporte_esap;
+                        e.valor_neto = parafiscales;
                     }
                     e.valor_total_descuentos = descuentos+parafiscales;
 
