@@ -207,7 +207,11 @@
                                     $estilo = "background-color: #FE5050;";
                                 } */
                                 if(round($diferencia,2) != 0){
-                                    $estilo = "background-color: yellow;";
+                                    if(substr($rowComprobanteCab['concepto'], 0, 45) == 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE'){
+                                        $estilo = "background-color: #51E5FA;";
+                                    }else{
+                                        $estilo = "background-color: yellow;";
+                                    }
                                 }
 
                                 ?>
