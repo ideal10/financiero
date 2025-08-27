@@ -175,7 +175,7 @@
 					}
                     /* $sqlr = "SELECT id_recibos, id_recaudo FROM tesosinreciboscaja WHERE estado != 'N' $queryDate ORDER BY id_recibos DESC"; */
 					//valor recaudo, centro de costo, codigo de ingreso
-                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, TB1.valor, TB1.fecha, TB2.concepto, TB1.vigencia FROM tesosinreciboscaja AS TB1, tesosinrecaudos AS TB2 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo $queryDate GROUP BY TB1.id_recibos ORDER BY TB1.id_recibos DESC";
+                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, TB1.valor, TB1.fecha, TB2.concepto, TB1.vigencia, TB3.ingreso FROM tesosinreciboscaja AS TB1, tesosinrecaudos AS TB2, tesosinrecaudos_det AS TB3 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo AND TB2.id_recaudo = TB3.id_recaudo $queryDate GROUP BY TB1.id_recibos ORDER BY TB1.id_recibos DESC";
                     /* $sqlr="select T.id_recaudo, T.valortotal, T.estado,T.idcomp,T.concepto,T.vigencia from tesorecaudotransferencia T where T.estado!='N' $queryDate group by T.id_recaudo"; */
                     //echo $sqlr;
 					$resp=mysqli_query($linkbd, $sqlr);
@@ -189,7 +189,12 @@
                         $respRecaudo = mysqli_query($linkbd, $sqlrRecaudo);
                         $rowRecaudo = mysqli_fetch_row($respRecaudo); */
 
-                        
+                        $sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$row[0]'";
+						$respIng = mysqli_query($linkbd, $sqlrIng);
+						$rowIng = mysqli_fetch_row($respIng);
+
+						if($rowIng[0] == 1)
+							continue;
 
 
 						$sqlrSinReciboPresu = "SELECT idrecibo, SUM(valor) FROM pptosinrecibocajappto WHERE idrecibo = $row[0] GROUP BY idrecibo"; 
@@ -305,7 +310,7 @@
 						$rowSeccion = mysqli_fetch_row($respSeccion);
 
 						$sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$rowRecaudo[0]'";
-						$respIng = mysqli_query($linkbd, $sqlrIng);echo $sqlrIng;
+						$respIng = mysqli_query($linkbd, $sqlrIng);
 						$rowIng = mysqli_fetch_row($respIng);
 
 						if($rowIng[0] == 1)
