@@ -338,10 +338,13 @@ var app = {
                     e.valor_total_pension = parseFloat(e.valor_pension_empresa)+parseFloat(e.valor_pension_empleado);
                     e.valor_total_salud = parseFloat(e.valor_salud_empresa)+parseFloat(e.valor_salud_empleado);
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
-                    let valorIbc = parseFloat(e.valor_ibc);
+                    let valor = parseFloat(e.total);
                     if(this.intTipoPago == 1){
                         let parafiscales =e.valor_salud_empleado+e.valor_pension_empleado+e.valor_fondo;
-                        e.valor_neto = valorIbc-(descuentos+parafiscales);
+                        e.valor_neto = valor-(descuentos+parafiscales);
+                        if(e.nombre.includes("VACACIONES - SUELDO PERSONAL DE NOMINA")){
+                            e.valor_neto = 0;
+                        }
                         e.valor_total_descuentos = descuentos+parafiscales;
                     }else{
                         let parafiscales =e.valor_arl+e.valor_salud_empresa+e.valor_pension_empresa
