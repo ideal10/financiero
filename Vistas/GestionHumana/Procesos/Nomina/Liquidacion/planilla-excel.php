@@ -4,7 +4,6 @@
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
     $arrData = json_decode($_POST['data'],true);
-    //dep($arrData);exit;
     if(!empty($arrData)){
         $request = configBasica();
         $strNit = $request['nit'];
@@ -167,7 +166,6 @@
         $objPHPExcel->getSheet(0)->getStyle("A6")->getFont()->setBold(true);
 
         $row = 8;
-        dep($arrDet);exit;
         foreach ($arrDet as $data) {
             if($data['type']=="det"){
                 $objPHPExcel->getSheet(0)

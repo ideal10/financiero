@@ -4,7 +4,6 @@
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
     $arrData = json_decode($_POST['data'],true);
-    //dep($arrData);exit;
     if(!empty($arrData)){
         $request = configBasica();
         $strNit = $request['nit'];
