@@ -55,22 +55,20 @@
 				location.href="serv-buscarFacturacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 
-            function reversar()
-            {
-                var estado = document.getElementById('estado').value;
-                var numeroFactura = document.getElementById('codigoFactura').value;
-                var corte = document.getElementById('codigoCorte').value;
-
-                if(estado == 'Pago Pendiente')
-                {
-                    location.href="serv-reversarFactura.php?cd="+numeroFactura+'&corte='+corte;
-                }
-                else
-                {
-                    despliegamodalm('visible','2','No se puede realizar reversion a esta factura');
-                }
-                
-            }
+            <?php
+				$sqlfactura = "SELECT nombre FROM srvarchivospdf WHERE id='1' ";
+				$resfactura = mysqli_query($linkbd,$sqlfactura);
+				$rowfactura = mysqli_fetch_row($resfactura);
+				echo "
+				function pdf()
+				{
+					document.form2.action='".$rowfactura[0]."';
+					document.form2.target='_BLANK';
+					document.form2.submit(); 
+					document.form2.action='';
+					document.form2.target='';
+				}";
+			?>                    
 		</script>
 
 		<?php titlepag();?>
@@ -90,21 +88,13 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
-
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-
 					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
 
 					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-
-                    <a onclick="reversar()" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar Documento"></a>
                 </td>
 			</tr>
 		</table>
@@ -414,8 +404,9 @@
                     //Llenado información General de Factura
 
                     $_POST['codigoFactura']  = $rowCorteDetalles[1];
+                    $_POST['facturas'] = $rowCorteDetalles[1];
                     $_POST['fechaImpresion'] = $rowCorte[4];
-                    $_POST['codigoCorte']    = $rowCorte[0];
+                    $_POST['idCorte']    = $rowCorte[0];
                     $_POST['estado']         = $estado;
                     $_POST['codigoUsuario']  = $rowCliente[1];
                     $_POST['fechaInicial']   = $rowCorte[1];
@@ -456,7 +447,7 @@
                         <td class="tamano01" style="text-align:center;width:3.5cm;">N&deg; Corte</td>
 
                         <td>
-                            <input type="text" name="codigoCorte" id="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
+                            <input type="text" name="idCorte" id="idCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['idCorte'];?>"  readonly/>
                         </td>
 
                         <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
@@ -470,7 +461,8 @@
                         <td class="tamano01" style="width:3.5cm;">C&oacute;digo Usuario</td>
 
                         <td>
-                            <input type="text" name="codigoUsuario" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
+                            <input type="text" name="codigoUsuario" style="text-lign:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
+                            <input type="hidden" name="facturas" value="<?php echo $_POST['facturas'] ?>">
                         </td>
 
                         <td class="tamano01" style="width:3.5cm;">Fecha Inicial de Corte</td>
