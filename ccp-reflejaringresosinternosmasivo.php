@@ -304,7 +304,7 @@
 						$respSeccion = mysqli_query($linkbd, $sqlrSeccion);
 						$rowSeccion = mysqli_fetch_row($respSeccion);
 
-						$sqlrIng = "SELECT terceros FROM tesoingresos WHERE codigo = '$row[4]'";
+						$sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$row[4]'";
 						$respIng = mysqli_query($linkbd, $sqlrIng);
 						$rowIng = mysqli_fetch_row($respIng);
 
