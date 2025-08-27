@@ -760,12 +760,13 @@
 				<label for="tab-2">Afectacion Presupuestal</label>
 					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio" style="overflow:scroll">
-							<tr><td class="titulos" colspan="4">Detalle Comprobantes</td></tr>
+							<tr><td class="titulos" colspan="5">Detalle Comprobantes</td></tr>
 							<tr>
-								<td class="titulos2" style="width:15%">Cuenta</td>
+								<td class="titulos2" style="width:10%">Cuenta</td>
 								<td class="titulos2">Nombre Cuenta</td>
-								<td class="titulos2" style="width:15%">Valor</td>
-								<td class="titulos2" style="width:30%"></td>
+								<td class="titulos2" style="width:30%">Fuente</td>
+								<td class="titulos2" style="width:15%">Sección presupuestal</td>
+								<td class="titulos2" style="width:15%; text-align:center">Valor</td>
 							</tr>
 							<input type="hidden" id="totaldes" name="totaldes" value="<?php echo $_POST['totaldes']?>" readonly>
 							<?php
@@ -786,6 +787,8 @@
 									$iter2 = 'saludo2';
 									while($rowd = mysqli_fetch_row($resd)){
 										$nresult = buscaNombreCuentaCCPET($rowd[1],1);
+                                        $nombreFuente = buscafuenteccpet($rowd[7]);
+                                        $nombreSeccion = buscarNombreSeccion($rowd[9]);
 										echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
 										<input type='hidden' name='ncuenta[]' value='$nresult'/>
@@ -793,8 +796,9 @@
 										<tr class=$iter>
 											<td class='icoop'>$rowd[1]</td>
 											<td class='icoop'>$nresult</td>
+											<td class='icoop'>$rowd[7] - $nombreFuente</td>
+											<td class='icoop'>$rowd[9] - $nombreSeccion</td>
 											<td class='icoop' style='text-align:right;'>".number_format($rowd[3],2)."</td>
-											<td></td>
 										</tr>";
 										$var1 = $rowd[3];
 										//$var1 = $var1;

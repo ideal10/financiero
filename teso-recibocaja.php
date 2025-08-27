@@ -2654,21 +2654,28 @@ require __DIR__ . '/vendor/autoload.php';
                                             $porce=$rowi[5];
                                             if($rowi[6]!="")
                                             {
+                                                $fuente = '';
                                                 $vi=$_POST['dvalores'][$x]*($porce/100);
                                                 //****creacion documento presupuesto ingresos
                                                 $sql="SELECT terceros FROM tesoingresos WHERE codigo=".$_POST['dcoding'][$x] ;
                                                 $res=mysqli_query($linkbd,$sql);
                                                 $row= mysqli_fetch_row($res);
 
-                                                $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado = 'S'";
-                                                $respFuente = mysqli_query($linkbd, $sqlrFuente);
-                                                $rowFuente = mysqli_fetch_row($respFuente);
+                                                if($rowi[10] != ''){
+                                                    $fuente = $rowi[10];
+                                                }else{
+                                                     $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado = 'S'";
+                                                    $respFuente = mysqli_query($linkbd, $sqlrFuente);
+                                                    $rowFuente = mysqli_fetch_row($respFuente);
+                                                    $fuente = $rowFuente[0];
+                                                }
+                                               
 
                                                 $tipoIng = $row[0] == 'R' ? 'R' : 'N';
 
                                                 $seccion_presupuestal = $rowi[11] != '' ? $rowi[11] : $seccion_presupuestal;
 
-                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '$seccion_presupuestal', 'CSF', '1')";//echo "$sqlr";
+                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso,fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'".$vigusu."','".$tipoIng."','".$_POST['dcoding'][$x]."', '$fuente', '$rowi[7]', '$seccion_presupuestal', 'CSF', '1')";//echo "$sqlr";
                                                 mysqli_query($linkbd,$sqlr);
                                             }
                                             //**** busqueda cuenta presupuestal*****
@@ -2703,13 +2710,13 @@ require __DIR__ . '/vendor/autoload.php';
                                                     {
                                                         //*****inserta del concepto contable
                                                         //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-                                                        $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
+                                                        /* $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
                                                         $respto=mysqli_query($linkbd,$sqlrpto);
                                                         $rowpto=mysqli_fetch_row($respto);
 
                                                         $sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia='$vigusu'";
                                                         mysqli_query($linkbd,$sqlr);
-
+ */
                                                         //************ FIN MODIFICACION PPTAL
                                                         $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito, estado,vigencia) values ('5 $concecc','".$cuentacont."','".$_POST['tercero']."','".$rowc[5]."','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
                                                         mysqli_query($linkbd,$sqlr);
