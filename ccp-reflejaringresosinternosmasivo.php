@@ -190,7 +190,7 @@
                         $rowRecaudo = mysqli_fetch_row($respRecaudo); */
 
                         $sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$row[6]'";
-						$respIng = mysqli_query($linkbd, $sqlrIng);echo $sqlrIng;
+						$respIng = mysqli_query($linkbd, $sqlrIng);
 						$rowIng = mysqli_fetch_row($respIng);
 
 						if($rowIng[0] == 1)
