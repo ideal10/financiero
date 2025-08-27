@@ -556,37 +556,70 @@
 											//while($rowi=mysqli_fetch_row($resi))
 											/* { */
 												//**** busqueda concepto contable*****
-												$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc=".$_POST['dncc'][$x]." and	cuenta!='' order by fechainicial asc";
+												$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and debito = 'S' and tipo='C' and fechainicial<'$fechaf' and cc=".$_POST['dncc'][$x]." and	cuenta!='' order by fechainicial asc";
 												$re=mysqli_query($linkbd, $sq);
 												while($ro=mysqli_fetch_assoc($re))
 												{
 													$_POST['fechacausa']=$ro["fechainicial"];
 												}
-												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C' and cc=".$_POST['dncc'][$x]." and fechainicial='".$_POST['fechacausa']."'";
+												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and debito = 'S' and tipo='C' and cc=".$_POST['dncc'][$x]." and fechainicial='".$_POST['fechacausa']."'";
 												$resc=mysqli_query($linkbd, $sqlrc);
 												//	echo "con: $sqlrc <br>";
 												while($rowc=mysqli_fetch_row($resc))
 												{
 													$porce=$rowi[5];
-													if($rowc[6]=='S')
+													/* if($rowc[6]=='S')
+													{ */
+														//$valordeb=$_POST['dvalores'][$x]*($porce/100);
+                                                        $valordeb=$_POST['dvalores'][$x];
+														$valorcred=0;
+													/* }
+													else
+													{
+														//$valorcred=$_POST['dvalores'][$x]*($porce/100);
+                                                        $valorcred=$_POST['dvalores'][$x];
+														$valordeb=0;
+													} */
+													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('26 $_POST[idcomp]','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Causacion ".$_POST['dncoding'][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+													mysqli_query($linkbd, $sqlr);
+													//echo "Conc: $sqlr <br>";
+												}
+
+                                                $sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and credito = 'S' and tipo='C' and fechainicial<'$fechaf' and cc=".$_POST['dncc'][$x]." and	cuenta!='' order by fechainicial asc";
+												$re=mysqli_query($linkbd, $sq);
+												while($ro=mysqli_fetch_assoc($re))
+												{
+													$_POST['fechacausa']=$ro["fechainicial"];
+												}
+												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and credito = 'S' and tipo='C' and cc=".$_POST['dncc'][$x]." and fechainicial='".$_POST['fechacausa']."'";
+												$resc=mysqli_query($linkbd, $sqlrc);
+												//	echo "con: $sqlrc <br>";
+												while($rowc=mysqli_fetch_row($resc))
+												{
+													$porce=$rowi[5];
+													/* if($rowc[6]=='S')
 													{
 														//$valordeb=$_POST['dvalores'][$x]*($porce/100);
                                                         $valordeb=$_POST['dvalores'][$x];
 														$valorcred=0;
 													}
 													else
-													{
+													{ */
 														//$valorcred=$_POST['dvalores'][$x]*($porce/100);
                                                         $valorcred=$_POST['dvalores'][$x];
 														$valordeb=0;
-													}
+													/* } */
 													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('26 $_POST[idcomp]','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Causacion ".$_POST['dncoding'][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 													//echo "Conc: $sqlr <br>";
 												}
 											/* } */
 										}
-									}
+									}else
+                                    {
+                                        $sqlr="update comprobante_cab set concepto='".$_POST['concepto']."' where tipo_comp=26 and numerotipo=$_POST[idcomp]";
+                                        mysqli_query($linkbd, $sqlr);
+                                    }
 									echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 									?>
 									<script>
