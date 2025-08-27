@@ -11,7 +11,7 @@
          * @param array $data la información a validar
          * @return object $this retorna la instancia de la clase para usar sus métodos
          */
-        public function validate($fields,$data){
+        public function validate($fields,$data=[]){
             if(!empty($data)){
                 $arrFields = $data;
             }else if(!empty($_POST)){
@@ -64,6 +64,21 @@
         private function validateRequired($content){
             return !empty($content);
         }
+        private function validateGreater($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content > $params;
+        }
+        private function validateLess($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content < $params;
+        }
+        private function validateEqual($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content == $params;
+        }
         private function validateMin($content,$params){
             $type = gettype($content);
             if($type == "string"){
@@ -92,6 +107,9 @@
                 "array"=>"El campo debe ser una lista",
                 "integer"=>"El campo debe ser un número entero",
                 "double"=>"El campo debe ser un número con decimales",
+                "greater"=>"El campo $field debe ser mayor que $params",
+                "less"=>"El campo $field debe ser menor que $params",
+                "equal"=>"El campo $field debe ser igual a $params",
                 "string_min"=>"El campo $field debe tener al menos $params carácteres",
                 "string_max"=>"El campo $field debe tener máximo $params carácteres",
                 "array_min"=>"El campo $field debe tener al menos $params elementos",

@@ -17,6 +17,11 @@
 
     /* NOMINA */
 
+    //Variables generales
+    $router->setRoute("parametrizacion/nomina/generales/buscar/", "Parametrizacion/Nomina/Generales/buscar");
+    $router->setRoute("parametrizacion/nomina/generales/ver/", "Parametrizacion/Nomina/Generales/ver");
+    $router->setRoute("parametrizacion/nomina/generales/crear/", "Parametrizacion/Nomina/Generales/crear");
+
     //Parafiscales
     $router->setRoute("parametrizacion/nomina/parafiscales/buscar/", "Parametrizacion/Nomina/Parafiscales/buscar");
     $router->setRoute("parametrizacion/nomina/parafiscales/ver/", "Parametrizacion/Nomina/Parafiscales/ver");
