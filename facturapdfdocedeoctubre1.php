@@ -129,7 +129,7 @@
 			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
 			$valor_ap = $rowAcuerdoPago[0];
 
-			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_pagado) FROM srvacuerdos_pago WHERE id_cliente = '$idcliente' AND estado = 'S'";
+			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_pagado) FROM srvacuerdos_pago WHERE id_cliente = '$idCliente' AND estado = 'S'";
 			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
@@ -168,7 +168,7 @@
 			}
 
 			$FacturasVencidas = 0;
-			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idcliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
+			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idCliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
 			$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
 			while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)){
 
@@ -182,7 +182,7 @@
 	
 			$lectura2 = 16;
 
-			$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
+			$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idCliente' AND id_servicio = '1'";
 			$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
 			$rowlecturas1 = mysqli_fetch_row($reslecturas1);
 			$valconsumo1 = 16;
@@ -244,7 +244,7 @@
 
 			//consumos
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 16;
-			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$idcliente' AND corte <= '$numcorte'";
+			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$idCliente' AND corte <= '$numcorte'";
 			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
 			$rowconsumo = mysqli_fetch_row($resconsumo);
 
