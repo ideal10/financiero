@@ -292,7 +292,7 @@
         $pdf->MultiCell(150,6,$cuentaBanco,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);   
     }
     
-    $pdf->ln(60);
+    $pdf->ln(10);
     
     //Campo para recibido y sello
     $getY = $pdf->getY();
