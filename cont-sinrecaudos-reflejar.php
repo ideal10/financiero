@@ -615,7 +615,11 @@
 												}
 											/* } */
 										}
-									}
+									}else
+                                    {
+                                        $sqlr="update comprobante_cab set concepto='".$_POST['concepto']."' where tipo_comp=26 and numerotipo=$_POST[idcomp]";
+                                        mysqli_query($linkbd, $sqlr);
+                                    }
 									echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 									?>
 									<script>
