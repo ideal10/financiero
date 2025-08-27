@@ -255,7 +255,7 @@
     $pdf->SetFillColor(255,255,255);
     $pdf->MultiCell(150,12,$descripcion,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     
-    $pdf->ln(10);
+    $pdf->ln(15);
     
     //Campo para recibido y sello
     $getY = $pdf->getY();
