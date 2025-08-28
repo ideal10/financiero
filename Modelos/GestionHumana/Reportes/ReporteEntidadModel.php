@@ -23,13 +23,13 @@
             FROM humnomina cab
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'P' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            WHERE cab.estado != 'N' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             ORDER BY cab.id_nom DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM humnomina cab
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'P' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
+            WHERE cab.estado != 'N' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             ORDER BY cab.id_nom DESC $limit";
 
             $request = $this->select_all($sql);
