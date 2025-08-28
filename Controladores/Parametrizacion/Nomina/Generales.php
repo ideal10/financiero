@@ -93,22 +93,22 @@
                     ],$data)->getErrors();
                     
                     if(empty($errores)){
-                        $intConsecutivo = intval($_POST['consecutivo']);
+                        $intConsecutivo = intval($data['consecutivo']);
                         $data = [
-                            intval($_POST['vigencia']),
-                            intval($_POST['uvt']),
-                            doubleval($_POST['salario']),
-                            doubleval($_POST['base_fondo']),
-                            doubleval($_POST['base_transporte']),
-                            doubleval($_POST['base_alimentacion']),
-                            doubleval($_POST['alimentacion']),
-                            doubleval($_POST['transporte']),
-                            strClean($_POST['arl']),
-                            strClean($_POST['icbf']),
-                            strClean($_POST['sena']),
-                            strClean($_POST['inst']),
-                            strClean($_POST['ccf']),
-                            strClean($_POST['esap']),
+                            intval($data['vigencia']),
+                            intval($data['uvt']),
+                            doubleval($data['salario']),
+                            doubleval($data['base_fondo']),
+                            doubleval($data['base_transporte']),
+                            doubleval($data['base_alimentacion']),
+                            doubleval($data['alimentacion']),
+                            doubleval($data['transporte']),
+                            strClean($data['arl']),
+                            strClean($data['icbf']),
+                            strClean($data['sena']),
+                            strClean($data['inst']),
+                            strClean($data['ccf']),
+                            strClean($data['esap']),
                         ];
                         $opcion="";
                         if($intConsecutivo == 0){
