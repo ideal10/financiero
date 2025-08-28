@@ -90,24 +90,24 @@ var app = new Vue({
         save: function(){
             const vueContext = this;
             const data = {
-                caja:this.selectCaja,
-                icbf:this.selectIcbf,
-                sena:this.selectSena,
-                instituto:this.selectInstituto,
-                esap:this.selectEsap,
-                arl:this.selectArl,
-                salud_empleador:this.selectSaludEmpleador,
-                salud_empleado:this.selectSaludEmpleado,
-                pension_empleador:this.selectPensionEmpleador,
-                pension_empleado:this.selectPensionEmpleado,
-                cesantias:this.selectCesantias,
-                interes_cesantias:this.selectInteresesCesantias,
-                sueldo:this.selectSueldo,
-                alimentacion:this.selectAlimentacion,
-                transporte:this.selectTransporte,
-                aprueba:this.objTercero.documento,
-                horas_mensuales:this.selectHoras,
-                aprendiz_sena:this.selectAprendiz
+                caja:this.selectCaja != undefined ? this.selectCaja : 0,
+                icbf:this.selectIcbf !=undefined ? this.selectIcbf : 0,
+                sena:this.selectSena !=undefined ? this.selectSena : 0,
+                instituto:this.selectInstituto != undefined ? this.selectInstituto : 0,
+                esap:this.selectEsap != undefined ? this.selectEsap : 0,
+                arl:this.selectArl != undefined ? this.selectArl : 0,
+                salud_empleador:this.selectSaludEmpleador != undefined ? this.selectSaludEmpleador : 0,
+                salud_empleado:this.selectSaludEmpleado !=undefined ? this.selectSaludEmpleado : 0,
+                pension_empleador:this.selectPensionEmpleador !=undefined ? this.selectPensionEmpleador : 0,
+                pension_empleado:this.selectPensionEmpleado != undefined ? this.selectPensionEmpleado : 0,
+                cesantias:this.selectCesantias != undefined ? this.selectCesantias : 0,
+                interes_cesantias:this.selectInteresesCesantias != undefined ? this.selectInteresesCesantias : 0,
+                sueldo:this.selectSueldo != undefined ? this.selectSueldo : 0,
+                alimentacion:this.selectAlimentacion != undefined ? this.selectAlimentacion : 0,
+                transporte:this.selectTransporte != undefined ? this.selectTransporte : 0,
+                aprueba:this.objTercero.documento != undefined ? this.objTercero.documento : "",
+                horas_mensuales:this.selectHoras !=undefined ? this.selectHoras :0,
+                aprendiz_sena:this.selectAprendiz !=undefined ?  this.selectAprendiz :0 
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",

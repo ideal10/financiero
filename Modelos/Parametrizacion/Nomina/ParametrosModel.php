@@ -24,7 +24,7 @@
                 $data['pension_empleador'],
                 $data['cesantias'],
                 $data['interes_cesantias'],
-                isset($data['aprueba']) ? $data['aprueba'] : "",
+                $data['aprueba'],
                 $data['horas_mensuales'],
                 $data['aprendiz_sena']
             ];
