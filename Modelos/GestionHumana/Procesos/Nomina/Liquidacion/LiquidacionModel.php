@@ -45,8 +45,8 @@
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -92,7 +92,9 @@
                         $data['tercero_afp'],
                         $data['tercero_fondo'],
                         $data['seccion'],
-                        $data['tipo_contrato']
+                        $data['tipo_contrato'],
+                        $intTipo == 2 ? $data['valor_empleado'] : 0,
+                        $intTipo == 2 ? $data['resultado'] : 0,
                     ]);
                 }
             }
@@ -310,6 +312,8 @@
                 det.arp as valor_arl,
                 det.totalsalud as valor_total_salud,
                 det.totalpension as valor_total_pension,
+                det.valor_resultado as resultado,
+                det.valor_empleado,
                 det.tipopago as tipo_pago,
                 det.idfuncionario as id,
                 det.detalle as descripcion,

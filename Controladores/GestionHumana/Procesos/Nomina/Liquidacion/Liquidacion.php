@@ -242,6 +242,8 @@
                     $netoOtrosDescuentos = 0;
                     $netoTotalDescuentos = 0;
                     $netoTotalPagado = 0;
+                    $netoTotalEmpleado = 0;
+                    $netoTotalResultado = 0;
                     foreach ($arrTerceros as $tercero) {
                         $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
                         $totalValor = 0;
@@ -265,6 +267,8 @@
                         $totalAporteIcbf = 0;
                         $totalAporteInst = 0;
                         $totalAporteEsap = 0;
+                        $totalEmpleado = 0;
+                        $totalResultado = 0;
                         foreach ($detalle as $det) {
                             $totalBaseIBC+=$det['valor_ibc'];
                             $totalBasePara +=$det['valor_ibc_para'];
@@ -285,6 +289,8 @@
                             $totalAporteIcbf+=$det['valor_aporte_icbf'];
                             $totalAporteInst+=$det['valor_aporte_inst'];
                             $totalAporteSena+=$det['valor_aporte_sena'];
+                            $totalResultado +=$det['resultado'];
+                            $totalEmpleado +=$det['valor_empleado'];
                             $totalNeto += $det['valor_neto'];
                             $totalValor+=$det['total'];
                             array_push($arrLiquidacion,array(
@@ -317,7 +323,8 @@
                                 "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
-
+                                "valor_empleado"=>$det['valor_empleado'],
+                                "resultado"=>$det['resultado'],
                                 "descuentos"=>$det['descuentos'],
                                 "sector"=>$det['sector'],
                                 "cargo"=>$det['nombre_cargo'],
@@ -353,6 +360,8 @@
                         $netoTotalDescuentos += $totalDescuentos;
                         $netoTotalPagado += $totalNeto;
                         $netoFsp += $totalFondoSolidario;
+                        $netoTotalEmpleado+=$totalEmpleado;
+                        $netoTotalResultado+=$totalResultado;
                         array_push($arrLiquidacion,array(
                             "type"=>"total",
                             "total"=> array(
@@ -377,6 +386,8 @@
                                 'total_aporte_icbf' => $totalAporteIcbf,
                                 'total_aporte_inst' => $totalAporteInst,
                                 'total_aporte_esap' => $totalAporteEsap,
+                                "total_empleado"=>$totalEmpleado,
+                                "total_resultado"=>$totalResultado,
                             )
                         ));
                     }
@@ -408,7 +419,9 @@
                                     "neto_retencion"=>$netoRetencion,
                                     "neto_otros_descuentos"=>$netoOtrosDescuentos,
                                     "neto_total_descuentos"=>$netoTotalDescuentos,
-                                    "neto_total_pagado"=>$netoTotalPagado
+                                    "neto_total_pagado"=>$netoTotalPagado,
+                                    "neto_empleado"=>$netoTotalEmpleado,
+                                    "neto_resultado"=>$netoTotalResultado,
                                 ],
                             ),
                         ),
@@ -529,6 +542,8 @@
                         $netoTotalSaludEmpleado = 0;
                         $netoPago = 0;
                         $netoTotalValor = 0;
+                        $netoTotalEmpleado = 0;
+                        $netoTotalResultado = 0;
                         foreach ($arrTerceros as $tercero) {
                             $arr = array_filter($arrTempData,function($e)use($tercero){ return $tercero == $e['documento'];});
                             $totalAporteCcf = 0;
@@ -543,9 +558,13 @@
                             $totalSaludEmpleado = 0;
                             $totalPago = 0;
                             $totalValor = 0;
+                            $totalEmpleado = 0;
+                            $totalResultado = 0;
                             foreach ($arr as $det) {
                                 $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
                                 +$det['valor_aporte_sena']+$det['valor_arl']+$det['valor_pension_empresa']+$det['valor_salud_empresa'];
+                                $valorNetoEmpleado = $det['valor_fondo']+$det['valor_pension_empleado']+$det['valor_salud_empleado'];
+                                $resultado = $valorNeto+$valorNetoEmpleado;
                                 $totalPago +=$valorNeto;
                                 $totalAporteCcf += $det['valor_aporte_ccf'];
                                 $totalAporteEsap += $det['valor_aporte_esap'];
@@ -558,7 +577,11 @@
                                 $totalPensionEmpleado += $det['valor_pension_empleado'];
                                 $totalSaludEmpleado += $det['valor_salud_empleado'];
                                 $totalValor += $det['total'];
+                                $totalEmpleado+=$valorNetoEmpleado;
+                                $totalResultado+=$resultado;
                                 $det['valor_neto'] = $valorNeto;
+                                $det['valor_empleado'] = $valorNetoEmpleado;
+                                $det['resultado'] = $resultado;
 
                                 $det["valor_arl_formato"]=formatNum($det['valor_arl'],0,",",".");
                                 $det["valor_salud_empleado_formato"]=formatNum($det['valor_salud_empleado'],0,",",".");
@@ -583,6 +606,8 @@
                             $netoTotalSaludEmpresa += $totalSaludEmpresa;
                             $netoTotalPensionEmpleado += $totalPensionEmpleado;
                             $netoTotalSaludEmpleado += $totalSaludEmpleado;
+                            $netoTotalEmpleado+=$totalEmpleado;
+                            $netoTotalResultado+=$totalResultado;
                             $netoPago +=$totalPago;
                             $netoTotalValor +=$totalValor;
                             array_push($arrData,[
@@ -596,6 +621,8 @@
                                     "total_arl"=>$totalArl,
                                     "total_pension_empresa"=>$totalPensionEmpresa,
                                     "total_salud_empresa"=>$totalSaludEmpresa,
+                                    "total_pension_empleado"=>$totalPensionEmpleado,
+                                    "total_salud_empleado"=>$totalSaludEmpleado,
                                     "total_salud"=>$totalSaludEmpresa+$totalSaludEmpleado,
                                     "total_pension"=>$totalPensionEmpresa+$totalPensionEmpleado,
                                     "total_neto"=>$totalPago,
@@ -603,6 +630,8 @@
                                     "total_base_ibc"=>$totalBaseIBC,
                                     "total_base_para"=>$totalBasePara,
                                     "total_base_arl"=>$totalBaseArl,
+                                    "total_empleado"=>$totalEmpleado,
+                                    "total_resultado"=>$totalResultado,
                                 ]
                             ]);
                         }
@@ -619,11 +648,13 @@
                             "neto_arl"=>$netoTotalArl,
                             "neto_pension_empresa"=>$netoTotalPensionEmpresa,
                             "neto_pension_empleado"=>$netoTotalPensionEmpleado,
-                            "neto_pension"=>$netoTotalPensionEmpleado+$netoTotalPensionEmpleado,
+                            "neto_pension"=>$netoTotalPensionEmpresa+$netoTotalPensionEmpleado,
                             "neto_salud_empresa"=>$netoTotalSaludEmpresa,
                             "neto_salud_empleado"=>$netoTotalSaludEmpleado,
-                            "neto_salud"=>$netoTotalSaludEmpresa+$netoTotalSaludEmpresa,
+                            "neto_salud"=>$netoTotalSaludEmpleado+$netoTotalSaludEmpresa,
                             "neto_pago"=>$netoPago,
+                            "neto_empleado"=>$netoTotalEmpleado,
+                            "neto_resultado"=>$netoTotalResultado,
                         ] ;
                         $arrData = $data;
                     }
