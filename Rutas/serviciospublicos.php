@@ -1,6 +1,9 @@
 <?php
     /* RECURSOS */
 
+    /* Parametros SP */
+    $router->setRoute("servicios-publicos/recursos/parametros/crear/", "ServiciosPublicos/Recursos/Parametros/crear");
+    
     /* PROCESOS */
 
     /* HERRAMIENTAS */
