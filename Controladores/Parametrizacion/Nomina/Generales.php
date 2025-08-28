@@ -75,6 +75,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     $data = json_decode($_POST['data'],true);
+                    $intConsecutivo = intval($_POST['consecutivo']);
                     $errores = validator()->validate([
                         "vigencia"=>"required|numeric|min:4|max:4;Vigencia",
                         "uvt"=>"numeric|min:0;UVT",
@@ -93,23 +94,7 @@
                     ],$data)->getErrors();
                     
                     if(empty($errores)){
-                        $intConsecutivo = intval($data['consecutivo']);
-                        $data = [
-                            intval($data['vigencia']),
-                            intval($data['uvt']),
-                            doubleval($data['salario']),
-                            doubleval($data['base_fondo']),
-                            doubleval($data['base_transporte']),
-                            doubleval($data['base_alimentacion']),
-                            doubleval($data['alimentacion']),
-                            doubleval($data['transporte']),
-                            strClean($data['arl']),
-                            strClean($data['icbf']),
-                            strClean($data['sena']),
-                            strClean($data['inst']),
-                            strClean($data['ccf']),
-                            strClean($data['esap']),
-                        ];
+                        $data = array_values($data);
                         $opcion="";
                         if($intConsecutivo == 0){
                             $opcion = 1;

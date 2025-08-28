@@ -114,7 +114,6 @@ const app = {
             const vue = this;
             const formData = new FormData();
             const data = {
-                "consecutivo":this.intConsecutivo,
                 "vigencia":this.intVigencia.toString(),
                 "uvt":parseInt(this.intUvt),
                 "salario":parseFloat(this.intSalario),
@@ -131,6 +130,7 @@ const app = {
                 "esap":this.objEsap.cedulanit,
             }
             formData.append("data",JSON.stringify(data));
+            formData.append("consecutivo",this.intConsecutivo);
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
