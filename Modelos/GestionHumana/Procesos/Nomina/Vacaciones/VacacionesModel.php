@@ -143,14 +143,14 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM hum_vacaciones cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
             AND cab.doc_funcionario LIKE '$strTercero%'  ORDER BY cab.num_vaca DESC $limit";
 
 
             $sqlTotal = "SELECT count(*) as total
             FROM hum_vacaciones cab
             LEFT JOIN terceros t ON cab.doc_funcionario = t.cedulanit
-            WHERE cab.fecha_ini BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.num_vaca LIKE '$strCodigo%'
             AND cab.doc_funcionario LIKE '$strTercero%'  ORDER BY cab.num_vaca DESC";
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
