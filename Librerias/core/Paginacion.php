@@ -169,8 +169,8 @@
         LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
         LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
         LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
-        WHERE c.estado = 'S' AND s.estado = 'S' AND (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
-        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%')";
+        WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%'";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
