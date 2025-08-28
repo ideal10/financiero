@@ -341,10 +341,10 @@ var app = new Vue({
 					e.estado = true;
 				}
 			});
-			if(arrData_aux.filter(function(e){return e.estado ===false}).length > 0){
+			/* if(arrData_aux.filter(function(e){return e.estado ===false}).length > 0){
 				Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
 				return false;
-			}
+			} */
 			const payload = {
 				fecha: this.fecha,
 				vigencia: this.vigencia,
