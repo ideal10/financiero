@@ -17,17 +17,8 @@ class ParametrosModel extends Mysql {
     }
 
     public function insertParametros($data) {
-        $params = [
-            $data['id'], 
-            $data['rango_consumo'],
-            $data['periodo_facturacion'],
-            $data['check_cobro_interes'] == true ? "S" : "N",
-            $data['porcentaje_interes'],
-            $data['porcentaje_acuerdo']
-        ];
-
         $this->deleteParametro();
-        
+        $params = array_values($data);
         $sql = "INSERT INTO srvparametros 
         (id, rango_consumo, periodo_facturado, aplica_interes, porcentaje, porcentaje_acuerdo_pago)
         VALUES (?, ?, ?, ?, ?, ?)";

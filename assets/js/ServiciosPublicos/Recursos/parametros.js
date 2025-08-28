@@ -57,7 +57,7 @@ const app = ({
                     id: 1,
                     rango_consumo: this.selectRangoConsumo,
                     periodo_facturacion: this.selectPeriodoFacturacion,
-                    check_cobro_interes: this.checkCobroInterses,
+                    check_cobro_interes: this.checkCobroInterses == true ? "S" : "N",
                     porcentaje_interes: parseFloat(this.floatPorcentajeInteres),
                     porcentaje_acuerdo: parseFloat(this.floatPorcentajeAcuerdo)
                 };
