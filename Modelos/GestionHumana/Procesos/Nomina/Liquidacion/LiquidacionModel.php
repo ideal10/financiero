@@ -152,9 +152,7 @@
             $request = $this->select($sql);
             if(empty($request)){
                 if($intModo){
-                    $sql = "DELETE FROM humnomina WHERE id_nom = $this->intConsecutivo;SET @new_id = 0;
-                    UPDATE humnomina SET id_nom = (@new_id := @new_id + 1) ORDER BY id_nom;
-                    ALTER TABLE humnomina AUTO_INCREMENT = 1";
+                    $sql = "DELETE FROM humnomina WHERE id_nom = $this->intConsecutivo;";
                     $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
                     $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                     $this->delete("DELETE FROM humnomina_planilla_det WHERE id_planilla = $this->intConsecutivo");
