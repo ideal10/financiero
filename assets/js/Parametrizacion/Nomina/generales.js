@@ -113,21 +113,24 @@ const app = {
         save: async function(){
             const vue = this;
             const formData = new FormData();
-            formData.append("consecutivo",this.intConsecutivo);
-            formData.append("vigencia",parseInt(this.intVigencia));
-            formData.append("uvt",parseInt(this.intUvt));
-            formData.append("salario",parseFloat(this.intSalario));
-            formData.append("base_fondo",parseFloat(this.intBaseFondo));
-            formData.append("base_transporte",parseFloat(this.intBaseTransporte));
-            formData.append("base_alimentacion",parseFloat(this.intBaseAlimentacion));
-            formData.append("alimentacion",parseFloat(this.intAlimentacion));
-            formData.append("transporte",parseFloat(this.intTransporte));
-            formData.append("arl",this.objArl.cedulanit);
-            formData.append("icbf",this.objIcbf.cedulanit);
-            formData.append("sena",this.objSena.cedulanit);
-            formData.append("inst",this.objInst.cedulanit);
-            formData.append("ccf",this.objCcf.cedulanit);
-            formData.append("esap",this.objEsap.cedulanit);
+            const data = {
+                "consecutivo":this.intConsecutivo,
+                "vigencia":this.intVigencia.toString(),
+                "uvt":parseInt(this.intUvt),
+                "salario":parseFloat(this.intSalario),
+                "base_fondo":parseFloat(this.intBaseFondo),
+                "base_transporte":parseFloat(this.intBaseTransporte),
+                "base_alimentacion":parseFloat(this.intBaseAlimentacion),
+                "alimentacion":parseFloat(this.intAlimentacion),
+                "transporte":parseFloat(this.intTransporte),
+                "arl":this.objArl.cedulanit,
+                "icbf":this.objIcbf.cedulanit,
+                "sena":this.objSena.cedulanit,
+                "inst":this.objInst.cedulanit,
+                "ccf":this.objCcf.cedulanit,
+                "esap":this.objEsap.cedulanit,
+            }
+            formData.append("data",JSON.stringify(data));
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",

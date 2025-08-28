@@ -22,10 +22,13 @@
             foreach ($fields as $field => $rule) {
                 $content = $arrFields[$field];
                 $arrRules = explode("|",$rule);
+                $arrNickName = explode(";",implode(",",$arrRules));
+                $strNickName =!empty($arrNickName) ? $arrNickName[1] : "";
                 foreach ($arrRules as $ruleSet) {
                     $params = null;
                     if(strpos($ruleSet,":") !== false){
                         [$ruleName,$params] = explode(":",$ruleSet);
+                        $params = explode(";",$params)[0];
                     }else{
                         $ruleName = $ruleSet;
                     }
@@ -33,7 +36,7 @@
                     if(method_exists($this,$method)){
                         $result = $this->$method($content,$params);
                         if(!$result){
-                            $this->errors[$field][] = $this->getMessage($field,$ruleName,$params,$content);
+                            $this->errors[$field][] = $this->getMessage($strNickName != "" ? $strNickName : $field,$ruleName,$params,$content);
                         }
                     }
                 }

@@ -74,22 +74,23 @@
         public function save(){
             if(!empty($_SESSION)){
                 if($_POST){
+                    $data = json_decode($_POST['data'],true);
                     $errores = validator()->validate([
-                        "vigencia"=>"required|numeric|min:4|max:4",
-                        "uvt"=>"numeric",
-                        "salario"=>"numeric",
-                        "base_fondo"=>"numeric",
-                        "base_transporte"=>"numeric",
-                        "base_alimentacion"=>"numeric",
-                        "alimentacion"=>"numeric",
-                        "transporte"=>"numeric",
-                        "arl"=>"required|numeric",
-                        "icbf"=>"required|numeric",
-                        "sena"=>"required|numeric",
-                        "inst"=>"required|numeric",
-                        "ccf"=>"required|numeric",
-                        "esap"=>"required|numeric",
-                    ])->getErrors();
+                        "vigencia"=>"required|numeric|min:4|max:4;Vigencia",
+                        "uvt"=>"numeric|min:0;UVT",
+                        "salario"=>"numeric;Salario",
+                        "base_fondo"=>"numeric;Base fondo de solidaridad",
+                        "base_transporte"=>"numeric;Base transporte",
+                        "base_alimentacion"=>"numeric;Base alimentación",
+                        "alimentacion"=>"numeric;Alimentación",
+                        "transporte"=>"numeric;Transporte",
+                        "arl"=>"required|numeric;Arl",
+                        "icbf"=>"required|numeric;ICBF",
+                        "sena"=>"required|numeric;Sena",
+                        "inst"=>"required|numeric;Institutos técnicos",
+                        "ccf"=>"required|numeric;Caja de compensación",
+                        "esap"=>"required|numeric;ESAP",
+                    ],$data)->getErrors();
                     
                     if(empty($errores)){
                         $intConsecutivo = intval($_POST['consecutivo']);
