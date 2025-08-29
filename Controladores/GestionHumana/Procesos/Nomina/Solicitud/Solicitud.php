@@ -154,7 +154,7 @@
                             $esapTipo = $det['ptto_para'] =="IN" ? $arrEsap['inversion'] : ($det['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial']);
                             $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : ($det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial']);
                             //Salario
-                            if($det['tipo_pago'] == "01"){
+                            if($det['tipo_pago'] == "01" && strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
                                 if($det['tipo_contrato'] == 4){
                                     $tipo = $det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : ($det['ptto_para'] =="F" ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc']);
                                 }else{
