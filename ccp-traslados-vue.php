@@ -488,7 +488,7 @@
 
                                     <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
 
-                                        <div class="col-md-1" style="display: grid; align-content:center;">
+                                        <!-- <div class="col-md-1" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Area <span style="font-size: 12px; font-weight: bold; color: red;">(Verificar)</span>: </label>
                                         </div>
                                         <div class="col-md-1" style="padding: 1px">
@@ -498,7 +498,7 @@
                                                     {{ area[1] }} - {{ area[1] }}
                                                 </option>
                                             </select>
-                                        </div>
+                                        </div> -->
 
                                         <div class="col-md-1" style="display: grid; align-content:center;">
                                             <label for="" style="margin-bottom: 0;">Cuenta:</label>
