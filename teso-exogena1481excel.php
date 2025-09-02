@@ -33,7 +33,7 @@
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysqli_query($linkbd, $sqlrf);
 		$rowf = mysqli_fetch_row($resf);
-		$filbor="A".$xy.":V".$xy;
+		$filbor="A".$xy.":X".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
@@ -54,18 +54,21 @@
 		->setCellValueExplicit ("H".$xy, utf8_encode($rowt[6]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I".$xy, "$rowf[0]", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J".$xy, "$rowf[1]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K".$xy, "$row[1]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, "1", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K".$xy, "$telefono", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, utf8_encode($rowt[11]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, "$row[1]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, "", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, "1", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("P".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, "$telefono", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, utf8_encode($rowt[11]), PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("Q".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("R".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("W".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("X".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING);
+		
 		$xy++;
 	}
 	// Renombrar Hoja
