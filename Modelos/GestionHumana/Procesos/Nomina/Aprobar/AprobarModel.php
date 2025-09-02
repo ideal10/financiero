@@ -213,13 +213,13 @@
                     $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
                     $codCredito = ($det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
                     if(isset($det['tipo_para'])){
-                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
                         $arrConcepto[1] = array_values(array_filter(
-                            getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                            getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'])
                         ,function($e){return $e['credito'] == "S";}))[0];
                         $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
                     }else{
-                        $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'], "")[0];
+                        $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'],"",$det['sector'])[0];
                         $arrDebito = $arrCredito = $arrConcepto;
                         $arrCredito['cuenta'] = $arrDebito['asociado_a'];
                         $arrCredito['debito'] = "N";
@@ -232,7 +232,7 @@
 
                     if($det['tipo_descuento']=="DE"){
                         $debito = array_values(array_filter(
-                            getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])
+                            getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])
                         ,function($e){
                             return $e['credito'] == "S";
                         }))[0];
@@ -242,10 +242,10 @@
                         $arrConcepto[1]['credito'] = "S";
                         $arrConcepto[1]['cuenta'] = $det['cuenta'];
                     }else{
-                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+                        $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
                         $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
                         $arrConcepto[1] = array_values(array_filter(
-                            getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'],"",$det['sector'])
+                            getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])
                         ,function($e){
                             return $e['credito'] == "S";
                         }))[0];
@@ -660,7 +660,6 @@
                                 "cod_para"=>$tipo,
                                 "tipo_para"=>"empleado",
                                 "entidad"=>$det['tercero_afp'],
-                                "sector"=>$det['sector']
                             ]
                         );
                     }
@@ -692,7 +691,6 @@
                                 "cod_para"=>$tipo,
                                 "tipo_para"=>"empleado",
                                 "entidad"=>$det['tercero_eps'],
-                                "sector"=>$det['sector']
                             ]
                         );
                     }
