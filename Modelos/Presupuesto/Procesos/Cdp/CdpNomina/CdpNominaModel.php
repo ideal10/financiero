@@ -27,7 +27,7 @@
 		}
 		public function get_solicitudes() {
 			$data = [];
-			$sql = "SELECT id AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
+			$sql = "SELECT consecutivo AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
 			FROM ccpet_solicitudnomina_cdp_cab
 			ORDER BY id DESC";
 			$vSolic = $this->select_all($sql);
