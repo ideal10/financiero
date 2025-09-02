@@ -124,12 +124,14 @@
                 $arrDescuentos = $this->selectNominaDescuentos($this->strLiquidacion);
                 for ($i=0; $i < $total ; $i++) {
                     $det = $request[$i];
+                    $contrato = getContratoLaboral($det['documento']);
                     $descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
                         return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
                     }));
                     if(!empty($descuentos)){
                         $request[$i]['descuentos'] = $descuentos;
                     }
+                    $request[$i]['fecha_ingreso'] = $contrato['fecha_ingreso'];
                 }
             }
             return $request;
@@ -465,9 +467,21 @@
             $request = $this->select($sql);
             return $request;
         }
+        public function selectVariablesGenerales(){
+            $sql = "SELECT * FROM admfiscales WHERE vigencia = YEAR(NOW())";
+            $request = $this->select($sql);
+            return $request;
+        }
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
+            if(!empty($request)){
+                foreach ($request as &$det) {
+                    $sql = "SELECT codigo2 as provision FROM ccpethumvariables_pro WHERE codigo1 = '$det[codigo]'";
+                    $det['provisiones'] = array_values(array_column($this->select_all($sql),"provision"));
+                    $det['nombre'] = ucfirst(strtolower($det['nombre']));
+                }
+            }
             return $request;
         }
         public function selectCuentaDescuento($codigo){

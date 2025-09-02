@@ -85,14 +85,17 @@
                         $intMes = intval($arrLiquidacion['mes']);
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
+                        $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
+                        $detalle = $this->orderData($detalle,$strMes);
+                        dep($detalle);exit;
                         $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                         if($request > 0){
                             $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
                             $requestComp = $this->model->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
                             if($requestComp > 0){
+                                /* $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
+                                $detalle = $this->orderData($detalle,$strMes); */
                                 insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
-                                $detalle = $this->orderData($detalle,$strMes);
                                 $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
@@ -138,6 +141,7 @@
             $total = count($detalle);
             $arrCuentas = [];
             if($total > 0){
+                $arrGenerales = $this->model->selectVariablesGenerales();
                 $arrVariablesPago = $this->model->selectVariablesPago();
                 $arrParametros = $this->model->selectParametrosNomina();
                 $arrVariablesPara = $this->model->selectVariablesPara();
@@ -158,6 +162,7 @@
                 $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
                 for ($i=0; $i < $total ; $i++) {
                     $det = $detalle[$i];
+                    $arrProvisiones = array_values(array_filter($arrVariablesPago,function($e) use($det){return $e['codigo'] == $det['tipo_pago'];}))[0]['provisiones'];
                     if($det['ptto_salario'] == "I"){
                         $det['ptto_salario'] = "IN";
                         $det['cod_pago'] = $det['inversion'];
@@ -235,6 +240,11 @@
                     }
                     //Otros pagos
                     if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
+                        $resultado = 0;
+                        if(!empty($arrProvisiones)){
+                            $arrPagos = array_filter($detalle,function($e) use($det){return $e['documento'] == $det['documento'];});
+                            $resultado = $this->setProvisiones($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
+                        }
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
                             "documento"=>$det['documento'],
@@ -242,6 +252,7 @@
                             "tipo"=>$det['ptto_pago'],
                             "cod_pago"=>$det['cod_pago'],
                             "detalle"=>$det['nombre_variable']." mes de ".$strMes,
+                            "provision"=>$resultado
                         ];
                         array_push($arrCuentas,$data);
                         if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
@@ -395,6 +406,34 @@
                 }
             }
             return $arrCuentas;
+        }
+        public function setProvisiones($fechaIngreso,$tipo,$provisiones,$pagos,$generales,$salario){
+            $arrDoceava = ["06","07","15","16"];
+            $transporte = $generales['transporte'];
+            $alimentacion = $generales['alimentacion'];
+            $data = []; 
+            $base = 0;
+            $resultado = 0;
+            foreach ($provisiones as $pro) {
+                $valor = array_values(array_filter($pagos,function($e)use($pro){return $e['tipo_pago'] == $pro;}))[0]['total'];
+                if(in_array($pro,$arrDoceava)){
+                    $valor = $valor/12;
+                }
+                $base +=$valor;
+            }
+            $vigencia = date("Y");
+            $fechaIngreso = new DateTime($fechaIngreso);
+            $fechaActual = new DateTime("now");
+            $fechaPrima = new DateTime("$vigencia-07-01");
+            if($tipo=="06"){
+                $diferencia = $fechaPrima->diff($fechaActual)->days;
+                $factor = (15/360)*$diferencia;
+                $resultado = ($base/30)*$factor;
+            }else{
+                $diferencia = $fechaIngreso->diff($fechaActual)->days;
+            }
+            $resultado = round($resultado);
+            return $resultado;
         }
         public function setDescuentos($arrData,$arrDescuentos,$det,$strMes,$arrConfigBasica){
             foreach ($arrDescuentos as $desc) {

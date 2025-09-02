@@ -2056,4 +2056,84 @@
         $row = $con->select_all($sql);
         return $row;
     }
+    function getContratoLaboral($documento="",$contrato=""){
+        /* if($documento !=""){
+            $documento =" t.cedulanit = '$documento'";
+        } */
+        $con = new Mysql();
+        $sql = "SELECT
+        cab.id,
+        cab.tercero,
+        cab.tipo,
+        cab.periodo,
+        DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+        DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+        cab.fecha_inicial as fecha_ingreso,
+        cab.banco,
+        cab.cuenta,
+        cab.cargo_id,
+        cab.estado,
+        cab.automatico,
+        c.nombrecargo as nombre_cargo,
+        s.valor as salario,
+        s.id_nivel as escala,
+        s.nombre as nivel_salarial,
+        CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+        THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+        ELSE t.razonsocial END AS nombre_tercero,
+        b.nombre as nombre_banco,
+        p.nombre as nombre_periodo,
+        t.direccion,
+        t.tipodoc
+        FROM hum_contratos cab
+        LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+        LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+        LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+        LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+        LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+        WHERE t.cedulanit = '$documento' OR cab.id = '$contrato'";
+        $request = $con->select($sql);
+        if(!empty($request)){
+            if($request['estado'] =="RENOVADO"){
+                $id = $request['id'];
+                $sql = "SELECT
+                cab.id,
+                cab.tercero,
+                cab.tipo,
+                cab.periodo,
+                DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+                DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+                cab.fecha_inicial as fecha_ingreso,
+                cab.banco,
+                cab.cuenta,
+                cab.cargo_id,
+                cab.novedad_id,
+                cab.jornada,
+                cab.contrato,
+                c.nombrecargo as nombre_cargo,
+                s.valor as salario,
+                s.id_nivel as escala,
+                s.nombre as nivel_salarial,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                ELSE t.razonsocial END AS nombre_tercero,
+                b.nombre as nombre_banco,
+                p.nombre as nombre_periodo,
+                t.direccion,
+                t.tipodoc
+                FROM hum_contratos_renovacion cab
+                LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+                LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
+                WHERE nov.contrato_id = $id
+                AND cab.fecha_inicial = (SELECT max(re.fecha_inicial) FROM hum_contratos_renovacion re WHERE re.novedad_id = cab.novedad_id)
+                ORDER BY nov.id DESC";
+                $request = $con->select($sql);
+            }
+        }
+        return $request;
+    }
 ?>
