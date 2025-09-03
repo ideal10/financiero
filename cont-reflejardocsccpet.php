@@ -55,14 +55,26 @@
 								<table>
 									<tr>
 										<td>
-											<li onClick="location.href='cont-liquidarnomina-reflejarccpet2022.php'" class="mgbt3">Liquidaci&oacute;n de N&oacute;mina 2022</li>
-											<li onClick="location.href='cont-egresosnomina-reflejarccpet.php'" class="mgbt3">Egresos de N&oacute;mina</li>
-											<li onClick="location.href='contabilidad/herramientas/reflejar/egreso-nomina/buscar'" class="mgbt3">Egresos de N&oacute;mina V2</li>
-											<li onClick="location.href='cont-egreso-reflejarccpet.php'" class="mgbt3">Liquidaci&oacute;n de cuentas por pagar</li>
-											<li onClick="location.href='cont-egresos-multicuenta-reflejarccpet.php'" class="mgbt3">Egresos</li>
-											<li onClick="location.href='cont-trasladosreflejar.php'" class="mgbt3">Traslados Bancarios</li>
-											<li onClick="location.href='teso-liquidabienesserviciosreflejar.php'" class="mgbt3">Liquidar Bienes y Servicios</li>
-											<li onClick="location.href='teso-IngresosBienesServiciosreflejar.php'" class="mgbt3">Ingresos Bienes y Servicios</li>
+											<?php 
+												$sqlr = "SELECT version FROM hum_parametros_nom";
+												$resp = mysqli_query($linkbd, $sqlr);
+												$row = mysqli_fetch_row($resp);
+												if ($row[0] == 2){
+													echo "
+													<li onClick=\"location.href='contabilidad/herramientas/reflejar/aprobar-nomina/buscar'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina </li>
+													<li onClick=\"location.href='contabilidad/herramientas/reflejar/egreso-nomina/buscar'\" class='mgbt3'>Egresos de N&oacute;mina</li>";
+												}else{
+													echo "
+													<li onClick=\"location.href='cont-liquidarnomina-reflejarccpet2022.php'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina</li>
+													<li onClick=\"location.href='cont-egresosnomina-reflejarccpet.php'\" class='mgbt3'>Egresos de N&oacute;mina</li>";
+												}
+												echo "
+													<li onClick=\"location.href='cont-egreso-reflejarccpet.php'\" class='mgbt3'>Liquidaci&oacute;n de cuentas por pagar</li>
+													<li onClick=\"location.href='cont-egresos-multicuenta-reflejarccpet.php'\" class='mgbt3'>Egresos</li>
+													<li onClick=\"location.href='cont-trasladosreflejar.php'\" class='mgbt3'>Traslados Bancarios</li>
+													<li onClick=\"location.href='teso-liquidabienesserviciosreflejar.php'\" class='mgbt3'>Liquidar Bienes y Servicios</li>
+													<li onClick=\"location.href='teso-IngresosBienesServiciosreflejar.php'\" class='mgbt3'>Ingresos Bienes y Servicios</li>";
+											?>
 										</td>
 									</tr>
 								</table>
