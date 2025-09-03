@@ -86,7 +86,8 @@
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
                         /* $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
-                        $detalle = $this->model->orderData($detalle,$strMes); */
+                        $detalle = $this->model->orderData($detalle,$strMes);
+                        dep($detalle);exit; */
                         $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
                         if($request > 0){
                             $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";

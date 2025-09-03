@@ -804,20 +804,48 @@
                 $base +=$valor;
             }
             $base=$base+$salario+$transporte+$alimentacion;
+            $base = round($base);
             //echo("$tipo = $base <br>");
             $vigencia = date("Y");
             $fechaIngreso = new DateTime($fechaIngreso);
             $fechaActual = new DateTime("now");
+            $mesActual = date_format($fechaActual,"m");
+            $mesesLaborados = $fechaActual->diff($fechaIngreso)->m;
+
+            //Prima de servicios
             if($tipo=="06"){
-                $fechaPrima = new DateTime("$vigencia-07-01");
-                $diferencia = $fechaPrima->diff($fechaActual)->days;
-                $factor = (15/360)*$diferencia;
-                $resultado = ($base/30)*$factor;
+                if($mesesLaborados >= 6){
+                    $fechaInicial = new DateTime("$vigencia-07-01");
+                    $fechaFinal = new DateTime("$vigencia-07-31");
+                    if($mesActual > 7){
+                        $diferencia = $fechaInicial->diff($fechaFinal)->days;
+                    }else{
+                        $diferencia = $fechaInicial->diff($fechaActual)->days;
+                    }
+                    $factor = (15/360)*$diferencia;
+                    $resultado = ($base/30)*$factor;
+                }
             }
             //Prima navidad y cesantías
             if($tipo == "27" || $tipo =="15"){
-                $diferencia = $fechaIngreso->diff($fechaActual)->days;
+                $fechaInicial = new DateTime("$vigencia-01-01");
+                if($mesesLaborados >=12){
+                    $diferencia = $fechaInicial->diff($fechaActual)->days;
+                }else{
+                    $diferencia = $fechaIngreso->diff($fechaActual)->days;
+                }
                 $factor = (30/360)*$diferencia;
+                $resultado = ($base/30)*$factor;
+            }
+            //Prima vacaciones y vacaciones
+            if($tipo=="16" || $tipo=="40"){
+                $fechaInicial = new DateTime("$vigencia-01-01");
+                if($mesesLaborados >=12){
+                    $diferencia = $fechaInicial->diff($fechaActual)->days;
+                }else{
+                    $diferencia = $fechaIngreso->diff($fechaActual)->days;
+                }
+                $factor = (15/360)*$diferencia;
                 $resultado = ($base/30)*$factor;
             }
             $resultado = round($resultado);
