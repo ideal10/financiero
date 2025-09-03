@@ -399,9 +399,7 @@
                         FROM humnomina_det det
                         LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                         LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-                        WHERE det.id_nom = $this->intConsecutivo AND det.saludemp = 0 
-                        AND det.pensionemp = 0 AND det.cajacf = 0 AND det.sena = 0 AND det.icbf = 0 
-                        AND det.instecnicos = 0 AND det.esap = 0 AND det.arp = 0 ";
+                        WHERE det.id_nom = $this->intConsecutivo";
                         $arrDetalle = $this->select_all($sql);
                         $total = count($arrDetalle);
                         for ($i=0; $i < $total ; $i++) {
