@@ -354,7 +354,7 @@
             cab.vigencia,cab.estado,cab.descripcion
             FROM humnomina cab
             LEFT JOIN meses m ON cab.mes = m.id
-            WHERE cab.estado = 'S' AND cab.tipo = 1 ORDER BY cab.id_nom DESC";
+            WHERE cab.estado != 'N' AND cab.tipo = 1 ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
             $arrData = [];
             if(!empty($request)){
