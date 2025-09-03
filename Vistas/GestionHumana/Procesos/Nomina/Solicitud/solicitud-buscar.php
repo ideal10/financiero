@@ -56,7 +56,7 @@
             <td>{{data.descripcion}}</td>
             <td class="text-right">{{formatMoney(data.total)}}</td>
             <td class="text-center">
-                <span :class="[data.estado == 'S' && data.cdp == 0  ? 'badge-success' : data.cdp != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.cdp == 0 ? 'Activo'  : data.cdp!= 0 ? 'Aprobado' : 'Anulado'}}</span>
+                <span :class="[data.estado == 'S' && data.cdp == 0  ? 'badge-success' : data.cdp != 0 && data.estado != 'N' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.cdp == 0 ? 'Activo'  : data.cdp!= 0 && data.estado != 'N' ? 'Aprobado' : 'Anulado'}}</span>
             </td>
             <td>
                 <div class="d-flex justify-center" v-if="data.estado == 'S' && data.cdp == 0">
