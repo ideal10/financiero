@@ -632,7 +632,7 @@
                     $intTotalDescuentos +=$arrColumnaValor[0]['valor'];
                 }
             }
-            $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos+$intTotalFsp;
+            $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos+$intTotalFsp+$intTotalRetencion;
             $arrFilaEmpleado['salud'] = $intTotalSalud;
             $arrFilaEmpleado['pension'] = $intTotalPension;
             $arrFilaEmpleado['fsp'] = $intTotalFsp;
