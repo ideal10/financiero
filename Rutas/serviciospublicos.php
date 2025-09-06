@@ -1,8 +1,13 @@
 <?php
     /* RECURSOS */
 
-    /* Parametros SP */
+    /* Parametros */
     $router->setRoute("servicios-publicos/recursos/parametros/crear/", "ServiciosPublicos/Recursos/Parametros/crear");
+
+    /* Servicios */
+    $router->setRoute("servicios-publicos/recursos/servicios/crear/", "ServiciosPublicos/Recursos/Servicios/crear");
+    $router->setRoute("servicios-publicos/recursos/servicios/buscar/", "ServiciosPublicos/Recursos/Servicios/buscar");
+    $router->setRoute("servicios-publicos/recursos/servicios/ver/", "ServiciosPublicos/Recursos/Servicios/ver");
     
     /* PROCESOS */
 

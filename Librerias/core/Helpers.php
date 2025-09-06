@@ -841,6 +841,12 @@
         $request = $con->select($sqlr);
         return $request["area"];
     }
+    function getConceptoContable($modulo, $tipo) {
+        $con = new Mysql();
+        $sql = "SELECT codigo, nombre FROM conceptoscontables WHERE modulo = $modulo AND tipo = '$tipo' ORDER BY codigo ASC";
+        $row = $con->select_all($sql);
+        return $row;
+    }
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
         cuenta => cuentas ccpet
