@@ -96,7 +96,7 @@
         INNER JOIN almginventario cab ON cab.consec = det.codigo AND cab.tipomov = det.tipomov AND cab.tiporeg = det.tiporeg
         WHERE det.bodega = 01 
         AND det.cc = 01
-        AND cab.estado = 'S'
+        AND (cab.estado = 'S' OR cab.estado = 'R')
         GROUP BY det.codart
         HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
         $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
