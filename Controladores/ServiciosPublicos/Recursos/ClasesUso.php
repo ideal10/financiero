@@ -1,0 +1,61 @@
+<?php
+class ClasesUso extends Controllers{
+    public function __construct(){
+        session_start();
+        parent::__construct();
+        if(empty($_SESSION)){
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    /* --------------------------
+                VISTAS
+    --------------------------- */
+    public function buscar(){
+        if(!empty($_SESSION)){
+            $data['botones'] = [
+                "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/clases-uso/buscar"],
+            ];
+            $data['titulo_pagina'] = "Clase de uso";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['modulo'] = "serv";
+            $data['vue'] = true;
+            $data['js'] = "/ServiciosPublicos/Recursos/clases_uso.js";
+            $this->view->getView($this,"ServiciosPublicos/Recursos/ClasesUso/clases-uso-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    /* --------------------------
+                METODOS
+    --------------------------- */
+
+    public function getDataBuscar() {
+        if(!empty($_SESSION)) {
+            $arrResponse = array("data_clases" => $this->model->getClases());
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function actualizaEstadoClase() {
+        if(!empty($_SESSION)) {
+            $id = (int) $_POST['id'];
+            $estado = $_POST['estado'] == "true" ? "S" : "N";
+            $requestCambio = $this->model->actualizaEstadoClaseUso($id, $estado);
+            if ($requestCambio > 0) {
+                $arrResponse = array("status"=>true);
+            } else{
+                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar el estado");
+            }
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+}
