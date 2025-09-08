@@ -39,7 +39,7 @@
 
         <div class="form-control w-50">
             <label class="form-label m-0" for="labelCheckMedidor">Uso de medidor</label>
-                <div class="d-flex align-items-center" style="justify-content: center;">
+            <div class="d-flex align-items-center" style="justify-content: center;">
                 <label for="labelCheckMedidor" class="form-switch">
                     <input type="checkbox" id="labelCheckMedidor" v-model="checkUsoMedidor">
                     <span></span>

@@ -9,6 +9,12 @@
     $router->setRoute("servicios-publicos/recursos/servicios/buscar/", "ServiciosPublicos/Recursos/Servicios/buscar");
     $router->setRoute("servicios-publicos/recursos/servicios/ver/", "ServiciosPublicos/Recursos/Servicios/ver");
     
+    /* Estratos */
+    $router->setRoute("servicios-publicos/recursos/estratos/buscar/", "ServiciosPublicos/Recursos/Estratos/buscar");
+
+    /* Clases de uso */
+    $router->setRoute("servicios-publicos/recursos/clases-uso/buscar/", "ServiciosPublicos/Recursos/ClasesUso/buscar");
+
     /* PROCESOS */
 
     /* HERRAMIENTAS */
