@@ -3,7 +3,11 @@
     <div class="d-flex">
         <div class="form-control w-50">
             <label class="form-label m-0" for="">Código <span class="text-danger fw-bolder">*</span></label>
-            <input type="number" class="text-center" v-model="intCodigo" disabled>
+            <div class="d-flex">
+                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                <input type="number" class="text-center" v-model="intCodigo" disabled>
+                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+            </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.codigo" :key="index">{{data}}</li></ul>
         </div> 
 

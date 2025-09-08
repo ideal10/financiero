@@ -60,6 +60,7 @@ const app = ({
             txtCodigoCpc: '',
             txtNombreCpc: '',
             /* Vista */
+            arrConsecutivos: [],
             /* Buscar */
             arrDataSearch: [], arrDataSearchCopy: [],
             txtSearch: '',
@@ -253,7 +254,7 @@ const app = ({
             if (this.$refs.intConsecutivo.value <= 0) {
                 return false;
             }
-            // this.isLoading = true;
+            this.isLoading = true;
             this.intCodigo = this.$refs.intConsecutivo.value;
             const formData = new FormData();
             formData.append("codigo", this.intCodigo);
@@ -280,7 +281,19 @@ const app = ({
             this.txtNombreFuente = objData.data.nombre_fuente;
             this.txtCodigoCpc = objData.data.codigo_cpc;
             this.txtNombreCpc = objData.data.nombre_cpc;
-            // this.isLoading = false;
+            this.arrConsecutivos = objData.consecutivos;
+            this.isLoading = false;
+        },
+
+        nextItem:function(type){
+            let id = this.intCodigo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+"/ServiciosPublicos/Recursos/Servicios/ver/"+id;
         },
         /* --------------------------
             MÉTODOS GENERALES

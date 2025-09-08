@@ -223,7 +223,7 @@ class Servicios extends Controllers{
         if(!empty($_SESSION)) {
             $codigo = $_POST['codigo'];
             $arrResponse = array(
-                "data" => $this->model->getDataServicio($codigo),
+                "data" => $this->model->getDataServicio($codigo), "consecutivos" => getConsecutivos('srvservicios', 'id')
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
