@@ -193,7 +193,7 @@
 							$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
-								$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$sqlcomp1 = "SELECT SUM(valdebito), tipo_comp FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
 								$rowcomp1 = mysqli_fetch_row($rescomp1);
 								$totdec = $totdec + $rowcomp1[0];
@@ -201,7 +201,7 @@
 							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
-								$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$sqlcomp2 = "SELECT SUM(valdebito), tipo_comp FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 								$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
 								$rowcomp2 = mysqli_fetch_row($rescomp2);
 								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
@@ -220,7 +220,10 @@
 									$estilo = "";
 								}
 							}
-							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
+                            $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$rw[1]";
+                            $res2=mysqli_query($linkbd, $sqlr1);
+                            $row2=mysqli_fetch_row($res2);
+							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[3]</td>
 									<td id='2'>$row[2]</td>
