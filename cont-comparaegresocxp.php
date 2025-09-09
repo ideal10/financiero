@@ -227,14 +227,14 @@
 									$estilo = "";
 								}
 							}
-
+                            $medio_pago = $row[8] == 1 ? 'CSF' : 'SSF';
                             $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=6";
                             $res2=mysqli_query($linkbd, $sqlr1);
                             $row2=mysqli_fetch_row($res2);
 							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[4]</td>
-									<td style='width:10%; text-align:center;' id='2'>".$row[8] == 1 ? 'CSF' : 'SSF'."</td>
+									<td style='width:10%; text-align:center;' id='2'>$medio_pago</td>
 									<td id='2'>$row[3]</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
 									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
