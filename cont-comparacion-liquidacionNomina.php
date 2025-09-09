@@ -130,6 +130,11 @@
 					<td style="padding-bottom:0px">
 						<em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
 					</td>
+					<td class="saludo1" style="width:10%;">Convenciones: </td>
+                    <td>
+                        <span style="background-color: #e6b33d; margin: 5px; padding: 5px;">Diferencias</span>
+                        <span style="background-color: #df2a33; margin: 5px; padding: 5px;">Anulado</span>
+                    </td>
 				</tr>
 
 				<tr>
@@ -170,7 +175,7 @@
 						$co2="zebra2";
 						if(isset($_POST['oculto']) && $_POST['oculto'] == '2') {
 							$codigoComprobante = 4; // tipo de comprobante - liquidacion Noomina en contabilidad
-							$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'"; echo $sqlIdCat;
+							$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
 							$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
 
 							$fec = explode("/", $_POST['fechaini']);
@@ -209,7 +214,7 @@
 									if(substr($rowComprobanteCab['concepto'], 0, 45) == 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE'){
 										$estilo = "background-color: #51E5FA;";
 									}else{
-										$estilo = "background-color: yellow;";
+										$estilo = "background-color: #e6b33d;";
 									}
 								}
 								?>
