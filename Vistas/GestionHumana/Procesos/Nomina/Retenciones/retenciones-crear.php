@@ -18,19 +18,19 @@
             <tr>
                 <th rowspan="2">Empleado</th>
                 <th rowspan="2">CC/NIT</th>
-                <th rowspan="2">Total devengado</th>
+                <th rowspan="2">Pagos en el mes</th>
                 <th rowspan="2">Factor salarial</th>
                 <th colspan="3">Ingresos no constitutivos de renta</th>
                 <th rowspan="2">Total ingresos no constitutivos</th>
-                <th rowspan="2">Ingresos netos</th>
+                <th rowspan="2">Neto</th>
+                <th rowspan="2">Derecho a dependientes</th>
                 <th rowspan="2">Deducciones</th>
-                <th rowspan="2">Ingreso neto - deducciones</th>
-                <th rowspan="2">25% renta exenta</th>
-                <th rowspan="2">subtotal</th>
-                <th rowspan="2">Base de retención</th>
-                <th rowspan="2">UVT</th>
-                <th rowspan="2">Total UVT</th>
-                <th rowspan="2">Total retención mensual</th>
+                <th rowspan="2">Neto menos deducciones</th>
+                <th rowspan="2">Renta exenta 25%</th>
+                <th rowspan="2">Limite general</th>
+                <th rowspan="2">Base gravable</th>
+                <th rowspan="2">Porcentaje</th>
+                <th rowspan="2">Retención</th>
                 <th rowspan="2">Retención manual</th>
                 <th rowspan="2">Tipo pago</th>
             </tr>
@@ -51,18 +51,33 @@
                 <td class="text-right">{{formatMoney(data.fsp)}}</td>
                 <td class="text-right">{{formatMoney(data.total_no_constitutivo)}}</td>
                 <td class="text-right">{{formatMoney(data.total_ingreso_neto)}}</td>
+                <td>
+                    <div class="d-flex" >
+                        <div class="form-control" style="width:150px;">
+                            <select v-model="data.dependiente" @change="getSelectedNovedad()">
+                                <option value="S">Si</option>
+                                <option value="N">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </td>
                 <td class="text-right">{{formatMoney(data.deducciones)}}</td>
                 <td class="text-right">{{formatMoney(data.total_neto)}}</td>
                 <td class="text-right">{{formatMoney(data.renta_exenta)}}</td>
-                <td class="text-right">{{formatMoney(data.subtotal)}}</td>
+                <td class="text-right">{{formatMoney(data.limite)}}</td>
                 <td class="text-right">{{formatMoney(data.base_retencion)}}</td>
-                <td class="text-center">{{data.base_uvt}}</td>
-                <td class="text-center">{{data.total_uvt_retenido}}</td>
+                <td class="text-center">{{data.porcentaje}}%</td>
                 <td class="text-right">{{formatMoney(data.total_retenido)}}</td>
-                <td><div class="d-flex"><div class="form-control"><input type="text" class="text-right" v-model="data.retencion_formato" @keyup="updateRetencion()"></div></div></td>
+                <td>
+                    <div class="d-flex" >
+                        <div class="form-control" style="width:150px;">
+                            <input type="text" class="text-right" v-model="data.retencion_formato" @keyup="updateRetencion()">
+                        </div>
+                    </div>
+                </td>
                 <td>
                     <div class="d-flex">
-                        <div class="form-control">
+                        <div class="form-control" style="width:150px;">
                             <select v-model="data.tipo_pago">
                                 <option v-for="(variable,i) in data.variables" :value="variable.codigo" :key="i">{{variable.codigo+"-"+variable.nombre}}</option>
                             </select>
