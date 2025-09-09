@@ -173,7 +173,7 @@ const app = ({
                 const formData = new FormData();
                 const data = {
                     codigo: parseInt(this.intCodigo),
-                    nombre_servicio: this.txtNombreServicio,
+                    nombre_servicio: this.txtNombreServicio.toUpperCase(),
                     centro_costo: this.selectCentroCosto,
                     unidad_medida: this.selectUnidadMedida,
                     check_uso_medidor: this.checkUsoMedidor == true ? "S" : "N",
