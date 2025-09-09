@@ -645,7 +645,6 @@
                     $novedad['centro'] = $presupuesto['centro'];
                     $novedad['periodo'] = $contrato['dias'];
                     $novedad['tipo_contrato'] = $contrato['tipo'];
-                    $novedad['fecha_ingreso'] = $contrato['fecha_inicial'];
                     $arrNovedades[$j] = $novedad;
 
                 }
@@ -656,7 +655,9 @@
                     "descuentos"=>$arrDescuentos,
                     "parafiscales"=>$arrParafiscales,
                     "retenciones"=>$arrRetenciones,
-                    "fecha"=>$strFecha
+                    "fecha"=>$strFecha,
+                    "documento"=>$contrato['tercero'],
+                    "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ));
             }
             return $arrData;
@@ -730,6 +731,7 @@
             cab.periodo,
             DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
             DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+            DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_ingreso,
             cab.banco,
             cab.cuenta,
             cab.cargo_id,
@@ -769,6 +771,7 @@
                         cab.periodo,
                         DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
                         DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+                        DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_ingreso,
                         cab.banco,
                         cab.cuenta,
                         cab.cargo_id,

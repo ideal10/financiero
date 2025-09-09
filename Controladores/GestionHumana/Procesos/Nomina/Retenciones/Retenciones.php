@@ -194,7 +194,7 @@
                 $intUvt = $this->liquidacion->selectGenerales()['uvt'];
                 $arrNovedades = $this->liquidacion->selectNovedad($codigo);
                 $strFecha = $arrNovedades[0]['fecha'];
-                $arrPorcentajes = $this->getPorcentajesFijos($strFecha,$arrNovedades[0]['novedades'],$arrRetenciones,$intUvt);
+                $arrPorcentajes = $this->getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt);
                 $arrNovedades = $this->getCalcNovedadesT($arrNovedades);
                 $arrData = $this->getCalcRetencionesT($arrNovedades,$arrPorcentajes,$arrRetenciones,$intUvt);
                 if($intCodigo ==""){
