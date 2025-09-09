@@ -85,6 +85,7 @@
 							<td width='45%'>
 								<ol>
 									<!-- <li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li> -->
+									<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li>
 									<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
 									<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'"class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
                                     <?php 
