@@ -281,7 +281,7 @@
             if($pdf->GetY()>250){
                 $pdf->AddPage();
             }
-            $arrFirmas = firmasPdf(8,FECHA);
+            $arrFirmas = firmasPdf(2,FECHA);
             $arrAlcalde = $arrFirmas[0];
             $arrSecretaria = $arrFirmas[1];
 
