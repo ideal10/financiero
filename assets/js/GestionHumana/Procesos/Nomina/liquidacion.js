@@ -286,6 +286,8 @@ var app = {
             let totalSaludEmpleado = 0;
             let totalPensionEmpresa = 0;
             let totalPensionEmpleado = 0;
+            let totalPension = 0;
+            let totalSalud = 0;
             let totalFondo = 0;
             let totalAporteCcf = 0;
             let totalAporteSena = 0;
@@ -308,6 +310,8 @@ var app = {
                 neto_pension_empresa:0,
                 neto_salud_empleado:0,
                 neto_salud_empresa:0,
+                neto_salud:0,
+                neto_pension:0,
                 neto_total_pagado:0,
                 neto_pago:0,
                 neto_total_descuentos:0,
@@ -339,6 +343,8 @@ var app = {
                     e.valor_aporte_icbf_formato = this.formatMoney(e.valor_aporte_icbf);
                     e.valor_aporte_inst_formato = this.formatMoney(e.valor_aporte_inst);
                     e.valor_aporte_esap_formato = this.formatMoney(e.valor_aporte_esap);
+                    e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.valor_pension_empleado);
+                    e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.valor_salud_empleado);
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valor = parseFloat(e.total);
                     if(this.intTipoPago == 1){
@@ -360,6 +366,8 @@ var app = {
                     totalSaludEmpleado += e.valor_salud_empleado;
                     totalPensionEmpresa += e.valor_pension_empresa;
                     totalPensionEmpleado += e.valor_pension_empleado;
+                    totalPension += totalPensionEmpresa+totalPensionEmpleado;
+                    totalSalud += totalSaludEmpleado+totalSaludEmpresa;
                     totalFondo += e.valor_fondo;
                     totalAporteCcf += e.valor_aporte_ccf;
                     totalAporteSena += e.valor_aporte_sena;
@@ -376,6 +384,8 @@ var app = {
                     e.total.total_salud_empleado = totalSaludEmpleado;
                     e.total.total_pension_empresa = totalPensionEmpresa;
                     e.total.total_pension_empleado = totalPensionEmpleado;
+                    e.total.total_salud = totalSalud;
+                    e.total.total_pension = totalPension;
                     e.total.total_fondo = totalFondo;
                     e.total.total_aporte_ccf = totalAporteCcf;
                     e.total.total_aporte_sena = totalAporteSena;
@@ -392,6 +402,8 @@ var app = {
                     arrNeto.neto_salud_empleado += totalSaludEmpleado;
                     arrNeto.neto_pension_empresa += totalPensionEmpresa;
                     arrNeto.neto_pension_empleado += totalPensionEmpleado;
+                    arrNeto.neto_salud += totalSalud;
+                    arrNeto.neto_pension += totalPension;
                     arrNeto.neto_fsp += totalFondo;
                     arrNeto.neto_ccf += totalAporteCcf;
                     arrNeto.neto_sena += totalAporteSena;
@@ -410,6 +422,8 @@ var app = {
                     totalSaludEmpleado = 0;
                     totalPensionEmpresa = 0;
                     totalPensionEmpleado = 0;
+                    totalSalud = 0;
+                    totalPension = 0;
                     totalFondo = 0;
                     totalAporteCcf = 0;
                     totalAporteSena = 0;
@@ -425,6 +439,8 @@ var app = {
             this.arrNeto.neto_salud_empleado = arrNeto.neto_salud_empleado;
             this.arrNeto.neto_pension_empresa = arrNeto.neto_pension_empresa;
             this.arrNeto.neto_pension_empleado = arrNeto.neto_pension_empleado;
+            this.arrNeto.neto_salud = arrNeto.neto_salud;
+            this.arrNeto.neto_pension = arrNeto.neto_pension;
             this.arrNeto.neto_fsp = arrNeto.neto_fsp;
             this.arrNeto.neto_ccf = arrNeto.neto_ccf;
             this.arrNeto.neto_sena = arrNeto.neto_sena;

@@ -234,6 +234,10 @@
                     $netoFsp = 0;
                     $netoSaludEmpleado = 0;
                     $netoSaludEmpresa = 0;
+                    $valorNetoSalud = 0;
+                    $valorNetoPension=0;
+                    $valorNetoSaludEmpleado = 0;
+                    $valorNetoPensionEmpleado=0;
                     $netoTotalSalud = 0;
                     $netoPensionEmpleado = 0;
                     $netoPensionEmpresa = 0;
@@ -254,6 +258,8 @@
                         $totalSaludEmpresa = 0;
                         $totalPensionEmpleado = 0;
                         $totalPensionEmpresa = 0;
+                        $valorTotalPensionEmpleado = 0;
+                        $valorTotalSaludEmpleado = 0;
                         $totalSalud = 0;
                         $totalPension = 0;
                         $totalFondoSolidario = 0;
@@ -270,6 +276,8 @@
                         $totalEmpleado = 0;
                         $totalResultado = 0;
                         foreach ($detalle as $det) {
+                            $valorTotalPensionEmpleado +=$det['pension_empleado'];
+                            $valorTotalSaludEmpleado +=$det['salud_empleado'];
                             $totalBaseIBC+=$det['valor_ibc'];
                             $totalBasePara +=$det['valor_ibc_para'];
                             $totalBaseArl +=$det['valor_ibc_arl'];
@@ -324,6 +332,10 @@
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
                                 "valor_empleado"=>$det['valor_empleado'],
+                                "pension_empleado"=>$det['pension_empleado'],
+                                "salud_empleado"=>$det['salud_empleado'],
+                                "pension"=>$det['pension_empleado']+$det['valor_pension_empresa'],
+                                "salud"=>$det['salud_empleado']+$det['valor_salud_empresa'],
                                 "resultado"=>$det['resultado'],
                                 "descuentos"=>$det['descuentos'],
                                 "sector"=>$det['sector'],
@@ -342,6 +354,8 @@
                                 "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
                             ));
                         }
+                        $valorNetoSaludEmpleado+= $valorTotalSaludEmpleado;
+                        $valorNetoPensionEmpleado+=$valorTotalPensionEmpleado;
                         $netoAporteCcf += $totalAporteCcf;
                         $netoAporteArl += $totalArl;
                         $netoAporteIcbf += $totalAporteIcbf;
@@ -388,6 +402,10 @@
                                 'total_aporte_esap' => $totalAporteEsap,
                                 "total_empleado"=>$totalEmpleado,
                                 "total_resultado"=>$totalResultado,
+                                "valor_total_pension_empleado"=>$valorTotalPensionEmpleado,
+                                "valor_total_salud_empleado"=>$valorTotalSaludEmpleado,
+                                "valor_total_pension"=>($valorTotalPensionEmpleado+$totalPensionEmpresa),
+                                "valor_total_salud"=>($valorTotalSaludEmpleado+$totalSaludEmpresa)
                             )
                         ));
                     }
@@ -422,6 +440,10 @@
                                     "neto_total_pagado"=>$netoTotalPagado,
                                     "neto_empleado"=>$netoTotalEmpleado,
                                     "neto_resultado"=>$netoTotalResultado,
+                                    "valor_neto_salud_empleado"=>$valorNetoSaludEmpleado,
+                                    "valor_neto_pension_empleado"=>$valorNetoPensionEmpleado,
+                                    "valor_neto_salud"=>$valorNetoSaludEmpleado+$netoSaludEmpresa,
+                                    "valor_neto_pension"=>$valorNetoPensionEmpleado+$netoPensionEmpresa
                                 ],
                             ),
                         ),
