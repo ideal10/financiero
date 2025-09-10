@@ -138,6 +138,8 @@
                 $totalFactor = 0;
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $strDocumento = $arrNovDet[0]['documento'];
+                $strMes = $arrNovDet[0]['mes'];
+
                 $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
                     return $e['documento'] == $strDocumento;
                 }))[0]['porcentaje_fijo'];
@@ -197,6 +199,7 @@
                             "porcentaje"=>round($porcentajeFijo*100,2),
                             "variables"=>$arrVariables,
                             "dependiente"=>$dependiente,
+                            "mes"=>$strMes
                         )
                     );
                 }

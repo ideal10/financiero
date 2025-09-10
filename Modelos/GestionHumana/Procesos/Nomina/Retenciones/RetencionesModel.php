@@ -29,12 +29,14 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
-        public function insertRetencionDet(int $intConsecutivo, array $arrData){
+        public function insertRetencionDet(int $intConsecutivo, array $arrData,string $strFecha){
+            $vigencia = explode("-",$strFecha)[0];
             $this->intConsecutivo = $intConsecutivo;
+            $this->strCodigoRetencion = $this->selectCodigoRetencion();
             $this->delete("DELETE FROM hum_retencionesfun WHERE cc = $this->intConsecutivo");
             foreach ($arrData as $data) {
-                $sql="INSERT INTO hum_retencionesfun (docfuncionario,nomfuncionario,valorretencion,tipopago,cod_funcionario,cc,dependiente)
-                VALUES(?,?,?,?,?,?,?)";
+                $sql="INSERT INTO hum_retencionesfun (docfuncionario,nomfuncionario,valorretencion,tipopago,cod_funcionario,cc,dependiente,fecha,mes,vigencia,tiporetencion)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $this->insert($sql,[
                     $data['documento'],
                     $data['nombre'],
@@ -42,7 +44,11 @@
                     $data['tipo_pago'],
                     $data['id'],
                     $this->intConsecutivo,
-                    $data['dependiente']
+                    $data['dependiente'],
+                    $strFecha,
+                    $data['mes'],
+                    $vigencia,
+                    $this->strCodigoRetencion,
                 ]);
             }
         }

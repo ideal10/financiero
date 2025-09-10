@@ -111,7 +111,7 @@
                         $request = $this->model->updateRetencion($intConsecutivo,$strFecha,$intTotal);
                     }
                     if($request > 0){
-                        $this->model->insertRetencionDet($id,$arrData);
+                        $this->model->insertRetencionDet($id,$arrData,$strFecha);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",3,"Crear",$request,"Retenciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
