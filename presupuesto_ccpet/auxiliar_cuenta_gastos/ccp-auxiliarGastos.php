@@ -576,15 +576,15 @@
                 $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
                 $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
 
-                $sql = "SELECT COALESCE(valor,0) as valor, vigencia
+                $sql = "SELECT COALESCE(SUM(valor),0) as valor, vigencia
                 FROM ccpetinicialgastosfun
                 WHERE cuenta LIKE '$cuenta' $secPresupuestal $vigGasto $medioPago AND fuente = '$fuente'
-                AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
+                AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin') GROUP BY cuenta, vigencia, fuente, medio_pago, vigencia_gasto, seccion_presupuestal";
             }else{
-                $sql="SELECT COALESCE(TB2.valorcsf + TB2.valorssf, 0) as valor, TB1.vigencia
+                $sql="SELECT COALESCE(SUM(TB2.valorcsf) + SUM(TB2.valorssf), 0) as valor, TB1.vigencia
                 FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2
                 WHERE TB1.id = TB2.codproyecto AND TB1.codigo = '$bpim' AND TB1.vigencia = '$vigenciaIni' AND TB1.vigencia = '$vigenciaFin'
-                AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto'";
+                AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto' GROUP BY TB1.codigo, TB1.vigencia, TB2.id_fuente, TB2.medio_pago, TB2.vigencia_gasto, TB2.seccion_presupuestal, TB2.indicador_producto";
             }
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($request)){
