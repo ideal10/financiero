@@ -607,6 +607,17 @@
         $request = $con->select_all($sql);
         return $request;
     }
+
+    function getCuentasCaja(){
+        $con = new Mysql();
+        $sql = "SELECT TB2.nombre as nombre,TB1.cuentacaja as cuenta_caja
+        FROM tesoparametros TB1
+        INNER JOIN cuentasnicsp TB2
+        ON TB1.cuentacaja = TB2.cuenta
+        WHERE TB2.estado='S'";
+        $request = $con->select_all($sql);
+        return $request;
+    }
     function getNombreBanco($busqueda=""){
         $con = new Mysql();
         $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
