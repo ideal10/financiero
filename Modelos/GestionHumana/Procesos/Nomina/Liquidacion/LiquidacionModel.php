@@ -41,12 +41,14 @@
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
                 if($data['type']=="det" && $data['salario'] > 0){
-                    $sql="INSERT INTO humnomina_det(id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
+                    $sql="INSERT INTO humnomina_det(
+                    id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
                     saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
-                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
+                    valor_salud_empleado,valor_pension_empleado)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -95,6 +97,8 @@
                         $data['tipo_contrato'],
                         $intTipo == 2 ? $data['valor_empleado'] : 0,
                         $intTipo == 2 ? $data['resultado'] : 0,
+                        $data['valor_salud_empleado'],
+                        $data['valor_pension_empleado'],
                     ]);
                 }
             }
@@ -228,6 +232,8 @@
                 det.salud as valor_salud_empleado,
                 det.saludemp as valor_salud_empresa,
                 det.pension as valor_pension_empleado,
+                det.valor_salud_empleado as salud_empleado,
+                det.valor_pension_empleado as pension_empleado,
                 det.pensionemp as valor_pension_empresa,
                 det.fondosolid as valor_fondo,
                 det.retefte as valor_retencion,
