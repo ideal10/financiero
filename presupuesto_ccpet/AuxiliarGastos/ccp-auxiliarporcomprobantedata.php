@@ -297,7 +297,9 @@
                 array_push($detalles, $detalles_cxp);
             }
 
-            $sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, SUM(TB2.valor), TB3.rp FROM humnomina AS TB1, humnom_presupuestal AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB1.id_nom = TB2.id_nom AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
+            //$sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, SUM(TB2.valor), TB3.rp FROM humnomina AS TB1, humnom_presupuestal AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB1.id_nom = TB2.id_nom AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
+
+            $sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, SUM(TB2.valor), TB3.rp FROM humnomina AS TB1, ccpetrp_detalle AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB3.rp = TB2.consvigencia AND TB2.vigencia = TB3.vigencia AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
             $resCxpN = mysqli_query($linkbd, $sqlrCxpN);
             while($rowCxpN = mysqli_fetch_row($resCxpN)){
 
