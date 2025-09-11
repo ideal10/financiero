@@ -48,6 +48,7 @@
                         $det['valor_rp'],
                         $det['productoservicio'],
                         $det['detalle_sectorial'],
+                        $det['documento'],
                     );
                     $arrDatos[$i]['valor_obligacion'] = $this->selectSaldoObligacion(
                         $strFechaInicial,
@@ -64,6 +65,7 @@
                         $det['rp'],
                         $det['productoservicio'],
                         $det['detalle_sectorial'],
+                        $det['documento'],
                     );
                     $arrDatos[$i]['valor_egreso'] = $this->selectSaldoPagos(
                         $strFechaInicial,
@@ -80,6 +82,7 @@
                         $det['rp'],
                         $det['productoservicio'],
                         $det['detalle_sectorial'],
+                        $det['documento'],
                     );
                     $arrDatos[$i]['format_saldo'] = formatNum($arrDatos[$i]['valor_rp']-$arrDatos[$i]['valor_obligacion']);
                     $arrDatos[$i]['format_pagar'] = formatNum($arrDatos[$i]['valor_obligacion']-$arrDatos[$i]['valor_egreso']);

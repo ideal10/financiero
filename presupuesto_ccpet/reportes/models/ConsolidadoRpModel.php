@@ -100,7 +100,7 @@
             }
             return $request;
         }
-        public function selectSaldoRp($id,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valor,$productoServicio,$detSectorial){
+        public function selectSaldoRp($id,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valor,$productoServicio,$detSectorial,$tercero){
             $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
@@ -109,13 +109,13 @@
             AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio' AND cab.tercero = '$tercero'";
             $requestRev= $this->select($sqlReversado)['valor'];
 
             $saldoRp = round($valor - $requestRev, 2);
             return $saldoRp;
         }
-        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial){
+        public function selectSaldoObligacion($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial,$tercero){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM tesoordenpago cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
@@ -125,11 +125,26 @@
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
+            AND cab.tercero = '$tercero'
             ";
-            $request = $this->select($sql)['valor'];
+            $sqlNomina = "SELECT COALESCE(SUM(det.valor),0) as valor
+            FROM ccpetrp_detalle AS det, 
+            ccpetrp AS cab, 
+            humnomina_aprobado AS HN 
+            WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
+            AND cab.consvigencia = '$rp' AND cab.vigencia = '$vigencia' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
+            AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+            AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+            AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
+            AND cab.tercero = '$tercero'
+            ";
+            $request = $this->select($sql)['valor'] + $this->select($sqlNomina)['valor'];
             return $request;
         }
-        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial){
+        public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial,$tercero){
             $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM tesoegresos cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
@@ -140,8 +155,26 @@
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
-            ";
-            $request = $this->select($sql)['valor'];
+            AND cab.tercero = '$tercero'";
+
+            $sqlNomina = "SELECT  COALESCE(SUM(det.valordevengado),0) as valor
+            FROM tesoegresosnomina_det AS det
+            INNER JOIN tesoegresosnomina AS cab ON det.id_orden = cab.id_orden
+            INNER JOIN hum_nom_cdp_rp AS nom ON nom.nomina = cab.id_orden 
+            WHERE cab.vigencia = '$vigencia'  AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
+            AND nom.rp = '$rp' AND nom.estado = 'S' AND cab.estado = 'S' 
+            AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+            AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto'
+            AND det.seccion_presupuestal = '$seccion_presupuestal' 
+            AND det.vigencia_gasto = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+            AND det.productoservicio = '$productoServicio'
+            AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
+            AND cab.tercero = '$tercero'";
+            if($indicador_producto == "170804100" && $bpim == "2024505770044"){
+               /*  dep($sql);
+                dep($sqlNomina); */
+            }
+            $request = $this->select($sql)['valor'] + $this->select($sqlNomina)['valor'];
             return $request;
         }
     }

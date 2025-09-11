@@ -63,7 +63,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Consolidado de registros presupuestales</h2>
+                    <h2 class="titulos m-0">Consolidado de compromisos presupuestales</h2>
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label">Fecha inicial:</label>
