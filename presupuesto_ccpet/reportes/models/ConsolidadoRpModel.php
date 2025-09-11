@@ -170,10 +170,6 @@
             AND det.productoservicio = '$productoServicio'
             AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
             AND cab.tercero = '$tercero'";
-            if($indicador_producto == "170804100" && $bpim == "2024505770044"){
-               /*  dep($sql);
-                dep($sqlNomina); */
-            }
             $request = $this->select($sql)['valor'] + $this->select($sqlNomina)['valor'];
             return $request;
         }
