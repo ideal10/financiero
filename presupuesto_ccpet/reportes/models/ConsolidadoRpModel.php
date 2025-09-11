@@ -100,12 +100,12 @@
             }
             return $request;
         }
-        public function selectSaldoRp($id,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valor,$productoServicio,$detSectorial,$tercero){
+        public function selectSaldoRp($id,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto,$valor,$productoServicio,$detSectorial,$tercero,$rp){
             $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON det.consvigencia = cab.consvigencia AND det.vigencia = cab.vigencia
             WHERE cab.vigencia = '$vigencia' AND cab.idcdp = $id AND det.tipo_mov LIKE '4%' AND cab.tipo_mov LIKE '4%'
-            AND det.estado != 'R'
+            AND cab.consvigencia = $rp
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'

@@ -49,6 +49,7 @@
                         $det['productoservicio'],
                         $det['detalle_sectorial'],
                         $det['documento'],
+                        $det['rp'],
                     );
                     $arrDatos[$i]['valor_obligacion'] = $this->selectSaldoObligacion(
                         $strFechaInicial,
