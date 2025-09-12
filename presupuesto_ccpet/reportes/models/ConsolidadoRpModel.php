@@ -110,7 +110,7 @@
             AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio' AND cab.tercero = '$tercero'";
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $requestRev= $this->select($sqlReversado)['valor'];
             $saldoRp = round($valor - $requestRev, 2);
             return $saldoRp;
@@ -124,10 +124,9 @@
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
-            AND cab.tercero = '$tercero'
-            ";
-            $sqlNomina = "SELECT COALESCE(SUM(det.valor),0) as valor
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+
+            $sqlNomina = "SELECT det.valor as valor
             FROM ccpetrp_detalle AS det, 
             ccpetrp AS cab, 
             humnomina_aprobado AS HN 
@@ -138,10 +137,11 @@
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
-            AND cab.tercero = '$tercero'
-            ";
-            $request = $this->select($sql)['valor'] + $this->select($sqlNomina)['valor'];
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+            $requestNomina = $this->select_all($sqlNomina);
+            $nomina = 0;
+            foreach ($requestNomina as $nom) { $nomina+=$nom['valor'];}
+            $request = $this->select($sql)['valor'] + $nomina;
             return $request;
         }
         public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial,$tercero){
