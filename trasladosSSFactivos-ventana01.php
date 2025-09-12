@@ -71,9 +71,8 @@
 				echo "
 				<table class='inicio' align='center' width='99%'>
 				<tr>
-					<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
+					<td colspan='3' class='titulos'>.: Resultados Busqueda: ".$_POST['numtop']."</td>
 				</tr>
-				<tr><td colspan='3'>Centro Costo Encontrados: ".$_POST['numtop']."</td></tr>
 				<tr>
 					<td class='titulos2' width='10%'>No</td>
 					<td class='titulos2' width='10%'>Código</td>
@@ -112,6 +111,7 @@
 						<td>$vid</td>
 						<td>$vnconcepto</td>
 					</tr>";
+					
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
