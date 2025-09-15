@@ -15,6 +15,10 @@
     /* Clases de uso */
     $router->setRoute("servicios-publicos/recursos/clases-uso/buscar/", "ServiciosPublicos/Recursos/ClasesUso/buscar");
 
+    /* Tipo de novedades */
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/crear/", "ServiciosPublicos/Recursos/TipoNovedades/crear");
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/buscar/", "ServiciosPublicos/Recursos/TipoNovedades/buscar");
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/ver/", "ServiciosPublicos/Recursos/TipoNovedades/ver");
     /* PROCESOS */
 
     /* HERRAMIENTAS */
