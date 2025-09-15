@@ -143,13 +143,13 @@
 				}
 				if ($_POST['numero'] != ""){$crit1 = "AND id_nom like '%".$_POST['numero']."%'";}
 				else {$crit1 = " ";}
-				$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1";
+				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 				if ($_POST['numres'] != "-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 				else{$cond2='';}
-				$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
+				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$ntr = mysqli_num_rows($resp);
 				$con = 1;
