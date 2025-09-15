@@ -19,11 +19,11 @@
             $this->intIdNovedad = $intIdNovedad;
             $this->strDescripcion = $strDescripcion;
             if($intRetroactivo){
-                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,retroactivo,tipo) VALUES(?,?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,1,$intTipo]);
+                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,retroactivo,tipo,cc) VALUES(?,?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,1,$intTipo],'01');
             }else{
-                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,tipo) VALUES(?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,$intTipo]);
+                $sql = "INSERT INTO humnomina (fecha,mes,vigencia,estado,novedad_id,descripcion,tipo,cc) VALUES(?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->strFecha,$this->intMes,$this->intVigencia,"S",$this->intIdNovedad,$this->strDescripcion,$intTipo],'01');
                 $this->update("UPDATE hum_novedadespagos_cab SET prenomina=? WHERE id = $this->intIdNovedad",[$request]);
                 $this->update("UPDATE hum_retencionesfun_cab SET id_nom=? WHERE novedad_id = $this->intIdNovedad",[$request]);
             }
@@ -186,13 +186,13 @@
             FROM humnomina cab
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND cab.cc = '01'
             ORDER BY cab.id_nom DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM humnomina cab
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND cab.cc = '01'
             ORDER BY cab.id_nom DESC $limit";
 
             $request = $this->select_all($sql);
