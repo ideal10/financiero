@@ -93,13 +93,6 @@
                                 <option v-for="(data,index) in arrTipos" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                             </select>
                         </div>
-                        <div class="form-control">
-                            <label class="form-label">Áreas:</label>
-                            <select v-model="selectArea">
-                                <option value="">Todas</option>
-                                <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                            </select>
-                        </div>
                         <div class="form-control justify-between">
                             <label class="form-label"></label>
                             <button type="button" class="btn btn-primary" @click="genData()">Generar</button>
