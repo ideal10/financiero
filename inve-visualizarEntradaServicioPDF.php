@@ -325,7 +325,7 @@
 	$fill = true;  
 
 	foreach ($arrArticulos as $data) {
-		if($pdf->GetY()>210){
+		if($pdf->GetY()>230){
 			$pdf->AddPage();
 		}
 
@@ -335,7 +335,7 @@
 
 		$pdf->SetFillColor(245,245,245);
 		$pdf->SetFont('helvetica','',9);
-		$height = 5;
+		$height = 12;
 		$pdf->MultiCell(30,$height,$data['cod_articulo'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(95,$height,$data['nom_articulo'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(30,$height,$data['cantidad'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
