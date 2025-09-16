@@ -20,7 +20,7 @@
                 numero_factura
                 FROM srv_recaudo_factura 
                 WHERE fecha_recaudo = '$fecha'
-                estado != 'REVERSADO'";
+                AND estado != 'REVERSADO'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {
