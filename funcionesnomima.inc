@@ -961,18 +961,32 @@
 	function buscartipovinculacion($nomina, $concepto, $cod_fun)
 	{
 		$linkbd = conectar_v7();
-		$sql = "
+		/* $sql = "
 		SELECT T1.tippresu1, T1.tippresu2 
 		FROM hum_novedadespagos AS T1 
 		INNER JOIN hum_novedadespagos_cab AS T2
 		ON T1.codigo = T2.id
 		INNER JOIN hum_prenomina AS T3
 		ON T2.prenomina = T3.codigo
-		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'";
+		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'"; */
+
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE (valor = '30') AND estado = 'S' AND codfun = '$cod_fun'";
 		$res = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
-		$tipos[0] = $row[0];
-		$tipos[1] = $row[1];
+		switch ($row[0]){
+			case 'F':	$tipos[0] = $row[0];break;
+			case 'I':	$tipos[0] = 'IN';break;
+			default:	$tipos[0] = 'CP';
+		}
+
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE (valor = '41') AND estado = 'S' AND codfun = '$cod_fun'";
+		$res = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		switch ($row[0]){
+			case 'F':	$tipos[1] = $row[0];break;
+			case 'I':	$tipos[1] = 'IN';break;
+			default:	$tipos[1] = 'CP';
+		}
 		return $tipos;
 	}
 	function cambiocodigosnomina($codentrada)
