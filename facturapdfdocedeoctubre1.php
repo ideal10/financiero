@@ -134,7 +134,7 @@
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8'";
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8' AND tipo_movimiento = 101";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
@@ -145,7 +145,7 @@
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '10'";
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '10' AND tipo_movimiento = 101";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 			
@@ -164,6 +164,18 @@
 				$concepto_otros[$zyx] = "OTROS COBROS ACUEDUCTO: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+			$sqlotrostipo = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '1' AND tipo_movimiento = 204";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			
+			$saldoAFavor = $rowotrostipo[0] * -1;
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "SALDO A FAVOR: ";
+				$valor_otros[$zyx] = $saldoAFavor;
+				$saldosOtrosPagos += $saldoAFavor;
 				$zyx++;
 			}
 
