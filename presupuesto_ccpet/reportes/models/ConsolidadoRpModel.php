@@ -143,7 +143,7 @@
             return $request;
         }
         public function selectSaldoPagos($strFechaInicial,$strFechaFinal,$vigencia, $cuenta, $fuente, $bpim, $indicador_producto, $seccion_presupuestal,$area,$medioPago,$vigenciaGasto, $rp,$productoServicio,$detSectorial,$tercero){
-            $sql = "SELECT COALESCE(SUM(det.valor),0) as valor
+            $sql = "SELECT DISTINCT det.*, det.valor as valor
             FROM tesoegresos cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
             INNER JOIN tesoordenpago ope ON ope.id_orden = cab.id_orden AND ope.id_rp = '$rp'
@@ -152,24 +152,23 @@
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
-            AND cab.tercero = '$tercero'";
+            AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 
-            $sqlNomina = "SELECT  COALESCE(SUM(det.valordevengado),0) as valor
-            FROM tesoegresosnomina_det AS det
-            INNER JOIN tesoegresosnomina AS cab ON det.id_orden = cab.id_orden
-            INNER JOIN hum_nom_cdp_rp AS nom ON nom.nomina = cab.id_orden 
-            WHERE cab.vigencia = '$vigencia'  AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
-            AND nom.rp = '$rp' AND nom.estado = 'S' AND cab.estado = 'S' 
-            AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
-            AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' 
-            AND det.vigencia_gasto = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
-            AND det.productoservicio = '$productoServicio'
-            AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
-            AND cab.tercero = '$tercero'";
-            $request = $this->select($sql)['valor'] + $this->select($sqlNomina)['valor'];
-            return $request;
+            $sqlNomina = "SELECT DISTINCT det.*,det.valordevengado as valor from tesoegresosnomina_det det
+            INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden
+            INNER JOIN humnomina_aprobado nom ON nom.id_aprob = det.id_orden
+            WHERE nom.id_rp = $rp AND  det.tipo NOT IN ('SE','PE','DS','RE','FS') 
+            AND det.cuentap = '$cuenta' AND det.fuente = '$fuente' AND nom.estado = 'S' AND cab.estado = 'S' AND det.estado = 'S'
+            AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.seccion_presupuestal = '$seccion_presupuestal' 
+            AND det.vigencia_gasto = '$vigenciaGasto' AND det.medio_pago = '$medioPago' AND det.productoservicio = '$productoServicio'
+            AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            $request = $this->select_all($sql);
+            $requestNomina = $this->select_all($sqlNomina);
+            $nomina = 0;
+            $orden = 0;
+            foreach ($requestNomina as $det) { $nomina+=$det['valor']; }
+            foreach ($request as $det) { $orden+=$det['valor']; }
+            return $orden + $nomina;
         }
     }
 ?>
