@@ -19,6 +19,12 @@
     $router->setRoute("servicios-publicos/recursos/tipo-novedades/crear/", "ServiciosPublicos/Recursos/TipoNovedades/crear");
     $router->setRoute("servicios-publicos/recursos/tipo-novedades/buscar/", "ServiciosPublicos/Recursos/TipoNovedades/buscar");
     $router->setRoute("servicios-publicos/recursos/tipo-novedades/ver/", "ServiciosPublicos/Recursos/TipoNovedades/ver");
+
+    /* Rutas */
+    $router->setRoute("servicios-publicos/recursos/rutas/crear/", "ServiciosPublicos/Recursos/Rutas/crear");
+    $router->setRoute("servicios-publicos/recursos/rutas/buscar/", "ServiciosPublicos/Recursos/Rutas/buscar");
+    $router->setRoute("servicios-publicos/recursos/rutas/ver/", "ServiciosPublicos/Recursos/Rutas/ver");
+
     /* PROCESOS */
 
     /* HERRAMIENTAS */
