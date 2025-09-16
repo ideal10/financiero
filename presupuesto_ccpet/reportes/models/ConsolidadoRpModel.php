@@ -61,7 +61,6 @@
             det.indicador_producto,
             det.bpim as bpin,
             det.seccion_presupuestal as dependencia,
-            det.area,
             det.tipo_gasto as tipo,
             det.codigo_vigenciag as vigencia_gasto,
             det.medio_pago,
@@ -75,14 +74,13 @@
             INNER JOIN ccpetrp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE COALESCE(det.area, '') LIKE '$this->strArea%'
-            AND det.seccion_presupuestal LIKE '$this->strDependencia%'
+            WHERE det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.cuenta LIKE '$this->strTipo%'
             AND det.codigo_vigenciag LIKE '$this->strVigencia%'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.tipo_mov = '201' AND cab.tipo_mov = '201'
-            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.area,det.bpim,det.seccion_presupuestal,
-            det.codigo_vigenciag,det.medio_pago,det.productoservicio,cab.consvigencia,cab.vigencia,det.detalle_sectorial
+            GROUP BY det.cuenta,det.fuente,det.indicador_producto,det.bpim,det.seccion_presupuestal,
+            det.codigo_vigenciag,det.medio_pago,det.productoservicio,cab.consvigencia,det.detalle_sectorial
             ORDER BY cab.consvigencia DESC";
             $request = $this->select_all($sql);
             $total = count($request);
@@ -108,7 +106,7 @@
             AND cab.consvigencia = $rp
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $requestRev= $this->select($sqlReversado)['valor'];
@@ -122,7 +120,7 @@
             WHERE cab.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 
@@ -135,7 +133,7 @@
             AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
             AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $requestNomina = $this->select_all($sqlNomina);
@@ -152,7 +150,7 @@
             WHERE cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
             AND cab.tercero = '$tercero'";
