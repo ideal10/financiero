@@ -488,7 +488,7 @@ ini_set('max_execution_time', 7200);
 								<td>$ctacont</td>
 								<td>$nresul</td>
 								<td>$row[0]</td>
-								<td>$empleado</td>
+								<td>$empleado </td>
 								<td>$row[18]</td>
 								<td>Aporte Salud Empleado Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[4], 0) . "</td>
