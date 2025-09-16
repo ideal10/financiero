@@ -40,7 +40,7 @@
                 codigo_factura AS numero_factura
                 FROM srv_acuerdo_cab 
                 WHERE fecha_acuerdo = '$fecha'
-                AND estado != 'Reversado'";
+                AND estado_acuerdo != 'Reversado'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {
