@@ -460,7 +460,7 @@
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'Apreciado Usuario: Si usted no cancela la factura al siguiente dia de la fecha limite de pago se SUSPENDERA EL SERVICIO y se generara cobro suspensión y reconexión',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(140,0,'El agua es fuente de vida, protejámosla. Se prohíbe el uso del servicio de acueducto para el lavado de vehículos. El desperdicio de agua podrá generar la suspensión del servicio.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
