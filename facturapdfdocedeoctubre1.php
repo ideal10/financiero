@@ -294,8 +294,8 @@
 			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->Cell(208,0,'JUNTA DE ACCIÓN COMUNAL BARRIO DOCE DE OCTUBRE',0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(208,0,'ACUEDUCTO DEL BARRIO DOCE DE OCTUBRE J.S.P.',0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(208,0,'JUNTA COMUNITARIA DE ACUEDUCTO',0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(208,0,'DEL BARRIO DOCE DE OCTUBRE DE VCIO J.S.P.',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'NIT 892002754-0',0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 8);
 			$pdf->Cell(208,0,'CARRERA 46 NUMERO 43 105',0,1,'C',false,0,0,false,'T','C');
