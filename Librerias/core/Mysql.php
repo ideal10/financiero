@@ -86,8 +86,11 @@
             try {
                 $insert = $this->conexion->prepare($this->strquery);
                 $insert->execute($this->arrValues);
-				
-			    return $this->conexion->lastInsertId();
+				$id = $this->conexion->lastInsertId();
+				if($id == 0){
+					$id = $insert->rowCount();
+				}
+			    return $id;
             } catch (Exception  $e) {
                 $this->getColumnsError($e);
             }

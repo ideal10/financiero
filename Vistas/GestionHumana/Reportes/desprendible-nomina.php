@@ -6,11 +6,18 @@
         <div class="d-flex">
             <div class="form-control w-25">
                 <label class="form-label " for="">Fecha inicial:</label>
-                <input type="date" v-model="strFechaInicial" >
+                <input type="date" v-model="strFechaInicial" @change="genReporte()" >
             </div>
             <div class="form-control w-25">
                 <label class="form-label" for="">Fecha final:</label>
-                <input type="date" v-model="strFechaFinal">
+                <input type="date" v-model="strFechaFinal" @change="genReporte()">
+            </div>
+            <div class="form-control w-25">
+                <label class="form-label" for="">Mes:</label>
+                <select v-model="intMes" @change="genReporte()">
+                    <option value="">Todos</option>
+                    <option v-for="(data,index) in arrMeses" :value="data.id" :key="index">{{data.nombre}}</option>
+                </select>
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Contrato:</label>
@@ -41,6 +48,9 @@
                 <tr>
                     <th colspan="3" class="text-center bg-primary fw-bold text-white">{{cab.titulo}}</th>
                 </tr>
+                <tr>
+                    <th colspan="3" class="bg-white">{{cab.descripcion}}</th>
+                </tr>
                 <tr class="bg-secondary fw-bold">
                     <th class="text-center">Detalle</th>
                     <th class="text-center">Ingresos</th>
@@ -48,7 +58,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(det,j) in cab.ingresos" :key="j">
+                <tr v-for="(det,j) in cab.ingresos" :key="det.nombre" >
                     <td style="width:50%">{{det.nombre}}</td>
                     <td class="text-right">{{formatMoney(det.total)}}</td>
                     <td class="text-right">{{formatMoney(0)}}</td>
@@ -58,7 +68,7 @@
                     <td class="fw-bold text-right">{{formatMoney(cab.total_ingresos)}}</td>
                     <td class="text-right">{{formatMoney(0)}}</td>
                 </tr>
-                <tr v-for="(det,j) in cab.descuentos" :key="j">
+                <tr v-for="(det,j) in cab.descuentos" :key="det.nombre" v-if="cab.descuentos.length > 0">
                     <td style="width:50%">{{det.nombre}}</td>
                     <td class="text-right">{{formatMoney(0)}}</td>
                     <td class="text-right">-{{formatMoney(det.total)}}</td>

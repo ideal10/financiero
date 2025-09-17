@@ -16,6 +16,25 @@
     $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/crear/", "Parametrizacion/Mipg/CaracterizacionTipos/crear");
 
     /* NOMINA */
+
+    //Variables generales
+    $router->setRoute("parametrizacion/nomina/generales/buscar/", "Parametrizacion/Nomina/Generales/buscar");
+    $router->setRoute("parametrizacion/nomina/generales/ver/", "Parametrizacion/Nomina/Generales/ver");
+    $router->setRoute("parametrizacion/nomina/generales/crear/", "Parametrizacion/Nomina/Generales/crear");
+
+    //Parafiscales
+    $router->setRoute("parametrizacion/nomina/parafiscales/buscar/", "Parametrizacion/Nomina/Parafiscales/buscar");
+    $router->setRoute("parametrizacion/nomina/parafiscales/ver/", "Parametrizacion/Nomina/Parafiscales/ver");
+    $router->setRoute("parametrizacion/nomina/parafiscales/crear/", "Parametrizacion/Nomina/Parafiscales/crear");
+
+    //Variables de pago
+    $router->setRoute("parametrizacion/nomina/pagos/buscar/", "Parametrizacion/Nomina/Pagos/buscar");
+    $router->setRoute("parametrizacion/nomina/pagos/ver/", "Parametrizacion/Nomina/Pagos/ver");
+    $router->setRoute("parametrizacion/nomina/pagos/crear/", "Parametrizacion/Nomina/Pagos/crear");
+
+    //Parámetros
+    $router->setRoute("parametrizacion/nomina/parametros/", "Parametrizacion/Nomina/Parametros/parametros");
+
     //Periodos
     $router->setRoute("parametrizacion/nomina/periodos/buscar/", "Parametrizacion/Nomina/Periodos/buscar");
     $router->setRoute("parametrizacion/nomina/periodos/ver/", "Parametrizacion/Nomina/Periodos/ver");

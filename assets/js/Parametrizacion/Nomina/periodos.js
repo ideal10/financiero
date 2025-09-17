@@ -72,7 +72,7 @@ var app = new Vue({
                 this.txtConsecutivo = data.id_periodo;
                 this.txtNombre = data.nombre;
                 this.txtValor = data.dias;
-                this.arrConsecutivos = objData.data.consecutivos;
+                this.arrConsecutivos = objData.consecutivos;
             }else{
                 window.location.href=base_url+'/parametrizacion/nomina/periodos/ver/'+objData.consecutivo;
             }

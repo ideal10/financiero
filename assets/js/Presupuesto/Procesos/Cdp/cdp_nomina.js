@@ -240,27 +240,35 @@ var app = new Vue({
 				this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
 			}
 		},
-		selectItem:  async function (type="", item) {
-			const vueObject=this;
-			if (type=="vSolic") {
+
+		selectItem: async function(type = "", item) {
+			const vueObject = this;
+			
+			if (type == "vSolic") {
 				this.objSolicitud.codigo = item.solicitud;
 				this.objSolicitud.nomina = item.nomina;
 				this.objeto = item.descripcion;
 				this.getDataSolicitud(item.nomina);
 				this.modalSolicitud = false;
-			} else if (type=="vFuente") { 
+			} else if (type == "vFuente") { 
+				const promises = [];
+				
 				this.arrData = this.arrData.map(function(arrItem) {
-					if (arrItem.proyecto === vueObject.objTemporal.proyecto && arrItem.programatico === vueObject.objTemporal.programatico 
-						&& arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu && arrItem.fuente === vueObject.objTemporal.fuente 
-						&& arrItem.seccionPresu === vueObject.objTemporal.seccionPresu) {
+					if (arrItem.proyecto === vueObject.objTemporal.proyecto && 
+						arrItem.programatico === vueObject.objTemporal.programatico && 
+						arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu && 
+						arrItem.fuente === vueObject.objTemporal.fuente && 
+						arrItem.seccionPresu === vueObject.objTemporal.seccionPresu) {
+						
 						if(vueObject.objTemporal.id == ''){
 							arrItem.fuente = item.codigo_fuente;
-						}else{
+						} else {
 							if(vueObject.objTemporal.id == arrItem.id){
 								arrItem.fuente = item.codigo_fuente;
 								vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
 							}
 						}
+						
 						var formData = new FormData();
 						formData.append("rubro", arrItem.cuentaPresu);
 						formData.append("fuente", arrItem.fuente);
@@ -268,14 +276,25 @@ var app = new Vue({
 						formData.append("seccion_presupuestal", arrItem.seccionPresu);
 						formData.append("indicador", arrItem.programatico);
 						formData.append("bpin", arrItem.proyecto);
-						fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
-						.then(function(response){return response.json()})
-						.then(function(data){
-							arrItem.saldo = data.saldo;
-						});
+						
+						// Crear una promesa para cada petición
+						const promise = fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
+							.then(function(response){return response.json()})
+							.then(function(data){
+								vueObject.$set(arrItem, 'saldo', data.saldo);
+								//console.log("Saldo guardado:", data.saldo);
+								return data.saldo;
+							});
+						
+						promises.push(promise);
 					}
 					return arrItem; 
 				});
+				
+				// Esperar a que TODAS las peticiones terminen
+				await Promise.all(promises);
+				
+				// Ahora sí ejecutar las funciones que dependen de los saldos
 				this.agruparInformacion();
 				this.ordenarArrDataCopy();
 				this.objTemporal = {proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: ""};

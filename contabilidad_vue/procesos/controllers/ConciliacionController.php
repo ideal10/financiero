@@ -40,10 +40,12 @@
 					$arrConciliado = $this->selectConciliado($strFechaInicial,$strFechaFinal,$strCuenta);
 					$arrConciliadoFecha = $this->selectConciliacionFecha($strCuenta,$strFechaInicial,$strFechaFinal);
 
-					$arrConcilioActual = array_values(array_column($arrConciliado['periodo_actual'],"id_comp"));
-					$arrConcilioAnterior = array_values(array_column($arrConciliado['periodo_anterior'],"id_comp"));
-					$arrConcilioFechas = array_values(array_column($arrConciliadoFecha,"id_comp"));
-					foreach ($arrComprobantes as $e) {
+					//Convierto los los valores de los arreglos en llaves para una búsqueda óptima
+					$arrConcilioActual = array_flip(array_column($arrConciliado['periodo_actual'],"id_comp"));
+					$arrConcilioAnterior = array_flip(array_column($arrConciliado['periodo_anterior'],"id_comp"));
+					$arrConcilioFechas = array_flip(array_column($arrConciliadoFecha,"id_comp"));
+					
+					foreach ($arrComprobantes as &$e) {
 						$e['is_status'] = 0;
 						$e['is_checked'] = 0;
 						$e['is_show'] = 0;
@@ -52,16 +54,15 @@
 						$e['periodo_format']="";
 
 						$intFechaComprobante = strtotime($e['fecha']);
-						$flagActual = in_array($e['id_comp_det'],$arrConcilioActual);
+						$flagActual = isset($arrConcilioActual[$e['id_comp_det']]);
 
 						if($flagActual){
 							$e['is_status'] = 1;
 							$e['is_checked'] = 1;
 							$data = [];
-							foreach ($arrConciliado['periodo_actual'] as $d) {
+							foreach ($arrConciliado['periodo_actual'] as &$d) {
 								if($d['id_comp'] == $e['id_comp_det']){$data=$d;break;}
 							}
-							//$data = array_values(array_filter($arrConciliado['periodo_actual'],function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
 							$e['periodo_final'] = $data['periodo2'];
 							$e['periodo_format']=$data['periodo_format'];
 							$e['periodo_inicial'] = $data['periodo1'];
@@ -69,7 +70,7 @@
 							if ($intFechaComprobante > $intFechaInicial){
 								$e['is_status'] = 1;
 							}else{
-								$e['is_status'] =  in_array($e['id_comp_det'],$arrConcilioAnterior) ? 0 : 1;
+								$e['is_status'] =  isset($arrConcilioAnterior[$e['id_comp_det']]) ? 0 : 1;
 							}
 						}
 						if($e['is_status']){
@@ -87,11 +88,10 @@
 									$e['is_show'] = 1;
 								}
 							}
-							if(!$e['is_show'] && in_array($e['id_comp_det'],$arrConcilioFechas)){
+							if(!$e['is_show'] && isset($arrConcilioFechas[$e['id_comp_det']])){
 								foreach ($arrConciliadoFecha as $d) {
 									if($d['id_comp'] == $e['id_comp_det']){$data=$d;break;}
 								}
-								//$data = array_values(array_filter($arrConciliadoFecha,function($f) use($e){return $f['id_comp']==$e['id_comp_det'];}))[0];
 								$e['periodo_final'] = $data['periodo2'];
 								$e['periodo_format'] = $data['periodo_format'];
 							}else{

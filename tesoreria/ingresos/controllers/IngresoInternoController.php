@@ -11,6 +11,7 @@
                     "liquidaciones"=>$this->selectLiquidaciones(),
                     "ingresos_reversar"=>$this->selectIngresosReversar(),
                     "cuentas"=>getCuentasBancos(),
+                    "cuentas_caja" => getCuentasCaja(),
                     "mediosDePago" => getMediosDePago()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -35,6 +36,12 @@
                                     if(empty($arrBanco)){
                                         $flag = false;
                                         $arrResponse = array("status"=>false,"msg"=>"Error en cuenta bancaria");
+                                    }
+                                }else{
+                                    $arrBanco = json_decode($_POST['cuentaCaja'],true);
+                                    if(empty($arrBanco)){
+                                        $flag = false;
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en cuenta de caja");
                                     }
                                 }
                                 if($flag){
@@ -126,7 +133,13 @@
                         if(count($request) > 1){
                             $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
                         }
-                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),"cuentas"=>getCuentasBancos(),"mediosDePago" => getMediosDePago());
+                        $arrResponse = array(
+                                                "status"=>true,
+                                                "data"=>$arrData,
+                                                "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
+                                                "cuentas"=>getCuentasBancos(),
+                                                "cuentas_caja" => getCuentasCaja(),
+                                                "mediosDePago" => getMediosDePago());
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
                     }

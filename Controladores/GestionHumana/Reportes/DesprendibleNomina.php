@@ -31,7 +31,8 @@
                 $intId = intval($arrParams[0]);
                 $strFechaInicial = strClean($arrParams[1]);
                 $strFechaFinal = strClean($arrParams[2]);
-                $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal);
+                $intMes = strClean($arrParams[3]);
+                $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes);
                 $data['fecha_inicial'] =date_format(date_create($strFechaInicial),"d/m/Y");
                 $data['fecha_final'] =date_format(date_create($strFechaFinal),"d/m/Y");
                 $data['titulo_pagina'] = "DESPRENDIBLE DE NÓMINA";
@@ -43,6 +44,12 @@
                 header("location: ".URL);
                 die();
             }
+        }
+        public function getData(){
+            if(!empty($_SESSION)){
+                echo json_encode(getMeses(false),JSON_UNESCAPED_UNICODE);
+            }
+            die();
         }
         public function getBuscar(){
             if(!empty($_SESSION)){
@@ -68,7 +75,8 @@
                     $intId = intval($_POST['id']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
-                    $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal);
+                    $intMes = strClean($_POST['mes']);
+                    $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes);
                     if(!empty($request)){
                         $arrResponse = array("status"=>true,"data"=>$request);
                     }else{
@@ -79,9 +87,9 @@
             }
             die();
         }
-        public function calcularReporte($intId,$strFechaInicial,$strFechaFinal){
+        public function calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes){
             $arrResponse = [];
-            $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal);
+            $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal,$intMes);
             if(!empty($request)){
                 $arrLiquidacion = [];
                 $totalDias = 0;
@@ -97,7 +105,7 @@
                     $totalFondo=0;
                     $arrIngresos = [];
                     $detalle = array_values(array_filter($request,function($e)use($nomina){return $nomina == $e['id_nom'];}));
-
+                    
                     $arrDescuentos = $this->model->selectDescuentos($intId,$nomina);
                     foreach ($arrDescuentos as $desc) {$totalDescuentos+=$desc['total'];}
 
@@ -139,14 +147,15 @@
                             "total"=>$totalRetencion,
                         ));
                     }
-                    $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud;
+                    $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud+$totalFondo;
                     $totalGeneralIngresos +=$totalIngresos;
                     $totalGeneralDescuentos +=$totalDescuentos;
 
                     array_push($arrLiquidacion,array(
                         "titulo"=>"Nómina No. ".$detalle[0]['id_nom']." mes de ".$detalle[0]['mes']." del ".$detalle[0]['vigencia'],
-                        "ingresos"=>$arrIngresos,
-                        "descuentos"=>$arrDescuentos,
+                        "descripcion"=>$detalle[0]['concepto'],
+                        "ingresos"=>is_array($arrIngresos) ? $arrIngresos : [],
+                        "descuentos"=>is_array($arrDescuentos) ? $arrDescuentos: [],
                         "total_descuentos"=>$totalDescuentos,
                         "total_ingresos"=>$totalIngresos,
                         "total_neto"=>$totalIngresos-$totalDescuentos,

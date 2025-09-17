@@ -11,7 +11,7 @@
     </div>
     <div class="form-control">
         <label class="form-label">Estado:</label>
-        <span :class="[txtEstado == 'S' && txtCdp == 0  ? 'badge-success' : txtCdp != 0 ? 'badge-primary' : 'badge-danger']"class="badge">{{ txtEstado == 'S' && txtCdp == 0 ? 'Activo'  : txtCdp != 0 ? 'Aprobado' : 'Anulado'}}</span>
+        <span :class="[txtEstado == 'S' && txtCdp == 0  ? 'badge-success' : txtCdp != 0 && txtEstado != 'N' ? 'badge-primary' : 'badge-danger']"class="badge">{{ txtEstado == 'S' && txtCdp == 0 ? 'Activo'  : txtCdp != 0 && txtEstado != 'N' ? 'Aprobado' : 'Anulado'}}</span>
     </div>
     <div class="form-control">
         <label class="form-label">Fecha de solicitud<span class="text-danger fw-bolder">*</span>:</label>

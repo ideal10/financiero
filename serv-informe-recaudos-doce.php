@@ -120,12 +120,21 @@
                 <tr>
                     <td  class="tamano01" >Fecha Inicial: </td>
 					<td>
-						<input type="search" name="fechaini" id="fechaini" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaini');" autocomplete="off" onChange="" style="text-align: center;" />
+						<input type="search" name="fechaini" id="fechaini" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaini');" autocomplete="off" onChange="" style="text-align: center;" readonly />
 					</td>
 
 					<td class="tamano01" >Fecha Final: </td>
 					<td>
-						<input type="search" name="fechafin"  id="fechafin" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechafin');" autocomplete="off" onChange="" style="text-align: center;" />
+						<input type="search" name="fechafin"  id="fechafin" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechafin');" autocomplete="off" onChange="" style="text-align: center;" readonly />
+					</td> 
+
+					<td class="tamano01" >Medio pago: </td>
+					<td>
+						<select name="medioPago" id="medioPago">
+							<option value="" <?php if($_POST['medioPago'] == "") echo "selected"; ?>>Seleccione</option>
+							<option value="caja" <?php if($_POST['medioPago'] == "caja") echo "selected"; ?>>CAJA</option>
+							<option value="banco" <?php if($_POST['medioPago'] == "banco") echo "selected"; ?>>BANCO</option>
+						</select>
 					</td> 
 
 					<td style="padding-bottom:0px">
@@ -150,11 +159,13 @@
             <div class="subpantalla" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden">
                 <table class='inicio'>
                     <tr class='titulos ' style='text-align:center;'>
-                        <td colspan="7">Servicios Públicos</td>
+                        <td colspan="9">Servicios Públicos</td>
                     </tr>
                     <tr class="titulos2" style='text-align:center;'>
                         <td>Tipo movimiento</td>
                         <td>Número de recaudo</td>
+						<td>Número factura</td>
+						<td>Código usuario</td>
                         <td>Fecha</td>
 						<td>Medio de pago</td>
                         <td>Valor de recaudo</td>
@@ -166,6 +177,7 @@
 						$co="zebra1";
 						$co2="zebra2";
 						$valorTotal = 0;
+						$medioPago = $_POST['medioPago'];
 
                         if ($_POST['fechaini'] != "" && $_POST['fechafin'] != "") {
                             $fec = explode("/", $_POST['fechaini']);
@@ -173,14 +185,29 @@
 
                             $fec = explode("/", $_POST['fechafin']);
                             $fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
+
+							$searchCaja = $medioPago != "" ? " AND caja.tipo_pago = '$medioPago'" : "";
+							$searchAcuerdo = $medioPago != "" ? " AND acuerdo.medio_pago = '$medioPago'" : "";
+							$searchAnticipo = $medioPago != "" ? " AND anticipo.recaudo_en = '$medioPago'" : "";
                             
-                            $sql_recaudos = "SELECT * FROM srvrecibo_caja WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consecutivo ASC";
+                            $sql_recaudos = "SELECT caja.consecutivo, caja.fecha, caja.tipo_pago, caja.valor_pago, cliente.cod_usuario, caja.numero_factura
+							FROM srvrecibo_caja caja 
+							INNER JOIN srvclientes cliente ON caja.id_cliente = cliente.id
+							WHERE caja.estado = 'S' AND caja.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchCaja ORDER BY caja.consecutivo ASC";
                             $row_recaudos = mysqli_fetch_all(mysqli_query($linkbd, $sql_recaudos), MYSQLI_ASSOC);
                             
-                            $sql_acuerdos = "SELECT * FROM srvacuerdos_pago WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
+                            $sql_acuerdos = "SELECT acuerdo.id, acuerdo.fecha, acuerdo.medio_pago, acuerdo.valor_abono, cliente.cod_usuario, acuerdo.numero_factura
+							FROM srvacuerdos_pago acuerdo
+							INNER JOIN srvclientes cliente ON acuerdo.id_cliente = cliente.id 
+							WHERE (acuerdo.estado = 'S' OR acuerdo.estado = 'F') AND acuerdo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAcuerdo 
+							ORDER BY acuerdo.id ASC";
+
                             $row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
 
-                            $sql_anticipos = "SELECT * FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
+                            $sql_anticipos = "SELECT anticipo.id, anticipo.fecha, anticipo.recaudo_en, anticipo.valor_total, cliente.cod_usuario
+							FROM srvrecaudo_anticipo anticipo
+							INNER JOIN srvclientes cliente ON anticipo.id_cliente = cliente.id 
+							WHERE (anticipo.estado = 'S' OR anticipo.estado = 'F') AND anticipo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAnticipo ORDER BY anticipo.id ASC";
                             $row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
                         }
 
@@ -192,6 +219,8 @@
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Recaudo factura</td>
 								<td> <?php echo $recaudo['consecutivo'] ?> </td>
+								<td> <?php echo $recaudo['numero_factura'] ?> </td>
+								<td> <?php echo $recaudo['cod_usuario'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($recaudo['fecha'])) ?> </td>
 								<td> <?php echo $recaudo['tipo_pago'] ?> </td>
 								<td> $ <?php echo number_format($recaudo['valor_pago'],2,',','.') ?> </td>
@@ -213,6 +242,8 @@
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
                                 <td>Acuerdo de pago</td>
 								<td> <?php echo $acuerdo['id'] ?> </td>
+								<td> <?php echo $acuerdo['numero_factura'] ?> </td>
+								<td> <?php echo $acuerdo['cod_usuario'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($acuerdo['fecha'])) ?> </td>
 								<td> <?php echo $acuerdo['medio_pago'] ?> </td>
 								<td> $ <?php echo number_format($acuerdo['valor_abono'],2,',','.') ?> </td>
@@ -232,8 +263,10 @@
 							$diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
                             ?>
 							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
-                                <td>Anticipo</td>
+                                <td>Recaudo por anticipo</td>
 								<td> <?php echo $anticipo['id'] ?> </td>
+								<td>N/A</td>
+								<td> <?php echo $anticipo['cod_usuario'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($anticipo['fecha'])) ?> </td>
 								<td> <?php echo $anticipo['recaudo_en'] ?> </td>
 								<td> $ <?php echo number_format($anticipo['valor_total'],2,',','.') ?> </td>
@@ -248,7 +281,7 @@
                         }
                     ?>
 						<tr>
-							<td colspan='3'></td>
+							<td colspan='5'></td>
 							<td>Totales:</td>
 							<td class='saludo2'  style='text-align:center;'><?php echo "$" . number_format(round($valorTotal),2,',','.') ?><input type='hidden' name='valorTotal' value="<?php echo $valorTotal ?>"></td>
 

@@ -27,9 +27,11 @@ var app = new Vue({
             objTercero:{nombre:"",codigo:""},
             objLiquidacion:{nombre:"",codigo:""},
             objCuenta:{cuenta_banco:"",codigo:""},
+            objCuentaCaja:{cuenta_caja:"",codigo:""},
             objRecibo:{id_recibos:"",valor:""},
             arrCuentasCopy:[],
             arrCuentas:[],
+            arrCuentasCaja:[],
             arrMediosDePago:[],
             arrMediosDePagoCopy:[],
             arrLiquidacion:[],
@@ -85,6 +87,7 @@ var app = new Vue({
             const objData = await response.json();
             this.arrLiquidacion = objData.liquidaciones;
             this.arrCuentas = objData.cuentas;
+            this.objCuentaCaja = objData.cuentas_caja[0];
             this.arrLiquidacionCopy = objData.liquidaciones;
             this.arrCuentasCopy = objData.cuentas;
             this.arrMediosDePago = objData.mediosDePago;
@@ -108,8 +111,8 @@ var app = new Vue({
                 this.recibo = objData.data.recibo;
                 this.isSsf = this.recibo.medio_pago != 1 ? true : false;
                 this.selectRecaudo = this.isSsf ? "ssf" : "banco";
-                //this.selectRecaudo = this.recibo.recaudado;
-                this.arrCuentas = objData.cuentas;
+                this.selectRecaudo = this.recibo.recaudado;
+                this.objCuentaCaja = objData.cuentas_caja[0];
                 this.arrMediosDePago = objData.mediosDePago;
                 this.txtConsecutivo = this.recibo.id_recibos;
                 this.arrPres = this.recibo.pres;
@@ -130,6 +133,9 @@ var app = new Vue({
                 if(this.selectRecaudo == "banco"){
                     const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
+                }if(this.selectRecaudo == "caja"){
+                    /* const cuenta = this.arrCuentasCaja.filter(function(e){return e.cuenta_caja == app.recibo.cuentacaja});
+                    this.objCuentaCaja = cuenta.length > 0 ? cuenta[0] : {cuenta_caja:"",nombre:""}; */
                 }else{
                     const cuenta = this.arrMediosDePago.filter(function(e){return e.medio_pago == app.recibo.mediopago});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
@@ -263,6 +269,7 @@ var app = new Vue({
                     formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("tipo",app.selectRecaudo);
                     formData.append("cuenta",JSON.stringify(app.objCuenta));
+                    formData.append("cuentaCaja",JSON.stringify(app.objCuentaCaja));
                     formData.append("fecha",app.txtFecha);
                     formData.append("fecha_rev",app.txtFechaRev);
                     formData.append("is_ssf",app.isSsf);
@@ -379,7 +386,15 @@ var app = new Vue({
                     app.getSearch(1,"buscar");
                 }
             })
-    }
+        },
+        getRecaudo:function(){
+            this.objCuenta = {};
+            /* if(this.selectRecaudo == "caja"){
+                this.objCuentaCaja = {...this.arrCuentasCaja[0]};
+            }else{
+                this.objCuentaCaja = {};
+            } */
+        }   
     },
     watch: {
         txtSearch(newVal) {

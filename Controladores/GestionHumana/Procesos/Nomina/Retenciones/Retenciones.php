@@ -55,7 +55,7 @@
         public function ver($params){
             if(!empty($_SESSION)){
                 $intId = $params;
-                $request = $this->liquidacion->selectRetencionEdit($intId);
+                $request = $this->model->selectRetencionEdit($intId);
                 $btnGuardar = false;
                 if($request['estado'] == "S" && $request['id_nom']==0){
                     $btnGuardar = true;
@@ -93,7 +93,7 @@
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData) || empty($_POST['fecha']) || empty($_POST['novedad'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                }else if($this->liquidacion->selectCodigoRetencion() ==""){
+                }else if($this->model->selectCodigoRetencion() ==""){
                     $arrResponse = array("status"=>false,"msg"=>"No existe ninguna retención para nómina, por favor crearla.");
                 }else{
                     $strFecha = strClean($_POST['fecha']);
@@ -103,15 +103,15 @@
                     $opcion="";
                     if($intConsecutivo == 0){
                         $opcion = 1;
-                        $request = $this->liquidacion->insertRetencion($strFecha,$arrNovedad,$intTotal);
+                        $request = $this->model->insertRetencion($strFecha,$arrNovedad,$intTotal);
                         $id = $request;
                     }else{
                         $opcion = 2;
                         $id = $intConsecutivo;
-                        $request = $this->liquidacion->updateRetencion($intConsecutivo,$strFecha,$intTotal);
+                        $request = $this->model->updateRetencion($intConsecutivo,$strFecha,$intTotal);
                     }
                     if($request > 0){
-                        $this->liquidacion->insertRetencionDet($id,$arrData);
+                        $this->model->insertRetencionDet($id,$arrData,$strFecha);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",3,"Crear",$request,"Retenciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
@@ -130,9 +130,9 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $request = $this->liquidacion->selectRetencionEdit($intId);
+                $request = $this->model->selectRetencionEdit($intId);
                 if(!empty($request)){
-                    $arrData = $this->getSelectNov($request['novedad_id']);
+                    $arrData = $this->getSelectNov($request['novedad_id'],$request['detalle']);
                     $dataNovedad = $arrData;
                     $total = count($dataNovedad);
                     for ($i=0; $i < $total ; $i++) {
@@ -167,7 +167,7 @@
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
-                $request = $this->liquidacion->selectRetencionesSearch($strFechaInicial,$strFechaFinal,$strCodigo);
+                $request = $this->model->selectRetencionesSearch($strFechaInicial,$strFechaFinal,$strCodigo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -176,7 +176,7 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
-                $request = $this->liquidacion->updateRetencionesStatus($id,$estado);
+                $request = $this->model->updateRetencionesStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",3,"Editar estado",$id,"Retenciones de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
@@ -187,13 +187,16 @@
             }
             die();
         }
-        public function getSelectNov($intCodigo =""){
+        public function getSelectNov($intCodigo ="",$arrRetenciones=[]){
             if(!empty($_SESSION)){
                 $codigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
+                $arrRetenciones = isset($_POST['retenciones']) ? json_decode($_POST['retenciones'],true) : $arrRetenciones;
                 $intUvt = $this->liquidacion->selectGenerales()['uvt'];
                 $arrNovedades = $this->liquidacion->selectNovedad($codigo);
+                $strFecha = $arrNovedades[0]['fecha'];
+                $arrPorcentajes = $this->getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt);
                 $arrNovedades = $this->getCalcNovedadesT($arrNovedades);
-                $arrData = $this->getCalcRetencionesT($arrNovedades,$intUvt);
+                $arrData = $this->getCalcRetencionesT($arrNovedades,$arrPorcentajes,$arrRetenciones,$intUvt);
                 if($intCodigo ==""){
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }else{
@@ -201,6 +204,55 @@
                 }
             }
             die();
+        }
+        public function getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt){
+            $arrData = [];
+            $arrTerceros = array_unique(array_column($arrNovedades,"documento"));
+            foreach ($arrTerceros as $tercero) {
+                $data = array_values(array_filter($arrNovedades,function($e)use($tercero){
+                    return $e['documento'] == $tercero;
+                }))[0];
+                if(!empty($data)){
+                    array_push($arrData,["documento"=>$data['documento'],"fecha_ingreso"=>$data['fecha_ingreso']]);
+                }
+            }
+            $arrData = $this->model->selectHistorico($strFecha,$arrData);
+            foreach ($arrData as &$data) {
+                $dependiente = array_values(array_filter($arrRetenciones,function($e)use($data){return $e['documento'] == $data['documento'];}))[0]['dependiente'];
+                $constitutivos = $data['total'];
+                $noConstitutivos = $data['valor_salud_empleado']+$data['valor_pension_empleado']+$data['valor_fondo'];
+                $deducciones = $data['valor_descuento'];
+                $subtotal = $constitutivos-$noConstitutivos;
+                $total = $constitutivos-($noConstitutivos+$deducciones);
+                $rentaExenta = 0;
+                $meses = $data['meses'];
+                if(($total*0.25) > ($intUvt*790)){
+                    $rentaExenta = $intUvt*790;
+                }else{
+                    $rentaExenta = $total * 0.25;
+                }
+                if($dependiente == "S"){
+                    $valorDependientesPorcentaje = 0.1*$constitutivos;
+                    $valorDependientesUvt = $intUvt*32*$meses;
+                    $deducciones += min($valorDependientesPorcentaje,$valorDependientesUvt);
+                }
+                $limite = $subtotal*0.4;
+                $minimo = min($limite,($rentaExenta+$deducciones));
+                $baseGravable = $subtotal-$minimo;
+                
+                $basePromedio = 0;
+                if($meses == 12){
+                    $basePromedio = $baseGravable/13;
+                }else{
+                    $basePromedio = $baseGravable/$meses;
+                }
+                $basePromedio = $basePromedio;
+                $ingresoUvt = $basePromedio/$intUvt;
+                $retencionUvt = $this->calcPorcentajeRet($ingresoUvt);
+                $resultado =(($retencionUvt*$intUvt)/$basePromedio);
+                $data['porcentaje_fijo'] = $resultado;
+            }
+            return $arrData;
         }
     }
 ?>

@@ -1276,45 +1276,51 @@
 		 				mysqli_query($linkbd,$sqlr);
  						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	 					$sqlr="delete from comprobante_cab where tipo_comp=12 and numerotipo=$_POST[idcomp] ";
-						mysqli_query($linkbd,$sqlr);
-						//************CREACION DEL COMPROBANTE CONTABLE ************************
-						$sqlr="insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste, anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf', '$_POST[ajuste]','$_POST[vigencias]')";
-						mysqli_query($linkbd,$sqlr);
-						//***busca el consecutivo del comprobante contable
-						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-						mysqli_query($linkbd,$sqlr);
-						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
-	 					{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['mdctas'][$x]."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".round($_POST['mddesvalores'][$x], 2).",0,'1','".$_POST['vigencias']."')";
-							mysqli_query($linkbd,$sqlr);
-		 					//*** Cuenta BANCO **
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".round($_POST['mddesvalores'][$x], 2).",'1','".$_POST['vigencias']."')";
-							mysqli_query($linkbd,$sqlr);
+                        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+						if($bloq >= 1)
+						{
+                            $sqlr="delete from comprobante_cab where tipo_comp=12 and numerotipo=$_POST[idcomp] ";
+                            mysqli_query($linkbd,$sqlr);
+                            //************CREACION DEL COMPROBANTE CONTABLE ************************
+                            $sqlr="insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste, anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf', '$_POST[ajuste]','$_POST[vigencias]')";
+                            mysqli_query($linkbd,$sqlr);
+                            //***busca el consecutivo del comprobante contable
+                            $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
+                            mysqli_query($linkbd,$sqlr);
+                            for ($x=0;$x<count($_POST['mddescuentos']);$x++)
+                            {
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['mdctas'][$x]."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".round($_POST['mddesvalores'][$x], 2).",0,'1','".$_POST['vigencias']."')";
+                                mysqli_query($linkbd,$sqlr);
+                                //*** Cuenta BANCO **
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".round($_POST['mddesvalores'][$x], 2).",'1','".$_POST['vigencias']."')";
+                                mysqli_query($linkbd,$sqlr);
 
-							$sqlr="insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `mes`, `anio`, `cc`) values ($_POST[idcomp],'".$_POST['mddescuentos'][$x]."','".$_POST['mtdescuentos'][$x]."',".round($_POST['mddesvalores'][$x], 2).",'".$_POST['mdctas'][$x]."','S','".$meses[$_POST['mes']]."','".$_POST['vigencias']."','".$_POST['centroCosto'][$x]."')";
-							mysqli_query($linkbd,$sqlr);
-	  					}
-	  					if($_POST['diferencia']<>0)
-	 					{
-		 					if($_POST['diferencia']>0)
-		 					{
-			 					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST['diferencia'].",0,'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 						//*** Cuenta BANCO **
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 					}
-		 					if($_POST['diferencia']<0)
-		 					{
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 						//*** Cuenta BANCO **
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".abs($_POST['diferencia']).",0,'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 					}
-						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo a Terceros con Exito');</script>";
+                                $sqlr="insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `mes`, `anio`, `cc`) values ($_POST[idcomp],'".$_POST['mddescuentos'][$x]."','".$_POST['mtdescuentos'][$x]."',".round($_POST['mddesvalores'][$x], 2).",'".$_POST['mdctas'][$x]."','S','".$meses[$_POST['mes']]."','".$_POST['vigencias']."','".$_POST['centroCosto'][$x]."')";
+                                mysqli_query($linkbd,$sqlr);
+                            }
+                            if($_POST['diferencia']<>0)
+                            {
+                                if($_POST['diferencia']>0)
+                                {
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST['diferencia'].",0,'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                    //*** Cuenta BANCO **
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                }
+                                if($_POST['diferencia']<0)
+                                {
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                    //*** Cuenta BANCO **
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".abs($_POST['diferencia']).",0,'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                }
+                            }
+                            echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo a Terceros con Exito');</script>";
+                        } else {
+                            echo"<script>despliegamodalm('visible','2','No se puede almacenar el Recaudo a Terceros, bloqueo de fechas');</script>";
+                        }
 	 				}//*** if de guardado
 	 				else {echo"<script>despliegamodalm('visible','2',Ya Se ha almacenado un documento con ese consecutivo');</script>";}
 				}

@@ -55,7 +55,7 @@
 		<table>
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
-			<tr>
+			<!-- <tr>
 				<td colspan="3" class="cinta">
 				<a class="mgbt"><img src="imagenes/add2.png"/></a>
 				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
@@ -63,13 +63,49 @@
 				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 				<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-			</tr>
+			</tr> -->
 		</table>
+        <div class="bg-white group-btn p-1" id="newNavStyle">
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="window.location.href='cont-comparacxp.php'">
+                <span>Nuevo</span>
+                <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+            </button>
+            <!-- <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" v-on:Click="guardarCdp">
+                <span>Guardar</span>
+                <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+            </button> -->
+            <!-- <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='ccp-informeCDP.php'">
+                <span>Buscar</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+            </button> -->
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('cont-principal.php','',''); mypop.focus();">
+                <span>Nueva ventana</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+            </button>
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('cont-comparacxp.php','','');mypop.focus();">
+                <span class="group-hover:text-white">Duplicar pantalla</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+            </button>
+            <!-- <button type="button" @click="excel()"
+                class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                <span>Exportar Excel</span>
+                <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 384 512">
+                    <path
+                        d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z">
+                    </path>
+                </svg>
+            </button> -->
+            <button type="button" class="btn btn-success d-flex justify-between align-items-center" onclick="window.location.href='cont-estadoComprobantesComparacion.php'">
+                <span>Atrás</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+            </button>
+        </div>
 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
-                    <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - CXP Tesoreria </td>
+                    <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - CXP Tesoreria - (RETENCIONES)</td>
                     <td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
                     <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">
@@ -86,6 +122,14 @@
                     <td>
 						<em class='botonflechaverde' onClick="validar()" style='float:rigth;'>Buscar</em>
 					</td>
+
+                    <td class="saludo1" style="width:10%;">Convenciones: </td>
+                    <td>
+                        <span style="background-color: #f96831; margin: 5px; padding: 5px;">Reversado</span>
+                        <span style="background-color: #e6b33d; margin: 5px; padding: 5px;">Diferencias</span>
+                        <!-- <span style="background-color: #50c8c6; margin: 5px; padding: 5px;">SSF</span> -->
+                        <span style="background-color: #df2a33; margin: 5px; padding: 5px;">Anulado</span>
+                    </td>
                 </tr>
 			</table>
 			<?php
@@ -109,7 +153,7 @@
 								<td>Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
-								<td id='col1' style='width:7%;'>Id Recaudo</td>
+								<td id='col1' style='width:7%;'>Num. Obligacion</td>
 								<td id='col1' style='width:10%;'>Fecha</td>
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width:10%;'>Valor Total</td>
@@ -162,18 +206,24 @@
 								$rowcomp2 = mysqli_fetch_row($rescomp2);
 								$totcontabilidad = $totcontabilidad + $rowcomp2[0];
 							}
-							
+                            
 							if ($row[1] == 'R')
 							{
-								$estilo = 'background-color:#FFB6C1';
-							}else{
+								$estilo='background-color:#d96831';
+                                $stado="color:black";
+							}
+                            else
+                            {
 								if (($totdet != $totdec) || ($row[5] != $totcontabilidad)){
-									$estilo = 'background-color:yellow';
+									$estilo='background-color:#e6b33d';
 								} else {
 									$estilo = "";
 								}
 							}
-							echo"<tr class='$co' ondblclick=\"direccionaComprobante($row2[5],'11',$row[0])\" style='text-transform:uppercase;cursor: hand; $estilo;' >
+                            $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=11";
+                            $res2=mysqli_query($linkbd, $sqlr1);
+                            $row2=mysqli_fetch_row($res2);
+							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[3]</td>
 									<td id='2'>$row[2]</td>

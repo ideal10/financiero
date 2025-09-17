@@ -25,13 +25,20 @@ var app = new Vue({
             //Variables
             objContrato:{id:"",tercero:"",nombre_tercero:"",total_ingresos:0,total_descuentos:0,neto:0,nombre_cargo:"",dias:0},
             arrReporte:[],
-
+            arrMeses:[],
+            intMes:"",
+            
         }
     },
     mounted() {
-
+        this.getData();
     },
     methods: {
+        getData:async function(){
+            const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getData");
+            const objData = await response.json();
+            this.arrMeses = objData;
+        },
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
@@ -66,6 +73,7 @@ var app = new Vue({
                 formData.append("id",this.objContrato.id);
                 formData.append("fecha_inicial",this.strFechaInicial);
                 formData.append("fecha_final",this.strFechaFinal);
+                formData.append("mes",this.intMes);
                 const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getDesprendible",{method:"POST",body:formData});
                 const objData = await response.json();
                 if(objData.status){
@@ -75,7 +83,10 @@ var app = new Vue({
                     this.objContrato.total_descuentos = objData.data.tercero.total_descuentos;
                     this.objContrato.dias = objData.data.tercero.dias;
                 }else{
-                    Swal.fire("Error",objData.msg,"error");
+                    this.arrReporte = [];
+                    this.objContrato.total_ingresos = 0;
+                    this.objContrato.total_descuentos = 0;
+                    this.objContrato.neto = 0;
                 }
             }
         },
@@ -95,7 +106,7 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe tener datos para generar el reporte.","warning");
                 return false;
             }
-            window.open(base_url+"/GestionHumana/Reportes/DesprendibleNomina/pdf/"+this.objContrato.id+"/"+this.strFechaInicial+"/"+this.strFechaFinal,'','');mypop.focus();
+            window.open(base_url+"/GestionHumana/Reportes/DesprendibleNomina/pdf/"+this.objContrato.id+"/"+this.strFechaInicial+"/"+this.strFechaFinal+"/"+this.intMes,'','');mypop.focus();
         },
         formatMoney:function(valor){
             valor = new String(valor);

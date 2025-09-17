@@ -116,14 +116,18 @@
                 WHERE T1.beneficiario = '$request[tercero]' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
                 $arrRetencion = $this->select($sqlDesc);
                 $strCuenta = $arrRetencion['cuenta'];
-                $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
+                $sqlDet="SELECT det.*,ap.id_nom 
+                FROM tesoegresosnomina_det det
+                INNER JOIN humnomina_aprobado ap ON det.id_orden = ap.id_aprob
+                WHERE id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $totalPago = 0;
                 foreach ($arrDetalle as &$data) {
                     $totalPago +=$data['valor'];
                     $sqlPtto = "SELECT ptto_salario,ptto_pago, ptto_para,cc as centro_costo 
                     FROM humnomina_det 
-                    WHERE id_nom = $data[id_orden] AND cedulanit = '$data[ntercero_det]'";
+                    WHERE id_nom = $data[id_nom] AND cedulanit = '$data[ntercero_det]'";
+                    
                     $arrPtto = $this->select($sqlPtto);
                     $data['centro_costo'] = $arrPtto['centro_costo'];
                     if($arrPtto['ptto_para'] == "I"){

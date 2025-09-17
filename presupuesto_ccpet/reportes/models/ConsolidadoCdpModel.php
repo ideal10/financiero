@@ -151,7 +151,20 @@
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
                 ";
-                $request += $this->select($sql)['valor'];
+                $sqlNomina = "SELECT COALESCE(SUM(det.valor),0) as valor
+                FROM ccpetrp_detalle AS det, 
+                ccpetrp AS cab, 
+                humnomina_aprobado AS HN 
+                WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
+                AND cab.consvigencia = '{$value['idrp']}' AND cab.vigencia = '$vigencia' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
+                AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+                AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
+                AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+                AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+                AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
+                ";
+                $request += $this->select($sql)['valor']+$this->select($sqlNomina)['valor'];
             }
 
             return $request;
@@ -171,7 +184,23 @@
                 AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
-                $request += $this->select($sql)['valor'];
+
+                $sqlNomina = "SELECT DISTINCT det.valordevengado as valor
+                FROM tesoegresosnomina_det AS det
+                INNER JOIN tesoegresosnomina AS cab ON det.id_orden = cab.id_orden
+                INNER JOIN hum_nom_cdp_rp AS nom ON nom.nomina = cab.id_orden 
+                WHERE cab.vigencia = '$vigencia'  AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
+                AND nom.rp = '{$value['idrp']}' AND nom.estado = 'S' AND cab.estado = 'S' 
+                AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+                AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto'
+                AND det.seccion_presupuestal = '$seccion_presupuestal' 
+                AND det.vigencia_gasto = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
+                AND det.productoservicio = '$productoServicio'
+                AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')";
+                $requestNomina = $this->select_all($sqlNomina);
+                $nomina = 0;
+                foreach ($requestNomina as $nom) { $nomina+=$nom['valor'];}
+                $request += $this->select($sql)['valor']+$nomina;
             }
             return $request;
         }

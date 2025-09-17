@@ -88,7 +88,7 @@
 
 			function pdf()
 			{
-				document.form2.action="serv-pdfReciboCaja.php";
+				document.form2.action="serv-recaudoVentanillaDoce.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -97,17 +97,19 @@
 
 			function anular() {
 				Swal.fire({
-                title:"¿Estás segur@ de anular?",
+                title:"Estas segur@ de anular?",
                 text:"",
                 icon: 'warning',
                 showCancelButton:true,
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, anular",
+                confirmButtonText:"Si, anular",
                 cancelButtonText:"No, cancelar"
 				}).then(async function(result) {
-					document.form2.oculto.value = '101';
-					document.form2.submit();	
+					if(result.isConfirmed) {
+						document.form2.oculto.value = '101';
+						document.form2.submit();	
+					}
 				});
 			}
 		</script>

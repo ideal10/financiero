@@ -227,7 +227,7 @@ while ($con < count($_POST['dcuenta'])) {
     $contadorFuente = $pdf->getNumLines($_POST['dfuente'][$con], 31);
     $contadorCPC = $pdf->getNumLines($_POST['dfuente'][$con], 26);
     $alturamax = max($contadorRubro, $contadorProyecto, $contadorProgramatico, $contadorCCPET, $contadorFuente, $contadorCPC);
-    $altura = $alturamax * 3.5;
+    $altura = $alturamax * 3.6;
     $pdf->SetFont('helvetica', '', 6);
     $pdf->MultiCell(20, $altura, $rubro, 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(31, $altura, strtolower($_POST['dsecPresupuestal'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);

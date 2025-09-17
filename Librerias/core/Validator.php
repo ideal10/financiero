@@ -11,7 +11,7 @@
          * @param array $data la información a validar
          * @return object $this retorna la instancia de la clase para usar sus métodos
          */
-        public function validate($fields,$data){
+        public function validate($fields,$data=[]){
             if(!empty($data)){
                 $arrFields = $data;
             }else if(!empty($_POST)){
@@ -22,10 +22,13 @@
             foreach ($fields as $field => $rule) {
                 $content = $arrFields[$field];
                 $arrRules = explode("|",$rule);
+                $arrNickName = explode(";",implode(",",$arrRules));
+                $strNickName =!empty($arrNickName) ? $arrNickName[1] : "";
                 foreach ($arrRules as $ruleSet) {
                     $params = null;
                     if(strpos($ruleSet,":") !== false){
                         [$ruleName,$params] = explode(":",$ruleSet);
+                        $params = explode(";",$params)[0];
                     }else{
                         $ruleName = $ruleSet;
                     }
@@ -33,7 +36,7 @@
                     if(method_exists($this,$method)){
                         $result = $this->$method($content,$params);
                         if(!$result){
-                            $this->errors[$field][] = $this->getMessage($field,$ruleName,$params,$content);
+                            $this->errors[$field][] = $this->getMessage($strNickName != "" ? $strNickName : $field,$ruleName,$params,$content);
                         }
                     }
                 }
@@ -64,6 +67,21 @@
         private function validateRequired($content){
             return !empty($content);
         }
+        private function validateGreater($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content > $params;
+        }
+        private function validateLess($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content < $params;
+        }
+        private function validateEqual($content,$params){
+            $content = doubleval($content);
+            $params = doubleval($params);
+            return $content == $params;
+        }
         private function validateMin($content,$params){
             $type = gettype($content);
             if($type == "string"){
@@ -92,6 +110,9 @@
                 "array"=>"El campo debe ser una lista",
                 "integer"=>"El campo debe ser un número entero",
                 "double"=>"El campo debe ser un número con decimales",
+                "greater"=>"El campo $field debe ser mayor que $params",
+                "less"=>"El campo $field debe ser menor que $params",
+                "equal"=>"El campo $field debe ser igual a $params",
                 "string_min"=>"El campo $field debe tener al menos $params carácteres",
                 "string_max"=>"El campo $field debe tener máximo $params carácteres",
                 "array_min"=>"El campo $field debe tener al menos $params elementos",

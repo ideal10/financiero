@@ -63,7 +63,7 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Consolidado de registros presupuestales</h2>
+                    <h2 class="titulos m-0">Consolidado de compromisos presupuestales</h2>
                     <div class="d-flex">
                         <div class="form-control">
                             <label class="form-label">Fecha inicial:</label>
@@ -91,13 +91,6 @@
                             <select v-model="selectTipo">
                                 <option value="">Todas</option>
                                 <option v-for="(data,index) in arrTipos" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Áreas:</label>
-                            <select v-model="selectArea">
-                                <option value="">Todas</option>
-                                <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control justify-between">

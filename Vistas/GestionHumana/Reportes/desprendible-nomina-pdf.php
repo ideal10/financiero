@@ -195,6 +195,11 @@
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->MultiCell(190,4,$cab['titulo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
+                $pdf->SetFillColor(255, 255, 255);
+                $pdf->SetTextColor(0,0,0);
+                $pdf->SetFont('helvetica','B',9);
+                $pdf->MultiCell(190,4,$cab['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
 
                 $pdf->SetFillColor(153,221,255);
                 $pdf->SetFont('helvetica','B',9);

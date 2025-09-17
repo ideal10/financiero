@@ -12,7 +12,7 @@ var app = new Vue({
             isModalFuente:false,
             isModalFuenteComp:false,
             selectTerceros:2,
-            selectSimple:"S",
+            selectSimple:"C",
             selectConcepto:"",
             selectDestino:"",
             selectTipoIngreso:"normal",
@@ -289,6 +289,13 @@ var app = new Vue({
                     return false;
                 }
             }
+            if(this.selectIsPresupuesto == 1){
+                cuentaCodigo = "";
+                cuentaNombre = "";
+                clasificador = "";
+                this.objFuenteComp = {"codigo":"","nombre":""};
+                
+            }
             let objConcepto = this.arrConceptos.filter(function(e){return e.codigo == app.selectConcepto})[0];
             let objSeccion = JSON.parse(JSON.stringify(app.arrSecciones.filter(function(e){return e.codigo == app.selectSeccion})[0]));
             arrDetalleCuentas.push({
@@ -444,8 +451,9 @@ var app = new Vue({
                     vueContext.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData =  await response.json();
+                    
                     if(objData.status){
-                        if(objData.id && app.txtConsecutivo == 0){
+                        if(objData.consecutivo && app.intIdConsecutivo == 0){
                             Swal.fire("Guardado",objData.msg,"success");
                             vueContext.isLoading = false;
                             setTimeout(function(){

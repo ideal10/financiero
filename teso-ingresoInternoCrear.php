@@ -103,9 +103,9 @@
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-show="!isSsf" v-model="selectRecaudo">
-                                                <!-- <option value="caja">Caja</option> -->
+                                            <select v-show="!isSsf" v-model="selectRecaudo" @change="getRecaudo">
                                                 <option value="banco">Banco</option>
+                                                <option value="caja">Caja</option>
                                             </select>
                                             <select v-show="isSsf" v-model="selectRecaudo">
                                                 <option value="banco">Medio de pago</option>
@@ -118,6 +118,15 @@
                                             <div class="d-flex">
                                                 <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="modalPago" @change="search('cod_cuenta')" >
                                                 <input type="text" :value="objCuenta.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex w-50" v-if="selectRecaudo=='caja'">
+                                        <div class="form-control">
+                                            <label class="form-label">Caja <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentaCaja.cuenta_caja" @change="search('cod_cuenta')" readonly>
+                                                <input type="text" :value="objCuentaCaja.nombre" disabled>
                                             </div>
                                         </div>
                                     </div>

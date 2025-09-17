@@ -27,7 +27,7 @@
 		}
 		public function get_solicitudes() {
 			$data = [];
-			$sql = "SELECT id AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
+			$sql = "SELECT consecutivo AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
 			FROM ccpet_solicitudnomina_cdp_cab
 			ORDER BY id DESC";
 			$vSolic = $this->select_all($sql);
@@ -135,7 +135,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = round(($liq["stotaldev"]*$porcentaje)/100)*100;
+							$valor = (($liq["stotaldev"]*$porcentaje)/100)*100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -235,7 +235,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = round(($liq["ssaludemp"]*$porcentaje)/100)*100;
+							$valor = (($liq["ssaludemp"]*$porcentaje)/100)*100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -322,7 +322,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = round(($liq["spensionemp"]*$porcentaje)/100)*100;
+							$valor = (($liq["spensionemp"]*$porcentaje)/100)*100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -410,7 +410,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = round(($liq["sarp"]*$porcentaje)/100)*100;
+							$valor = (($liq["sarp"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -497,7 +497,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion']; 
-							$valor = round(($liq["scajacf"]*$porcentaje)/100)*100;
+							$valor = (($liq["scajacf"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -584,7 +584,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = round(($liq["sicbf"]*$porcentaje)/100)*100;
+							$valor = (($liq["sicbf"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -671,7 +671,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = round(($liq["ssena"]*$porcentaje)/100)*100;
+							$valor = (($liq["ssena"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -758,7 +758,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = round(($liq["sinstecnicos"]*$porcentaje)/100)*100;
+							$valor = (($liq["sinstecnicos"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
@@ -845,7 +845,7 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = round(($liq["sesap"]*$porcentaje)/100)*100;
+							$valor = (($liq["sesap"]*$porcentaje)/100)*100;
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,

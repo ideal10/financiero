@@ -298,7 +298,7 @@
 								$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
 								$respFuente = mysqli_query($linkbd, $sqlrFuente);
 								$rowFuente = mysqli_fetch_row($respFuente);
-								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '16', 'CSF', '1')";
+								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '" . $rowdes['seccion'] . "', 'CSF', '1')";
 								mysqli_query($linkbd, $sql); 	
 							}
 						}

@@ -73,9 +73,9 @@
                                         $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
                                     }
                                 }
-                            }else{
+                            }/* else{
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
-                            }
+                            } */
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
                         }

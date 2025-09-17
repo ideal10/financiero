@@ -1,6 +1,30 @@
 <?php
     /* RECURSOS */
 
+    /* Parametros */
+    $router->setRoute("servicios-publicos/recursos/parametros/crear/", "ServiciosPublicos/Recursos/Parametros/crear");
+
+    /* Servicios */
+    $router->setRoute("servicios-publicos/recursos/servicios/crear/", "ServiciosPublicos/Recursos/Servicios/crear");
+    $router->setRoute("servicios-publicos/recursos/servicios/buscar/", "ServiciosPublicos/Recursos/Servicios/buscar");
+    $router->setRoute("servicios-publicos/recursos/servicios/ver/", "ServiciosPublicos/Recursos/Servicios/ver");
+    
+    /* Estratos */
+    $router->setRoute("servicios-publicos/recursos/estratos/buscar/", "ServiciosPublicos/Recursos/Estratos/buscar");
+
+    /* Clases de uso */
+    $router->setRoute("servicios-publicos/recursos/clases-uso/buscar/", "ServiciosPublicos/Recursos/ClasesUso/buscar");
+
+    /* Tipo de novedades */
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/crear/", "ServiciosPublicos/Recursos/TipoNovedades/crear");
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/buscar/", "ServiciosPublicos/Recursos/TipoNovedades/buscar");
+    $router->setRoute("servicios-publicos/recursos/tipo-novedades/ver/", "ServiciosPublicos/Recursos/TipoNovedades/ver");
+
+    /* Rutas */
+    $router->setRoute("servicios-publicos/recursos/rutas/crear/", "ServiciosPublicos/Recursos/Rutas/crear");
+    $router->setRoute("servicios-publicos/recursos/rutas/buscar/", "ServiciosPublicos/Recursos/Rutas/buscar");
+    $router->setRoute("servicios-publicos/recursos/rutas/ver/", "ServiciosPublicos/Recursos/Rutas/ver");
+
     /* PROCESOS */
 
     /* HERRAMIENTAS */

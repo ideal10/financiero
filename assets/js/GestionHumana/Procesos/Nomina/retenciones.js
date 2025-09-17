@@ -77,6 +77,7 @@ var app = new Vue({
             if(this.selectNovedad !=""){
                 const formData = new FormData();
                 formData.append("codigo",this.selectNovedad);
+                formData.append("retenciones",JSON.stringify(this.arrData));
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrData = objData;

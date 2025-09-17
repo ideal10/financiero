@@ -3,10 +3,9 @@ require_once BASE_URL.'/Librerias/core/Helpers.php';
 
 /**
     * Retorna el listado de facturas vencidas desde una factura inicial
-    * @param {int} clienteId - El id del cliente ubicado en la tabla srvclientes
-    * @param {int} facturaInicial - La factura desde que se va empezar a buscar las facturas vencidas, normalmente se inicia desde la factura pendiente de pago
-    * @returns {array} Array con los datos de la factura inicial y las facturas vencidas y pendientes de pago encontradas
-    * @throws {Error} Si el formato de entrada es inválido.
+    * @param int clienteId - El id del cliente ubicado en la tabla srvclientes
+    * @param int facturaInicial - La factura desde que se va empezar a buscar las facturas vencidas, normalmente se inicia desde la factura pendiente de pago
+    * @return array Array con los datos de la factura inicial y las facturas vencidas y pendientes de pago encontradas
 */
 function getFacturasPendientePago($clienteId, $facturaInicial) {
     $con = new Mysql();
@@ -35,4 +34,15 @@ function getFacturasPendientePago($clienteId, $facturaInicial) {
     });
 
     return $facturasFiltradas;
+}
+
+/**
+ * Obtiene la lista completa de los servicios almacenados en la base de datos
+ * @return array Devuelve un objeto con los campos seleccionados de la tabla 
+ */
+function getServicios() {
+    $con = new Mysql();
+    $sqlServicios = "SELECT id, nombre, unidad_medida FROM srvservicios WHERE estado = 'S'";
+    $resultServicios = $con->select_all($sqlServicios);
+    return $resultServicios;
 }

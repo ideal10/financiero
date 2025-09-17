@@ -19,7 +19,8 @@
                 cod_usuario,
                 numero_factura
                 FROM srv_recaudo_factura 
-                WHERE fecha_recaudo = '$fecha'";
+                WHERE fecha_recaudo = '$fecha'
+                AND estado != 'REVERSADO'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {
@@ -38,7 +39,8 @@
                 cod_usuario,
                 codigo_factura AS numero_factura
                 FROM srv_acuerdo_cab 
-                WHERE fecha_acuerdo = '$fecha'";
+                WHERE fecha_acuerdo = '$fecha'
+                AND estado_acuerdo != 'Reversado'";
             $row = $this->select_all($sql);
 
             foreach ($row as $key => $recaudo) {

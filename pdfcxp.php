@@ -219,8 +219,8 @@
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
 	//$pdf->SetY($y);
-    $pdf->Cell(0.1);
-    $pdf->Cell(29,5,'Cuenta',0,0,'C',1);
+	$pdf->Cell(0.1);
+	$pdf->Cell(29,5,'Cuenta',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(30);
 	$pdf->Cell(17,5,'Medio pago',0,0,'C',1);
@@ -376,7 +376,17 @@
 	$linkbd -> set_charset("utf8");
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-	$sql = "SELECT funcionario, nomcargo, documento FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND fecha < '$fechaf' ORDER BY orden";
+	//$sql = "SELECT funcionario, nomcargo, documento FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND '$fecha' BETWEEN fecha AND fecha_fin  ORDER BY orden";
+	$sql = "SELECT funcionario, nomcargo, documento 
+	FROM firmaspdf_det 
+	WHERE idfirmas = '9' 
+	AND estado = 'S' 
+	AND (
+		(fecha_fin IS NOT NULL AND fecha_fin != '' AND '$fechaf' BETWEEN fecha AND fecha_fin)
+	OR
+		((fecha_fin IS NULL OR fecha_fin = '') AND fecha < '$fechaf')
+	)
+	ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
 	while ($row = mysqli_fetch_row($res)) {
 		if($row[2] == 'FEP'){

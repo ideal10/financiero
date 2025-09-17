@@ -31,7 +31,6 @@
 			$(window).load(function () {
 				$('#cargando').hide();
 			});
-
 			function crearexcel(){
 
 			}
@@ -45,203 +44,213 @@
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
         </script>
+
 	</head>
 	<body>
-
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
-        <table>
-            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("cont");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-					<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-				</td>
-         	</tr>
+		<table>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
+			<!-- <tr>
+				<td colspan="3" class="cinta">
+				<a class="mgbt"><img src="imagenes/add2.png"/></a>
+				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+				<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+			</tr> -->
 		</table>
- 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
+        <div class="bg-white group-btn p-1" id="newNavStyle">
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="window.location.href='cont-comparaegresocxp.php'">
+                <span>Nuevo</span>
+                <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+            </button>
+            <!-- <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" v-on:Click="guardarCdp">
+                <span>Guardar</span>
+                <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
+            </button> -->
+            <!-- <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='ccp-informeCDP.php'">
+                <span>Buscar</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+            </button> -->
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('cont-principal.php','',''); mypop.focus();">
+                <span>Nueva ventana</span>
+                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+            </button>
+            <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="mypop=window.open('cont-comparaegresocxp.php','','');mypop.focus();">
+                <span class="group-hover:text-white">Duplicar pantalla</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
+            </button>
+            <!-- <button type="button" @click="excel()"
+                class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                <span>Exportar Excel</span>
+                <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 384 512">
+                    <path
+                        d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z">
+                    </path>
+                </svg>
+            </button> -->
+            <button type="button" class="btn btn-success d-flex justify-between align-items-center" onclick="window.location.href='cont-estadoComprobantesComparacion.php'">
+                <span>Atrás</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
+            </button>
+        </div>
+		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
-                <?php
-					$iter='saludo1b';
-                    $iter2='saludo2b';
-					$filas=1;
-				?>
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
-                    <td class="titulos" colspan="9">:: Buscar .: CXP Contabilidad - Egreso Contabilidad </td>
+                    <td class="titulos" colspan="9">:: Buscar .: Egresos Contabilidad - Egresos Tesoreria - (RETENCIONES)</td>
                     <td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
                     <input type="hidden" name="oculto" id="oculto" value="1">
                     <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">
                 </tr>
                 <tr>
                     <td  class="saludo1" style="width:10%;">Fecha Inicial: </td>
-                    <td style="width:10%;">
+					<td style="width:10%;">
 						<input type="text" name="fechaini" value="<?php echo $_POST['fechaini']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="YYYY/MM/DD" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" readonly/>
 					</td>
                     <td  class="saludo1" style="width:10%;">Fecha Final: </td>
 					<td style="width:10%;">
 						<input type="text" name="fechafin" value="<?php echo $_POST['fechafin']?>" onchange=""  maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="YYYY/MM/DD" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" readonly/>
 					</td>
-
                     <td>
 						<em class='botonflechaverde' onClick="validar()" style='float:rigth;'>Buscar</em>
 					</td>
+
+                    <td class="saludo1" style="width:10%;">Convenciones: </td>
+                    <td>
+                        <span style="background-color: #f96831; margin: 5px; padding: 5px;">Reversado</span>
+                        <span style="background-color: #e6b33d; margin: 5px; padding: 5px;">Diferencias</span>
+                        <span style="background-color: #50c8c6; margin: 5px; padding: 5px;">SSF</span>
+                        <span style="background-color: #df2a33; margin: 5px; padding: 5px;">Anulado</span>
+                    </td>
+
                 </tr>
 			</table>
-
 			<?php
-			if($_POST['oculto']==3)
-			{
-						echo "
-						<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
-							<table class='inicio' align='center'>
-								<tr>
-								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
-										</tr>
-								<tr class='titulos ' style='text-align:center;'>
-									<td ></td>
-                               	 	<td ></td>
-                                	<td ></td>
-									<td >Tesoreria</td>
-									<td colspan='2' >Contabilidad</td>
-								</tr>
-								<tr class='titulos' style='text-align:center;'>
-									<td id='col1' style='width = 7%;'>ID CXP</td>
-									<td id='col1' style='width = 10%;'>Fecha</td>
-									<td id='col2'>Concepto</td>
-									<td id='col3' style='width = 10%;'>ID Egreso</td>
-									<td id='col6' style='width = 10%;'>CXP</td>
-									<td id='col7' style='width = 10%;'>Egreso</td>
-								</tr>
-							</table>
-						</div>";
-		?>
-
-
-					<?php
-					echo "<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
-				<table class='inicio' align='center' id='valores' >
-				<tbody>";
-						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";
+				$iter = 'saludo1b';
+				$iter2 = 'saludo2b';
+				$filas = 1;
+				if($_POST['oculto']==3){
+					echo "
+					<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
+						<table class='inicio' align='center'>
+							<tr>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
+									</tr>
+							<tr class='titulos ' style='text-align:center;'>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td>Tesoreria</td>
+								<td>Contabilidad</td>
+								<td>Tesoreria</td>
+								<td>Contabilidad</td>
+							</tr>
+							<tr class='titulos' style='text-align:center;'>
+								<td id='col1' style='width:7%;'>Num. Egreso</td>
+								<td id='col1' style='width:10%;'>Fecha</td>
+								<td id='col1' style='width:10%;'>Medio de pago</td>
+								<td id='col2'>Concepto</td>
+								<td id='col3' style='width:10%;'>Valor Total</td>
+								<td id='col6' style='width:10%;'>Valor Total</td>
+								<td id='col3' style='width:10%;'>Retenciones</td>
+								<td id='col6' style='width:10%;'>Retenciones</td>
+							</tr>
+						</table>
+					</div>";
+					echo "
+					<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+						<table class='inicio' align='center' id='valores' >
+							<tbody>";
 						$queryDate="";
 						if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
-
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
-								$fechaInicial=date('Y-m-d',strtotime($_POST['fechaini']));
-								$fechaFinal=date('Y-m-d',strtotime($_POST['fechafin']));
-								$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
+								$fechaInicial = date('Y-m-d',strtotime($_POST['fechaini']));
+								$fechaFinal = date('Y-m-d',strtotime($_POST['fechafin']));
+								$queryDate = "AND TE.fecha>='".$fechaInicial."' AND TE.fecha<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr="select T.id_orden, T.estado,T.conceptorden,T.fecha,T.vigencia from tesoordenpago T where T.tipo_mov='201' $queryDate ";
-
+                        $sqlr = "SELECT TE.id_egreso, TEO.id_orden, TEO.estado, TE.concepto, TE.fecha, TEO.vigencia, TEO.valorretenciones, TE.valortotal, TEO.medio_pago FROM tesoordenpago AS TEO, tesoegresos AS TE WHERE TEO.tipo_mov = '201' AND TEO.id_orden = TE.id_orden $queryDate ";
 						$resp = mysqli_query($linkbd, $sqlr);
-                        $arreglo=[];
-                        $co="zebra1";
-						$co2="zebra2";
-                        while ($row = mysqli_fetch_row($resp))
-                        {
-                            $estilo="";
-                            $stado="";
-							$sqldet="SELECT cuentap,valor FROM tesoordenpago_det WHERE id_orden='$row[0]' AND tipo_mov='201' and valor>'0'";
-							//echo $sqldet."<br>";
+                        $arreglo = Array();
+                        $co = "zebra1";
+						$co2 = "zebra2";
+                        while ($row = mysqli_fetch_row($resp)){
+                            $estilo = "";
+                            $stado = "";
+							$totdet = 0;
+							$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[1]' AND tipo_mov = '201' and valor > '0'";
 							$respdet = mysqli_query($linkbd, $sqldet);
-                            while($rowdet = mysqli_fetch_row($respdet))
+							$rowdet = mysqli_fetch_row($respdet);
+							$totdet = $rowdet[0];
+							$totdec = 0;
+							$totcontabilidad = 0;
+							$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							while ($rowcuenta = mysqli_fetch_row($rescuenta)){
+								$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
+								$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
+								$rowcomp1 = mysqli_fetch_row($rescomp1);
+								$totdec = $totdec + $rowcomp1[0];
+							}
+							/* $sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							while ($rowcuenta = mysqli_fetch_row($rescuenta)){ */
+								$sqlcomp2 = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND SUBSTRING(cuenta,1,4) = '1110'";
+								$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
+								$rowcomp2 = mysqli_fetch_row($rescomp2);
+								$totcontabilidad = round($row[7] - $rowcomp2[0], 2);
+							/* } */
+							
+							if ($row[1] == 'R')
+							{
+								$estilo='background-color:#d96831';
+                                $stado="color:black";
+							}
+                            else
                             {
-								$sqlrreg = "select regalias from pptocuentas where cuenta='$rowdet[0]' GROUP BY cuenta";
-								$resprega = mysqli_query($linkbd, $sqlrreg);
-								$rowrega = mysqli_fetch_row($resprega);
-								if($rowrega[0] == 'S')
-									$numvigencia="(vigencia='$row[4]' OR vigencia='".($row[4] - 1)."')";
-								else
-									$numvigencia="vigencia='$row[4]'";
-                                $sqlrcon="select codconcepago,codconcecausa from pptocuentas where cuenta='$rowdet[0]' and $numvigencia";
-                                //echo "hola".$sqlrcon."<br>";
-                                $respcon = mysqli_query($linkbd, $sqlrcon);
-                                while($rowcon = mysqli_fetch_row($respcon))
-                                {
-                                    $cuentas=concepto_cuentas($rowcon[0],'P',3,'01',$row[3]);
-                                    $tam=count($cuentas);
-                                    for($cta=0;$cta<$tam;$cta++)
-                                    {
-                                        if($cuentas[$cta][0]!='')
-                                        {
-                                            $sql="select C.numerotipo,C.valcredito,C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$row[0]' and C.tipo_comp='11' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and C.cuenta='".$cuentas[$cta][0]."'";
-                                            $rs=mysqli_query($linkbd, $sql);
-                                            $rw=mysqli_fetch_row($rs);
-											// echo $cuentasegreso[$ctaegreso][0]."<br>";
-											$sqlidegreso = "SELECT id_egreso,estado FROM tesoegresos WHERE id_orden = '$row[0]' and estado!=''";
-											//echo $sqlidegreso."<br>";
-											$respidegreso = mysqli_query($linkbd, $sqlidegreso);
-											while ($rowidegreso = mysqli_fetch_row($respidegreso))
-											{
-												if($rowidegreso[0]!='')
-												{
-													$sqlegreso="select C.numerotipo,C.valdebito,C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$rowidegreso[0]' and C.tipo_comp='6' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and C.cuenta='".$cuentas[$cta][0]."'";
-													//echo $sqlegreso."<BR>";
-													$rsegreso=mysqli_query($linkbd, $sqlegreso);
-													$rwegreso=mysqli_fetch_row($rsegreso);
-
-													$dif=round($rwegreso[2])-round($rw[2]);
-													$stado='';
-													$estilo='';
-													if ($dif!=0)
-													{
-														$estilo='background-color:yellow';
-													}
-													if($rowidegreso[1]=='R'){
-														$stado="color:red";
-														$estilo='';
-													}
-													if ($rw[4]==1 && $row[1]=='R')
-													{
-														$estilo='background-color:red';
-														$stado="color:black";
-													}
-
-													$sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$rwegreso[3]";
-													$res2=mysqli_query($linkbd, $sqlr1);
-													$row2=mysqli_fetch_row($res2);
-													echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rwegreso[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
-															<td style='width:7%;' id='1'>$row[0]</td>
-															<td style='width:10%;' id='2'>$row[3]</td>
-															<td  id='2'>$row[2]</td>
-															<td style='text-align:right;width:10%;' id='3'>".$rowidegreso[0]."</td>
-															<td  style='text-align:right;width:10%;' id='6'>".$rw[2]."</td>
-															<td  style='text-align:right;width:10%;' id='7'>".$rwegreso[2]."</td>
-
-														</tr>";
-
-
-													$aux=$co;
-													$co=$co2;
-													$co2=$aux;
-													$filas++;
-													$resultadoSuma=0.0;
-												}
-											}
-
-
-                                        }
+								if ((round($totdet,2) != round($totdec,2)) || (round($row[6],2) != round($totcontabilidad,2))){
+                                    if($row[8] != 1){
+                                        $estilo = 'background-color:#50c8c6';
+                                    }else{
+                                        $estilo='background-color:#e6b33d';
                                     }
-                                }
-                            }
+								} else {
+									$estilo = "";
+								}
+							}
+                            $medio_pago = $row[8] == 1 ? 'CSF' : 'SSF';
+                            $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=6";
+                            $res2=mysqli_query($linkbd, $sqlr1);
+                            $row2=mysqli_fetch_row($res2);
+							echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
+									<td style='width:7%;' id='1'>$row[0]</td>
+									<td style='width:10%;' id='2'>$row[4]</td>
+									<td style='width:10%; text-align:center;' id='2'>$medio_pago</td>
+									<td id='2'>$row[3]</td>
+									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdet),2,',','.')."</td>
+									<td style='text-align:right;width:10%;' id='3'>$".number_format(round($totdec),2,',','.')."</td>
+									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($row[6]),2,',','.')."</td>
+									<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($totcontabilidad),2,',','.')."</td>
+								</tr>";
+							$aux=$co;
+							$co=$co2;
+							$co2=$aux;
                         }
-						echo "</table></tbody>
-            </div>";
-}
-
-					//FIN CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
-
-                ?>
-
+						echo "
+							</table>
+						</tbody>
+					</div>";
+				}
+            ?>
         </form>
         <script type="text/javascript">
         	jQuery(function($){
@@ -272,7 +281,7 @@
 
         				});
         				$(window).resize(function() {
-						   location.reload();
+							location.reload();
 						});
         			}
 

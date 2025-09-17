@@ -19,7 +19,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "Informe de recaudos");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -31,7 +31,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:G2")
+		-> getStyle ("A2:I2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -51,15 +51,17 @@
 		),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Tipo movimiento')
         ->setCellValue('B2', 'Número de recaudo')
-        ->setCellValue('C2', 'Fecha')
-        ->setCellValue('D2', 'Medio de pago')
-        ->setCellValue('E2', 'Valor de recaudo')
-        ->setCellValue('F2', 'Valor contabilidad')
-        ->setCellValue('G2', 'Diferencia');
+		->setCellValue('C2', 'Número factura')
+		->setCellValue('D2', 'Código usuario')
+        ->setCellValue('E2', 'Fecha')
+        ->setCellValue('F2', 'Medio de pago')
+        ->setCellValue('G2', 'Valor de recaudo')
+        ->setCellValue('H2', 'Valor contabilidad')
+        ->setCellValue('I2', 'Diferencia');
     
     if ($_POST['fechaini'] != "" && $_POST['fechafin'] != "") {
         $fec = explode("/", $_POST['fechaini']);
@@ -67,15 +69,31 @@
 
         $fec = explode("/", $_POST['fechafin']);
         $fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
-        
-        $sql_recaudos = "SELECT * FROM srvrecibo_caja WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consecutivo ASC";
-        $row_recaudos = mysqli_fetch_all(mysqli_query($linkbd, $sql_recaudos), MYSQLI_ASSOC);
-        
-        $sql_acuerdos = "SELECT * FROM srvacuerdos_pago WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
-        $row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
 
-        $sql_anticipos = "SELECT * FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
-        $row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
+		$medioPago = $_POST['medioPago'];
+		$searchCaja = $medioPago != "" ? " AND caja.tipo_pago = '$medioPago'" : "";
+		$searchAcuerdo = $medioPago != "" ? " AND acuerdo.medio_pago = '$medioPago'" : "";
+		$searchAnticipo = $medioPago != "" ? " AND anticipo.recaudo_en = '$medioPago'" : "";
+        
+        $sql_recaudos = "SELECT caja.consecutivo, caja.fecha, caja.tipo_pago, caja.valor_pago, cliente.cod_usuario, caja.numero_factura
+		FROM srvrecibo_caja caja 
+		INNER JOIN srvclientes cliente ON caja.id_cliente = cliente.id
+		WHERE caja.estado = 'S' AND caja.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchCaja ORDER BY caja.consecutivo ASC";
+		$row_recaudos = mysqli_fetch_all(mysqli_query($linkbd, $sql_recaudos), MYSQLI_ASSOC);
+		
+		$sql_acuerdos = "SELECT acuerdo.id, acuerdo.fecha, acuerdo.medio_pago, acuerdo.valor_abono, cliente.cod_usuario, acuerdo.numero_factura
+		FROM srvacuerdos_pago acuerdo
+		INNER JOIN srvclientes cliente ON acuerdo.id_cliente = cliente.id 
+		WHERE (acuerdo.estado = 'S' OR acuerdo.estado = 'F') AND acuerdo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAcuerdo 
+		ORDER BY acuerdo.id ASC";
+
+		$row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
+
+		$sql_anticipos = "SELECT anticipo.id, anticipo.fecha, anticipo.recaudo_en, anticipo.valor_total, cliente.cod_usuario
+		FROM srvrecaudo_anticipo anticipo
+		INNER JOIN srvclientes cliente ON anticipo.id_cliente = cliente.id 
+		WHERE (anticipo.estado = 'S' OR anticipo.estado = 'F') AND anticipo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAnticipo ORDER BY anticipo.id ASC";
+		$row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
     }
 
     $i = 3;
@@ -88,13 +106,15 @@
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", "Recaudo factura", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $recaudo["consecutivo"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($recaudo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $recaudo['tipo_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $recaudo['valor_pago'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("C$i", $recaudo["numero_factura"], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $recaudo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($recaudo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $recaudo['tipo_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $recaudo['valor_pago'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -107,13 +127,15 @@
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", "Acuerdo de pago", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $acuerdo["id"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($acuerdo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $acuerdo['medio_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $acuerdo['valor_abono'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("C$i", $acuerdo["numero_factura"], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $acuerdo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($acuerdo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $acuerdo['medio_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $acuerdo['valor_abono'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -124,15 +146,17 @@
         $diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", "Anticipo", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("A$i", "Recaudo por anticipo", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $anticipo["id"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", date('d-m-Y',strtotime($anticipo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $anticipo['recaudo_en'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $anticipo['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("C$i", "N/A", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $anticipo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($anticipo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $anticipo['recaudo_en'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $anticipo['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
         $i++;    
     }
@@ -144,6 +168,8 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	//header('Content-Type: application/vnd.ms-excel');
