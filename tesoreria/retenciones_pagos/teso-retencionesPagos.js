@@ -132,7 +132,7 @@ var app = new Vue({
                 }
             }
             const obj = {
-                consecutivo:this.txtCodigo,
+                consecutivo:this.txtConsecutivo,
                 nombre:this.txtNombre,
                 retencion:this.txtRetencion,
                 tipo:this.selectTipo,
