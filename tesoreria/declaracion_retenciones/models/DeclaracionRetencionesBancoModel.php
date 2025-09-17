@@ -323,7 +323,10 @@
             return $arrData;
         }
         public function selectRetenciones(){
-            $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
+            $sql = "SELECT cab.id,det.codigo,cab.nombre,cab.tipo,det.destino 
+            FROM tesoretenciones cab
+            INNER JOIN tesoretenciones_det det ON cab.codigo = det.codigo
+            WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
             $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){
