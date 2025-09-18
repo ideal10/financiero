@@ -524,6 +524,7 @@ var app = new Vue({
                     this.cuenta = item.codigo;
                     this.modalCuentasCcpet = false;
                     this.cuentasccpet = this.cuentasccpetCopy;
+                    this.verificarCuentaCpc();
                     break;
                 
                 case "modalFuente":
@@ -571,7 +572,7 @@ var app = new Vue({
                     break;
             }
 
-            this.verificarCuentaCpc();
+            
             
             this.txtSearch = "";
             if(this.tipoPresupuesto != 2)
