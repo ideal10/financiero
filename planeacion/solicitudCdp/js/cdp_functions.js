@@ -356,8 +356,8 @@ var app = new Vue({
                         Swal.fire("Atención!","Por favor, selecciona una dependencia y un tipo de gasto para continuar","warning");
                         return false;
                     }
-                    if (this.codArea == "" || this.medioPago == "" || this.vigGasto == "") {
-                        Swal.fire("Atención!","Por favor, selecciona un area, medio de pago y una vigencia de gasto para continuar","warning");
+                    if (this.medioPago == "" || this.vigGasto == "") {
+                        Swal.fire("Atención!","Por favor, selecciona medio de pago y una vigencia de gasto para continuar","warning");
                         return false;
                     }
 
@@ -777,7 +777,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.codArea == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
+            if (this.fechaSolicitud == "" || this.fechaVencimiento == "" || this.tipoPresupuesto == "" || this.tipoDocumento == "" || this.objeto == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;
             }
