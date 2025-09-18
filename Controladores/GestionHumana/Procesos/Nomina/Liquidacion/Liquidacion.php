@@ -165,7 +165,7 @@
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intRetroactivo = intval($_POST['retroactivo']);
-                    if($intTipo == 1){
+                    if($intTipo == 1 || $intRetroactivo == 1){
                         $request = $this->model->selectNovedades($intRetroactivo);
                     }else{
                         $request = $this->model->selectLiquidaciones();
@@ -173,6 +173,7 @@
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
+            die();
         }
         public function save(){
             if(!empty($_SESSION)){
@@ -685,6 +686,5 @@
             }
             die();
         }
-        
     }
 ?>

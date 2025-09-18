@@ -616,7 +616,7 @@
                         $resultado = 0;
                         if(!empty($arrProvisiones)){
                             $arrPagos = array_filter($detalle,function($e) use($det){return $e['documento'] == $det['documento'];});
-                            $resultado = $this->getProvisiones($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
+                            $resultado = getProvisionesNomina($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
                         }
                         $data = [
                             "centro_costo"=>$det['centro_costo'],
@@ -788,68 +788,6 @@
                 }
             }
             return $arrCuentas;
-        }
-        public function getProvisiones($fechaIngreso,$tipo,$provisiones,$pagos,$generales,$salario){
-            $arrDoceava = ["06","07","15","16","02"];
-            $transporte = $generales['transporte'];
-            $alimentacion = $generales['alimentacion'];
-            $data = []; 
-            $base = 0;
-            $resultado = 0;
-            foreach ($provisiones as $pro) {
-                $valor = array_values(array_filter($pagos,function($e)use($pro){return $e['tipo_pago'] == $pro;}))[0]['total'];
-                if(in_array($pro,$arrDoceava)){
-                    $valor = $valor/12;
-                }
-                $base +=$valor;
-            }
-            $base=$base+$salario+$transporte+$alimentacion;
-            $base = round($base);
-            //echo("$tipo = $base <br>");
-            $vigencia = date("Y");
-            $fechaIngreso = new DateTime($fechaIngreso);
-            $fechaActual = new DateTime("now");
-            $mesActual = date_format($fechaActual,"m");
-            $mesesLaborados = $fechaActual->diff($fechaIngreso)->m;
-
-            //Prima de servicios
-            if($tipo=="06"){
-                if($mesesLaborados >= 6){
-                    $fechaInicial = new DateTime("$vigencia-07-01");
-                    $fechaFinal = new DateTime("$vigencia-07-31");
-                    if($mesActual > 7){
-                        $diferencia = $fechaInicial->diff($fechaFinal)->days;
-                    }else{
-                        $diferencia = $fechaInicial->diff($fechaActual)->days;
-                    }
-                    $factor = (15/360)*$diferencia;
-                    $resultado = ($base/30)*$factor;
-                }
-            }
-            //Prima navidad y cesantías
-            if($tipo == "27" || $tipo =="15"){
-                $fechaInicial = new DateTime("$vigencia-01-01");
-                if($mesesLaborados >=12){
-                    $diferencia = $fechaInicial->diff($fechaActual)->days;
-                }else{
-                    $diferencia = $fechaIngreso->diff($fechaActual)->days;
-                }
-                $factor = (30/360)*$diferencia;
-                $resultado = ($base/30)*$factor;
-            }
-            //Prima vacaciones y vacaciones
-            if($tipo=="16" || $tipo=="40"){
-                $fechaInicial = new DateTime("$vigencia-01-01");
-                if($mesesLaborados >=12){
-                    $diferencia = $fechaInicial->diff($fechaActual)->days;
-                }else{
-                    $diferencia = $fechaIngreso->diff($fechaActual)->days;
-                }
-                $factor = (15/360)*$diferencia;
-                $resultado = ($base/30)*$factor;
-            }
-            $resultado = round($resultado);
-            return $resultado;
         }
         public function setDescuentos($arrData,$arrDescuentos,$det,$strMes,$arrConfigBasica){
             foreach ($arrDescuentos as $desc) {

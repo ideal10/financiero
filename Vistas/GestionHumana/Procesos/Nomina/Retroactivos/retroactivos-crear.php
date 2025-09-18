@@ -5,10 +5,10 @@
         <input type="date" v-model="txtFecha">
     </div>
     <div class="form-control">
-        <label class="form-label">Preliquidaciones:</label>
+        <label class="form-label">Liquidaciones:</label>
         <select v-model="selectNovedad" @change="getSelectedNovedad">
             <option value="">Seleccione</option>
-            <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.nombre+" - "+data.vigencia+" - "+data.descripcion}}</option>
+            <option v-for="(data,index) in arrNovedades" :value="data.id">{{data.id+" - "+data.mes+" - "+data.vigencia+" - "+data.descripcion}}</option>
         </select>
     </div>
 </div>

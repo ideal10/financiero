@@ -45,7 +45,7 @@ var app = new Vue({
         getData:async function(){
             const formData = new FormData();
             formData.append("retroactivo",1);
-            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/getData",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrNovedades = objData;
         },
@@ -54,13 +54,13 @@ var app = new Vue({
                 const formData = new FormData();
                 formData.append("retroactivo",1);
                 formData.append("codigo",this.selectNovedad);
-                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
+                const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/getLiquidacion",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;
                 this.arrRetenciones = objData.retenciones;
-                this.arrNeto = objData.neto;
+                this.arrNeto = objData.neto; 
             }
         },
         save:async function(){
