@@ -214,7 +214,7 @@
                             
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codArea" @change="calcularSaldo()">
+                                <select v-model="codArea">
                                     <option value="">Seleccione</option>
                                     <option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
                                 </select>

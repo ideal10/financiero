@@ -28,7 +28,7 @@
         }
         public function updateCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
             insertAuditoria("teso_auditoria","teso_funciones_id",2,"Editar",$intCodigo);
-            $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre' AND id != '$intCodigo'";
+            $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre' AND codigo != '$intCodigo'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(empty($request)){
                 $sql = "UPDATE tesoretenciones SET nombre='$strNombre',tipo='$strTipo',estado='S',retencion = '$intRetencion',
