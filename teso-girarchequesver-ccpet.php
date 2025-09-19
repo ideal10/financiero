@@ -126,7 +126,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 
         function iratras() {
             var idcta = document.getElementById('egreso').value;
-            location.href = "teso-buscagirarcheques-ccpet.php?idcta=" + idcta;
+            location.href = "teso-girarcheques-buscar.php?idcta=" + idcta;
         }
 
         function validar2() {
@@ -203,7 +203,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
-        </button><button type="button" onclick="window.location.href='teso-buscagirarcheques-ccpet.php'"
+        </button><button type="button" onclick="window.location.href='teso-girarcheques-buscar.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"

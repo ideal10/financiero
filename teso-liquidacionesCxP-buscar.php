@@ -52,7 +52,7 @@
 						<tr><?php menu_desplegable("teso");?></tr>
 					</table>
                     <div class="bg-white group-btn p-1" id="newNavStyle">
-                        <button type="button" @click="window.location.href='teso-buscaegresoccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <button type="button" @click="window.location.href='teso-egreso-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nuevo</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                         </button>
@@ -144,7 +144,7 @@
                             <table class="table table-hover fw-normal">
                                 <thead>
                                     <tr class="text-center">
-                                        <th>Item</th>
+                                        <th>Obligación</th>
                                         <th>Vigencia</th>
                                         <th>Numero RP</th>
                                         <th>Nombre</th>
@@ -166,7 +166,7 @@
                                         <td class="text-right">{{data.valorrp}}</td>
                                         <td class="text-center">{{data.fecha}}</td> 
                                         <td class="text-center">
-                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' :'Reversado'}}</span>
+                                            <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' : data.estado == 'P' ? 'Pagado' :'Reversado'}}</span>
                                         </td>
                                         <td>
                                              <div class="d-flex justify-center" v-if="data.estado == 'S'">
