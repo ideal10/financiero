@@ -303,8 +303,8 @@ date_default_timezone_set("America/Bogota");
             $p2 = substr($row[3], 5, 2);
             $p3 = substr($row[3], 8, 2);
             $_POST['fecha'] = $row[3];
-            preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
-            $_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
+            /* preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
+            $_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1]; */
             $_POST['solicita'] = $row[6];
             $_POST['objeto'] = $row[7];
             $_POST['numero'] = $row[2];
@@ -423,9 +423,9 @@ date_default_timezone_set("America/Bogota");
                 <td style="width:10%;"><input style="width:100%;" type="text" name="vigencia"
                         value="<?php echo $_POST['vigencia'] ?>" readonly></td>
                 <td class="saludo1" style="width:9%;">Fecha:</td>
-                <td style="width:12%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"
+                <td style="width:12%;"><input name="fecha" type="date" id="fc_1198971545" title="DD/MM/YYYY"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)"
-                        onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;" readonly>&nbsp;</a>
+                        onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;" >&nbsp;</a>
                 </td>
                 <input type="hidden" name="chacuerdo" value="1">
                 <td class="saludo1">Estado</td>
@@ -610,8 +610,23 @@ date_default_timezone_set("America/Bogota");
 							<td class='saludo1' colspan= '11'>$resultado</td>
 						</tr>";
                 if ($_POST['oculto'] == '2') {
-                    $sqlr = "UPDATE ccpetcdp SET objeto = '" . $_POST['objeto'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
+                   //echo $_POST['fecha'];
+                    //$fechaNuevo = date('Y-m-d', strtotime($_POST['fecha']));
+
+                    $sqlr = "UPDATE ccpetcdp SET objeto = '" . $_POST['objeto'] . "', solicita = '" . $_POST['solicita'] . "', fecha = '" . $_POST['fecha'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
                     mysqli_query($linkbd, $sqlr);
+
+                    echo "
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Se actualizo con exito el CDP Nº " . $_POST['idcomp'] . "',
+										showConfirmButton: false,
+										timer: 2500
+									}).then((response) => {
+										
+									});
+								</script>";
                 }
                 if ($_POST['oculto'] == '3') {
                     $sqlr = "UPDATE ccpetcdp SET estado = 'N' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
