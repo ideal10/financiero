@@ -230,7 +230,7 @@
 			function iratras(){
 
 				var idpago=document.getElementById('idcomp').value;
-				location.href="teso-buscapagoterceros-vigant.php?idpago="+idpago;
+				location.href="teso-pago-tercero-vigant-buscar.php";
 			}
 
 			function atrasc()
@@ -268,7 +268,7 @@
 				<td colspan="3" class="cinta">
 					<a href="teso-pagoterceros-vigant.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
 					<a onClick="" class="mgbt1"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="teso-buscapagoterceros-vigant.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
+					<a href="teso-pago-tercero-vigant-buscar.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  

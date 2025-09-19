@@ -18,7 +18,7 @@ class GirarChequesModel extends Mysql{
     private $strFechaFinal;
     private $isSsf;
     public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 6";
         $arrData = array($id);
         return $this->update($sql, $arrData);   
     }
@@ -26,6 +26,13 @@ class GirarChequesModel extends Mysql{
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesoegresos SET estado = ? WHERE id_egreso = $this->intConsecutivo";
         $request = $this->update($sql,["N"]);
+
+        $sqlOrden = "SELECT id_orden FROM tesoegresos WHERE id_egreso = $this->intConsecutivo";
+        $idOrden = $this->select($sqlOrden);
+        if($idOrden['id_orden'] != null){
+            $sqlUpdateOrden = "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ".$idOrden['id_orden'];
+            $this->update($sqlUpdateOrden, ["S"]);
+        }
         return $request;
     }
 

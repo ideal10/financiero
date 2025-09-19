@@ -19,7 +19,7 @@ class LiquidacionescxpModel extends Mysql{
     private $isSsf;
 
     public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 11";
         $arrData = array($id);
         return $this->update($sql, $arrData);   
     }

@@ -19,7 +19,7 @@ class PagoTercerosModel extends Mysql{
     private $isSsf;
 
     public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
+        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 12";
         $arrData = array($id);
         return $this->update($sql, $arrData);   
     }
@@ -27,9 +27,9 @@ class PagoTercerosModel extends Mysql{
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesopagoterceros SET estado = ? WHERE id_pago = $this->intConsecutivo";
-        $sqlr="UPDATE comprobante_cab SET estado=? WHERE tipo_comp='15' AND numerotipo= $this->intConsecutivo";
+        //$sqlr="UPDATE comprobante_cab SET estado=? WHERE tipo_comp='15' AND numerotipo= $this->intConsecutivo";
         $request = $this->update($sql,["N"]);
-        $this->update($sqlr,[0]);
+        //$this->update($sqlr,[0]);
         return $request;
     }
 
