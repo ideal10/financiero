@@ -25,35 +25,5 @@
                 die();
             }
         }
-        public function getData(){
-            if(!empty($_SESSION)){
-                if($_POST){
-                    $request = $this->model->selectLiquidaciones();
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
-        }
-        public function getLiquidacion(){
-            if(!empty($_SESSION)){
-                if($_POST){
-                    $intCodigo = intval($_POST['codigo']);
-                    $arrGenerales = $this->model->selectVariablesGenerales();
-                    $arrVariablesPago = $this->model->selectVariablesPago();
-                    $arrDetalle = $this->model->selectNominaDetalle($intCodigo);
-                    foreach ($arrDetalle as &$det) {
-                        $arrProvisiones = array_values(array_filter($arrVariablesPago,function($e) use($det){return $e['codigo'] == $det['tipo_pago'];}))[0]['provisiones'];
-                        if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
-                            if(!empty($arrProvisiones)){
-                                $arrPagos = array_filter($arrDetalle,function($e) use($det){return $e['documento'] == $det['documento'];});
-                                $resultado = getProvisionesNomina($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
-                            }
-                        }
-                    }
-                    dep($arrDetalle);exit;
-                }
-            }
-            die();
-        }
     }
 ?>
