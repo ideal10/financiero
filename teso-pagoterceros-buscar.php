@@ -75,7 +75,6 @@
 						</button>   
                     </div>
 				</nav>
-
 				<article>
                     <div class="bg-white">
                         <div>   
