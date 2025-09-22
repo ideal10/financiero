@@ -452,7 +452,7 @@
                     $intAporteEsap = $data['valor_aporte_esap'];
 
                     $intTotalDescuentos = $intDescuento+$intFondoSolidario+$intSaludEmpleado+$intPensionEmpleado+$intRetencion;
-                    if(isset($det['novedad']) && ($det['novedad'] == 2 || $det['novedad'] == 1)){
+                    if(isset($det['novedad']) && $det['novedad'] == 2){
                         $intValor = 0;
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=0;
