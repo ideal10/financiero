@@ -345,10 +345,15 @@ var app = {
                     e.valor_aporte_icbf_formato = this.formatMoney(e.valor_aporte_icbf);
                     e.valor_aporte_inst_formato = this.formatMoney(e.valor_aporte_inst);
                     e.valor_aporte_esap_formato = this.formatMoney(e.valor_aporte_esap);
-                    e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.valor_pension_empleado);
-                    e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.valor_salud_empleado);
                     e.valor_neto = parseFloat(e.valor_neto);
                     e.valor_empleado = parseFloat(e.valor_empleado);
+                    if(this.txtConsecutivo == 0){
+                        e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.valor_pension_empleado);
+                        e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.valor_salud_empleado);
+                    }else{
+                        e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.pension_empleado);
+                        e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.salud_empleado);
+                    }
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valor = parseFloat(e.total);
                     if(this.intTipoPago == 1){
@@ -382,6 +387,7 @@ var app = {
                     totalEmpleado +=e.valor_empleado;
                     totalResultado+=e.resultado;
                     totalDescuentos+=e.valor_total_descuentos;
+                    console.log(e);
                 }else{
                     e.total.total_arl = totalArl;
                     e.total.total_salud_empresa = totalSaludEmpresa;
