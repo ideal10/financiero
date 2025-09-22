@@ -47,8 +47,8 @@
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
                     cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
-                    valor_salud_empleado,valor_pension_empleado)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    valor_salud_empleado,valor_pension_empleado,valor_fondo)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -99,6 +99,7 @@
                         $intTipo == 2 ? $data['resultado'] : 0,
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
+                        $data['valor_fondo'],
                     ]);
                 }
             }
