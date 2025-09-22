@@ -272,7 +272,7 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $det['descuentos'] = [];
-                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                         $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     }
                     $sector ="FUNCIONAMIENTO";
@@ -343,7 +343,7 @@
                         for ($i=0; $i < $total ; $i++) {
                             $det = $arrDetalle[$i];
                             $det['descuentos'] = [];
-                            if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                            if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                                 $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                             }
                             $sector ="FUNCIONAMIENTO";
@@ -583,13 +583,13 @@
                     $novedad['retencion'] = 0;
 
                     $arrNovedadDescuento = [];
-                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                         $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                             return $novedad['tipo'] == $e['tipo'];
                         }));
                     }
                     if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
-                        if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                        if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                             $novedad['retencion'] = $arrRetenciones[0]['retencion'];
                         }
                     }

@@ -148,7 +148,7 @@
                 $arrTotales = $arrNovedades[$i]['totales'];
                 $arrVariables = [];
                 foreach ($arrNovDet as $det) {
-                    if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                    if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                         array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
                     }
                     if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
@@ -452,7 +452,7 @@
                     $intAporteEsap = $data['valor_aporte_esap'];
 
                     $intTotalDescuentos = $intDescuento+$intFondoSolidario+$intSaludEmpleado+$intPensionEmpleado+$intRetencion;
-                    if(isset($det['novedad']) && $det['novedad'] == 2){
+                    if(isset($det['novedad']) && ($det['novedad'] == 2 || $det['novedad'] == 1)){
                         $intValor = 0;
                         $intNeto = $intValor-$intTotalDescuentos;
                         $totalNeto+=0;
