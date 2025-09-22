@@ -134,6 +134,73 @@
                 $this->insert($sql,$dato);
             }
         }
+        public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
+            foreach ($arrData as $data) {
+                if($data['type']=="det" && $data['salario'] > 0){
+                    $sql="INSERT INTO humnomina_det(
+                    id_nom, cedulanit, salbas, diaslab, devendias, ibc, salud,
+                    saludemp, pension, pensionemp, fondosolid, retefte, otrasdeduc, totaldeduc, netopagar, estado, cajacf,
+                    sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
+                    totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
+                    cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
+                    valor_salud_empleado,valor_pension_empleado)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    $this->insert($sql,[
+                        $this->intConsecutivo,
+                        $data['documento'],
+                        $data['salario'],
+                        $data['dias'],
+                        $data['total'],
+                        $data['valor_ibc'],
+                        $data['valor_salud_empleado'],
+                        $data['valor_salud_empresa'],
+                        $data['valor_pension_empleado'] ,
+                        $data['valor_pension_empresa'],
+                        $data['valor_fondo'],
+                        $data['valor_retencion'],
+                        $data['valor_descuento'],
+                        $data['valor_total_descuentos'],
+                        $data['valor_neto'],
+                        "S",
+                        $data['valor_aporte_ccf'] ,
+                        $data['valor_aporte_sena'] ,
+                        $data['valor_aporte_icbf'],
+                        $data['valor_aporte_inst'],
+                        $data['valor_aporte_esap'],
+                        $data['tipo_fondo'],
+                        $data['valor_ibc_para'],
+                        $data['valor_ibc_arl'] ,
+                        $data['valor_arl'],
+                        $data['valor_total_salud'],
+                        $data['valor_total_pension'],
+                        $data['tipo_pago'],
+                        $data['id'],
+                        $data['nombre'],
+                        $data['vinculacion'],
+                        $data['ptto_salario'],
+                        $data['ptto_pago'],
+                        $data['ptto_para'],
+                        $data['bpin'],
+                        $data['indicador'],
+                        $data['fuente'],
+                        $data['centro'],
+                        $data['cesantias'],
+                        $data['tercero_eps'],
+                        $data['tercero_arl'],
+                        $data['tercero_afp'],
+                        $data['tercero_fondo'],
+                        $data['seccion'],
+                        $data['tipo_contrato'],
+                        $data['valor_empleado'],
+                        $data['resultado'],
+                        $data['valor_salud_empleado'],
+                        $data['valor_pension_empleado'],
+                    ]);
+                }
+            }
+        }
         public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
@@ -216,13 +283,17 @@
         }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
-            cab.vigencia,cab.estado,cab.descripcion
+            $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,cab.tipo,
+            cab.vigencia,cab.estado,cab.descripcion,COALESCE(sol.id,'') as solicitud
             FROM humnomina cab
+            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses m ON cab.mes = m.id
             WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
+                $arrPlanilla = $this->select_all("SELECT id_nom as id FROM humnomina_planilla_det WHERE estado = 'S'");
+                $arrPlanilla = array_column($arrPlanilla,"id");
+                $request['planilla'] = in_array($request['id_nom'],$arrPlanilla);
                 $sql = "SELECT det.id_nom,
                 det.cedulanit as documento,
                 det.salbas as salario,
@@ -257,7 +328,24 @@
                 det.detalle as descripcion,
                 vap.nombre as nombre_variable,
                 det.indicador_producto,
+                det.tipofondopension as tipo_fondo,
                 plan.nombrecargo as nombre_cargo,
+                det.tipo_contrato,
+                det.vinculacion,
+                det.ptto_salario,
+                det.ptto_pago,
+                det.ptto_para,
+                det.bpin,
+                det.indicador_producto as indicador,
+                det.fuente,
+                det.cc as centro,
+                det.cesantias,
+                det.tercero_eps,
+                det.tercero_arl,
+                det.tercero_afp,
+                det.tercero_fondo,
+                det.seccion_presupuestal as seccion,
+                det.tipo_contrato,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre

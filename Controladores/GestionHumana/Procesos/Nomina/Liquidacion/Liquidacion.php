@@ -53,10 +53,16 @@
         }
         public function verPlanilla($params){
             if(!empty($_SESSION)){
-                $intId = $params;
+                $intId = intval($params);
+                $request = $this->model->selectLiquidacion($intId);
+                $estado = $request['estado'];
+                $flag = false;
+                if($estado == "S" && $request['solicitud'] =='' && $request['tipo'] == 2){
+                    $flag = true;
+                }
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$flag ,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/ver/$intId"],
@@ -119,10 +125,16 @@
         }
         public function ver($params){
             if(!empty($_SESSION)){
-                $intId = $params;
+                $intId = intval($params);
+                $request = $this->model->selectLiquidacion($intId);
+                $estado = $request['estado'];
+                $flag = false;
+                if($estado == "S" && $request['solicitud'] =='' && !$request['planilla']){
+                    $flag = true;
+                }
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$flag,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/ver/$intId"],
@@ -183,6 +195,7 @@
                 if( empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    $intConsecutivo = intval($_POST['consecutivo']);
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
@@ -192,22 +205,32 @@
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
                     $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    if($intTipo == 1){
-                        $strDescripcion = strClean($arrNovedad['descripcion']);
-                    }else if($intTipo == 2){
-                        $fecha = date_create($strFecha);
-                        $intVigencia = date_format($fecha,"Y");
-                        $intMes = date_format($fecha,"m");
-                        $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
-                        $intIdNovedad = 0;
-                        $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                    $opcion = 2;
+                    if($intConsecutivo == 0 ){
+                        $opcion = 1;
+                        if($intTipo == 1){
+                            $strDescripcion = strClean($arrNovedad['descripcion']);
+                        }else if($intTipo == 2){
+                            $fecha = date_create($strFecha);
+                            $intVigencia = date_format($fecha,"Y");
+                            $intMes = date_format($fecha,"m");
+                            $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
+                            $intIdNovedad = 0;
+                            $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                        }
+                        $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
+                        $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
                     }
-                    $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
-                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
-                    if($request > 0){
-                        $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
-                        insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                    if($request > 0 || $intConsecutivo > 0){
+                        if($opcion == 1){
+                            $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        }else{
+                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData,$intTipo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
+                        } 
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -220,7 +243,7 @@
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
                 $intTipo = intval($_POST['tipo']);
-                $request = $this->model->selectLiquidacion($intId,$tipo);
+                $request = $this->model->selectLiquidacion($intId);
                 if(!empty($request)){
                     $arrLiquidacion = [];
                     $arrDet = $request['detalle'];
@@ -341,6 +364,22 @@
                                 "descuentos"=>$det['descuentos'],
                                 "sector"=>$det['sector'],
                                 "cargo"=>$det['nombre_cargo'],
+                                "vinculacion"=>$det['vinculacion'],
+                                "ptto_salario"=>$det['ptto_salario'],
+                                "ptto_pago"=>$det['ptto_pago'],
+                                "ptto_para"=>$det['ptto_para'],
+                                "bpin"=>$det['bpin'],
+                                "indicador"=>$det['indicador'],
+                                "fuente"=>$det['fuente'],
+                                "cesantias"=>$det['cesantias'],
+                                "tercero_eps"=>$det['tercero_eps'],
+                                "tercero_arl"=>$det['tercero_arl'],
+                                "tercero_afp"=>$det['tercero_afp'],
+                                "tercero_fondo"=>$det['tercero_fondo'],
+                                "seccion"=>$det['seccion'],
+                                "tipo_contrato"=>$det['tipo_contrato'],
+                                "tipo_fondo"=>$det['tipo_fondo'],
+                                "centro"=>$det['centro'],
 
                                 "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
                                 "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),

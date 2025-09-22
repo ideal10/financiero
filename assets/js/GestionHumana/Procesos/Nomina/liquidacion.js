@@ -162,7 +162,7 @@ var app = {
         },
         save:async function(){
             const vueObject = this;
-            if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0){
+            if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0 && this.txtConsecutivo == 0){
                 Swal.fire("Atención!","Debe seleccionar la novedad a liquidar","warning");
                 return false;
             }
@@ -193,13 +193,15 @@ var app = {
                     vueObject.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        setTimeout(function(){
-                            if(vueObject.intTipoPago == 1){
-                                window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
-                            }else{
-                                window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
-                            }
-                        },1500);
+                        if(vueObject.txtConsecutivo == 0){
+                            setTimeout(function(){
+                                if(vueObject.intTipoPago == 1){
+                                    window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+objData.id;
+                                }else{
+                                    window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+objData.id;
+                                }
+                            },1500);
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
@@ -345,6 +347,8 @@ var app = {
                     e.valor_aporte_esap_formato = this.formatMoney(e.valor_aporte_esap);
                     e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.valor_pension_empleado);
                     e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.valor_salud_empleado);
+                    e.valor_neto = parseFloat(e.valor_neto);
+                    e.valor_empleado = parseFloat(e.valor_empleado);
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valor = parseFloat(e.total);
                     if(this.intTipoPago == 1){
@@ -360,7 +364,7 @@ var app = {
                         e.valor_neto = parafiscales;
                         e.valor_total_descuentos = parafiscales;
                     }
-                    e.resultado = parseFloat(e.valor_neto)+parseFloat(e.valor_empleado);
+                    e.resultado = e.valor_neto+e.valor_empleado;
                     totalArl += e.valor_arl;
                     totalSaludEmpresa += e.valor_salud_empresa;
                     totalSaludEmpleado += e.valor_salud_empleado;

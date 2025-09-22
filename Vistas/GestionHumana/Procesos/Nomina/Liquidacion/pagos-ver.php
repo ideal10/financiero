@@ -55,9 +55,27 @@
                 <td v-if="data.type!='total'" class="text-center">{{data.dias}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.total)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_salud_empleado)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_pension_empleado)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_fondo)}}</td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex" style="width:150px;">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_salud_empleado_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex" style="width:150px;">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_pension_empleado_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
+                <td v-if="data.type!='total'" class="text-right">
+                    <div class="d-flex" style="width:150px;">
+                        <div class="form-control">
+                            <input type="text" class="text-right"  v-model="data.valor_fondo_formato" @keyup="updateValores">
+                        </div>
+                    </div>
+                </td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_retencion)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_descuento)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
