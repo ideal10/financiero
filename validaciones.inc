@@ -243,6 +243,7 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 								AND TD.codigo_vigenciag='$codigo_vigenciag' 
 								AND TD.seccion_presupuestal='$seccion_presupuestal' 
 								AND TD.tipo_gasto='$tipo_gasto' 
+                                AND NOT(T.estado='N')
 								AND T.tipo_mov='201' 
 								AND T.id_orden=TD.id_orden 
 								AND TD.cuentap='$cuenta'
