@@ -353,6 +353,10 @@ var app = {
                     }else{
                         e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.pension_empleado);
                         e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.salud_empleado);
+                        e.valor_salud_empleado = this.setValueElement(e.salud_empleado);
+                        e.valor_pension_empleado = this.setValueElement(e.pension_empleado);
+                        e.valor_salud_empleado_formato = this.formatMoney(e.valor_salud_empleado);
+                        e.valor_pension_empleado_formato = this.formatMoney(e.valor_pension_empleado);
                     }
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valor = parseFloat(e.total);
@@ -387,7 +391,6 @@ var app = {
                     totalEmpleado +=e.valor_empleado;
                     totalResultado+=e.resultado;
                     totalDescuentos+=e.valor_total_descuentos;
-                    console.log(e);
                 }else{
                     e.total.total_arl = totalArl;
                     e.total.total_salud_empresa = totalSaludEmpresa;

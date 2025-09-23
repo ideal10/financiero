@@ -135,7 +135,7 @@
                 $this->insert($sql,$dato);
             }
         }
-        public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
+        public function updateLiquidacionDet(int $intConsecutivo,array $arrData){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
             foreach ($arrData as $data) {

@@ -227,7 +227,7 @@
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData,$intTipo);
+                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData);
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                         } 
@@ -602,6 +602,7 @@
                         $netoTotalSaludEmpresa = 0;
                         $netoTotalPensionEmpleado = 0;
                         $netoTotalSaludEmpleado = 0;
+                        $netoTotalFondo = 0;
                         $netoPago = 0;
                         $netoTotalValor = 0;
                         $netoTotalEmpleado = 0;
@@ -622,12 +623,14 @@
                             $totalValor = 0;
                             $totalEmpleado = 0;
                             $totalResultado = 0;
+                            $totalFondo = 0;
                             foreach ($arr as $det) {
                                 $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
                                 +$det['valor_aporte_sena']+$det['valor_arl']+$det['valor_pension_empresa']+$det['valor_salud_empresa'];
                                 $valorNetoEmpleado = $det['valor_fondo']+$det['valor_pension_empleado']+$det['valor_salud_empleado'];
                                 $resultado = $valorNeto+$valorNetoEmpleado;
                                 $totalPago +=$valorNeto;
+                                $totalFondo +=$det['valor_fondo'];
                                 $totalAporteCcf += $det['valor_aporte_ccf'];
                                 $totalAporteEsap += $det['valor_aporte_esap'];
                                 $totalAporteIcbf += $det['valor_aporte_icbf'];
@@ -664,6 +667,7 @@
                             $netoTotalAporteInst += $totalAporteInst;
                             $netoTotalAporteSena += $totalAporteSena;
                             $netoTotalArl += $totalArl;
+                            $netoTotalFondo += $totalFondo;
                             $netoTotalPensionEmpresa += $totalPensionEmpresa;
                             $netoTotalSaludEmpresa += $totalSaludEmpresa;
                             $netoTotalPensionEmpleado += $totalPensionEmpleado;
@@ -681,6 +685,7 @@
                                     "total_aporte_inst"=>$totalAporteInst,
                                     "total_aporte_sena"=>$totalAporteSena,
                                     "total_arl"=>$totalArl,
+                                    "total_fondo"=>$totalFondo,
                                     "total_pension_empresa"=>$totalPensionEmpresa,
                                     "total_salud_empresa"=>$totalSaludEmpresa,
                                     "total_pension_empleado"=>$totalPensionEmpleado,
@@ -710,6 +715,7 @@
                             "neto_arl"=>$netoTotalArl,
                             "neto_pension_empresa"=>$netoTotalPensionEmpresa,
                             "neto_pension_empleado"=>$netoTotalPensionEmpleado,
+                            "neto_fondo"=>$netoTotalFondo,
                             "neto_pension"=>$netoTotalPensionEmpresa+$netoTotalPensionEmpleado,
                             "neto_salud_empresa"=>$netoTotalSaludEmpresa,
                             "neto_salud_empleado"=>$netoTotalSaludEmpleado,
