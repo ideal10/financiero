@@ -11,6 +11,8 @@ var app = new Vue({
             data: [],
             versiones: [],
             version: 0,
+            arrUbicaciones: [],
+            selectUbicacion: '',
         }
     },
     mounted() {
@@ -27,31 +29,38 @@ var app = new Vue({
     methods: {
         //trae datos iniciales
         async getDataCreate(){
+            this.isLoading = true;
             const formData = new FormData();
             formData.append("action","getDataCreate");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.servicios = objData.servicios;
+            this.arrUbicaciones = objData.ubicaciones;
+            this.isLoading = false;
         },
 
         async getDataSearch() {
+            this.isLoading = true;
             const formData = new FormData();
             formData.append("action","getDataSearch");
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.servicios = objData.servicios;
             this.versiones = objData.versiones;
+            this.arrUbicaciones = objData.ubicaciones;
+            this.isLoading = false;
         },
 
         //valida codigo y servicio y carga las clases de uso
         dataClaseUso: async function() {
 
-            if (this.codigoVersion != "" && this.servicioId != 0) {
-
+            if (this.codigoVersion != "" && this.servicioId != 0 && this.selectUbicacion != '') {
+                this.isLoading = true;
                 const formData = new FormData();
                 formData.append("action","dataClaseUso");
                 formData.append("codigo",this.codigoVersion);
                 formData.append("servicioId",this.servicioId);
+                formData.append("ubicacion_id",this.selectUbicacion);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
 
@@ -65,16 +74,18 @@ var app = new Vue({
             else {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
             }
+            this.isLoading = false;
         },
 
         //buscaTarifasGuardadas
         async searchTarifas() {
-            if (this.version != "0" && this.servicioId != 0){
+            if (this.version != "0" && this.servicioId != 0 && this.selectUbicacion != ''){
+                this.isLoading = true;
                 const formData = new FormData();
                 formData.append("action","searchTarifas");
                 formData.append("codigo",this.version);
                 formData.append("servicioId",this.servicioId);
-                // this.isLoading = true;
+                formData.append("ubicacion_id",this.selectUbicacion);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 this.isLoading = false;
@@ -89,11 +100,12 @@ var app = new Vue({
             else {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
             }
+            this.isLoading = false;
         },
 
         //guardados
         saveCreate: async function() {
-            if (this.data.length > 0 && this.codigoVersion != "" && this.servicioId != 0) {
+            if (this.data.length > 0 && this.codigoVersion != "" && this.servicioId != 0 && this.selectUbicacion != "") {
                     Swal.fire({
                         title:"¿Estás segur@ de guardar?",
                         text:"",
@@ -109,6 +121,7 @@ var app = new Vue({
                             formData.append("action","saveCreate");
                             formData.append("codigo",app.codigoVersion);
                             formData.append("servicioId",app.servicioId);
+                            formData.append("ubicacion_id",app.selectUbicacion);
                             formData.append("data", JSON.stringify(app.data));
                             const response = await fetch(URL,{method:"POST",body:formData});
                             const objData = await response.json();

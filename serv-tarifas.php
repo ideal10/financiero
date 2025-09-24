@@ -92,6 +92,14 @@
                                         <option v-for="(servicio,index) in servicios" :key="index" :value="servicio.servicioId">{{servicio.nombre}}</option>
 									</select>
                                 </div>
+
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Ubicación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectUbicacion">
+                                        <option value="" selected>Seleccione</option>
+                                        <option v-for="(item,index) in arrUbicaciones" :key="index" :value="item.id">{{item.nombre}}</option>
+									</select>
+                                </div>
     
                                 <div class="form-control justify-between w-25">
 									<label for=""></label>

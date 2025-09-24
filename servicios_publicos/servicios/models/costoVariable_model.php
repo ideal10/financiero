@@ -4,7 +4,7 @@
     session_start();
     
     class serviciosModel extends Mysql {
-
+        public $rangos;
         function __construct(){
             parent::__construct();
             $this->rangos = array(
@@ -34,9 +34,9 @@
             return $servicios;
         }
 
-        public function validaCrearTarifas(int $version, int $servicioId) {
+        public function validaCrearTarifas(int $version, int $servicioId, int $ubicacionId) {
             $request = false;
-            $sql = "SELECT COUNT(*) as valor FROM srvtarifas WHERE version = $version AND id_servicio = $servicioId AND estado = 'S'";
+            $sql = "SELECT COUNT(*) as valor FROM srvtarifas WHERE version = $version AND id_servicio = $servicioId AND zona_uso = $ubicacionId AND estado = 'S'";
             $valCantidad = $this->select($sql);
             $validacion = intval($valCantidad["valor"]);
             if ($validacion == 0) {
@@ -46,7 +46,7 @@
             return $request;
         }
 
-        public function clasesDeUso(int $codigoVersion, int $servicioId) {
+        public function clasesDeUso() {
             $data = [];
 
             $sql = "SELECT id_clase as claseId, nombre_clase FROM srv_clases WHERE estado = 'S' ORDER BY id_clase";
@@ -71,13 +71,13 @@
             return $data;
         }
 
-        public function buscarTarifas(int $codigoVersion, int $servicioId) {
+        public function buscarTarifas(int $codigoVersion, int $servicioId, int $ubicacionId) {
             $data = [];
             $sql = "SELECT id_clase as claseId, nombre_clase FROM srv_clases WHERE estado = 'S' ORDER BY id_clase";
             $clases = $this->select_all($sql);
             foreach ($clases as $clase) {
                 foreach($this->rangos as $rango) {
-                    $sqlTarifas = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE version = $codigoVersion AND id_servicio = $servicioId AND id_estrato = $clase[claseId] AND rango_inicial = $rango[rangoInicial] AND estado = 'S'";
+                    $sqlTarifas = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE version = $codigoVersion AND id_servicio = $servicioId AND id_estrato = $clase[claseId] AND zona_uso = $ubicacionId AND rango_inicial = $rango[rangoInicial] AND estado = 'S'";
                     $tarifa = $this->select($sqlTarifas);
                     
                     if ($tarifa["costo_unidad"] == "") {
@@ -104,16 +104,17 @@
             return $data;
         }
 
-        public function insertaCargoFijos(int $codigoVersion, int $servicioId, array $datos) {
-            $sqlUpdate = "UPDATE srvtarifas SET estado = ? WHERE version = $codigoVersion AND id_servicio = $servicioId AND estado = 'S'";
+        public function insertaCargoFijos(int $codigoVersion, int $servicioId, int $ubicacionId, array $datos) {
+            $sqlUpdate = "UPDATE srvtarifas SET estado = ? WHERE version = $codigoVersion AND id_servicio = $servicioId AND zona_uso = $ubicacionId AND estado = 'S'";
             $this->update($sqlUpdate, ['N']);
 
             foreach ($datos as $dato) {
                 if ($dato["subsidio"] )
-                $sql = "INSERT INTO srvtarifas (id_servicio, id_estrato, rango_inicial, rango_final, costo_unidad, subsidio, contribucion, estado, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $sql = "INSERT INTO srvtarifas (id_servicio, id_estrato, zona_uso, rango_inicial, rango_final, costo_unidad, subsidio, contribucion, estado, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $values = [
                     $servicioId,
                     $dato["claseId"],
+                    $ubicacionId,
                     $dato["rango_inicial"],
                     $dato["rango_final"],
                     round($dato["valor"], 2),
@@ -126,7 +127,7 @@
                 $request = $this->insert($sql, $values);
 
                 if ($request == 0) {
-                    $sqlDelete = "DELETE FROM srvcostos_estandar WHERE version = $codigoVersion AND id_servicio = $servicioId AND estado = 'S'";
+                    $sqlDelete = "DELETE FROM srvcostos_estandar WHERE version = $codigoVersion AND id_servicio = $servicioId AND zona_uso = $ubicacionId AND estado = 'S'";
                     $this->delete($sqlDelete);
                     break;
                 }
