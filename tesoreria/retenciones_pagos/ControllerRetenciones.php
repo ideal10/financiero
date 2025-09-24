@@ -94,7 +94,7 @@
                                 $objData->consecutivo,
                                 $strNombre,
                                 $objData->retencion,
-                                $objData->tipo,
+                                "C",
                                 $objData->destino,
                                 $objData->is_terceros,
                                 $objData->is_iva,

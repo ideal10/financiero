@@ -30,7 +30,8 @@
             insertAuditoria("teso_auditoria","teso_funciones_id",2,"Editar",$intCodigo);
             $sql = "UPDATE tesoretenciones SET nombre='$strNombre',tipo='$strTipo',estado='S',retencion = '$intRetencion',
             terceros='$isTerceros',iva='$isIva',destino='$strDestino',nomina='$isNomina',participacion='$strParticipacion'
-            WHERE id = '$intCodigo'";
+            WHERE codigo = '$intCodigo'";
+
             mysqli_query($this->linkbd,$sql);
             return $intCodigo;
         }
