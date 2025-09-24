@@ -82,6 +82,7 @@ var app = new Vue({
                     const formData = new FormData();
                     formData.append("action","save");
                     formData.append("retroactivo",1);
+                    formData.append("tipo_pago",1);
                     formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return e.id == app.selectNovedad})[0]));
                     formData.append("data",JSON.stringify(app.arrLiquidacion));
                     formData.append("descuentos",JSON.stringify(app.arrDescuentos));
