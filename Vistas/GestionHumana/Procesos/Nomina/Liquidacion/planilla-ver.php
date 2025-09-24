@@ -83,7 +83,7 @@
                 </td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_salud)}}</td>
                 <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.pension_empleado)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_fondo)}}</td>
+                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.fondo_empleado)}}</td>
                 <td v-if="data.type!='total'" class="text-right">
                     <div class="d-flex" style="width:150px;">
                         <div class="form-control">
@@ -138,7 +138,7 @@
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empresa)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold bg-blue text-white">{{formatMoney(data.total.valor_total_salud)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.valor_total_pension_empleado)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_fondo)}}</td>
+                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.valor_total_fondo_empleado)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empresa)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold bg-blue text-white">{{formatMoney(data.total.valor_total_pension)}}</td>
                 <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_ccf)}}</td>
@@ -157,7 +157,7 @@
                 <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
                 <td class="text-right bg-blue text-white">{{formatMoney(arrNeto.valor_neto_salud)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.valor_neto_pension_empleado)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_fsp)}}</td>
+                <td class="text-right">{{formatMoney(arrNeto.valor_neto_fondo_empleado)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_pension_empresa)}}</td>
                 <td class="text-right bg-blue text-white">{{formatMoney(arrNeto.valor_neto_pension)}}</td>
                 <td class="text-right">{{formatMoney(arrNeto.neto_ccf)}}</td>

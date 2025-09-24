@@ -262,6 +262,7 @@
                     $valorNetoPension=0;
                     $valorNetoSaludEmpleado = 0;
                     $valorNetoPensionEmpleado=0;
+                    $valorNetoFondoEmpleado = 0;
                     $netoTotalSalud = 0;
                     $netoPensionEmpleado = 0;
                     $netoPensionEmpresa = 0;
@@ -284,6 +285,7 @@
                         $totalPensionEmpresa = 0;
                         $valorTotalPensionEmpleado = 0;
                         $valorTotalSaludEmpleado = 0;
+                        $valorTotalFondoEmpleado = 0;
                         $totalSalud = 0;
                         $totalPension = 0;
                         $totalFondoSolidario = 0;
@@ -302,6 +304,7 @@
                         foreach ($detalle as $det) {
                             $valorTotalPensionEmpleado +=$det['pension_empleado'];
                             $valorTotalSaludEmpleado +=$det['salud_empleado'];
+                            $valorTotalFondoEmpleado +=$det['fondo_empleado'];
                             $totalBaseIBC+=$det['valor_ibc'];
                             $totalBasePara +=$det['valor_ibc_para'];
                             $totalBaseArl +=$det['valor_ibc_arl'];
@@ -358,6 +361,7 @@
                                 "valor_empleado"=>$det['valor_empleado'],
                                 "pension_empleado"=>$det['pension_empleado'],
                                 "salud_empleado"=>$det['salud_empleado'],
+                                "fondo_empleado"=>$det['fondo_empleado'],
                                 "pension"=>$det['pension_empleado']+$det['valor_pension_empresa'],
                                 "salud"=>$det['salud_empleado']+$det['valor_salud_empresa'],
                                 "resultado"=>$det['resultado'],
@@ -396,6 +400,7 @@
                         }
                         $valorNetoSaludEmpleado+= $valorTotalSaludEmpleado;
                         $valorNetoPensionEmpleado+=$valorTotalPensionEmpleado;
+                        $valorNetoFondoEmpleado+=$valorTotalFondoEmpleado;
                         $netoAporteCcf += $totalAporteCcf;
                         $netoAporteArl += $totalArl;
                         $netoAporteIcbf += $totalAporteIcbf;
@@ -444,6 +449,7 @@
                                 "total_resultado"=>$totalResultado,
                                 "valor_total_pension_empleado"=>$valorTotalPensionEmpleado,
                                 "valor_total_salud_empleado"=>$valorTotalSaludEmpleado,
+                                "valor_total_fondo_empleado"=>$valorTotalFondoEmpleado,
                                 "valor_total_pension"=>($valorTotalPensionEmpleado+$totalPensionEmpresa),
                                 "valor_total_salud"=>($valorTotalSaludEmpleado+$totalSaludEmpresa)
                             )
@@ -482,6 +488,7 @@
                                     "neto_resultado"=>$netoTotalResultado,
                                     "valor_neto_salud_empleado"=>$valorNetoSaludEmpleado,
                                     "valor_neto_pension_empleado"=>$valorNetoPensionEmpleado,
+                                    "valor_neto_fondo_empleado"=>$valorNetoFondoEmpleado,
                                     "valor_neto_salud"=>$valorNetoSaludEmpleado+$netoSaludEmpresa,
                                     "valor_neto_pension"=>$valorNetoPensionEmpleado+$netoPensionEmpresa
                                 ],

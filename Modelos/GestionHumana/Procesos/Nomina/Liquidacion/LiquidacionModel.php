@@ -49,7 +49,7 @@
                     cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
                     valor_salud_empleado,valor_pension_empleado,valor_fondo)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $this->insert($sql,[
+                    $arrInsert = [
                         $this->intConsecutivo,
                         $data['documento'],
                         $data['salario'],
@@ -100,7 +100,8 @@
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['valor_fondo'],
-                    ]);
+                    ];
+                    $this->insert($sql,$arrInsert);
                 }
             }
             foreach ($arrDescuentos as $data) {
@@ -146,8 +147,8 @@
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
                     cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
-                    valor_salud_empleado,valor_pension_empleado)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    valor_salud_empleado,valor_pension_empleado,valor_fondo)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         $this->intConsecutivo,
                         $data['documento'],
@@ -198,6 +199,7 @@
                         $data['resultado'],
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
+                        $data['fondo_empleado'],
                     ]);
                 }
             }
@@ -306,6 +308,7 @@
                 det.pension as valor_pension_empleado,
                 det.valor_salud_empleado as salud_empleado,
                 det.valor_pension_empleado as pension_empleado,
+                det.valor_fondo as fondo_empleado,
                 det.pensionemp as valor_pension_empresa,
                 det.fondosolid as valor_fondo,
                 det.retefte as valor_retencion,
