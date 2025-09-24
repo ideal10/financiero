@@ -11,6 +11,8 @@ var app = new Vue({
             data: [],
             versiones: [],
             version: 0,
+            arrUbicaciones: [],
+            selectUbicacion: '',
         }
     },
     mounted() {
@@ -32,6 +34,7 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.servicios = objData.servicios;
+            this.arrUbicaciones = objData.ubicaciones;
         },
 
         async getDataSearch() {
@@ -41,17 +44,19 @@ var app = new Vue({
             const objData = await response.json();
             this.servicios = objData.servicios;
             this.versiones = objData.versiones;
+            this.arrUbicaciones = objData.ubicaciones;
         },
 
         //valida codigo y servicio y carga las clases de uso
         dataClaseUso: async function() {
 
-            if (this.codigoVersion != "" && this.servicioId != 0) {
+            if (this.codigoVersion != "" && this.servicioId != 0 && this.selectUbicacion != '') {
 
                 const formData = new FormData();
                 formData.append("action","dataClaseUso");
                 formData.append("codigo",this.codigoVersion);
                 formData.append("servicioId",this.servicioId);
+                formData.append("ubicacion_id",this.selectUbicacion);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
 
@@ -74,7 +79,8 @@ var app = new Vue({
                 formData.append("action","searchTarifas");
                 formData.append("codigo",this.version);
                 formData.append("servicioId",this.servicioId);
-                // this.isLoading = true;
+                formData.append("ubicacion_id",this.selectUbicacion);
+                this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 this.isLoading = false;
@@ -84,10 +90,12 @@ var app = new Vue({
                 }
                 else {
                     Swal.fire("Atención!",objData.msg,"warning");    
+                    this.data = [];
                 }
             }
             else {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+                this.data = [];
             }
         },
 
@@ -109,6 +117,7 @@ var app = new Vue({
                             formData.append("action","saveCreate");
                             formData.append("codigo",app.codigoVersion);
                             formData.append("servicioId",app.servicioId);
+                            formData.append("ubicacion_id",app.selectUbicacion);
                             formData.append("data", JSON.stringify(app.data));
                             const response = await fetch(URL,{method:"POST",body:formData});
                             const objData = await response.json();

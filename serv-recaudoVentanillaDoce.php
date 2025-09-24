@@ -112,6 +112,7 @@
     $nombreTercero = $_POST['nombreCliente'];
     $valorPago = $_POST['valor'];
     $medioPago = $_POST['modoRecaudo'];
+    $descripcion = $_POST['descripcion'];
 
 
     $sqlCorteDet = "SELECT id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
@@ -253,6 +254,15 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(150,6,$cuentaBanco,"RB",'L',true,0,'','',true,0,false,true,0,'M',true);   
     }
+
+    $pdf->ln();
+    $pdf->SetFont('Helvetica','B',9);
+    $pdf->SetFillColor(153,221,255);
+    $pdf->MultiCell(40,6,"Descripción de pago:","LRB",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+    $pdf->SetFont('Helvetica','',9);
+    $pdf->SetFillColor(255,255,255);
+    $pdf->MultiCell(150,6,strtoupper($descripcion),"RB",'L',true,0,'','',true,0,false,true,0,'M',true);
     
     $pdf->ln(10);
     

@@ -179,8 +179,10 @@
     $codigoCdp = $_POST["idcomp"];
     $vigencia = $_POST["vigencia"];
     $fechaCdp = $_POST["fecha"];
-
+    
+    $fechaCdp = date("d/m/Y", strtotime($fechaCdp));
     $date = DateTime::createFromFormat('d/m/Y', $fechaCdp);
+    
     $fecha_formateada = $date->format('Y-m-d');
     $nombreArea = $_POST["solicita"];
     $fechaVencimiento = new DateTime($fecha_formateada);

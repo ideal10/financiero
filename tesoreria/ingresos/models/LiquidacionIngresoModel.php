@@ -173,7 +173,7 @@
                 }else{
                     foreach ($fuentes as $fuente) {
                         $porcentaje = $fuente['porcentaje']/100;
-                        $valor = round($porcentaje*$data['valor']);
+                        $valor = round($porcentaje*$data['valor'],2);
                         $centroCosto = getCentroCosto($fuente['seccion'])['id_cc'];
                         if($intCausacion == 1){
                             $idConcepto = $fuente['concepto'];

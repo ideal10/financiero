@@ -179,7 +179,7 @@ ini_set('max_execution_time', 7200);
 					<select name="idliq" id="idliq" onChange="validar()" style="width: 100%;">
 						<option value="-1">Sel ...</option>
 						<?php
-						$sqlr = "SELECT T1.id_nom,T1.fecha,T1.periodo,T1.mes,T1.cc,T1.vigencia FROM humnomina AS T1 INNER JOIN humnomina_aprobado AS T2 ON T1.id_nom=T2.id_nom AND T2.estado='S' WHERE T1.vigencia >= '2021' ORDER BY T1.id_nom DESC";
+						$sqlr = "SELECT T1.id_nom,T1.fecha,T1.periodo,T1.mes,T1.cc,T1.vigencia FROM humnomina AS T1 INNER JOIN humnomina_aprobado AS T2 ON T1.id_nom=T2.id_nom AND T2.estado='S' WHERE T1.vigencia >= '2021' AND T1.cc = '00' ORDER BY T1.id_nom DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($resp)) {
 							if ($row[0] == $_POST['idliq']) {
