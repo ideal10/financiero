@@ -101,7 +101,7 @@ var app = new Vue({
 
         //guardados
         saveCreate: async function() {
-            if (this.data.length > 0 && this.codigoVersion != "" && this.servicioId != 0) {
+            if (this.data.length > 0 && this.codigoVersion != "" && this.servicioId != 0 && this.selectUbicacion != "") {
                     Swal.fire({
                         title:"¿Estás segur@ de guardar?",
                         text:"",

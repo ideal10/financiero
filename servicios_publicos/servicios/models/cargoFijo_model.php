@@ -11,31 +11,6 @@
             return $servicios;
         }
 
-        /**
-         * Obtiene todas las ubicaciones activas desde la base de datos.
-         *
-         * Esta función realiza una consulta a la tabla `srv_ubicacion` para recuperar
-         * todas las ubicaciones cuyo estado sea 'S' (activo). 
-         * Devuelve un arreglo asociativo con los campos:
-         * - `id`: Identificador de la ubicación (`id_ubicacion`).
-         * - `nombre`: Nombre de la ubicación (`nombre_ubicacion`).
-         *
-         * @return array Retorna un arreglo de ubicaciones activas con sus respectivos id y nombre.
-         */
-        public function selectAllUbicaciones() {
-            $sqlUbicacion = "
-                SELECT
-                    id_ubicacion AS id,
-                    nombre_ubicacion AS nombre
-                FROM
-                    srv_ubicacion
-                WHERE
-                    estado = 'S'
-            ";
-            $resultUbicaciones = $this->select_all($sqlUbicacion);
-            return $resultUbicaciones;
-        }
-
         public function validaCrearTarifas(int $version, int $servicioId, int $ubicacionId) {
             $request = false;
             $sql = "SELECT COUNT(*) as valor FROM srvcargo_fijo WHERE version = $version AND id_servicio = $servicioId AND zona_uso = $ubicacionId AND estado = 'S'";
@@ -97,7 +72,7 @@
                 $request = $this->insert($sql, $values);
 
                 if ($request == 0) {
-                    $sqlDelete = "DELETE FROM srvcargo_fijo WHERE version = $codigoVersion AND id_servicio = $servicioId AND estado = 'S'";
+                    $sqlDelete = "DELETE FROM srvcargo_fijo WHERE version = $codigoVersion AND id_servicio = $servicioId AND zona_uso = $ubicacionId AND estado = 'S'";
                     $this->delete($sqlDelete);
                     break;
                 }
