@@ -1,5 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/HelperServiciosPublicos.php';
     require_once '../models/cargoFijo_model.php';
     session_start();
 
@@ -9,7 +10,7 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "servicios" => $this->servicios(),
-                    "ubicaciones" => $this->selectAllUbicaciones(),
+                    "ubicaciones" => selectAllUbicaciones(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -22,7 +23,7 @@
                 $arrResponse = array(
                     "servicios" => $this->servicios(),
                     "versiones" => $this->versiones(),
-                    "ubicaciones" => $this->selectAllUbicaciones(),
+                    "ubicaciones" => selectAllUbicaciones(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
