@@ -56,11 +56,6 @@
                         <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
                         <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
 
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_ccf)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_sena)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_icbf)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_inst)}}</td>
-                        <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_aporte_esap)}}</td>
 
                         <td v-if="data.type=='total'" class="text-right fw-bold" colspan="7">Total</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empleado)}}</td>
@@ -70,34 +65,18 @@
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_otros_desc)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_descuentos)}}</td>
                         <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_ccf)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_sena)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_icbf)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_inst)}}</td>
-                        <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_aporte_esap)}}</td>
                     </tr>
                 </tbody>
                 <tfoot v-if="arrLiquidacion.length > 0">
                     <tr class="bg-secondary fw-bold">
-                        <td class="text-right" colspan="5">Neto</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_devengado)}}</td>
-                        <td class="text-right" colspan="4">{{formatMoney(arrNeto.neto_arl)}}</td>
+                        <td class="text-right" colspan="7">Neto</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_salud_empleado)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_salud_empresa)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_salud)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_pension_empleado)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_pension_empresa)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_total_pension)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_fsp)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_retencion)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_otros_descuentos)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_total_descuentos)}}</td>
                         <td class="text-right">{{formatMoney(arrNeto.neto_total_pagado)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_ccf)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_sena)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_icbf)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_inst)}}</td>
-                        <td class="text-right">{{formatMoney(arrNeto.neto_esap)}}</td>
                     </tr>
                 </tfoot>
             </table>
