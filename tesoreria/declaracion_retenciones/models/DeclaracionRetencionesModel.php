@@ -257,12 +257,14 @@
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
+                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden[id_retencion]}'";
+                $codigoRetencion = $this->select($sql)['codigo'];
                 if($parametros == 1){
                     $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
-                    $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$arrOrden[id_retencion]' $condicion ORDER BY porcentaje DESC";
+                    $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$codigoRetencion' $condicion ORDER BY porcentaje DESC";
                 }else{
                     $condicion = $data['tipo'] == "C" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
-                    $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$arrOrden[id_retencion]'
+                    $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$codigoRetencion'
                     AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                 }
 
