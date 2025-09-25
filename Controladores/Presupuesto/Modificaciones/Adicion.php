@@ -72,6 +72,18 @@
                 die();
             }
         } 
+        public function getData(){
+            if(!empty($_SESSION)){
+                $arrResponse = [
+                    "secciones"=>getUnidadesPresupuestales(),
+                    "dependencias"=>getSeccionesPresupuestales(),
+                    "vigencias"=>getVigenciasGasto(),
+                    "areas"=>getAreasPlaneacion()
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
         public function getSearch(){
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);

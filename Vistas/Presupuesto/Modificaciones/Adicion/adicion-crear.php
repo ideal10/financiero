@@ -49,7 +49,6 @@
                 <div class="form-control">
                     <label class="form-label">Tipo de cuenta <span class="text-danger fw-bolder">*</span>:</label>
                     <select v-model="selectTipoCuenta" @change="objCuenta = {nombre:'',codigo:''}">
-                        <option value="-1">Seleccione</option>
                         <option value="I">Ingresos</option>
                         <option value="G">Gastos</option>
                     </select>
@@ -67,33 +66,26 @@
                 <div class="form-control">
                     <label class="form-label">Sección <span class="text-danger fw-bolder">*</span>:</label>
                     <select v-model="selectSeccion">
-                        <option value="-1">Seleccione</option>
-                        <option value="I">Ingresos</option>
-                        <option value="G">Gastos</option>
+                        <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                     </select>
                 </div>
                 <div class="form-control">
                     <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
                     <select v-model="selectDependencia">
-                        <option value="-1">Seleccione</option>
-                        <option value="I">Ingresos</option>
-                        <option value="G">Gastos</option>
+                        <option v-for="(data,index) in filterDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                     </select>
                 </div>
                 <div class="form-control">
                     <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
                     <select v-model="selectMedioPago">
-                        <option value="-1">Seleccione</option>
-                        <option value="I">Ingresos</option>
-                        <option value="G">Gastos</option>
+                        <option value="CSF">CSF</option>
+                        <option value="SSF">SSF</option>
                     </select>
                 </div>
                 <div class="form-control">
                     <label class="form-label">Vigencia de gasto <span class="text-danger fw-bolder">*</span>:</label>
                     <select v-model="selectVigenciaGasto">
-                        <option value="-1">Seleccione</option>
-                        <option value="I">Ingresos</option>
-                        <option value="G">Gastos</option>
+                        <option v-for="(data,index) in arrVigencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                     </select>
                 </div>
             </div>
@@ -102,7 +94,9 @@
             <div class="w-50 d-flex">
                 <div class="form-control w-25" v-show="selectTipoGasto !=3">
                     <label class="form-label">Área <span class="text-danger fw-bolder">*</span>:</label>
-                    <select v-model="selectArea"></select>
+                    <select v-model="selectArea">
+                        <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                    </select>
                 </div>
                 <div class="form-control" v-show="selectTipoGasto !=3">
                     <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>

@@ -29,7 +29,7 @@ const app = {
             strFecha:new Date().toISOString().split("T")[0],
             strRubro:"",
             selectActo:"",
-            selectTipoCuenta:"-1",
+            selectTipoCuenta:"I",
             selectTipoGasto:"1",
             selectSeccion:"",
             selectDependencia:"",
@@ -42,12 +42,31 @@ const app = {
             objProyecto:{nombre:"",codigo:""},
             objProgramatico:{nombre:"",codigo:""},
             objClasificador:{nombre:"",codigo:""},
+            arrVigencias:[],
+            arrSecciones:[],
+            arrDependencias:[],
+            arrAreas:[],
         }
     },
     mounted() {
-        
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 1){
+            this.getData();
+        }else if(intPageVal == 2){
+            this.getEdit();
+        }else{
+            this.getSearch(1,"buscar");
+        }
     },
     methods: {
+        getData:async function(){
+            const response = await fetch(base_url+"/Presupuesto/Modificaciones/Adicion/getData");
+            const objData = await response.json();
+            this.arrAreas = objData.areas;
+            this.arrVigencias = objData.vigencias;
+            this.arrSecciones = objData.secciones;
+            this.arrDependencias = objData.dependencias;
+        },
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -110,7 +129,10 @@ const app = {
         },
     },
     computed:{
-        
+        filterDependencias:function(){
+            let seccion = this.selectSeccion;
+            return this.arrDependencias.filter(e=>e.unidad == seccion)
+        }
     }
 }
 Vue.createApp(app).mount("#myapp");

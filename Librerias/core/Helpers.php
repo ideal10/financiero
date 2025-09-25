@@ -653,7 +653,7 @@
     }
     function getSeccionesPresupuestales(){
         $con = new Mysql();
-        $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad FROM pptoseccion_presupuestal WHERE estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -2214,5 +2214,17 @@
         }
         $resultado = round($resultado);
         return $resultado;
+    }
+    function getUnidadesPresupuestales(){
+        $con = new Mysql();
+        $sql = "SELECT id_cc as codigo, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getVigenciasGasto(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
+        $request = $con->select_all($sql);
+        return $request;
     }
 ?>
