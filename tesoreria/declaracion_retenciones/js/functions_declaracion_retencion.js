@@ -63,7 +63,8 @@ var app = new Vue({
                     let flag = true;
                     for (let i = 0; i < vueContext.arrRetenciones.length; i++) {
                         const element = this.arrRetenciones[i];
-                        if(element.codigo == arrSelectRet[0] && element.sigla == arrSelectRet[1]){
+                        
+                        if(element.codigo == arrSelectRet[1] && element.sigla == arrSelectRet[0]){
                             flag = false;
                             break;
                         }
