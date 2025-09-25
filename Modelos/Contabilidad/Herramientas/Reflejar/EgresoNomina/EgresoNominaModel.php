@@ -118,8 +118,8 @@
                 $strCuenta = $arrRetencion['cuenta'];
                 $sqlDet="SELECT det.*,ap.id_nom 
                 FROM tesoegresosnomina_det det
-                INNER JOIN humnomina_aprobado ap ON det.id_orden = ap.id_aprob
-                WHERE id_egreso = $this->intConsecutivo";
+                INNER JOIN humnomina_aprobado ap ON det.id_orden = ap.id_nom
+                WHERE det.id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $totalPago = 0;
                 foreach ($arrDetalle as &$data) {
