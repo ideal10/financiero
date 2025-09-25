@@ -49,7 +49,7 @@
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
-            cab.vigencia,cab.estado
+            cab.vigencia,cab.estado,cab.tipo
             FROM humnomina cab
             LEFT JOIN meses m ON cab.mes = m.id
             WHERE cab.id_nom = $this->intConsecutivo";

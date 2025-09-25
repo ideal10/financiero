@@ -41,6 +41,7 @@
             $arrConfig = configBasica();
             $arrCab = $this->model->selectLiquidacion($intId);
             $arrDescuentos = $this->model->selectDescuentos($intId);
+            $tipoLiquidacion = $arrCab['tipo'];
             $arrDet = $arrCab['detalle'];
             $arrTempDet = [];
             $arrParafiscales = [];
@@ -56,6 +57,8 @@
                             $temp['valor_neto'] =$det['valor_neto'] + $temp['valor_neto'];
                             $temp['valor_salud_empleado']+=$det['valor_salud_empleado'];
                             $temp['valor_pension_empleado']+=$det['valor_pension_empleado'];
+                            $temp['valor_salud_empresa']+=$det['valor_salud_empresa'];
+                            $temp['valor_pension_empresa']+=$det['valor_pension_empresa'];
                             $temp['valor_aporte_sena']+=$det['valor_aporte_sena'];
                             $temp['valor_aporte_ccf']+=$det['valor_aporte_ccf'];
                             $temp['valor_aporte_icbf']+=$det['valor_aporte_icbf'];
@@ -76,28 +79,46 @@
             $arrDet = $arrTempDet;
             foreach ($arrDet as $det) {
                 //Salario neto
-                if($det['valor_neto'] > 0){
-                    $det['tipo'] = "salario";
-                    array_push($arrSalarios,$det);
-                }
-
-                //Seguridad social
-                //Salud empleado
-                if($det['valor_salud_empleado'] > 0){
-                    $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
-                    $det['documento_entidad'] = $det['tercero_eps'];
-                    $det['tipo'] = "seguridad";
-                    $det['valor_neto'] = $det['valor_salud_empleado'];
-                    array_push($arrSeguridadSocial,$det);
-                }
-
-                //Pension empleado
-                if($det['valor_pension_empleado'] > 0){
-                    $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
-                    $det['documento_entidad'] = $det['tercero_afp'];
-                    $det['tipo'] = "seguridad";
-                    $det['valor_neto'] = $det['valor_pension_empleado'];
-                    array_push($arrSeguridadSocial,$det);
+                if($tipoLiquidacion== 1){
+                    if($det['valor_neto'] > 0){
+                        $det['tipo'] = "salario";
+                        array_push($arrSalarios,$det);
+                    }
+                    //Salud empleado
+                    if($det['valor_salud_empleado'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
+                        $det['documento_entidad'] = $det['tercero_eps'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_salud_empleado'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+    
+                    //Pension empleado
+                    if($det['valor_pension_empleado'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
+                        $det['documento_entidad'] = $det['tercero_afp'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_pension_empleado'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+                }else{
+                    //Salud empresa
+                    if($det['valor_salud_empresa'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
+                        $det['documento_entidad'] = $det['tercero_eps'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_salud_empresa'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+    
+                    //Pension empresa
+                    if($det['valor_pension_empresa'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
+                        $det['documento_entidad'] = $det['tercero_afp'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_pension_empresa'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
                 }
                  //ARL
                 if($det['valor_arl']){

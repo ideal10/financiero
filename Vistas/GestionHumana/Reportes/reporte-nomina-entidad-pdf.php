@@ -399,6 +399,9 @@
             $pdf->MultiCell(145,4,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(45,4,formatNum($arrSalarioNeto['total_neto']+$arrSeguridadNeto['total_neto']+$arrParafiscalesNeto['total_neto']+$arrDescuentosNeto['total_neto']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
+            if($pdf->getY() > 200){
+                $pdf->AddPage();
+            }
             $arrAlcalde = firmaCargo(1);
             $pdf->setY(240);
             $pdf->setX(60);
