@@ -24,7 +24,7 @@ class MYPDF extends TCPDF
 {
     public function Header()
     {
-        if ($_POST['estado'] == 'R') {
+        if ($_POST['tipomov'] == '401') {
             $this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
         }
         $linkbd = conectar_v7();
