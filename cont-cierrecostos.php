@@ -172,7 +172,7 @@ date_default_timezone_set("America/Bogota");
                     <select name="ages" id="ages">
                         <option value="">Seleccione...</option>
                         <?php
-                        for ($x = ($vigusu - 2); $x <= ($vigusu); $x++) {
+                        for ($x = ($vigusu - 4); $x <= ($vigusu); $x++) {
                             if ($x == $_POST['ages']) {
                                 echo "<option value='$x' SELECTED>$x</option>";
                             } else {
