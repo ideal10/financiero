@@ -199,7 +199,7 @@
                     	<select name="ages" id="ages" onChange="reseteo();" style="width:100%;">
       						<option value="">Seleccione...</option>
       						<?php
-      							for($x=($vigusu-2);$x<=($vigusu);$x++)
+      							for($x=($vigusu-4);$x<=($vigusu);$x++)
 								{
 								 	if($x==$_POST['ages']){echo "<option value='$x' SELECTED>$x</option>";}
 									else {echo "<option value='$x'>$x</option>";}
