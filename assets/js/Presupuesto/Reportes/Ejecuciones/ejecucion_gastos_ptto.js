@@ -12,7 +12,7 @@ const app = {
         return {
             isLoading:false,
             isModalExcel:false,
-            modalCuentasGastosPtto:false,
+            modalRubrosGastos:false,
 
             //Variables
             strBuscar:"",
@@ -83,7 +83,7 @@ const app = {
             }else{
                 this.strCuentaFinal = cuenta;
             }
-            this.modalCuentasGastosPtto = false;
+            this.modalRubrosGastos = false;
         },
         generar:async function(){
             let arrSeccionesOpciones = this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`})
