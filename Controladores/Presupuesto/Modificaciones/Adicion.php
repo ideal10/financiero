@@ -1,0 +1,76 @@
+<?php
+    class Adicion extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(empty($_SESSION)){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function crear(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Adición";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['modulo'] = "ccpet";
+                $data['vue'] =true;
+                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
+                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        } 
+        public function ver($params){
+            if(!empty($_SESSION)){
+                $id = intval($params);
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/ver/$id"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Adición";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['modulo'] = "ccpet";
+                $data['vue'] =true;
+                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
+                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-ver",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        } 
+        public function buscar(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Adición";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['modulo'] = "ccpet";
+                $data['vue'] =true;
+                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
+                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        } 
+    }
+?>
