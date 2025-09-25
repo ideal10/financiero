@@ -72,5 +72,22 @@
                 die();
             }
         } 
+        public function getSearch(){
+            if(!empty($_SESSION)){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                if($strTipo == "fuentes"){
+                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="cuentas_ingresos_ccpet"){
+                    $request = getPaginacionCuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="cuentas_gastos_ccpet"){
+                    $request = getPaginacionCuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 ?>

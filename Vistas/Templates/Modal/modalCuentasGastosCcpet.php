@@ -1,21 +1,25 @@
-<div v-show="modalCuentasGastosPtto" class="modal">
+<div v-show="isModalCuentasGastosCcpet" class="modal">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar rubros de gastos</h5>
-                <button type="button" @click="modalCuentasGastosPtto=false;" class="btn btn-close"><div></div><div></div></button>
+                <h5 class="modal-title">Buscar cuentas presupuestales</h5>
+                <button type="button" @click="isModalCuentasGastosCcpet=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por nombre o rubro" v-model="strBuscar">
+                        <input type="search" placeholder="Buscar por nombre o codigo" v-model="strBuscar" @keyup="getSearch(1,'cuentas_gastos_ccpet')">
                     </div>
                     <div class="form-control w-25">
-                        <label class="form-label" for="">Tipo:</label>
-                        <select v-model="selectTipoCuenta" @change="getCuentasCcpet()">
-                            <option value="funcionamiento">Funcionamiento</option>
-                            <option value="inversion">Inversión</option>
+                        <label class="form-label" for="">Por página:</label>
+                        <select v-model="selectPorPagina" @change="getSearch(1,'cuentas_gastos_ccpet')">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
                             <option value="">Todo</option>
                         </select>
                     </div>
@@ -24,18 +28,19 @@
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>Rubro</th>
+                                <th>Código</th>
                                 <th>Nombre</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in filterRubros" :key="index" @dblclick="selectItem(data)">
-                                <td>{{data.cuenta ? data.cuenta : data.codigo}}</td>
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'cuentas_gastos_ccpet')">
+                                <td>{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <?php getComponent("paginacion","cuentas_gastos_ccpet")?>
             </div>
         </div>
     </div>

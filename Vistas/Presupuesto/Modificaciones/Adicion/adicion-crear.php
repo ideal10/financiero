@@ -1,4 +1,9 @@
-<?php headerAdmin($data)?>
+<?php 
+    headerAdmin($data);
+    getModal("modalFuentes");
+    getModal("modalCuentasIngresosCcpet");
+    getModal("modalCuentasGastosCcpet");
+?>
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Presupuesto</div>
@@ -43,7 +48,7 @@
                 </div>
                 <div class="form-control">
                     <label class="form-label">Tipo de cuenta <span class="text-danger fw-bolder">*</span>:</label>
-                    <select v-model="selectTipoCuenta">
+                    <select v-model="selectTipoCuenta" @change="objCuenta = {nombre:'',codigo:''}">
                         <option value="-1">Seleccione</option>
                         <option value="I">Ingresos</option>
                         <option value="G">Gastos</option>
@@ -94,60 +99,74 @@
             </div>
         </div>
         <div class="d-flex">
-            <div class="form-control" v-show="selectTipoGasto !=3">
-                <label class="form-label">Área <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectArea"></select>
-            </div>
-            <div class="form-control" v-show="selectTipoGasto !=3">
-                <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25"  v-model="objCuenta.codigo" >
-                    <input type="text" disabled readonly v-model="objCuenta.nombre">
+            <div class="w-50 d-flex">
+                <div class="form-control w-25" v-show="selectTipoGasto !=3">
+                    <label class="form-label">Área <span class="text-danger fw-bolder">*</span>:</label>
+                    <select v-model="selectArea"></select>
+                </div>
+                <div class="form-control" v-show="selectTipoGasto !=3">
+                    <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text"  class="colordobleclik w-25"  v-show="selectTipoCuenta == 'I'" v-model="objCuenta.codigo" @dblclick="isModalCuentasIngresosCcpet=true;getSearch(1,'cuentas_ingresos_ccpet')" @change="getSearch(1,'cuentas_ingresos_ccpet',objCuenta.codigo)" >
+                        <input type="text"  class="colordobleclik w-25"  v-show="selectTipoCuenta == 'G'" v-model="objCuenta.codigo" @dblclick="isModalCuentasGastosCcpet=true;getSearch(1,'cuentas_gastos_ccpet')" @change="getSearch(1,'cuentas_gastos_ccpet',objCuenta.codigo)" >
+                        <input type="text" disabled readonly v-model="objCuenta.nombre">
+                    </div>
+                </div>
+                <div class="form-control" v-show="selectTipoGasto !=3 && isClasificador">
+                    <label class="form-label" for="">Clasificador <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text"  class="colordobleclik w-25"  v-model="objClasificador.codigo" >
+                        <input type="text" disabled readonly v-model="objClasificador.nombre">
+                    </div>
+                </div>
+                <div class="form-control" v-show="selectTipoGasto == 3">
+                    <label class="form-label" for="">Proyecto <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text"  class="colordobleclik w-25"  v-model="objProyecto.codigo" >
+                        <input type="text" disabled readonly v-model="objProyecto.nombre">
+                    </div>
+                </div>
+                <div class="form-control" v-show="selectTipoGasto == 3">
+                    <label class="form-label" for="">Programático <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text"  class="colordobleclik w-25"  v-model="objProgramatico.codigo" >
+                        <input type="text" disabled readonly v-model="objProgramatico.nombre">
+                    </div>
                 </div>
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
-                <label class="form-label" for="">Proyecto <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25"  v-model="objProyecto.codigo" >
-                    <input type="text" disabled readonly v-model="objProyecto.nombre">
+            <div class="w-50 d-flex">
+                <div class="form-control">
+                    <label class="form-label" for="">Fuente <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text"  class="colordobleclik w-25" v-model="objFuente.codigo" @dblclick="isModalFuente=true;getSearch(1,'fuentes')" @change="getSearch(1,'fuentes',objFuente.codigo);">
+                        <input type="text" v-model="objFuente.nombre" disabled readonly>
+                    </div>
                 </div>
-            </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
-                <label class="form-label" for="">Programático <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25"  v-model="objProgramatico.codigo" >
-                    <input type="text" disabled readonly v-model="objProgramatico.nombre">
-                </div>
-            </div>
-            <div class="form-control">
-                <label class="form-label" for="">Fuente <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25" v-model="objFuente.codigo">
-                    <input type="text" v-model="objFuente.nombre" disabled readonly>
-                </div>
-            </div>
-            <div class="form-control">
-                <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text">
-                    <button type="button" class="btn btn-primary">Agregar</button>
+                <div class="form-control">
+                    <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
+                    <div class="d-flex">
+                        <input type="text">
+                        <button type="button" class="btn btn-primary">Agregar</button>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+        <div class="overflow-auto max-vh-30 overflow-x-hidden " >
             <table class="table table-hover fw-normal">
                 <thead>
                     <tr>
-                        <th>Código</th>
-                        <th>Tercero</th>
-                        <th>Nombre tercero</th>
-                        <th>Fecha inicio</th>
-                        <th>Fecha fin</th>
-                        <th>Tipo contrato</th>
-                        <th>Renovación automática</th>
-                        <th>Cargo</th>
-                        <th>Salario</th>
-                        <th>Periodo de pago</th>
+                        <th>Sección</th>
+                        <th>Dependencia</th>
+                        <th>Medio de pago</th>
+                        <th>Vigencia del gasto</th>
+                        <th>Proyecto</th>
+                        <th>Programático</th>
+                        <th>CCPET</th>
+                        <th>Fuente</th>
+                        <th>Clasificador</th>
+                        <th>Valor ingresos</th>
+                        <th>Valor gastos</th>
+                        <th>Opciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -156,6 +175,22 @@
             </table>
         </div>
     </div>
-    <div class="nav-content"></div>
+    <div class="nav-content">
+        <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+            <table class="table table-hover fw-normal">
+                <thead>
+                    <tr>
+                        <th>Fuente</th>
+                        <th>Ingresos</th>
+                        <th>Gastos</th>
+                        <th>Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 <?php footerAdmin($data)?>
