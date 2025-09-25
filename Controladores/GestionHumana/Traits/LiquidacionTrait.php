@@ -342,18 +342,18 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-            $intSaludEmpleado = round($intSaludEmpleado/100)*100;
-            $intPensionEmpleado = round($intPensionEmpleado/100)*100;
-            $intFondoSolidario = round($intFondoSolidario/100)*100;
+            $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
+            $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
+            $intFondoSolidario = ceil($intFondoSolidario/100)*100;
 
-            $intSaludEmpresa = round($intSaludEmpresa/100)*100;
-            $intPensionEmpresa = round($intPensionEmpresa/100)*100;
-            $intArl = round($intArl/100)*100;
-            $intAporteCcf = round($intAporteCcf/100)*100;
-            $intAporteSena = round($intAporteSena/100)*100;
-            $intAporteIcbf = round($intAporteIcbf/100)*100;
-            $intAporteInst = round($intAporteInst/100)*100;
-            $intAporteEsap = round($intAporteEsap/100)*100;
+            $intSaludEmpresa = ceil($intSaludEmpresa/100)*100;
+            $intPensionEmpresa = ceil($intPensionEmpresa/100)*100;
+            $intArl = ceil($intArl/100)*100;
+            $intAporteCcf = ceil($intAporteCcf/100)*100;
+            $intAporteSena = ceil($intAporteSena/100)*100;
+            $intAporteIcbf = ceil($intAporteIcbf/100)*100;
+            $intAporteInst = ceil($intAporteInst/100)*100;
+            $intAporteEsap = ceil($intAporteEsap/100)*100;
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
