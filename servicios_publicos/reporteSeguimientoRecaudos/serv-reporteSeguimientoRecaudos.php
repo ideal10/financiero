@@ -334,6 +334,13 @@
                         
                         $valorTotal = $valorTotal + $valorServicio;
                     }
+
+                    if ($valorSubTotal < $recaudo["valor_pago"]) {
+                        $valorServicio = $recaudo["valor_pago"] - $valorTotal;
+                        $sqlInsertPresu = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                        $datosInsert = [$consecutivo, 1, $valorServicio, $vigencia, $servicio['cuenta'], $servicio['fuente'], $servicio['productoservicio'], $servicio['seccion_presupuestal'], 'CSF', '1'];
+                        $this->insert($sqlInsertPresu, $datosInsert);
+                    }
                 }
 
                 $status = true;
@@ -359,6 +366,7 @@
                 $fechaComoEntero = strtotime($fecha);
                 $vigencia = date("Y", $fechaComoEntero);
                 $porcentajeDesc = $recaudo["descuento_interses"];
+                $numeroFactura = $recaudo['numero_factura'];
 
                 $sql_bloqueo = "SELECT count(*) as valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$recaudo[fecha_recuado]'  AND dom.valor_inicial =  '$_SESSION[cedulausu]'";
                 $request = $this->select($sql_bloqueo);
@@ -366,6 +374,20 @@
                 if ($request >= 1) {
                     $delete_cont = "DELETE FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
                     $this->delete($delete_cont);
+
+                    $delete_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
+                    $this->delete($delete_cab);
+
+                    $sqlCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
+                    $valuesCabecera = [
+                        $consecutivo, 
+                        $tipoComprobante, 
+                        "$fecha",
+                        "Pago completo de la factura $numeroFactura",
+                        "1"
+                    ];
+
+                    $this->insert($sqlCabecera, $valuesCabecera);
 
                     $facturas = $cargoFijo = $consumo = $subCargoFijo = $subConsumo = $contribucion = $acuerdoPago = $saldoInicial = $interesMoratorio = $desincentivo = [];
 

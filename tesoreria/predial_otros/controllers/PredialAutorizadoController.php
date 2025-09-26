@@ -25,7 +25,7 @@
                         $arrDet = json_decode($_POST['data'],true);
                         $arrVigencias = $arrDet['liquidacion']['vigencias'];
                         if(!empty($arrVigencias)){
-                            $id = searchConsec("factura_predials","id");
+                            $id = searchConsecVps("factura_predials","id");
                             $totalBomberil = 0;
                             $totalBomberilIntereses = 0;
                             $totalBomberilDescuentoIntereses = 0;

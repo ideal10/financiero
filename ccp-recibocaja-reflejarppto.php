@@ -634,7 +634,7 @@ date_default_timezone_set("America/Bogota");
                                         $vig=$row[1];
                                         $vlrdesc=$row[10];
 
-                                        $sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial = '$_POST[idrecaudo]' AND vigencia = '$vig'";
+                                        $sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado, cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial = '$_POST[idrecaudo]' AND vigencia = '$vig'";
                                         $respDesc = mysqli_query($linkbd, $sqlrDesc);
                                         $rowDesc = mysqli_fetch_row($respDesc);
                                         
@@ -656,7 +656,7 @@ date_default_timezone_set("America/Bogota");
                                                 {
                                                     case '20': case '21': //***  VALOR PREDIAL
                                                     {
-                                                        $valPredial = round($row[4] - $vlrdesc - $rowDesc[0],0);
+                                                        $valPredial = round($row[4] - $rowDesc[0],0);
                                                                                                               
                                                         if($valPredial > 0)
                                                         {
@@ -726,6 +726,18 @@ date_default_timezone_set("America/Bogota");
                                                         if($valAlumb > 0)
                                                         {			
                                                         	$sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valAlumb, '$_POST[vigencia]', 'P', '$codigoIngPredail', '$rowi[10]', '16', 'CSF', '1')";
+                                                            mysqli_query($linkbd, $sqlr);
+                                                        }
+                                                    }
+
+                                                    break; 
+                                                    case '35': //** Cobro Papeleria */
+                                                    {
+                                                        $valAlumb = $rowDesc[4];
+                                                    
+                                                        if($valAlumb > 0)
+                                                        {			
+                                                            $sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valAlumb, '$_POST[vigencia]', 'P', '$codigoIngPredail', '$rowi[10]', '16', 'CSF', '1')";
                                                             mysqli_query($linkbd, $sqlr);
                                                         }
                                                     }
@@ -825,6 +837,17 @@ date_default_timezone_set("America/Bogota");
                                                         if($valAlumb > 0)
                                                         {			
                                                         	$sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valAlumb, '$_POST[vigencia]', 'P', '$codigoIngPredail', '$rowi[10]', '16', 'CSF', '1')";
+                                                            mysqli_query($linkbd, $sqlr);
+                                                        }
+                                                    }
+                                                    break;
+                                                    case '35': //** Cobro papeleria */
+                                                    {
+                                                        $valAlumb = $rowDesc[4];
+                                                    
+                                                        if($valAlumb > 0)
+                                                        {			
+                                                            $sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valAlumb, '$_POST[vigencia]', 'P', '$codigoIngPredail', '$rowi[10]', '16', 'CSF', '1')";
                                                             mysqli_query($linkbd, $sqlr);
                                                         }
                                                     }

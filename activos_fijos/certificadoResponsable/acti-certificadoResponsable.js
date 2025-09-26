@@ -1,4 +1,5 @@
 const URL = 'activos_fijos/certificadoResponsable/acti-certificadoResponsable.php';
+const URLPDF = 'activos_fijos/certificadoResponsable/certificadoDeBienesPdf.php'
 import { filtroEnArrayDeObjetos } from './../../funciones.js';
 
 var app = new Vue({
@@ -93,6 +94,30 @@ var app = new Vue({
                     title: 'No ha seleccionado responsable',
                 })    
             }
+        },
+
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;       
+            
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action", "pdf");
+            addField("responsable", this.responsable);
+            addField("nomResponsable", this.nomResponsable);
+            addField("data_det", JSON.stringify(this.listadoActivos));
+            
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 });

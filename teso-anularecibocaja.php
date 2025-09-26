@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+    
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -263,7 +266,17 @@
 								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
 								$res=mysqli_query($linkbd,$sqlr);
 
-								$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
+                                $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+
+                                $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
+                                $stmt->bind_param('s', $codcat);
+                                if (! $stmt->execute()) {
+                                    echo($tenant_db->error);
+                                }
+                                $result = $stmt->get_result();
+                                $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
+
+								//$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
 
 								while($rf=mysqli_fetch_row($res))
 								{
@@ -272,8 +285,22 @@
 
 									// Anular Pago Financiero AMS
 									if ($predio_id != null) {
-										mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'");
-										mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]);
+                                        
+
+                                        $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
+                                        $stmt->bind_param('ii', $predio_id, $rf[1]);
+                                        if (! $stmt->execute()) {
+                                            echo($tenant_db->error);
+                                        }
+
+										/* mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'"); */
+                                        $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', false) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
+                                        $stmt->bind_param('ii', $row[4], $row[4]);
+                                        if (! $stmt->execute()) {
+                                            echo($tenant_db->error);
+                                        }
+
+										/* mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]); */
 									}
 								}
 							}

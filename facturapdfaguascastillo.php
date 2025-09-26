@@ -54,6 +54,7 @@
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
+	$fecha_limite2 = (string) $rowcorte[5];
 	$corteAnterior = $numcorte - 1;
 	if (is_array($facturas) == false) {
 		$facturas = [$facturas];
@@ -453,7 +454,7 @@
 				$alc_cb_vlrsub =  $tarifa_cb2 * ($subsidio_cb2 / 100);
 				$alc_cb_vlrcontr = $tarifa_cb2 * ($contribu_cb2 / 100);
 				$alc_cb_cant = $cantidad_cb2;
-				$alc_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
+				$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub + $alc_cb_vlrcontr;
 				$alc_cb_valor = $rowservicio2[3] - $rowservicio2[4] + $rowservicio2[5];
 				
 				//Consumo Complementario
@@ -560,24 +561,26 @@
 
 			$frecuencu_rec = 2;
 			$frecuencu_bar = 1;
-			$val_cft = 5195.27;
-			$val_cvna = 219802.16;
-			$val_trn = 0.05760;
+			$val_cft = 6206.31;
+			$val_cvna = 268976.88;
+			$val_trn = 0.04834;
 			$val_tra = 0;
 			$val_tfa = 0;
-			$val_cva = 211010.08;
+			$val_cva = 253952.88;
 			$val_tfn = 0;
 		}
 		//Codigo de barras
 		{
+			$f = explode("-",$fecha_limite2);
+			$total_factura2 = ceil ($total_factura / 100) * 100;
 			$cod00 = 415;//primer separador
-			$cod01 = '0000000000000';//codigo GS1 Asignado
+			$cod01 = '7709364584630';//codigo GS1 Asignado
 			$cod02 = str_pad($numfac,18,"0", STR_PAD_LEFT);//numero factura
-			$cod03 = str_pad($total_factura,10,"0", STR_PAD_LEFT);//valor total factura
-			$cod04 = $fechap[0].$fechap[1].$fechap[2];//fecha limite
+			$cod03 = str_pad($total_factura2,10,"0", STR_PAD_LEFT);//valor total factura
+			$cod04 = $f[0].$f[1].$f[2];//fecha limite
 			$codtotn = "($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";//codigo mostrar
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
-			
+
 			//estilo del codigo de barras
 			$style = array(
 			'position' => 'C',
@@ -590,7 +593,7 @@
 			'vpadding' => 'auto',
 			'fgcolor' => array(0,0,0),
 			'bgcolor' => false,
-			'text' => true,
+			'text' => false,
 			'font' => 'helvetica',
 			'fontsize' => 8,
 			'stretchtext' => 1);
@@ -891,7 +894,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco agrario cuenta corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,260,160, 18, 0.25, $style, 'N');
+			$pdf->write1DBarcode($codtot, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);

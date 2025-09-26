@@ -1,84 +1,111 @@
 <?php
+    require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/Mysql.php';
 
-	require_once '../../../comun.inc';
-    require '../../../funciones.inc';
-    require '../../../conversor.php';
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
     session_start();
-
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
 
     $out = array('error' => false);
 
-    $action = "show";
-
-    if(isset($_GET['action'])){
-        $action = $_GET['action'];
-    }
-
-    if ($action == 'datosIniciales') {
-          
-        $datos = [];
-
-        if ($_POST['fechaIni'] != "" && $_POST['fechaFin'] != "") {
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaIni"], $f);
-            $fechaIni = $f[3]."-".$f[2]."-".$f[1];
-
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaFin"], $f);
-            $fechaFin = $f[3]."-".$f[2]."-".$f[1];
-
-            $filtro01 = "AND fecha BETWEEN '$fechaIni' AND '$fechaFin' ";
-        }
-        if ($_POST['consecutivo'] != "") {
+    class buscarEntradaCompra extends Mysql {
+        public function searchData() {
+            $limitePagina = $_POST["limite_pagina"];
+            $paginaActual = $_POST["pagina_actual"];
+            $txtSearch = $_POST["txt_search"];
+            $fechaIni = $_POST["fecha_ini"];
+            $fechaFin = $_POST["fecha_fin"];
+            $searchCampo = $searchFecha = "";
             
-            $consecutivo = $_POST['consecutivo'];
-
-            $filtro02 = "AND consec = '$consecutivo' ";
-        }
-
-        $sql = "SELECT consec, date_format(fecha, '%d-%m-%Y'), nombre, bodega1, usuario, valortotal, estado FROM almginventario WHERE estado = 'S' AND tipomov = '2' AND tiporeg = '03' $filtro01 $filtro02";
-        $result = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($result)) {
-
-            $sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$row[4]'";
-            $rowUsuarios = mysqli_fetch_row(mysqli_query($linkbd, $sqlUsuarios));
-            
-            $sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = '$row[3]'";
-            $rowBodegas = mysqli_fetch_row(mysqli_query($linkbd, $sqlBodegas));
-
-            switch ($row[6]) {
-                case 'S':
-                    $estado = 'Activo';
-                break;
-
-                case 'N':
-                    $estado = 'Anulado';
-                break;
-
-                case 'R':
-                    $estado = 'Reversado';
-                break;
-                
-                default:
-                    $estado = '';
-                break;
+            $inicio = ($paginaActual - 1) * $limitePagina;
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
             }
 
-            $datosTemp = [];
+            if ($txtSearch != "") {
+                $searchCampo = " AND (consec LIKE '%$txtSearch%' OR nombre LIKE '%$txtSearch%')";
+            }
 
-            $datosTemp[] = $row[0];
-            $datosTemp[] = $row[1];
-            $datosTemp[] = $row[2];
-            $datosTemp[] = $rowBodegas[0];
-            $datosTemp[] = $rowUsuarios[0];
-            $datosTemp[] = $row[5];
-            $datosTemp[] = $estado;
-            array_push($datos, $datosTemp);
+            if ($fechaIni != "" && $fechaFin != "") {
+                $searchFecha = " AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+            }
+
+            $sql = "SELECT codigo AS id,
+            consec AS codigo, 
+            fecha,
+            nombre,
+            valortotal,
+            estado
+            FROM almginventario
+            WHERE tipomov = 2 AND tiporeg = 03
+            $searchCampo $searchFecha
+            ORDER BY consec DESC $limit";
+            $row = $this->select_all($sql);
+
+            $sql_total = "SELECT 
+            COUNT(*) AS total_row
+            FROM almginventario
+            WHERE tipomov = 2 AND tiporeg = 03
+            $searchCampo $searchFecha
+            ORDER BY consec DESC";
+            $row_total = $this->select($sql_total);
+            $totalRegistros = $row_total['total_row'];
+
+            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+
+            $arrResponse = array(
+                "data" => $row,
+                "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas,
+                "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
+            );
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
-        
-        $out['salidas'] = $datos;
+
+        public function anularEntradaCompra() {
+            $codigo = $_POST['codigo'];
+
+            $sqlOrdenActivacion = "SELECT COUNT(*) as total_row FROM acticrearact WHERE origen = 4 AND estado = 'S' AND documento = $codigo";
+            $rowOrdenActivacion = $this->select($sqlOrdenActivacion);
+            
+            if ($rowOrdenActivacion['total_row'] > 0) {
+                $arrResponse = array("status" => false, "msg" => "Este documento ya tiene ordenes de activación en el modulo de activos fijos");
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                return;
+            }
+
+            $sqlAnulaSalidaDevolutivos = "UPDATE alm_salida_activos_cab SET estado = ? WHERE consecutivo = $codigo";
+            $requestAnulaSalidaDevolutivos = $this->update($sqlAnulaSalidaDevolutivos, ["N"]);
+            $sqlAnulaKardex = "UPDATE almginventario SET estado = ? WHERE tipomov = 2 AND tiporeg = 03 AND consec = $codigo";
+            $requestKardex = $this->update($sqlAnulaKardex, ['N']);
+            $sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 62 AND numerotipo = $codigo";
+            $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
+
+            if ($requestKardex > 0 && $requestCont > 0 && $requestAnulaSalidaDevolutivos > 0) {
+                $arrResponse = array("status" => true);
+            } else {
+                $arrResponse = array("status" => false, "msg" => "Error en anular salida de devolutivos");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+
+        }
+    }
+
+    if($_POST){
+        $obj = new buscarEntradaCompra();
+        if($_POST['action'] == "searchData"){
+            $obj->searchData();
+        } else if ($_POST['action'] == 'anulaEntrada') {
+            $obj->anularEntradaCompra();
+        }
     }
 
     header("Content-type: application/json");
-    echo json_encode($out);
     die();

@@ -34,8 +34,22 @@
                     $intTipoPtto = $data['tipo_gasto'];
                     $intCodPaa = $data['cod_plan'];
                     $intCodSector = $data['cod_sector'];
-                    $intValor = formatNum($data['valor']);
-                    $arrDetalle = $data['detalle'];
+                    $sql_cab = "SELECT codigo, valor, forma_pago FROM ccp_registro_contrato WHERE id = $intId";
+                    $cab = $con->select($sql_cab);
+                    $intValor = formatNum($cab['valor']);
+                    $formaPago = $cab['forma_pago'];
+
+                    $cedula = $_SESSION["cedulausu"];
+                    $vigencia = getVigenciaUsuario($cedula);
+
+                    $sql_cuentas_fun = "SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $intIdSolicitud AND indicador = ''";
+                    $cuentasFun = $con->select_all($sql_cuentas_fun);
+
+                    $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $intIdSolicitud AND s.indicador != ''";
+                    $cuentasInv = $con->select_all($sql_cuentas_inv);
+
+                    $sql_items = "SELECT descripcion, unidad, valor_unitario AS valor, cantidad, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $cab[codigo]";
+                    $arrDetalle = $con->select_all($sql_items);
                     $arrDetalleSolicitud = $data['detalle_solicitud'];
                     $arrContratos=[1=>"OBRA",2=>"CONSULTORA DE SERVICIO",3=>"SUMINISTRO Y/O COMPRAVENTA",4=>"PRESTACIÓN DE SERVICIOS",""=>"OTRO"];
 
@@ -83,13 +97,13 @@
                     $pdf->AddPage();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,10,"LA $strNombreArea \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(190,10,"LA SECRETARIA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',8);
                     $pdf->MultiCell(20,5,"CONSECUTIVO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(15,5,$intId,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,5,$cab["codigo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"CONSECUTIVO CDP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,$intIdSolicitud,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"FECHA SOLICITUD:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -148,56 +162,26 @@
                         $pdf->MultiCell(47.5,5,$strFechaActo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
+                    $pdf->SetFont('helvetica','B',8);
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->MultiCell(190,5,"DATOS BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->SetFont('helvetica','',8);
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->ln();
                     $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(30,5,$strDocumentoTercero,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(30,5,"BENEFICIARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(100,5,$strNombreTercero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(160,10,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,12,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(160,12,$strObjeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->MultiCell(30,10,"OBSERVACIONES Y/O ANEXOS:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(160,10,$strAnexos,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-                    $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFont('Helvetica','',8);
-                    $pdf->SetFillColor(255,255,255);
-                    $pdf->ln();
-                    $pdf->MultiCell(30,5,"SECCION:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(33,5,"ADMINISTRACIÓN CENTRAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(30,5,"COMPONENTE SECCIÓN:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(33,5,$strDependencia,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(31,5,"DEPENDENCIA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(33,5,$strNombreArea,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->ln();
-                    $pdf->ln();
-                    foreach ($arrDetalleSolicitud as $d) {
-                        if ($d["codIndicador"] == "") {
-                            $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
-                        } else  if ($d["codIndicador"] != ""){
-                            $codIndicador = $d["codIndicador"];
-                            $sector = substr($codIndicador, 0, 2);
-                            $codPrograma = substr($codIndicador, 0, 4);
-                            $programa = substr($codIndicador, 2, 2);
-                            $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-                            $subPrograma = $con->select($sql_programa)['codigo_subprograma'];
-                            $producto = substr($codIndicador, 4, 3);
-                            $indicador = substr($codIndicador, 7, 2);
-                            $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
-                        }
-                        
-                        $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(90,5,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(40,5,formatNum($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                    }
+                    $pdf->MultiCell(30,16,"FORMA DE PAGO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(160,16,"$formaPago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,5,"ITEMS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                 
                     $pdf->MultiCell(78,10,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -217,6 +201,181 @@
                         $pdf->MultiCell(38,$height,formatNum($det['subtotal']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                     }
+
+                    $pdf->SetFont('helvetica','B',9);
+                    $pdf->SetFillColor(153,221,255);
+
+                    if (!empty($cuentasFun)) {
+                        $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
+                        $row_version_cuentas = $con->select($sql_version_cuentas);
+                        $versionCuentas = $row_version_cuentas["version"];
+                
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->MultiCell(190,5,"DESCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        
+                        $pdf->MultiCell(28,10,"Tipo presupuesto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(28,10,"Tipo gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(28,10,"División gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(28,10,"Subdivision gasto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(32,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(18,10,"CPC","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(28,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->SetFillColor(245,245,245);
+                        $pdf->SetFont('helvetica','',8);
+                        $fill = true;
+                
+                        function search_name_cuenta($version, $cuenta){
+                            $con = new Mysql();
+                            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+                            $row = $con->select($sql);
+                            return $row["nombre"];
+                        }
+                
+                        foreach ($cuentasFun as $fun) {
+                            $codTipoPresu = substr($fun["cuenta"], 0, 3);
+                            $nomTipoPresu = search_name_cuenta($versionCuentas, $codTipoPresu);
+                            $codTipoGasto = substr($fun["cuenta"], 0, 5);
+                            $nomTipoGasto = search_name_cuenta($versionCuentas, $codTipoGasto);
+                            $codDivisionGasto = substr($fun["cuenta"], 0, 8);
+                            $nameDivisionGasto = search_name_cuenta($versionCuentas, $codDivisionGasto);
+                            $codSubdivisionGasto = substr($fun["cuenta"], 0, 11);
+                            $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
+                            $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
+                            $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
+                            $row_fuentes = $con->select($sql_fuentes);
+                            $nomFuente = $row_fuentes["nombre"];
+                
+                            $pdf->SetFont('helvetica','',8);
+                            $pdf->SetFillColor(255,255,255);
+                            $pdf->MultiCell(28,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(28,18,"$codTipoGasto - $nomTipoGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(28,18,"$codDivisionGasto - $nameDivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(28,18,"$codSubdivisionGasto - $nameSubdivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(32,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(18,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(28,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->ln();
+                            $fill = !$fill;
+                
+                            $getY = $pdf->getY();
+                            if ($getY > 190) {
+                                $pdf->AddPage();
+                            }
+                        }
+                    }
+                    
+                    if (!empty($cuentasInv)) {
+                        $pdf->SetFont('helvetica','B',8);
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->MultiCell(190,5,"DESCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        
+                        $pdf->MultiCell(22,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,10,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,10,"Producto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,10,"Indicador","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(28,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        $pdf->SetFillColor(245,245,245);
+                        $pdf->SetFont('helvetica','',8);
+                        $fill = true;
+                
+                        foreach ($cuentasInv as $inv) {
+                            $codSector = $nombreSector = "";
+                            $codIndicador = $inv["codIndicador"];
+                            $bpin = $inv["bpin"];
+                            $codSector = substr($codIndicador, 0, 2);
+                            $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codSector'";
+                            $row_sector = $con->select($sql_sector);
+                            $nomSector = $row_sector["nombre"];
+                            $codPrograma = substr($codIndicador, 0, 4);
+                            $sql_programa = "SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                            $row_programa = $con->select($sql_programa);
+                            $nomPrograma = $row_programa["nombre"];
+                            $codSubPrograma = $codPrograma.$row_programa["codigo_subprograma"];
+                            $nomSubPrograma = $row_programa["nombre_subprograma"];
+                            $codProducto = substr($codIndicador, 0, 7);
+                            $sql_producto = "SELECT DISTINCT producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE '$codProducto'";
+                            $row_producto = $con->select($sql_producto);
+                            $nomProducto = $row_producto["nombre"];
+                            $sql_indicador = "SELECT indicador_producto AS nombre FROM ccpetproductos WHERE codigo_indicador LIKE '$codIndicador'";
+                            $row_indicador = $con->select($sql_indicador);
+                            $nomIndicador = $row_indicador["nombre"];
+                            $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
+                            $row_bpin = $con->select($sql_bpin);
+                            $nomBpin = $row_bpin["nombre"];
+                            
+                            $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
+                            $row_fuentes = $con->select($sql_fuentes);
+                            $nomFuente = $row_fuentes["nombre"];
+                            $pdf->SetFont('helvetica','',8);
+                            $pdf->SetFillColor(255,255,255);
+                            $pdf->MultiCell(22,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(24,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(24,18,"$codSubPrograma - $nomSubPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(24,18,"$codProducto - $nomProducto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(24,18,"$inv[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(28,18,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(24,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->SetFont('helvetica','',6);
+                            $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);           
+                            
+                            $pdf->ln();
+                            $fill = !$fill;
+                
+                            $getY = $pdf->getY();
+                            if ($getY > 190) {
+                                $pdf->AddPage();
+                            }
+                        }
+                    }
+                    $pdf->ln();
+                    $pdf->SetFont('helvetica','B',8);
+                    $pdf->SetFillColor(153,221,255);
+                    $pdf->MultiCell(190,6,"CUMPLIMIENTO DE LOS REQUISITOS ESTABLEDICOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFillColor(245,245,245);
+                    $pdf->MultiCell(190,6,"SE CERTIFICA QUE CUMPLE CON LOS REQUISITOS PRECONTRACTUALES Y CONTRACTUALES EXIGIDOS PARA ESTE REGISTRO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->SetFont('Helvetica','',8);
+                    // $pdf->SetFillColor(255,255,255);
+                    // $pdf->ln();
+                    // $pdf->MultiCell(30,5,"SECCION:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->MultiCell(33,5,"ADMINISTRACIÓN CENTRAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->MultiCell(30,5,"COMPONENTE SECCIÓN:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->MultiCell(33,5,$strDependencia,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->MultiCell(31,5,"DEPENDENCIA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->MultiCell(33,5,$strNombreArea,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    // $pdf->ln();
+                    // $pdf->ln();
+                    // foreach ($arrDetalleSolicitud as $d) {
+                    //     if ($d["codIndicador"] == "") {
+                    //         $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+                    //     } else  if ($d["codIndicador"] != ""){
+                    //         $codIndicador = $d["codIndicador"];
+                    //         $sector = substr($codIndicador, 0, 2);
+                    //         $codPrograma = substr($codIndicador, 0, 4);
+                    //         $programa = substr($codIndicador, 2, 2);
+                    //         $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                    //         $subPrograma = $con->select($sql_programa)['codigo_subprograma'];
+                    //         $producto = substr($codIndicador, 4, 3);
+                    //         $indicador = substr($codIndicador, 7, 2);
+                    //         $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
+                    //     }
+                        
+                    //     $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    //     $pdf->MultiCell(90,5,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    //     $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    //     $pdf->MultiCell(40,5,formatNum($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    //     $pdf->ln();
+                    // }
+                    // $pdf->ln();
+                   
                     //Campo para recibido y sello
 
                     $strFile = 'registro_contrato_'.$strContrato.'_'.$intId;
@@ -282,32 +441,28 @@
             $this->setX(30);
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(153,221,255);
-            $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
-            $this->setX(110);
-            $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
+            $this->setX(80);
+            $this->cell(70,4,'DATOS QUIEN CERTIFICA','LRTB',0,'C',1);
             $this->ln();
             $this->setX(30);
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4,"NOMBRE: ".NOMBRE,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->setX(110);
+            $this->setX(80);
             $this->cell(70,4,'NOMBRE:','LRTB',0,'L',1);
             $this->ln();
             $this->setX(30);
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->setX(110);
+            $this->setX(80);
             $this->cell(70,4,'CARGO: ','LRTB',0,'L',1);
             $this->ln();
-            $this->setX(110);
+            $this->setX(80);
             $this->cell(70,4,'FECHA RECEPCIÓN: ','LRTB',0,'L',1);
             $this->ln();
             $this->setX(30);
             $this->SetFont('helvetica','',6);
             $this->SetFillColor(255,255,255);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
-            $this->setX(110);
+            $this->setX(80);
             $this->cell(70,15,'Firma','LRTB',0,'C',1);
 
             $this->setY(280);

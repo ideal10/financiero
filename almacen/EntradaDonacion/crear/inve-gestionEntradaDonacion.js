@@ -63,6 +63,7 @@ var app = new Vue({
 				this.objDocumento = item;
 				this.arrRevProductos = this.objDocumento.articulos;
 				this.intTotalReversion = this.objDocumento.valortotal;
+				this.intRevConsecutivo = item.consec;
 			}else{
 				if(this.selectConcepto == ""){
 					Swal.fire("Error","Por favor, elija el concepto contable","error");

@@ -5,18 +5,23 @@ var app = new Vue({
         error: '',
         loading: false,
         
-        tipoActo: '',
+        tipoActo: '-1',
         consecutivo: '',
         descripcionActo: '',
-        tipoAcuerdo: 'I',
+        tipoAcuerdo: 'M',
         valorInicial: 0,
+        valorInicialFormat: 0,
         valorAdicion: 0,
+        valorAdicionFormat: 0,
         valorReduccion: 0,
+        valorReduccionFormat: 0,
         valorTraslados: 0,
+        valorTrasladosFormat: 0,
+        fecha: new Date().toISOString().split("T")[0],
     },
 
     mounted: function(){
-        this.cargarFecha();
+        //this.cargarFecha();
     },
 
     methods: 
@@ -29,13 +34,13 @@ var app = new Vue({
             return form_data;
         },
 
-        cargarFecha: function(){
+        /* cargarFecha: function(){
             
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
             document.getElementById('fecha').value = fechaV;
-        },
+        }, */
 
         limpiaNumero: function() {
 
@@ -48,9 +53,9 @@ var app = new Vue({
                 
                 const numero = parseInt(this.consecutivo);
                 const tipoActo = this.tipoActo;
-                const fecha = document.getElementById('fecha').value;
+                //const fecha = document.getElementById('fecha').value;
 
-                await axios.post('presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.php?action=validaConsecutivo&numero='+numero+'&acto='+tipoActo+'&fecha='+fecha)
+                await axios.post('presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.php?action=validaConsecutivo&numero='+numero+'&acto='+tipoActo+'&fecha='+this.fecha)
                 .then((response) => {
                     
                     if (response.data.validaCod == true) {
@@ -75,9 +80,9 @@ var app = new Vue({
 
         guardar: function() {
 
-            var fecha = document.getElementById('fecha').value;
+            //var fecha = document.getElementById('fecha').value;
 
-            if (fecha != "" && this.tipoActo && this.numero != "" && this.descripcionActo != "" && this.tipoAcuerdo != "") {
+            if (this.fecha != "" && this.tipoActo && this.numero != "" && this.descripcionActo != "" && this.tipoAcuerdo != "") {
                 if (this.tipoAcuerdo == "I") {
 
                     if (this.valorInicial >= 0) {
@@ -95,7 +100,7 @@ var app = new Vue({
                                     this.loading = true;
                                     var formData = new FormData();
         
-                                    formData.append("fecha", fecha);
+                                    formData.append("fecha", this.fecha);
                                     formData.append("tipoActo", this.tipoActo);
                                     formData.append("numero", this.consecutivo);
                                     formData.append("descripcionActo", this.descripcionActo);
@@ -155,7 +160,7 @@ var app = new Vue({
                                     this.loading = true;
                                     var formData = new FormData();
         
-                                    formData.append("fecha", fecha);
+                                    formData.append("fecha", this.fecha);
                                     formData.append("tipoActo", this.tipoActo);
                                     formData.append("numero", this.consecutivo);
                                     formData.append("descripcionActo", this.descripcionActo);
@@ -208,6 +213,28 @@ var app = new Vue({
         redireccionar: function()
         {
             location.reload();  
+        },
+
+        formatInputNumber(conFormato, sinFormato) {
+            this[conFormato] = this.formatNumber(this[conFormato]);
+            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        },
+        formatNumber(number) {
+            if (!number) return ""; // Si no hay entrada, retorna vacío
+    
+            // Elimina caracteres no válidos (excepto números y el punto decimal)
+            number = number.replace(/[^0-9.]/g, "");
+    
+            // Divide la parte entera y decimal
+            const [integerPart, decimalPart] = number.split(".");
+    
+            // Formatear la parte entera con separador de miles
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    
+            // Si hay parte decimal, la une; si no, devuelve solo la parte entera
+            return decimalPart !== undefined
+                ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
+                : formattedInteger;
         },
     }
 });

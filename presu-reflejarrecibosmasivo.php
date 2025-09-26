@@ -744,8 +744,17 @@
 												$codigoIng = '01';
 											}
 
-											$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
+                                            $count = mysqli_num_rows($res2);
+
+                                            if($count == 0){
+                                                $sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+                                                $res2 = mysqli_query($linkbd_v7, $sqlr2);
+                                            }
+
+											/* $sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+											$res2 = mysqli_query($linkbd_v7, $sqlr2); */
 
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi = mysqli_fetch_row($res2))
@@ -754,7 +763,11 @@
 												{
 													case '21': case '20': //***  VALOR PREDIAL
 													{
-														$valorcred=$row[4];
+														$valorcred=$row[4]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -784,7 +797,11 @@
 													}break;
 													case '24': case '25':
 													{
-														$valorcred=$row[8];
+														$valorcred=$row[8]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -797,7 +814,11 @@
 													}break;
 													case '26': case '27':
 													{
-														$valorcred=$row[6];
+														$valorcred=$row[6]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -810,11 +831,16 @@
 													}break;
 													case '28':
 													{
+
                                                         $sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
 														$valorcred=$row[5]-$rowcDescIntPredial[0];
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -828,7 +854,14 @@
                                                         $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
-														$valorcred=$row[7]-$rowcDescIntBomberil[0];
+
+
+														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
+
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -842,7 +875,11 @@
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
-														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
+														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -858,7 +895,11 @@
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
-															$siAlumbrado = $rowDesc['val_alumbrado'];
+															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
+
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
+                                                            }
 														}
 														if($siAlumbrado>0)
 														{
@@ -868,6 +909,27 @@
 
 														}
 													}break;
+                                                    case '35':
+                                                    {
+                                                        $cobroPapeleria = 0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
+
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
+                                                            }
+                                                        }
+                                                        if($cobroPapeleria>0)
+                                                        {
+                                                            $vi = round($cobroPapeleria,0);
+                                                            $sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+                                                            mysqli_query($linkbd_v7, $sqlr);
+
+                                                        }
+                                                    }break;
 												}
 											}
 										}
@@ -882,8 +944,15 @@
 												$codigoIng = '02';
 											}
 
-											$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+                                            $sqlr2="SELECT * FROM tesoingresos_predial_presupuesto WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
+                                            $count = mysqli_num_rows($res2);
+
+                                            if($count == 0){
+
+											    $sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
+											    $res2 = mysqli_query($linkbd_v7, $sqlr2);
+                                            }
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi = mysqli_fetch_row($res2))
 											{
@@ -892,7 +961,12 @@
 													//IMPUESTO PREDIAL
 													case '22': case '23':
 													{
-														$valorcred=$row[4];
+														$valorcred=$row[4]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
+
 														if($valorcred>0)
 														{
 															$vi=$valorcred;
@@ -909,7 +983,11 @@
 													//IMPUEST SOBRETASA AMBIENTAL
 													case '24': case '25': //***
 													{
-														$valorcred=$row[8];
+														$valorcred=$row[8]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -921,7 +999,11 @@
 													//IMPUESTO SOBRETASA BOMBERIL
 													case '26': case '27':
 													{
-														$valorcred=$row[6];
+														$valorcred=$row[6]*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -937,7 +1019,11 @@
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
-														$valorcred=$row[5]-$rowcDescIntPredial[0];
+														$valorcred=($row[5]-$rowcDescIntPredial[0])*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 
 														if($valorcred>0)
 														{
@@ -952,7 +1038,12 @@
                                                         $rescDescIntBomberil = mysqli_query($linkbd_v7, $sqlrDescIntBomberil);
                                                         $rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
 
-														$valorcred=$row[7]-$rowcDescIntBomberil[0];
+														$valorcred=($row[7]-$rowcDescIntBomberil[0])*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
+
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -967,7 +1058,11 @@
                                                         $rescDescIntAmbiental = mysqli_query($linkbd_v7, $sqlrDescIntAmbiental);
                                                         $rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
 
-														$valorcred=$row[9]-$rowcDescIntAmbiental[0];
+														$valorcred=($row[9]-$rowcDescIntAmbiental[0])*$rowi[5]/100;
+
+                                                        if($rowi[11] != '' && $rowi[11] != null){
+                                                            $seccion_presupuestal = $rowi[11];
+                                                        }
 														if($valorcred>0)
 														{
 															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
@@ -982,7 +1077,11 @@
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
-															$siAlumbrado = $rowDesc['val_alumbrado'];
+															$siAlumbrado = $rowDesc['val_alumbrado']*$rowi[5]/100;
+
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
+                                                            }
 														}
 														if($siAlumbrado>0)
 														{
@@ -994,6 +1093,29 @@
 															}
 														}
 													}break;
+                                                    case '35':
+                                                    {
+                                                        $cobroPapeleria=0;
+                                                        $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia=$vig ORDER BY vigencia ASC";
+                                                        $resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
+                                                        while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                        {
+                                                            $cobroPapeleria = $rowDesc['cobro_papeleria']*$rowi[5]/100;
+
+                                                            if($rowi[11] != '' && $rowi[11] != null){
+                                                                $seccion_presupuestal = $rowi[11];
+                                                            }
+                                                        }
+                                                        if($cobroPapeleria>0)
+                                                        {
+                                                            $vi=round($cobroPapeleria,0);
+                                                            if($vi>0)
+                                                            {
+                                                                $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+                                                                mysqli_query($linkbd_v7, $sqlr);
+                                                            }
+                                                        }
+                                                    }break;
 												}
 											}
 										}
@@ -1461,6 +1583,8 @@
 												$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 												$rowSec = mysqli_fetch_row($respSec);
 
+                                                $rowSec[0] = $rowi[11] != '' && $rowi[11] != null ? $rowi[11] : $rowSec[0];
+
 												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$consec,$vi,'$vigusu','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
 												mysqli_query($linkbd_v7, $sqlr);
 												$sqlr="";
@@ -1472,6 +1596,8 @@
 												$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
 												$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 												$rowSec = mysqli_fetch_row($respSec);
+
+                                                $rowSec[0] = $rowi[11] != '' && $rowi[11] != null ? $rowi[11] : $rowSec[0];
 
 												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$consec,$vi,'$vigusu','N','".$_POST['dcoding'][$x]."', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
 												mysqli_query($linkbd_v7, $sqlr);

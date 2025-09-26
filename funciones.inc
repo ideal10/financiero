@@ -2,7 +2,99 @@
 	$host= $_SERVER["HTTP_HOST"];
 	$url= $_SERVER["REQUEST_URI"];
 	$url2 =$_SERVER["PHP_SELF"];
+
 //****** BLOQUEOS USUARIO Y PERIODOS
+	function getNotificacionEmbargo($strDocumento){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sql = "SELECT * FROM teso_notificacion_embargo WHERE cedula = '$strDocumento' ORDER BY id DESC";
+		$request = mysqli_query($linkbd,$sql)->fetch_assoc();
+		return $request;
+	}
+    function validarComision($strDocumento){
+        $flag = false;
+        $linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+
+        //Obligaciones
+        $sql = "SELECT ord.id_orden as obligacion,
+        date_format(ord.fecha,'%d/%m/%Y') as fecha,ord.tercero,
+        ord.conceptorden as concepto,
+        ord.valorpagar as valor_obligacion
+        FROM tesoordenpago ord
+        INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
+        WHERE co.comision = 'S' AND ord.tercero = '$strDocumento' AND ord.tipo_mov = '201' AND ord.estado != 'R'";
+        $arrObligaciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+        if(!empty($arrObligaciones)){
+
+            //Legalizaciones
+            $sql = "SELECT
+            l.id,
+            l.consecutivo,
+            date_format(l.fecha,'%d/%m/%Y') as fecha,
+            l.cod_obligacion as obligacion,
+            l.valor_obligacion,
+            l.valor_legalizacion,
+            l.detalle,
+            l.estado,
+            orden.tercero,
+            orden.conceptorden as concepto
+            FROM teso_legalizacion AS l
+            INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
+            WHERE l.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
+            $arrLegalizacion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+            //Devoluciones
+            $sql = "SELECT
+            devolucion.id as consecutivo,
+            devolucion.fecha,
+            date_format(devolucion.fecha,'%d/%m/%Y') as fecha,
+            devolucion.cod_obligacion as obligacion,
+            orden.tercero,
+            orden.conceptorden as concepto,
+            devolucion.valor_obligacion,
+            devolucion.valor_devolucion,
+            devolucion.detalle
+            FROM teso_devolucion_comision AS devolucion
+            INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
+            INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
+            WHERE devolucion.id != 0  AND devolucion.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
+            $arrDevolucion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+            $arrNewData = [];
+            foreach ($arrObligaciones as $data) {
+                $arrLega = array_values(array_filter($arrLegalizacion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrDevo = array_values(array_filter($arrDevolucion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrDet = [];
+                $totalValor = 0;
+                $totalPorcentaje = 0;
+                foreach ($arrLega as $det) {
+                    $totalValor+=$det['valor_legalizacion'];
+                    $det['tipo'] = "Legalización";
+                    $det['valor'] = $det['valor_legalizacion'];
+                    $det['porcentaje'] =  intval(($det['valor_legalizacion']/$data['valor_obligacion'])*100);
+                    array_push($arrDet,$det);
+                }
+                foreach ($arrDevo as $det) {
+                    $totalValor+=$det['valor_devolucion'];
+                    $det['tipo'] = "Devolución";
+                    $det['valor'] = $det['valor_devolucion'];
+                    $det['porcentaje'] =  intval(($det['valor_devolucion']/$data['valor_obligacion'])*100);
+                    array_push($arrDet,$det);
+                }
+                $totalPorcentaje = intval(($totalValor/$data['valor_obligacion'])*100);
+                $data['total_porcentaje'] = $totalPorcentaje;
+                $data['total_valor'] = $totalValor;
+                $data['detalle'] = $arrDet;
+                array_push($arrNewData,$data);
+            }
+            $arrNewData = array_filter($arrNewData,function($e){return $e['total_porcentaje'] < 100;});
+            $flag = empty($arrNewData) ? false : true;
+        }
+        return $flag;
+    }
 	function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -1691,11 +1783,11 @@
 		$nombre = $valor2;
 		return $nombre;
 	}
-	function buscacuentaccpetgastos($cuenta,$maxVersion){
+	function buscacuentaccpetgastos($cuenta,$maxVersion = '%'){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version='$maxVersion'";
+		$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version like '$maxVersion'";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){
 			$valor2 = $r[0];
@@ -3209,6 +3301,73 @@
 						</button>
 						<div class="dropdown-content d-none">
 							<ul>'.$_SESSION['linksethu'][4].'</ul>
+						</div>
+					</div>
+				';
+			}break;
+            case "trans":{
+                $htmlNav.= '
+					<div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Recursos</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][1].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Registro automotor</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][2].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Transporte público</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][3].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Trámites</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][4].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Infracciones</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][5].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Herramientas</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][6].'</ul>
+						</div>
+					</div>
+                    <div class="dropdown-container">
+						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+							<span class="group-hover:text-white">Reportes</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+						</button>
+						<div class="dropdown-content d-none">
+							<ul>'.$_SESSION['linksettrans'][7].'</ul>
 						</div>
 					</div>
 				';
@@ -4732,17 +4891,35 @@
 	function array_zero($valor) {
 		if($valor!=0){return $valor;}
 	}
-	function buscadatofuncionario($tercero,$item){
+	
+	function buscadatofuncionario($tercero, $item) {
 		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
-		$sqlr="
-		SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
+		$linkbd->set_charset("utf8");
+		
+		$tercero = mysqli_real_escape_string($linkbd, $tercero);
+		$item = mysqli_real_escape_string($linkbd, $item);
+		
+		$sqlr = "SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 		FROM hum_funcionarios T1
-		WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
+		INNER JOIN hum_funcionarios T2 ON 
+			T2.codfun = T1.codfun AND 
+			T2.descripcion LIKE '%$tercero%' AND 
+			T2.estado = 'S' AND 
+			T2.item = 'DOCTERCERO'
+		WHERE 
+			T1.item = '$item' AND 
+			T1.estado = 'S'
 		GROUP BY T1.codfun
-		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)
+		LIMIT 1";
+		$res = mysqli_query($linkbd, $sqlr);
+
+		$valor = '';
+		if ($res && mysqli_num_rows($res) > 0) {
+			$r = mysqli_fetch_row($res);
+			$valor = $r[0] ?? '';
+		}
+		
 		return $valor;
 	}
 	function buscasectoremp($empresa,$tipo){

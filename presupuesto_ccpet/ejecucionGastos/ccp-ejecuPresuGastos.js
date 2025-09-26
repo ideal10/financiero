@@ -156,6 +156,11 @@ var app = new Vue({
             this.accountsMayor = this.cuentasFun.filter(element => element[2] == 'A');
         },
 
+        auxiliarMayorBienesOServicios(){
+            this.accountsAux = this.results.filter(element => element[2] == 'C');
+            this.accountsMayor = this.results.filter(element => element[2] == 'A');
+        },
+
         filtrarRubrosConCpc(){
             this.cambiaCriteriosBusqueda();
             this.results = [];
@@ -170,7 +175,7 @@ var app = new Vue({
         traeDatosFormulario: async function() {
 
             await this.fuentesOpciones();
-            await this.datosIniciales();
+            //await this.datosIniciales();
             
             let fechaIni = document.getElementById('fechaIni').value;
             let fechaFin = document.getElementById('fechaFin').value;
@@ -180,7 +185,7 @@ var app = new Vue({
                 this.loading = true;
 
                 let formData1 = new FormData();
-
+                
                 for(let i=0; i <= this.results.length-1; i++){
                     const val = this.results[i].length-1;
                     

@@ -6,8 +6,10 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
     class RubroModel extends Mysql{
+        private $intVigencia;
         function __construct(){
             parent::__construct();
+            $this->intVigencia = date_create()->format('Y');
         }
 
         public function selectBpim(){
@@ -35,8 +37,50 @@
             INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
             INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S' ORDER BY cpp.id DESC";
+            WHERE cp.estado = 'S' AND cp.vigencia =$this->intVigencia ORDER BY cpp.id DESC";
             $request = $this->select_all($sql);
+            // Proyectos inversion con traslados
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $element = $request[$i];
+                $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_traslados WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $this->intVigencia";
+                $arrTraslado = $this->select_all($sql);
+                foreach ($arrTraslado as $det) {
+                    if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
+                        $arrExiste = array_filter($request,function($e) use($det){
+                            return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
+                        });
+                        if(empty($arrExiste)){
+                            $arrNuevoRubro = $element;
+                            $arrNuevoRubro['fuente'] = $det['fuente'];
+                            $arrNuevoRubro['vigencia'] = $det['codigo_vigenciag'];
+                            $arrNuevoRubro['pago'] = $det['medio_pago'];
+                            array_push($request,$arrNuevoRubro);
+                        }
+                    }
+                }
+            }
+            // Proyectos inversion con adición
+            $total = count($request);
+            for ($i=0; $i < $total ; $i++) {
+                $element = $request[$i];
+                $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_adiciones WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $this->intVigencia";
+                $arrTraslado = $this->select_all($sql);
+                foreach ($arrTraslado as $det) {
+                    if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
+                        $arrExiste = array_filter($request,function($e) use($det){
+                            return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
+                        });
+                        if(empty($arrExiste)){
+                            $arrNuevoRubro = $element;
+                            $arrNuevoRubro['fuente'] = $det['fuente'];
+                            $arrNuevoRubro['vigencia'] = $det['codigo_vigenciag'];
+                            $arrNuevoRubro['pago'] = $det['medio_pago'];
+                            array_push($request,$arrNuevoRubro);
+                        }
+                    }
+                }
+            }
             return $request;
         }
         public function selectSectores(){

@@ -54,13 +54,15 @@
 							<li class='mgbt3' onClick="location.href='hum-nomina-novedades-buscar'">Preliquidación de nómina</li>
 							<li class='mgbt3' onClick="location.href='hum-nomina-retenciones-buscar.php'">Aplicar retenciones</li>
 							<li class='mgbt3' onClick="location.href='hum-nomina-liquidar-buscar'">Crear liquidación</li>
-							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar liquidación</li>
+							<li class='mgbt3' onClick="location.href='ccpet-solicitud-nomina-cdp-crear'">Solicitud de CDP de nómina</li>
+							<li class='mgbt3' onClick="location.href='hum-nomina-aprobar-buscar.php'">Aprobar liquidación</li>
 						</ol>
 					</td>
                     <td class='saludo1'>
 						<ol id="lista2">
                             <li class='mgbt3' onClick="location.href='hum-ams-raw_planillas'">Carga de planilla</li>
                             <li class='mgbt3' onClick="location.href='hum-nomina-validar'">Validar liquidación</li>
+							<li class='mgbt3' onClick="location.href='gestion-humana/procesos/nomina/retroactivos'">Generar Retroactivos de nominas</li>
 						</ol>
 					</td>
 				</tr>

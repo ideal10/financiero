@@ -404,10 +404,8 @@
 		return($nombre);
 	}
 
-	class cuentascontablesccpet
-	{
-		public static function cuentadebito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension)
-		{
+	class cuentascontablesccpet{
+		public static function cuentadebito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension){
 			$linkbd=conectar_v7();
 			$tipmov=$tipopresupuesto=$digcuenta='';
 			$sqlrfun="
@@ -512,8 +510,7 @@
 			if($row2[0]!=''){return $row2[0];}
 			else {return 'Sin Cuenta';}
 		}
-		public static function cuentacredito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension)
-		{
+		public static function cuentacredito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension){
 			$linkbd=conectar_v7();
 			$tipmov=$tipopresupuesto='';
 			$sqlrfun="
@@ -580,8 +577,7 @@
 			if($row2[0]!=''){return $row2[0];}
 			else {return 'Sin Cuenta';}
 		}
-		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom)
-		{
+		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun); 
@@ -592,10 +588,8 @@
 			}*/
 			if($mpension !='N/A'){$nomsector = 'privado';}
 			else {$nomsector = 'N/A';}
-			if($modo == 0)
-			{
-				switch ($tipopagovin[$modo])
-				{
+			if($modo == 0){
+				switch ($tipopagovin[$modo]){
 					case 'F':	$sql1 = "SELECT funcionamiento FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'FT':	$sql1 = "SELECT funtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'IN':	$sql1 = "SELECT inversion FROM ccpethumvariables WHERE codigo = '$tipo'";
@@ -605,11 +599,8 @@
 					case 'CP':	$sql1 = "SELECT gastoscomerc FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'CT':	$sql1 = "SELECT gastoscomerctemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 				}
-			}
-			else
-			{
-				switch ($tipopagovin[$modo])
-				{
+			} else {
+				switch ($tipopagovin[$modo]){
 					case 'F':	$sql1 = "SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'FT':	$sql1 = "SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'IN':	$sql1 = "SELECT inversion FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";
@@ -622,32 +613,32 @@
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
-			if($numprogramatico != '')
-			{
+			if($numprogramatico != ''){
 				$sqltt="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '$numprogramatico'";
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
 				$consl = "AND cuenta LIKE '$rowtt[0]%'";
+			} else {
+				$consl = "";
 			}
-			else {$consl = "";}
 			
 			$sql2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl)";
 			$res2 = mysqli_query($linkbd,$sql2);
 			$row2 = mysqli_fetch_row($res2);
-			if($row2[0]!=''){return $row2[0];}
-			else {return 'Sin Cuenta';}
+			if($row2[0]!=''){
+				return $row2[0];
+			} else {
+				return 'Sin Cuenta';
+			}
 		}
-		public static function cuentacredito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom)
-		{
+		public static function cuentacredito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom){
 			$linkbd = conectar_v7();
 			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
-			$nunproyecto = itemfuncionarios($codfun,'31');
+			//$nunproyecto = itemfuncionarios($codfun,'31');
 			if($mpension !='N/A'){$nomsector = 'privado';}
 			else {$nomsector = 'N/A';}
-			if($modo == 0)
-			{
-				switch ($tipopagovin[$modo])
-				{
+			if($modo == 0){
+				switch ($tipopagovin[$modo]){
 					case 'F':	$sql1 = "SELECT funcionamiento FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'FT':	$sql1 = "SELECT funtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'IN':	$sql1 = "SELECT inversion FROM ccpethumvariables WHERE codigo = '$tipo'";break;
@@ -655,11 +646,8 @@
 					case 'CP':	$sql1 = "SELECT gastoscomerc FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'CT':	$sql1 = "SELECT gastoscomerctemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 				}
-			}
-			else
-			{
-				switch ($tipopagovin[$modo])
-				{
+			} else {
+				switch ($tipopagovin[$modo]) {
 					case 'F':	$sql1 = "SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'FT':	$sql1 = "SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'IN':	$sql1 = "SELECT inversion FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
@@ -670,11 +658,14 @@
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
-			$sql2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc')";
+			$sql2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc')";
 			$res2 = mysqli_query($linkbd,$sql2);
 			$row2 = mysqli_fetch_row($res2);
-			if($row2[0]!=''){return $row2[0];}
-			else {return 'Sin Cuenta';}
+			if($row2[0]!=''){
+				return $row2[0];
+			} else {
+				return 'Sin Cuenta';
+			}
 		}
 		public static function cuentadebito_egreso($cuentap,$cc,$fecha,$concepto)
 		{
@@ -970,18 +961,32 @@
 	function buscartipovinculacion($nomina, $concepto, $cod_fun)
 	{
 		$linkbd = conectar_v7();
-		$sql = "
+		/* $sql = "
 		SELECT T1.tippresu1, T1.tippresu2 
 		FROM hum_novedadespagos AS T1 
 		INNER JOIN hum_novedadespagos_cab AS T2
 		ON T1.codigo = T2.id
 		INNER JOIN hum_prenomina AS T3
 		ON T2.prenomina = T3.codigo
-		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'";
+		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'"; */
+
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE (valor = '30') AND estado = 'S' AND codfun = '$cod_fun'";
 		$res = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
-		$tipos[0] = $row[0];
-		$tipos[1] = $row[1];
+		switch ($row[0]){
+			case 'F':	$tipos[0] = $row[0];break;
+			case 'I':	$tipos[0] = 'IN';break;
+			default:	$tipos[0] = 'CP';
+		}
+
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE (valor = '41') AND estado = 'S' AND codfun = '$cod_fun'";
+		$res = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		switch ($row[0]){
+			case 'F':	$tipos[1] = $row[0];break;
+			case 'I':	$tipos[1] = 'IN';break;
+			default:	$tipos[1] = 'CP';
+		}
 		return $tipos;
 	}
 	function cambiocodigosnomina($codentrada)

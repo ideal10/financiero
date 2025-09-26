@@ -5,10 +5,8 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
-	class MYPDF extends TCPDF
-	{
-		public function Header()
-		{
+	class MYPDF extends TCPDF{
+		public function Header(){
             if ($_POST['estado']=='REVERSADO'){
                 $this->Image('imagenes/reversado02.png',200,10,50,15);
             }
@@ -38,8 +36,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$mov='';
-			if(isset($_POST['movimiento']))
-			{
+			if(isset($_POST['movimiento'])){
 				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){$mov="DOCUMENTO DE REVERSION";}
 			}
 
@@ -60,28 +57,38 @@
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
 			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
-			}
-		public function Footer()
-		{
+		}
+		public function Footer(){
 			$linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
-			{
+			while($row=mysqli_fetch_row($resp)){
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
 				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
 				$coemail=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[2]));
 			}
-			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
-			else {$vardirec="";}
-			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
-			else{$vartelef="";}
-			if($dirweb!=''){$varemail="Email: $dirweb, ";}
-			else {$varemail="";}
-			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
-			else{$varpagiw="";}
+			if($direcc!=''){
+				$vardirec="Dirección: $direcc, ";
+			}else {
+				$vardirec="";
+			}
+			if($telefonos!=''){
+				$vartelef="Telefonos: $telefonos";
+			}else{
+				$vartelef="";
+			}
+			if($dirweb!=''){
+				$varemail="Email: $dirweb, ";
+			}else {
+				$varemail="";
+			}
+			if($coemail!=''){
+				$varpagiw="Pagina Web: $coemail";
+			}else{
+				$varpagiw="";
+			}
 			$resp=mysqli_query($linkbd, $sqlr);
 			$user = $_SESSION['nickusu'];
 			$fecha = date("Y-m-d H:i:s");
@@ -101,9 +108,6 @@
 			$this->Cell(30, 8, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(102, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 8, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-
-
-
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
@@ -127,31 +131,28 @@
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 
-
 	$pdf->SetFillColor(245,245,245);
 	$pdf->cell(0.2);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'Beneficiario: ','LT',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$ntercero = $_POST['ntercero'];
 	$pdf->cell(90,4,''.substr(ucwords($ntercero),0,100),'T',0,'L',1);
 
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'C.C o NIT: ','T',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(40,4,''.$_POST['tercero'],'T',0,'L',1);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'Cta Beneficiario:','T',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	if(mb_strlen ($_POST['tercerocta']) < 50){
-		$pdf->SetFont('helvetica','',7);
+		$pdf->SetFont('helvetica','',8);
 	}else{
 		$pdf->SetFont('helvetica','',5);
 	}
 	$pdf->cell(78,4,$_POST['tercerocta'],'TR',1,'L',1);
-	$pdf->SetFont('helvetica','B',7);
-
-
+	$pdf->SetFont('helvetica','B',8);
 
 	$pdf->cell(0.2);
 
@@ -164,58 +165,57 @@
 
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
 
-
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'No CxP::','L',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(90,4,''.$_POST['orden'],0,0,'L',1);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'Forma Pago:',0,0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(141,4,''.strtoupper($_POST['tipop']),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Banco: ','L',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(90,4,''.substr(strtoupper($_POST['nbanco']),0,80),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'N Cta.:',0,0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(141,4,''.$_POST['tcta'].' '.$_POST['cb'],'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Cheque/Tranf.:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(254,4,''.$_POST['ntransfe'].$_POST['ncheque'],'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(90,4,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(48,4,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(16,4,'Iva: ',0,0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(77,4,'$'.number_format($_POST['iva'],2),'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',7);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Son: ','LB',0,'L',1);
-	$pdf->SetFont('helvetica','',7);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->cell(254,4,''.strtoupper($_POST['letras']),'BR',0,'L',1);
 
 
@@ -328,19 +328,16 @@
 
 	$pdf->ln(14);
 	$tamFirmas = count($_POST['ppto']);
-	for($x=0;$x<$tamFirmas;$x++)
-	{
-		$pdf->setFont('times','B',7);
+	for($x=0;$x<$tamFirmas;$x++){
+		$pdf->setFont('times','B',8);
 		if (($x%2)==0) {
 			$v = $pdf->gety();
-			if($v>=180)
-			{
+			if($v>=180){
 				$pdf->AddPage();
 				$pdf->ln(14);
 				$v=$pdf->gety();
 			}
-			if(isset($_POST['ppto'][$x+1]))
-			{
+			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
@@ -349,14 +346,10 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				if($tamFirmas > 2)
-				{
+				if($tamFirmas > 2){
 					$pdf->ln(10);
 				}
-
-			}
-			else
-			{
+			}else{
 				$v = $v + 5;
 				$pdf->ln(5);
 
@@ -366,8 +359,6 @@
 			}
 			$v3 = $pdf->gety();
 		}
-		/* $pdf->SetY($v3);
-		$pdf->SetFont('helvetica','',7); */
 	}
 
 	$pdf->Output();

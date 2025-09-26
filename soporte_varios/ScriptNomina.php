@@ -1,6 +1,9 @@
 <?php
     require_once '../Librerias/core/Helpers.php';
     require_once '../Librerias/core/Mysql.php';
+    /*ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ALL);*/
 
     class ScriptNomina extends Mysql{
         private $intConsecutivo;
@@ -33,6 +36,10 @@
         private $intRiesgo;
         private $floatSalud;
         private $floatPension;
+        private $strPttoPara;
+        private $strFuente;
+        private $strIndicador;
+        private $intBpin;
         function __construct(){
             parent::__construct();
         }
@@ -89,7 +96,8 @@
             }
             return $return;
         }
-        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro){
+        public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,int $intUnidad,int $intSeccion,string $strCentro,
+        string $strPttoPara, string $intBpin,string $strIndicador,string $strFuente){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
@@ -97,16 +105,26 @@
             $this->intUnidad = $intUnidad;
             $this->intSeccion = $intSeccion;
             $this->strCentro = $strCentro;
-            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id) VALUES(?,?,?,?,?,?,?)";
-            $request = $this->insert($sql,[
+            $this->strPttoPara = $strPttoPara;
+            $this->strIndicador = $strIndicador;
+            $this->strFuente = $strFuente;
+            $this->intBpin = $intBpin;
+            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $arrData = [
                 $this->intConsecutivo,
                 $this->strVinculacion,
                 $this->strPttoSalarios,
                 $this->strPttoPagos,
                 $this->intUnidad,
                 $this->intSeccion,
-                $this->strCentro
-            ]);
+                $this->strCentro,
+                $this->strPttoPara,
+                $this->strFuente,
+                $this->intBpin,
+                $this->strIndicador
+            ];
+            $request = $this->insert($sql,$arrData);
             return $request;
         }
         public function insertSeguridad(int $intConsecutivo,string $strTerceroEps,string $strTerceroArl,string $strTerceroAfp,string $strTerceroFondo,string $strFechaEps,string $strFechaArl,string $strFechaAfp,
@@ -290,6 +308,7 @@
             foreach ($request as $data) {
                 $fecha = $data['fecha'];
                 $idFuncionario = $data['codfun'];
+
                 $tipoContrato = 1;
                 $idCargo = $this->selectTempCampoFuncionario("IDCARGO",$idFuncionario);
                 $arrCargo = array_values(array_filter($arrCargos,function($e)use($idCargo){return $idCargo == $e['codigo'];}));
@@ -300,69 +319,90 @@
                     $cargoRequisitos = $arrCargo[0]['requisitos'];
                 }
                 $tercero = $this->selectTempCampoFuncionario("DOCTERCERO",$idFuncionario);
-                $cuenta = $this->selectTempCampoFuncionario("NUMCUENTA",$idFuncionario);
-                $banco = $this->selectTempCampoFuncionario("NOMCUENTA",$idFuncionario);
-                $eps = strval($this->selectTempCampoFuncionario("NUMEPS",$idFuncionario));
-                $arl = strval($this->selectTempCampoFuncionario("NUMARL",$idFuncionario));
-                $afp = strval($this->selectTempCampoFuncionario("NUMAFP",$idFuncionario));
-                $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
-                $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
-                $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
-                $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
-                if(!empty($arrPeriodo)){
-                    $periodo = $arrPeriodo[0]['codigo'];
+                $sql = "SELECT T1.codfun,
+					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->') as dato
+					FROM hum_funcionarios T1
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado='S' $crit1 $crit2
+					GROUP BY T1.codfun
+					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC";
+                $funcionarios = $this->select_all($sql);
+                $flag = true;
+                foreach ($funcionarios as $fun) {
+                    $datoFun = explode('<->',$fun['dato']);
+                    if($datoFun[5] == "N" && $datoFun[2] == $tercero){
+                        $flag = false;
+                        break;
+                    }
                 }
-                $tipoCesantias = $this->selectTempCampoFuncionario("TPCESANTIAS",$idFuncionario);
-                $nivelArl = $this->selectTempCampoFuncionario("NIVELARL",$idFuncionario);
-                $unidadEjecutora = intval($this->selectTempCampoFuncionario("UNIEJECUTORA",$idFuncionario));
-                $pttoSalario = strval($this->selectTempCampoFuncionario("TPRESUPUESTO",$idFuncionario));
-                $saludFuncionario = floatval($this->selectTempCampoFuncionario("PORSF",$idFuncionario));
-                $pensionFuncionario = floatval($this->selectTempCampoFuncionario("PORPF",$idFuncionario));
-                $seccionPresupuestal = intval($this->selectTempCampoFuncionario("SECCIONPRESUP",$idFuncionario));
-                $pttoOtros = strval($this->selectTempCampoFuncionario("TPRESUPUESTOOTROS",$idFuncionario));
-                $vinculacion = strval($this->selectTempCampoFuncionario("TVINCULACION",$idFuncionario));
-                $jornada = '{"jornada":"1","horario":{"inicio":"08:00","final":"17:30","inicio_sabado":"08:00","final_sabado":"13:00","inicio_domingo":"","final_domingo":""}}';
-                $contrato = '{"obligaciones":[{"type":1,"value":"Pagar en la forma pactada el monto equivalente a la remuneración."},{"type":1,"value":"Realizar la afiliación y correspondiente aporte a parafiscales."},{"type":1,"value":"Dotar al TRABAJADOR de los elementos de trabajo necesarios para el correcto desempeño de la gestión contratada."},{"type":1,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 57 del Código Sustantivo del Trabajo."},{"type":2,"value":"Cumplir a cabalidad con el objeto del contrato, en la forma convenida."},{"type":2,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 58 del Código Sustantivo del Trabajo."}],"clausulas":[{"clausula":"Terminación unilateral del contrato. El presente contrato se podrá terminar unilateralmente y sin indemnización alguna, por cualquiera de las partes, siempre y cuando se configure algunas de las situaciones previstas en el artículo 62 del Código Sustantivo del Trabajo o haya incumplimiento grave de alguna cláusula prevista en el contrato de trabajo. Se considera incumplimiento grave el desconocimiento de las obligaciones o prohibiciones previstas en el contrato","paragrafo":""},{"clausula":"Este contrato ha sido redactado estrictamente de acuerdo con la ley y la jurisprudencia y será interpretado de buena fe y en consonancia con el Código Sustantivo del Trabajo  cuyo objeto, definido en su artículo 1º, es lograr la justicia en las relaciones entre empleadores y trabajadores dentro de un espíritu de coordinación económica y equilibrio social.","paragrafo":""},{"clausula":"El presente contrato reemplaza en su integridad y deja sin efecto alguno cualquiera otro contrato verbal o escrito celebrado por las partes con anterioridad. Las modificaciones que se acuerden al presente contrato se anotarán a continuación de su texto.","paragrafo":""}]}';
-                $requestContrato = $this->insertContrato($tercero,$tipoContrato,$periodo,$fecha,"0000-00-00 00:00:00",$banco,$cuenta,$cargo,$jornada,$contrato,0,$cargoRequisitos);
+                if($flag){
+                    $cuenta = $this->selectTempCampoFuncionario("NUMCUENTA",$idFuncionario);
+                    $banco = $this->selectTempCampoFuncionario("NOMCUENTA",$idFuncionario);
+                    $eps = strval($this->selectTempCampoFuncionario("NUMEPS",$idFuncionario));
+                    $arl = strval($this->selectTempCampoFuncionario("NUMARL",$idFuncionario));
+                    $afp = strval($this->selectTempCampoFuncionario("NUMAFP",$idFuncionario));
+                    $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
+                    $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
+                    $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
+                    $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
+                    if(!empty($arrPeriodo)){
+                        $periodo = $arrPeriodo[0]['codigo'];
+                    }
+                    $tipoCesantias = $this->selectTempCampoFuncionario("TPCESANTIAS",$idFuncionario);
+                    $nivelArl = $this->selectTempCampoFuncionario("NIVELARL",$idFuncionario);
+                    $unidadEjecutora = intval($this->selectTempCampoFuncionario("UNIEJECUTORA",$idFuncionario));
+                    $saludFuncionario = floatval($this->selectTempCampoFuncionario("PORSF",$idFuncionario));
+                    $pensionFuncionario = floatval($this->selectTempCampoFuncionario("PORPF",$idFuncionario));
+                    $seccionPresupuestal = intval($this->selectTempCampoFuncionario("SECCIONPRESUP",$idFuncionario));
+                    $pttoOtros = strval($this->selectTempCampoFuncionario("TPRESUPUESTOOTROS",$idFuncionario));
+                    $pttoSalario = strval($this->selectTempCampoFuncionario("TPRESUPUESTO",$idFuncionario));
+                    $pttoPara = strval($this->selectTempCampoFuncionario("TPRESUPUESTOPARA",$idFuncionario));
+                    $bpin = strval($this->selectTempCampoFuncionario("PROYECTOINV",$idFuncionario));
+                    $programatico = strval($this->selectTempCampoFuncionario("PROGRAMATICO",$idFuncionario));
+                    $fuente = strval($this->selectTempCampoFuncionario("FUENTEINV",$idFuncionario));
+                    $vinculacion = strval($this->selectTempCampoFuncionario("TVINCULACION",$idFuncionario));
+                    $jornada = '{"jornada":"1","horario":{"inicio":"08:00","final":"17:30","inicio_sabado":"08:00","final_sabado":"13:00","inicio_domingo":"","final_domingo":""}}';
+                    $contrato = '{"obligaciones":[{"type":1,"value":"Pagar en la forma pactada el monto equivalente a la remuneración."},{"type":1,"value":"Realizar la afiliación y correspondiente aporte a parafiscales."},{"type":1,"value":"Dotar al TRABAJADOR de los elementos de trabajo necesarios para el correcto desempeño de la gestión contratada."},{"type":1,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 57 del Código Sustantivo del Trabajo."},{"type":2,"value":"Cumplir a cabalidad con el objeto del contrato, en la forma convenida."},{"type":2,"value":"Las obligaciones especiales enunciadas en los artículos 56 y 58 del Código Sustantivo del Trabajo."}],"clausulas":[{"clausula":"Terminación unilateral del contrato. El presente contrato se podrá terminar unilateralmente y sin indemnización alguna, por cualquiera de las partes, siempre y cuando se configure algunas de las situaciones previstas en el artículo 62 del Código Sustantivo del Trabajo o haya incumplimiento grave de alguna cláusula prevista en el contrato de trabajo. Se considera incumplimiento grave el desconocimiento de las obligaciones o prohibiciones previstas en el contrato","paragrafo":""},{"clausula":"Este contrato ha sido redactado estrictamente de acuerdo con la ley y la jurisprudencia y será interpretado de buena fe y en consonancia con el Código Sustantivo del Trabajo  cuyo objeto, definido en su artículo 1º, es lograr la justicia en las relaciones entre empleadores y trabajadores dentro de un espíritu de coordinación económica y equilibrio social.","paragrafo":""},{"clausula":"El presente contrato reemplaza en su integridad y deja sin efecto alguno cualquiera otro contrato verbal o escrito celebrado por las partes con anterioridad. Las modificaciones que se acuerden al presente contrato se anotarán a continuación de su texto.","paragrafo":""}]}';
+                    $requestContrato = $this->insertContrato($tercero,$tipoContrato,$periodo,$fecha,"0000-00-00 00:00:00",$banco,$cuenta,$cargo,$jornada,$contrato,0,$cargoRequisitos);
 
-                if($requestContrato=="existe"){
-					$idContrato = $this->select("SELECT id FROM hum_contratos WHERE tercero = '$tercero'")['id'];
-                    $sqlNovedad = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,fecha) VALUES(?,?,?)";
-                    $requestNovedad = $this->insert($sqlNovedad,[$idContrato,1,$fecha]);
-                    $this->update("UPDATE hum_contratos SET estado =? WHERE id = $idContrato",["RENOVADO"]);
-                    $sql = "INSERT INTO hum_contratos_renovacion(id,tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $this->insert($sql,[
-                        $idFuncionario,
-                        $tercero,
-                        $tipoContrato,
-                        $periodo,
-                        $fecha,
-                        "0000-00-00 00:00:00",
-                        $cuenta,
-                        $banco,
-                        $cargo,
-                        $jornada,
-                        $contrato,
-                        $requestNovedad
-                    ]);
-                    if(!empty($requisitos)){
-                        foreach ($requisitos as $e) {
-                            $tipos = $e['tipos'];
-                            foreach ($tipos as $f) {
-                                $req = $f['requisitos'];
-                                foreach ($req as $g) {
-                                    if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
-                                        $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
-                                        $this->insert($sqlReq,[$cargo,$g['id'],$requestNovedad,"RENOVADO",1]);
+                    if($requestContrato=="existe"){
+                        $idContrato = $this->select("SELECT id FROM hum_contratos WHERE tercero = '$tercero'")['id'];
+                        $sqlNovedad = "INSERT INTO hum_contratos_novedades(contrato_id, tipo,fecha) VALUES(?,?,?)";
+                        $requestNovedad = $this->insert($sqlNovedad,[$idContrato,1,$fecha]);
+                        $this->update("UPDATE hum_contratos SET estado =? WHERE id = $idContrato",["RENOVADO"]);
+                        $sql = "INSERT INTO hum_contratos_renovacion(id,tercero,tipo,periodo,fecha_inicial,fecha_final,banco,cuenta,cargo_id,jornada,contrato,novedad_id)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                        $this->insert($sql,[
+                            $idFuncionario,
+                            $tercero,
+                            $tipoContrato,
+                            $periodo,
+                            $fecha,
+                            "0000-00-00 00:00:00",
+                            $cuenta,
+                            $banco,
+                            $cargo,
+                            $jornada,
+                            $contrato,
+                            $requestNovedad
+                        ]);
+                        if(!empty($requisitos)){
+                            foreach ($requisitos as $e) {
+                                $tipos = $e['tipos'];
+                                foreach ($tipos as $f) {
+                                    $req = $f['requisitos'];
+                                    foreach ($req as $g) {
+                                        if($g['is_checked'] && $f['is_checked'] && $e['is_checked']){
+                                            $sqlReq = "INSERT INTO hum_contratos_requisitos(cargo_id,requisito_id,documento_id,tipo,estado) VALUES(?,?,?,?,?)";
+                                            $this->insert($sqlReq,[$cargo,$g['id'],$requestNovedad,"RENOVADO",1]);
+                                        }
                                     }
                                 }
                             }
                         }
+                    }else{
+                        $this->insertPtto($requestContrato,$vinculacion,$pttoSalario,$pttoOtros,$unidadEjecutora,$seccionPresupuestal,$centro,$pttoPara,$bpin,$programatico,$fuente);
+                        $this->insertSeguridad($requestContrato,$eps,$arl,$afp,$cesantias,$fecha,$fecha,$fecha,$fecha,$tipoCesantias,$nivelArl,$saludFuncionario,$pensionFuncionario);
                     }
-                }else{
-                    $this->insertPtto($requestContrato,$vinculacion,$pttoSalario,$pttoOtros,$unidadEjecutora,$seccionPresupuestal,$centro);
-                    $this->insertSeguridad($requestContrato,$eps,$arl,$afp,$cesantias,$fecha,$fecha,$fecha,$fecha,$tipoCesantias,$nivelArl,$saludFuncionario,$pensionFuncionario);
                 }
             }
         }
@@ -401,37 +441,41 @@
             $request = $this->select_all($sql);
             $arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
             foreach ($request as $data) {
-                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
-                $estadoCuota =$data['estado'];
-                $estadoDescuento =$data['estado'];
-                $totalCuotas = $data['ncuotas'];
-                $totalDeuda = $data['deuda'];
-                $valorCuota = $totalDeuda/$totalCuotas;
-                $arrCuotas = [];
-                $arrFecha = explode("-",$data['fecha']);
-                $mes = $arrFecha[0]."-".$arrFecha[1];
-                if($estadoDescuento !="P" && $data['habilitado'] == "D"){
-                    $estadoDescuento = "N";
-                }else if($estadoDescuento =="P"){
-                    $estadoCuota ="P";
+                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}));
+                if(!empty($idContrato)){
+                    $idContrato = $idContrato[0]['id'];
+                    $estadoCuota =$data['estado'];
+                    $estadoDescuento =$data['estado'];
+                    $totalCuotas = $data['ncuotas'];
+                    $totalDeuda = $data['deuda'];
+                    $valorCuota = $totalDeuda/$totalCuotas;
+                    $arrCuotas = [];
+                    $arrFecha = explode("-",$data['fecha']);
+                    $mes = $arrFecha[0]."-".$arrFecha[1];
+                    if($estadoDescuento !="P" && $data['habilitado'] == "D"){
+                        $estadoDescuento = "N";
+                    }else if($estadoDescuento =="P"){
+                        $estadoCuota ="P";
+                    }
+                    for ($i=0; $i < $totalCuotas; $i++) {
+                        array_push($arrCuotas,[
+                            "tipo_pago"=>$data['tipopago'],
+                            "cuota"=>$i+1,
+                            "valor"=>$valorCuota,
+                            "mes"=>$mes,
+                            "estado"=>$estadoCuota,
+                        ]);
+                    }
+                    $sqlUpdate = "UPDATE humretenempleados SET estado=?,idfuncionario=? WHERE id = {$data['id']}";
+                    $this->update($sqlUpdate,[$estadoDescuento,$idContrato]);
+                    $this->insertDet($data['id'],$arrCuotas);
                 }
-                for ($i=0; $i < $totalCuotas; $i++) {
-                    array_push($arrCuotas,[
-                        "tipo_pago"=>$data['tipopago'],
-                        "cuota"=>$i+1,
-                        "valor"=>$valorCuota,
-                        "mes"=>$mes,
-                        "estado"=>$estadoCuota,
-                    ]);
-                }
-                $sqlUpdate = "UPDATE humretenempleados SET estado=?,idfuncionario=? WHERE id = {$data['id']}";
-                $this->update($sqlUpdate,[$estadoDescuento,$idContrato]);
-                $this->insertDet($data['id'],$arrCuotas);
             }
             $this->selectCuotasUpdate();
         }
     }
     $obj = new ScriptNomina();
     $obj->selectTempFuncionarios();
+    $obj->selectTempCuotas();
     $obj->selectTempCuotas();
 ?>

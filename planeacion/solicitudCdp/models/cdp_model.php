@@ -1,4 +1,4 @@
-<?php
+ <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
@@ -19,16 +19,46 @@
         }
 
         /* Read data */
+        public function selectCodigosSectoriales(){
+            $sql = "SELECT codigo, concepto as nombre, grupo, sector FROM ppto_codigos_sectoriales";
+            $request = $this->select_all($sql);
+            return $request;
+        }
         public function get_fecha_max() {
             $sql = "SELECT MAX(fecha_solicitud) AS fecha FROM plan_solicitud_cdp WHERE estado = 'S'";
             $data = $this->select($sql);
             return $data["fecha"];
         }
 
+        public function get_config_basica() {
+            $sql = "SELECT * FROM configbasica WHERE estado = 'S'";
+            $data = $this->select_all($sql);
+            return $data[0];
+        }
+
+        public function get_responsables_paa() {
+            $sql = "SELECT DISTINCT contacto_respon AS responsable FROM contraplancompras";
+            $data = $this->select_all($sql);
+            return $data;
+        }
 
         public function get_plan_compras() {
-            $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, valortotalest AS valor_total, valorestvigactual AS valor_vigencia FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
+            $sql = "SELECT p.id, p.codplan AS codigo, p.descripcion, m.nombre AS nombre_modalidad, f.nombre AS nombre_fuente, valortotalest AS valor_total, valorestvigactual AS valor_vigencia, contacto_respon AS responsable FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo INNER JOIN plan_fuentes_paa AS f ON p.fuente = f.codigo WHERE p.estado = 'S' AND p.vigencia = '$this->vigencia' ORDER BY p.id";
             $data = $this->select_all($sql);
+
+            $manual_row = [
+                'id' => 0,
+                'codigo' => '0',
+                'descripcion' => 'NO APLICA',
+                'nombre_modalidad' => 'NO APLICA',
+                'nombre_fuente' => "NO APLICA",
+                'valor_total' => 0,
+                'valor_vigencia' => 0,
+                'responsable' => "NO APLICA"
+            ];
+
+            array_unshift($data, $manual_row);
+
             return $data;
         }
 
@@ -58,15 +88,17 @@
 
         public function get_rubros_presupuestales_funcionamiento($dependencia, $area, $medioPago, $vigGasto, $cuenta) {
             $filtro = $cuenta != '' ? "AND cuenta LIKE '$cuenta%'" : "";
-            $sql = "SELECT cuenta, fuente, producto_servicio AS cpc FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro";
+            //$sql = "SELECT cuenta, fuente, producto_servicio AS cpc FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro";
+            $sql = "SELECT cuenta, fuente FROM ccpetinicialgastosfun WHERE seccion_presupuestal = '$dependencia' AND area = '$area' AND vigencia_gasto = '$vigGasto' AND medio_pago = '$medioPago' AND vigencia = '$this->vigencia' $filtro GROUP BY cuenta, fuente";
             $data = $this->select_all($sql);
             foreach ($data as $key => $d) {
                 $nombreCuenta = $this->get_name_ccpet($d["cuenta"]);
-                if ($d["cpc"] == "") {
+                $nombreCpc = "";
+                /* if ($d["cpc"] == "") {
                     $nombreCpc = "";
                 } else {
                     $nombreCpc = substr($d["cpc"], 0, 1) <= 4 ? $this->get_name_cpc_bienes($d["cpc"]) : $this->get_name_cpc_servicios($d["cpc"]);
-                }
+                } */
                 $nombreFuente = $this->get_name_fuente($d["fuente"]);
 
                 $data[$key]["nombre_cuenta"] = $nombreCuenta;
@@ -106,7 +138,14 @@
             if ($tipoGasto != 0) {
                 $filtro = "t1.codigo LIKE '$tipoGasto%' ";
             }
-            $sql = "SELECT t1.codigo, t1.nombre FROM cuentasccpet t1 INNER JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta WHERE t1.version = $this->versionGastos AND $filtro GROUP BY t1.codigo ORDER BY t1.codigo";
+            $sql = "SELECT t1.codigo, t1.nombre 
+                    FROM cuentasccpet t1 
+                    LEFT JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta
+                    LEFT JOIN ccpet_adiciones t3 ON t1.codigo = t3.cuenta
+                    LEFT JOIN ccpet_traslados t4 ON t1.codigo = t4.cuenta
+                    WHERE t1.version = $this->versionGastos AND $filtro
+                    AND t1.tipo = 'C'
+                    GROUP BY t1.codigo ORDER BY t1.codigo";
             //$sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
             $data = $this->select_all($sql);
             return $data;
@@ -135,9 +174,9 @@
             $clasificador = $this->search_clasificador($cuenta);
 
             if ($clasificador == 2) {
-                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetbienestransportables WHERE LENGTH(grupo) = 7 ORDER BY grupo";
+                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetbienestransportables WHERE (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5) ORDER BY grupo";
             } else if ($clasificador == 3) {
-                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetservicios WHERE LENGTH(grupo) = 5 ORDER BY grupo";
+                $sql = "SELECT grupo AS codigo, titulo AS nombre FROM ccpetservicios WHERE (LENGTH(grupo) = 5 OR LENGTH(grupo) = 7) ORDER BY grupo";
             }
 
             if ($clasificador == 0) {
@@ -150,7 +189,7 @@
         }
 
         public function get_detalles_sectorial() {
-            $sql = "SELECT codigo, concepto AS nombre FROM cuipo_sec_prog_gastos ORDER BY id";
+            $sql = "SELECT id, codigo, concepto AS nombre FROM cuipo_sec_prog_gastos ORDER BY id";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -180,13 +219,23 @@
             return $data;
         }
 
+        public function get_data_plan_compras($idPaa) {
+            $sql = "SELECT codplan, descripcion, modalidad FROM contraplancompras WHERE id = $idPaa";
+            $data = $this->select($sql);
+            return $data;
+        }
+
+        public function get_name_modalidad($codigo) {
+            $sql = "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo = '$codigo'";
+            $data = $this->select($sql);
+            return $data["nombre"];
+        }
+
         public function get_data_cab($id) {
             $sql = "SELECT psc.consecutivo, 
             psc.fecha_solicitud, 
             psc.fecha_vencimiento,
-            pc.codplan AS codigo_plan_compras,
-            pc.descripcion AS descripcion_plan_compras,
-            pms.nombre AS nombre_modalidad,
+            psc.id_paa,
             pa.nombrearea,
             psc.tipo_presupuesto,
             psc.sector AS cod_sector,
@@ -203,14 +252,22 @@
             FROM plan_solicitud_cdp AS psc
             INNER JOIN planacareas AS pa
             ON psc.id_area_solicitante = pa.codarea
-            LEFT JOIN contraplancompras AS pc
-            ON psc.id_paa = pc.id
-            LEFT JOIN plan_modalidad_seleccion AS pms
-            ON pc.modalidad = pms.codigo
             LEFT JOIN ccpetsectores AS s
             ON psc.sector = s.codigo
             WHERE psc.id = $id";
             $data = $this->select($sql);
+
+            if ($data["id_paa"] != 0) {
+                $planCompras = $this->get_data_plan_compras($data["id_paa"]);
+                $data["codigo_plan_compras"] = $planCompras["codplan"];
+                $data["descripcion_plan_compras"] = $planCompras["descripcion"];
+                $data["nombre_modalidad"] = $this->get_name_modalidad($planCompras["modalidad"]);
+            } else {
+                $data["codigo_plan_compras"] = "NO APLICA";
+                $data["nombre_modalidad"] = "NO APLICA";
+                $data["descripcion_plan_compras"] = "NO APLICA";
+            }
+
             return $data;
         }
         
@@ -226,6 +283,7 @@
             bpin.codigo AS bpin,
             scdp.id_detalle_sectorial AS codSectorial,
             scdp.id_politica_publica AS codPoliticaPublica,
+            scdp.id_sectorial_gasto AS codSectorialGasto,
             scdp.valor
             FROM plan_solicitud_cdp_det AS scdp
             INNER JOIN pptoseccion_presupuestal AS dependencia
@@ -254,7 +312,7 @@
         /* Create data */
         public function create_cab($data) {
             $consecutivo = $this->search_consec($this->vigencia);
-            $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado, tipo_cdp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         
             $values = [
                 $this->vigencia,
@@ -271,8 +329,7 @@
                 $data["numeroActo"],
                 $data["fechaActo"],
                 $data["objeto"],
-                "S",
-                $data["tipoCdp"]
+                "S"
             ];
 
             $resp = $this->insert($sql, $values);
@@ -281,8 +338,28 @@
             return $resp;
         }
 
+        /* Update data */
+        public function update_cab($data) {
+
+            $vigencia = explode("-", $data["fechaSolicitud"]);
+
+            $sql = "UPDATE plan_solicitud_cdp SET fecha_solicitud = ?, fecha_vencimiento = ?, objeto = ? WHERE id = ?";
+            $values = [
+                $data["fechaSolicitud"],
+                $data["fechaVencimiento"],
+                $data["objeto"],
+                $data["id"]
+            ];
+            $resp = $this->update($sql, $values);
+           
+
+            $this->create_auditoria("Update", $data["id"]);
+            return $data["id"];
+        }
+
         public function create_det($id, $data){
-            $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, 
+            cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
             
             foreach ($data as $d) {
                 $values = [
@@ -298,7 +375,8 @@
                     $d["idBpin"],
                     $d["codSectorial"],
                     $d["codPoliticaPublica"],
-                    $d["valor"]
+                    $d["valor"],
+                    $d["codGastoSectorial"]
                 ]; 
         
                 $this->insert($sql, $values);

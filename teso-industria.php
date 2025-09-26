@@ -223,7 +223,7 @@
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"/>
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
-					<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/>
+					<!-- <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/> -->
 				</td>
 			</tr>		  
 		</table>
@@ -1699,7 +1699,23 @@
 								//*****INTERESES INDUSTRIA
 								case 'P16':{
 									if($indinteres>0){
-										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
+										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
+										$res2 = mysqli_query($linkbd,$sqlr2);
+										while($row2 = mysqli_fetch_row($res2))	{
+											if($row2[3]=='N'){				 					  		
+												if($row2[6]=='S'){				 
+													$valordeb = $indinteres;
+													$valorcred = 0;
+												}else{				 
+													$valorcred = $indinteres;
+													$valordeb = 0;
+												}				
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('3 $idliquidacion','$row2[4]','".$_POST['tercero']."','$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."', '','$valordeb','$valorcred','1','".$_POST['vigencia']."')";
+												mysqli_query($linkbd,$sqlr);	
+											}
+										}
+
+                                        $sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd,$sqlr2);
 										while($row2 = mysqli_fetch_row($res2))	{
 											if($row2[3]=='N'){				 					  		

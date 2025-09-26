@@ -109,8 +109,8 @@
 		}
 	}
 
-	if($_GET['data']){
-        $arrData = json_decode($_GET['data'],true);
+	if($_POST['data']){
+        $arrData = json_decode($_POST['data'],true);
         $arrCabecera = $arrData['cabecera'];
         $arrDetalle = $arrData['detalle'];
         define("CONSECUTIVO",$arrCabecera['idabono']);
@@ -153,6 +153,14 @@
         $pdf->MultiCell(40,4,"Cedula catastral","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(150,4,$arrCabecera['codigo'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
+        $pdf->MultiCell(40,4,"Recaudado en ","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,4,$arrCabecera['recaudado'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        if($arrCabecera['recaudado'] == "banco"){
+            $pdf->MultiCell(40,4,"Cuenta ","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(150,4,$arrCabecera['cuenta_banco']." - ".$arrCabecera['nombre_banco'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+        }
         $pdf->SetFont('Helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(95,4,"Descripción","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -162,7 +170,6 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(95,4,$arrCabecera['concepto'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(95,4,"$".number_format($arrCabecera['valortotal'],0,",","."),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->ln();
         $pdf->ln();
         $pdf->ln();
         if(!empty($arrDetalle)){

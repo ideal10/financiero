@@ -26,7 +26,11 @@ var app = new Vue({
         searchCuenta : {keywordCuenta: ''},
         searchCuenta2 : {keywordCuenta2: ''},
         cuentasContables: [],
+        cuentasContablesCopy: [],
         cuentasContablesDebito: [],
+        cuentasContablesDebitoCopy: [],
+        txtSearchDebito: '',
+        txtSearchCredito: '',
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
         cc2: '',
@@ -67,7 +71,7 @@ var app = new Vue({
             axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentas')
             .then((response) => {
                 
-                app.cuentasContables = response.data.cuentas;
+                app.cuentasContables = app.cuentasContablesCopy = response.data.cuentas;
                 
             });
         },
@@ -94,7 +98,7 @@ var app = new Vue({
 
             axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentasDebito&destinoCompra='+this.dc+'&fecha='+fecha)
             .then((response) => {
-                app.cuentasContablesDebito = response.data.cuentas;
+                app.cuentasContablesDebito = app.cuentasContablesDebitoCopy = response.data.cuentas;
             });
         },
 
@@ -112,7 +116,7 @@ var app = new Vue({
 
             if(this.cuenta != '' && this.showModal_cuentas == false){
 
-                if(this.cuenta.length == 9){
+                if(this.cuenta.length >= 9){
 
                     axios.post('vue/cont-creaAdquisicion.php?action=buscaCta&cuenta=' + this.cuenta)
                     .then((response) => {
@@ -130,7 +134,7 @@ var app = new Vue({
                 }else{
 
                     alert('Cuenta incorrecta.');
-                    document.getElementById("cuenta").focus();
+                    this.cuenta = "";
                 }
 
             }else{
@@ -143,7 +147,7 @@ var app = new Vue({
             if(this.cuentaDebito != '' && this.showModal_cuentas_debito == false)
             {
 
-                if(this.cuentaDebito.length == 9)
+                if(this.cuentaDebito.length >= 9)
                 {
                     var fecha = document.getElementById('fecha2').value;
 
@@ -180,25 +184,15 @@ var app = new Vue({
         },
 
         searchMonitorCuenta: function(){
-            var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-creaAdquisicion.php?action=filtrarCuentas', keywordCuenta)
-            .then((response) => {   
-                app.cuentasContables = response.data.cuentas;
-                
-            });
+            let search = "";
+            search = this.txtSearchCredito.toLowerCase();
+            this.cuentasContables = [...this.cuentasContablesCopy.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
         },
 
-        searchMonitorCuentaDebito: function()
-        {
-            var fecha = document.getElementById('fecha2').value;
-            var keywordCuenta = app.toFormData(app.searchCuenta2);
-            alert(keywordCuenta);
-            axios.post('vue/cont-creaAdquisicion.php?action=filtrarCuentasDebito&destinoCompra='+this.dc+'&fecha='+fecha+'&keywordCuenta='+keywordCuenta)
-            .then((response) => {
-                console.log(response.data);
-                //app.cuentasContablesDebito = response.data.cuentas;
-                
-            });
+        searchMonitorCuentaDebito: function(){
+            let search = "";
+            search = this.txtSearchDebito.toLowerCase();
+            this.cuentasContablesDebito = [...this.cuentasContablesDebitoCopy.filter(e=>e[0].toLowerCase().includes(search) || e[1].toLowerCase().includes(search))];
         },
 
         toFormData: function(obj){

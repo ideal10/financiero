@@ -18,7 +18,7 @@
             return $request;
         }
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
+            $sql ="SELECT cuenta as codigo,nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -48,7 +48,10 @@
             if(!empty($arrCriterios['data'])){
                 $strCriterioCostos = "AND comprobante_det.centrocosto NOT IN (".implode(",",$arrCriterios['data']).")";
             }
-            $arrBases = getBases();
+            //$arrBases = getBases();
+            $sql = "SELECT codigo,base, usuario FROM redglobal WHERE contabilidad = 'S'";
+            $request = $this->select_all($sql);
+            $arrBases = $request;
             $arrConexiones = [];
             $arrData = [];
             $arrTempData=[];

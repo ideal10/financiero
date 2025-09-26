@@ -3,6 +3,7 @@
     require '../../funciones.inc';
     require '../../validaciones.inc';
     require 'funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -466,6 +467,11 @@
 
         $user = $_SESSION['nickusu'];
         $estado = '';
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+
         if($_POST["tipoDeMovimiento"] == '201'){
             $estado = 'S';
 
@@ -484,21 +490,62 @@
 
             $_POST["consecutivo"] = $consecutivo;
 
+            $sqlr = "SELECT restriccion_fechas FROM configbasica";
+            $resr = mysqli_query($linkbd, $sqlr);
+            $rowr = mysqli_fetch_row($resr);
+            $restriccion_fechas = $rowr[0];
+            if($restriccion_fechas == 'S'){
+                $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND (estado = 'S' OR estado = 'C') AND tipo_mov = '201'";
+                $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
+                $fechaUltimo = mysqli_fetch_row($resFecha)[0];
+
+                if ($fechaUltimo) {
+                    /* $fechaNueva = date_create($_POST["fecha"]);
+                    $fechaAnterior = date_create($fechaUltimo); */
+
+                    if ($fechaf < $fechaUltimo) {
+                        $out['error'] = "La fecha del nuevo CDP basico no puede ser anterior a la del último CDP basico creado (".$fechaUltimo.")";
+                        echo json_encode($out); 
+                        return;
+                    }
+                }
+            }
+
+            
+
+            create_auditoria("Crear", $_POST["consecutivo"]);
+            
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        
 
         //verificar si ya existe un cdp con el mismo consecutivo y estado
 
         $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."' AND tipo_mov LIKE '4%'";
         $res = mysqli_query($linkbd, $sqlrB);
+
         if(mysqli_num_rows($res) == 0){
-            $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+            $sqlr = "INSERT INTO ccpetcdp (
+                        vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user
+                    ) VALUES (
+                        '".$_POST["vigencia"]."',
+                        '".$_POST["consecutivo"]."',
+                        '".$fechaf."',
+                        '".$_POST["totalCdp"]."',
+                        '$estado',
+                        '".$_POST["solicita"]."',
+                        '".$_POST["objeto"]."',
+                        '".$_POST["totalCdp"]."',
+                        '".$_POST["tipoDeMovimiento"]."',
+                        '$user'
+                    )";
             mysqli_query($linkbd, $sqlr);
         }
 
@@ -595,6 +642,15 @@
 
         $out['tieneCpc'] = $tieneCpc;
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Cdp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
     header("Content-type: application/json");

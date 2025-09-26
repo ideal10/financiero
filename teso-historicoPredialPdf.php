@@ -1,4 +1,7 @@
 <?php
+
+    require __DIR__ . '/vendor/autoload.php';
+
     require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -19,55 +22,100 @@
         public function search(string $search){
             if(!empty($_SESSION)){
                 $request = $this->selectData($search);
+                $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
                 $detalle = $this->selectDetalle($request['codigo_catastro']);
-                $arrResponse = array("data"=>$request,"detalle"=>$detalle);
+                $arrResponse = array("data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 return $arrResponse;
             }
         }
-        public function selectData($search){
-            $sql="SELECT
-            p.id,p.codigo_catastro,
-            p.main_propietario as ord,p.total as tot,
-            pp.documento,
-            pp.nombre_propietario as nombrepropietario,
-            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia
-            FROM predios p
-            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
-            LEFT JOIN (
-            	SELECT * FROM predio_avaluos
-                WHERE (vigencia) IN (
-                    SELECT MAX(vigencia) FROM predio_avaluos
-                    )
-            ) pa ON p.id = pa.predio_id
-            WHERE (p.codigo_catastro like '$search%' OR pp.documento like '$search%'
-            OR pp.nombre_propietario like '$search%') GROUP BY p.id;";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-
-            $sql_info = "SELECT
-            tp.direccion,tp.hectareas as ha,
-            tp.metros_cuadrados as met2,
-            tp.area_construida as areacon,
-            tp.created_at,
-            CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
-            CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
-            FROM predio_informacions tp
-            LEFT JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            LEFT JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
-            LEFT JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE tp.predio_id = '$request[id]' AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = '$request[id]')
-            GROUP BY tp.predio_id";
-            $request_info = mysqli_query($this->linkbd,$sql_info)->fetch_assoc();
-
-            $request['direccion'] = $request_info['direccion'];
-            $request['ha'] = $request_info['ha'];
-            $request['met2'] = $request_info['met2'];
-            $request['areacon'] = $request_info['areacon'];
-            $request['created_at'] = $request_info['created_at'];
-            $request['destino'] = $request_info['destino'];
-            $request['tipopredio'] = $request_info['tipopredio'];
-            return $request;
+        public function selectData($search) {
+            $search = "%$search%";
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+        
+            // Main query
+            $sql = "SELECT
+                    p.id, p.codigo_catastro,
+                    p.main_propietario as ord, p.total as tot,
+                    pp.documento,
+                    pp.nombre_propietario as nombrepropietario,
+                    pa.valor_avaluo as avaluo, pa.tasa_por_mil as tasa,
+                    pa.vigencia
+                    FROM predios p
+                    LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
+                    LEFT JOIN (
+                        SELECT * FROM predio_avaluos
+                        WHERE (vigencia) IN (
+                            SELECT MAX(vigencia) FROM predio_avaluos
+                        )
+                    ) pa ON p.id = pa.predio_id
+                    WHERE (p.codigo_catastro LIKE ? OR pp.documento LIKE ?
+                    OR pp.nombre_propietario LIKE ?) 
+                    GROUP BY p.id";
+        
+            $stmt = $tenant_db->prepare($sql);
+            if (!$stmt) {
+                throw new Exception("Database error: " . $tenant_db->error);
+            }
+            
+            $stmt->bind_param('sss', $search, $search, $search); 
+            if (!$stmt->execute()) {
+                throw new Exception("Execution failed: " . $stmt->error);
+            }
+            
+            $result = $stmt->get_result();
+            $properties = [];
+            
+            while ($row = $result->fetch_assoc()) {
+                // Additional info query for each property
+                $sql_info = "SELECT
+                        tp.direccion, tp.hectareas as ha,
+                        tp.metros_cuadrados as met2,
+                        tp.area_construida as areacon,
+                        tp.created_at,
+                        CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
+                        CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
+                        FROM predio_informacions tp
+                        LEFT JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
+                        LEFT JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
+                        LEFT JOIN destino_economicos de ON de.id = cd.destino_economico_id
+                        WHERE tp.predio_id = ? AND tp.created_at = (
+                            SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = ?
+                        )
+                        GROUP BY tp.predio_id";
+        
+                $stmt_info = $tenant_db->prepare($sql_info);
+                if (!$stmt_info) {
+                    throw new Exception("Database error: " . $tenant_db->error);
+                }
+                
+                $stmt_info->bind_param('ii', $row['id'], $row['id']);
+                if (!$stmt_info->execute()) {
+                    throw new Exception("Execution failed: " . $stmt_info->error);
+                }
+                
+                $result_info = $stmt_info->get_result();
+                $info = $result_info->fetch_assoc();
+                
+                // Merge the data
+                $properties[] = array_merge($row, $info ?: [
+                    'direccion' => null,
+                    'ha' => null,
+                    'met2' => null,
+                    'areacon' => null,
+                    'created_at' => null,
+                    'destino' => null,
+                    'tipopredio' => null
+                ]);
+                
+                $stmt_info->close();
+            }
+            
+            $stmt->close();
+            
+            // Return all properties or just the first one if that's what you need
+            return $properties[0] ?? null;
         }
+
         public function selectDetalle($cedula){
             $sql = "SELECT t.idpredial,t.estado,td.vigliquidada,DATE_FORMAT(t.fecha,'%d/%m/%Y') as fechali,
             td.avaluo,td.tasav,td.predial,td.intpredial,td.bomberil,td.intbomb,
@@ -98,6 +146,39 @@
                 }
             }
             return $request;
+        }
+        public function selectPropietarios($id, $year) {
+            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+            
+            // Remove quotes around the parameter placeholder
+            $sql = "SELECT nombre_propietario as nombre, documento, orden
+                    FROM predio_propietarios 
+                    WHERE predio_id = ? AND YEAR(updated_at) = ? 
+                    ORDER BY orden ASC";
+            
+            $stmt = $tenant_db->prepare($sql);
+            if (!$stmt) {
+                throw new Exception("Database preparation failed: " . $tenant_db->error);
+            }
+            
+            // Bind parameters - note the date parameter doesn't need quotes
+            $stmt->bind_param('is', $id, $year);
+            
+            if (!$stmt->execute()) {
+                throw new Exception("Query execution failed: " . $stmt->error);
+            }
+            
+            $result = $stmt->get_result();
+            $propietarios = [];
+            
+            // Fetch all rows instead of just one
+            while ($row = $result->fetch_assoc()) {
+                $propietarios[] = $row;
+            }
+            
+            $stmt->close();
+            
+            return $propietarios;
         }
 
     }
@@ -276,7 +357,7 @@
         $request = $obj->search($_GET['search']);
         $cabecera = $request['data'];
         $detalle = $request['detalle'];
-        //dep($request);exit;
+        $propietarios = $request['propietarios'];
 
 
         $pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
@@ -344,6 +425,27 @@
         $pdf->MultiCell(47,4,$cabecera['destino'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln(4);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(51,153,204);
+        $pdf->setTextColor(255);
+        $pdf->cell(277,4,'Propietarios','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFont('helvetica','B',7);
+        $pdf->setTextColor(0);
+        $pdf->cell(100,4,'Nombre','LRTB',0,'L',1);
+        $pdf->cell(100,4,'Documento','LRTB',0,'L',1);
+        $pdf->cell(77,4,'Orden','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->setTextColor(0);
+        foreach($propietarios as $data){
+            $pdf->cell(100,4,$data['nombre'],'',0,'L',1);
+            $pdf->cell(100,4,$data['documento'],'',0,'L',1);
+            $pdf->cell(77,4,$data['orden'],'',0,'L',1);
+            $pdf->ln();
+        }
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(51,153,204);

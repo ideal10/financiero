@@ -61,8 +61,71 @@
 
 
         $sqlrAccounts = "SELECT 
-                            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
-                            IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
+                            tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
+        $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
+        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+            array_push($accounts, $rowAccounts);
+        }
+
+        $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
+        $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
+        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+            array_push($fuentes, $rowFuentes);
+        }
+
+        $out['rubrosInicial'] = $rubrosInicial;
+        $out['accounts'] = $accounts;
+        $out['fuentes'] = $fuentes;
+
+    }
+
+    if($action == 'show1'){
+
+        $rubrosInicial = [];
+        $accounts = [];
+        $fuentes = [];
+
+        $vigencia = $_POST['vigencia'];
+
+        $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
+        $resIni = mysqli_query($linkbd, $sqlrIni);
+        while($rowIni = mysqli_fetch_row($resIni)){
+            $rubro = '';
+            $rubroNom = [];
+            $rubro = $rowIni[0]."-".$rowIni[1];
+            /* $nombre = buscacuentaccpetgastos($rowIni[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowIni[1]); */
+            array_push($rubroNom, $rubro);
+            array_push($rubrosInicial, $rubroNom);
+        }
+
+        $sqlrAd = "SELECT DISTINCT cuenta, fuente FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND cuenta != '' AND tipo_cuenta = 'I'";
+        $respAd = mysqli_query($linkbd, $sqlrAd);
+        while($rowAd = mysqli_fetch_row($respAd)){
+            $rubro = '';
+            $rubroNom = [];
+            $rubro = $rowAd[0]."-".$rowAd[1];
+            /* $nombre = buscacuentaccpetgastos($rowAd[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowAd[1]); */
+            array_push($rubroNom, $rubro);
+            array_push($rubrosInicial, $rubroNom);
+        }
+
+        $sqlrEjecucion = "SELECT tsad.rubro, tsad.fuente FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = '".$vigencia."' UNION SELECT tsad.rubro, tsad.fuente FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptorecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptosinrecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptonotasbanppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoingtranppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoretencionpago WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM srv_recaudo_factura_ppto WHERE vigencia = '".$vigencia."'";
+
+        $respEjecucion = mysqli_query($linkbd, $sqlrEjecucion);
+        while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
+            $rubro = '';
+            $rubroNom = [];
+            $rubro = $rowEjecucion[0]."-".$rowEjecucion[1];
+            array_push($rubroNom, $rubro);
+            array_push($rubrosInicial, $rubroNom);
+        }
+
+
+        $sqlrAccounts = "SELECT 
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                             tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){

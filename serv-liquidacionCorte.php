@@ -567,7 +567,7 @@
 															$respLectura = mysqli_query($linkbd,$sqlLectura);
 															$rowLectura = mysqli_fetch_row($respLectura);
 					
-															$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
+															$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S' ORDER BY rango_final ASC";
 															$resTarifas = mysqli_query($linkbd,$sqlTarifas);
 															while ($rowTarifas = mysqli_fetch_row($resTarifas))
 															{	

@@ -100,8 +100,70 @@ titlepag();
                     </button>
                 </div>
             </nav>
-            <article>
-                <table class="inicio ancho">
+            <article class="bg-white">
+                <div>
+                    <h2 class="titulos m-0">Agregar Acto Administrativo:</h2>
+                    <p class="m-0 me-5 ms-5">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p>
+
+                    <div class="d-flex w-75 me-5 ms-5">
+                        <div class="form-control">
+                            <label class="form-label">Fecha inicial <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="date" v-model="fecha">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Tipo de acto <span class="text-danger fw-bolder">*</span>:</label>
+                            <select v-model="tipoActo" v-on:change="limpiaNumero">
+                                <option value="-1">Seleccione</option>
+                                <option value="1">Por acuerdo</option>
+                                <option value="2">Por resolución</option>
+                                <option value="3">Por decreto</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Número <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="text" v-model="consecutivo" v-on:change="validaNumero">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Tipo de acuerdo <span class="text-danger fw-bolder">*</span>:</label>
+                            <select v-model="tipoAcuerdo">
+                                <option value="I">Inicial</option>
+                                <option value="M">Modificación</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex w-75 me-5 ms-5">
+                        <div class="form-control">
+                            <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
+                            <textarea  class="resize-vertical" name="descripcionActo" id="descripcionActo" v-model="descripcionActo" rows="3"style="max-height:100px">
+
+                            </textarea>
+                            <!-- <input type="text" v-model="descripcionActo"> -->
+                        </div>
+                        
+                    </div>
+                    <div class="d-flex w-15 me-5 ms-5" v-if="tipoAcuerdo == 'I'">
+                        <div class="form-control">
+                            <label class="form-label">Valor inicial <span class="text-danger fw-bolder">*</span>:</label>
+                            <input class="text-right" type="text" v-model="valorInicialFormat" @input="formatInputNumber('valorInicialFormat', 'valorInicial')">
+                        </div>
+                        
+                    </div>
+                    <div class="d-flex w-75 me-5 ms-5 mb-5" v-else-if="tipoAcuerdo == 'M'">
+                        <div class="form-control">
+                            <label class="form-label">Valor adición:</label>
+                            <input class="text-right" type="text" v-model="valorAdicionFormat" @input="formatInputNumber('valorAdicionFormat', 'valorAdicion')">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Valor reducción:</label>
+                            <input class="text-right" type="text" v-model="valorReduccionFormat" @input="formatInputNumber('valorReduccionFormat', 'valorReduccion')">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Valor traslados:</label>
+                            <input class="text-right" type="text" v-model="valorTrasladosFormat" @input="formatInputNumber('valorTrasladosFormat', 'valorTraslados')">
+                        </div>
+                    </div>
+                </div>
+                <!-- <table class="inicio ancho">
                     <tr>
                         <td class="titulos" colspan="6">.: Agregar Acto Administrativo:</td>
                         <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
@@ -144,7 +206,7 @@ titlepag();
 
                     <tr>
                         <td class="textoNewR">
-                            <label class="labelR">Acto Adtvo:</label>
+                            <label class="labelR">Descripción:</label>
                         </td>
 
                         <td colspan="3">
@@ -198,7 +260,7 @@ titlepag();
                             <input type="number" v-model="valorTraslados">
                         </td>
                     </tr>
-                </table>
+                </table> -->
 
                 <div id="cargando" v-if="loading" class="loading">
                     <span>Cargando...</span>
@@ -210,7 +272,7 @@ titlepag();
 
     <script src="Librerias/vue/vue.min.js"></script>
     <script src="Librerias/vue/axios.min.js"></script>
-    <script src="presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.js"></script>
+    <script src="presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 
 </body>
 

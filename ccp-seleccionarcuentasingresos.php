@@ -93,6 +93,16 @@
                             <td v-show = "mostrarBotonVisuaizarRubros" width="15%">
                                 <button type="button" class="btn btn-primary btn-sm" @click="visualizarCuentas" style="margin-bottom: 4px;">Visualizar Cuentas Guardadas</button>
                             </td>
+                            <td style = "width: 10%;">
+                                <label class="labelR">Dependencia:</label>
+                            </td>
+                            <td style = "width: 10%;">
+                                <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cargarCuentas">
+                                    <option v-for="seccion in seccionesPresupuestales" v-bind:value="seccion[0]">
+                                        {{ seccion[0] }} - {{ seccion[1] }}
+                                    </option>
+                                </select>
+                            </td>
                             <td></td>
                         </tr>
                     </table>

@@ -215,7 +215,7 @@
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
                 tesoordenpago_retenciones.valor,
-                tesoordenpago.base,
+                tesoordenpago_retenciones.base,
                 tesoordenpago.iva,
                 tesoordenpago.id_orden,
                 tesoordenpago.tercero,
@@ -228,6 +228,7 @@
                 AND tesoordenpago.estado!='R'
                 AND tesoordenpago.estado!='N'
                 AND tesoordenpago.tipo_mov='201'
+                AND tesoordenpago_retenciones.valor > 0
                 ORDER BY tesoordenpago.id_orden";
             }else{
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
@@ -235,7 +236,7 @@
                 tesoegresos.banco,
                 tesoegresos.cuentabanco,
                 tesoegresos.id_egreso,
-                tesoordenpago.base,
+                tesoordenpago_retenciones.base,
                 tesoordenpago.iva,
                 tesoegresos.tercero,
                 tesoordenpago.conceptorden
@@ -248,6 +249,7 @@
                 AND tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden
                 AND tesoegresos.estado='S'
                 AND tesoegresos.tipo_mov='201'
+                AND tesoordenpago_retenciones.valor > 0
                 AND tesoordenpago.tipo_mov='201' ORDER BY tesoegresos.id_egreso";
             }
             $request = $this->select_all($sql);
@@ -281,7 +283,7 @@
                     $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
-                    $element['concepto'] = $arrOrden['conceptoorden'];
+                    $element['concepto'] = $arrOrden['conceptorden'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
@@ -325,7 +327,10 @@
             return $arrData;
         }
         public function selectRetenciones(){
-            $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
+            $sql = "SELECT cab.id,det.codigo,cab.nombre,cab.tipo,det.destino 
+            FROM tesoretenciones cab
+            INNER JOIN tesoretenciones_det det ON cab.codigo = det.codigo
+            WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
             $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){

@@ -1,11 +1,13 @@
-<?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+<?php
+	require_once './PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	include './PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	
+
+
+
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 	->setCreator("IDEAL 10")
@@ -31,9 +33,9 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1:A2")
 	-> getFont ()
-	-> setBold ( true ) 
-	-> setName ( 'Verdana' ) 
-	-> setSize ( 10 ) 
+	-> setBold ( true )
+	-> setName ( 'Verdana' )
+	-> setSize ( 10 )
 	-> getColor ()
 	-> setRGB ('000000');
 	$objPHPExcel-> getActiveSheet ()
@@ -43,7 +45,7 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:E3')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
@@ -68,9 +70,9 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:E3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	
+
 	$objPHPExcel-> setActiveSheetIndex(0);
-	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(9); 
+	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(9);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(136);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(10);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(54);
@@ -83,9 +85,9 @@
 
 	if (count($_POST['code'])>0) {
 		for ($i=0; $i < count($_POST['code']); $i++) {
-			
+
 			$objWorksheet->fromArray(array($_POST['code'][$i],$_POST['cont'][$i],$_POST['fecha'][$i],$_POST['ben'][$i],$_POST['num'][$i]),NULL,'A'.$x);
-			$objPHPExcel->getActiveSheet()->getStyle("A$x:E$x")->applyFromArray($borders);			
+			$objPHPExcel->getActiveSheet()->getStyle("A$x:E$x")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));
 			$x++;

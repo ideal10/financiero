@@ -25,14 +25,15 @@
                         $intModulo = intval(strClean($_POST['modulo']));
                         $strNombre = strtoupper(strClean(replaceChar($_POST['nombre'])));
                         $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
+                        $strPorcentaje = $_POST['porcentaje'] ?? 0;
                         $arrData = json_decode($_POST['data'],true);
                         if(count($arrData) > 0){
                             if($intId == ""){
                                 $option = 1;
-                                $request = $this->insertData($strNombre,$strTipo,$intModulo);
+                                $request = $this->insertData($strNombre,$strTipo,$intModulo,$strPorcentaje);
                             }else{
                                 $option = 2;
-                                $request = $this->updateData($intId,$strNombre,$strTipo,$intModulo);
+                                $request = $this->updateData($intId,$strNombre,$strTipo,$intModulo,$strPorcentaje);
                                 if($request > 0){
                                     $request = $intId;
                                 }

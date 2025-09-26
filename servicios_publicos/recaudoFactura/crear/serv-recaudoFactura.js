@@ -170,7 +170,7 @@ var app = new Vue({
                         this.consecRev = "";
                     }
                     else if (response.data.estado == "C") {
-                        Swal.fire("Error","Corte liquidado ya fue cerrado","error");
+                        Swal.fire("Error","Fecha bloqueada","error");
                         this.codUsuRev = "";
                         this.numFacturaRev = "";
                         this.valorPagoRev = "";

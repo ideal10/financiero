@@ -189,7 +189,7 @@ function redirpdf(pagina,pdf)
 	location.href=pagina
 	setTimeout ("redireccionar()", 15000);
 }
-function llamarventanaegre(e,posicion)
+/* function llamarventanaegre(e,posicion)
 {
 	valoresp=document.getElementsByName('dvalores[]');
 	valorocu=document.getElementsByName('dvaloresoc[]');
@@ -219,7 +219,71 @@ function llamarventanaegre(e,posicion)
 		else {alert(ntotal+" El valor supera el saldo");}
 	}
 	else {alert("El valor es invalido "+valores+"  sa:"+saldos);}
-}
+} */
+    function llamarventanaegre(e, posicion) {
+        let valoresp = document.getElementsByName('dvalores[]');
+        let valorocu = document.getElementsByName('dvaloresoc[]');
+
+        // Convertir valores actuales a números correctos
+        let valorActual;
+        let saldos;
+        if (typeof valorocu[posicion].value !== 'number' && isNaN(valorocu[posicion].value)) {
+            saldos = parseFloat(valorocu[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+            valorActual = parseFloat(valoresp[posicion].value.replace(/\./g, '').replace(',', '.')) || 0;
+        }else{
+            saldos = parseFloat(valorocu[posicion].value) || 0;
+            valorActual = parseFloat(valoresp[posicion].value) || 0;
+        }
+
+
+        console.log("🔹 Valor actual antes del prompt:", valorActual);
+        console.log("🔹 Saldo disponible:", saldos);
+
+        // Solicitar nuevo valor, mostrando el número correctamente formateado
+        let nuevoValorStr = new Intl.NumberFormat('es-CO').format(valorActual);
+        let nuevoValor = prompt("Ingrese el Valor:", nuevoValorStr);
+
+        if (nuevoValor === null) return;
+
+        console.log("🔹 Nuevo valor ingresado (crudo):", nuevoValor);
+
+        // Limpiar separadores de miles y convertir a número decimal correcto
+        nuevoValor = nuevoValor.replace(/\./g, '').replace(',', '.');
+        nuevoValor = parseFloat(nuevoValor) || 0;
+
+        console.log("✅ [Parseado correctamente] Nuevo valor:", nuevoValor);
+
+        if (isNaN(nuevoValor) || nuevoValor < 0) {
+            alert("❌ Error: Ingrese un número válido.");
+            return;
+        }
+
+        if (nuevoValor <= saldos) {
+            let totalActual = parseFloat(document.form2.totalc.value.replace(/\./g, '').replace(',', '.')) || 0;
+            let nuevoTotal = totalActual - valorActual + nuevoValor;
+
+            console.log("🔹 Total actual:", totalActual);
+            console.log("🔹 Nuevo total calculado:", nuevoTotal);
+
+            if (nuevoTotal >= 0) {
+                valoresp[posicion].value = nuevoValor;
+                console.log("✅ [Después de asignar] dvalores[" + posicion + "] =", valoresp[posicion].value);
+
+                // Actualizar la base sin modificar su formato
+                document.getElementById('base').value = nuevoValor;
+
+                // ⚡ Recalcular sin modificar `dvalores[]`
+                recalcularBases();
+                recalcularegreso();
+            } else {
+                alert(`El nuevo total ${nuevoTotal} supera el saldo disponible.`);
+            }
+        } else {
+            alert(`El valor ingresado (${nuevoValor}) es inválido. Debe estar entre 0 y ${saldos}.`);
+        }
+    }
+
+
 function recalcularegreso()
 {
 	debs=0;
@@ -430,6 +494,7 @@ function puntitos2(donde,caracter,campo)
 
 //INICIO CARGA BARRA DE IMAGENES
 function barra_imagenes(modulo){
+
 	var imgmodulo;
 	switch(modulo){
 		case "plan":	imgmodulo="Planeacion estrategica";break;
@@ -446,16 +511,23 @@ function barra_imagenes(modulo){
 		case "ccpet":	imgmodulo="Presupuesto";break;
 		case "info":	imgmodulo="Informes";break;
 		case "para":	imgmodulo="Parametrización";break;
+        case "trans":	imgmodulo="Area de movilidad";break;
 		case "ayuda":	imgmodulo="Ayuda";break;
 	}
+    let url="./assets/img/logo_ideal.jpeg";
+    if(typeof base_url != "undefined"){
+        url = base_url+"/assets/img/logo_ideal.jpeg";
+    }
+    let title = `IDEAL 10 SAS - ${imgmodulo}`;
+    document.querySelector("title").innerHTML = title;
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
                 <div class="border-rounded p-2 me-3 header-logo">
-                    <img  class="img-fluid img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
+                    <img  class="img-fluid img-contain" src="${url}" alt="" height="30">
                 </div>
                 <div>
-                    <h2 class="text-white fw-bold m-0">IDEAL 10 SAS - ${imgmodulo}</h2>
+                    <h2 class="text-white fw-bold m-0">${title}</h2>
                     <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
                 </div>
             </div>
@@ -933,6 +1005,26 @@ function showMultipleSelect(element){
     const nextElement = element.nextElementSibling;
     if(nextElement.classList.contains("d-none")){
         nextElement.classList.remove("d-none");
+		const listChildren = Array.from(nextElement.getElementsByTagName("li"));
+		let inputSearch = Array.from(nextElement.getElementsByTagName("input")).filter(function(e){
+			return e.getAttribute("data-type") && e.getAttribute("data-type")=="search";
+		});
+		if(inputSearch.length > 0){
+			inputSearch = inputSearch[0];
+			inputSearch.addEventListener("keyup",function(){
+				const valor = inputSearch.value;
+				listChildren.forEach(function(e){
+					const input = e.children[0].children[0];
+					if(input.value != "all"){
+						if(input.value.includes(valor.toLowerCase())){
+							e.classList.remove("d-none");
+						}else{
+							e.classList.add("d-none");
+						}
+					}
+				});
+			});
+		}
     }else{
         nextElement.classList.add("d-none");
     }
@@ -941,17 +1033,18 @@ function getCheckMultipleSelect(element,flag){
     const arrCheckBoxes = [];
     const listParent = element.parentElement.parentElement.parentElement;
     const selectHeader = listParent.previousElementSibling;
-    const listChildren = Array.from(listParent.children);
+    const listChildren = Array.from(listParent.getElementsByTagName("li"));
+	
     const checkAll = listChildren[0].children[0].children[0];
     if(flag){
         listChildren.forEach(li => {
-            const checkBox = li.children[0].children[0];
-            if(checkBox.value != "all" && checkAll.checked){
-                checkBox.checked = true;
-                arrCheckBoxes.push(checkBox.value);
-            }else if(checkBox.value != "all" && !checkAll.checked){
-                checkBox.checked = false;
-            }
+			const checkBox = li.children[0].children[0];
+			if(checkBox.value != "all" && checkAll.checked && !li.classList.contains("d-none")){
+				checkBox.checked = true;
+				arrCheckBoxes.push(checkBox.value);
+			}else if(checkBox.value != "all" && !checkAll.checked && !li.classList.contains("d-none")){
+				checkBox.checked = false;
+			}
         });
     }else{
         listChildren.forEach(li => {
@@ -979,7 +1072,11 @@ async function shortcut(event){
         const objData = await response.json();
         if(objData.login){
             if(objData.status){
-                window.location.href=objData.route;
+                let url=objData.route;
+                if(typeof base_url != "undefined"){
+                    url = base_url+"/"+objData.route;
+                }
+                window.location.href=url;
             }
         }else{
             window.location.href="index2.php";
@@ -1006,10 +1103,11 @@ document.addEventListener("click",function(event){
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
-    const vueFlag = typeof Vue !== 'undefined' ? true : false;
+	const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
-        document.querySelector(".cinta").style.display = "none";
+		document.querySelector(".cinta").style.display = "none";
     }
+	//setDefaultCheckMultipleSelect();
     setNewStyleFile();
     getNavInfo();
     validCurrentPage();

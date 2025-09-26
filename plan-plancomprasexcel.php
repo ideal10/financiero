@@ -1,4 +1,4 @@
-<?php 
+<?php
 
     require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
@@ -38,9 +38,9 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1:A2")
 	-> getFont ()
-	-> setBold ( true ) 
-	-> setName ( 'Verdana' ) 
-	-> setSize ( 10 ) 
+	-> setBold ( true )
+	-> setName ( 'Verdana' )
+	-> setSize ( 10 )
 	-> getColor ()
 	-> setRGB ('000000');
 	$objPHPExcel-> getActiveSheet ()
@@ -50,7 +50,7 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:j3')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
@@ -94,14 +94,9 @@
 	$rowExcel = 4;
 
 	while ($row = mysqli_fetch_row(($request))) {
+
 		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
-		$arrDuracion = explode("/",$row[7]);
-        $arrDuracion[0] = intval($arrDuracion[0]);
-        $arrDuracion[1] = intval($arrDuracion[1]);
-        
-        if($arrDuracion[0]>0)$duracion = $arrDuracion[0]." dias";
-        if($arrDuracion[1]>0)$duracion = $arrDuracion[1]." meses";
-        if($arrDuracion[1]>0 && $arrDuracion[0]>0)$duracion = $arrDuracion[0]." dias ".$arrDuracion[1]." meses";
+		$duracion = "$row[7] meses y $row[18] dias";
 
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$rowExcel", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -114,7 +109,7 @@
 		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$row[9]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I$rowExcel", $row[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("J$rowExcel", $row[11], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-		
+
 		$objPHPExcel->getActiveSheet()->getStyle("A$rowExcel:j$rowExcel")->applyFromArray($borders);
 		$cont++;
 		$rowExcel++;
@@ -122,16 +117,16 @@
 
 
     //----Propiedades de la hoja
-	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(20);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(20);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(40);
-	$objPHPExcel->getActiveSheet()->getStyle('B4:B'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true); 
-	$objPHPExcel->getActiveSheet()->getStyle('C4:C'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true); 
-	$objPHPExcel->getActiveSheet()->getStyle('D4:D'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getStyle('B4:B'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
+	$objPHPExcel->getActiveSheet()->getStyle('C4:C'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
+	$objPHPExcel->getActiveSheet()->getStyle('D4:D'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);

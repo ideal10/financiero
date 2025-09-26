@@ -82,8 +82,15 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             document.form2.valoregreso.value = valorp;
             document.form2.valorretencion.value = descuentos;
         }
-        function pdf() {
+        function pdfMunicipal() {
             document.form2.action = "pdfegreso.php";
+            document.form2.target = "_BLANK";
+            document.form2.submit();
+            document.form2.action = "";
+            document.form2.target = "";
+        }
+        function pdfDpto() {
+            document.form2.action = "egresoPdf.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
@@ -119,7 +126,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 
         function iratras() {
             var idcta = document.getElementById('egreso').value;
-            location.href = "teso-buscagirarcheques-ccpet.php?idcta=" + idcta;
+            location.href = "teso-girarcheques-buscar.php?idcta=" + idcta;
         }
 
         function validar2() {
@@ -130,6 +137,46 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             //document.form2.elimina.value='';
             document.form2.action = "teso-girarchequesver-ccpet.php";
             document.form2.submit();
+        }
+
+        function despliegamodal2(_valor, _num) {
+            document.getElementById("bgventanamodal2").style.visibility = _valor;
+            if (_valor == "hidden") { document.getElementById('ventana2').src = ""; }
+            else {
+                let tercero = document.getElementById('tercero').value;
+                switch (_num) {
+                    case 1: {
+                        document.getElementById('ventana2').src = "cuentaBancaria-terceros-ventana.php?tercero=" + tercero; 
+                    }break;
+                }
+            }
+        }
+
+        function despliegamodalm(_valor, _tip, mensa, pregunta) {
+            document.getElementById("bgventanamodalm").style.visibility = _valor;
+            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
+            else {
+                switch (_tip) {
+                    case "1": document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                    case "2": document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                    case "3": document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                    case "4": document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                }
+            }
+        }
+
+        function funcionmensaje() {
+            var _cons = document.getElementById('egreso').value;
+            document.location.href = "teso-girarchequesver-ccpet.php?idegre=" + _cons + "&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
+        }
+        function respuestaconsulta(pregunta) {
+            switch (pregunta) {
+                case "1":
+                    // alert("case 1");
+                    document.form2.oculto.value = '2';
+                    document.form2.submit();
+                    break;
+            }
         }
     </script>
 
@@ -156,7 +203,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
-        </button><button type="button" onclick="window.location.href='teso-buscagirarcheques-ccpet.php'"
+        </button><button type="button" onclick="window.location.href='teso-girarcheques-buscar.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
@@ -192,16 +239,46 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                     d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
                 </path>
             </svg>
-        </button><button type="button" onclick="pdf()"
-            class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span>Exportar PDF</span>
-            <svg xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
-                <path
-                    d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-                </path>
-            </svg>
-        </button><button type="button" onclick="iratras()"
+        </button>
+        <div id="bgventanamodalm" class="bgventanamodalm">
+            <div id="ventanamodalm" class="ventanamodalm">
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
+                    style=" width:700px; height:130px; top:200; overflow:hidden;">
+                </IFRAME>
+            </div>
+        </div>
+        <?php
+            $sqlr = "SELECT version FROM configbasica";
+            $resr = mysqli_query($linkbd, $sqlr);
+            $rowr = mysqli_fetch_array($resr);
+            $orden = $rowr['version'];
+            if ($orden == 2) {
+                ?>
+                    <button type="button" onclick="pdfDpto()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }else{
+                ?>
+                    <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512">
+                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                            </path>
+                        </svg>
+                    </button>
+                <?php
+            }
+        ?>
+        <button type="button" onclick="iratras()"
             class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
             <span>Atras</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -231,6 +308,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         $r = mysqli_fetch_row($res);
         $_POST['maximo'] = $r[0];
         $_POST['ncomp'] = $_GET['idegre'];
+        $_POST['concepto'] = $r[8];
 
         $check1 = "checked";
     }
@@ -257,9 +335,11 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             $_POST['fecha'] = $r[3];
             $_POST['codingreso'] = $r[15];
             $_POST['ningreso'] = buscaEntidadAdministradora($r[15]);
+            $_POST['concepto'] = $r[8];
         }
         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
         $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
+        $_POST['vigencia'] = $fecha[1];
         $_POST['fecha'] = $fechaf;
         $_POST['egreso'] = $consec;
     }
@@ -279,10 +359,12 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         <?php
         if ($_POST['orden'] != '') {
             //*** busca detalle cdp
-            $sqlr = "select *from tesoordenpago where id_orden='$_POST[orden]' ";
+            $sqlr = "select * from tesoordenpago where id_orden='$_POST[orden]' ";
             $resp = mysqli_query($linkbd, $sqlr);
             $row = mysqli_fetch_row($resp);
-            $_POST['concepto'] = $row[7];
+            $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$row[3]' AND ccpetrp.consvigencia = '$row[4]'";
+            $intContrato = mysqli_query($linkbd,$sqlRp)->fetch_assoc()['contrato'];
+            //$_POST['concepto'] = $row[7];
             if ($_POST['movimiento'] == '401') {
                 $sql1 = "select concepto from tesoegresos where id_orden='$_POST[orden]' AND tipo_mov='401' ";
                 $resp1 = mysqli_query($linkbd, $sql1);
@@ -292,7 +374,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             $_POST['tercero'] = $row[6];
             $_POST['ntercero'] = buscatercero($_POST['tercero']);
             $_POST['tercerocta'] = buscatercero_cta($_POST['tercero']);
-            if ($_POST['tercerocta'] == '') {
+            if ($_POST['tercerocta'] == '' && $_POST['numeroCuentaSel'] == '') {
                 $sqlr_rp_banco = "SELECT banco FROM ccpetrp_banco WHERE vigencia = '$row[3]' AND consvigencia = '$row[4]'";
                 $resp_rp_banco = mysqli_query($linkbd, $sqlr_rp_banco);
                 $row_rp_banco = mysqli_fetch_row($resp_rp_banco);
@@ -329,6 +411,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         <div class="tabsic" style="height:34.5%; width:99.6%;">
             <div class="tab">
                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>
+                <input type="hidden" name="contrato" value = "<?=$intContrato?>">
                 <label for="tab-1">Egreso</label>
                 <div class="content" style="overflow-x:hidden;">
                     <table class="inicio" align="center">
@@ -347,9 +430,9 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                 <input id="egreso" name="egreso" type="text" value="<?php echo $_POST['egreso'] ?>"
                                     onKeyUp="return tabular(event,this)" onBlur="validar2()" style="width:50%">
                                 <input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp'] ?>">
-                                <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>"
-
-                                    readonly />
+                                <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>">
+                                <input name="numeroCuentaSel" type="hidden" id="numeroCuentaSel" value="<?php echo $_POST['numeroCuentaSel'] ?>"
+                                readonly />
                                 <a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente"
                                         align="absmiddle"></a>
                                 <input type="hidden" value="a" name="atras"><input type="hidden" value="s"
@@ -368,10 +451,10 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                             <?php
                             if ($_POST['medioDePago'] != '2') {
                                 ?>
-                                <td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
-                                <td style="width:15%">
+                                <td class="saludo1" style="width:10%">Forma de Pago:</td>
+                                <td>
                                     <select name="tipop" onChange="validar();"="return tabular(event,this)"
-                                        style="width:100%">
+                                        >
                                         <option value="">Seleccione ...</option>
                                         <option value="cheque" <?php if ($_POST['tipop'] == 'cheque')
                                             echo "SELECTED" ?>>Cheque
@@ -408,8 +491,10 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                 <?php
                                 if ($_POST['estado'] == "S") {
                                     echo "<input name='estado' type='text' value='ACTIVO' size='5' style='width:98%; background-color:#0CD02A; color:white; text-align:center;' readonly >";
-                                } else {
+                                } else if ($_POST['estado'] == "R") {
                                     echo "<input name='estado' type='text' value='REVERSADO' size='5' style='width:98%; background-color:#FF0000; color:white; text-align:center;' readonly >";
+                                }else if ($_POST['estado'] == "N") {
+                                    echo "<input name='estado' type='text' value='ANULADO' size='5' style='width:98%; background-color:#FF0000; color:white; text-align:center;' readonly >";
                                 }
                                 ?>
 
@@ -453,12 +538,22 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                         </tr>
                         <tr>
                             <td class="saludo1">Tercero:</td>
-                            <td><input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:98%" readonly></td>
-                            <td colspan="2"><input name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>"
-                                    style="width:100%" readonly></td>
-                            <td class="saludo1">Cuenta:</td>
-                            <td colspan="2"><input name="tercerocta" type="text"
-                                    value="<?php echo $_POST['tercerocta'] ?>" style="width:100%" readonly></td>
+                            <td>
+                                <input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:98%" readonly>
+                            </td>
+                            <td colspan="2">
+                                <input name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>"
+                                    style="width:100%" readonly>
+                            </td>
+                            <td class="saludo1">Cuenta Bancaria:</td>
+                            <td colspan="2">
+                                <input name="tercerocta" type="text"
+                                        value="<?php echo $_POST['tercerocta'] ?>" 
+                                        style="width:100%" readonly
+                                        class = "colordobleclik"
+                                        onClick="despliegamodal2('visible',1);"
+                                >
+                            </td>
                         </tr>
                         <tr>
                             <td class="saludo1">Concepto:</td>
@@ -801,13 +896,38 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             //************CREACION DEL COMPROBANTE CONTABLE ************************
-            $sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";
+            /* $sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";
             $res = mysqli_query($linkbd, $sqlr);
             $sqlr = "update  comprobante_cab set fecha='$fechaf' where 	numerotipo=$_POST[egreso] and tipo_comp=6";
-            $res = mysqli_query($linkbd, $sqlr);
+            $res = mysqli_query($linkbd, $sqlr); */
+
+            if($_POST['numeroCuentaSel'] != ''){
+                $sqlRp = "SELECT id_rp, vigencia FROM tesoordenpago where id_orden=$_POST[orden]";
+                $resRp = mysqli_query($linkbd, $sqlRp);
+                $rowRp = mysqli_fetch_row($resRp);
+
+                $sqlrBanco = "UPDATE ccpetrp_banco SET banco = '".$_POST['numeroCuentaSel']."' WHERE consvigencia = '".$rowRp[0]."' AND vigencia = '".$rowRp[1]."'";
+                $resBanco = mysqli_query($linkbd, $sqlrBanco);
+
+                echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+                
+                /* echo "<script>
+                    document.form2.numeroCuentaSel.value = '';
+                    document.form2.oculto.value = '';
+                    alert('Se actualizo la cuenta bancaria del RP');
+                </script>"; */
+            }
+            
             //echo $sqlr;
         }//************ FIN DE IF OCULTO************
         ?>
+        <div id="bgventanamodal2">
+            <div id="ventanamodal2">
+                <IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+                    style="left:500px; width:900px; height:500px; top:200;">
+                </IFRAME>
+            </div>
+        </div>
     </form>
     </td>
     </tr>

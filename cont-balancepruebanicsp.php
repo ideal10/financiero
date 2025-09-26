@@ -283,6 +283,91 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
         #t3 {
             background-color: white !important;
         }
+        /* estilos para el checkbox sin reversion ---------------------------------------------------------- */
+
+        .c4 input[type="checkbox"]:not(:checked),
+        .c4 input[type="checkbox"]:checked {
+            position: absolute !important;
+            left: -9999px !important;
+        }
+
+        .c4 input[type="checkbox"]:not(:checked)+#t4,
+        .c4 input[type="checkbox"]:checked+#t4 {
+            position: relative !important;
+            padding-left: 1.95em !important;
+            cursor: pointer !important;
+        }
+
+        /* checkbox aspect */
+        .c4 input[type="checkbox"]:not(:checked)+#t4:before,
+        .c4 input[type="checkbox"]:checked+#t4:before {
+            content: '' !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: -2 !important;
+            width: 1.55em !important;
+            height: 1.55em !important;
+            border: 2px solid #ccc !important;
+            background: #fff !important;
+            border-radius: 4px !important;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, .1) !important;
+        }
+
+        /* checked mark aspect */
+        .c4 input[type="checkbox"]:not(:checked)+#t4:after,
+        .c4 input[type="checkbox"]:checked+#t4:after {
+            content: url(imagenes/tilde.png) !important;
+            position: absolute !important;
+            top: .1em;
+            left: .3em !important;
+            font-size: 1.3em !important;
+            line-height: 0.8 !important;
+            color: #09ad7e !important;
+            transition: all .2s !important;
+        }
+
+        /* checked mark aspect changes */
+        .c4 input[type="checkbox"]:not(:checked)+#t4:after {
+            opacity: 0 !important;
+            transform: scale(0) !important;
+        }
+
+        .c4 input[type="checkbox"]:checked+#t4:after {
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+
+        /* disabled checkbox */
+        .c4 input[type="checkbox"]:disabled:not(:checked)+#t4:before,
+        .c4 input[type="checkbox"]:disabled:checked+#t4:before {
+            box-shadow: none !important;
+            border-color: #bbb !important;
+            background-color: #ddd !important;
+        }
+
+        .c4 input[type="checkbox"]:disabled:checked+#t4:after {
+            color: #999 !important;
+        }
+
+        .c4 input[type="checkbox"]:disabled+#t4 {
+            color: #aaa !important;
+        }
+
+        /* accessibility */
+        .c4 input[type="checkbox"]:checked:focus+#t4:before,
+        .c4 input[type="checkbox"]:not(:checked):focus+#t4:before {
+            border: 2px dotted blue !important;
+        }
+
+        /* hover style just for information */
+        .c4 #t4:hover:before {
+            border: 2px solid #4778d9 !important;
+        }
+        
+
+        #t4 {
+            background-color: white !important;
+        }
     </style>
 
     <script>
@@ -303,7 +388,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             document.form2.target = "";
         }
         function excell() {
-            document.form2.action = "cont-balancepruebaexcel.php";
+            document.form2.action = "cont-balancepruebanicspexcel.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
@@ -341,6 +426,14 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             //console.log(e);
             document.form2.oculto.value = '';
             document.form2.externo.value = '1';
+            document.form2.consolidado.checked = false;
+            document.form2.submit();
+        }
+
+        function validaSinReversion(e) {
+            //console.log(e);
+            document.form2.oculto.value = '';
+            document.form2.sinReversion.value = '1';
             document.form2.consolidado.checked = false;
             document.form2.submit();
         }
@@ -547,6 +640,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
         } else {
             $chkexterno = ' checked ';
         }
+        if ($_POST['sinReversion'] == '') {
+            $chkSinReversion = ' ';
+        } else {
+            $chkSinReversion = ' checked ';
+        }
         ?>
         <table align="center" class="inicio">
             <tr>
@@ -636,6 +734,19 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                         onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9"
                         onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png"
                             style="width:20px;" align="absmiddle" border="0"></a></td>
+                
+                <td class="saludo1">
+                    <div style="display:inline-block;">
+                        <label>Sin reversion</label>
+                    </div>
+                    <div class="c4" style="display:inline-block; ">
+                        <input type="checkbox" id="sinReversion" name="sinReversion" <?php if (isset($_POST['sinReversion'])) {
+                            echo "checked";
+                        } ?> value="<?php echo $_POST['sinReversion'] ?>" onChange="validaSinReversion(this)" />
+                        <label for="sinReversion" id="t4">
+                        </label>
+                    </div>
+                </td>
                 <td class="saludo1">Centro Costo:</td>
                 <td colspan="2" style="width:25%;">
                     <?php
@@ -649,7 +760,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                             <option value="">Seleccione...</option>
                             <?php
                             //$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
-                            $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
+                            $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' AND contabilidad = 'S' ORDER BY id";
                             $res = mysqli_query($linkbd_v7, $sqlr);
                             while ($row = mysqli_fetch_row($res)) {
                                 if ($_POST['cc'] == $row[0]) {
@@ -718,6 +829,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 
                 </td>
+                
             </tr>
         </table>
         <input type="hidden" name="tipocc1" value='<?php echo $_POST['tipocc1'] ?>'>
@@ -826,6 +938,20 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 $sqlr2 = "select distinct cuenta,tipo from cuentasnicsp where estado ='S'  and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
                 $rescta = mysqli_query($linkbd_v7, $sqlr2);
                 $i = 0;
+
+                $docReversados = [];
+                if($_POST['sinReversion'] == '1'){
+                    //buscar los comprobantes revesados con sus pares
+
+                    $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf1' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
+                    $resRev = mysqli_query($linkbd_v7, $sqrlRev);
+                    while($rowRev = mysqli_fetch_row($resRev)){
+                        array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
+                        array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
+                    }
+                }
+                $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+
                 //echo $sqlr2;
                 $pctas = array();
                 $pctasb[] = array();
@@ -854,6 +980,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 " . $critcons . " " . $critconscierre . "
 				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 				$busqueda
+                $condicionRev
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
                 //compara si no es una entidad externa
@@ -873,7 +1000,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal";
+                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                     while ($rowBases = mysqli_fetch_row($resBases)) {
                         array_push($bases, $rowBases[0]);
@@ -1023,7 +1150,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal";
+                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                     while ($rowBases = mysqli_fetch_row($resBases)) {
                         array_push($bases, $rowBases[0]);
@@ -1165,7 +1292,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                     if ($_POST['consolidado'] == '1') {
                         $bases = [];
                         $usuarios = [];
-                        $sqlrBases = "SELECT base, usuario FROM redglobal";
+                        $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                         $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                         while ($rowBases = mysqli_fetch_row($resBases)) {
                             array_push($bases, $rowBases[0]);

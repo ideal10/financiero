@@ -222,8 +222,8 @@
 					<transition name="modal">
 						<div class="modal-mask">
 							<div class="modal-wrapper">
-								<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-									<div class="modal-content"  style = "width: 1200px !important;" scrollable>
+								<div class="modal-dialog modal-lg" style = "max-width: 100% !important;" role="document">
+									<div class="modal-content"  style = "width: 100% !important;" scrollable>
 										<div class="modal-header">
 											<h5 class="modal-title">Novedades de lectura</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">

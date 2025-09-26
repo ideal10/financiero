@@ -6,6 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require "Librerias/core/Helpers.php";
 
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
@@ -41,7 +42,7 @@ date_default_timezone_set("America/Bogota");
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1">
-        <button type="button" onclick="location.href='ccp-buscarcdp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-cdp-buscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
@@ -69,12 +70,10 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td class='saludo1' width='70%'>
                     <ol id="lista2">
-
                         <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
                         <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Certificado de Disponibilidad Presupuestal</li>
-                        <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina
-                        </li>
-
+                        <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li>
+                        <li onClick="location.href='<?=URL?>/presupuesto/procesos/cdp/nomina/crear'" style="cursor:pointer">CDP N&oacute;mina V2</li>
                     </ol>
             </tr>
         </table>

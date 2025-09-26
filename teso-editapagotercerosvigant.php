@@ -176,9 +176,18 @@
 				}
 			}
 
-			function pdf()
+			function pdfMunicipal()
 			{
 				document.form2.action="teso-pagoterceros-vigantpdf";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+
+			function pdfDepartamental()
+			{
+				document.form2.action="teso-otrosEgresosDptalPdf.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -221,7 +230,7 @@
 			function iratras(){
 
 				var idpago=document.getElementById('idcomp').value;
-				location.href="teso-buscapagoterceros-vigant.php?idpago="+idpago;
+				location.href="teso-pago-tercero-vigant-buscar.php";
 			}
 
 			function atrasc()
@@ -259,11 +268,25 @@
 				<td colspan="3" class="cinta">
 					<a href="teso-pagoterceros-vigant.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
 					<a onClick="" class="mgbt1"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="teso-buscapagoterceros-vigant.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
+					<a href="teso-pago-tercero-vigant-buscar.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
-					<a onClick="pdf()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php 
+					$sqlr = "SELECT version FROM configbasica";
+					$resr = mysqli_query($linkbd, $sqlr);
+					$rowr = mysqli_fetch_array($resr);
+					$orden = $rowr['version'];
+					if ($orden == 2) {
+					?>
+						<a onClick="pdfDepartamental()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php
+            		}else{
+                	?>
+						<a onClick="pdfMunicipal()" class="mgbt"> <img src="imagenes/print.png" title="Imprimir"/></a>
+					<?php
+            		}
+            		?>
 					<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
 				</td>
 			</tr>		  
@@ -413,7 +436,7 @@
 	   
 	   				<table class="inicio" align="center" >
 						<tr>
-							<td colspan="8" class="titulos">Pago Terceros VIGENCIAS ANTERIORES- Otros Pagos</td>
+							<td colspan="8" class="titulos">Egreso no presupuestal</td>
 							<td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 						</tr>
 						<tr> 
@@ -425,7 +448,7 @@
 								<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
 							</td>
 							<td  class="saludo1">Fecha: </td>
-							<td  >
+							<td>
 								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:50%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" onchange="">   
 								<a href="#" onClick="displayCalendarFor('fc_1198971545');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>   
 							</td>
@@ -509,7 +532,7 @@
 									<input name="cb" type="hidden" value="<?php echo $_POST['cb']?>" >
 									<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
 								</td>
-								<td colspan="2">
+								<td colspan="3">
 									<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco']?>" style="width:100%;" readonly>
 								</td>
 								<td  class="saludo1">Cheque:</td>
@@ -551,7 +574,7 @@
 									<input name="cb" type="hidden" value="<?php echo $_POST['cb']?>" >
 									<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
 								</td>
-								<td colspan="2">
+								<td colspan="3">
 									<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco']?>" style="width:100%;" readonly>
 								</td>
 								<td class="saludo1">No Transferencia:</td>
@@ -603,7 +626,7 @@
 									<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 								</a>
 							</td>
-							<td colspan="2">
+							<td colspan="3">
 								<input name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly>
 							</td>
 							<td class="saludo1">Centro Costo:</td>
@@ -630,9 +653,9 @@
 						</tr>
 						<tr>
 							<td class="saludo1">Concepto</td>
-							<td colspan="3">
+							<td colspan="4">
 								<input type="hidden" value="<?php echo "1"?>" name="oculto">
-								<input type="text" name="concepto" style="width:100%;" value="<?php echo $_POST['concepto']?>" >
+								<input type="text" name="concepto" style="width:100%;" value="<?php echo $_POST['concepto']?>" readonly>
 							</td> 
 							<td class="saludo1">Valor a Pagar:</td>
 							<td>
@@ -685,7 +708,7 @@
 							</td> 
 							<td>
 								<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion">
-								<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
+								<input type="hidden" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
 								<input type="hidden" value="0" name="agregadetdes">
 							</td>  
 						</tr>	
@@ -849,8 +872,8 @@
 
 					?>
 					<script>
-						document.form2.valorpagar.value=<?php echo round($totalpagar,0);?>;	
-						document.form2.diferencia.value=<?php echo round($dif,0);?>;			//calcularpago();
+						document.form2.valorpagar.value=<?php echo round($totalpagar,2);?>;	
+						document.form2.diferencia.value=<?php echo round($dif,2);?>;			//calcularpago();
 					</script>
         		</table>
 	   		</div>

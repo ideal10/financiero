@@ -1,0 +1,72 @@
+<?php
+    /* MIPG */
+    //Caracterización de cargos
+    $router->setRoute("parametrizacion/mipg/caracterizacion/menu/", "Parametrizacion/Mipg/CaracterizacionMenu/menu");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/buscar/", "Parametrizacion/Mipg/CaracterizacionFunciones/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/ver/", "Parametrizacion/Mipg/CaracterizacionFunciones/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/funciones/crear/", "Parametrizacion/Mipg/CaracterizacionFunciones/crear");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/buscar/", "Parametrizacion/Mipg/CaracterizacionRequisitos/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/ver/", "Parametrizacion/Mipg/CaracterizacionRequisitos/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/requisitos/crear/", "Parametrizacion/Mipg/CaracterizacionRequisitos/crear");
+
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/buscar/", "Parametrizacion/Mipg/CaracterizacionTipos/buscar");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/ver/", "Parametrizacion/Mipg/CaracterizacionTipos/ver");
+    $router->setRoute("parametrizacion/mipg/caracterizacion/tipos/crear/", "Parametrizacion/Mipg/CaracterizacionTipos/crear");
+
+    /* NOMINA */
+
+    //Variables generales
+    $router->setRoute("parametrizacion/nomina/generales/buscar/", "Parametrizacion/Nomina/Generales/buscar");
+    $router->setRoute("parametrizacion/nomina/generales/ver/", "Parametrizacion/Nomina/Generales/ver");
+    $router->setRoute("parametrizacion/nomina/generales/crear/", "Parametrizacion/Nomina/Generales/crear");
+
+    //Parafiscales
+    $router->setRoute("parametrizacion/nomina/parafiscales/buscar/", "Parametrizacion/Nomina/Parafiscales/buscar");
+    $router->setRoute("parametrizacion/nomina/parafiscales/ver/", "Parametrizacion/Nomina/Parafiscales/ver");
+    $router->setRoute("parametrizacion/nomina/parafiscales/crear/", "Parametrizacion/Nomina/Parafiscales/crear");
+
+    //Variables de pago
+    $router->setRoute("parametrizacion/nomina/pagos/buscar/", "Parametrizacion/Nomina/Pagos/buscar");
+    $router->setRoute("parametrizacion/nomina/pagos/ver/", "Parametrizacion/Nomina/Pagos/ver");
+    $router->setRoute("parametrizacion/nomina/pagos/crear/", "Parametrizacion/Nomina/Pagos/crear");
+
+    //Parámetros
+    $router->setRoute("parametrizacion/nomina/parametros/", "Parametrizacion/Nomina/Parametros/parametros");
+
+    //Periodos
+    $router->setRoute("parametrizacion/nomina/periodos/buscar/", "Parametrizacion/Nomina/Periodos/buscar");
+    $router->setRoute("parametrizacion/nomina/periodos/ver/", "Parametrizacion/Nomina/Periodos/ver");
+    $router->setRoute("parametrizacion/nomina/periodos/crear/", "Parametrizacion/Nomina/Periodos/crear");
+
+    //Nivel salarial
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/buscar/", "Parametrizacion/Nomina/NivelSalarial/buscar");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/ver/", "Parametrizacion/Nomina/NivelSalarial/ver");
+    $router->setRoute("parametrizacion/nomina/nivel-salarial/crear/", "Parametrizacion/Nomina/NivelSalarial/crear");
+
+    //Horas mensuales
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/buscar/", "Parametrizacion/Nomina/HorasMensuales/buscar");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/ver/", "Parametrizacion/Nomina/HorasMensuales/ver");
+    $router->setRoute("parametrizacion/nomina/horas-mensuales/crear/", "Parametrizacion/Nomina/HorasMensuales/crear");
+
+    /* ALMACEN */
+
+    /* Tipo Movimiento */
+    $router->setRoute("parametrizacion/almacen/tipo-movimiento/buscar/", "Parametrizacion/Almacen/TipoMovimiento/buscar");
+    $router->setRoute("parametrizacion/almacen/tipo-movimiento/crear/", "Parametrizacion/Almacen/TipoMovimiento/crear");
+    $router->setRoute("parametrizacion/almacen/tipo-movimiento/ver/", "Parametrizacion/Almacen/TipoMovimiento/ver");
+
+    /* Bodega */
+    $router->setRoute("parametrizacion/almacen/bodega/buscar/", "Parametrizacion/Almacen/Bodega/buscar");
+    $router->setRoute("parametrizacion/almacen/bodega/crear/", "Parametrizacion/Almacen/Bodega/crear");
+    $router->setRoute("parametrizacion/almacen/bodega/ver/", "Parametrizacion/Almacen/Bodega/ver");
+
+    /* Grupo Inventario */
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/buscar/", "Parametrizacion/Almacen/Grupo/buscar");
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/crear/", "Parametrizacion/Almacen/Grupo/crear");
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/ver/", "Parametrizacion/Almacen/Grupo/ver");
+
+    /* ACTIVOS FIJOS */
+
+?>

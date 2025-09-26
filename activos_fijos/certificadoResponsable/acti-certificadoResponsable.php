@@ -69,7 +69,7 @@
             $filtro = "AND area = '$codDependencia'";
         }
 
-        $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' ORDER BY placa ASC";
+        $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' AND estado = 'S' ORDER BY placa ASC";
         $resPlacas = mysqli_query($linkbd, $sqlPlacas);
         $placas = mysqli_fetch_all($resPlacas);
         
@@ -78,7 +78,7 @@
             $datosTemp = [];
             $nombre = $fechaCompra = $estado = $ubicacion = $dependencia = "";
 
-            $sqlInfo = "SELECT nombre, fechacom, estadoactivo, ubicacion, area FROM acticrearact_det WHERE placa = '$placa[0]' $filtro";
+            $sqlInfo = "SELECT nombre, fechacom, estadoactivo, ubicacion, area, referencia, modelo, serial, valor FROM acticrearact_det WHERE placa = '$placa[0]' $filtro";
             $resInfo = mysqli_query($linkbd, $sqlInfo);
             $rowInfo = mysqli_fetch_row($resInfo);
 
@@ -103,6 +103,10 @@
                 $datosTemp[] = $estado;
                 $datosTemp[] = $ubicacion;
                 $datosTemp[] = $dependencia;
+                $datosTemp[] = $rowInfo[5];
+                $datosTemp[] = $rowInfo[6];
+                $datosTemp[] = $rowInfo[7];
+                $datosTemp[] = $rowInfo[8];
                 array_push($listadoActivos, $datosTemp);
             }
         }

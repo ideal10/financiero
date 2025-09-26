@@ -44,6 +44,14 @@
         $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
         return $request;
     }
+
+    function tipoEntidad(){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $sql = "SELECT orden FROM configbasica WHERE estado = 'S'";
+        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        return $request;
+    }
     function selectSectores(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
@@ -63,7 +71,8 @@
             "programas"=>selectProgramas(),
             "orden"=>selectOrden(),
             "clasificadores"=>selectClasificadores(),
-            "clasificadores_programados"=>selectClasificadoresProgramados()
+            "clasificadores_programados"=>selectClasificadoresProgramados(),
+            "tipo_entidad"=>tipoEntidad()
         );
         $out['data'] = $arrData;
     }
@@ -86,7 +95,7 @@
             $linkmulti = conectar_Multi($base, $usuarioBase);
 	        $linkmulti -> set_charset("utf8");
 
-            $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor,clasificador  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
+            $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor,clasificador, area  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
             $res = mysqli_query($linkmulti, $sqlr);
             while($row = mysqli_fetch_row($res)){
                 $detallesAgregar = array();
@@ -128,7 +137,16 @@
 
                 if($row[0] == 'I'){
 
-                    $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
+                    //$sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
+                    $sqlrIng = "
+                        SELECT 
+                        IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+                        t1.tipo
+                        FROM cuentasingresosccpet t1
+                        WHERE t1.version = $maxVersionIngresos
+                        AND t1.codigo = '$row[7]'
+                        ORDER BY t1.id ASC
+                    ";
                     $resIng = mysqli_query($linkbd, $sqlrIng);//echo $sqlr;
                     $rowIng = mysqli_fetch_row($resIng);
 
@@ -182,6 +200,7 @@
                     array_push($detallesAgregar, "");
                     array_push($detallesAgregar, "");
                 }
+                array_push($detallesAgregar, $row[11]);
                 array_push($detallesAd, $detallesAgregar);
 
             }
@@ -234,7 +253,20 @@
 
     if($action == 'cargarCuentasIng'){
         $cuentasCcpet = array();
-        $sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
+        //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
+
+        $dependencia = $_GET['dependencia'];
+
+        $sqlr = "SELECT 
+        t1.id,
+        IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+        IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+        t1.padre, t1.nivel, t1.version, t1.tipo
+        FROM cuentasingresosccpet t1
+        WHERE t1.version = $maxVersionIngresos
+        AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
+        ORDER BY codigoP ASC";
+
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -262,7 +294,25 @@
 
         $cuentasCcpet = array();
 
-        $sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
+        $dependencia = $_GET['dependencia'];
+
+        //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
+        $sqlr = "
+            SELECT 
+            t1.id,
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+            t1.padre, t1.nivel, t1.version, t1.tipo
+            FROM cuentasingresosccpet t1
+            WHERE t1.version = $maxVersionIngresos
+            AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
+            AND t1.codigo LIKE '$_GET[inicioCuenta]%'
+            AND CONCAT_WS(' ',
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)),
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar))
+            ) LIKE '%$keywordCuenta%'
+            ORDER BY codigoP ASC
+        ";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -289,7 +339,20 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+        $dependencia = $_GET['dependencia'];
+
+        //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+        $sqlr = "
+            SELECT 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+            t1.padre, t1.nivel, t1.version, t1.tipo
+            FROM cuentasingresosccpet t1
+            WHERE t1.version = $maxVersionIngresos
+            AND (t1.codigo_auxiliar IS NULL OR t1.dependencia = '$dependencia')
+            AND IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) = '$cuenta'
+            ORDER BY codigoP ASC
+        ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaCuenta, $row);
@@ -430,12 +493,15 @@
             $origen = $_POST["detallesAd"][$x][21];
             $clasificador = $_POST['detallesAd'][$x][23];
 
+            $area = $_POST['detallesAd'][$x][25] == "-1" ? '' : $_POST['detallesAd'][$x][25];
+
+
 
             $sqlrD = "INSERT INTO ccpet_adiciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago,
-            codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, origen,clasificador)
+            codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, origen,clasificador, area)
             VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."',
             '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '
-            ".$valor."', '".$estado."', '".$origen."','".$clasificador."')";
+            ".$valor."', '".$estado."', '".$origen."','".$clasificador."', '".$area."')";
             $linkmulti = conectar_Multi($base, $usuario);
 	        $linkmulti -> set_charset("utf8");
             mysqli_query($linkmulti, $sqlrD);

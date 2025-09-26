@@ -27,6 +27,8 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
@@ -120,23 +122,26 @@
 
             function anular()
             {
-                var estado = document.getElementById('estado').value;
-                var cuotaInicial = document.getElementById('cuotas').value;
-                var cuotaActual = document.getElementById('cuotaActual').value;
-
-                if(estado != 'Acuerdo Anulado')
-                {
-					despliegamodalm('visible','4','¿Estas seguro de Anular?','1');	
-                }
-                else
-                {
-                    despliegamodalm('visible','2','Este acuerdo ya esta anulado.');
-                }
+                Swal.fire({
+                title:"Estas segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Si, anular",
+                cancelButtonText:"No, cancelar"
+				}).then(async function(result) {
+					if(result.isConfirmed) {
+						document.form2.oculto.value = '101';
+						document.form2.submit();	
+					}
+				});
             }
 
             function pdf()
 			{
-				document.form2.action="serv-pdfAcuerdoDePago.php";
+				document.form2.action="serv-acuerdoPagoDoce.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -164,22 +169,11 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="serv-acuerdosDePago.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-
 					<a href="serv-acuerdosDePagoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-                    <a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-
                     <a onClick="anular();" class="mgbt"><img src="imagenes/anular.png" alt="Reversar" title="Reversar"></a>
-
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
+					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -367,59 +361,50 @@
             <input type="hidden" name="letras" id="letras" value="<?php echo @$_POST['letras']?>"/>
 
 			<?php 
-				if(@$_POST['oculto'] == "2")
-				{
-					$comprobanteAcuerdo = '39';
-					$comprobanteAcuerdoReversado = '2039';
+				if(@$_POST['oculto'] == "101") {
+					$consecutivoAcuerdo = $_POST['codban'];
 
-					$fecha = date("Y-m-d");
+					$sqlDataAcuerdo = "SELECT numero_factura, fecha, cuotas_pagadas, estado FROM srvacuerdos_pago WHERE id = $consecutivoAcuerdo";
+					$rowDataAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataAcuerdo));
 
-					$sqlAcuerdoPago = "SELECT numero_factura, cuotas_pagadas FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
-					$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
-					$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+					$numeroFactura = $rowDataAcuerdo['numero_factura'];
+					$fechaAcuerdo = $rowDataAcuerdo['numero_factura'];
+					$cuotasFacturadas = $rowDataAcuerdo['cuotas_pagadas'];
+					$estadoAcuerdo = $rowDataAcuerdo['estado'];
 
-					$sqlComprobanteCab = "SELECT total_debito FROM comprobante_cab WHERE numerotipo = '$_POST[codban]' AND tipo_comp = '$comprobanteAcuerdo'";
-					$resComprobanteCab = mysqli_query($linkbd, $sqlComprobanteCab);
-					$rowComprobanteCab = mysqli_fetch_row($resComprobanteCab);
+					/* Valida estado del pago S - activo || N - anulado */
+					if ($estadoAcuerdo == 'S') {
+						/* Valida la fecha de bloqueo */
+						$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
+        				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+						$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
-					if ($rowAcuerdoPago[1] == 0) {
+						if ($fechaAcuerdo >= $fechaBloqueo) {
+							//Valida que no se hayan facturado cuotas del acuerdo
+							if ($cuotasFacturadas == 0) {
+								$sqlAnulaAcuerdo = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = $consecutivoAcuerdo";
+								mysqli_query($linkbd, $sqlAnulaAcuerdo);
 
-						$consecutivo_reversion = selconsecutivo('srvacuerdo_pago_reversado', 'id_acuerdo_reversado');
+								$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 39 AND numerotipo = $consecutivoAcuerdo";
+								mysqli_query($linkbd, $sqlAnulaContabilidad);
 
-						$query = "INSERT INTO srvacuerdo_pago_reversado (id_acuerdo_reversado, id_acuerdo_pago, numero_factura, fecha) VALUES ($consecutivo_reversion, '$_POST[codban]', '$_POST[numeroFactura]', '$fecha')";
-						mysqli_query($linkbd,$query);
+								$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
+								mysqli_query($linkbd, $sqlEstadoFactura);
 
-						$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = '$_POST[numeroFactura]' ";
-						mysqli_query($linkbd,$sqlCorteDetalles);
+								$_POST['estado'] = "Acuerdo Anulado";
+                            	$color = "background: red;";
 
-						$queryComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito) VALUES ('$consecutivo_reversion', '$comprobanteAcuerdoReversado', '$fecha', 'REVERSION DE ACUERDO DE PAGO CONSECUTIVO $_POST[codban]', '$rowComprobanteCab[0]', '$rowComprobanteCab[0]')";
-						mysqli_query($linkbd,$queryComprobanteCab);
-
-						$sqlComprobanteDet = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobanteAcuerdo $_POST[codban]'";
-						$resComprobanteDet = mysqli_query($linkbd, $sqlComprobanteDet);
-						while ($rowComprobanteDet = mysqli_fetch_row($resComprobanteDet)) {
-
-							$queryComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('$comprobanteAcuerdoReversado $consecutivo_reversion', '$rowComprobanteDet[2]', '$rowComprobanteDet[3]', '$rowComprobanteDet[4]', 'REVERSION DE ACUERDO DE PAGO', '$rowComprobanteDet[8]', '$rowComprobanteDet[7]', '$rowComprobanteDet[9]', '$rowComprobanteDet[10]', '$comprobanteAcuerdoReversado', '$consecutivo_reversion')";
-							mysqli_query($linkbd,$queryComprobanteDet);
+								?><script>Swal.fire("Anulado exitoso!", "", "success");</script><?php	
+							} else {
+								?><script>Swal.fire("Acuerdo de pago ya se han facturador cuotas, no se puede anular!", "", "warning");</script><?php
+							}
+						} else {
+							?><script>Swal.fire("Fecha bloqueada, no puede anular el acuerdo de pago!", "", "warning");</script><?php
 						}
-
-						$queryComprobanteRev = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('$comprobanteAcuerdo', '$_POST[codban]', '$comprobanteAcuerdoReversado', '$consecutivo_reversion')";
-						mysqli_query($linkbd,$queryComprobanteRev);
-
-						$sqlr = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = '$_POST[codban]'";
-						if(mysqli_query($linkbd,$sqlr)) {	
-							echo "<script>despliegamodalm('visible','1','Se ha reversado con exito');</script>";
-						}
-						else {
-							echo"<script>despliegamodalm('visible','2','No se pudo reversar.');</script>";
-						}
+					} else {
+						?><script>Swal.fire("Acuerdo de pago no se encuentra activo!", "", "warning");</script><?php
 					}
-					else {
-						echo " <script>despliegamodalm('visible','2','No se pudo anular el acuerdo de pago porque ya esta en ejecucion');</script>";
-					}
-
-					
-                }
+				}
 			?>
 		</form>
 		<div id="bgventanamodal2">

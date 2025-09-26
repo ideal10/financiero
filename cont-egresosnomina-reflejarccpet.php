@@ -418,7 +418,6 @@ date_default_timezone_set("America/Bogota");
                                     $rowcu = mysqli_fetch_row($respcu);
                                     $ctabanco = $rowcu[1];
                                     $nomdescu = strtolower($rowcu[0]);
-                                    //$ctabanco = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
                                     $sqlrcu = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '01' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
                                     $respcu = mysqli_query($linkbd, $sqlrcu);
                                     while ($rowcu = mysqli_fetch_row($respcu)) {

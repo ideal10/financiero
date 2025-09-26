@@ -215,7 +215,7 @@
             if($parametros == 1){
                 $sql="SELECT DISTINCT tr.id_retencion,
                 tr.valor,
-                tp.base,
+                tr.base,
                 tp.iva,
                 tp.id_orden,
                 tp.tercero,
@@ -224,7 +224,7 @@
                 te.banco
                 FROM tesoordenpago as tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden
+                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden AND te.estado = 'S'
                 LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tr.id_retencion='$data[id]'
                 AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";
@@ -235,14 +235,14 @@
                 te.banco,
                 te.cuentabanco as cuenta_banco,
                 te.id_egreso,
-                tp.base,
+                tr.base,
                 tp.iva,
                 tp.id_orden,
                 te.tercero,
                 tc.tercero as tercero_banco
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden
+                LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden AND te.estado = 'S'
                 LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE tp.estado!='N' AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND tr.id_retencion='$data[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
@@ -323,7 +323,10 @@
             return $arrData;
         }
         public function selectRetenciones(){
-            $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
+            $sql = "SELECT cab.id,det.codigo,cab.nombre,cab.tipo,det.destino 
+            FROM tesoretenciones cab
+            INNER JOIN tesoretenciones_det det ON cab.codigo = det.codigo
+            WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
             $request = $this->select_all($sql);
             $total = count($request);
             if($total > 0){

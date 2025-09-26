@@ -1,0 +1,101 @@
+<?php
+ require_once '../../Librerias/core/Helpers.php';
+ require_once '../models/CertificadoDisponiblePresupuestalModel.php';
+
+ session_start();
+
+ class CertificadoDisponiblePresupuestalController extends CertificadoDisponiblePresupuestalModel {
+    
+    public function getSearch(){
+        if(!empty($_SESSION)){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strSearch = strClean($_POST['buscar']);
+                $intId = strClean($_POST['Id']);
+                $intId=str_replace('.','', strval($intId));  
+                filter_var($intId,FILTER_SANITIZE_STRING) ? floatval($intId) : $intId;
+                $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
+                $estado_actual = $_POST["estado_actual"];
+
+                
+                $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$intId, $estado_actual);
+                $arrData = $request['data'];
+                $arrFullData = $request['full_data'];
+
+               for ($i=0; $i < count($arrData) ; $i++) { 
+                $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
+                $arrData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
+                $arrData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
+               }
+               
+               for ($i=0; $i < count($arrFullData) ; $i++) {
+                $arrSaldo = $this->saldoCdp($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
+                if($arrSaldo['saldoCdp'][1] == 0){
+                    $this->updateStatusCompletado($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
+                    /* $sqlr = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
+                    $request = $this->update($sqlr,["C", $arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']]); */
+                }
+                $arrFullData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
+                $arrFullData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
+               }
+
+                $total_paginas = $request['total'];
+                $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas, "full_data"=>$arrFullData);
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+
+                
+            }
+        die();
+    }
+    public function changeData(){
+        if(!empty($_SESSION)){
+
+            $id = intval($_POST['consvigencia']);
+            $vigencia = intval($_POST['vigencia']);
+            $request = $this ->selectEdit($id, $vigencia);
+            $id_solicitud_cdp = $this ->selectSolicitud($vigencia, $id);
+
+                if(!empty($request)){
+                    if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                        $request = $this->updateStatus($id, $vigencia);
+                        $request = $this->updateStatusIdSolicitud($id_solicitud_cdp['id_solicitud_cdp'], $vigencia);
+                        if($request == 1){
+                            //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",41,"Anular",$id,"Certificado Presupuestal","ccpet_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                        }
+                    }else{
+                        $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                    }
+                }else{
+                    $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+        
+}
+if($_POST){
+    $obj = new CertificadoDisponiblePresupuestalController();
+    if($_POST['action'] == "search"){
+        $obj-> getSearch();
+    }else if($_POST['action']=="anular"){
+        //dep($_POST);exit;
+        $obj->changeData();
+    }
+    
+
+}
+
+?>

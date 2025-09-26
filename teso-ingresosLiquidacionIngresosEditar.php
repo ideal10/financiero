@@ -66,7 +66,7 @@
                         <span class="group-hover:text-white">Duplicar pantalla</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
                     </button>
-                    <button type="button" @click="exportData()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                    <button type="button" @click="exportData(1)" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
                         <span>Exportar PDF</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path></svg>
                     </button>
@@ -80,8 +80,8 @@
                 <div>
                     <div>
                         <div class="d-flex w-50">
-                            <div class="form-control w-50">
-                                <label class="form-label" for="">Código:</label>
+                            <div class="form-control">
+                                <label class="form-label" for="">Número reconocimiento:</label>
                                 <div class="d-flex">
                                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                                     <input type="text"  style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
@@ -95,8 +95,8 @@
                                     <option value="301">Documento reversado</option>
                                 </select>
                             </div>
-                            <div class="form-control w-25" v-if="txtStatus == 'P'">
-                                <label class="form-label">Ingreso interno:</label>
+                            <div class="form-control" v-if="txtStatus == 'P'">
+                                <label class="form-label">Nro. Comprobante de Ingreso:</label>
                                 <div class="d-flex">
                                     <input type="number" class="text-center" :value="txtIngresoInterno" disabled>
                                     <button type="button" class="btn btn-primary" @click="mypop=window.open('teso-ingresoInternoEditar?id='+txtIngresoInterno,'',''); mypop.focus();">Ver</button>
@@ -112,11 +112,18 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
-                            <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                            <h2 class="titulos m-0">Reconocimiento de ingresos nro. {{ txtConsecutivo }}</h2>
                             <div class="d-flex w-100">
                                 <div class="form-control w-25">
                                     <label class="form-label">Fecha:</label>
                                     <input type="date" :value="txtFecha" disabled>
+                                </div>
+                                <div class="form-control w-25">
+                                    <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                    <select v-model="selectMedioPago" disabled>
+                                        <option value="CSF">Con SF</option>
+                                        <option value="SSF">Sin SF</option>
+                                    </select>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label">Tercero:</label>
@@ -138,7 +145,7 @@
                                     <thead class="text-center">
                                         <tr>
                                             <th>Ingreso</th>
-                                            <th>Centro de costo</th>
+                                            <th>Sección presupuestal</th>
                                             <th>Fuente</th>
                                             <th>Valor</th>
                                         </tr>
@@ -161,7 +168,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 301">
-                            <h2 class="titulos m-0">Liquidación de ingreso interno reversado</h2>
+                            <h2 class="titulos m-0">Reconocimiento de ingreso reversado</h2>
                             <div class="w-100">
                                 <div class="d-flex">
                                     <div class="form-control">

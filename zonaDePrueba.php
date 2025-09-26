@@ -1,42 +1,23 @@
 <?php
-require_once 'comun.inc';
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+require __DIR__ . '/vendor/autoload.php';
+require 'comun.inc';
 require 'funciones.inc';
-require 'funcionesSP.inc.php';
-session_start();
-ini_set('max_execution_time',99999999);
-$linkbd = conectar_v7();
-$linkbd -> set_charset("utf8"); 
 
-$tipoComp = '39';
-$cuentaACuerdo = "131802004";
-$cuentaServicio = "131802001";
-$cuentaCaja = "110501001";    
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-$sqlAcuerdo = "SELECT id, id_cliente, valor_inicial, valor_abono, YEAR(fecha) FROM srvacuerdos_pago WHERE estado != 'N' ORDER BY id ASC";
-$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-while ($rowAcuerdo = mysqli_fetch_assoc($resAcuerdo)) {
-    
-    $consecutivo = $rowAcuerdo['id'];
-    $documento = encuentraDocumentoTerceroConIdCliente($rowAcuerdo['id_cliente']);
-    $valorAcuerdo = $rowAcuerdo['valor_inicial'];
-    $valorAbono = $rowAcuerdo['valor_abono'];
-    $vigencia = $rowAcuerdo['YEAR(fecha)'];
+use Laravel\Route;
+use Laravel\DB;
 
-    $sqlDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago', $valorAcuerdo, 0, '1', '$vigencia')";
-     mysqli_query($linkbd, $sqlDeb);
+$tenant_db = DB::connectWithDomain(Route::currentDomain());
 
-    $sqlCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaServicio', '$documento', '02', 'Acuerdo de pago', 0, $valorAcuerdo, '1', '$vigencia')";
-    mysqli_query($linkbd, $sqlCred);
-
-    if ($valorAbono > 0) {
-
-        $sqlDeb2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaCaja', '$documento', '02', 'Acuerdo de pago abono inicial', $valorAbono, 0, '1', '$vigencia')";
-        mysqli_query($linkbd, $sqlDeb2);
-    
-        $sqlCred2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago abono inicial', 0, $valorAbono, '1', '$vigencia')";
-        mysqli_query($linkbd, $sqlCred2);
-    }
+$stmt = $tenant_db->prepare('SELECT * FROM `predios`');
+if (! $stmt->execute()) {
+    echo($tenant_db->error);
 }
-
-echo "Actualizado2";
+$result = $stmt->get_result();
+print_r($result->fetch_array(MYSQLI_NUM));
 ?>

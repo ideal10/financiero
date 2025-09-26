@@ -325,7 +325,7 @@
         $cuentasPorPagar = round(($_POST['obligacion'][$ii]-$_POST['egreso'][$ii]), 2);
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['unida_ejecutora'][$ii].' - '.$_POST['unida_ejecutora_nombre'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("B$i", $_POST['sec_presupuestal'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("B$i", $_POST['sec_presupuestal'][$ii] .' - '.$_POST['nombreSec_presupuestal'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['vigencia_gasto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['rubro'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST['nombreRubro'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

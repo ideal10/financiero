@@ -13,6 +13,7 @@ var app = new Vue({
             fechaCreacion: '',
             fechaInicio: '',
             duracion: 0,
+            dias:0,
             descripcion: '',
             valorEstimado: '',
             valorEstimadoFormat: '',
@@ -47,6 +48,11 @@ var app = new Vue({
             codProducto: '',
             nameProducto: '',
             productosSelect: [],
+
+            /* editar */
+            consecutivo: '',
+            arrConsecutivos: [],
+
         }
     },
     mounted() {
@@ -56,7 +62,7 @@ var app = new Vue({
             this.get();
         } else if (this.intPageVal == 2) {
             this.getEdit();
-        } 
+        }
     },
     methods: {
         /* metodos para traer información */
@@ -94,6 +100,7 @@ var app = new Vue({
             this.fechaCreacion = objData.data.fechaCreacion;
             this.fechaInicio = objData.data.fechaInicio;
             this.duracion = objData.data.duracion;
+            this.dias = objData.data.dias;
             this.codModalidad = objData.data.modalidad;
             this.codFuente = objData.data.fuente;
             this.descripcion = objData.data.descripcion;
@@ -106,6 +113,8 @@ var app = new Vue({
             this.responsableName = objData.data.responsableName;
             this.responsableCargo = objData.data.responsableCargo;
             this.productosSelect = objData.data.codigos;
+            this.consecutivo = objData.data.consecutivo;
+            this.arrConsecutivos = objData.ids;
             this.isLoading = false;
         },
 
@@ -158,7 +167,7 @@ var app = new Vue({
                 default:
                     console.log("Error, opción no encontrada");
                     break;
-            }    
+            }
         },
 
         selectItem(option, item) {
@@ -189,7 +198,18 @@ var app = new Vue({
         delProducto(index) {
             this.productosSelect.splice(index, 1);
         },
-        
+
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="plan-planAnualComprasEditar"+'?id='+id;
+        },
+
         /* Metodos para guardar o actualizar información */
         async save() {
             if (this.fechaCreacion == "" || this.fechaInicio == "" || this.duracion == "" || this.codModalidad == "" || this.codFuente == "" || this.descripcion == "" || this.valorEstimado == "" || this.valorVigencia == "" || this.vigenciasFuturas == "" || this.statusVigenciasFuturas == "" || this.responsableName == "" || this.responsableCargo == "") {
@@ -197,11 +217,11 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.duracion <= 0) {
-                Swal.fire("Atención!","La duración del contrato debe ser mayor a cero","warning");
+            if (this.duracion < 0 || this.dias < 0) {
+                Swal.fire("Atención!","La duración en meses y dias no puede ser menor a cero","warning");
                 return false;
             }
-    
+
             if (!this.productosSelect || this.productosSelect.length === 0) {
                 Swal.fire("Atención!","Debes agregar minimo un código UNSPSC","warning");
                 return false;
@@ -212,6 +232,7 @@ var app = new Vue({
             formData.append("fechaCreacion",this.fechaCreacion);
             formData.append("fechaInicio",this.fechaInicio);
             formData.append("duracion",this.duracion);
+            formData.append("dias",this.dias);
             formData.append("codModalidad",this.codModalidad);
             formData.append("codFuente",this.codFuente);
             formData.append("descripcion",this.descripcion);
@@ -258,11 +279,11 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.duracion <= 0) {
-                Swal.fire("Atención!","La duración del contrato debe ser mayor a cero","warning");
+            if (this.duracion < 0 || this.dias < 0) {
+                Swal.fire("Atención!","La duración en meses y dias no puede ser menor a cero","warning");
                 return false;
             }
-    
+
             if (!this.productosSelect || this.productosSelect.length === 0) {
                 Swal.fire("Atención!","Debes agregar minimo un código UNSPSC","warning");
                 return false;
@@ -274,6 +295,7 @@ var app = new Vue({
             formData.append("fechaCreacion",this.fechaCreacion);
             formData.append("fechaInicio",this.fechaInicio);
             formData.append("duracion",this.duracion);
+            formData.append("dias",this.dias);
             formData.append("codModalidad",this.codModalidad);
             formData.append("codFuente",this.codFuente);
             formData.append("descripcion",this.descripcion);
@@ -317,16 +339,16 @@ var app = new Vue({
 
         formatNumber(number) {
             if (!number) return ""; // Si no hay entrada, retorna vacío
-    
+
             // Elimina caracteres no válidos (excepto números y el punto decimal)
             number = number.replace(/[^0-9.]/g, "");
-    
+
             // Divide la parte entera y decimal
             const [integerPart, decimalPart] = number.split(".");
-    
+
             // Formatear la parte entera con separador de miles
             const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    
+
             // Si hay parte decimal, la une; si no, devuelve solo la parte entera
             return decimalPart !== undefined
                 ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
@@ -335,7 +357,7 @@ var app = new Vue({
 
 
         viewFormatNumber: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
         /* enviar informacion excel o pdf */
     },

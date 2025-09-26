@@ -218,7 +218,12 @@
 					$_POST['ncomp'] = $r[0];
 					$_POST['modorec'] = $r[5];
 					$_POST['vigencia'] = $r[3];
-					$_POST['cuentabanco'] = $r[7];
+					if($r[5] == 'caja'){
+						$_POST['cuentabanco'] = $r[6];
+					} else {
+						$_POST['cuentabanco'] = $r[7];
+					}
+					
 				}
 			?>
         <input type="hidden" name="cobrorecibo" value="<?php echo $_POST['cobrorecibo']?>">
@@ -1325,6 +1330,62 @@
 													}
 												}
 											}break;
+
+                                            //Cobro papeleria
+                                            case '35':{
+
+												
+                                                $cobroPapeleria=0;
+                                                $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig' ORDER BY vigencia ASC";
+                                                $resDesc = mysqli_query($linkbd,$sqlrDesc);
+                                                while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                {
+                                                    $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                }
+                                                if($cobroPapeleria > 0)
+                                                {
+													$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
+													$re=mysqli_query($linkbd,$sq);
+													while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+													$sqlrc="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial='".$_POST['fechacausa']."' ORDER BY cuenta DESC";
+													$resc=mysqli_query($linkbd,$sqlrc);
+													while($rowc=mysqli_fetch_row($resc)){
+														$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
+														$porce=$rowi[5];
+                                                        $valorcred=$cobroPapeleria;
+
+                                                        if($rowc[7]=='S'){
+                                                            if($rowc[3]=='N'){
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig','', '0','".round($cobroPapeleria,0)."','1','".$_POST['vigencia']."')";
+																	mysqli_query($linkbd,$sqlr);
+                                                                }
+                                                            }
+                                                        }
+
+														if($rowc[6]=='S'){
+
+															$valordeb=0;
+															if($rowc[3]=='N'){
+																if($valorcred>0){
+
+                                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($cobroPapeleria,0)."','0','1','".$_POST['vigencia']."')";
+																	mysqli_query($linkbd,$sqlr);
+
+																	$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','".$_POST['tercero']."','$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','".$_POST['vigencia']."')";
+																	mysqli_query($linkbd,$sqlr);
+																	$valordeb=$valorcred;
+																	$sqlr="INSERT INTO comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($valordeb,0)."','0','1','".$_POST['vigencia']."')";
+																	mysqli_query($linkbd,$sqlr);
+
+																}
+															}
+														}
+													}
+                                                }
+												
+											}break;
 										}
 									}
 									$_POST['dcoding'][]=$row2[0];
@@ -1798,6 +1859,69 @@
 													}
 												}
 											}
+                                            break;
+                                            //Impuesto sobre el Servicio de impresion de documentos
+                                            case '35': //***
+                                            {
+                                                $cobroPapeleria=0;
+                                                $sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig' ORDER BY vigencia ASC";
+                                                $resDesc = mysqli_query($linkbd,$sqlrDesc);
+                                                while ($rowDesc =mysqli_fetch_assoc($resDesc))
+                                                {
+                                                    $cobroPapeleria = $rowDesc['cobro_papeleria'];
+                                                }
+                                                if($cobroPapeleria > 0)
+                                                {
+
+                                                    $sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+                                                    $re=mysqli_query($linkbd,$sq);
+                                                    while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+                                                    $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]' ORDER BY cuenta DESC";
+                                                    $resc=mysqli_query($linkbd,$sqlrc);
+                                                    while($rowc=mysqli_fetch_row($resc))
+                                                    {
+                                                        $centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
+                                                        $porce = $rowi[5];
+                                                        $valorcred=$cobroPapeleria;
+                                                        $valordeb=0;
+
+                                                        switch($rowc[7]){
+
+                                                            case 'S':
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '0','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                }
+
+                                                                break;
+
+                                                            default:
+
+                                                                if($valorcred>0){
+
+                                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($valorcred,0)."','0','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                    $valordeb = $valorcred;
+
+                                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+                                                                    mysqli_query($linkbd, $sqlr);
+
+                                                                }
+
+                                                                break;
+
+                                                        }
+
+                                                    }
+                                                }
+                                            }
                                             break;
 										}
 		 							}

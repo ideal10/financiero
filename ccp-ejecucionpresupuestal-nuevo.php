@@ -36,7 +36,7 @@
             }
 
             label{
-                font-size:13px;
+                font-size:10px;
             }
 
             input{
@@ -198,7 +198,7 @@
                             </td>
                         </tr>
                     </table>
-                    <div class="overflow-auto" style="max-height:55vh" v-show="mostrarEjecucion" id="tableId">
+                    <div class="overflow-auto" style="max-height:58vh" v-show="mostrarEjecucion" id="tableId">
 
                     </div>
                     <div id="cargando" v-if="loading" class="loading">

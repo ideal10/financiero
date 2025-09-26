@@ -5,6 +5,7 @@
     --color-blue-light: #dbeafe;
     --color-blue-water:#d1f0ff;
     --color-blue-cyan:#7ff0ff;
+    --color-background:#ebebf5;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -18,6 +19,7 @@
     --btn-color-primary:#26abd7;
     --btn-color-danger:#dc3545;
     --btn-color-success:#198754;
+    --btn-color-white:#fff;
     --btn-hover-color-primary: #0b92be;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
@@ -117,7 +119,59 @@ tbody, td, tfoot, th, thead, tr {
     border-color: var(--color-warning) !important;
     box-shadow: none !important;
 }
-
+/***********************LISTS**********************/
+.list-group{
+    margin: 0;
+    padding: 10px;
+    list-style-type: none;
+    counter-reset: section;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+}
+.list-group> li::before {
+    content: counters(section, ".") ". ";
+    counter-increment: section;
+}
+.list-group li{
+    margin-bottom: 5px;
+    padding: 6px;
+    border-radius: 10px 10px 10px 10px;
+    border: 1px solid var(--color-gray);
+    background-color: var(--color-white);
+}
+.list-group li:hover{
+    color: var(--color-white);
+    background-color: var(--color-blue);
+}
+.list-pagination-container p{
+    font-weight: bold;
+    text-align: center;
+}
+.list-pagination{
+    list-style:none;
+    padding:10px;
+    display:flex;
+    justify-content: center;
+    align-items:center;
+    gap:4px;
+    margin: 0;
+}
+.list-pagination li{
+    cursor:pointer;
+    padding:4px 10px;
+    border-radius: 10px 10px 10px 10px;
+    border: 1px solid var(--color-gray);
+    background-color: var(--color-white);
+}
+.list-pagination li:hover{
+    background-color: var(--color-primary);
+    color:var(--color-white);
+}
+.list-pagination li.active{
+    background-color: var(--color-primary);
+    color:var(--color-white);
+}
 /***********************TABS**********************/
 .nav-tabs{
     display: flex;
@@ -508,7 +562,7 @@ table.table.table-base{
     height: 100vh;
     bottom: 0;
     left: 0;
-    background-color: rgba(255,255,255,0.8);
+    background-color: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -572,6 +626,8 @@ table.table.table-base{
 .select-multiple{
     display: flex;
     align-items: center;
+    height: 1.4rem;
+    overflow: hidden;
 }
 .select-multiple-content{
     list-style:none;
@@ -1131,7 +1187,18 @@ table.table.table-base{
 .flex-nowrap{
     flex-wrap: nowrap!important;
 }
-
+.position-relative{
+    position: relative !important;
+}
+.position-absolute{
+    position: absolute !important;
+}
+.position-fixed{
+    position: fixed !important;
+}
+.position-sticky{
+    position: sticky !important;
+}
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
 }
@@ -1348,6 +1415,12 @@ table.table.table-base{
 .bg-yellow{
     background-color: var(--color-yellow) !important;
 }
+.bg-gray{
+    background-color: var(--color-gray-light) !important;
+}
+.bg{
+    background-color: var(--color-background) !important;
+}
 .overflow-auto{
     overflow: auto!important;
 }
@@ -1356,6 +1429,9 @@ table.table.table-base{
 }
 .w-inherit{
     width: inherit!important;
+}
+.list-style-none{
+    list-style: none !important;
 }
 .w-15{
     width: 15%!important;
@@ -1471,6 +1547,12 @@ table.table.table-base{
 .fs-5{
     font-size: calc(3 * var(--spacer)) !important;
 }
+.fs-21{
+    font-size: calc(0.6 * var(--spacer)) !important;
+}
+.fs-22{
+    font-size: calc(0.7 * var(--spacer)) !important;
+}
 .cursor-pointer{
     cursor: pointer;
 }
@@ -1515,8 +1597,14 @@ table.table.table-base{
     .form-control{
         margin: 0.2rem;
     }
-    .form-control input, .form-control select,.form-control .select-multiple{
+    .form-control input, .form-control select{
         height: 1.5rem;
+        padding-left: 0.7rem;
+        padding-right: 0.7rem;
+        width: 100%;
+    }
+    .form-control .select-multiple{
+        height: 1.4rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         width: 100%;
@@ -1598,8 +1686,14 @@ table.table.table-base{
     .form-number span,.form-icon span{
         height: 1.9rem;
     }
-    .form-control input, .form-control select,.form-control .select-multiple{
+    .form-control input, .form-control select{
         height: 2rem;
+        font-size: 0.8rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .form-control .select-multiple{
+        height: 1.85rem;
         font-size: 0.8rem;
         padding-left: 1rem;
         padding-right: 1rem;

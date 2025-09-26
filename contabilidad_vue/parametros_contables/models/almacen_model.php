@@ -22,8 +22,16 @@
                 "AP"=>"propiedad planta y equipo"
             );
         }
+        private function nivelCuentas() {
+            $sql = "SELECT posiciones FROM nivelesctas WHERE id_nivel = 5";
+            $request = $this->select($sql);
+            return $request["posiciones"];
+        }
+
         public function selectCuentas(){
-            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S'";
+            $digitos = $this->nivelCuentas();
+            $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp
+            WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = $digitos AND estado = 'S' ORDER BY cuenta";
             $request = $this->select_all($sql);
             return $request;
         }

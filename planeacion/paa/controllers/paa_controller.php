@@ -1,6 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../models//paa_model.php';
+    require_once '../models/paa_model.php';
     session_start();
     header('Content-Type: application/json');
 
@@ -9,7 +9,7 @@
         public function get() {
             if (!empty($_SESSION)) {
                 $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro());
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -18,7 +18,7 @@
             if (!empty($_SESSION)) {
                 $padre = $_POST["padre"];
                 $arrResponse = array("nivel_cinco" => $this->get_pruductos_nivel_cinco($padre));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -31,8 +31,8 @@
                 } else {
                     $arrResponse = array("status" => false, "msg" => "Código UNSPSC no existe o no es un producto, verifique el código ingresado");
                 }
-                
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -42,6 +42,7 @@
                 $fechaCreacion = $_POST["fechaCreacion"];
                 $fechaInicio = $_POST["fechaInicio"];
                 $duracion = $_POST["duracion"];
+                $dias = $_POST["dias"];
                 $modalidad = $_POST["codModalidad"];
                 $fuente = $_POST["codFuente"];
                 $descripcion = $_POST["descripcion"];
@@ -60,6 +61,7 @@
                     "fechaCreacion" => $fechaCreacion,
                     "fechaInicio" => $fechaInicio,
                     "duracion" => $duracion,
+                    "dias"=>$dias,
                     "modalidad" => $modalidad,
                     "fuente" => $fuente,
                     "descripcion" => strtoupper(strClean(replaceChar($descripcion))),
@@ -85,18 +87,19 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro(), "data" => $this->get_data_edit($id));
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids());
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        
+
         public function updateEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
                 $fechaCreacion = $_POST["fechaCreacion"];
                 $fechaInicio = $_POST["fechaInicio"];
                 $duracion = $_POST["duracion"];
+                $dias = $_POST["dias"];
                 $modalidad = $_POST["codModalidad"];
                 $fuente = $_POST["codFuente"];
                 $descripcion = $_POST["descripcion"];
@@ -115,6 +118,7 @@
                     "fechaCreacion" => $fechaCreacion,
                     "fechaInicio" => $fechaInicio,
                     "duracion" => $duracion,
+                    "dias" => $dias,
                     "modalidad" => $modalidad,
                     "fuente" => $fuente,
                     "descripcion" => strtoupper(strClean(replaceChar($descripcion))),
@@ -140,7 +144,7 @@
     if($_POST){
         $obj = new paaController();
         $accion = $_POST["action"];
-        
+
         if ($accion == "get") {
             $obj->get();
         } else if ($accion == "nivelCinco") {

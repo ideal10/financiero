@@ -42,7 +42,7 @@ var app = new Vue({
 			arrSearchCopy:[],
 			arrSearch:[],
             arrInfo:[],
-			
+            txtBpim: '',
 		};
 	},
 	mounted(){
@@ -142,6 +142,10 @@ var app = new Vue({
 				search = this.objCdp.codigo;
                 const data = [...this.arrCdps.filter(e=>e.codigo == search)];
                 this.objCdp = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"", id_plan:"", codigo_plan:"", modalidad:"", tipo_contrato:"", objeto:"", valor:"", nombre_modalidad:'',plazo:""};
+            } else if (type == "bpim") {
+                search = this.txtBpim.toLowerCase();    
+                this.arrSearchCopy = [...this.arrSearch.filter(e => e.bpim.toLowerCase().includes(search) || e.contrato.toLowerCase().includes(search))];
+                this.searchResultados = this.arrSearchCopy.length;
             }
         },
 		selectItem:function (type="",{...data}){

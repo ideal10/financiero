@@ -26,15 +26,38 @@
 
         $vigencia = $_POST['vigencia'];
 
-        $sqlrAccounts = "SELECT 
-            IF(codigo_auxiliar IS NULL, codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
-            IF(codigo_auxiliar IS NULL, nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+        $dependencia = $_GET['dependencia'];
+    
+        /* $sqlrAccounts = "SELECT 
+            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
             tipo, 
             nivel, 
             codigo_auxiliar, 
             nombre_auxiliar  
         FROM cuentasingresosccpet
-        WHERE  version = $maxVersion order by codigo";
+        WHERE  version = $maxVersion order by codigo"; */
+        $sqlrAccounts = "SELECT 
+                            CASE 
+                                WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo 
+                                ELSE CONCAT(codigo, '-', codigo_auxiliar) 
+                            END AS codigo, 
+                            CASE 
+                                WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN nombre 
+                                ELSE CONCAT(nombre, ' - ', nombre_auxiliar) 
+                            END AS nombre, 
+                            tipo, 
+                            nivel, 
+                            codigo_auxiliar, 
+                            nombre_auxiliar,
+                            dependencia
+                        FROM cuentasingresosccpet
+                        WHERE version = $maxVersion 
+                        AND (
+                                codigo_auxiliar IS NULL 
+                                OR dependencia = '$dependencia'
+                            )
+                        ORDER BY codigo;";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);
@@ -81,8 +104,9 @@
         $user = $_SESSION['nickusu'];
 
         $rubroSel = $_POST['rubroSel'];
+        
 
-        $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubroSel' AND codigo_auxiliar != ''";
+        $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubroSel' AND codigo_auxiliar != '' AND dependencia = '$_POST[dependencia]'";
         $res = mysqli_query($linkbd, $sql);
 
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
@@ -100,13 +124,17 @@
             $codigo_auxiliar = $_POST["detallesAd"][$x][4];
             $nombre_auxiliar = $_POST["detallesAd"][$x][5];
 
-            
+            if($codigo_auxiliar !== ''){
+                $dependencia = $_POST['dependencia'];
+            }else{
+                $dependencia = '';
+            }
 
             $sqlrSelect = "SELECT padre, municipio, departamento, nivel, nombre FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
             $respSelect = mysqli_query($linkbd, $sqlrSelect);
             $rowSelect = mysqli_fetch_row($respSelect);
 
-            $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar) VALUES ('$rubro', '$rowSelect[4]', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar')";
+            $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar, dependencia) VALUES ('$rubro', '$rowSelect[4]', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar', '$dependencia')";
             $res = mysqli_query($linkbd, $sql);
         }
 

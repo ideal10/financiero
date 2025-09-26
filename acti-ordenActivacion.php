@@ -115,12 +115,12 @@
                                 </select>
                             </div>
 
-                            <div class="form-control" v-show="origen != 7">
+                            <div class="form-control" v-show="origen <= 4">
                                 <label class="form-label m-0" for="">Documento<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="documento" @dblclick="buscarDocumentos" readonly>
                             </div>
                             
-                            <div class="form-control" v-show="origen != 7">
+                            <div class="form-control" v-show="origen <= 4">
                                 <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center" v-model="formatonumero(valor)" readonly>
                             </div>
@@ -748,7 +748,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js"></script>
+		<script type="module" src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js?<?= date('d_m_Y_h_i_s');?>"></script>
         
 	</body>
 </html>

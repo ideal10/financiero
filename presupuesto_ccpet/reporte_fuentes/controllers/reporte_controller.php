@@ -7,7 +7,7 @@
     class ReporteController extends ReporteModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array("fuentes"=>$this->selectFuentes());
+                $arrResponse = array("fuentes"=>$this->selectFuentes_1());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -26,13 +26,13 @@
                     $arrData = $this->selectTraslados($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
                     $arrData = $this->selectRecaudos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
                     $arrData = $this->selectPagos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
-                    $arrData = $this->orderData($arrData);
+                    $arrData = $this->orderData($arrData,intval($intVigenciaGasto));
                 }
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
-        public function orderData($arrData){
+        public function orderData($arrData,$intVigenciaGasto){
             $arrGastos = array(
                 1=>"1 - Vigencia actual",
                 2=>"2 - Reservas",
@@ -81,10 +81,17 @@
                 $diferencia = $recaudos -$pagos;
                 $definitivoIngresos = $inicialIngresos+$adicionesIngresos-$reduccionesIngresos;
                 $definitivoEgresos = ($inicialEgresos+$adicionesEgresos+$trasladosCredito)-($trasladosContracredito+$reduccionesEgresos);
+                $strNombreVigencia ="";
+                if($intVigenciaGasto > 0 && isset($arrGastos[$data[0]['vigencia']])){
+                    $strNombreVigencia = $arrGastos[$data[0]['vigencia']];
+                }else if($intVigenciaGasto == 0){
+                    $strNombreVigencia = "Todos";
+                }
                 array_push($arrTempData,array(
                     "nombre"=>$data[0]['nombre'],
                     "codigo"=>$data[0]['codigo'],
-                    "vigencia"=>isset($arrGastos[$data[0]['vigencia']]) ? $arrGastos[$data[0]['vigencia']] : "",
+                    "codigo_vigencia"=>$data[0]['vigencia'],
+                    "vigencia"=>$strNombreVigencia,
                     "inicial_ingresos"=>$inicialIngresos,
                     "inicial_gastos"=>$inicialEgresos,
                     "inicial_estado"=>$inicialIngresos == $inicialEgresos ? 1 : 0,
@@ -106,7 +113,7 @@
                     "diferencia_estado"=>$diferencia >= 0 ? 1 : 0
                 ));
             }
-            $arrData = array_values(array_filter($arrTempData,function($e){return $e['vigencia']!="";}));
+            $arrData = array_values(array_filter($arrTempData,function($e){return $e['codigo_vigencia']!="";}));
             return $arrData;
         }
     }

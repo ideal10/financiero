@@ -4,6 +4,11 @@ namespace Laravel;
 
 class Route
 {
+    public static function currentDomain(): string
+    {
+        return explode('.', $_SERVER['HTTP_HOST'])[0];
+    }
+
     private static function query_params($data) : string
     {
         $parameters = '';
@@ -18,14 +23,14 @@ class Route
     public static function get(string $path, array $data): string
     {
         if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
-            $ams_host = 'http://127.0.0.1:8000/';
+            $protocol = 'http://';
+            $ams_host = '.localhost:8000/';
         } else {
-            $ams_host = 'https://ams.ideal-10.com/';
+            $ams_host = '.ams.ideal-10.com/';
+            $protocol = 'https://';
         }
 
-        $host = explode('.', $_SERVER['HTTP_HOST']);
-
-        return $ams_host . $host[0] . '/' . $path . static::query_params($data);
+        return $protocol . static::currentDomain() . $ams_host . $path . static::query_params($data);
     }
 
     public static function iframe(string $path, array $data = [], bool $r = false): ?string
@@ -41,11 +46,17 @@ class Route
 
     public static function header(): void
     {
+        $domain = static::currentDomain();
+
         if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
-            header('Access-Control-Allow-Origin: *');
+            header('Access-Control-Allow-Origin: http://' . $domain . '.localhost:8000');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' http://*.localhost:8000');
         } else {
-            header('Access-Control-Allow-Origin: https://*.ams.ideal-10.com/');
+            header('Access-Control-Allow-Origin: https://' . $domain . '.ams.ideal-10.com');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://*.ideal-10.com https://*.ams.ideal-10.com');
         }
+
+        header('Vary: Origin');
     }
 
     public static function create(string $path, string $modulo, string $titulo): void

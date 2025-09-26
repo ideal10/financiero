@@ -665,7 +665,7 @@
 										$row = mysqli_fetch_row($resp);
 										$codiva = $row[0];
 										if($codiva != ''){
-											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '$codiva'";
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '$codiva'";
 											$resiva = mysqli_query($linkbd,$sqliva);
 											$rowiva = mysqli_fetch_row($resiva);
 											$porceniva = $rowiva[0];
@@ -676,7 +676,6 @@
 												<input type='hidden' name='dcodiva[]' value='$codiva'>
 												<input type='hidden' name='ddesiva[]' value='$rowiva[1]' >
 												<input type='hidden' name='dporiva[]' value='$porceniva'>
-												
 												<tr class='$iter'>
 													<td>$rowiva[1]</td>
 													<td style='text-align:right;width:20%'>$".number_format($valtotaliva,2,".",",")."</td>
@@ -773,7 +772,7 @@
 							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '".$_POST['dncc'][0]."', 'Iva ".strtoupper($_POST['ddesiva'][$x])."', '', '$valorcesiva', '0', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
 
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '".$_POST['dncc'][0]."', 'IV ".strtoupper($_POST['dncoding'][$x])."', '', '0', '$valorcesiva', '1', '$vigencia')";
+							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '".$_POST['dncc'][0]."', 'IG ".strtoupper($_POST['dncoding'][$x])."', '', '0', '$valorcesiva', '1', '$vigencia')";
 							mysqli_query($linkbd,$sqlr);
 							
 						}

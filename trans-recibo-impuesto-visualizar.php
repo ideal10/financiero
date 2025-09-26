@@ -1,0 +1,162 @@
+<?php
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	session_start();
+    if(empty($_SESSION)){
+        header("location: index.php");
+    }
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+<!DOCTYPE >
+<html lang=es>
+	<head>
+        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 </title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <style>
+            [v-cloak]{
+                display : none;
+            }
+        </style>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr>
+                    <script>barra_imagenes("trans");</script><?php cuadro_titulos();?>
+                </tr>
+			</table>
+		</header>
+
+        <section id="myapp" v-cloak>
+            <!-- variables -->
+            <input type="hidden" value = "3" ref="pageType">
+
+            <!-- loading -->
+            <div class="loading-container" v-show="isLoading" >
+                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+            </div>
+
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("trans");?></tr>
+                </table>
+                <div class="bg-white group-btn p-1" id="newNavStyle">
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='trans-recibo-impuesto-crear'">
+                        <span>Nuevo</span>
+                        <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                    </button>
+                    <button type="button" @click="save()" v-if="strEstado == 'S'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Reflejar</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M400-280h160v-80H400v80Zm0-160h280v-80H400v80ZM280-600h400v-80H280v80Zm200 120ZM265-80q-79 0-134.5-55.5T75-270q0-57 29.5-102t77.5-68H80v-80h240v240h-80v-97q-37 8-61 38t-24 69q0 46 32.5 78t77.5 32v80Zm135-40v-80h360v-560H200v160h-80v-160q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='trans-recibo-impuesto-buscar'">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('trans-principal','',''); mypop.focus();">
+                        <span>Nueva ventana</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
+                    </button>
+                    <button type="button" @click="exportData()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+                        <span>Exportar PDF</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path></svg>
+                    </button>
+                </div>
+            </nav>
+            <article class="bg-white">
+                <div>
+                    <h2 class="titulos m-0">Visualizar - Recaudo impuesto vehicular</h2>
+
+                    <div class="d-flex">
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Código:</label>
+                            <div class="d-flex">
+                                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+                                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                            </div>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label">Estado:</label>
+                            <span :class="[strEstado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ strEstado=="S" ? "Activo" : strEstado=="N" ? "Anulado" : "Reversado"}}</span>
+                        </div>
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Fecha</label>
+                            <input type="date" class="text-center" v-model="fecha" disabled>
+                        </div>
+
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">N° liquidación</label>
+                            <input type="text"  class = "text-center" v-model="liquidacion_id" disabled>
+                        </div>
+
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Placa</label>
+                            <input type="text" class="text-center" v-model="placa" disabled>
+                        </div>
+
+                        <div class="form-control w-25">
+                            <label class="form-label m-0" for="">Propietario</label>
+                            <input type="text" class="text-center" v-model="propietarioDocument" disabled>
+                        </div>
+
+                        <div class="form-control justify-between">
+                            <label></label>
+                            <input type="text" v-model="propietarioName" disabled>
+                        </div>
+                    </div>
+
+                    <div class="d-flex">
+                        <div class="form-control w-50">
+                            <label class="form-label m-0" for="">Valor liquidación</label>
+                            <input type="text" class="text-right" v-model="viewFormatNumber(valorLiquidacion)" disabled>
+                        </div>
+
+                        <div class="form-control w-50">
+                            <label class="form-label m-0" for="">Medio de pago</label>
+                            <select v-model="medioPago" disabled>
+                                <option value="banco">Banco</option>
+                            </select>
+                        </div>
+
+                        <div class="form-control w-50">
+                            <label class="form-label m-0" for="">Cuenta</label>
+                            <input type="text"  v-model="cuentaBancaria" disabled>
+                        </div>
+
+                        <div class="form-control justify-between">
+                            <label class="form-label m-0" for=""></label>
+                            <input type="text" v-model="cuentaBancariaName" disabled>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Detalle de recuado</label>
+                            <textarea v-model="detalleRecaudo" disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script type="module" src="transporte/js/functions_recibo_impuesto.js?<?= date('d_m_Y_h_i_s');?>"></script>
+
+	</body>
+</html>

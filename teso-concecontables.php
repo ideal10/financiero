@@ -21,6 +21,7 @@ date_default_timezone_set("America/Bogota");
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Parametrización</title>
+    <link href="favicon.ico" rel="shortcut icon"/>
     <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
@@ -86,7 +87,8 @@ date_default_timezone_set("America/Bogota");
                 <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z">
                 </path>
             </svg>
-        </button><button type="button" onclick="mypop=window.open('/financiero/teso-concecontables.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        </button>
+        <button type="button" onclick="mypop=window.open('/financiero/teso-concecontables.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span class="group-hover:text-white">Duplicar pantalla</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
@@ -122,22 +124,16 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td>
                     <ol id="lista2">
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarGb'">Parametros
-                            Contables Ingresos / Gastos Bancario</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarC'">Parametros
-                            Contables Ingresos</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarPr'">Parametros
-                            Contables Gesti&oacute;n Predial</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarAn'">Parametros
-                            Anticipo</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRe'">Parametros
-                            Retencion Causacion DB</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRi'">Parametros
-                            Retencion Ingresos CR</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarSr'">Parametros
-                            Retencion SGR</li>
-                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarIv'">Parametros IVA
-                            Descontable / Generado</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarGb'">Parametros Contables Ingresos / Gastos Bancario</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarC'">Parametros Contables Ingresos</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarPr'">Parametros Contables Gesti&oacute;n Predial</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarAn'">Parametros Anticipo</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRe'">Parametros Retencion Causacion DB</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarRi'">Parametros Retencion Ingresos CR</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarSr'">Parametros Retencion SGR</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarIv'">Parametros IVA Descontable</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarIg'">Parametros IVA Generado</li>
+                        <li class='mgbt3' onclick="location.href='cont-programacionTesoreriaBuscarLe'">Parametros Legalización de comisión</li>
                     </ol>
                 </td>
             </tr>

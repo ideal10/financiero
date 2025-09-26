@@ -22,6 +22,8 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -86,27 +88,29 @@
 
 			function pdf()
 			{
-				document.form2.action="serv-pdfReciboCaja.php";
+				document.form2.action="serv-recaudoVentanillaDoce.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
 
-			function reversar()
-			{
-				var estado = document.getElementById('estadoPago').value;
-				var consecutivo = document.getElementById('consecutivo').value;
-				var corte = document.getElementById('corte').value;
-
-				if(estado == 'PAGO REALIZADO')
-                {
-                    location.href="serv-reversarRecaudo.php?cs="+consecutivo+'&corte='+corte;
-                }
-                else
-                {
-                    despliegamodalm('visible','2','No se puede realizar reversion a esta factura');
-                }
+			function anular() {
+				Swal.fire({
+                title:"Estas segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Si, anular",
+                cancelButtonText:"No, cancelar"
+				}).then(async function(result) {
+					if(result.isConfirmed) {
+						document.form2.oculto.value = '101';
+						document.form2.submit();	
+					}
+				});
 			}
 		</script>
 		<?php titlepag();?>
@@ -122,22 +126,12 @@
 			<tr>
 				<td colspan="3" class="cinta">
                     <a href="serv-recaudoCompleto.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-
 					<a href="serv-recaudoCompletoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-					<a href="serv-recaudoCompletoBuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-
+					<a onclick="anular();" class="mgbt"><img src="imagenes/anular.png" alt="Anular" title="Anular"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
-					
-					<a onclick="reversar()" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar Documento"></a>
+					<a href="serv-recaudoCompletoBuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -151,6 +145,45 @@
 		<form name="form2" method="post" action="">
 
 			<?php 
+				/* Anular recaudo */
+				if (isset($_POST['oculto']) == '101') {
+					$consecutivoRecaudo = $_POST['consecutivo'];
+					$sqlDataRecaudo = "SELECT numero_factura, fecha, estado FROM srvrecibo_caja WHERE consecutivo = $consecutivoRecaudo";
+					$rowDataRecaudo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataRecaudo));
+
+					$fechaRecaudo = $rowDataRecaudo['fecha'];
+					$estadoRecaudo = $rowDataRecaudo['estado'];
+					$numeroFactura = $rowDataRecaudo['numero_factura'];
+					
+					/* Valida estado del pago S - activo || N - anulado */
+					if ($estadoRecaudo == 'S') {
+						/* Valida la fecha de bloqueo */
+						$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
+        				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+						$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
+						
+						if ($fechaRecaudo >= $fechaBloqueo) {
+							$sqlAnulaRecaudo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = $consecutivoRecaudo";
+							mysqli_query($linkbd, $sqlAnulaRecaudo);
+
+							$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 30 AND numerotipo = $consecutivoRecaudo";
+							mysqli_query($linkbd, $sqlAnulaContabilidad);
+
+							$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
+							mysqli_query($linkbd, $sqlEstadoFactura);
+
+							$_POST['estadoPago'] = 'PAGO ANULADO';
+							$color = 'width: 100%; text-align:center; background: #f51414ff;';							
+
+							?><script>Swal.fire("Anulado exitoso!", "", "success");</script><?php	
+						} else {
+							?><script>Swal.fire("Fecha bloqueada, no puede anular el recaudo!", "", "warning");</script><?php	
+						}
+					} else {
+						?><script>Swal.fire("Recaudo no se encuentra activo!", "", "warning");</script><?php
+					}
+				}
+
 				if(@$_POST['oculto']=="")
 				{
                     $_POST['consecutivo'] = $_GET['idban'];
@@ -196,8 +229,8 @@
 							break;
 						
 						case 'N':
-							$_POST['estadoPago'] = 'PAGO REVERSADO';
-							$color = 'width: 100%; text-align:center; background: #ACACAC;';
+							$_POST['estadoPago'] = 'PAGO ANULADO';
+							$color = 'width: 100%; text-align:center; background: #f51414ff;';
 							break;
 					}
 

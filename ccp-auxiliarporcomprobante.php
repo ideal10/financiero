@@ -20,7 +20,8 @@
 
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
@@ -40,6 +41,77 @@
                 height: calc(1em + 0.6rem + 0.5px) !important; 
                 font-size: 14px !important; 
                 /* margin-top: 4px !important; */
+            }
+
+            .c9 input[type="checkbox"]:not(:checked),
+            .c9 input[type="checkbox"]:checked {
+                position: absolute !important;
+                left: -9999px !important;
+            }
+            .c9 input[type="checkbox"]:not(:checked) +  #t9,
+            .c9 input[type="checkbox"]:checked +  #t9 {
+                position: relative !important;
+                padding-left: 1.95em !important;
+                cursor: pointer !important;
+            }
+
+            /* checkbox aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:checked +  #t9:before {
+                content: '' !important;
+                position: absolute !important;
+                left: 0 !important; top: -2 !important;
+                width: 1.55em !important; height: 1.55em !important;
+                border: 2px solid #ccc !important;
+                background: #fff !important;
+                border-radius: 4px !important;
+                box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+            }
+            /* checked mark aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after,
+            .c9 input[type="checkbox"]:checked + #t9:after {
+                content: url(imagenes/tilde.png) !important;
+                position: absolute !important;
+                top: .1em; left: .3em !important;
+                font-size: 1.3em !important;
+                line-height: 0.8 !important;
+                color: #09ad7e !important;
+                transition: all .2s !important;
+            }
+            /* checked mark aspect changes */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after {
+                opacity: 0 !important;
+                transform: scale(0) !important;
+            }
+            .c9 input[type="checkbox"]:checked +  #t9:after {
+                opacity: 1 !important;
+                transform: scale(1) !important;
+            }
+            /* disabled checkbox */
+            .c9 input[type="checkbox"]:disabled:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:before {
+                box-shadow: none !important;
+                border-color: #bbb !important;
+                background-color: #ddd !important;
+            }
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:after {
+                color: #999 !important;
+            }
+            .c9 input[type="checkbox"]:disabled +  #t9 {
+                color: #aaa !important;
+            }
+            /* accessibility */
+            .c9 input[type="checkbox"]:checked:focus + #t9:before,
+            .c9 input[type="checkbox"]:not(:checked):focus + #t9:before {
+                border: 2px dotted blue !important;
+            }
+
+            /* hover style just for information */
+            .c9 #t9:hover:before {
+                border: 2px solid #4778d9 !important;
+            }
+            #t9{
+                background-color: white !important;
             }
         </style>
 
@@ -140,16 +212,27 @@
                                     BPIM:
                                 </label>
                             </td>
-                            <td colspan="2">
+                            <td>
                                 <input type="text" style = "width: 94%;" v-model="bpim_inv" readonly>
                             </td>
                             <td class = "textoNewR">
                                 <label class="labelR">
-                                    Program&aacute;tico:
+                                    Indicador Producto:
                                 </label>
                             </td>
-                            <td colspan="2">
+                            <td >
                                 <input type="text" style = "width: 95%;" v-model="programatico_inv" readonly>
+                            </td>
+                            <td class = "textoNewR">
+                                <label class="labelR">Detallado por cuenta:</label>
+                            </td>
+                            <td class="col-md-1" style="padding: 1px; padding-top:10px;">
+                                <!-- <input type="checkbox"  id="checkbox" v-model="checked" v-on:change="valoresIniciales">
+                                <label for="checkbox">
+                                </label> -->
+
+                                <input type="checkbox" id="checkbox" v-model="checked" v-on:change="valoresIniciales">
+                                <label for="checkbox"></label>
                             </td>
                         </tr>
                     </table>

@@ -223,7 +223,7 @@
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
         while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
 
-            $sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.naturaleza='DEBITO' AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' AND cn1.naturaleza='DEBITO' AND cn1.cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND naturaleza='DEBITO' AND cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') AS tabla ORDER BY 1";
+            $sqlr = "SELECT cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado FROM cuentasnicsp WHERE estado = 'S' AND (cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') OR cuenta LIKE '$rowAlmacen[cuenta_final]%' ORDER BY cuenta ASC";
         
             $res = mysqli_query($linkbd, $sqlr);
             
@@ -302,7 +302,7 @@
 
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' AND cuenta = $cuenta AND naturaleza = 'DEBITO' ";
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE estado = 'S' AND naturaleza = 'DEBITO' AND cuenta = '$cuenta'";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
 
@@ -358,7 +358,6 @@
                 for($x = 0; $x < count($_POST['detalleEliminar2']); $x++){
 
                     $detalleEliminar2 = explode(",", $_POST['detalleEliminar2'][$x]);
-
                     $cred = '';
                     $deb = '';
                     $fecha = '';
@@ -372,7 +371,9 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[8].'\'';
+                    $id_det = $detalleEliminar2[10] != "" ? $detalleEliminar2[10] : ($detalleEliminar2[9] != "" ? $detalleEliminar2[9] : $detalleEliminar2[8]);
+
+                    $sql = "DELETE FROM conceptoscontables_det WHERE id_det = $id_det";
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }

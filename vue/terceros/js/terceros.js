@@ -200,57 +200,72 @@ var app = new Vue({
         },
 
         saveCreate: async function() {
-            if (this.persona.personaId != "" &&
-                this.regimen.regimenId != "" &&
-                this.tipoDocumento.documentoId != "" &&
-                this.documento != "" &&
-                ((this.datos.primerNombre != "" && this.datos.primerApellido != "") || (this.datos.razonsocial != "" && this.digitoVerificacion >= 0)) &&
-                this.datos.direccion != "" && 
-                this.departamento.departamentoId != "" &&
-                this.municipio.municipioId != "" &&
-                ((this.datos.contribuyente == true) || (this.datos.proveedor == true) || (this.datos.empleado == true))
-            ) {
-                Swal.fire({
-                    title:"¿Estás segur@ de guardar?",
-                    text:"",
-                    icon: 'warning',
-                    showCancelButton:true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText:"Sí, guardar",
-                    cancelButtonText:"No, cancelar"
-                }).then(async function(result){
-                    if(result.isConfirmed){
-                        const formData = new FormData();
-                        formData.append("action","saveCreate");
-                        formData.append("persona", app.persona.personaId);
-                        formData.append("regimen",app.regimen.regimenId);
-                        formData.append("tipoDocumento",app.tipoDocumento.documentoId);
-                        formData.append("documento",app.documento);
-                        formData.append("digitoVerificacion",app.digitoVerificacion);
-                        formData.append("departamento",app.departamento.departamentoId);
-                        formData.append("municipio",app.municipio.municipioId);
-                        formData.append("datos", JSON.stringify(app.datos));
-                        formData.append("bancos", JSON.stringify(app.listaBancos));
-    
-                        app.isLoading = true;
-                        const response = await fetch(URL,{method:"POST",body:formData});
-                        const objData = await response.json();
-                        app.isLoading = false;
-    
-                        if(objData.status){
-                            Swal.fire("Guardado",objData.msg,"success");
-                            setTimeout(function(){
-                                location.reload();
-                            },1000);
-                        }else{
-                            Swal.fire("Error",objData.msg,"error");
-                        }
-                    }
-                });
-            } else {
-                Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+            console.log("informacion:", this.digitoVerificacion, "tipo:", typeof this.digitoVerificacion);
+            if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "" || this.documento == "") {
+                Swal.fire("Atención!","Por favor, completa los campos de Tipo persona, Regimen, Tipo documento y Documento","warning");
+                return false;
             }
+
+            if (this.digitoVerificacion !== "") {
+                if (this.datos.razonsocial == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
+                    return false;
+                }
+            } else {
+                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
+                    return false;
+                }
+            }
+
+            if (!this.datos.direccion|| this.datos.direccion == "" || !this.departamento.departamentoId || this.departamento.departamentoId == "" || !this.municipio.municipioId || this.municipio.municipioId == "") {
+                Swal.fire("Atención!","Por favor, completa los campos Dirección, Departamento y Municipio","warning");
+                return false;
+            }
+
+            if (this.datos.contribuyente == false && this.datos.proveedor == false && this.datos.empleado == false) {
+                Swal.fire("Atención!","Por favor, selecciona al menos un Tipo de tercero","warning");
+                return false;
+            }
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","saveCreate");
+                    formData.append("persona", app.persona.personaId);
+                    formData.append("regimen",app.regimen.regimenId);
+                    formData.append("tipoDocumento",app.tipoDocumento.documentoId);
+                    formData.append("documento",app.documento);
+                    formData.append("digitoVerificacion",app.digitoVerificacion);
+                    formData.append("departamento",app.departamento.departamentoId);
+                    formData.append("municipio",app.municipio.municipioId);
+                    formData.append("datos", JSON.stringify(app.datos));
+                    formData.append("bancos", JSON.stringify(app.listaBancos));
+
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            location.reload();
+                        },1000);
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
 
         getDataSearch: async function() {
@@ -324,52 +339,69 @@ var app = new Vue({
         saveEdit: async function() {
             let id = new URLSearchParams(window.location.search).get('id');
             
-            if (
-                ((this.datos.primerNombre != "" && this.datos.primerApellido != "") || (this.datos.razonsocial != "")) &&
-                this.datos.direccion != "" &&
-                this.departamento.departamentoId != "" &&
-                this.municipio.municipioId != "" &&
-                ((this.datos.contribuyente == true) || (this.datos.proveedor == true) || (this.datos.empleado == true))
-            ) {
-                Swal.fire({
-                    title:"¿Estás segur@ de guardar?",
-                    text:"",
-                    icon: 'warning',
-                    showCancelButton:true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText:"Sí, guardar",
-                    cancelButtonText:"No, cancelar"
-                }).then(async function(result){
-                    if(result.isConfirmed){
-                        const formData = new FormData();
-                        formData.append("action","saveEdit");
-                        formData.append("id",id);
-                        formData.append("regimen",app.regimen.regimenId);
-                        formData.append("departamento",app.departamento.departamentoId);
-                        formData.append("municipio",app.municipio.municipioId);
-                        formData.append("datos", JSON.stringify(app.datos));
-                        formData.append("bancos", JSON.stringify(app.listaBancos));
-    
-                        app.isLoading = true;
-                        const response = await fetch(URL,{method:"POST",body:formData});
-                        const objData = await response.json();
-                        app.isLoading = false;
-    
-                        if(objData.status){
-                            Swal.fire("Guardado",objData.msg,"success");
-                            setTimeout(function(){
-                                app.getDataEdit();
-                            },1500);
-                        }else{
-                            Swal.fire("Error",objData.msg,"error");
-                        }
+            if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "") {
+                Swal.fire("Atención!","Por favor, completa los campos de Tipo persona, Regimen, Tipo documento y Documento","warning");
+                return false;
+            }
+
+            if (this.datos.codVerificacion == "") {
+                if (this.datos.primerNombre == "" || this.datos.primerApellido == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Primer nombre y Primer apellido","warning");
+                    return false;
+                }
+            } else {
+                if (this.datos.razonsocial == "") {
+                    Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
+                    return false;
+                }
+            }
+
+            if (!this.datos.direccion|| this.datos.direccion == "" || !this.departamento.departamentoId || this.departamento.departamentoId == "" || !this.municipio.municipioId || this.municipio.municipioId == "") {
+                Swal.fire("Atención!","Por favor, completa los campos Dirección, Departamento y Municipio","warning");
+                return false;
+            }
+
+            if (this.datos.contribuyente == false && this.datos.proveedor == false && this.datos.empleado == false) {
+                Swal.fire("Atención!","Por favor, selecciona al menos un Tipo de tercero","warning");
+                return false;
+            }
+          
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","saveEdit");
+                    formData.append("id",id);
+                    formData.append("regimen",app.regimen.regimenId);
+                    formData.append("departamento",app.departamento.departamentoId);
+                    formData.append("municipio",app.municipio.municipioId);
+                    formData.append("datos", JSON.stringify(app.datos));
+                    formData.append("bancos", JSON.stringify(app.listaBancos));
+
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            app.getDataEdit();
+                        },1500);
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
                     }
-                });
-            }
-            else {
-                Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
-            }
+                }
+            });
+           
         },
     },
     computed:{

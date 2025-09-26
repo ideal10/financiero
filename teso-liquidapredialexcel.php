@@ -91,7 +91,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('S')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado'),utf8_decode('Fecha recibo caja'),utf8_decode('Descuento Intereses')),NULL,'A3');
+	$objWorksheet->fromArray(array(utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado'),utf8_decode('Fecha de pago'),utf8_decode('Descuento Intereses')),NULL,'A3');
 
 
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);

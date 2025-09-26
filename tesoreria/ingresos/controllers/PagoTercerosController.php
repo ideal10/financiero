@@ -1,0 +1,76 @@
+<?php
+ require_once '../../../Librerias/core/Helpers.php';
+ require_once '../models/PagoTercerosModel.php';
+
+ session_start();
+
+ class PagoTercerosController extends PagoTercerosModel {
+    
+    public function getSearch(){
+        if(!empty($_SESSION)){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $Search = strClean($_POST['buscar']);
+                $Id = strClean($_POST['Id']);
+                $intOrden = strClean($_POST['Orden']);
+                $intOrden=str_replace('.','', strval($intOrden));  
+                filter_var($intOrden,FILTER_SANITIZE_STRING) ? floatval($intOrden) : $intOrden;
+                $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
+                $estado_actual = $_POST["estado_actual"];
+                
+                $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$Search,$Id, $estado_actual,$intOrden);
+                $arrData = $request['data'];
+                $arrFullData = $request['full_data'];
+                $total_paginas = $request['saldo'];
+                $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                    $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                }
+                $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+
+                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data"=>$arrFullData);
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+
+            }
+        }
+        die();
+    }
+
+    public function changeData(){
+        if(!empty($_SESSION)){
+            $id = intval($_POST['id_pago']);
+            $request = $this ->selectEdit($id);
+            if(!empty($request)){
+                if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                    $request = $this->updateStatus($id);
+                    if($request == 1){
+                        $this->anularComprobanteCab($id);
+                        insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
+                        $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                    }
+                }else{
+                    $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                }
+            }else{
+                $arrResponse = array("status" => false, "msg" => "No existe el pago");
+            }
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+    
+}
+if($_POST){
+    $obj = new PagoTercerosController();
+    if($_POST['action'] == "search"){
+        $obj-> getSearch();
+    }else if($_POST['action']=="anular"){
+        $obj->changeData();
+    }
+}
+?>

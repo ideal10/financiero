@@ -108,7 +108,7 @@
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a class="tooltip bottom mgbt" onClick="location.href='hum-descuentosnom.php'" ><img src="imagenes/add.png"><span class="tiptext">Nuevo</span></a> 
+					<a class="tooltip bottom mgbt" onClick="location.href='hum-descuentosnom.php'" ><img src="imagenes/add.png"><span class="tiptext">Nuevo</span></a>
 					<img src="imagenes/guardad.png" class="mgbt1">
 					<img src="imagenes/buscad.png" class="mgbt1">
 					<a class="tooltip bottom mgbt" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()"><img src="imagenes/agenda1.png"><span class="tiptext">Agenda</span></a>

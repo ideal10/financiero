@@ -69,7 +69,9 @@
 					<img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1">
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
-					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-nominacrear.php'" class="mgbt"></td>
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -141,13 +143,13 @@
 				}
 				if ($_POST['numero'] != ""){$crit1 = "AND id_nom like '%".$_POST['numero']."%'";}
 				else {$crit1 = " ";}
-				$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1";
+				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 				if ($_POST['numres'] != "-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 				else{$cond2='';}
-				$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
+				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$ntr = mysqli_num_rows($resp);
 				$con = 1;

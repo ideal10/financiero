@@ -1,0 +1,787 @@
+const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.php";
+// const URLEXCEL = "";
+const URLPDF = "presupuesto_ccpet/registroContrato/controllers/registroExport_controller.php";
+
+var app = new Vue({
+    el:"#myapp",
+    data() {
+        return {
+            /* general */
+            isLoading: false,
+            txtSearch: '',
+            id: 0,
+            tabs: '1',
+
+            fecha: new Date().toISOString().split("T")[0],
+            strFechaInicio:new Date().toISOString().split("T")[0],
+            strFechaTerminacion:"",
+            codCdp: '',
+            objeto: '',
+            valor: '',
+            valorFormat: '',
+            valorEstimado: '',
+            tipoDocumento: '',
+            codPaa: '',
+            nombreModalidad: '',
+            numero_acto: '',
+            fecha_acto: '',
+            tipoContrato: '',
+            numeroContrato: '',
+            duracion: 0,
+            duracion_dias: 0,
+            garantias: '',
+            terceroDoc: '',
+            terceroName: '',
+            formaPago: '',
+            strSecopCodigo:"",
+            strSecopUrl:"",
+            isAdicion:false,
+            objAdicion:{
+                consvigencia:"",
+                objeto:"",
+                bpim:"",
+                nombre_area:"",
+                valor_format:"",
+                valor:0,
+                meses:0,
+                dias:0,
+            },
+            arrAdiciones:[],
+            objDocumentos:{
+                precontractual:{
+                    certificado_plan_compras:"",
+                    certificado_banco_proyectos:"",
+                    certificado_disponibilidad:"",
+                    estudio_sector:"",
+                    estudio_previo:"",
+                    matriz_riesgos:"",
+                    otro:"",
+                },
+                contractual:{
+                    pliego_condiciones:"",
+                    resolucion_adjudicacion:"",
+                    contrato:"",
+                    designacion_interventoria:"",
+                    otro:"",
+                },
+                postcontractual:{
+                    aprobacion:"",
+                    acta_inicio:"",
+                    informes:"",
+                    modificaciones:"",
+                    acta_terminacion:"",
+                    acta_liquidacion:"",
+                },
+            },
+            intTotalAdiciones:0,
+            pdfCompras:"",
+            pdfProyectos:"",
+            pdfDisponibilidad:"",
+            pdfSector:"",
+            pdfPrevio:"",
+            pdfMatriz:"",
+            pdfOtro:"",
+            pdfPliego:"",
+            pdfResolucion:"",
+            pdfContrato:"",
+            pdfDesignacion:"",
+            pdfOtroContractual:"",
+            pdfAprobacion:"",
+            pdfActaInicio:"",
+            pdfInformes:"",
+            pdfModificaciones:"",
+            pdfActaTerminacion:"",
+            pdfActaLiquidacion:"",
+
+            /* Filtro y modales */
+            isModalCdp: false,
+            isModalTercero: false,
+            arrAreas: [],
+            selectArea: 0,
+            strBuscar:"",
+            strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal: new Date().toISOString().split("T")[0],
+            strCdp:"",
+            intTipoCdp:1,
+            intSolicitud:"",
+
+
+            /* items */
+            descripcion: '',
+            unidadMedida: '',
+            cantidad: '',
+            valorUnitario: '',
+            valorUnitarioFormat: '',
+            subTotal: '',
+            totalItems: '',
+            arrayItems: [],
+
+            /* bancos */
+            numCuentaBanco: '',
+            bancos: [], bancosCopy: [],
+            modalBanco: false,
+            txtSearchBanco: '',
+
+            /* pagina buscar */
+            arrSearch: [], arrSearchCopy: [],
+            txtConsecutivo: '',
+            txtCdp: '',
+            txtContrato: '',
+            txtTercero: '',
+            txtObjeto: '',
+
+            /* pagina visualizar */
+            consecutivo: '',
+            arrConsecutivos: [],
+            estado: '',
+
+            //Paginación
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            intTotalResultados:0,
+            selectPorPagina:25,
+            arrData:[],
+            arrBotones:[],
+        }
+    },
+    mounted() {
+        this.intPageVal = this.$refs.pageType.value;
+
+        if (this.intPageVal == 1) {
+            this.get();
+        } else if (this.intPageVal == 2) {
+            this.getSearch();
+        } else if (this.intPageVal == 3) {
+            this.getVisualizar();
+        }
+    },
+    methods: {
+        calcularFechaFinal:function() {
+            const mes = parseFloat(this.duracion);
+            const dias = parseFloat(this.duracion_dias);
+            //Fecha actual
+            const fechaActual = new Date(this.strFechaInicio);
+
+            // Se calcula el mes y dias cuandos e ingresa el mes de forma decimal, por ejemplo: 6.5 = 6 meses y 0.5 dias
+            const meses = Math.floor(mes);
+            const mesFraccionado = mes - meses;
+
+            // Se crea la nueva fecha
+            const fechaConMeses = new Date(fechaActual);
+            fechaConMeses.setMonth(fechaConMeses.getMonth() + meses);
+
+            // Se calcula los dias ingresados con los dias adicionales
+            const diasAdicionales = Math.round(mesFraccionado * 30.44) + parseFloat(dias); // 30.44 es el promedio de dias por mes
+
+            // Add the days
+            const fechaFinal = new Date(fechaConMeses);
+            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
+            this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
+        },
+        /* metodos para traer información */
+        async get() {
+            const formData = new FormData();
+            formData.append("action","get");
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.cdps = this.cdpsCopy = objData.cdps;
+            this.arrAreas = objData.areas;
+            this.isLoading = false;
+        },
+
+        async getSearch(intPagina=1,tipoBusqueda="buscar",inputBusqueda = "") {
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
+            const formData = new FormData();
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("codigo",this.txtConsecutivo);
+            formData.append("cdp",this.strCdp);
+            formData.append("contrato",this.txtContrato);
+            formData.append("tercero",this.txtTercero);
+            formData.append("buscar",strBuscar);
+            formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("area",this.selectArea);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
+            formData.append("action","getSearch");
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.intTotalResultados = objData.total_records;
+            this.arrData = objData.data;
+
+            if(tipoBusqueda == "terceros" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    this.terceroDoc = data.cedulanit;
+                    this.terceroName = data.nombre;
+                }
+            }else if(tipoBusqueda == "cdp" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    if(this.intTipoCdp == 1){
+                        this.codCdp = data.consvigencia;
+                        this.objeto = data.objeto;
+                        this.valor = data.valor;
+                        this.valorFormat = this.formatNumber(data.valor);
+                        this.valorEstimado = data.valor;
+                        this.getDataSolicitud(data.consvigencia);
+                    }else{
+                        this.objAdicion = data;
+                    }
+                }
+            }
+            this.getBotones();
+        },
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+        async getVisualizar() {
+            await this.get();
+            this.id = new URLSearchParams(window.location.search).get('id');
+            const formData = new FormData();
+            formData.append("action","visualizar");
+            formData.append("id",this.id);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.consecutivo = objData.arrCab.consecutivo;
+            this.fecha = objData.arrCab.fecha;
+            this.strFechaInicio = objData.arrCab.fecha_inicio;
+            this.strFechaTerminacion = objData.arrCab.fecha_terminacion;
+            this.codCdp = objData.arrCab.cdp;
+            this.intSolicitud = objData.arrCab.id_solicitud;
+            this.tipoDocumento = objData.arrCab.tipo_documento;
+            this.tipoContrato = objData.arrCab.tipo_contrato;
+            this.numeroContrato = objData.arrCab.contrato;
+            this.numero_acto = objData.arrCab.numero_acto;
+            this.fecha_acto = objData.arrCab.fecha_acto;
+            this.objeto = objData.arrCab.objeto;
+            this.terceroDoc = objData.arrCab.tercero;
+            this.terceroName = objData.arrCab.nombre_tercero;
+            this.numCuentaBanco = objData.arrCab.cuenta_banco;
+            this.codPaa = objData.arrCab.codigo_paa;
+            this.nombreModalidad = objData.arrCab.nombre_modalidad;
+            this.valorFormat = objData.arrCab.valor;
+            this.valor = objData.arrCab.valor;
+            this.duracion = objData.arrCab.plazo;
+            this.duracion_dias = objData.arrCab.plazo_dias;
+            this.garantias = objData.arrCab.garantias;
+            this.formaPago = objData.arrCab.forma_pago;
+            this.estado = objData.arrCab.estado;
+            this.strSecopCodigo = objData.arrCab.secop_codigo;
+            this.strSecopUrl = objData.arrCab.secop_url;
+            this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
+            this.arrayItems = objData.arrDet;
+            this.arrAdiciones = objData.arrAdiciones;
+            this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+            this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            this.arrConsecutivos = objData.arrIds;
+            this.objDocumentos = objData.arrDocumentos;
+            this.formatInputNumber('valorFormat', 'valor')
+        },
+
+        async getDataSolicitud(codCdp) {
+            const formData = new FormData();
+            formData.append("action","dataSolicitud");
+            formData.append("codCdp",codCdp);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.tipoDocumento = objData.dataSolicitud.tipo_documento;
+            this.tipoContrato = objData.dataSolicitud.tipo_contrato;
+            this.codPaa = objData.dataSolicitud.codigo_paa;
+            this.nombreModalidad = objData.dataSolicitud.nombre_modalidad
+            this.numero_acto = objData.dataSolicitud.numero_acto;
+            this.fecha_acto = objData.dataSolicitud.fecha_acto;
+            this.duracion = objData.dataSolicitud.duracion;
+            this.intSolicitud = objData.dataSolicitud.id;
+            this.calcularFechaFinal();
+        },
+
+        async getBancos() {
+            if (this.terceroDoc == "") {
+                Swal.fire("Atención", "Por favor, selecciona un tercero para visualizar los bancos disponibles.","warning");
+                return false;
+            }
+            const formData = new FormData();
+            formData.append("action","bancos");
+            formData.append("documento",this.terceroDoc);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.bancos = this.bancosCopy = objData.bancos;
+        },
+
+        /* metodos para procesar información */
+        deployModal(type="") {
+            if (type=="bancos") {
+                this.getBancos();
+                this.modalBanco = true;
+            }
+        },
+
+        async filter(type="") {
+            if(type=="area"){
+                if (this.selectArea != 0) {
+                    this.cdps = [...this.cdpsCopy.filter((e)=>{return e.area==app.selectArea})];
+                } else {
+                    this.cdps = this.cdpsCopy;
+                }
+
+            } else if (type=="modalCdpTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.cdps = [...this.cdpsCopy.filter(e=>e.consvigencia.toLowerCase().includes(search) || e.bpim.toLowerCase().includes(search) || e.objeto.toLowerCase().includes(search))];
+            } else if (type=="isModalTerceroTxt") {
+
+                /* const formData = new FormData();
+                formData.append("action","searchTerceros");
+                formData.append("tercero",this.txtSearch.toLowerCase());
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                this.terceros = objData.terceros; */
+                let search = this.txtSearch.toLowerCase();
+                this.terceros = [...this.tercerosCopy.filter(e=>e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+            } else if (type=="modalBancoTxt") {
+                let search = this.txtSearch.toLowerCase();
+                this.bancos = [...this.bancosCopy.filter(e=>e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
+            }
+        },
+
+        filterByDate() {
+            if (this.fechaIni == "" || this.fechaFin == "") {
+                this.cdps = this.cdpsCopy;
+                return false;
+            }
+
+            const start = new Date(this.fechaIni);
+            const end = new Date(this.fechaFin);
+
+            this.cdps = this.cdpsCopy.filter(cdp => {
+                const cdpDate = new Date(cdp.fecha);
+                return cdpDate >= start && cdpDate <= end;
+            });
+        },
+
+        filtersSearch(type) {
+            if (type=="consecutivo") {
+                let search = this.txtConsecutivo.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.codigo.toLowerCase().includes(search))];
+            } else if (type=="cdp") {
+                let search = this.txtCdp.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.cdp.toLowerCase().includes(search))];
+            } else if (type=="contrato") {
+                let search = this.txtContrato.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.contrato.toLowerCase().includes(search) || e.acto_adm.toLowerCase().includes(search))];
+            } else if (type=="tercero") {
+                let search = this.txtTercero.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.tercero.toLowerCase().includes(search) || e.beneficiario.toLowerCase().includes(search))];
+            } else if (type=="objeto") {
+                let search = this.txtObjeto.toLowerCase();
+                this.arrSearch = [...this.arrSearchCopy.filter(e=>e.objeto.toLowerCase().includes(search))];
+            }
+        },
+
+        selectItem(item,type="" ) {
+            if (type=="cdp") {
+                if(this.intTipoCdp == 1){
+                    this.codCdp = item.consvigencia;
+                    this.objeto = item.objeto;
+                    this.valor = item.valor;
+                    this.valorFormat = this.formatNumber(item.valor);
+                    this.valorEstimado = item.valor;
+                    this.getDataSolicitud(item.consvigencia);
+                }else{
+                    item.meses = 0;
+                    item.dias = 0;
+                    this.objAdicion = item;
+                    this.formatInputNumber('valorFormat', 'valor')
+                }
+                this.isModalCdp = false;
+            } else if (type=="tercero") {
+                this.terceroDoc = item.cedulanit;
+                this.terceroName = item.nombre;
+                this.isModalTercero = false;
+            } else if (type=="banco") {
+                this.numCuentaBanco = item.numero_cuenta;
+                this.modalBanco = false;
+                this.bancos = this.bancosCopy;
+            }
+        },
+
+        calcularSubTotal() {
+            if (this.cantidad == "" || this.valorUnitario == "") {
+                return false;
+            }
+
+            let total = parseFloat(this.cantidad) * parseFloat(this.valorUnitario);
+            total = total.toFixed(2);
+            this.subTotal = total;
+
+        },
+
+        addItem(tipo="item") {
+            if(tipo=="item"){
+                if(this.codPaa == 0) {
+                    Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
+                    return false;
+                }
+
+                if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
+                    return false;
+                }
+
+                if (this.subTotal <= 0) {
+                    Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
+                    return false;
+                }
+
+                this.arrayItems.push({
+                    "descripcion":this.descripcion,
+                    "unidad":this.unidadMedida.toUpperCase(),
+                    "valor":parseInt(this.valorUnitario),
+                    "cantidad":this.cantidad,
+                    "subtotal":this.subTotal
+                });
+
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo=="adiciones"){
+
+                if(this.objAdicion.consvigencia == ""){
+                    Swal.fire("Atención", "Debe seleccionar el CDP","warning");
+                    return false;
+                }
+                if(this.objAdicion.meses < 0 || this.objAdicion.dias < 0 ){
+                    Swal.fire("Atención","La duración en meses y dias no puede ser menor a 0","warning");
+                    return false;
+                }
+                const arrActual = this.arrAdiciones.filter(function(e){return app.objAdicion.consvigencia == e.consvigencia});
+                if(arrActual.length > 0){
+                    Swal.fire("Atención", "Este CDP ya fue agregado, pruebe con otro.","warning");
+                    return false;
+                }
+                this.arrAdiciones.push(this.objAdicion);
+                this.duracion = parseFloat(this.duracion)+parseFloat(this.objAdicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)+parseFloat(this.objAdicion.dias);
+                this.calcularFechaFinal();
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.objAdicion={
+                    consvigencia:"",
+                    objeto:"",
+                    bpim:"",
+                    nombre_area:"",
+                    valor_format:"",
+                    valor:0,
+                    meses:0,
+                    dias:0,
+                }
+            }
+        },
+
+        delItem(index,tipo="item") {
+            if(tipo == "item"){
+                this.arrayItems.splice(index, 1);
+                this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            }else if(tipo == "adiciones"){
+                const adicion = this.arrAdiciones[index];
+                this.arrAdiciones.splice(index, 1);
+                this.duracion = parseFloat(this.duracion)-parseFloat(adicion.meses);
+                this.duracion_dias = parseFloat(this.duracion_dias)-parseFloat(adicion.dias);
+                this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+                this.calcularFechaFinal();
+            }
+        },
+
+        nextItem:function(type){
+            let id = this.id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href="ccp-registroContratoEditar"+'?id='+id;
+        },
+
+        /* Metodos para guardar o actualizar información */
+        async save() {
+            if (this.tipoDocumento == 1) {
+                if (this.numeroContrato == "") {
+                    Swal.fire("Atención", "El número de contrato no puede quedar vació","warning");
+                    return false;
+                }
+            }
+
+            //generales
+            if (this.fecha == "" || this.codCdp == "" || this.objeto == "" || this.terceroDoc == "") {
+                Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
+                return false;
+            }
+            if(this.isAdicion && app.arrAdiciones.length == 0){
+                Swal.fire("Atención", "Debe agregar al menos una adición","warning");
+                return false;
+            }
+
+            if (this.codPaa != 0 && this.codPaa != "NO APLICA") {
+                if (this.duracion == "" && this.garantias == "") {
+                    Swal.fire("Atención", "La duración y las garantias son obligatorias llenarlas","warning");
+                    return false;
+                }
+                /*
+                if (this.arrayItems.length == 0) {
+                    Swal.fire("Atención", "Debes agregar al menos un ITEM para poder guardar la información","warning");
+                    return false;
+                }
+
+                if (parseFloat(this.totalItems) != parseFloat(this.valor)) {
+                    Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
+                    return false;
+                }*/
+            }
+
+            const formData = new FormData();
+            formData.append("action","save");
+            formData.append("consecutivo",this.consecutivo);
+            formData.append("id",this.id);
+            formData.append("fecha",this.fecha);
+            formData.append("fecha_inicio",this.strFechaInicio);
+            formData.append("fecha_terminacion",this.strFechaTerminacion);
+            formData.append("tipo_contrato",this.tipoContrato);
+            formData.append("tipo_documento",this.tipoDocumento);
+            formData.append("id_solicitud",this.intSolicitud);
+            formData.append("secop_url",this.strSecopUrl);
+            formData.append("secop_codigo",this.strSecopCodigo);
+            formData.append("codCdp",this.codCdp);
+            formData.append("numContrato",this.numeroContrato);
+            formData.append("numero_acto",this.numero_acto);
+            formData.append("fecha_acto",this.fecha_acto);
+            formData.append("tercero",this.terceroDoc);
+            formData.append("objeto",this.objeto);
+            formData.append("plazo",this.duracion);
+            formData.append("plazo_dias",this.duracion_dias);
+            formData.append("garantias",this.garantias);
+            formData.append("valor",this.valor);
+            formData.append("formaPago",this.formaPago);
+            formData.append("cuentaBanco",this.numCuentaBanco);
+            formData.append("es_adicion",this.isAdicion);
+            formData.append("adiciones",JSON.stringify(this.arrAdiciones));
+            formData.append("items", JSON.stringify(this.arrayItems));
+            formData.append("precontractual_compras",this.pdfCompras);
+            formData.append("precontractual_proyectos",this.pdfProyectos);
+            formData.append("precontractual_disponibilidad",this.pdfDisponibilidad);
+            formData.append("precontractual_sector",this.pdfSector);
+            formData.append("precontractual_previo",this.pdfPrevio);
+            formData.append("precontractual_matriz",this.pdfMatriz);
+            formData.append("precontractual_otro",this.pdfOtro);
+            formData.append("contractual_pliego",this.pdfPliego);
+            formData.append("contractual_resolucion",this.pdfResolucion);
+            formData.append("contractual_contrato",this.pdfContrato);
+            formData.append("contractual_designacion",this.pdfDesignacion);
+            formData.append("contractual_otro",this.pdfOtroContractual);
+            formData.append("postcontractual_aprobacion",this.pdfAprobacion);
+            formData.append("postcontractual_acta_inicio",this.pdfActaInicio);
+            formData.append("postcontractual_informes",this.pdfInformes);
+            formData.append("postcontractual_modificaciones",this.pdfModificaciones);
+            formData.append("postcontractual_acta_terminacion",this.pdfActaTerminacion);
+            formData.append("postcontractual_acta_liquidacion",this.pdfActaLiquidacion);
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if (objData.status) {
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(app.consecutivo == 0){
+                            setTimeout(function(){
+                                window.location.href="ccp-registroContratoEditar"+'?id='+objData.id;
+                            },1500);
+                        }else{
+                            app.getVisualizar();
+                        }
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        async anular(id) {
+            const formData = new FormData();
+            formData.append("action","anula");
+            formData.append("id",id);
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result) {
+                if(result.isConfirmed) {
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+
+                    if (objData.status) {
+                        app.getSearch(app.intPagina,'buscar');
+                        Swal.fire("Anulado",objData.msg,"success");
+                    }
+                    else {
+                        Swal.fire("Error!",objData.msg,"warning");
+                    }
+                }
+            });
+        },
+
+        /* Formatos para mostrar información */
+        formatInputNumber(conFormato, sinFormato,objeto=false) {
+            if(!objeto){
+                this[conFormato] = this.formatNumber(this[conFormato]);
+                this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+            }else{
+                const arrConFormato = conFormato.split(".");
+                const arrSinFormato = sinFormato.split(".");
+                this[arrConFormato[0]][arrConFormato[1]] = this.formatNumber(this[arrConFormato[0]][arrConFormato[1]]);
+                this[arrSinFormato[0]][arrSinFormato[1]] = this[arrConFormato[0]][arrConFormato[1]].replace(/[^0-9.]/g, "");
+            }
+        },
+
+        formatNumber(number) {
+            if (!number) return ""; // Si no hay entrada, retorna vacío
+
+            // Elimina caracteres no válidos (excepto números y el punto decimal)
+            number = number.replace(/[^0-9.]/g, "");
+
+            // Divide la parte entera y decimal
+            const [integerPart, decimalPart] = number.split(".");
+
+            // Formatear la parte entera con separador de miles
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+            // Si hay parte decimal, la une; si no, devuelve solo la parte entera
+            return decimalPart !== undefined
+                ? `${formattedInteger}.${decimalPart.slice(0, 2)}` // Limita a 2 decimales si es necesario
+                : formattedInteger;
+        },
+
+        viewFormatNumber: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
+        formatFecha: function(fecha) {
+            // Separar la fecha en componentes
+            const parts = fecha.split('-');
+            if (parts.length !== 3) {
+                throw new Error('Formato de fecha inválido. Use Y-m-d.');
+            }
+            const year = parts[0];
+            const month = parts[1];
+            const day = parts[2];
+
+            // Retornar la fecha en el formato deseado
+            return `${day}/${month}/${year}`;
+        },
+        uploadFile:function(element,tipo){
+            if(tipo=="compras"){
+                this.pdfCompras = element.event.target.files[0];
+            }else if(tipo=="proyectos"){
+                this.pdfProyectos = element.event.target.files[0];
+            }else if(tipo=="disponibilidad"){
+                this.pdfDisponibilidad = element.event.target.files[0];
+            }else if(tipo=="sector"){
+                this.pdfSector = element.event.target.files[0];
+            }else if(tipo=="previo"){
+                this.pdfPrevio = element.event.target.files[0];
+            }else if(tipo=="matriz"){
+                this.pdfMatriz = element.event.target.files[0];
+            }else if(tipo=="otro"){
+                this.pdfOtro = element.event.target.files[0];
+            }else if(tipo=="pliego"){
+                this.pdfPliego = element.event.target.files[0];
+            }else if(tipo=="resolucion"){
+                this.pdfResolucion = element.event.target.files[0];
+            }else if(tipo=="contrato"){
+                this.pdfContrato = element.event.target.files[0];
+            }else if(tipo=="designacion"){
+                this.pdfDesignacion = element.event.target.files[0];
+            }else if(tipo=="otro_contractual"){
+                this.pdfOtroContractual = element.event.target.files[0];
+            }else if(tipo=="aprobacion"){
+                this.pdfAprobacion = element.event.target.files[0];
+            }else if(tipo=="acta_inicio"){
+                this.pdfActaInicio = element.event.target.files[0];
+            }else if(tipo=="informes"){
+                this.pdfInformes = element.event.target.files[0];
+            }else if(tipo=="modificaciones"){
+                this.pdfModificaciones = element.event.target.files[0];
+            }else if(tipo=="acta_terminacion"){
+                this.pdfActaTerminacion = element.event.target.files[0];
+            }else if(tipo=="acta_liquidacion"){
+                this.pdfActaLiquidacion = element.event.target.files[0];
+            }
+        },
+        /* enviar informacion excel o pdf */
+        pdf: function() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URLPDF;
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","pdf");
+            addField("consecutivo",this.consecutivo);
+            addField("fecha",this.fecha);
+            addField("codCdp",this.codCdp);
+            addField("tipoDocumento",this.tipoDocumento);
+            addField("valor",this.valorFormat);
+            addField("codPaa",this.codPaa);
+            addField("nombreModalidad",this.nombreModalidad);
+            addField("tipoContrato",this.tipoContrato);
+            addField("numeroContrato",this.numeroContrato);
+            addField("numero_acto",this.numero_acto);
+            addField("fecha_acto",this.fecha_acto);
+            addField("duracion_meses",this.duracion);
+            addField("duracion_dias",this.duracion_dias);
+            addField("garantias",this.garantias);
+            addField("terceroDoc",this.terceroDoc);
+            addField("terceroName",this.terceroName);
+            addField("numCuentaBanco",this.numCuentaBanco);
+            addField("objeto",this.objeto);
+            addField("formaPago",this.formaPago);
+            addField("estado",this.estado);
+            addField("items", JSON.stringify(this.arrayItems));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+    },
+})

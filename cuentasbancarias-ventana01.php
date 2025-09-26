@@ -61,7 +61,7 @@
 				<td style="width:7%"><label class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</label></td>
 			</tr>
 			<tr>
-        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Raz�n Social:</td>
+        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Razon Social:</td>
 				<td><input type="search" name="nombre" id="nombre" style="width:100%" value="<?php echo $_POST['nombre'];?>" class="tamano02"/></td>
 				<td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
        		</tr>                       
@@ -75,7 +75,7 @@
 		<div class="subpantalla" style="height:85%; width:99%; overflow-x:hidden;">
 			<?php
 				$crit1="";
-				if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial) LIKE '%$_POST[nombre]%'";}
+				if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial, TB3.nombre, TB2.ncuentaban) LIKE '%$_POST[nombre]%'";}
 				if($_POST['tipo']=="C")
 				{
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";

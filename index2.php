@@ -100,7 +100,7 @@
 						$_POST['basesfun'] = str_replace('DB_NAME=','',$contenido[1]);
 						//actualizar tablas
 						$num = 0;
-						for ($row = 2; $row <= $highestRow; $row++){
+						for ($row = 1; $row <= $highestRow; $row++){
 							$num++;
 							$tipo = $sheet->getCell("A".$row)->getValue();
 							$nomtabla = $sheet->getCell("B".$row)->getValue();
@@ -249,6 +249,12 @@
 										mysqli_query($linkbd,$sql);
 									}
 								}break;
+                                case "10":{
+									if($nomtabla != '' && $instruccion != ''){
+										$sql= "DELETE FROM $nomtabla WHERE $instruccion";
+										mysqli_query($linkbd,$sql);
+									}
+								}break;
 							}
 						}
 					}
@@ -332,8 +338,8 @@
 					Para agregar nuevos registros en la tabla funciones auditoria,
 					debe indicarle el nombre de la tabla y un array con los nuevos registros
 					*/
-					
-					insertFuncionesAuditoria("ccpet_funciones",["Solicitud Cdp"]);
+
+					insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
 				?>
 			</form>
 		</div>

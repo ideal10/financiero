@@ -36,18 +36,30 @@ const app = Vue.createApp({
         showModal_respuesta: false,
         cuentasSeleccionadas: [],
         nomClasificador: [],
+        seccionesPresupuestales: [],
+
+        unidadesEjecutoras: [],
+        selectUnidad: '-1',
+
+        basesApp: [],
+
+        selectSeccion: '-1',
 
       }
     },
 
     created() {
-        this.cargarCuentas();
+        
         
     },
 
     async mounted() {
         this.listClasificadores();
         await this.buscarClasificador();
+        await this.uniEjecutorasSearch();
+        await this.seccionPresupuestal();
+        this.cargarCuentas();
+        
     },
 
     computed: {
@@ -71,6 +83,55 @@ const app = Vue.createApp({
             });
             this.listClasi = listaC;
         },
+
+        uniEjecutorasSearch: async function(){
+
+            await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=unidades')
+            .then(
+                (response)=>{
+
+                    this.unidadesEjecutoras = response.data.uniEjecutoras;
+                    this.selectUnidad = this.unidadesEjecutoras[0][0];
+                }
+            );
+            this.bases();
+        },
+
+        bases(){
+            const basesUnidad = this.unidadesEjecutoras.map(uniEjecutora => {
+                return  {
+                            base: uniEjecutora[2],
+                            usuario: uniEjecutora[6],
+                            unidad: uniEjecutora[1],
+                            nombre: uniEjecutora[3].toLowerCase(),
+                            tipo: uniEjecutora[4],
+                            id: uniEjecutora[0],
+                        };
+            });
+            this.basesApp = basesUnidad;
+        },
+
+        seccionPresupuestal: async function(){
+            var formData = new FormData();
+            console.log(this.unidadesEjecutoras);
+            if(this.selectUnidad == -1){
+                this.seccionesPresupuestales = [];
+            }else{
+                formData.append("base", this.unidadesEjecutoras[this.selectUnidad-1][2]);
+                formData.append("usuario", this.unidadesEjecutoras[this.selectUnidad-1][6]);
+
+                await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones', formData)
+                .then(
+                    (response)=>{console.log(response.data);
+                        console.log(response.data.secciones);
+                        this.seccionesPresupuestales = response.data.secciones;
+                        this.selectSeccion = this.seccionesPresupuestales[0][0];
+                    }
+                );
+            }
+
+            this.cambiaCriteriosBusqueda();
+        },
         
         getParametros(name){
             //Captura parametros
@@ -78,6 +139,10 @@ const app = Vue.createApp({
             var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
             results = regex.exec(location.search);
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+        },
+
+        cambiaCriteriosBusqueda(){
+
         },
 
         async cargarCuentas() {
@@ -88,8 +153,9 @@ const app = Vue.createApp({
             let formData = new FormData();
             formData.append("tipo_comp", this.tipo_comp); */
             
-            await axios.post(URL)
+            await axios.post(URL + '?dependencia='+ this.selectSeccion)
             .then((response) => {
+                console.log(response.data);
                 if(response.data.cuentasIngresosSeleccionadas != null){
                     this.rubrosGuardados = response.data.cuentasIngresosSeleccionadas;
                     //this.rubrosSeleccionados = response.data.cuentasIngresosSeleccionadas;
@@ -258,7 +324,7 @@ const app = Vue.createApp({
 
             this.auxiliaresDelRubro = this.rubrosIngresos.filter((auxiliar) => {
                                                                         if(auxiliar[4] != null){
-                                                                            return auxiliar[0].substring(0, rubro[0].length) == rubro[0];
+                                                                            return auxiliar[0].substring(0, rubro[0].length) == rubro[0] && auxiliar[6] == this.selectSeccion;
                                                                         }
                                                                     });
             /* let consecutivo = 0;
@@ -336,6 +402,7 @@ const app = Vue.createApp({
                         }
 
                         formData.append("rubroSel", this.rubroSeleccionado.split(' - ')[0]);
+                        formData.append("dependencia", this.selectSeccion);
                         
                         axios.post(URL + '?action=guardarAuxiliares', formData)
                         .then((response) => {

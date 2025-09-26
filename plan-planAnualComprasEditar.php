@@ -76,9 +76,17 @@
                 <div class="bg-white">
                     <div>
                         <h2 class="titulos m-0">Editar plan anual de adquisición</h2>
-                        
+
                         <div>
                             <div class="d-flex">
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Consecutivo:</label>
+                                    <div class="d-flex">
+                                        <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                        <input type="text"  style="text-align:center;" v-model="consecutivo" readonly>
+                                        <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    </div>
+                                </div>
                                 <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Fecha creación<span class="text-danger fw-bolder">*</span></label>
                                     <input type="date" v-model="fechaCreacion" class="text-center">
@@ -94,11 +102,16 @@
                                     <input type="number" v-model="duracion" class="text-center">
                                 </div>
 
+                                <div class="form-control w-50">
+                                    <label class="form-label m-0" for="">Duración (Días)<span class="text-danger fw-bolder">*</span></label>
+                                    <input type="number" v-model="dias" class="text-center">
+                                </div>
+
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Modalidad<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codModalidad">
                                         <option value="">Seleccione</option>
-                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.nombre}}</option>
+                                        <option v-for="modalidad in modalidades" :value="modalidad.codigo">{{modalidad.codigo}}-{{modalidad.nombre}}</option>
                                     </select>
                                 </div>
 
@@ -106,7 +119,7 @@
                                     <label class="form-label m-0" for="">Fuente<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="codFuente">
                                         <option value="">Seleccione</option>
-                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.nombre}}</option>
+                                        <option v-for="fuente in fuentes" :value="fuente.codigo">{{fuente.codigo}}-{{fuente.nombre}}</option>
                                     </select>
                                 </div>
                             </div>
@@ -185,8 +198,8 @@
                                 <button type="button" @click="addProducto()" class="btn btn-primary">Agregar</button>
                             </div>
                         </div>
-                    </div>         
-                    
+                    </div>
+
                     <div class="table-responsive" style="height: 30%;">
                         <table class="table table-hover fw-normal">
                             <thead>
@@ -262,7 +275,7 @@
                                             <input type="search" v-model="txtSearch" @keyup="searchData('modalProductos')" placeholder="Busca código o nombre">
                                         </div>
                                     </div>
-                                    
+
                                     <table class="table table-hover fw-normal">
                                         <thead>
                                             <tr>
@@ -287,7 +300,7 @@
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="planeacion/paa/js/paa_functions.js"></script>
+		<script type="module" src="planeacion/paa/js/paa_functions.js?v=<?=rand()?>"></script>
 
 	</body>
 </html>

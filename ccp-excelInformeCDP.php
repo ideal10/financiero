@@ -52,7 +52,7 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A2:N2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Vigencia')
-        ->setCellValue('B2', 'Consvigencia')
+        ->setCellValue('B2', 'No. CDP')
         ->setCellValue('C2', 'Fecha')
         ->setCellValue('D2', 'Objeto')
         ->setCellValue('E2', 'Rubro')

@@ -517,7 +517,7 @@
 										$_POST['dvalorestotal'][] = $_POST['valor'];
 										//IVA
 										if($_POST['iva19'] == 'S'){
-											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['conciva']."'";
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '".$_POST['conciva']."'";
 											$resiva = mysqli_query($linkbd,$sqliva);
 											$rowiva = mysqli_fetch_row($resiva);
 											if($rowiva[0] != ''){
@@ -528,7 +528,7 @@
 											$valivacal = ($valporiva + 100)/100;
 											$_POST['dporceniva'][] = $valporiva;
 											$_POST['dnombreiva'][] = $rowiva[1];
-											$_POST['dvaloriva'][] = $valoriva = floatval($_POST['valor']/$valivacal) * (floatval($valporiva) / 100);
+											$_POST['dvaloriva'][] = $valoriva = round(floatval($_POST['valor']/$valivacal) * (floatval($valporiva) / 100),2);
 										}else{
 											$_POST['dporceniva'][] = 0;
 											$_POST['dnombreiva'][] = '';
@@ -808,13 +808,13 @@
 								}
 								//IVA
 								if($_POST['iva19'] == 'S'){
-									$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['dconciva'][$x]."'";
+									$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '".$_POST['dconciva'][$x]."'";
 									$resiva = mysqli_query($linkbd,$sqliva);
 									$rowiva = mysqli_fetch_row($resiva);
 									$valporiva = $rowiva[0];
-									$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
+									$valtotaliva = round(floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100),2);
 									if($valtotaliva > 0){
-										$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
+										$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IG' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
 										$res2 = mysqli_query($linkbd,$sql2);
 										$row2 = mysqli_fetch_row($res2);
 
@@ -846,7 +846,7 @@
 						//$idrec=mysqli_insert_id($linkbd); 
 						//************** insercion de consignaciones **************
 						for($x=0;$x<count($_POST['dcoding']);$x++){
-							$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente, iva) VALUES ($consec, '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', '".$_POST['dvaloriva'][$x]."')";	  
+							$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente, iva, cod_iva) VALUES ($consec, '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S', '".$_POST['dncc'][$x]."', '".$_POST['dfuente'][$x]."', '".$_POST['dvaloriva'][$x]."','".$_POST['dconciva'][$x]."')";	  
 							if (!mysqli_query($linkbd,$sqlr)){
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font ></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
 								echo "Ocurrió el siguiente problema:<br>";

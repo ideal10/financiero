@@ -55,7 +55,7 @@
         $detalles = array();
         $totalIng = 0;
         $totalGastos = 0;
-        $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor  FROM ccpet_reducciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
+        $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, area  FROM ccpet_reducciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $detallesAgregar = array();
@@ -97,7 +97,18 @@
 
             if($row[0] == 'I'){
 
-                $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
+                $sqlrIng = "
+                    SELECT 
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+                    t1.tipo
+                    FROM cuentasingresosccpet t1
+                    WHERE t1.version = $maxVersionIngresos
+                    AND t1.codigo = '$row[7]'
+                    ORDER BY t1.id ASC
+                ";
+
+                //$sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
                 $resIng = mysqli_query($linkbd, $sqlrIng);//echo $sqlr;
                 $rowIng = mysqli_fetch_row($resIng);
 
@@ -135,6 +146,8 @@
                 array_push($detallesAgregar, $row[9]);
                 $totalGastos+=$row[9];
             }
+
+            array_push($detallesAgregar, $row[10]);
 
             array_push($detalles, $detallesAgregar);
 
@@ -178,7 +191,16 @@
     if($action == 'cargarCuentasIng'){
 
         $cuentasCcpet = array();
-        $sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
+        //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
+
+        $sqlr = "SELECT 
+        t1.id,
+        IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+        IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+        t1.padre, t1.nivel, t1.version, t1.tipo
+        FROM cuentasingresosccpet t1
+        WHERE t1.version = $maxVersionIngresos
+        ORDER BY t1.id ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -207,7 +229,22 @@
 
         $cuentasCcpet = array();
 
-        $sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
+        //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
+        $sqlr = "
+            SELECT 
+            t1.id,
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+            t1.padre, t1.nivel, t1.version, t1.tipo
+            FROM cuentasingresosccpet t1
+            WHERE t1.version = $maxVersionIngresos
+            AND t1.codigo LIKE '$_GET[inicioCuenta]%'
+            AND CONCAT_WS(' ',
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)),
+                IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar))
+            ) LIKE '%$keywordCuenta%'
+            ORDER BY t1.id ASC
+        ";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -236,7 +273,18 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+        //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+
+        $sqlr = "
+            SELECT 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+            t1.padre, t1.nivel, t1.version, t1.tipo
+            FROM cuentasingresosccpet t1
+            WHERE t1.version = $maxVersionIngresos
+            AND IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) = '$cuenta'
+            ORDER BY t1.id ASC
+        ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaCuenta, $row);
@@ -320,7 +368,7 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "DELETE FROM ccpet_adiciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
+        $sqlr = "DELETE FROM ccpet_reducciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
         mysqli_query($linkbd, $sqlr);
 
         for($x = 0; $x < count($_POST["detalles"]); $x++){
@@ -357,13 +405,13 @@
                 $valor = $_POST["detalles"][$x][16];
             }
 
+            $area = $_POST["detalles"][$x][17] == '-1' ? '' : $_POST["detalles"][$x][17];
+
             $estado = 'S';
+            $procuctoServicio = '';
 
-            $sqlrD = "INSERT INTO ccpet_reducciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".$bpim."', '".$programatico."', '".$cuenta."', '".$fuente."', '".$valor."', '".$estado."')";
+            $sqlrD = "INSERT INTO ccpet_reducciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, area, producto_servicio) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".$bpim."', '".$programatico."', '".$cuenta."', '".$fuente."', '".$valor."', '".$estado."','".$area."','".$procuctoServicio."')";
             mysqli_query($linkbd, $sqlrD);
-
-
-
 
         }
         //echo $_POST["finalizar"]."hola";
@@ -380,7 +428,17 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+        //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
+        $sqlr = "
+            SELECT 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigoP, 
+            IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombreP, 
+            t1.tipo
+            FROM cuentasingresosccpet t1
+            WHERE t1.version = $maxVersionIngresos
+            AND IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) = '$cuenta'
+            ORDER BY t1.id ASC
+        ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaCuenta, $row);

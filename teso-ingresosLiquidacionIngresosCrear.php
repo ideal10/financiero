@@ -87,7 +87,7 @@
                         </div>
                     </div>
                     <div v-if="selectMovimiento == 101">
-                        <h2 class="titulos m-0">Liquidación de ingresos internos</h2>
+                        <h2 class="titulos m-0">Reconocimiento de ingresos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="d-flex w-100">
                             <div class="form-control w-25">
@@ -99,6 +99,13 @@
                                 <select v-model="selectCausacion">
                                     <option value="1">Si</option>
                                     <option value="2">No</option>
+                                </select>
+                            </div>
+                            <div class="form-control w-25">
+                                <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+                                <select v-model="selectMedioPago">
+                                    <option value="CSF">Con SF</option>
+                                    <option value="SSF">Sin SF</option>
                                 </select>
                             </div>
                             <div class="form-control">
@@ -124,8 +131,15 @@
                                     <input type="text" v-model="objIngreso.nombre" disabled>
                                 </div>
                             </div>
-                            <div class="form-control w-50">
-                                <label class="form-label">Centro de costos:</label>
+                            <div class="form-control" v-show="isFuente">
+                                <label class="form-label">Fuente:</label>
+                                <div class="d-flex">
+                                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objFuente.codigo" @dblclick="isModalFuente=true" @change="search('cod_fuente')" >
+                                    <input type="text" v-model="objFuente.nombre" disabled>
+                                </div>
+                            </div>
+                            <div class="form-control w-50" v-show="objIngreso.tipo == 'S'">
+                                <label class="form-label">Sección presupuestal:</label>
                                 <select v-model="selectCentro">
                                     <option v-for="(data,index) in arrCentros" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
                                 </select>
@@ -144,7 +158,7 @@
                                 <thead class="text-center">
                                     <tr>
                                         <th>Ingreso</th>
-                                        <th>Centro de costo</th>
+                                        <th>Sección presupuestal</th>
                                         <th>Fuente</th>
                                         <th>Valor</th>
                                         <th>Opciones</th>
@@ -169,7 +183,7 @@
                         </div>
                     </div>
                     <div v-if="selectMovimiento == 301">
-                        <h2 class="titulos m-0">Reversar liquidación de ingresos internos</h2>
+                        <h2 class="titulos m-0">Reversar Reconocimiento de ingresos</h2>
                         <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                         <div class="w-100">
                             <div class="d-flex">
@@ -178,7 +192,7 @@
                                     <input type="date" v-model="txtFechaRev">
                                 </div>
                                 <div class="form-control pb-3">
-                                    <label class="form-label">No. de liquidación <span class="text-danger fw-bolder">*</span>:</label>
+                                    <label class="form-label">No. de Reconocimiento <span class="text-danger fw-bolder">*</span>:</label>
                                     <input type="text" class="bg-warning cursor-pointer"  @change="search('cod_rev')" @dblclick="isModalRev=true" v-model="objRev.codigo" >
                                 </div>
                             </div>
@@ -196,7 +210,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar liquidaciones</h5>
+                            <h5 class="modal-title">Buscar Reconocimientos</h5>
                             <button type="button" @click="isModalRev=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
@@ -300,6 +314,44 @@
                                             <td>{{data.codigo}}</td>
                                             <td>{{data.nombre}}</td>
                                             <td class="text-center"><span class="badge" :class="data.is_status ? 'badge-success' : 'badge-danger'">{{data.is_status ? "Parametrizado" : "No parametrizado"}}</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalFuente" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar fuentes</h5>
+                            <button type="button" @click="isModalFuente=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchFuente" @keyup="search('modal_fuente')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosFuente}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr  v-for="(data,index) in arrFuentesCopy" :key="index" @dblclick="selectItem(data,'fuente')">
+                                            <td>{{index+1}}</td>
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>
                                 </table>

@@ -64,7 +64,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'TOTAL:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['totalcf'],2,",","."),0,0,'R');
+			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2,",","."),0,0,'R');
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
@@ -216,6 +216,8 @@
 			$pdf->MultiCell(53.8,$altura,$strFuente,0,'L',true,0,211,'',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(38,$altura,"$".number_format($intValor,2,",","."),0,'R',true,0,250,'',true,0,false,true,0,'L',false);
 	}
+
+    
     $pdf->ln(6);
     $y = $pdf->GetY();
     
@@ -227,6 +229,43 @@
     $pdf->setY($y);
     $pdf->setX(250);
     $pdf->cell(38,4,'Total: '.$total,'LTBR',0,'R',0);
+    $pdf->ln(6);
+
+    if(count($_POST['ddescuentos'])!= 0)
+	{
+		$y=$pdf->GetY();
+		$pdf->SetY($y);
+
+		$y=$pdf->GetY();
+		$pdf->SetFillColor(222,222,222);
+		$pdf->SetFont('helvetica','B',7);
+		$pdf->SetY($y);
+		$pdf->Cell(0.1);
+		$pdf->Cell(40,4,'Codigo ',0,0,'C',1);
+		$pdf->SetY($y);
+		$pdf->Cell(41);
+		$pdf->Cell(140,4,'Retencion',0,0,'C',1);
+		$pdf->SetY($y);
+		$pdf->Cell(182);
+		$pdf->Cell(35,4,'Porcentaje',0,0,'C',1);
+		$pdf->SetY($y);
+		$pdf->Cell(218);
+		$pdf->Cell(59,4,'Valor',0,0,'C',1);
+		$pdf->SetFont('helvetica','',6);
+		$cont=0;
+		$pdf->ln(1);
+		for($x=0;$x<count($_POST['ddescuentos']);$x++)
+		{
+			$pdf->ln(3.5);
+			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
+			else {$pdf->SetFillColor(245,245,245);}
+			$pdf->Cell(41,3,''.$_POST['ddescuentos'][$x],'',0,'C',1);
+			$pdf->Cell(141,3,''.$_POST['dndescuentos'][$x],'',0,'L',1);
+			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);
+			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);
+			$con=$con+1;
+		}
+	}
 	$pdf->Output();
 ?> 
 

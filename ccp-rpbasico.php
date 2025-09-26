@@ -251,12 +251,16 @@
     </head>
 
     <body>
-        <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
+        <!-- <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;"> -->
+        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+        <span id="todastablas2"></span>
+
+        <div>
             <div id="myapp" style="height:inherit;" v-cloak>
                 <div id="cargando" v-if="loading" class="loading">
 					<span>Cargando...</span>
 				</div>
-                <div class="row">
+                <div>
                     <table>
                         <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
                         <tr><?php menu_desplegable("ccpet");?></tr>
@@ -270,7 +274,7 @@
                             <span>Guardar</span>
                             <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
                         </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='ccp-buscarrp.php'">
+                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='ccp-rrp-buscar.php'">
                             <span>Buscar</span>
                             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
                         </button>
@@ -398,20 +402,32 @@
                             </div>
 
                             <div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
+                                    <div v-show="show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
+                                        <label for="" style="margin-bottom: 0; font-size:14px;">N&uacute;mero cdp:</label>
+                                    </div>
+                                    <div v-show="show_registro_contrato" class="col-md-1" style="padding: 2px">
+                                        <input type="text" id="cdp" name="cdp" class="form-control" style =  text-align:center;"  v-model="cdp" autocomplete="off" readonly>
+                                    </div>
+                                <!-- <div v-show="!show_registro_contrato"> -->
+                                    <div class="col-md-1" style="display: grid; align-content:center;">
+                                        <label for="" style="margin-bottom: 0;">Fecha Cdp:</label>
+                                    </div>
+                                    <div class="col-md-1" style="padding: 1px">
+                                        <input type="text" id="fechaCdp" name="fechaCdp" class="form-control" style = " text-align:center;" v-model="fechaCdp" readonly>
+                                    </div>
+                                <!-- </div> -->
 
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Fecha Cdp:</label>
-                                </div>
-                                <div class="col-md-1" style="padding: 1px">
-                                    <input type="text" id="fechaCdp" name="fechaCdp" class="form-control" style = " text-align:center;" v-model="fechaCdp" readonly>
-                                </div>
 
-                                <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Solicita:</label>
-                                </div>
-                                <div class="col-md-6" style="padding: 1px">
-                                    <input type="text" id="solicita" name="solicita" class="form-control" v-model = "solicita">
-                                </div>
+                                    
+                                
+                                    <div v-show="!show_registro_contrato" class="col-md-1" style="display: grid; align-content:center;">
+                                        <label for="" style="margin-bottom: 0;">Solicita:</label>
+                                    </div>
+                                    <div v-show="!show_registro_contrato" class="col-md-6" style="padding: 1px">
+                                        <input type="text" id="solicita" name="solicita" class="form-control" v-model = "solicita">
+                                    </div>
+                                
+                                
 
                             </div>
 
@@ -502,18 +518,38 @@
 					</div>
 
                     <div v-show="showModal_reg_contrato" class="modal">
-                        <div class="modal-dialog modal-lg" >
+                        <div class="modal-dialog modal-xl" >
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title">Contratos Registrados</h5>
                                     <button type="button" @click="showModal_reg_contrato = false" class="btn btn-close"><div></div><div></div></button>
                                 </div>
                                 <div class="modal-body">
+                                    <!-- <p class="m-0 ms-2 fw-bold">Señor usuario, use un filtro a la vez<span class="text-danger fw-bolder">*</span></p> -->
+                                    <div class="d-flex flex-row mt-2">
+                                        <div class="mr-4">
+                                            <label class="form-label" for="">Fecha inicial:</label>
+                                            <input class="form-control pb-4" type="date" v-model="fechaIni" @change="filterByDate()">
+                                        </div>
+
+                                        <div class="mr-4">
+                                            <label class="form-label" for="">Fecha final:</label>
+                                            <input class="form-control pb-4" type="date" v-model="fechaFin" @change="filterByDate()">
+                                        </div>
+
+                                        <div class="w-100">
+                                            <label class="form-label" for="">Buscar:</label>
+                                            <input class="form-control w-100" type="search" v-model="txtSearch" @keyup="filter('modalCdpTxt')" placeholder="Busca contrato, cdp, tercero o descripción">
+                                        </div>
+                                    </div>
+
                                     <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                                         <table class="table table-hover fw-normal">
                                             <thead>
                                                 <tr>
                                                     <th>Contrato</th>
+                                                    <th>Cdp</th>
+                                                    <th>Tercero</th>
                                                     <th>Fecha Registro</th>
                                                     <th>Objeto</th>
                                                     <th>Valor</th>
@@ -522,9 +558,11 @@
                                             <tbody>
                                                 <tr v-for="reg_contrato in reg_contratos" v-on:click="seleccionarRegContrato(reg_contrato)">
                                                     <td>{{ reg_contrato.contrato }}</td>
+                                                    <td>{{ reg_contrato.cdp }}</td>
+                                                    <td>{{ reg_contrato.tercero }} - {{ reg_contrato.nombreTercero }}</td>
                                                     <td>{{ reg_contrato.fecha }}</td>
                                                     <td>{{ reg_contrato.objeto }}</td>
-                                                    <td>{{ reg_contrato.valor }}</td>
+                                                    <td>{{ formatonumero(reg_contrato.valor) }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -673,7 +711,7 @@
                     </div>
 
 
-                    <div class="row" style="margin: 10px -5px 0px; height:300px; width:99.6%; overflow-x:hidden;" >
+                    <div class="row" style="margin: 10px -5px 0px; height:350px; width:99.6%; overflow-x:hidden;" >
                         <div class="col-12">
                             <table class="table table-bordered table-hover">
                                 <thead>
@@ -905,7 +943,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        <!-- </div> -->
 
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

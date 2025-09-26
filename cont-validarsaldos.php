@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
                 //$linkbd=conectar_bd();
                 $bases = [];
                 $usuariosBase = [];
-                $sqlrBases = "SELECT base, usuario FROM redglobal";
+                $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S' ORDER BY id";
                 $resBases = mysqli_query($linkbd_v7, $sqlrBases);
                 while ($rowBases = mysqli_fetch_row($resBases)) {
                     array_push($bases, $rowBases[0]);

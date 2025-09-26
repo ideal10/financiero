@@ -114,6 +114,7 @@ var app = new Vue({
                 this.objDocumento = item;
                 this.arrRevProductos = this.objDocumento.articulos;
                 this.intTotalReversion = this.objDocumento.valortotal;
+                this.intRevConsecutivo = item.consec;
                 this.isSelectAll = true;
             }else{
                 this.objRegistro = item;

@@ -20,106 +20,11 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
         <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-
-        <style>
-            .checkbox-wrapper-31:hover .check {
-                stroke-dashoffset: 0;
-            }
-
-            .checkbox-wrapper-31 {
-                position: relative;
-                display: inline-block;
-                width: 40px;
-                height: 40px;
-            }
-            .checkbox-wrapper-31 .background {
-                fill: #ccc;
-                transition: ease all 0.6s;
-                -webkit-transition: ease all 0.6s;
-            }
-            .checkbox-wrapper-31 .stroke {
-                fill: none;
-                stroke: #fff;
-                stroke-miterlimit: 10;
-                stroke-width: 2px;
-                stroke-dashoffset: 100;
-                stroke-dasharray: 100;
-                transition: ease all 0.6s;
-                -webkit-transition: ease all 0.6s;
-            }
-            .checkbox-wrapper-31 .check {
-                fill: none;
-                stroke: #fff;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-                stroke-width: 2px;
-                stroke-dashoffset: 22;
-                stroke-dasharray: 22;
-                transition: ease all 0.6s;
-                -webkit-transition: ease all 0.6s;
-            }
-            .checkbox-wrapper-31 input[type=checkbox] {
-                position: absolute;
-                width: 100%;
-                height: 100%;
-                left: 0;
-                top: 0;
-                margin: 0;
-                opacity: 0;
-                -appearance: none;
-            }
-            .checkbox-wrapper-31 input[type=checkbox]:hover {
-                cursor: pointer;
-            }
-            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .background {
-                fill: #6cbe45;
-            }
-            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .stroke {
-                stroke-dashoffset: 0;
-            }
-            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .check {
-                stroke-dashoffset: 0;
-            }
-            .yellow{
-                background-color: #FFFF00 !important;
-                color:#000 !important;
-            }
-            .red{
-                color:#fff;
-                background-color: #ff0000;
-            }
-            .purple{
-                color:#fff;
-                background-color: #7D2181;
-            }
-            .label-purple{
-                padding:4px;
-                border-radius:5px;
-                color:#fff;
-                background-color: #7D2181;
-                font-weight:bold;
-            }
-            .label-red{
-                padding:4px;
-                border-radius:5px;
-                color:#fff;
-                background-color: #ff0000;
-                font-weight:bold;
-            }
-            .label-yellow{
-                padding:4px;
-                border-radius:5px;
-                background-color: #FFFF00;
-                font-weight:bold;
-            }
-        </style>
 	</head>
 	<body>
 		<header>
@@ -142,32 +47,6 @@
                             <span>Nuevo</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-                            </svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Guardar</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-                                <path
-                                    d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
-                                </path>
-                            </svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Buscar</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 -960 960 960">
-                                <path
-                                    d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
-                                </path>
-                            </svg>
-                        </button>
-                        <button type="button" onclick="mypop=window.open('plan-agenda','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span class="group-hover:text-white">Agenda</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 -960 960 960">
-                                <path
-                                    d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z">
-                                </path>
                             </svg>
                         </button>
                         <button type="button" onclick="mypop=window.open('teso-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -204,74 +83,66 @@
                         </button>
                     </div>
 				</nav>
-				<article>
+				<article class="bg-white">
                     <div>
-                        <table  class="inicio" align="center" >
-                            <tbody>
-                                <tr>
-                                    <td class="titulos" colspan="4">:: Buscar ingresos</td>
-                                    <td class="cerrar" style="width:7%;"><a href="teso-principal.php">Cerrar</a></td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <input type="search"  placeholder="buscar código o nombre de ingreso" @keyup="search()" v-model="strSearch" style="width:55%">&nbsp;
-                                        <input type="button" @click="search()"  value="Buscar"  />
-                                    </td>
-                                    <td style="width:8%;">.: Convenciones:</td>
-                                    <td colspan="3">
-                                        <span class="label-yellow">Cuenta sin asignar</span>
-                                        <span class="label-red">Cuenta no habilitada</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div class='subpantalla' style='height:50vh; width:100%; margin-top:0px;  overflow-x:hidden'>
-                            <table class='inicio' align='center'>
-                                <tbody>
-                                    <tr>
-                                        <td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan='12'>Total: {{intResults}}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <table class='inicio'>
+                        <h2 class="titulos m-0">Buscar ingresos</h2>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label">Buscar:</label>
+                                <div class="d-flex">
+                                    <input type="text" @keyup="search()" v-model="strSearch" placeholder="buscar código o nombre de ingreso">
+                                    <button type="button" class="btn btn-primary">Buscar</button>
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label">Convenciones:</label>
+                                <div class="d-flex">
+                                    <span class="badge badge-warning"> Cuenta sin asignar</span>
+                                    <span class="badge badge-danger"> Cuenta no habilitada</span>
+                                </div>
+                            </div>
+                        </div>
+                        <h2 class="titulos m-0">Resultados: {{ intResults }} </h2>
+                        <div class="table-responsive" style="max-height:50vh;">
+                            <table class="table table-hover fw-normal">
                                 <thead>
-                                    <tr>
-                                        <th class="titulosnew00" >Código</th>
-                                        <th class="titulosnew00" >Nombre</th>
-                                        <th class="titulosnew00" align="left" >Presupuesto</th>
-                                        <th class="titulosnew00" align="left" >Destino/Tercero</th>
-                                        <th class="titulosnew00" align="left" >Afecta presupuesto</th>
-                                        <th class="titulosnew00" align="left">Concepto</th>
-                                        <th class="titulosnew00" align="left" >Tipo ingreso</th>
+                                    <tr class="text-center">
+                                        <th>Código</th>
+                                        <th>Nombre</th>
+                                        <th>Tipo</th>
+                                        <th>Presupuesto</th>
+                                        <th>Destino/Tercero</th>
+                                        <th>Afecta presupuesto</th>
+                                        <th>Concepto</th>
+                                        <th>Tipo ingreso</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr @dblclick="editItem(data.codigo)" style="height:50px;" v-for="(data,index) in arrData"  :key="index"
-                                    :class="[index % 2 ? 'saludo1a' : 'saludo2',(data.cuentapres == '' && data.is_tercero==2 && data.is_cuenta==2 ? 'yellow' : ''),
-                                    (data.estado_cuenta == 2  && data.is_tercero== 2 && data.is_cuenta== 2 ? 'red' : '')]">
-                                        <td >{{ data.codigo}}</td>
+                                    :class="[(data.cuentapres == '' && data.is_tercero==2 && data.is_cuenta==2 ? 'bg-warning text-black' : ''),
+                                    (data.estado_cuenta == 2  && data.is_tercero== 2 && data.is_cuenta== 2 ? 'bg-danger text-white' : '')]">
+                                        <td class="text-center">{{ data.codigo}}</td>
                                         <td >{{ data.nombre}}</td>
-                                        <td >{{ data.cuentapres}}</td>
+                                        <td class="text-center">{{ data.tipo == "S" ? "Simple" : "Compuesto"}}</td>
+                                        <td >{{ data.tipo == "S" ? data.cuentapres : ""}}</td>
                                         <td >{{data.terceros}}</td>
-                                        <td align="center">{{data.is_cuenta == "1" ? "No" : data.is_cuenta !=null && data.is_cuenta == 2 ? "Si" : ""}}</td>
-                                        <td >{{ data.concepto}}</td>
-                                        <td >{{ data.tipoingreso}}</td>
+                                        <td class="text-center">{{data.is_cuenta == "1" && data.tipo == "S" ? "No" : data.is_cuenta !=null && data.is_cuenta == 2 && data.tipo == "S"? "Si" : ""}}</td>
+                                        <td class="text-center">{{ data.concepto}}</td>
+                                        <td class="text-center">{{ data.tipoingreso}}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div v-if="arrData !=''" class="inicio">
-                            <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
-                            <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
-                                <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
-                                <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
-                                <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
-                                <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
-                            </ul>
-                        </div>
+                    </div>
+                    <div v-if="arrData !=''" class="inicio">
+                        <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
+                        <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
+                            <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c"><< </li>
+                            <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" ><</li>
+                            <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c" >></li>
+                            <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                        </ul>
+                    </div>
                     </div>
 				</article>
 			</section>

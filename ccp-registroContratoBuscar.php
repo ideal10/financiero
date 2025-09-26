@@ -19,7 +19,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Gestión humana</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -41,7 +41,7 @@
 		</header>
 
         <main id="myapp" v-cloak>
-            <input type="hidden" value = "3" ref="pageType">
+            <input type="hidden" value = "2" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -54,7 +54,11 @@
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
                     </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('hum-principal.php','',''); mypop.focus();">
+                    <button type="button" @click="window.location.reload()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                        <span>Buscar</span>
+                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
+                    </button>
+                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();">
                         <span>Nueva ventana</span>
                         <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
                     </button>
@@ -66,86 +70,109 @@
             </nav>
             <section class="bg-white">
                 <div>
-                    <h2 class="titulos m-0">Buscar registros de contrato</h2>
-                    <div class="d-flex">
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha Inicial:</label>
-                            <input type="date" v-model="searchFechaInicial">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha Final:</label>
-                            <input type="date" v-model="searchFechaFinal">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">CC/NIT:</label>
-                            <input type="text" v-model="searchDocumento">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Código:</label>
-                            <input type="number" v-model="searchCodigo">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Consecutivo:</label>
-                            <input type="number" v-model="searchConsecutivo">
-                        </div>
-                        <div class="form-control w-25">
-                            <label class="form-label">Disponibilidad:</label>
-                            <input type="number" v-model="searchDisponibilidad">
-                        </div>
-                        <div class="form-control justify-between w-25">
-                            <label class="form-label"></label>
-                            <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
-                        </div>
-                    </div>
-                    <h2 class="titulos m-0">Resultados:  {{searchResultados}}</h2>
+                    <h2 class="titulos m-0">Buscar registros de contrato y/o resoluciones</h2>
                 </div>
+
+                <div class="d-flex">
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Consecutivo</label>
+                        <input type="text" v-model="txtConsecutivo">
+                    </div>
+
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">CDP</label>
+                        <input type="text" v-model="txtCdp">
+                    </div>
+
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Contrato o Act. Adm.</label>
+                        <input type="text" v-model="txtContrato">
+                    </div>
+
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Documento o nombre de beneficiario</label>
+                        <input type="text" v-model="txtTercero">
+                    </div>
+
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Objeto</label>
+                        <input type="text" v-model="txtObjeto">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Por página:</label>
+                        <select v-model="selectPorPagina">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                            <option value="">Todo</option>
+                        </select>
+                    </div>
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
+                    </div>
+                </div>
+
                 <div class="table-responsive overflow-auto" style="height:55vh">
                     <table class="table table-hover fw-normal">
                         <thead>
-                            <tr class="text-center">
-                                <th>Código</th>
-                                <th>Consecutivo</th>
-                                <th>Vigencia</th>
-                                <th>Disponibilidad</th>
+                            <tr>
+                                <th class="text-center">Vigencia</th>
+                                <th class="text-center">Consecutivo</th>
+                                <th class="text-center">Fecha</th>
+                                <th class="text-center">CDP</th>
+                                <th class="text-center">Contrato</th>
+                                <th class="text-center">Act. Adm.</th>
+                                <th>Documento</th>
+                                <th>Beneficiario</th>
                                 <th>Objeto</th>
-                                <th>Duración (meses)</th>
-                                <th>Garantías</th>
-                                <th>CC/NIT</th>
-                                <th>Tercero</th>
-                                <th>Fecha</th>
-                                <th>Total</th>
-                                <th>Estado</th>
-                                <th>Opciones</th>
+                                <th class="text-right">Valor</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-center">Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrSearchCopy" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.codigo">
-                                <td class="text-center">{{data.codigo}}</td>
-                                <td class="text-center">{{data.consecutivo}}</td>
+                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.id">
                                 <td class="text-center">{{data.vigencia}}</td>
+                                <td class="text-center">{{data.codigo}}</td>
+                                <td class="text-center" style="width: 6%;">{{data.fecha}}</td>
                                 <td class="text-center">{{data.cdp}}</td>
-                                <td>{{data.objeto}}</td>
-                                <td class="text-center">{{data.plazo}}</td>
-                                <td class="text-center">{{data.garantias =="S" ? "Si" : "No"}}</td>
+                                <td class="text-center">{{data.contrato}}</td>
+                                <td class="text-center">{{data.acto_adm}}</td>
                                 <td>{{data.tercero}}</td>
-                                <td>{{data.nombre_tercero}}</td>
-                                <td class="text-center">{{data.fecha}}</td>
-                                <td class="text-right">{{formatMoney(data.valor)}}</td>
+                                <td>{{data.beneficiario}}</td>
+                                <td style="width: 35%;">{{data.objeto}}</td>
+                                <td class="text-right">{{viewFormatNumber(data.valor)}}</td>
                                 <td class="text-center">
-                                    <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado=="S" ? "Activo" : "Anulado" }}</span>
+                                    <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
+                                        {{ (data.estado == 'S') ? "Pendiente respuesta" : ((data.estado == 'N') ? "Anulado" : "Aprobado") }}
+                                    </span>
                                 </td>
-                                <td>  
-                                    <div class="d-flex justify-center" v-if="data.estado == 'S'">
-                                        <button class="btn btn-sm btn-danger" @click="changeStatus(data)">Anular</button>
-                                    </div>
+                                <td class="text-center">
+                                    <button v-show="data.estado == 'S'" type="button" class="btn btn-danger btn-sm m-1" @click="anular(data.id)">
+                                        Anular
+                                    </button>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
+                <div v-if="arrData.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}  - Resultados: {{intTotalResultados}}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'buscar')"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina,'buscar')"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'buscar')" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'buscar')">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'buscar')" >>></li>
+                    </ul>
+                </div>
             </section>
         </main>
 		<script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="vue/presupuesto_ccp/registro_contratos/js/functions_registro.js?<?= date('d_m_Y_h_i_s');?>"></script>
+		<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v="<?=date('d_m_Y_h_i_s')?>></script>
 	</body>
 </html>

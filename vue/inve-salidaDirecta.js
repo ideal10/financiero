@@ -4,6 +4,10 @@ import { filtroEnArrayDeObjetos } from './../funciones.js';
 var app = new Vue({
     el: '#myapp',
 	data:{
+        txtTerceroDestino: '',
+        txtNameTercero: '',
+        arrDependencias: [],
+        selectDependencia: '',
 
         consecutivo: '',
         descripcion: '',
@@ -102,6 +106,18 @@ var app = new Vue({
                 app.bodegas = response.data.bodegas;
                 app.centroCostos = response.data.centroCostos;
                 app.sectores = response.data.sectores;
+                app.arrDependencias = response.data.dependencias;
+            });
+        },
+
+        getTercero() {
+            axios.post('vue/inve-salidaDirecta.php?action=searchTercero&documento='+this.txtTerceroDestino).then((response) => {
+                if (response.data.tercero.status) {
+                    this.txtNameTercero = response.data.tercero.nombre;
+                } else {
+                    this.txtTerceroDestino = this.txtNameTercero = "";
+                    Swal.fire("Error", response.data.tercero.msg, "error");
+                }
             });
         },
 
@@ -381,13 +397,11 @@ var app = new Vue({
 
             if (this.articulo2 != '' 
                 && this.nombreArticulo != ''
-                && this.unidadMedida != '' 
                 && this.cantidadBodega 
                 && this.cantidadSalida != '' 
                 && this.cuentaContable != '' 
                 && this.cuenta != '' 
                 && this.ccDestino != ''
-                && this.codunspsc != ''
                 && this.cuentaContableArticulo != ''
             ) {
               
@@ -471,6 +485,8 @@ var app = new Vue({
                             formData.append("vigencia", document.getElementById('vigencia').value);
                             formData.append("descripcion", this.descripcion);
                             formData.append("bodega", this.bodega);
+                            formData.append("tercero", this.txtTerceroDestino);
+                            formData.append("cod_dependencia", this.selectDependencia);
                             
                             for(let i=0; i <= this.detalleInventario.length-1; i++) {
     

@@ -45,6 +45,7 @@
 							<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
 							<img src="imagenes/busca.png" class="mgbt" title="Buscar" v-on:Click="location.href='hum-aprobarnominabuscar.php'">
 							<img src="imagenes/nv.png" v-on:Click="mypop=window.open('hum-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt">
 						</td>
 					</tr>
 				</table>

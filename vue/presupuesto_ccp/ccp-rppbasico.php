@@ -3,6 +3,7 @@
 	require '../../validaciones.inc';
     require '../../funciones.inc';
     require 'funcionesccp.inc.php';
+    require '../../Librerias/core/Helpers.php';
 
     session_start();
 
@@ -20,9 +21,11 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
-
+    if($action == "validar"){
+        $out['status'] = validarComision($_GET['tercero']);
+    }
     if($action == 'seleccionarConsecutivo'){
-        
+
         $consecutivo = 0;
         $sqlr = "SELECT MAX(consvigencia) FROM ccpetrp WHERE vigencia=$_GET[vigencia] AND tipo_mov='201'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -41,10 +44,10 @@
 
     if($action == 'seleccionarOrigenRp'){
         $origen = '';
-        $sqlr = "SELECT orden FROM configbasica";
+        $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
         $rowr = mysqli_fetch_array($resr);
-        $origen = $rowr['orden'];
+        $origen = $rowr['version'];
         $out['origen'] = $origen;
     }
 
@@ -66,7 +69,7 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -75,7 +78,7 @@
                 array_push($row, $valorCDP);
                 array_push($cdps, $row);
             }
-            
+
         }
 
         $out['cdps'] = $cdps;
@@ -86,12 +89,25 @@
         $regContratos = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT * FROM ccp_registro_contrato WHERE estado = 'S' AND vigencia = '$vigencia'";
+        //$sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
+        $sqlr = "SELECT TB1.*
+        FROM ccp_registro_contrato AS TB1
+        LEFT JOIN ccpetcdp AS TB2 
+        ON TB1.cdp = TB2.consvigencia 
+        AND TB1.vigencia = TB2.vigencia
+        WHERE TB1.estado != 'N'
+        AND TB1.vigencia = '$vigencia'
+        AND (TB2.estado IS NULL OR TB2.estado != 'C');";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
-            array_push($regContratos, $row);
-        }
+            $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
+            if($valorCDP>0){
+                $nombre = buscatercero($row['tercero']);
+                $row['nombreTercero'] = $nombre;
+                array_push($regContratos, $row);
+            }
 
+        }
         $out['regContratos'] = $regContratos;
     }
 
@@ -144,7 +160,7 @@
                 array_push($row, $valorRP);
                 array_push($rps, $row);
             }
-            
+
         }
 
         $out['rps'] = $rps;
@@ -158,8 +174,8 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%'";
+
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -176,12 +192,12 @@
 
     if($action == 'buscarCdp'){
 
-        
+
         $vigencia = $_GET['vigencia'];
         $fecha = $_GET['fecha'];
         $consvigencia = $_GET['cdp'];
         $conSaldo = false;
-        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;
@@ -195,7 +211,7 @@
     }
 
     if($action == 'buscarSiEsDeNomina'){
-        
+
         $vigencia = $_GET['vigencia'];
         $cdp = $_GET['cdp'];
         $cdpDeNomina = false;
@@ -209,7 +225,7 @@
 
         $out['cdpDeNomina'] = $cdpDeNomina;
     }
-    
+
 
     if($action == 'buscaInformacionCdp'){
 
@@ -227,15 +243,16 @@
         while($row = mysqli_fetch_row($res)){
             $fecha = $row[1];
             array_push($cdpCab, $row);
-            
+
         }
 
-        $sqlrD = "SELECT * FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlrD = "SELECT * FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
-            
-            $cpc = $rowD[16] != '' ? '%' : $rowD[4];
-            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $cpc, $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14]);
+
+            //$cpc = $rowD[16] != '' ? '%' : $rowD[4];
+            $cpc = $rowD[4];
+            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $cpc, $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14], $rowD[22]);
             array_push($valorReg, $saldo);
 
             array_push($cdpDet, $rowD);
@@ -264,10 +281,10 @@
             $fecha = $row[1];
             $tercero = buscatercero($row[2]);
             array_push($rpCab, $row);
-            
+
         }
 
-        $sqlrD = "SELECT * FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlrD = "SELECT * FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
             /* generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto); */
@@ -297,14 +314,14 @@
 			if($valorRP>0){
                 $rpValido = true;
             }
-            
+
         }
 
         $out['rpValido'] = $rpValido;
     }
 
     if($action == 'buscarTercero'){
-        
+
         $nombreTercero = buscatercero($_GET['tercero']);
 
         $out['nombreTercero'] = $nombreTercero;
@@ -339,21 +356,52 @@
     }
 
     if($action == 'guardarRp'){
-       
+
         $user = $_SESSION['nickusu'];
         $estado = '';
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+        
+        
+        
         if($_POST["tipoDeMovimiento"] == '201'){
+            
+            $sqlr = "SELECT restriccion_fechas FROM configbasica";
+            $res = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($res);
+            $restriccionFechas = $row[0];
+
+            if($restriccionFechas == 'S'){
+                $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
+                $res = mysqli_query($linkbd, $sqlr);
+                $row = mysqli_fetch_row($res);
+                $fechaMax = $row[0];
+                $fechaMax = date("Y-m-d", strtotime($fechaMax));
+
+                if($fechaf < $fechaMax){
+                    $out['error'] = true;
+                    $out['msg'] = 'La fecha no puede ser menor a la fecha de la RP anterior';
+                    echo json_encode($out);
+                    exit();
+                }
+            }
+
             $estado = 'S';
             $sqlrUpdateSolicitud = "UPDATE ccp_registro_contrato SET estado = 'A' WHERE codigo = '".$_POST["reg_contrato"]."'";
             mysqli_query($linkbd, $sqlrUpdateSolicitud);
+
+            create_auditoria("Crear", $_POST["consecutivo"]);
+
         }else{
             $estado = 'R';
             $sqlr = "UPDATE ccpetrp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
             mysqli_query($linkbd, $sqlr);
+
+            create_auditoria("Reversar", $_POST["consecutivo"]);
         }
 
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        
 
         if($_POST["cdpNomina"] == 'checked'){
             $sqlrRp ="UPDATE hum_nom_cdp_rp SET rp='$_POST[consecutivo]' WHERE cdp='$_POST[cdp]' AND vigencia='$_POST[vigencia]'";
@@ -364,12 +412,12 @@
         mysqli_query($linkbd, $sqlrBanco);
 
         $sqlr = "INSERT INTO ccpetrp (vigencia, consvigencia, idcdp, estado, fecha, tercero, valor, saldo, contrato, vigenciacdp, tipo_mov, detalle, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["cdp"]."', '$estado', '$fechaf', '".$_POST["tercero"]."', '".$_POST["totalRp"]."', '".$_POST["totalRp"]."', '".$_POST["contrato"]."', '".$_POST["vigencia"]."', '".$_POST["tipoDeMovimiento"]."', '".$_POST["objeto"]."', '$user')";
-        
+
         if(mysqli_query($linkbd, $sqlr)){
-            
+
             $cantReg = count($_POST["detallesRp"]);
             for($x = 0; $x < $cantReg; $x++){
-                
+
                     $vigencia = '';
                     $consecutivo = '';
                     $rubro = '';
@@ -386,17 +434,18 @@
                     $chip = '';
                     $productoservicio = '';
                     $area = '';
+                    $detalleSectorial = '';
 
-                    
+
 
                     $vigencia = $_POST["vigencia"];
                     $consecutivo = $_POST["consecutivo"];
                     if($estado == 'S'){
 
-                        if(isset( $_POST["detallesRp"][$x][23])){
-                            $productoservicio = $_POST["detallesRp"][$x][23];
-                            $valor = $_POST["detallesRp"][$x][24];
-                            $saldo = $_POST["detallesRp"][$x][24];
+                        if(isset( $_POST["detallesRp"][$x][24])){
+                            $productoservicio = $_POST["detallesRp"][$x][24];
+                            $valor = $_POST["detallesRp"][$x][25];
+                            $saldo = $_POST["detallesRp"][$x][25];
                         }else{
                             $valor = $_POST["valorPorReg"][$x];
                             $saldo = $_POST["valorPorReg"][$x];
@@ -405,8 +454,8 @@
 
                         $rubro = $_POST["detallesRp"][$x][3];
                         $fuente = $_POST["detallesRp"][$x][5];
-                        
-                        
+
+
                         $indicador_producto = $_POST["detallesRp"][$x][11];
                         $medio_pago = $_POST["detallesRp"][$x][12];
                         $codigo_vigenciag = $_POST["detallesRp"][$x][14];
@@ -416,7 +465,8 @@
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
                         $area = $_POST["detallesRp"][$x][21];
-                       
+                        $detalleSectorial = $_POST["detallesRp"][$x][22];
+
                     }else{
                         /* if(count($_POST["detallesRp"][$x]) > 23){
                             $productoservicio = $_POST["detallesRp"][$x][23];
@@ -440,12 +490,13 @@
                         $divipola = $_POST["detallesRp"][$x][19];
                         $chip = $_POST["detallesRp"][$x][20];
                         $area = $_POST["detallesRp"][$x][21];
+                        $detalleSectorial = $_POST["detallesRp"][$x][22];
                         //$productoservicio = $_POST["detallesRp"][$x][4];
                     }
-                
-              
 
-                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."')";
+
+
+                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."','".$detalleSectorial."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;
@@ -453,6 +504,15 @@
             $out['insertaBien'] = false;
         }
 
+    }
+
+    function create_auditoria(string $accion, int $consecutivo) {
+        $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Rp'";
+        global $linkbd;
+        $res = mysqli_query($linkbd, $sql_funcion);
+        $row = mysqli_fetch_assoc($res);
+
+        insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }
 
 

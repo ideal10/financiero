@@ -84,13 +84,29 @@
 						<tr style="vertical-align: top;text-align: left;" id="listamenus">
 							<td width='45%'>
 								<ol>
-									<li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li>
+									<!-- <li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li> -->
+									<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li>
 									<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
 									<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'"class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
-									<li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria</li>
+                                    <?php 
+                                        $query = "SELECT conta_pago FROM tesoparametros";
+                                        $resultado = mysqli_query($linkbd, $query);
+                                        $arreglo = mysqli_fetch_row($resultado);
+                                        $opcion = $arreglo[0];
+
+                                        if ($opcion == 1){
+                                            echo "<li onClick=\"location.href='cont-comparacxp.php'\" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria - (RETENCIONES) </li>";
+                                        }else{
+                                            echo "<li onClick=\"location.href='cont-comparaegresocxp.php'\" class='mgbt3'>Comparar Valor Egreso contabilidad - Egreso Tesoreria - (RETENCIONES) </li>";
+                                        }
+                                    ?>
+									<!-- <li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria - (RETENCIONES)</li> -->
 									<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li>
 									<li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li>
 									<li onClick="location.href='cont-comparaordenentrada.php'" class='mgbt3'>Comparar Orden de activaci&oacute;n - contabilidad </li>
+                                    <li onClick="location.href='cont-comparacion-otrosRecaudos-contabilidad.php'" class='mgbt3'>Comparar Otros recaudos - contabilidad </li>
+                                    <li onClick="location.href='cont-comparacion-liquidacionIngresosInternos.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Ingresos internos - contabilidad </li>
+                                    <li onClick="location.href='cont-comparacion-liquidacionRecaudoTransferencia.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Recaudo transferencia - contabilidad </li>
 								</ol>
 							</td>
 						</tr>

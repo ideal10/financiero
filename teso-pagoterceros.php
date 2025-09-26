@@ -185,7 +185,7 @@
   				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-pagoterceros.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a class="mgbt" onClick="location.href='teso-buscapagoterceros.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a class="mgbt" onClick="location.href='teso-pagoTerceros-buscar.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -747,15 +747,19 @@
 									$resrete = mysqli_query($linkbd,$sqlrete);
 									$rowrete =mysqli_fetch_row($resrete);
 									$vpor=100;
+									$newval = $rowrete[0]*($vpor/100);
+									/* if($_POST['ajuste']=='1'){
+										$newval = round($newval,-3);
+									} */
 									$_POST['mtdescuentos'][]='R';
-									$_POST['mddesvalores'][]=$rowrete[0]*($vpor/100);
-									$_POST['mddesvalores2'][]=$rowrete[0]*($vpor/100);
+									$_POST['mddesvalores'][]= $newval;
+									$_POST['mddesvalores2'][]= $newval;
 									$_POST['mddescuentos'][]=35;
 									$_POST['mdctas'][]=243615001;
 									$_POST['consecutivo'][]=0;
 									$_POST['centroCosto'][]='01';
 									$_POST['mdndescuentos'][]=buscaretencion(34);
-									$totalpagar+=$rowrete[0]*($vpor/100);
+									$totalpagar+= $newval;
 								}
 								$query="SELECT conta_pago FROM tesoparametros";
 								$resultado=mysqli_query($linkbd,$query);
@@ -807,28 +811,35 @@
 												$retPocentaje = $rowOrden[0]/$valorTotal;
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
-
+													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[4];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 												else
 												{
+													$newval = $row[1]*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=$row[1]*$retPocentaje;
-													$_POST['mddesvalores2'][]=$row[1]*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[4];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=$row[1]*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 											}
 										}
@@ -912,27 +923,35 @@
 
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
+													$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
-													$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[2];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 												else
 												{
+													$newval = $row[1]*$retPocentaje;
+													/* if($_POST['ajuste']=='1'){
+														$newval = round($newval,-3);
+													} */
 													$_POST['mtdescuentos'][]='R';
-													$_POST['mddesvalores'][]=$row[1]*$retPocentaje;
-													$_POST['mddesvalores2'][]=$row[1]*$retPocentaje;
+													$_POST['mddesvalores'][]= $newval;
+													$_POST['mddesvalores2'][]= $newval;
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
 													$_POST['consecutivo'][]=$row[2];
 													$_POST['centroCosto'][]=$rowOrden[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
-													$totalpagar+=$row[1]*$retPocentaje;
+													$totalpagar+= $newval;
 												}
 											}
 										}
@@ -1019,26 +1038,34 @@
 
                                         switch ($_POST['dntipoRet'][$x]) {
                                             case 'C':
+												$newval = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
-                                                $_POST['mddesvalores'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
-                                                $_POST['mddesvalores2'][] = ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $_POST['mddesvalores'][] = $newval;
+                                                $_POST['mddesvalores2'][] = $newval;
                                                 $_POST['mddescuentos'][] = $row[0];
                                                 $_POST['mdctas'][] = $row1['cuenta'];
                                                 $_POST['consecutivo'][] = $row[2];
                                                 $_POST['centroCosto'][] = '01';
                                                 $_POST['mdndescuentos'][] = buscaretencion($row[0]);
-                                                $totalpagar += ($row[1]*($rowRete[$xx]['porcentaje']/100));
+                                                $totalpagar += $newval;
                                                 break;
                                             default:
+												$newval = $row[1];
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
                                                 $_POST['mtdescuentos'][] = 'R';
-                                                $_POST['mddesvalores'][] = $row[1];
-                                                $_POST['mddesvalores2'][] = $row[1];
+                                                $_POST['mddesvalores'][] = $newval;
+                                                $_POST['mddesvalores2'][] = $newval;
                                                 $_POST['mddescuentos'][] = $row[0];
                                                 $_POST['mdctas'][] = $row1['cuenta'];
                                                 $_POST['consecutivo'][] = $row[2];
                                                 $_POST['centroCosto'][] = '01';
                                                 $_POST['mdndescuentos'][] = buscaretencion($row[0]);
-                                                $totalpagar += $row[1];
+                                                $totalpagar += $newval;
                                         }
 									}
 								}
@@ -1050,7 +1077,7 @@
 		  					{
 
 								//	$sqlr="select  tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco, tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
-								$sqlr="select tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco, tesoreciboscaja.cuentacaja, tesoreciboscaja.id_recibos from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST['vigencias']."' and tesoreciboscaja_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by tesoreciboscaja_det.ingreso";
+								$sqlr="select tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco, tesoreciboscaja.cuentacaja, tesoreciboscaja.id_recibos from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' AND tesoreciboscaja.tipo=3 and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST['vigencias']."' and tesoreciboscaja_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by tesoreciboscaja_det.ingreso";
 		                  		$res=mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($res))
 	    						{
@@ -1072,15 +1099,19 @@
 		   									if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 		    								{
 		   										$vpor=$row2[5];
+												$newval = $row[1]*($vpor/100);
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
 		   										$_POST['mtdescuentos'][]='I';
-	   	   										$_POST['mddesvalores'][]=$row[1]*($vpor/100);
-		   										$_POST['mddesvalores2'][]=$row[1]*($vpor/100);
+	   	   										$_POST['mddesvalores'][]=$newval;
+		   										$_POST['mddesvalores2'][]=$newval;
 												$_POST['mddescuentos'][]=$row[0];
 											   	$_POST['mdctas'][]=$row3[4];
 												$_POST['consecutivo'][]=$row[4];
 												$_POST['centroCosto'][]=$row3[5];
 											   	$_POST['mdndescuentos'][]=buscaingreso($row[0]);
-											   	$totalpagar+=$row[1]*($vpor/100);
+											   	$totalpagar+= $newval;
 												break;
 											   	//$nv=buscaingreso($row[0]);
 											   	//echo "ing:$nv";
@@ -1111,16 +1142,20 @@
 									  {
 										  if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 									   {
-											 $vpor=$row2[5];
+											$vpor=$row2[5];
+											$newval = $row[1]*($vpor/100);
+										/* 	if($_POST['ajuste']=='1'){
+												$newval = round($newval,-3);
+											} */
 											  $_POST['mtdescuentos'][]='I';
-											  $_POST['mddesvalores'][]=$row[1]*($vpor/100);
-											  $_POST['mddesvalores2'][]=$row[1]*($vpor/100);
+											  $_POST['mddesvalores'][] = $newval;
+											  $_POST['mddesvalores2'][] = $newval;
 											  $_POST['mddescuentos'][]=$row[0];
 											  $_POST['mdctas'][]=$row3[4];
 											  $_POST['consecutivo'][]=$row[4];
 											  $_POST['centroCosto'][]=$row3[5];
 											  $_POST['mdndescuentos'][]=buscaingreso($row[0]);
-											  $totalpagar+=$row[1]*($vpor/100);
+											  $totalpagar+= $newval;
 											  //$nv=buscaingreso($row[0]);
 											  //echo "ing:$nv";
 											  break;
@@ -1153,15 +1188,20 @@
 											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 											{
 												$vpor=$row2[5];
+												$newval = $row[1]*($vpor/100);
+												/* if($_POST['ajuste']=='1'){
+													$newval = round($newval,-3);
+												} */
 												$_POST['mtdescuentos'][]='I';
-													$_POST['mddesvalores'][]=$row[1]*($vpor/100);
-												$_POST['mddesvalores2'][]=$row[1]*($vpor/100);
 												$_POST['mddescuentos'][]=$row[0];
 												$_POST['mdctas'][]=$row3[4];
 												$_POST['consecutivo'][]=$row[4];
-											    $_POST['centroCosto'][]=$row3[5];
+												$_POST['centroCosto'][]=$row3[5];
 												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
-												$totalpagar+=$row[1]*($vpor/100);
+												$_POST['mddesvalores'][] = $newval;
+												$_POST['mddesvalores2'][]= $newval;
+												$totalpagar+= $newval;
+												
 												break;
 											}
 										}
@@ -1236,45 +1276,51 @@
 		 				mysqli_query($linkbd,$sqlr);
  						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	 					$sqlr="delete from comprobante_cab where tipo_comp=12 and numerotipo=$_POST[idcomp] ";
-						mysqli_query($linkbd,$sqlr);
-						//************CREACION DEL COMPROBANTE CONTABLE ************************
-						$sqlr="insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste, anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf', '$_POST[ajuste]','$_POST[vigencias]')";
-						mysqli_query($linkbd,$sqlr);
-						//***busca el consecutivo del comprobante contable
-						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-						mysqli_query($linkbd,$sqlr);
-						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
-	 					{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['mdctas'][$x]."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".round($_POST['mddesvalores'][$x], 2).",0,'1','".$_POST['vigencias']."')";
-							mysqli_query($linkbd,$sqlr);
-		 					//*** Cuenta BANCO **
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".round($_POST['mddesvalores'][$x], 2).",'1','".$_POST['vigencias']."')";
-							mysqli_query($linkbd,$sqlr);
+                        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+						if($bloq >= 1)
+						{
+                            $sqlr="delete from comprobante_cab where tipo_comp=12 and numerotipo=$_POST[idcomp] ";
+                            mysqli_query($linkbd,$sqlr);
+                            //************CREACION DEL COMPROBANTE CONTABLE ************************
+                            $sqlr="insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste, anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf', '$_POST[ajuste]','$_POST[vigencias]')";
+                            mysqli_query($linkbd,$sqlr);
+                            //***busca el consecutivo del comprobante contable
+                            $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
+                            mysqli_query($linkbd,$sqlr);
+                            for ($x=0;$x<count($_POST['mddescuentos']);$x++)
+                            {
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['mdctas'][$x]."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".round($_POST['mddesvalores'][$x], 2).",0,'1','".$_POST['vigencias']."')";
+                                mysqli_query($linkbd,$sqlr);
+                                //*** Cuenta BANCO **
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['centroCosto'][$x]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".round($_POST['mddesvalores'][$x], 2).",'1','".$_POST['vigencias']."')";
+                                mysqli_query($linkbd,$sqlr);
 
-							$sqlr="insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `mes`, `anio`, `cc`) values ($_POST[idcomp],'".$_POST['mddescuentos'][$x]."','".$_POST['mtdescuentos'][$x]."',".round($_POST['mddesvalores'][$x], 2).",'".$_POST['mdctas'][$x]."','S','".$meses[$_POST['mes']]."','".$_POST['vigencias']."','".$_POST['centroCosto'][$x]."')";
-							mysqli_query($linkbd,$sqlr);
-	  					}
-	  					if($_POST['diferencia']<>0)
-	 					{
-		 					if($_POST['diferencia']>0)
-		 					{
-			 					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST['diferencia'].",0,'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 						//*** Cuenta BANCO **
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 					}
-		 					if($_POST['diferencia']<0)
-		 					{
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 						//*** Cuenta BANCO **
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".abs($_POST['diferencia']).",0,'1','".$_POST['vigencias']."')";
-								mysqli_query($linkbd,$sqlr);
-		 					}
-						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo a Terceros con Exito');</script>";
+                                $sqlr="insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `mes`, `anio`, `cc`) values ($_POST[idcomp],'".$_POST['mddescuentos'][$x]."','".$_POST['mtdescuentos'][$x]."',".round($_POST['mddesvalores'][$x], 2).",'".$_POST['mdctas'][$x]."','S','".$meses[$_POST['mes']]."','".$_POST['vigencias']."','".$_POST['centroCosto'][$x]."')";
+                                mysqli_query($linkbd,$sqlr);
+                            }
+                            if($_POST['diferencia']<>0)
+                            {
+                                if($_POST['diferencia']>0)
+                                {
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST['diferencia'].",0,'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                    //*** Cuenta BANCO **
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                }
+                                if($_POST['diferencia']<0)
+                                {
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['cuentamiles']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".abs($_POST['diferencia']).",'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                    //*** Cuenta BANCO **
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','AJUSTE MIL PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".abs($_POST['diferencia']).",0,'1','".$_POST['vigencias']."')";
+                                    mysqli_query($linkbd,$sqlr);
+                                }
+                            }
+                            echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo a Terceros con Exito');</script>";
+                        } else {
+                            echo"<script>despliegamodalm('visible','2','No se puede almacenar el Recaudo a Terceros, bloqueo de fechas');</script>";
+                        }
 	 				}//*** if de guardado
 	 				else {echo"<script>despliegamodalm('visible','2',Ya Se ha almacenado un documento con ese consecutivo');</script>";}
 				}

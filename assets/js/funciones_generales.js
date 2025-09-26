@@ -1,0 +1,89 @@
+/**
+    * Muestra un diálogo de confirmación con SweetAlert2.
+    * @param {string} titulo - Título de la confirmación.
+    * @param {string} accion - Acción a confirmar.
+    * @returns {Promise} Promesa con el resultado de la confirmación.
+*/
+function mostrarConfirmacion(titulo, accion) {
+    return Swal.fire({
+        title: `¿Estás segur@ de ${titulo}?`,
+        text: "",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: `Sí, ${accion}`,
+        cancelButtonText: "No, cancelar"
+    });
+}
+
+/**
+    * Formatea un valor numérico a formato de moneda (USD).
+    * @param {string|number} valor - Valor a formatear.
+    * @returns {string} Valor formateado con símbolo $ y separadores de miles.
+*/
+function viewFormatNumber(valor) {
+    return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
+}
+
+/**
+    * Convierte una fecha en formato Y-m-d a d/m/Y.
+    * @param {string} fecha - Fecha en formato Y-m-d.
+    * @returns {string} Fecha en formato d/m/Y.
+    * @throws {Error} Si el formato de entrada es inválido.
+*/
+function formatFecha(fecha) {
+    // Separar la fecha en componentes
+    const parts = fecha.split('-');
+    if (parts.length !== 3) {
+        throw new Error('Formato de fecha inválido. Use Y-m-d.');
+    }
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
+
+    // Retornar la fecha en el formato deseado
+    return `${day}/${month}/${year}`;
+}
+
+/**
+    * Formatea un número con separadores de miles y decimales (ej: "1234.56" → "1,234.56").
+    * @param {string|number} number - Valor a formatear.
+    * @returns {string} Número formateado o cadena vacía si no hay entrada.
+*/
+function formatNumber(number) {
+    if (!number) return "";
+    number = number.toString().replace(/[^0-9.]/g, "");
+    const [integerPart, decimalPart] = number.split(".");
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return decimalPart !== undefined
+        ? `${formattedInteger}.${decimalPart.slice(0, 2)}`
+        : formattedInteger;
+}
+
+/**
+    * Filtra un array de objetos según un término de búsqueda en múltiples propiedades.
+    * @param {Array} array - Array original a filtrar.
+    * @param {string} searchTerm - Término de búsqueda.
+    * @param {Array} searchFields - Campos del objeto donde buscar (opcional, si no se proporciona, busca en todas las propiedades string).
+    * @param {boolean} caseSensitive - Si la búsqueda debe ser sensible a mayúsculas (default: false).
+    * @returns {Array} Nuevo array con los elementos que coinciden con la búsqueda.
+*/
+function filterArray(array, searchTerm, searchFields = [], caseSensitive = false) {
+    if (!array || !searchTerm) return array || [];
+    
+    const term = caseSensitive ? searchTerm : searchTerm.toLowerCase();
+    const fieldsToSearch = searchFields.length > 0 ? searchFields : Object.keys(array[0] || {});
+    
+    return array.filter(item => {
+        return fieldsToSearch.some(field => {
+            if (!item[field]) return false;
+            
+            const fieldValue = typeof item[field] === 'string' 
+                ? (caseSensitive ? item[field] : item[field].toLowerCase())
+                : String(item[field]);
+                
+            return fieldValue.includes(term);
+        });
+    });
+}

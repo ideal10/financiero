@@ -2,6 +2,12 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
+    require_once './Librerias/vendor/autoload.php';
+    require './vendor/autoload.php';
+
+    use Laravel\Route;
+    use Laravel\DB;
+
 	require "comun.inc";
 	require "funciones.inc";
 
@@ -108,9 +114,45 @@
 				<?php
                     if($_POST['oculto'])
                     {
-                     	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia ";
-						$res=mysqli_query($linkbd, $sqlr);
-						$talbus=mysqli_num_rows($res);
+                     	//$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia ";
+
+                        $sql = "
+                        SELECT
+                            pro.documento,
+                            i.direccion,
+                            a.valor_avaluo,
+                            i.predio_tipo_id,
+                            i.predio_estrato_id,
+                            p.codigo_catastro,
+                            a.tasa_por_mil,
+                            p.total
+                        FROM predios AS p
+                        INNER JOIN predio_avaluos a ON a.predio_id = p.id
+                        INNER JOIN predio_informacions i ON i.predio_id = p.id
+                        INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
+                        WHERE YEAR(a.vigencia) = ?
+                        AND p.main_propietario = pro.orden
+                        AND i.direccion != ''
+                        GROUP BY p.codigo_catastro,pro.documento
+                        ORDER BY p.id
+                        ";
+
+                        $tenant_db = DB::connectWithDomain(Route::currentDomain());
+
+                        $stmt = $tenant_db->prepare($sql);
+
+                        // Crear los rangos de fecha para la vigencia
+
+                        $stmt->bind_param('s', $_POST['vigencias']);
+                        $stmt->execute();
+                        $result = $stmt->get_result();
+                        $request = $result->fetch_all(MYSQLI_ASSOC);
+
+                        $total = count($request);
+
+
+						/* $res=mysqli_query($linkbd, $sqlr); */
+						$talbus=$total;
 						echo"
 						<table class='inicio'>
             				<tr><td class='titulos' colspan='23'>:: Lista de Tareas Asignadas</td></tr>
@@ -142,15 +184,15 @@
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
-						while ($row = mysqli_fetch_row($res))
-						{
-							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
+						for ($i=0; $i < $total; $i++) {
+						
+							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='".$request[$i]['documento']."'";
 							$rest=mysqli_query($linkbd, $sqlrt);
 							$rowt = mysqli_fetch_row($rest);
 							$sqlrf="SELECT depto,mnpio FROM configbasica ";
 							$resf=mysqli_query($linkbd, $sqlrf);
 							$rowf = mysqli_fetch_row($resf);
-							$sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
+							/* $sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$request[$i][codigo_catastro]'";
 							$restp=mysqli_query($linkbd, $sqlrtp);
 							$rowtp = mysqli_fetch_row($restp);
 							if($rowtp[0] == '')
@@ -158,16 +200,17 @@
 								$sqlrtp12="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
 								$restp12=mysqli_query($linkbd, $sqlrtp12);
 								$rowtp = mysqli_fetch_row($restp12);
-							}
-							$valimp=$row[2]*($rowtp[0]/1000);
-							if ("$row[3]"=="urbano"){$tipre=2;}
-							if ("$row[3]"=="rural"){$tipre=1;}
+							} */
+							$valimp=$request[$i]['valor_avaluo']*($request[$i]['tasa_por_mil']/1000);
+                            $tipre = $request[$i]['predio_tipo_id'];
+							/* if ("$row[3]"=="urbano"){$tipre=2;}
+							if ("$row[3]"=="rural"){$tipre=1;} */
 
-							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '$row[5]'";
+							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '".$request[$i]['codigo_catastro']."'";
 							$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
 							$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
 
-							$npm = $rowf[0]."".$rowf[1]."".$row[5];
+							$npm = $rowf[0]."".$rowf[1]."".$request[$i]['codigo_catastro'];
 							$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
 
 							echo"
@@ -175,19 +218,19 @@
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
 								<td>1</td>
 								<td>$rowt[0]</td>
-								<td>$row[0]</td>
+								<td>".$request[$i]['documento']."</td>
 								<td>$rowt[1]</td>
 								<td>$rowt[2]</td>
 								<td>$rowt[3]</td>
 								<td>$rowt[4]</td>
 								<td>$rowt[5]</td>
-								<td>$row[1]</td>
+								<td>".$request[$i]['direccion']."</td>
 								<td>$rowf[0]</td>
 								<td>$rowf[1]</td>
 								<td>$row[1]</td>
 								<td>$rowf[0]</td>
 								<td>$rowf[1]</td>
-								<td>$row[2]</td>
+								<td>".$request[$i]['valor_avaluo']."</td>
 								<td>0</td>
 								<td>$valimp</td>
 								<td>$npm</td>
@@ -195,7 +238,7 @@
 								<td>$matriculoInmo</td>
 								<td>0</td>
 								<td>$tipre</td>
-								<td>1</td>
+								<td>".$request[$i]['total']."</td>
 							</tr>
 							";
 							$aux=$iter;

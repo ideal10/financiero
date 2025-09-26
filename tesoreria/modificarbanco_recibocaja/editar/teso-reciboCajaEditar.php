@@ -125,7 +125,7 @@
             ON TB1.tercero = TB2.cedulanit
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
-            WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')";
+            WHERE TB1.estado='S' AND (TB2.razonsocial like '%$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '%$search%')";
             $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $request['results'] = mysqli_query(
                 $this->linkbd,
@@ -135,7 +135,7 @@
                 ON TB1.tercero = TB2.cedulanit
                 INNER JOIN cuentasnicsp TB3
                 ON TB1.cuenta=TB3.cuenta
-                WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')")->fetch_assoc()['total'];
+                WHERE TB1.estado='S' AND (TB2.razonsocial like '%$search%' OR TB1.cuenta like '%$search%' OR TB1.ncuentaban like '%$search%')")->fetch_assoc()['total'];
             return $request;
         }
         public function selectCuenta($search){

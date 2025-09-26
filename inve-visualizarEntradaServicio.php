@@ -235,7 +235,7 @@
 
                                         <td class="textonew01" style="width: 8%;">Valor usado: </td>
                                         <td >
-                                            <input type="text" v-model="formatonumero(valorGuardado)" style="text-align: right;" readonly>
+                                            <input type="text" name="valor" v-model="formatonumero(valorGuardado)" style="text-align: right;" readonly>
                                         </td>
 
                                         <td class="textonew01" style="width: 8%;">Estado: </td>

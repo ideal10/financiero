@@ -2,7 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
-    
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+    error_reporting(E_ERROR);
     class rehacerModel extends Mysql {
         private $cedula;
         private $vigencia;
@@ -182,7 +184,7 @@
             FROM srvasignacion_servicio AS SAS
             LEFT JOIN srvlectura AS SL
             ON SAS.id_servicio = SL.id_servicio AND SAS.id_clientes = SL.id_cliente AND SL.corte = $this->periodo
-            WHERE SAS.id_clientes = $usuarioId AND SAS.estado = 'S'
+            WHERE SAS.id_clientes = $usuarioId AND SAS.estado = 'S' AND (SAS.cargo_fijo = 'S' || SAS.consumo = 'S')
             ORDER BY SAS.id_servicio";
             $servicios = $this->select_all($sql_servicios);
 
@@ -334,12 +336,12 @@
 
                 $sql_data_ant = "SELECT deuda_anterior, acuerdo_pago, venta_medidor, interes_mora, desincentivo FROM srvfacturas WHERE num_factura = $factura AND id_servicio = $servicio[servicio_id]";
                 $data_ant = $this->select($sql_data_ant);
-                $dataFactura["deuda_anterior"] = $data_ant["deuda_anterior"];
-                $dataFactura["interes_mora"] = $data_ant["interes_mora"];
-                $dataFactura["acuerdo_pago"] = $data_ant["acuerdo_pago"];
-                $dataFactura["venta_medidor"] = $data_ant["venta_medidor"];
-                $dataFactura["desincentivo"] = $data_ant["desincentivo"];
-
+                $dataFactura["deuda_anterior"] = !empty($data_ant["deuda_anterior"]) ? $data_ant["deuda_anterior"] : 0;
+                $dataFactura["interes_mora"] = !empty($data_ant["interes_mora"]) ? $data_ant["interes_mora"] : 0;
+                $dataFactura["acuerdo_pago"] = !empty($data_ant["acuerdo_pago"]) ? $data_ant["acuerdo_pago"] : 0;
+                $dataFactura["venta_medidor"] = !empty($data_ant["venta_medidor"]) ? $data_ant["venta_medidor"] : 0;
+                $dataFactura["desincentivo"] = !empty($data_ant["desincentivo"]) ? $data_ant["desincentivo"] : 0;
+                
                 $valueCS = $dataFactura["consumo_b"] + $dataFactura["consumo_c"] + $dataFactura["consumo_s"];
                 $subsidioCS = $dataFactura["subsidio_cb"] + $dataFactura["subsidio_cc"] + $dataFactura["subsidio_cs"];
                 $contribucion = $dataFactura["contribucion_cf"] + $dataFactura["contribucion_cb"] + $dataFactura["contribucion_cc"] + $dataFactura["contribucion_cs"];
@@ -358,10 +360,10 @@
                 $values = [
                     $this->periodo,
                     $usuarioId,
-                    $codUsuario,
+                    "$codUsuario",
                     $newFactura,
-                    $nombre,
-                    $documento,
+                    "$nombre",
+                    "$documento",
                     $servicio["servicio_id"],
                     $dataFactura["cargo_f"],
                     $dataFactura["consumo_b"],
@@ -379,7 +381,7 @@
                     $dataFactura["acuerdo_pago"],
                     $dataFactura["venta_medidor"],
                     $dataFactura["interes_mora"],
-                    $dataFactura["estado"],
+                    "$dataFactura[estado]",
                     $dataFactura["desincentivo"]
                 ];
 

@@ -11,8 +11,11 @@ var app = new Vue({
             isModalRev:false,
             isFuente: false,
             txtSearch:"",
-            txtSearchTercero:"",
+            // VARIABLE BUSQUEDA POR INGRESO
+            searchIngreso:"",
             txtSearchIngreso:"",
+            //------------------------------
+            txtSearchTercero:"",
             txtSearchFuente:"",
             txtSearchRev:"",
             txtResultados:0,
@@ -43,13 +46,26 @@ var app = new Vue({
             arrTercerosCopy:[],
             arrData:[],
             arrSearchData:[],
+            arrFullData: [],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
-            txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             txtConsecutivo: 0,
             txtStatus:"S",
-            arrExportData:[]
+            arrExportData:[],
+
+            selectMedioPago: '',
+
+            /* variables paginacion */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+
+            estado: "",
         }
     },
     mounted() {
@@ -74,7 +90,7 @@ var app = new Vue({
             this.arrTercerosCopy = objData.terceros;
             this.arrIngresos = objData.ingresos;
             this.arrIngresosCopy = objData.ingresos;
-            this.arrCentros = objData.centros;
+            this.arrCentros = objData.secciones;
             this.arrRev = objData.liquidaciones;
             this.arrRevCopy = objData.liquidaciones;
             this.txtResultadosRev = this.arrRevCopy.length;
@@ -104,6 +120,7 @@ var app = new Vue({
                 this.txtFecha = recibo.fecha;
                 this.txtConcepto = recibo.concepto;
                 this.txtStatus = recibo.estado;
+                this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
                 const arrDet = recibo.det;
                 arrDet.forEach(e => {
@@ -120,19 +137,31 @@ var app = new Vue({
                 window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina = 1){
+            this.paginaActual = intPagina;
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("search",this.txtSearch);
-            this.isLoading = true;
+            formData.append("searchIngreso",this.txtSearchIngreso);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            formData.append("estado_actual",this.estado);
+
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
+            this.arrSearchData = objData.full_data;
             this.txtResultados = this.arrSearchData.length;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.arrFullData = objData.full_data;
+            this.arrData = objData.data;
+            this.getBotones();
             this.isLoading = false;
         },
+
         editItem:function(id){
             window.location.href='teso-ingresosLiquidacionIngresosEditar.php?id='+id;
         },
@@ -146,13 +175,12 @@ var app = new Vue({
             if(type=="cod_ingreso")search = this.objIngreso.codigo;
             if(type=="cod_fuente")search = this.objFuente.codigo;
             if(type=="cod_rev")search = this.objRev.codigo;
-
             if(type=="modal_tercero"){
                 this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosTercero = this.arrTercerosCopy.length;
             }else if(type=="modal_ingreso"){
-                this.arrIngresosCopy = [...this.arrIngresos.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                this.txtResultadosTercero = this.arrIngresosCopy.length;
+                this.arrIngresosCopy = [...this.arrIngresos.filter(e=>e.nombre.toLowerCase().includes(search))];
+                this.txtResultadosIngreso = this.arrIngresosCopy.length;
             }else if(type=="modal_fuente"){
                 this.arrFuentesCopy = [...this.arrFuentes.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosFuente = this.arrFuentesCopy.length;
@@ -175,7 +203,7 @@ var app = new Vue({
                     this.arrFuentesCopy = [];
                     this.txtResultadosFuente =0;
                     this.isFuente = false;
-                    if(app.objIngreso.fuentes.length > 0){
+                    if(app.objIngreso.fuentes.length > 0 && app.objIngreso.tipo == "S"){
                         this.arrFuentes = this.objIngreso.fuentes;
                         this.arrFuentesCopy = this.objIngreso.fuentes;
                         this.txtResultadosFuente = this.objIngreso.fuentes.length;
@@ -191,6 +219,7 @@ var app = new Vue({
                 this.objRev = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",concepto:"",valor:""};
             }
         },
+
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
@@ -208,7 +237,7 @@ var app = new Vue({
                 this.arrFuentesCopy = [];
                 this.txtResultadosFuente =0;
                 this.isFuente = false;
-                if(data.fuentes.length > 0){
+                if(data.fuentes.length > 0 && data.tipo == "S"){
                     this.arrFuentes = data.fuentes;
                     this.arrFuentesCopy = data.fuentes;
                     this.txtResultadosFuente =data.fuentes.length;
@@ -237,6 +266,10 @@ var app = new Vue({
                 }
                 if(app.arrData.length == 0){
                     Swal.fire("Atencion!","Debe agregar al menos un código de ingreso.","warning");
+                    return false;
+                }
+                if(this.selectMedioPago == ""){
+                    Swal.fire("Atencion!","Debe escoger el medio de pago.","warning");
                     return false;
                 }
             }else{
@@ -271,9 +304,12 @@ var app = new Vue({
                     formData.append("mov",app.selectMovimiento);
                     formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("mediopago", app.selectMedioPago)
                     formData.append("action","save");
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
@@ -288,8 +324,13 @@ var app = new Vue({
             });
         },
         add:function(){
+
             if(this.txtValor <= 0 || this.txtValor ==""){
                 Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
+                return false;
+            }
+            if(app.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && app.objFuente.codigo == ""){
+                Swal.fire("Atención!","Debe asignar la fuente","warning");
                 return false;
             }
             if(this.objIngreso.codigo == ""){
@@ -297,26 +338,31 @@ var app = new Vue({
                 return false;
             }
             if(app.arrData.length>0){
-                let arr = app.arrData.filter(function(e){
-                    return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro
-                });
+                let arr = [];
+                if(this.objIngreso.tipo == "C" || (app.objIngreso.fuentes.length == 0 && app.objIngreso.tipo == "S")){
+                    arr = app.arrData.filter(function(e){return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro});
+                }else if (app.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && app.objFuente.codigo != "") {
+                    arr = app.arrData.filter(function(e){
+                        return e.ingreso.codigo == app.objIngreso.codigo && e.centro.codigo == app.selectCentro && e.fuente.codigo == app.objFuente.codigo
+                    });
+                }
                 if(arr.length <= 0){
                     if(this.objIngreso.tipo == "C"){
                         let fuentes = this.objIngreso.fuentes
                         fuentes.forEach(e => {
-                            let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                             this.arrData.push({
                                 ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                                fuente:JSON.parse(JSON.stringify(e)),
-                                centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify( e )) : {codigo:"",nombre:""},
+                                centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                                 valor:calculo
                             })
                         });
                     }else{
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(app.objIngreso)),
-                            fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                            centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                             valor:app.txtValor
                         })
                     }
@@ -328,19 +374,19 @@ var app = new Vue({
                 if(this.objIngreso.tipo == "C"){
                     let fuentes = this.objIngreso.fuentes
                     fuentes.forEach(e => {
-                        let calculo = (parseInt(e.porcentaje)/100) * this.txtValor;
+                        let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                            fuente:JSON.parse(JSON.stringify(e)),
-                            centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                            fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
+                            centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
                             valor:calculo
                         })
                     });
                 }else{
                     this.arrData.push({
                         ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                        fuente:JSON.parse(JSON.stringify(this.objFuente)),
-                        centro:app.arrCentros.filter(e=>e.codigo == app.selectCentro)[0],
+                        fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                        centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
                         valor:app.txtValor
                     })
                 }
@@ -357,7 +403,14 @@ var app = new Vue({
                 this.txtTotal+=parseFloat(e.valor);
             });
         },
-        exportData:function(){
+
+        exportData:function(type=1){
+            if(app.arrFullData.length == 0 && type == 2){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
+
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -370,12 +423,14 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
+            addField("action", (type == 1) ? "pdf" : (type == 2) ? "excel" : "pdfBuscar");
             addField("data",JSON.stringify(this.arrExportData));
+            addField("full_data",JSON.stringify(this.arrFullData));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
         },
+
         nextItem:function(type){
             let vueContext = this;
             let id = this.txtConsecutivo
@@ -387,5 +442,51 @@ var app = new Vue({
             }
             window.location.href='teso-ingresosLiquidacionIngresosEditar?id='+id;
         },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
+        anular:function(item){
+            Swal.fire({
+            title:"¿Estás segur@ de anular?",
+            text:"",
+            icon: 'warning',
+            showCancelButton:true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText:"Sí",
+            cancelButtonText:"No, cancelar"
+        }).then(async function(result){
+            if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","anular");
+                    formData.append("id_recaudo",item.id_recaudo);
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                if(objData.status){
+                    app.getSearch(app.intPagina,"buscar");
+                    Swal.fire("Estado actualizado",objData.msg,"success");
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
+            }else{
+                app.getSearch(app.intPagina,"buscar");
+            }
+        })
+    }
+
     },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+    }
 })

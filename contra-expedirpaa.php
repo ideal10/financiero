@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Contratacion</title>
+		<title>:: IDEAL 10 - Planeación</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -430,15 +430,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("inve");?></tr>
+            <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("plan");?></tr>
     		<tr>
   				<td colspan="3" class="cinta">
 					<a href="contra-expedirpaa.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 					<a href="contra-expedirpaabuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" class="mgbt" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 					<a href="#" onClick="" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Imprimir_v2"/></a>
 				</td>
@@ -670,7 +670,7 @@
 						$duracion=explode("/",$row[7]);
 						$vtotal=$row[10];
 					
-						$sqlr="Select nombre_dominio from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND valor_inicial='$modalidad' LIMIT 0,1"; 
+						$sqlr="SELECT nombre FROM plan_modalidad_seleccion WHERE id = $modalidad"; 
 						$re=mysqli_query($linkbd,$sqlr);
 						$rmod=mysqli_fetch_row($re);
 						$sql="SELECT nombre FROM productospaa WHERE codigo='$arreglosoli[$i]' AND estado='S' ";

@@ -6,24 +6,34 @@ var app = new Vue({
         return {
             isLoading:false,
             isModalCuenta:false,
+            isModalMedioDePago:false,
             isModal:false,
+            isSsf:false,
             isModalReversar:false,
             txtSearch:"",
+            //variable de busqueda por ingreso
+            txtSearchIngreso:"",
             txtSearchReversar:"",
             txtSearchLiquidacion:"",
             txtSearchCuenta:"",
+            txtSearchMediosDePago:"",
             txtResultadosliquidacion:0,
             txtResultadosCuenta:0,
             txtResultadosReversar:0,
+            txtResultadosMediosDePago:0,
             txtResultados:0,
             txtTotal:0,
             txtConcepto:"",
             objTercero:{nombre:"",codigo:""},
             objLiquidacion:{nombre:"",codigo:""},
             objCuenta:{cuenta_banco:"",codigo:""},
+            objCuentaCaja:{cuenta_caja:"",codigo:""},
             objRecibo:{id_recibos:"",valor:""},
             arrCuentasCopy:[],
             arrCuentas:[],
+            arrCuentasCaja:[],
+            arrMediosDePago:[],
+            arrMediosDePagoCopy:[],
             arrLiquidacion:[],
             arrLiquidacionCopy:[],
             arrIngresosReversar:[],
@@ -31,12 +41,13 @@ var app = new Vue({
             arrConsecutivos:[],
             arrData:[],
             arrSearchData:[],
+            arrSearchDataCopy:[],
             arrExportData:[],
             arrPres:[],
             txtFecha:new Date().toISOString().split("T")[0],
             txtFechaRev:new Date().toISOString().split("T")[0],
-            txtFechaInicial:new Date(new Date().setDate(1)).toISOString().split("T")[0],
-            txtFechaFinal:new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            txtFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFinal:new Date().toISOString().split("T")[0],
             txtConceptoRev:"",
             txtConsecutivo: 0,
             txtStatus:"S",
@@ -46,6 +57,16 @@ var app = new Vue({
             selectMovimiento:"101",
             recibo:{id_recibos:""},
             reversado:{id_recibos:""},
+
+            /* variables paginacion */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+
+            estado: "",
         }
     },
     mounted() {
@@ -66,8 +87,12 @@ var app = new Vue({
             const objData = await response.json();
             this.arrLiquidacion = objData.liquidaciones;
             this.arrCuentas = objData.cuentas;
+            this.objCuentaCaja = objData.cuentas_caja[0];
             this.arrLiquidacionCopy = objData.liquidaciones;
             this.arrCuentasCopy = objData.cuentas;
+            this.arrMediosDePago = objData.mediosDePago;
+            this.arrMediosDePagoCopy = objData.mediosDePago;
+            this.txtResultadosMediosDePago = this.arrMediosDePagoCopy.length;
             this.arrIngresosReversar = objData.ingresos_reversar;
             this.arrIngresosReversarCopy = objData.ingresos_reversar;
             this.txtResultadosReversar = this.arrLiquidacionCopy.length;
@@ -84,8 +109,11 @@ var app = new Vue({
             if(objData.status){
                 this.arrConsecutivos =Array.from(new Set(objData.consecutivos.map(item=>{return JSON.stringify(item)}))).map(item=>{return JSON.parse(item)});
                 this.recibo = objData.data.recibo;
+                this.isSsf = this.recibo.medio_pago != 1 ? true : false;
+                this.selectRecaudo = this.isSsf ? "ssf" : "banco";
                 this.selectRecaudo = this.recibo.recaudado;
-                this.arrCuentas = objData.cuentas;
+                this.objCuentaCaja = objData.cuentas_caja[0];
+                this.arrMediosDePago = objData.mediosDePago;
                 this.txtConsecutivo = this.recibo.id_recibos;
                 this.arrPres = this.recibo.pres;
 
@@ -102,8 +130,14 @@ var app = new Vue({
                     this.objRecibo.id_recibos = this.reversado.id_recibos;
                     this.txtConceptoRev = this.reversado.concepto;
                 }
-                if(this.recibo.recaudado == "banco"){
+                if(this.selectRecaudo == "banco"){
                     const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
+                    this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
+                }if(this.selectRecaudo == "caja"){
+                    /* const cuenta = this.arrCuentasCaja.filter(function(e){return e.cuenta_caja == app.recibo.cuentacaja});
+                    this.objCuentaCaja = cuenta.length > 0 ? cuenta[0] : {cuenta_caja:"",nombre:""}; */
+                }else{
+                    const cuenta = this.arrMediosDePago.filter(function(e){return e.medio_pago == app.recibo.mediopago});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }
                 this.arrPres.forEach(e => { app.txtTotalPres+= parseFloat(e.valor)});
@@ -111,17 +145,27 @@ var app = new Vue({
                 window.location.href='teso-ingresoInternoEditar?id='+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+        getSearch:async function(intPagina=1){
+            this.paginaActual = intPagina;
             const formData = new FormData();
             formData.append("action","gen");
             formData.append("fecha_inicial",this.txtFechaInicial);
             formData.append("fecha_final",this.txtFechaFinal);
             formData.append("search",this.txtSearch);
+            formData.append("searchIngreso",this.txtSearchIngreso);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            formData.append("estado_actual",this.estado);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrSearchData = objData;
-            this.txtResultados = this.arrSearchData.length;
+            this.arrData = objData.data;
+            this.arrExportData = objData.full_data;
+            this.txtResultados = this.arrExportData.length;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
             this.isLoading = false;
         },
         editItem:function(id){
@@ -131,6 +175,7 @@ var app = new Vue({
             let search = "";
             if(type == "modal_liquidacion")search = this.txtSearchLiquidacion.toLowerCase();
             if(type == "modal_cuenta")search = this.txtSearchCuenta.toLowerCase();
+            if(type == "modal_medios_de_pago")search = this.txtSearchMediosDePago.toLowerCase();
             if(type == "modal_recibo")search = this.txtSearchReversar.toLowerCase();
             if(type=="cod_liquidacion")search = this.objLiquidacion.codigo;
             if(type=="cod_cuenta")search = this.objCuenta.cuenta_banco;
@@ -143,6 +188,9 @@ var app = new Vue({
             }else if(type=="modal_cuenta"){
                 this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
                 this.txtResultadosCuenta = this.arrCuentasCopy.length;
+            }else if(type=="modal_medios_de_pago"){
+                this.arrMediosDePagoCopy = [...this.arrMediosDePago.filter(e=>e.nombre.toLowerCase().includes(search) || e.cuenta.toLowerCase().includes(search))];
+                this.txtResultadosMediosDePago = this.arrMediosDePagoCopy.length;
             }else if(type=="modal_recibo"){
                 this.arrIngresosReversarCopy = [...this.arrIngresosReversar.filter(e=>e.id_recibos.toLowerCase().includes(search))];
                 this.txtResultadosReversar = this.arrIngresosReversarCopy.length;
@@ -155,6 +203,10 @@ var app = new Vue({
             }else if(type=="cod_recibo"){
                 const data = [...this.arrIngresosReversar.filter(e=>e.id_recibos == search)];
                 this.objRecibo = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {id_recibos:"",valor:""};
+            }else if(type=="internos"){
+                search = this.txtSearch.toLowerCase();
+                this.arrSearchData = [...this.arrSearchDataCopy.filter(e=>e.id_recibos.toLowerCase().includes(search) || e.concepto.toLowerCase().includes(search) || e.tercero.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+
             }
         },
         formatNum: function(valor){
@@ -162,11 +214,14 @@ var app = new Vue({
         },
         selectItem:function ({...data},type=""){
             if(type =="modal_liquidacion"){
+                this.isSsf = data.medio_pago == 2 ? true : false;
+                this.objCuenta = {};
                 this.objLiquidacion = data;
                 this.isModal = false;
             }else if(type =="modal_cuenta"){
                 this.objCuenta = data;
                 this.isModalCuenta = false;
+                this.isModalMedioDePago = false;
             }else if(type =="modal_recibo"){
                 this.objRecibo = data;
                 this.isModalReversar = false;
@@ -182,7 +237,7 @@ var app = new Vue({
                     Swal.fire("Atención!","Debe seleccionar la liquidacion","warning");
                     return false;
                 }
-                if(this.selectRecaudo == "banco" && this.objCuenta.nombre ==""){
+                if(this.selectRecaudo == "banco" && this.objCuenta.cuenta_banco ==""){
                     Swal.fire("Atención!","Debe seleccionar la cuenta bancaria","warning");
                     return false;
                 }
@@ -214,11 +269,15 @@ var app = new Vue({
                     formData.append("concepto_rev",app.txtConceptoRev);
                     formData.append("tipo",app.selectRecaudo);
                     formData.append("cuenta",JSON.stringify(app.objCuenta));
+                    formData.append("cuentaCaja",JSON.stringify(app.objCuentaCaja));
                     formData.append("fecha",app.txtFecha);
                     formData.append("fecha_rev",app.txtFechaRev);
+                    formData.append("is_ssf",app.isSsf);
                     formData.append("action","save");
+                    app.isLoading = true;
                     const response = await fetch(URL,{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
@@ -232,7 +291,12 @@ var app = new Vue({
                 }
             });
         },
-        exportData:function(){
+        exportData:function(type=1){
+            if(app.arrExportData.length == 0 && type == 2){
+                Swal.fire("Atención!", "No puede exportar sin datos","warning")
+                return false
+
+            }
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -245,9 +309,12 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action","pdf");
+            addField("action",(type == 1) ? "pdf" : (type == 2) ? "excel" : "pdfBuscar");
+            addField("full_data",JSON.stringify(this.arrExportData));
             addField("data",JSON.stringify(this.recibo));
             addField("banco",JSON.stringify(this.objCuenta));
+            addField("pres",JSON.stringify(this.arrPres));
+            addField("totalPres",JSON.stringify(this.txtTotalPres));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
@@ -272,6 +339,73 @@ var app = new Vue({
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
-        }
+        },
+
+        modalPago(){
+            if(this.isSsf){
+                this.isModalMedioDePago = true;
+            }else{
+                this.isModalCuenta = true;
+            }
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+        anular:function(item){
+            console.log(item)
+            Swal.fire({
+            title:"¿Estás segur@ de anular?",
+            text:"",
+            icon: 'warning',
+            showCancelButton:true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText:"Sí",
+            cancelButtonText:"No, cancelar"
+        }).then(async function(result){
+            if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("action","anular");
+                    formData.append("id_recibos",item.id_recibos);
+                    formData.append("id_liquidacion",item.id_recaudo);
+                    app.isLoading = true;
+                    const response = await fetch(URL,{method:"POST",body:formData});
+                    const objData = await response.json();
+                    app.isLoading = false;
+                if(objData.status){
+                    app.getSearch(1,"buscar");
+                    Swal.fire("Estado actualizado",objData.msg,"success");
+                }else{
+                    Swal.fire("Error",objData.msg,"error");
+                }
+                }else{
+                    app.getSearch(1,"buscar");
+                }
+            })
+        },
+        getRecaudo:function(){
+            this.objCuenta = {};
+            /* if(this.selectRecaudo == "caja"){
+                this.objCuentaCaja = {...this.arrCuentasCaja[0]};
+            }else{
+                this.objCuentaCaja = {};
+            } */
+        }   
     },
+    watch: {
+        txtSearch(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+        },
+        txtSearchIngreso(newVal) {
+            if (newVal.length === 0 || newVal.length >= 1) {
+                this.getSearch(1);
+            }
+    },
+}
 })

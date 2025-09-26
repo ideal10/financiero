@@ -581,7 +581,7 @@ var app = new Vue({
     
                     if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
 
-                        if ((this.origen == 7) || (this.origen == 1 && this.totalActivos <= this.valor) || (this.origen == 4 && this.totalActivos <= this.valor)) {
+                        if ((this.origen >= 5) || (this.origen == 1 && this.totalActivos <= this.valor) || (this.origen == 4 && this.totalActivos <= this.valor)) {
 
                             Swal.fire({
                                 icon: 'question',
@@ -611,26 +611,26 @@ var app = new Vue({
 
                                     axios.post(URL + '?action=guardar', formData)
                                     .then((response) => {
-                                        console.log(response.data);
-                                        // if(response.data.insertaBien){
-                                        //     Swal.fire({
-                                        //         position: 'top-end',
-                                        //         icon: 'success',
-                                        //         title: 'La orden de activación ha sido guardada con exito',
-                                        //         showConfirmButton: false,
-                                        //         timer: 1500
-                                        //     }).then((response) => {
-                                        //         app.redireccionar();
-                                        //     });
-                                        // }
-                                        // else{
                                         
-                                        //     Swal.fire(
-                                        //         'Error!',
-                                        //         'No se pudo guardar.',
-                                        //         'error'
-                                        //     );
-                                        // }
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                position: 'top-end',
+                                                icon: 'success',
+                                                title: 'La orden de activación ha sido guardada con exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                            }).then((response) => {
+                                                app.redireccionar();
+                                            });
+                                        }
+                                        else{
+                                        
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
                                         
                                     });
                                 } 

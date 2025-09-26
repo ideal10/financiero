@@ -88,7 +88,7 @@
                             </div>
                         </div>
                         <div v-if="selectMovimiento == 101">
-                            <h2 class="titulos m-0">Ingresos internos</h2>
+                            <h2 class="titulos m-0">Comprobante de Ingresos</h2>
                             <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
                             <div class="w-100">
                                 <div class="d-flex">
@@ -103,9 +103,12 @@
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-                                            <select v-model="selectRecaudo">
-                                                <option value="caja">Caja</option>
+                                            <select v-show="!isSsf" v-model="selectRecaudo" @change="getRecaudo">
                                                 <option value="banco">Banco</option>
+                                                <option value="caja">Caja</option>
+                                            </select>
+                                            <select v-show="isSsf" v-model="selectRecaudo">
+                                                <option value="banco">Medio de pago</option>
                                             </select>
                                         </div>
                                     </div>
@@ -113,8 +116,17 @@
                                         <div class="form-control">
                                             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
                                             <div class="d-flex">
-                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="isModalCuenta=true" @change="search('cod_cuenta')" >
+                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuenta.cuenta_banco" @dblclick="modalPago" @change="search('cod_cuenta')" >
                                                 <input type="text" :value="objCuenta.nombre" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex w-50" v-if="selectRecaudo=='caja'">
+                                        <div class="form-control">
+                                            <label class="form-label">Caja <span class="text-danger fw-bolder">*</span>:</label>
+                                            <div class="d-flex">
+                                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentaCaja.cuenta_caja" @change="search('cod_cuenta')" readonly>
+                                                <input type="text" :value="objCuentaCaja.nombre" disabled>
                                             </div>
                                         </div>
                                     </div>
@@ -149,7 +161,7 @@
                                     <thead class="text-center">
                                         <tr>
                                             <th>Ingreso</th>
-                                            <th>Centro de costo</th>
+                                            <th>Sección presupuestal</th>
                                             <th>Fuente</th>
                                             <th>Valor</th>
                                         </tr>
@@ -200,7 +212,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar ingresos internos</h5>
+                            <h5 class="modal-title">Buscar ingresos</h5>
                             <button type="button" @click="isModalReversar=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
@@ -236,7 +248,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Buscar liquidacion de ingresos internos</h5>
+                            <h5 class="modal-title">Buscar Reconocimiento de ingresos</h5>
                             <button type="button" @click="isModal=false;" class="btn btn-close"><div></div><div></div></button>
                         </div>
                         <div class="modal-body">
@@ -299,6 +311,42 @@
                                     <tbody>
                                         <tr  v-for="(data,index) in arrCuentasCopy" :key="index" @dblclick="selectItem(data,'modal_cuenta')">
                                             <td>{{data.cuenta_banco}}</td>
+                                            <td>{{data.nombre}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-show="isModalMedioDePago" class="modal">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Buscar Medios de pago</h5>
+                            <button type="button" @click="isModalMedioDePago=false;" class="btn btn-close"><div></div><div></div></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="d-flex flex-column">
+                                <div class="form-control m-0 mb-3">
+                                    <input type="search" placeholder="Buscar" v-model="txtSearchMediosDePago" @keyup="search('modal_medios_de_pago')" id="labelInputName">
+                                </div>
+                                <div class="form-control m-0 mb-3">
+                                    <label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosMediosDePago}}</span></label>
+                                </div>
+                            </div>
+                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                                <table class="table table-hover fw-normal">
+                                    <thead>
+                                        <tr>
+                                            <th>Cuenta</th>
+                                            <th>Nombre</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr  v-for="(data,index) in arrMediosDePagoCopy" :key="index" @dblclick="selectItem(data,'modal_cuenta')">
+                                            <td>{{data.cuenta}}</td>
                                             <td>{{data.nombre}}</td>
                                         </tr>
                                     </tbody>

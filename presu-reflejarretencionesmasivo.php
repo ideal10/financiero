@@ -163,7 +163,7 @@
 					$linkbd -> set_charset("utf8");
 
 					$totalRetenciones = 0;
-					$sqlrRetenciones = "SELECT TB1.id_retencion, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND TB2.terceros = ''";
+					$sqlrRetenciones = "SELECT TB1.id_retencion, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0) AND TB1.valor > 0";
 					$resRetenciones=mysqli_query($linkbd, $sqlrRetenciones);
 
 					while ($rowRetenciones = mysqli_fetch_row($resRetenciones))
@@ -276,7 +276,7 @@
 				{
 					$elimina = "DELETE FROM pptoretencionpago WHERE idrecibo='".$_POST['recaudocc'][$n]."'";
 					mysqli_query($linkbd, $elimina);
-					$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND TB2.terceros = ''";
+					$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
 					$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
 					while ($rowRetencion = mysqli_fetch_row($resRetencion))
 					{
@@ -298,7 +298,7 @@
 								$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
 								$respFuente = mysqli_query($linkbd, $sqlrFuente);
 								$rowFuente = mysqli_fetch_row($respFuente);
-								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '16', 'CSF', '1')";
+								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '" . $rowdes['seccion'] . "', 'CSF', '1')";
 								mysqli_query($linkbd, $sql); 	
 							}
 						}

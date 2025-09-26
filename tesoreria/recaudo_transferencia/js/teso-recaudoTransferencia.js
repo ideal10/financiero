@@ -1,5 +1,5 @@
 const URL ='tesoreria/recaudo_transferencia/controllers/recaudoTransferenciaController.php';
-const URLEXPORT ='tesoreria/ingresos/controllers/IngresoInternoExportController.php';
+const URLEXPORT ='tesoreria/recaudo_transferencia/controllers/RecaudoTransferenciaExportPdfController.php';
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -272,6 +272,7 @@ var app = new Vue({
             }
             addField("action","pdf");
             addField("data",JSON.stringify(this.recibo));
+            addField("recaudado",JSON.stringify(this.selectRecaudo));
             addField("banco",JSON.stringify(this.objCuenta));
             document.body.appendChild(form);
             form.submit();

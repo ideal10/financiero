@@ -36,7 +36,7 @@
             $this->linkbd->set_charset("utf8");
         }
         public function save(string $codigo,string $nombre, string $codunspsc,string $grupoinven,string $estado,string $medida){
-            if(empty($codigo) || empty($nombre) || empty($codunspsc) || empty($grupoinven) || empty($estado) || empty($estado)){
+            if(empty($codigo) || empty($nombre) || empty($grupoinven) || empty($estado) || empty($estado)){
                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
             }else{
 
@@ -64,7 +64,7 @@
             die();
         }
         public function getData (){
-            $request['grupos'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo"),MYSQLI_ASSOC);
+            $request['grupos'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' AND nombre NOT LIKE 'SALDO INICIAL%' AND nombre NOT LIKE 'INVENTARIO ANTERIOR%' ORDER BY codigo"),MYSQLI_ASSOC);
             $request['unidades'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor"),MYSQLI_ASSOC);
             $request['bienes'] = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
@@ -90,13 +90,13 @@
                     $request = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) >= 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
                     ORDER BY grupo ASC"),MYSQLI_ASSOC);
                 }else if($option=="cod_bien"){
                     $request = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo='$search'"
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) >= 5 AND grupo='$search'"
                     )->fetch_assoc();
                 }
                 if(!empty($request)){

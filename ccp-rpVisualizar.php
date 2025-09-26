@@ -31,12 +31,12 @@ date_default_timezone_set("America/Bogota");
         function guardar() {
             Swal.fire({
                 icon: 'question',
-                title: '¿Esta seguro de actualizar el Supervisor?',
+                title: '¿Esta seguro de actualizar los Datos?',
                 showDenyButton: true,
                 confirmButtonText: 'Guardar',
                 confirmButtonColor: '#01CC42',
                 denyButtonText: 'Cancelar',
-                denyButtonColor: '#FF121A',
+                denyButtonColor: '#FF121A',                
             }).then(
                 (result) => {
                     if (result.isConfirmed) {
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="location.href='ccp-buscarrp'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-rrp-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
@@ -192,11 +192,11 @@ date_default_timezone_set("America/Bogota");
         </button>
         
         <?php 
-            $sqlr = "SELECT orden FROM configbasica";
+            $sqlr = "SELECT version FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['orden'];
-            if ($orden == 'Dptal') {
+            $orden = $rowr['version'];
+            if ($orden == 2) {
                 ?>
                     <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
             
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
             }
         ?>
 
-        <button type="button" onclick="location.href='ccp-buscarrp'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-rrp-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
             <span>Atras</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z">
@@ -300,8 +300,8 @@ date_default_timezone_set("America/Bogota");
             $p2 = substr($row[4], 5, 2);
             $p3 = substr($row[4], 8, 2);
             $_POST['fecha'] = $row[4];
-            preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
-            $_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
+            // preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
+            // $_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
             $_POST['objeto'] = $row[11];
             $_POST['numero'] = $row[1];
         }
@@ -317,7 +317,7 @@ date_default_timezone_set("America/Bogota");
         $_POST['dchip'] = array();
         $_POST['dbpim'] = array();
         $_POST['dvalor'] = array();
-        $sqlr = "SELECT DISTINCT * FROM ccpetrp_detalle WHERE ccpetrp_detalle.consvigencia = '" . $_POST['ncomp'] . "' AND ccpetrp_detalle.vigencia='" . $vigusu . "' AND ccpetrp_detalle.tipo_mov = '$codMovimiento' ORDER BY CUENTA ";
+        $sqlr = "SELECT DISTINCT * FROM ccpetrp_detalle WHERE ccpetrp_detalle.consvigencia = '" . $_POST['ncomp'] . "' AND ccpetrp_detalle.vigencia='" . $vigusu . "' AND ccpetrp_detalle.tipo_mov = '$codMovimiento' AND ccpetrp_detalle.valor > 0 ORDER BY CUENTA ";
         $res = mysqli_query($linkbd, $sqlr);
         $_POST['agregadet'] = '';
         $cont = 0;
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
         <input type="hidden" value="a" name="atras">
         <input type="hidden" value="s" name="siguiente" />
         <input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" />
-        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly />
+        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>"  />
         <input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" />
         <input type="hidden" value="1" name="oculto">
         <table class="inicio ancho">
@@ -396,17 +396,17 @@ date_default_timezone_set("America/Bogota");
                 <td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
             </tr>
             <tr>
-                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
+                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td> 
                 <td style="width:8%">
                     <img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">
-                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" />
+                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" readonly/>
                     <img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut">
                 </td>
 
                 <td class="textonew01" style="width:2.8cm">Fecha:</td>
-                <td style="width:9%"><input type="text" name="fecha" id="fc_1198971545"
+                <td style="width:9%"><input type="date" name="fecha" id="fc_1198971545"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%"
-                        readonly /></td>
+                         /></td>
                 <td class="textonew01" style="width:2.8cm">Vigencia:</td>
                 <td style="width:9%"><input type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>"
                         style="width:100%" readonly></td>
@@ -469,15 +469,17 @@ date_default_timezone_set("America/Bogota");
                 <td><input type="text" id="supervisor" name="supervisor" onKeyUp="return tabular(event,this)"
                         onchange="buscater(event)" value="<?php echo $_POST['supervisor'] ?>" style="width:100%"
                         title="Lista de Funcionarios" onDblClick="despliegamodal2('visible','1');"
-                        class="colordobleclik" autocomplete="off" readonly></td>
+                        class="colordobleclik" autocomplete="off" ></td>
                 <td colspan="4"><input type="text" name="nsupervisor" id='nsupervisor'
-                        value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%" readonly></td>
+                        value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%" ></td>
             </tr>
             <tr>
                 <td class="textonew01">Objeto:</td>
-                <td colspan="9"><input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
-                        value="<?php echo htmlspecialchars($_POST['objeto']) ?>" style="width:100%" readonly></td>
-            <tr>
+                <td colspan="9">
+                <input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
+                    value="<?php echo htmlspecialchars($_POST['objeto'])?>" style="width:100%">
+            </td>
+            </tr>
             <tr>
                 <!-- <td class="textonew01">Versión TRD:</td>
                 <td>
@@ -584,7 +586,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 echo "
 						<input type='hidden' name='cuentagas' id='cuentagas' value='" . $_POST['cuentagas'] . "'/>
-						<input type='hidden' name='cuentagas2' id='cuentagas2' value='" . $_POST['cuentagas2'] . "'/>
+						<input type='hidden' name='cuentagas2' id='cuentagas2' value='" . $_POST['cuentagas2'] . "'/>   
 						<input type='hidden' name='letras' id='letras' value='" . $_POST['letras'] . "'/>
 						<tr class=$iter1>
 							<td colspan='8' style='text-align:right;'>Total:</td>
@@ -606,19 +608,78 @@ date_default_timezone_set("America/Bogota");
         </div>
         <?php
         if ($_POST['oculto'] == '2') {
-            $sqlr = "UPDATE ccpetrp SET supervisor = '" . $_POST['supervisor'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
-            mysqli_query($linkbd, $sqlr);
-            echo "
-					<script>
-						Swal.fire({
-							icon: 'success',
-							title: 'Se actualizo el Registro Presupuestal correctamente',
-							confirmButtonText: 'Continuar',
-							confirmButtonColor: '#FF121A',
-							timer: 3000
-						});
-					</script>";
+
+            $sqlAnterior = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'-1 AND vigencia = '$_POST[vigencia]' AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
+            $sqlSiguiente = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]'+1 AND vigencia = '$_POST[vigencia]' AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
+            $sqlActual = "SELECT fecha FROM ccpetrp WHERE consvigencia = '$_POST[idcomp]' AND vigencia = '$_POST[vigencia]' AND estado != 'R' AND estado != 'N' ORDER BY consvigencia";
+
+            $resAnterior = mysqli_query($linkbd, $sqlAnterior);
+            $rowAnterior = mysqli_fetch_assoc($resAnterior);
+            
+            $resSiguiente = mysqli_query($linkbd, $sqlSiguiente);
+            $rowSiguiente = mysqli_fetch_assoc($resSiguiente);
+
+            $resActual = mysqli_query($linkbd, $sqlActual);
+            $rowActual = mysqli_fetch_assoc( $resActual);
+
+            /* var_dump( $rowAnterior);
+            var_dump( $rowSiguiente);
+            var_dump( $rowActual); */
+
+            $fechaImput = $_POST['fecha'];
+
+            $fechaNuevo = date('Y-m-d', strtotime($fechaImput));
+
+            //echo $rowActual." - ".$rowAnterior." - ".$rowSiguiente."<br>";
+            //echo $rowActual['fecha']." - ".$rowAnterior['fecha']." - ".$rowSiguiente['fecha']."<br>";
+            if (($rowAnterior['fecha'] !== null && $fechaNuevo < $rowAnterior['fecha']) || ($rowSiguiente['fecha'] !== null && $fechaNuevo > $rowSiguiente['fecha'])) {
+                //echo " No se puede guardar: la fecha actual está fuera del rango permitido.";
+                echo "
+                    <script>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'No se puede guardar: la fecha actual está fuera del rango permitido.',
+                            confirmButtonText: 'Continuar',
+                            confirmButtonColor: '#FF121A',
+                            timer: 3000
+                        });
+                    </script>";
+                $_POST['fecha'] = $rowActual['fecha'];
+                echo "
+                        <script>
+                            document.form2.fecha.value = '" . $_POST['fecha'] . "';
+                            document.form2.oculto.value = '1';
+                        </script>";
+                echo "<script>document.form2.fecha.focus();</script>";
+            } else {
+                //echo " Fecha válida. Se puede continuar con el guardado.";
+                
+                $sqlr = "UPDATE ccpetrp 
+                SET 
+                contrato='$_POST[ncontrato]', 
+                fecha='$fechaNuevo',
+                supervisor='$_POST[supervisor]', 
+                detalle='$_POST[objeto]'  
+                WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+                //echo $sqlr; 
+                mysqli_query($linkbd, $sqlr);
+                echo "
+                <script>
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Se actualizó el Registro Presupuestal correctamente',
+                        confirmButtonText: 'Continuar',
+                        confirmButtonColor: '#FF121A',
+                        timer: 3000
+                    });
+                    document.form2.oculto.value = '1';
+                </script>";
+
+            }
+
         }
+
+
         ?>
 
     </form>

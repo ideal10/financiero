@@ -70,6 +70,10 @@ date_default_timezone_set('America/Bogota')
             <tr>
                 <td>
                     <ol id="lista2">
+                        <li onClick="location.href='cont-buscaFuncionamiento.php'" style="cursor:pointer;">2.1.1.01 -
+                            Funcionamiento Permanente</li>
+                        <li onClick="location.href='cont-buscaFunTemporal.php'" style="cursor:pointer;">2.1.1.02 -
+                            Funcionamiento Temporal</li>
                         <li onClick="location.href='cont-buscaAdquisicion.php'" style="cursor:pointer;">2.1.2 -
                             Adquisici&oacute;n de bienes y servicios</li>
                         <li onClick="location.href='cont-buscaCorrientes.php'" style="cursor:pointer;">2.1.3 -

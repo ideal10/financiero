@@ -10,7 +10,9 @@
                 $arrResponse = array(
                     "liquidaciones"=>$this->selectLiquidaciones(),
                     "ingresos_reversar"=>$this->selectIngresosReversar(),
-                    "cuentas"=>getCuentasBancos()
+                    "cuentas"=>getCuentasBancos(),
+                    "cuentas_caja" => getCuentasCaja(),
+                    "mediosDePago" => getMediosDePago()
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -24,6 +26,7 @@
                     $arrData = json_decode($_POST['data'],true);
                     $arrBanco = json_decode($_POST['cuenta'],true);
                     $strMov = strClean($_POST['mov']);
+                    $isSsf = $_POST['is_ssf'] == "true" ? 1 : 2;
 
                     if($strMov == "101"){
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
@@ -34,6 +37,12 @@
                                         $flag = false;
                                         $arrResponse = array("status"=>false,"msg"=>"Error en cuenta bancaria");
                                     }
+                                }else{
+                                    $arrBanco = json_decode($_POST['cuentaCaja'],true);
+                                    if(empty($arrBanco)){
+                                        $flag = false;
+                                        $arrResponse = array("status"=>false,"msg"=>"Error en cuenta de caja");
+                                    }
                                 }
                                 if($flag){
                                     $intId = searchConsec("tesosinreciboscaja","id_recibos");
@@ -41,9 +50,9 @@
                                     if(empty($request)){
                                         $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
                                         if($request > 0){
-                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId);
+                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId, $isSsf);
                                             if($requestRecibo > 0){
-                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo);
+                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
                                                 if($requestDet > 0){
                                                     $this->updateRecaudo($arrData['codigo']);
                                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
@@ -75,7 +84,7 @@
                             if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
                                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                             }else{
-                                $strFechaRev = strClean($_POST['fecha']);
+                                $strFechaRev = strClean($_POST['fecha_rev']);
                                 $strConceptoRev = strtoupper(strClean($_POST['concepto_rev']));
                                 $intId = floatval($_POST['id_rev']);
                                 $request = $this->selectIngreso($intId);
@@ -124,7 +133,13 @@
                         if(count($request) > 1){
                             $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
                         }
-                        $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),"cuentas"=>getCuentasBancos());
+                        $arrResponse = array(
+                                                "status"=>true,
+                                                "data"=>$arrData,
+                                                "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
+                                                "cuentas"=>getCuentasBancos(),
+                                                "cuentas_caja" => getCuentasCaja(),
+                                                "mediosDePago" => getMediosDePago());
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
                     }
@@ -139,12 +154,58 @@
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strSearch = strClean($_POST['search']);
-                    $request = $this->selectSearch($strFechaInicial,$strFechaFinal,$strSearch);
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                    $strSearchIngresos = strClean($_POST['searchIngreso']);
+                    $strSearchIngresos=str_replace('.','', strval($strSearchIngresos));
+                    filter_var($strSearchIngresos,FILTER_SANITIZE_STRING) ? floatval($strSearchIngresos) : $strSearchIngresos;
+                    $limite_pagina = $_POST["limite_pagina"];
+                    $pagina_actual = $_POST["pagina_actual"];
+                    $estado_actual = $_POST["estado_actual"];
+                    $request = $this->selectSearch($limite_pagina, $pagina_actual, $strFechaInicial,$strFechaFinal,$strSearch,$strSearchIngresos,$estado_actual);
+
+
+                    $total_paginas = $request['total'];
+                    $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));
+                    if ($startPage + CANT_BTNS - 1 > $total_paginas) {
+                        $startPage = max(1, $total_paginas - CANT_BTNS + 1);
+                    }
+                    $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+
+                    $arrResponse = array("data" => $request["data"],"full_data" => $request["full_data"],"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas);
+
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
+        public function changeData(){
+            if(!empty($_SESSION)){
+
+                $id = intval($_POST['id_recibos']);
+                $id_liquidacion = intval($_POST['id_liquidacion']);
+                $request = $this ->selectEditBuscar($id);
+
+                    if(!empty($request)){
+                        if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                            $request = $this->updateStatusBuscar($id);
+                            if($request == 1){
+                                $this->anularComprobanteCab($id);
+                                $this->changeLiquidacion($id_liquidacion);
+                                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
+                                $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                            }
+                        }else{
+                            $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                        }
+                    }else{
+                        $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                    }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
     }
 
     if($_POST){
@@ -157,7 +218,10 @@
             $obj->getEdit();
         }else if($_POST['action']=="gen"){
             $obj->getSearch();
+        }else if($_POST['action']=="anular"){
+            $obj->changeData();
         }
     }
+
 
 ?>

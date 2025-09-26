@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        <button type="button" onclick="location.href='ccp-buscarcdp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-cdp-buscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z">
@@ -208,11 +208,11 @@ date_default_timezone_set("America/Bogota");
             </svg>
         </button>
         <?php 
-            $sqlr = "SELECT orden FROM configbasica";
+            $sqlr = "SELECT version FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
             $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['orden'];
-            if ($orden == 'Dptal') {
+            $orden = $rowr['version'];
+            if ($orden == 2) {
                 ?>
                     <button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
             
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
             }
             ?>
         
-        <button type="button" onclick="location.href='ccp-buscarcdp.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="location.href='ccp-cdp-buscar.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
             <span>Atras</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
             </svg>
         </button>
     </div>
-    <?php
+    <?php 
     $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
     if ($_GET['vig'] != '') {
         $vigusu = $_GET['vig'];
@@ -303,8 +303,8 @@ date_default_timezone_set("America/Bogota");
             $p2 = substr($row[3], 5, 2);
             $p3 = substr($row[3], 8, 2);
             $_POST['fecha'] = $row[3];
-            preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
-            $_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
+            /* preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
+            $_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1]; */
             $_POST['solicita'] = $row[6];
             $_POST['objeto'] = $row[7];
             $_POST['numero'] = $row[2];
@@ -423,9 +423,9 @@ date_default_timezone_set("America/Bogota");
                 <td style="width:10%;"><input style="width:100%;" type="text" name="vigencia"
                         value="<?php echo $_POST['vigencia'] ?>" readonly></td>
                 <td class="saludo1" style="width:9%;">Fecha:</td>
-                <td style="width:12%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"
+                <td style="width:12%;"><input name="fecha" type="date" id="fc_1198971545" title="DD/MM/YYYY"
                         value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)"
-                        onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;" readonly>&nbsp;</a>
+                        onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;" >&nbsp;</a>
                 </td>
                 <input type="hidden" name="chacuerdo" value="1">
                 <td class="saludo1">Estado</td>
@@ -610,8 +610,23 @@ date_default_timezone_set("America/Bogota");
 							<td class='saludo1' colspan= '11'>$resultado</td>
 						</tr>";
                 if ($_POST['oculto'] == '2') {
-                    $sqlr = "UPDATE ccpetcdp SET objeto = '" . $_POST['objeto'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
+                   //echo $_POST['fecha'];
+                    //$fechaNuevo = date('Y-m-d', strtotime($_POST['fecha']));
+
+                    $sqlr = "UPDATE ccpetcdp SET objeto = '" . $_POST['objeto'] . "', solicita = '" . $_POST['solicita'] . "', fecha = '" . $_POST['fecha'] . "' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";
                     mysqli_query($linkbd, $sqlr);
+
+                    echo "
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Se actualizo con exito el CDP Nº " . $_POST['idcomp'] . "',
+										showConfirmButton: false,
+										timer: 2500
+									}).then((response) => {
+										
+									});
+								</script>";
                 }
                 if ($_POST['oculto'] == '3') {
                     $sqlr = "UPDATE ccpetcdp SET estado = 'N' WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "' AND tipo_mov = '" . $_POST['tipomov'] . "'";

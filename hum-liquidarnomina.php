@@ -867,7 +867,7 @@
 									//horas extras
 									$valhorext=$_POST[horaextra][$con];
 									if($valhorext==''){$valhorext=0;}
-									//total salario devengado = devengado + auxilio alimentación
+									//total salario devengado = devengado + auxilio alimentaciï¿½n
 									if($ch=='1')
 									{
 										if($redondeoibc==1)
@@ -1458,12 +1458,13 @@
  						if($rval[0]<=10)
  						{
 							$_POST[idcomp]=selconsecutivo('humnomina','id_nom');
-  							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+  							
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
   							$sqlr="insert into humnomina (id_nom,fecha, periodo,mes,diasp,mesnum,cc,vigencia,estado) values ('$_POST[idcomp]','$fechaf','$_POST[tperiodo]','$_POST[periodo]','$_POST[diasperiodo]','$_POST[mesnum]','$_POST[cc]','$vigusu','S')";
   							if (!mysql_query($sqlr,$linkbd))
 							{
-	 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BDTsaltoTNo se pudo ejecutar la petición:');</script>";
+	 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BDTsaltoTNo se pudo ejecutar la peticiï¿½n:');</script>";
 							}
   							else
   							{

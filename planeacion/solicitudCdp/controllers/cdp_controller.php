@@ -10,14 +10,17 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "paa" => $this->get_plan_compras(),
+                    "responsables" => $this->get_responsables_paa(),
                     "fechaMax" => $this->get_fecha_max(),
                     "areas" => $this->get_areas(),
                     "tipoGastos" => $this->get_tipos_gastos(),
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
-                    "detalleSectorial" => $this->get_detalles_sectorial(),
-                    "politicasPublicas" => $this->get_politicas_publicas()
+                    "detalleSectorial" => $this->selectCodigosSectoriales(),
+                    "politicasPublicas" => $this->get_politicas_publicas(),
+                    "sectorial_gasto"=>$this->get_detalles_sectorial(),
+                    "configBasica"=>$this->get_config_basica(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -72,14 +75,15 @@
                         'medio_pago' => $_POST['medioPago'],
                         'vig_gasto' => $_POST['vigGasto'],
                         'area' => $_POST['area'],
-                        'cpc' => $_POST['cpc'],
+                        //'cpc' => $_POST['cpc'],
+                        'cpc' => "%",
                         'bpin' => "",
                         'indicador' => "",
                         'vigencia' => ""
                     ];
                 } else if ($_POST["tipoPresupuesto"] == 3) {
                     $data = [
-                        'cuenta' => $_POST['cuenta'],
+                        'cuenta' => "",
                         'fuente' => $_POST['codFuente'],
                         'tipo_presupuesto' => $_POST['tipoPresupuesto'],
                         'dependencia' => $_POST['codDependencia'],
@@ -111,7 +115,6 @@
                     "tipoContrato" => $_POST["tipoContrato"],
                     "numeroActo" => $_POST["numeroActo"],
                     "fechaActo" => $_POST["fechaActo"],
-                    "tipoCdp" => $_POST["tipoCdp"],
                     "objeto" => strClean(replaceChar($_POST["objeto"]))
                 ];
                 $resp = $this->create_cab($dataCab);
@@ -121,6 +124,28 @@
                     $arrResponse = array("status" => true, "msg" => "Guardado exitoso", "id" => $resp);
                 } else {
                     $arrResponse = array("status" => false, "msg" => "Error en guardado");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        /* editar */
+        public function updateSolicitud() {
+            if (!empty($_SESSION)) {
+                $dataCab = [
+                    "fechaSolicitud" => $_POST["fechaSolicitud"],
+                    "fechaVencimiento" => $_POST["fechaVencimiento"],
+                    "id" => $_POST["id"],
+                    "objeto" => strClean(replaceChar($_POST["objeto"]))
+                ];
+                $resp = $this->update_cab($dataCab);
+                if ($resp > 0) {
+                    /* $detalles = json_decode($_POST['detalles'],true);
+                    $this->create_det($resp, $detalles); */
+                    $arrResponse = array("status" => true, "msg" => "Actualizado exitoso", "id" => $resp);
+                } else {
+                    $arrResponse = array("status" => false, "msg" => "Error en actualizacion");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -182,7 +207,9 @@
             $obj->saldo();
         } else if ($accion == "save") {
             $obj->save();
-        } else if ($accion == "getSearch") {
+        } else if ($accion == "update") {
+            $obj->updateSolicitud();
+        }else if ($accion == "getSearch") {
             $obj->getSearch();
         } else if ($accion == "anula") {
             $obj->anula();
