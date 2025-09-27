@@ -136,7 +136,7 @@
                 $this->insert($sql,$dato);
             }
         }
-        public function updateLiquidacionDet(int $intConsecutivo,array $arrData){
+        public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
             foreach ($arrData as $data) {
@@ -150,33 +150,34 @@
                     valor_salud_empleado,valor_pension_empleado,valor_fondo)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
+                        
                         $this->intConsecutivo,
                         $data['documento'],
                         $data['salario'],
                         $data['dias'],
                         $data['total'],
                         $data['valor_ibc'],
-                        $data['valor_salud_empleado'],
-                        $data['valor_salud_empresa'],
-                        $data['valor_pension_empleado'] ,
-                        $data['valor_pension_empresa'],
-                        $data['valor_fondo'],
-                        $data['valor_retencion'],
-                        $data['valor_descuento'],
-                        $data['valor_total_descuentos'],
+                        $intTipo == 1 ? $data['valor_salud_empleado'] : 0,
+                        $intTipo == 2 ? $data['valor_salud_empresa'] : 0,
+                        $intTipo == 1 ? $data['valor_pension_empleado'] : 0,
+                        $intTipo == 2 ? $data['valor_pension_empresa'] : 0,
+                        $intTipo == 1 ? $data['valor_fondo'] : 0,
+                        $intTipo == 1 ? $data['valor_retencion'] : 0,
+                        $intTipo == 1 ? $data['valor_descuento'] : 0,
+                        $intTipo == 1 ? $data['valor_total_descuentos'] : 0,
                         $data['valor_neto'],
                         "S",
-                        $data['valor_aporte_ccf'] ,
-                        $data['valor_aporte_sena'] ,
-                        $data['valor_aporte_icbf'],
-                        $data['valor_aporte_inst'],
-                        $data['valor_aporte_esap'],
+                        $intTipo == 2 ? $data['valor_aporte_ccf'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_sena'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_icbf'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_inst'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_esap'] : 0,
                         $data['tipo_fondo'],
-                        $data['valor_ibc_para'],
-                        $data['valor_ibc_arl'] ,
-                        $data['valor_arl'],
-                        $data['valor_total_salud'],
-                        $data['valor_total_pension'],
+                        $intTipo == 2 ? $data['valor_ibc_para'] : 0,
+                        $intTipo == 2 ? $data['valor_ibc_arl'] : 0,
+                        $intTipo == 2 ? $data['valor_arl'] : 0,
+                        $intTipo == 2 ? $data['valor_total_salud'] : 0,
+                        $intTipo == 2 ? $data['valor_total_pension'] : 0,
                         $data['tipo_pago'],
                         $data['id'],
                         $data['nombre'],
@@ -195,8 +196,8 @@
                         $data['tercero_fondo'],
                         $data['seccion'],
                         $data['tipo_contrato'],
-                        $data['valor_empleado'],
-                        $data['resultado'],
+                        $intTipo == 2 ? $data['valor_empleado'] : 0,
+                        $intTipo == 2 ? $data['resultado'] : 0,
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['fondo_empleado'],

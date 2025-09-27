@@ -273,10 +273,14 @@
             if($det['pse'] == "S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
+            }else{
+                $intBaseIBC = 0;
             }
             if($det['psr']=="S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
+            }else{
+                $intBaseIBC = 0;
             }
             //Calculo de pensión y fondo solidario
             if($det['ppe'] == "S"){
@@ -288,16 +292,22 @@
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
+            }else{
+                $intBaseIBC = 0;
             }
             if($det['ppr'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
                 $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
+            }else{
+                $intBaseIBC = 0;
             }
             //ARL
             if($det['parl'] =="S"){
                 $intBaseArl = $det['total'];
                 $intArl = $intBaseArl*$det['arl'];
+            }else{
+                $intBaseArl = 0;
             }
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
@@ -307,6 +317,8 @@
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
                 if($det['pitec'] =="S"){$intAporteInst = $intBasePara*$det['aporte_inst'];}
                 if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
+            }else{
+                $intBasePara = 0;
             }
             //Calculo de seguridad social y para fiscales cuando hay novedades como vacaciones e incapacidades
             if(isset($det['novedad'])){
