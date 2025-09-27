@@ -56,7 +56,7 @@
                         if($det['documento'] == $temp['documento']){
                             $temp['valor_neto'] =$det['valor_neto'] + $temp['valor_neto'];
                             $temp['valor_salud_empleado']+=$det['valor_salud_empleado'];
-                            $temp['valor_pension_empleado']+=$det['valor_pension_empleado'];
+                            $temp['valor_pension_empleado']+=$det['valor_pension_empleado']+$det['valor_fondo'];
                             $temp['valor_salud_empresa']+=$det['valor_salud_empresa'];
                             $temp['valor_pension_empresa']+=$det['valor_pension_empresa'];
                             $temp['valor_aporte_sena']+=$det['valor_aporte_sena'];
