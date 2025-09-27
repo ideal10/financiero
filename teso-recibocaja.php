@@ -868,9 +868,9 @@ require __DIR__ . '/vendor/autoload.php';
                                                         if($valorcred>0)
                                                         {
                                                             if($_POST['cobro_ambiental'] == 'S'){
-                                                                $vi=$valorcred-$row[8];
+                                                                $vi=round($row[4],0)-$row[8];
                                                             }else{
-                                                                $vi=$valorcred;
+                                                                $vi=round($row[4],0);
                                                             }
 
                                                             /* if($rowi[11] != '' && $rowi[11] != null){
