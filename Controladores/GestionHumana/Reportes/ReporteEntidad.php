@@ -53,7 +53,7 @@
                     $flag = true;
                     for ($i=0; $i < $total ; $i++) {
                         $temp = $arrTempDet[$i];
-                        if($det['documento'] == $temp['documento']){
+                        if($det['documento'] == $temp['documento'] && $det['tipo_pago'] == $temp['tipo_pago']){
                             $temp['valor_neto'] =$det['valor_neto'] + $temp['valor_neto'];
                             $temp['valor_salud_empleado']+=$det['valor_salud_empleado'];
                             $temp['valor_pension_empleado']+=$det['valor_pension_empleado']+$det['valor_fondo'];
@@ -172,34 +172,75 @@
                     array_push($arrParafiscales,$det);
                 }
             }
+
+            //Se discrimina los pagos de salario por tipo de pago
+           /*  $arrTipoSalarios = array_column($arrSalarios,"tipo");
+            rsort($arrTipoSalarios);
+            $arrTempSalarios = [];
+            foreach ($arrTipoSalarios as $tipo) { array_push($arrTempSalarios,$this->orderData($arrSalarios,'documento',$tipo));}
+            $arrSalarios = [];
+            foreach ($arrTempSalarios as $cab) { foreach ($cab as $det) { array_push($arrSalarios,$det); } } */
+            //Se re ordena los parafiscaules, seguridad social y descuentos por entidad
+            $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrParafiscales = $this->orderData($arrParafiscales,'documento_entidad',"parafiscal");
             $arrSeguridadSocial = $this->orderData($arrSeguridadSocial,'documento_entidad',"seguridad");
-            $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrDescuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
             return ["salarios"=>$arrSalarios,"seguridad"=>$arrSeguridadSocial,"parafiscales"=>$arrParafiscales,"descuentos"=>$arrDescuentos];
         }
         public function orderData($arrData,$columna,$tipo){
             $arrNewData = [];
             $arrTercero = array_unique(array_column($arrData,$columna));
+            $arrTipoPagos = array_unique(array_column($arrData,"tipo_pago"));
+            sort($arrTipoPagos);
             $totalNeto = 0;
-            foreach ($arrTercero as $tercero) {
-                $total = 0;
-                $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
-                array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
-                foreach ($arrDet as $det) {
-                    $total +=$det['valor_neto'];
-                    $det['tipo'] = "det";
-                    array_push($arrNewData,$det);
+            if($tipo == "salario"){
+                foreach ($arrTipoPagos as $tipo_pago) {
+                     $total = 0;
+                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo_pago){return $e["tipo_pago"] == $tipo_pago;}));
+                    if(!empty($arrDet)){
+                        array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']));
+                    }
+                    foreach ($arrDet as $det) {
+                        $total +=$det['valor_neto'];
+                        $det['tipo'] = "det";
+                        array_push($arrNewData,$det);
+                    }
+                    $totalNeto+=$total;
+                    if($total > 0){
+                        array_push($arrNewData,array(
+                            "tipo"=>"total",
+                            "tercero"=>$tercero,
+                            "total_neto"=> $total,
+                            "tipo_dato"=>$tipo,
+                            "nombre"=>$arrDet[0]['nombre'])
+                        );
+                    }
                 }
-                $totalNeto+=$total;
-                if($total > 0){
-                    array_push($arrNewData,array(
-                        "tipo"=>"total",
-                        "tercero"=>$tercero,
-                        "total_neto"=> $total,
-                        "tipo_dato"=>$tipo,
-                        "nombre"=>$arrDet[0]['nombre'])
-                    );
+            }else{
+                foreach ($arrTercero as $tercero) {
+                   
+                    if($tipo == "salario"){
+                    }else{
+                        $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
+                        if(!empty($arrDet)){
+                            array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
+                        }
+                        foreach ($arrDet as $det) {
+                            $total +=$det['valor_neto'];
+                            $det['tipo'] = "det";
+                            array_push($arrNewData,$det);
+                        }
+                        $totalNeto+=$total;
+                        if($total > 0){
+                            array_push($arrNewData,array(
+                                "tipo"=>"total",
+                                "tercero"=>$tercero,
+                                "total_neto"=> $total,
+                                "tipo_dato"=>$tipo,
+                                "nombre"=>$arrDet[0]['nombre'])
+                            );
+                        }
+                    }
                 }
             }
             if($totalNeto > 0){array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));}
