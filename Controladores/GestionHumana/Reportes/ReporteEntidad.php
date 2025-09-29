@@ -172,15 +172,6 @@
                     array_push($arrParafiscales,$det);
                 }
             }
-
-            //Se discrimina los pagos de salario por tipo de pago
-           /*  $arrTipoSalarios = array_column($arrSalarios,"tipo");
-            rsort($arrTipoSalarios);
-            $arrTempSalarios = [];
-            foreach ($arrTipoSalarios as $tipo) { array_push($arrTempSalarios,$this->orderData($arrSalarios,'documento',$tipo));}
-            $arrSalarios = [];
-            foreach ($arrTempSalarios as $cab) { foreach ($cab as $det) { array_push($arrSalarios,$det); } } */
-            //Se re ordena los parafiscaules, seguridad social y descuentos por entidad
             $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrParafiscales = $this->orderData($arrParafiscales,'documento_entidad',"parafiscal");
             $arrSeguridadSocial = $this->orderData($arrSeguridadSocial,'documento_entidad',"seguridad");
