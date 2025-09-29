@@ -200,7 +200,7 @@
 						$estilo="";
 						$stado="";
 
-                        $sqlrIng = "SELEC SUM(valor) FROM tesorecaudotransferencia_det WHERE id_recaudo=$row[0]";
+                        $sqlrIng = "SELECT SUM(valor) FROM tesorecaudotransferencia_det WHERE id_recaudo=$row[0]";
                         $respIng = mysqli_query($linkbd, $sqlrIng);
                         $rowIng = mysqli_fetch_row($respIng);
 
@@ -212,7 +212,7 @@
 						if($rw[0] != null){
 							//echo "hola $row[1] - $rw[1]";
 							$dif=$rowIng[0]-$rw[1];
-							$difround = round($dif);
+							$difround = round($dif,2);
 							if ($difround!=0)
 							{
 								$_POST['recaudocc'][] = $row[0];
