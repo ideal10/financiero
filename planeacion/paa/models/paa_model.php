@@ -8,13 +8,13 @@
     class paaModel extends Mysql {
         /* Read data */
         public function get_modalidades() {
-            $sql = "SELECT codigo, nombre FROM plan_modalidad_seleccion ORDER BY codigo";
+            $sql = "SELECT codigo, nombre FROM plan_modalidad_seleccion ORDER BY CONVERT(codigo, SIGNED INTEGER)";
             $data = $this->select_all($sql);
             return $data;
         }
 
         public function get_fuentes() {
-            $sql = "SELECT codigo, nombre FROM plan_fuentes_paa ORDER BY codigo";
+            $sql = "SELECT codigo, nombre FROM plan_fuentes_paa ORDER BY CONVERT(codigo, SIGNED INTEGER)";
             $data = $this->select_all($sql);
             return $data;
         }
