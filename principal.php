@@ -228,14 +228,56 @@
 						</div>
 						<div class="w-50 d-flex gap-2">
 							<a href="<?php echo $_SESSION['linkmod'][1];?>" class="card position-relative">
-								<img src="./assets/img/logo_ideal.jpeg" alt="" class="img-fluid">
+								<img src="./assets/img/modulo_contabilidad.png" alt="" class="img-fluid">
 								<div class="card-body text-center">
 									<div class="card-description">
 										<div>
 											<h2>Contabilidad</h2>
 										</div>
 										<div class="card-cta">
-											<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatum fugiat cupiditate unde, exercitationem explicabo ad, neque eos magnam, blanditiis placeat ipsa facilis minima quisquam dolore magni. Magni ex iste assumenda?.</p>
+											<p class="mb-4">Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.</p>
+											<button type="button" class="btn btn-primary">Entrar</button>
+										</div>
+									</div>
+								</div>
+							</a>
+							<a href="<?php echo $_SESSION['linkmod'][8];?>" class="card position-relative">
+								<img src="./assets/img/modulo_contratacion.png" alt="" class="img-fluid">
+								<div class="card-body text-center">
+									<div class="card-description">
+										<div>
+											<h2>Contratacion</h2>
+										</div>
+										<div class="card-cta">
+											<p class="mb-4">Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.</p>
+											<button type="button" class="btn btn-primary">Entrar</button>
+										</div>
+									</div>
+								</div>
+							</a>
+							<a href="<?php echo $_SESSION['linkmod'][2];?>" class="card position-relative">
+								<img src="./assets/img/modulo_gestion_humana.png" alt="" class="img-fluid">
+								<div class="card-body text-center">
+									<div class="card-description">
+										<div>
+											<h2>Gestión humana</h2>
+										</div>
+										<div class="card-cta">
+											<p class="mb-4">Optimice la administración del personal, desde la vinculación hasta la gestión del talento.</p>
+											<button type="button" class="btn btn-primary">Entrar</button>
+										</div>
+									</div>
+								</div>
+							</a>
+							<a href="<?php echo $_SESSION['linkmod'][9];?>" class="card position-relative">
+								<img src="./assets/img/modulo_planeacion.png" alt="" class="img-fluid">
+								<div class="card-body text-center">
+									<div class="card-description">
+										<div>
+											<h2>Planeación estratégica</h2>
+										</div>
+										<div class="card-cta">
+											<p class="mb-4">Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.</p>
 											<button type="button" class="btn btn-primary">Entrar</button>
 										</div>
 									</div>
@@ -247,52 +289,6 @@
 						<div class="main-content flex-column">
 							<div class="d-flex flex-column h-100">
 								<div class="card-container bg-transparent d-flex justify-between flex-wrap">
-									<div class="d-flex w-100">
-										<div class="cursor-pointer card mb-3 " onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">
-											<div class="d-flex align-items-center p-4">
-												<div class="me-4 p-2">
-													<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-400h160v-80H400v80Zm0-120h320v-80H400v80Zm0-120h320v-80H400v80Zm-80 400q-33 0-56.5-23.5T240-320v-480q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H320Zm0-80h480v-480H320v480ZM160-80q-33 0-56.5-23.5T80-160v-560h80v560h560v80H160Zm160-720v480-480Z"/></svg>
-												</div>
-												<div>
-													<h2 class="fs-3 fw-bold m-0">Contabilidad</h2>
-													<p>Control y registro de gastos e ingresos.</p>
-												</div>
-											</div>
-										</div>
-										<div class="cursor-pointer card mb-3 ms-4 " onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">
-											<div class="d-flex align-items-center p-4">
-												<div class="me-4 p-2">
-													<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M240-80q-50 0-85-35t-35-85v-120h120v-560h600v680q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-600H320v480h360v120q0 17 11.5 28.5T720-160ZM360-600v-80h360v80H360Zm0 120v-80h360v80H360ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm0 0h-40 400-360Z"/></svg>
-												</div>
-												<div>
-													<h2 class="fs-3 fw-bold m-0">Contratación</h2>
-													<p>Procesos de contratación</p>
-												</div>
-											</div>
-										</div>
-										<div class="cursor-pointer card mb-3 me-4 ms-4 " onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">
-											<div class="d-flex align-items-center p-4">
-												<div class="me-4 p-2">
-													<svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960" fill="#000"><path d="M400-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM80-160v-112q0-33 17-62t47-44q51-26 115-44t141-18h14q6 0 12 2-8 18-13.5 37.5T404-360h-4q-71 0-127.5 18T180-306q-9 5-14.5 14t-5.5 20v32h252q6 21 16 41.5t22 38.5H80Zm560 40-12-60q-12-5-22.5-10.5T584-204l-58 18-40-68 46-40q-2-14-2-26t2-26l-46-40 40-68 58 18q11-8 21.5-13.5T628-460l12-60h80l12 60q12 5 22.5 11t21.5 15l58-20 40 70-46 40q2 12 2 25t-2 25l46 40-40 68-58-18q-11 8-21.5 13.5T732-180l-12 60h-80Zm40-120q33 0 56.5-23.5T760-320q0-33-23.5-56.5T680-400q-33 0-56.5 23.5T600-320q0 33 23.5 56.5T680-240ZM400-560q33 0 56.5-23.5T480-640q0-33-23.5-56.5T400-720q-33 0-56.5 23.5T320-640q0 33 23.5 56.5T400-560Zm0-80Zm12 400Z"/></svg>
-												</div>
-												<div>
-													<h2 class="fs-3 fw-bold m-0">Gestión humana</h2>
-													<p>Administración de personal</p>
-												</div>
-											</div>
-										</div>
-                                        <div class="cursor-pointer card mb-3" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">
-                                            <div class="d-flex align-items-center p-4">
-                                                <div class="me-4 p-2">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 -960 960 960"  fill="#000"><path d="M220-520 80-600v-160l140-80 140 80v160l-140 80Zm0-92 60-34v-68l-60-34-60 34v68l60 34Zm440 123v-93l140 82v280L560-80 320-220v-280l140-82v93l-60 35v188l160 93 160-93v-188l-60-35Zm-140 89v-480h360l-80 120 80 120H600v240h-80Zm40 69ZM220-680Z"/></svg>
-                                                </div>
-                                                <div>
-                                                    <h2 class="fs-3 fw-bold m-0">Planeación estratégica</h2>
-                                                    <p>Proceso de desarrollo de planes estratégicos</p>
-                                                </div>
-                                            </div>
-                                        </div>
-									</div>
 									<div class="d-flex w-100">
 										<div class="cursor-pointer card mb-3" onclick="window.location.href='<?php echo $_SESSION['linkmod'][11];?>'" >
 											<div class="d-flex align-items-center p-4">
