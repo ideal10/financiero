@@ -475,6 +475,7 @@ table.table.table-base{
     transition: all 0.5s ease;
 }
 .card{
+    height: auto;
     width: 18rem;
     border-radius: 5px;
     background-color: var(--color-white);

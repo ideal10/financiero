@@ -222,11 +222,11 @@
                             </div>
                         </nav>
 					</div>
-					<div class="d-flex m-4">
-						<div class="w-50 d-flex">
+					<div class="d-flex mt-4 mb-4 me-2 ms-2">
+						<div class="w-25 d-flex">
 
 						</div>
-						<div class="w-50 d-flex gap-2">
+						<div class="w-75 d-flex justify-between gap-2">
 							<a href="<?php echo $_SESSION['linkmod'][1];?>" class="card position-relative">
 								<img src="./assets/img/modulo_contabilidad.png" alt="" class="img-fluid">
 								<div class="card-body text-center">
