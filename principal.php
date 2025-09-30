@@ -226,63 +226,123 @@
 						<div class="w-25 d-flex">
 
 						</div>
-						<div class="w-75 d-flex justify-between gap-2">
-							<a href="<?php echo $_SESSION['linkmod'][1];?>" class="card position-relative">
-								<img src="./assets/img/modulo_contabilidad.png" alt="" class="img-fluid">
-								<div class="card-body text-center">
-									<div class="card-description">
-										<div>
-											<h2>Contabilidad</h2>
-										</div>
-										<div class="card-cta">
-											<p class="mb-4">Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.</p>
-											<button type="button" class="btn btn-primary">Entrar</button>
-										</div>
-									</div>
-								</div>
-							</a>
-							<a href="<?php echo $_SESSION['linkmod'][8];?>" class="card position-relative">
-								<img src="./assets/img/modulo_contratacion.png" alt="" class="img-fluid">
-								<div class="card-body text-center">
-									<div class="card-description">
-										<div>
-											<h2>Contratacion</h2>
-										</div>
-										<div class="card-cta">
-											<p class="mb-4">Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.</p>
-											<button type="button" class="btn btn-primary">Entrar</button>
+						<div class="w-75 d-flex flex-column gap-2">
+							<div class="d-flex justify-end gap-2">
+								<a href="<?php echo $_SESSION['linkmod'][1];?>" class="card position-relative">
+									<img src="./assets/img/modulo_contabilidad.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Contabilidad</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
 										</div>
 									</div>
-								</div>
-							</a>
-							<a href="<?php echo $_SESSION['linkmod'][2];?>" class="card position-relative">
-								<img src="./assets/img/modulo_gestion_humana.png" alt="" class="img-fluid">
-								<div class="card-body text-center">
-									<div class="card-description">
-										<div>
-											<h2>Gestión humana</h2>
-										</div>
-										<div class="card-cta">
-											<p class="mb-4">Optimice la administración del personal, desde la vinculación hasta la gestión del talento.</p>
-											<button type="button" class="btn btn-primary">Entrar</button>
-										</div>
-									</div>
-								</div>
-							</a>
-							<a href="<?php echo $_SESSION['linkmod'][9];?>" class="card position-relative">
-								<img src="./assets/img/modulo_planeacion.png" alt="" class="img-fluid">
-								<div class="card-body text-center">
-									<div class="card-description">
-										<div>
-											<h2>Planeación estratégica</h2>
-										</div>
-										<div class="card-cta">
-											<p class="mb-4">Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.</p>
-											<button type="button" class="btn btn-primary">Entrar</button>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][8];?>" class="card position-relative">
+									<img src="./assets/img/modulo_contratacion.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Contratacion</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
 										</div>
 									</div>
-								</div>
-							</a>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][2];?>" class="card position-relative">
+									<img src="./assets/img/modulo_gestion_humana.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Gestión humana</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Optimice la administración del personal, desde la vinculación hasta la gestión del talento.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][9];?>" class="card position-relative">
+									<img src="./assets/img/modulo_planeacion.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Planeación estratégica</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+							<div class="d-flex justify-end gap-2">
+								<a href="<?php echo $_SESSION['linkmod'][11];?>" class="card position-relative">
+									<img src="./assets/img/modulo_presupuesto.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Presupuesto</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Planifique y controle la ejecución de los recursos financieros de manera eficiente, asegurando la correcta asignación a las operaciones de la entidad.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][7];?>" class="card position-relative">
+									<img src="./assets/img/modulo_mipg.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Herramientas MIPG</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Implemente el Modelo Integrado de Planeación y Gestión con herramientas que facilitan el seguimiento, control y mejora continua de la gestión pública.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][4];?>" class="card position-relative">
+									<img src="./assets/img/modulo_tesoreria.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Tesoreria</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Gestione con seguridad y precisión el flujo de caja y los movimientos bancarios, garantizando liquidez y control financiero.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+								<a href="<?php echo $_SESSION['linkmod'][6];?>" class="card position-relative">
+									<img src="./assets/img/modulo_activos.png" alt="" class="img-fluid">
+									<div class="card-body text-center">
+										<div class="card-description">
+											<div>
+												<h2>Activos fijos</h2>
+											</div>
+											<div class="card-cta">
+												<p class="mb-4">Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.</p>
+												<button type="button" class="btn btn-primary">Entrar</button>
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
 						</div>
 					</div>
 					<div class="containernew mt-5">
