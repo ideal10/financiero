@@ -1,7 +1,7 @@
 :root{
     --spacer: 1rem;
-    --color-primary:#26abd7;
-    --color-blue:#2563eb;
+    --color-primary:#004aad;
+    --color-blue:#004aad;
     --color-blue-light: #dbeafe;
     --color-blue-water:#d1f0ff;
     --color-blue-cyan:#7ff0ff;
@@ -16,11 +16,11 @@
     --color-gray:#ccc;
     --color-yellow:yellow;
     --color-gray-light:#eee;
-    --btn-color-primary:#26abd7;
+    --btn-color-primary:#004aad;
     --btn-color-danger:#dc3545;
     --btn-color-success:#198754;
     --btn-color-white:#fff;
-    --btn-hover-color-primary: #0b92be;
+    --btn-hover-color-primary: #033474;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
     --btn-hover-color-success: #096339;
@@ -45,6 +45,9 @@ body {
 	scrollbar-3dlight-color: a;
     background-color: #ebebf5 !important;
     margin: 0;
+}
+a{
+    text-decoration: none !important;
 }
 h2{
     font-size: initial;
@@ -190,15 +193,15 @@ tbody, td, tfoot, th, thead, tr {
 .nav-item{
     padding: 5px;
     border-radius: 5px;
-    background-color: #99ddff;
+    background-color: var(--color-blue-light);
     color:#000;
     cursor: pointer;
     margin: 4px 4px 10px 0;
     font-weight: bold;
 }
 .nav-item.active{
-    color:#fff;
-    background-color: #3399cc;
+    color:var(--color-white);
+    background-color: var(--color-primary);
 }
 .nav-content{
     display: none;
@@ -224,7 +227,7 @@ table thead{
     min-height: 1.5rem;
 }
 .table thead tr th{
-    background-color: var(--color-secondary);
+    background-color: var(--color-blue-light);
     color: var(--color-black-light);
     border: 3px solid var(--color-white) !important;
 }
@@ -1089,7 +1092,7 @@ table.table.table-base{
     border-radius: 50%;
     border: 1px solid var(--color-success);
     background-color: var(--color-white);
-    position: absolute;
+    position: fixed;
     height: 50px;
     width: 50px;
     display: flex;
@@ -1099,6 +1102,7 @@ table.table.table-base{
     right: 20px;
     cursor: pointer;
     padding: 10px;
+    z-index: 10;
 }
 #website svg{
     height: 50px;
@@ -1656,6 +1660,8 @@ table.table.table-base{
     .titulos{
         font-size: 14px;
         height: 18px;
+        background-color: var(--color-primary);
+        color: var(--color-white);
     }
     .nav-item{
         margin-bottom: 2px;
@@ -1725,8 +1731,10 @@ table.table.table-base{
         padding: 5px;
     }
     .titulos{
-        font-size: 16px;
-        height: 24px;
+        font-size: 14px;
+        height: 18px;
+        background-color: var(--color-primary);
+        color: var(--color-white);
     }
     .form-switch,.form-switch span::before{
         height: 1.5rem;

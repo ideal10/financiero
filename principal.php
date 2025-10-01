@@ -170,7 +170,7 @@
 		<title>FINANCIERO</title>
 		<link href="css/normalize.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/style.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<!-- <script type="text/javascript" src="css/programas.js?v=<?php echo date('d_m_Y_h_i_s');?>"></script> -->
+		<script type="text/javascript" src="css/programas.js?v=<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<link rel="stylesheet" href="./assets/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="./assets/plugins/owlcarousel/owl.theme.default.min.css">
 		<script type="text/javascript" src="funcioneshf.js"></script>
@@ -193,7 +193,7 @@
 						<header class="header-content bg-blue me-3 ms-3 pb-1 d-flex justify-between">
 							<div class="d-flex align-items-center">
 								<div class="border-rounded border-success p-2 me-3 header-logo">
-									<img  class=" img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
+									<img  class="img-contain" src="./assets/img/logo_ideal.jpeg" alt="" height="30">
 								</div>
 								<div >
 									<h2 class="text-white fw-bold m-0">IDEAL 10 SAS</h2>
@@ -225,6 +225,11 @@
 					</div>
 					<div class="d-flex mt-4 mb-4 me-2 ms-2 gap-2">
 						<div class="w-40 d-flex flex-column justify-between p-2 border-radius bg-white">
+							<div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('mipg-historial_publicaciones.php','','');mypop.focus()">
+								<span class="me-1 fs-3">Publicaciones</span>
+									<svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
+								<span class="ms-1 fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
+							</div>
 							<div class="owl-carousel bg-white border-radius">
 								<?php 
 									foreach ($arrPublicacion as $publicacion) {

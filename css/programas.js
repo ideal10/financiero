@@ -524,7 +524,7 @@ function barra_imagenes(modulo){
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
                 <div class="border-rounded p-2 me-3 header-logo">
-                    <img  class="img-fluid img-contain" src="${url}" alt="" height="30">
+                    <img  class="img-contain" src="${url}" alt="" height="30">
                 </div>
                 <div>
                     <h2 class="text-white fw-bold m-0">${title}</h2>
@@ -959,10 +959,13 @@ function setNewButtons(btnType,link,event,flag=true){
     return {html:newButton,type:btnType};
 }
 function setNewStyleFile(){
-    const link = document.createElement("link");
-    link.setAttribute("href","css/style.css?v="+Math.random());
-    link.setAttribute("rel","stylesheet");
-    document.head.appendChild(link);
+	const links = ["style","normalize"] 
+	links.forEach(e => {
+		const link = document.createElement("link");
+		link.setAttribute("href",`css/${e}.css?v=`+Math.random());
+		link.setAttribute("rel","stylesheet");
+		document.head.appendChild(link);
+	});
 }
 
 function showDropdown(element){
