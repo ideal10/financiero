@@ -229,11 +229,19 @@
 								<?php 
 									foreach ($arrPublicacion as $publicacion) {
 										$titulo = ucfirst(strtolower($publicacion['titulos']));
+										$fecha = $publicacion['fecha_inicio'];
+										$fecha = date_format(date_create($fecha),"d/m/Y");
 										$html = '
-											<a class="d-flex gap-2 w-100">
+											<div class="d-flex gap-2 w-100 cursor-pointer"  @click="loadContentIntoModal('.$publicacion['indices'].')">
 												<img height= "200" class="img-cover"src="informacion/imagenes/'.$publicacion['imgnombre'].'">
-												<h2>'.$titulo.'</h2>
-											</a>
+												<div class="d-flex flex-column justify-between">
+													<div>
+														<p>'.$fecha.'</p>
+														<h2>'.$titulo.'</h2>
+													</div>
+													<button class="btn btn-primary"> Ver más</button>
+												</div>
+											</div>
 										';
 										echo $html;
 									}
@@ -478,28 +486,19 @@
 						</div>
 					</div>
 				</div>
-				
 			</div>
-			<div v-show="showModal_programaticoProyectos">
-				<transition name="modal">
-					<div class="modal-mask">
-						<div class="modal-wrapper">
-							<div class="modal-dialog modal-xl" style="max-width: 1200px !important;" role="document">
-								<div class="modal-content" style="width: 100% !important;" scrollable>
-									<div class="modal-header">
-									<h5 class="modal-title">Publicaciones Ideal 10</h5>
-									<button type="button" @click="showModal_programaticoProyectos=false;" class="btn btn-close">
-										<div></div>
-										<div></div>
-									</button>
-									</div>
-									<div class="modal-body overflow-hidden"></div>
-								</div>
-							</div>
+			<div v-show="isModalNoticia" class="modal">
+				<div class="modal-dialog modal-xl">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h5 class="modal-title">Publicaciones</h5>
+							<button type="button" @click="isModalNoticia=false;" class="btn btn-close"><div></div><div></div></button>
 						</div>
+						<div class="modal-body"></div>
 					</div>
-				</transition>
+				</div>
 			</div>
+
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

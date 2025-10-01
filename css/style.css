@@ -290,7 +290,7 @@ table.table.table-base{
 /***********************MODAL**********************/
 .modal{
     position: fixed;
-    z-index: 20;
+    z-index: 500;
     top: 0;
     left: 0;
     height: 100%;

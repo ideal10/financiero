@@ -27,22 +27,16 @@ var app = new Vue({
 	el: '#myapp',
 	data() {
 		return {
-			search: {keyword: ''},
-			searchProgram: {keywordProgram: ''},
-			searchProduct: {keywordProduct: ''},
-			sectores: [],
-			programas_subprogramas: [],
-			productos: [],
-			showModal_programaticoProyectos: false,
-			noMember: false,
+			isModalNoticia: false,
 		};
 	},
 	mounted(){
 	},
 	methods: {
-		loadContentIntoModal(url) {
-			this.showModal_programaticoProyectos = true;
-			fetch(url)
+		loadContentIntoModal(id) {
+            console.log(id);
+			this.isModalNoticia = true;
+			fetch("plan-mostrainformacion.php?idinfo="+id)
 			.then(response => response.text())
 			.then(html => {
 				document.querySelector('.modal-body').innerHTML = html;
