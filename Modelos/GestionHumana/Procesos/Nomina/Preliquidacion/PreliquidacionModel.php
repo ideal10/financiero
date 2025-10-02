@@ -51,7 +51,7 @@
                     if($d['codigo'] == "01"){
                         //Sueldo
                         $request = $this->insert($sql,
-                    [
+                        [
                                 $this->intConsecutivo,
                                 "01",
                                 $this->strDescripcion,
@@ -102,6 +102,32 @@
                                 $det['is_checked_sena'],
                                 $det['is_checked_inst_tecnico'],
                                 $det['is_checked_esap'],
+                            ]
+                        );
+                        $request = $this->insert($sql,
+                            [
+                                $this->intConsecutivo,
+                                "02",
+                                $this->strDescripcion,
+                                $det['codigo'],
+                                $det['documento'],
+                                $det['salario'],
+                                $det['dias'],
+                                $det['total'],
+                                $det['is_checked_salud_empleado'],
+                                $det['is_checked_salud_empresa'],
+                                $det['is_checked_pension_empleado'],
+                                $det['is_checked_pension_empresa'],
+                                $det['is_checked_arl'],
+                                $det['is_checked_ccf'],
+                                $det['is_checked_icbf'],
+                                $det['is_checked_sena'],
+                                $det['is_checked_inst_tecnico'],
+                                $det['is_checked_esap'],
+                                "S",
+                                0,
+                                0,
+                                0,
                             ]
                         );
                     }else{

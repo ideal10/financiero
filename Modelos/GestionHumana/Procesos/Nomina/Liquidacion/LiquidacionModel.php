@@ -547,7 +547,7 @@
                 $mes = $arrComun['mes'];
                 $vigencia = $arrComun['vigencia'];
                 //Horas extras
-                $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = '$this->intConsecutivo' AND contrato_id = '$idFuncionario'";
+                /* $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = '$this->intConsecutivo' AND contrato_id = '$idFuncionario'";
                 $arrExtra = $this->select($sqlExtra);
                 if(!empty($arrExtra)){
                     $totalHoras = $arrExtra['ord_diurna']+$arrExtra['ord_nocturna']+$arrExtra['rec_dom_diurna']+
@@ -560,7 +560,7 @@
                     $arrExtra['dias'] = $totalDias;
                     $arrExtra['contrato_id'] = $idFuncionario;
                     array_push($arrNovedades,$arrExtra);
-                }
+                } */
                 //Vacaciones
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
