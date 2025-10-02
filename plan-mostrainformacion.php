@@ -23,7 +23,7 @@
 
     <!-- Estilos Modernos -->
     <style>
-        body {
+        .plan-contenido-modal {
             margin: 0;
             padding: 0;
             font-family: 'Roboto', sans-serif;
@@ -150,7 +150,7 @@
     </style>
 </head>
 
-<body>
+<body class="plan-contenido-modal">
     <form name="formulario">
         <?php 
             $_POST['oculto'] = $_GET['idinfo'];

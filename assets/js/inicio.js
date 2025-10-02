@@ -15,7 +15,6 @@ var app = new Vue({
 	},
 	methods: {
 		loadContentIntoModal(id) {
-            console.log(id);
 			this.isModalNoticia = true;
 			fetch("plan-mostrainformacion.php?idinfo="+id)
 			.then(response => response.text())

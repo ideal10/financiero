@@ -13,6 +13,8 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
+                $data['publicaciones'] = $this->model->selectPublicaciones();
+                $data['tareas'] = $this->model->selectTareas();
                 $data['js'] = "inicio.js";
                 $this->view->getView($this,"inicio",$data);
             }else{

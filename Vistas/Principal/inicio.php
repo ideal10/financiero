@@ -1,4 +1,10 @@
-<?php headerAdmin($data); ?>
+<?php 
+    headerAdmin($data); 
+    $arrPublicacion = $data['publicaciones'];
+    $arrTareas = $data['tareas'];
+    $totalTareas = count($arrTareas);
+	$totalPublicacion = count($arrPublicacion);
+?>
 <div class="d-flex mt-4 mb-4 me-2 ms-2 gap-2 bg-body">
     <div class="w-40 d-flex flex-column justify-between p-2 border-radius bg-white">
         <div class="d-flex align-items-center cursor-pointer" onclick="mypop=window.open('mipg-historial_publicaciones.php','','');mypop.focus()">
@@ -12,9 +18,10 @@
                     $titulo = ucfirst(strtolower($publicacion['titulos']));
                     $fecha = $publicacion['fecha_inicio'];
                     $fecha = date_format(date_create($fecha),"d/m/Y");
+                    $url = URL."/informacion/imagenes/".$publicacion['imgnombre'];
                     $html = '
                         <div class="d-flex gap-2 w-100 cursor-pointer"  @click="loadContentIntoModal('.$publicacion['indices'].')">
-                            <img height= "200" class="img-cover"src="informacion/imagenes/'.$publicacion['imgnombre'].'">
+                            <img height= "200" class="img-cover"src="'.$url.'">
                             <div class="d-flex flex-column justify-between">
                                 <div>
                                     <p>'.$fecha.'</p>
