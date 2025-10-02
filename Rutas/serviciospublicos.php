@@ -27,6 +27,11 @@
 
     /* PROCESOS */
 
+    /* usuarios */
+    $router->setRoute("servicios-publicos/procesos/usuarios/crear/", "ServiciosPublicos/Procesos/Usuarios/crear");
+    $router->setRoute("servicios-publicos/procesos/usuarios/buscar/", "ServiciosPublicos/Procesos/Usuarios/buscar");
+    $router->setRoute("servicios-publicos/procesos/usuarios/ver/", "ServiciosPublicos/Procesos/Usuarios/ver");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */

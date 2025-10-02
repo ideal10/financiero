@@ -335,10 +335,14 @@ var app = new Vue({
                         diaCalculado = valorDia*0.50;
                         porcentaje = 50;
                     }
+                    if(app.objContrato.salario <= app.txtSalarioMinimo ){
+                        diaCalculado = valorDia
+                    }
                 }else if(licencia == "LM" || licencia == "LP" || licencia == "LB"){
                     diaCalculado = valorDia*1;
                     porcentaje = 100;
                 }
+                
                 let objMes = arrData.find(function(e){return e.mes ==mesActual && e.vigencia == vigencia && e.porcentaje == porcentaje});
                 if(!objMes){
                     objMes = {
