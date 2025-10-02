@@ -945,7 +945,147 @@
                             <th class="bg-primary text-white" colspan="8">Recargos</th>
                             <th class="bg-primary text-white" rowspan="4" class="text-wrap">Total recargo</th>
                             <th class="bg-primary text-white" rowspan="4">Total</th>
-                            <th class="bg-primary text-white" rowspan="4">
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>Salud empleado</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameSF" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameSF"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_salud_empleado" checked @change="changeAll('otro');" @click="tipoParam='SF'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>Salud empresa</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameSE" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameSE"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_salud_empresa" checked @change="changeAll('otro');" @click="tipoParam='SE'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>Pension empleado</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNamePF" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNamePF"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_pension_empleado" checked @change="changeAll('otro');" @click="tipoParam='PF'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>Pension empresa</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNamePE" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNamePE"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_pension_empresa" checked @change="changeAll('otro');" @click="tipoParam='PE'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>ARL</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameARL" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameARL"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_arl" checked @change="changeAll('otro');" @click="tipoParam='ARL'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>CCF</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameCCF" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameCCF"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_ccf" checked @change="changeAll('otro');" @click="tipoParam='CCF'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>ICBF</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameICBF" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameICBF"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_icbf" checked @change="changeAll('otro');" @click="tipoParam='ICBF'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>SENA</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameSENA" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameSENA"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_sena" checked @change="changeAll('otro');" @click="tipoParam='SENA'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>Ins.tecnicos</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameINS" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameINS"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_inst_tecnico" checked @change="changeAll('otro');" @click="tipoParam='INS'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
+                                <div class="d-flex">
+                                    <div class="form-control">
+                                        <label>ESAP</label>
+                                        <div class="d-flex justify-center align-items-center">
+                                            <label for="labelCheckNameESAP" class="form-switch">
+                                                <input type="checkbox" id="labelCheckNameESAP"
+                                                v-model="arrVariablesPago[indexOtros].is_checked_esap" checked @change="changeAll('otro');" @click="tipoParam='ESAP'">
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </th>
+                            <th rowspan="4">
                                 <div class="d-flex justify-center">
                                     <button type="button" @click="delItem()" class="btn btn-danger">x</button>
                                 </div>
@@ -964,6 +1104,7 @@
                             <th colspan="2">Diurno</th>
                             <th colspan="2">Nocturno</th>
                         </tr>
+                        
                         <tr>
                             <th>Horas</th>
                             <th>Valor</th>
@@ -1052,6 +1193,96 @@
                             <td class="text-right" colspan="2">{{data.valor_formateado_recargo_dominical_nocturno}}</td>
                             <td class="text-right" colspan="2">{{data.total_recargo_formateado}}</td>
                             <td class="text-right">{{data.total_formateado}}</td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameSF'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameSF'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');"  @click="tipoParam='SF'" :checked="data.is_checked_salud_empleado">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameSE'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameSE'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='SE'" :checked="data.is_checked_salud_empresa">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNamePF'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNamePF'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='PF'" :checked="data.is_checked_pension_empleado">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNamePE'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNamePE'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo')" @click="tipoParam='PE'" :checked="data.is_checked_pension_empresa">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameARL'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameARL'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='ARL'" :checked="data.is_checked_arl">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameCCF'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameCCF'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='CCF'" :checked="data.is_checked_ccf">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameICBF'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameICBF'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='ICBF'" :checked="data.is_checked_icbf">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameSENA'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameSENA'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='SENA'" :checked="data.is_checked_sena">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameINS'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameINS'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');" @click="tipoParam='INS'" :checked="data.is_checked_inst_tecnico">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex justify-center align-items-center">
+                                    <label :for="'labelCheckNameESAP'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckNameESAP'+index"
+                                        @change="changeStatusItem(data.codigo,'sueldo');"  @click="tipoParam='ESAP'":checked="data.is_checked_esap">
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </td>
                             <td>
                                 <div class="d-flex justify-center">
                                     <button type="button" @click="delItem(index)" class="btn btn-danger">x</button>

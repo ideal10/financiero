@@ -32,7 +32,8 @@
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
             $sqlExtra="INSERT INTO hum_novedadextras(cab_id, contrato_id, ord_diurna,ord_nocturna,dom_diurna,dom_nocturna,rec_nocturna,
-            rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            rec_dom_diurna,rec_dom_nocturna,salario,total_extra,total_recargo,total,
+            pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             foreach ($data as $d) {
                 $detalle = $d['detalle'];
                 foreach ($detalle as $det) {
@@ -77,8 +78,7 @@
                         );
                     }else if($d['codigo'] == "02"){
                         //Extras
-                        $request = $this->insert($sqlExtra,
-                    [
+                        $request = $this->insert($sqlExtra,[
                                 $this->intConsecutivo,
                                 $det['codigo'],
                                 $det['ordinaria_diurna'],
@@ -91,7 +91,17 @@
                                 $det['salario'],
                                 $det['total_extra'],
                                 $det['total_recargo'],
-                                $det['total']
+                                $det['total'],
+                                $det['is_checked_salud_empleado'],
+                                $det['is_checked_salud_empresa'],
+                                $det['is_checked_pension_empleado'],
+                                $det['is_checked_pension_empresa'],
+                                $det['is_checked_arl'],
+                                $det['is_checked_ccf'],
+                                $det['is_checked_icbf'],
+                                $det['is_checked_sena'],
+                                $det['is_checked_inst_tecnico'],
+                                $det['is_checked_esap'],
                             ]
                         );
                     }else{
