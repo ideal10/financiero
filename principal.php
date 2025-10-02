@@ -387,6 +387,7 @@
 										</div>
 									</div>
 								</a>
+								<?php if(isset($_SESSION['linkmod'][6])){?>
 								<a href="<?php echo $_SESSION['linkmod'][6];?>" class="card position-relative">
 									<img src="./assets/img/modulo_activos.png" alt="" >
 									<div class="card-body text-center">
@@ -401,6 +402,8 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
+								<?php if(isset($_SESSION['linkmod'][5])){?>
 								<a href="<?php echo $_SESSION['linkmod'][5];?>" class="card position-relative">
 									<img src="./assets/img/modulo_almacen.png" alt="" >
 									<div class="card-body text-center">
@@ -415,6 +418,8 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
+								<?php if(isset($_SESSION['linkmod'][13])){?>
 								<a href="<?php echo $_SESSION['linkmod'][13];?>" class="card position-relative">
 									<img src="./assets/img/modulo_parametrizacion.png" alt="" >
 									<div class="card-body text-center">
@@ -429,8 +434,10 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
 							</div>
 							<div class="d-flex justify-end gap-2">
+								<?php if(isset($_SESSION['linkmod'][0])){?>
 								<a href="<?php echo $_SESSION['linkmod'][0];?>" class="card position-relative">
 									<img src="./assets/img/modulo_administracion.png" alt="" >
 									<div class="card-body text-center">
@@ -445,6 +452,8 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
+								<?php if(isset($_SESSION['linkmod'][12])){?>
 								<a href="<?php echo $_SESSION['linkmod'][12];?>" class="card position-relative">
 									<img src="./assets/img/modulo_informes.png" alt="" >
 									<div class="card-body text-center">
@@ -459,6 +468,8 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
+								<?php if(isset($_SESSION['linkmod'][10])){?>
 								<a href="<?php echo $_SESSION['linkmod'][10];?>" class="card position-relative">
 									<img src="./assets/img/modulo_servicios.png" alt="" >
 									<div class="card-body text-center">
@@ -473,6 +484,8 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
+								<?php if(isset($_SESSION['linkmod'][14])){?>
 								<a href="<?php echo $_SESSION['linkmod'][14];?>" class="card position-relative">
 									<img src="./assets/img/modulo_transporte.png" alt="" >
 									<div class="card-body text-center">
@@ -487,6 +500,7 @@
 										</div>
 									</div>
 								</a>
+								<?php } ?>
 							</div>
 						</div>
 					</div>
@@ -509,6 +523,6 @@
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src='./assets/plugins/jquery/jquery.min.js'></script>
 		<script src="./assets/plugins/owlcarousel/owl.carousel.min.js"></script>
-		<script src="./assets/js/principal.js"></script>
+		<script src="./assets/js/inicio.js"></script>
 	</body>
 </html>

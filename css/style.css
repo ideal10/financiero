@@ -399,7 +399,7 @@ table.table.table-base{
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
 .dropdown-content ul li:hover svg{
-    background: #2563eb;
+    background: var(--color-primary);
     color: var(--color-white);
     fill:var(--color-white);
 }

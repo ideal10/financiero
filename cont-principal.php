@@ -7,7 +7,9 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
-
+	/* echo "<pre>";
+	echo print_r($_SESSION);
+	echo "</pre>"; */
 	//*** verificar el username y el pass
 	if (!isset($_SESSION["usuario"])){
 		$users = $_POST['user'];
