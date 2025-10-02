@@ -5,7 +5,7 @@
     --color-blue-light: #dbeafe;
     --color-blue-water:#d1f0ff;
     --color-blue-cyan:#7ff0ff;
-    --color-background:#ebebf5;
+    --color-body:#ebebf5;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -43,7 +43,7 @@ body {
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3dlight-color: a;
-    background-color: #ebebf5 !important;
+    background-color: var(--color-body) !important;
     margin: 0;
 }
 a{
@@ -91,7 +91,7 @@ h2{
     background-color: var(--color-white) !important;
 }
 html{
-    background-color: #f3f4f6 !important;
+    background-color: var(--color-body) !important;
 }
 img{
     border:none;
@@ -446,7 +446,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #ebebf5;
+    background-color: var(--color-body);
 }
 .main-content{
     display: flex;
@@ -558,7 +558,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #ebebf5;
+    background-color:var(--color-body);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1411,6 +1411,9 @@ table.table.table-base{
 .bg-transparent{
     background-color: transparent !important;
 }
+.bg-body{
+    background-color: var(--color-body) !important;
+}
 .bg-white{
     background-color: var(--color-white) !important;
 }
@@ -1448,7 +1451,7 @@ table.table.table-base{
     background-color: var(--color-gray-light) !important;
 }
 .bg{
-    background-color: var(--color-background) !important;
+    background-color: var(--color-body) !important;
 }
 .overflow-auto{
     overflow: auto!important;

@@ -15,20 +15,19 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
 		<title></title>
-		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
-		<link href="<?=URL?>/css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="<?=URL?>/css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="<?=URL?>/css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="<?=URL?>/css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
+        <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
+		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
+		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
+        <link href="<?=URL?>/css/normalize.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="<?=URL?>/css/style.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script> const base_url = "<?=URL?>"; </script>
 		<script src="<?=URL?>/css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <style> [v-cloak]{display : none;} </style>
 	</head>
     <body>
-
 		<header>
-			<table>
+			<table class="w-100">
 				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
 			</table>
 		</header>
@@ -37,7 +36,7 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
             <nav>
-                <table>
+                <table class="w-100">
                     <tr><?php menuOpciones($data['modulo']);?></tr>
                 </table>
                 <?php getTemplate('navButtons',$data);?>
@@ -45,5 +44,7 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
             <div class="bg-white">
             <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
             <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+            <?php if($strNombrePagina != ""){?>
             <h2 class="titulos m-0"><?=$strTitulo?></h2>
+            <?php }?>
 

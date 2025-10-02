@@ -4,6 +4,7 @@ var app = new Vue({
 	data() {
 		return {
 			isModalNoticia: false,
+            isLoading:false,
 		};
 	},
 	mounted(){

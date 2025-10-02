@@ -1,3 +1,3 @@
 <?php
-    $router->setRoute("inicio/","Inicio/inicio");
+    $router->setRoute("inicio/","Principal/inicio");
 ?>

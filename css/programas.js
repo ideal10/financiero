@@ -793,7 +793,6 @@ function comparar_dos_fechas(fechai, fechaf)
 }
 async function getNavInfo(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
-    console.log(vueFlag);
     const arrNavInfo = [];
     const arrHtml = Array.from(document.querySelectorAll(".cinta img"));
     if(arrHtml.length>0){
@@ -1108,7 +1107,9 @@ document.addEventListener("click",function(event){
 window.addEventListener("load", function(){
 	const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
-		document.querySelector(".cinta").style.display = "none";
+		if(document.querySelector(".cinta")){
+			document.querySelector(".cinta").style.display = "none";
+		}
     }
 	//setDefaultCheckMultipleSelect();
     setNewStyleFile();
