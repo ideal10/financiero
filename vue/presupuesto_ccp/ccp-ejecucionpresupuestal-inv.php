@@ -352,7 +352,7 @@
             }
 
             //Egreso Inversion
-            $sqlrEgresoInv = "SELECT DISTINCT TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, SUM(TD.valor), TD.codigo_vigenciag FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND CAB.estado != 'N' AND TD.id_orden = TE.id_orden AND SUBSTRING(TD.cuentap, 1, 3) = '2.3' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td GROUP BY TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, TD.codigo_vigenciag ";
+            $sqlrEgresoInv = "SELECT DISTINCT TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, SUM(TD.valor), TD.codigo_vigenciag FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND SUBSTRING(TD.cuentap, 1, 3) = '2.3' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td GROUP BY TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, TD.codigo_vigenciag ";
             $respEgresoInv = mysqli_query($linkbd, $sqlrEgresoInv);
             while($rowEgresoInv = mysqli_fetch_row($respEgresoInv)){
                 array_push($cuentasCcpetUsadasEgresoInv, $rowEgresoInv);
