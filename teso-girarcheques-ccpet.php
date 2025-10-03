@@ -1089,7 +1089,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             $resRete = mysqli_query($linkbd, $sqlRete);
             while ($rowRete = mysqli_fetch_row($resRete)) {
                 //$dd=$_POST['ddescuentos'][$x];
-                $sqlr = "select tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion, tesoretenciones.codigo from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$rowRete[0]' ORDER BY tesoretenciones_det.porcentaje DESC";
+                $sqlr = "select tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion, tesoretenciones.codigo from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='$rowRete[0]' ORDER BY tesoretenciones_det.porcentaje DESC";
                 $resdes = mysqli_query($linkbd, $sqlr);
                 $valordes = 0;
                 $valorProcentaje = 0;
@@ -1214,7 +1214,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 if ($opcion == '2') {
                                     $cantDescuentos = count($gdndescuentos);
                                     for ($x = 0; $x < $cantDescuentos; $x++) {
-                                        $sqlr = "select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $gddescuentos[$x] . "' ORDER BY porcentaje DESC";
+                                        $sqlr = "select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.codigo='" . $gddescuentos[$x] . "' ORDER BY porcentaje DESC";
                                         //echo $sqlr."<br>";
                                         $resdes = mysqli_query($linkbd, $sqlr);
                                         $valordes = 0;

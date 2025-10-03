@@ -933,7 +933,7 @@
 			$sqlRete = "SELECT id_retencion, valor, porcentaje FROM tesoordenpago_retenciones WHERE id_orden = '$orden' ";
 			$resRete = mysqli_query($linkbd_V7, $sqlRete);
 			while ($rowRete = mysqli_fetch_row($resRete)) {
-				$sqlr = "SELECT tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion, tesoretenciones.codigo FROM tesoretenciones_det,tesoretenciones WHERE tesoretenciones_det.codigo=tesoretenciones.id AND tesoretenciones.id='$rowRete[0]' ORDER BY tesoretenciones_det.porcentaje DESC";
+				$sqlr = "SELECT tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion, tesoretenciones.codigo FROM tesoretenciones_det,tesoretenciones WHERE tesoretenciones_det.codigo=tesoretenciones.codigo AND tesoretenciones.id='$rowRete[0]' ORDER BY tesoretenciones_det.porcentaje DESC";
 				$resdes = mysqli_query($linkbd_V7, $sqlr);
 				$valordes = 0;
 				$valorProcentaje = 0;

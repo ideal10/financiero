@@ -1001,7 +1001,7 @@
                                     {
                                         $crit = "AND tesoretenciones_det.destino='".$_POST['dntipoRetencion'][$x]."'";
                                     }
-                                    $sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit ORDER BY porcentaje DESC";
+                                    $sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.codigo=tesoretenciones_det.codigo $crit ORDER BY porcentaje DESC";
                                     $rowRete = view($sqlr);
                                     $valorProcentaje = 0;
                                     $idRetencion = '';
