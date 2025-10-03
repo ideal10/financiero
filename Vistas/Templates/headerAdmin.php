@@ -4,6 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 $strNombrePagina = $data['nombre_tipo_pagina'];
 $strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
 $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
+$isNav = true;
+if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
+
 ?>
 <!DOCTYPE >
 <html lang=en>
@@ -14,7 +17,7 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
         <meta name="description" content="">
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-		<title></title>
+		<title>IDEAL 10</title>
         <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
         <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
@@ -26,25 +29,29 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
         <style> [v-cloak]{display : none;} </style>
 	</head>
     <body>
+        <?php if($isNav){?>
 		<header>
 			<table class="w-100">
 				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
 			</table>
 		</header>
+        <?php }?>
         <div id="myapp" v-cloak>
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
+            <?php if($isNav){?>
             <nav>
                 <table class="w-100">
                     <tr><?php menuOpciones($data['modulo']);?></tr>
                 </table>
                 <?php getTemplate('navButtons',$data);?>
             </nav>
-            <div class="bg-white">
-            <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
-            <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-            <?php if($strNombrePagina != ""){?>
-            <h2 class="titulos m-0"><?=$strTitulo?></h2>
             <?php }?>
+            <div class="bg-white">
+                <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
+                <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+                <?php if($strNombrePagina != ""){?>
+                <h2 class="titulos m-0"><?=$strTitulo?></h2>
+                <?php }?>
 

@@ -51,7 +51,7 @@
             }
         }
     }else{
-        echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
+        //echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
     function baseDatos(){
         $zxy = funcion_empalme();
@@ -1896,7 +1896,7 @@
                     <li>Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
                     <hr>
                     <li class="d-flex align-items-center">
-                        <a href="index2.php"> Cerrar sesion</a>
+                        <a href="'.URL.'/logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>
                 </ul>
@@ -1906,7 +1906,7 @@
 
             $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
             $htmlBtn = '
-            <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white d-flex justify-between align-items-center">
+            <button type="button" onclick="window.location.href='.URL."'/login'".'" class="btn btn-white d-flex justify-between align-items-center">
                 <span class="group-hover:text-white">Iniciar sesion</span>
             </button>
         ';
@@ -2230,4 +2230,19 @@
         $request = $con->select_all($sql);
         return $request;
     }
+    function setLog($usuario,$modulo,$tipo,$accion,$origen){
+		$hora=str_pad(date("H:i:s"),10," ");
+		$usuario=strtoupper(str_pad($usuario,15," "));
+		$accion=strtoupper(str_pad($accion,50," "));
+		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
+		$pre="log";
+		$directory = BASE_URL."/logs";
+		$date=date("ymd");
+		$fileName=str_replace (' ','',"$pre$usuario$date");
+		if(!file_exists($directory)) mkdir($directory, 0700);
+
+		$f = fopen("$directory/$fileName.TXT","a");
+		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
+		fclose($f);
+	}
 ?>

@@ -1086,17 +1086,17 @@ async function shortcut(event){
     }
 }
 async function validCurrentPage(){
-    const formData = new FormData();
+    /* const formData = new FormData();
     formData.append("action","valid");
     const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
     const objData = await response.json();
     if(objData.login){
         if(!objData.status){
-            window.location.href="principal.php";
+            window.location.href="inicio";
         }
     }else{
-        window.location.href="index2.php";
-    }
+        window.location.href=base_url+"/login";
+    } */
 }
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
