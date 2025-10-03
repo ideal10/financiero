@@ -23,21 +23,21 @@
 	// dep($totalConsumo);
 
 	//id, tercero, placa, estado, fecha_cambio, motivo, usuario
-	$sql = "SELECT responsable, placa_nueva, fecha_compra FROM acti_activos_inicial ORDER BY id ASC";
-	$items = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
-	$i = 1;
-	foreach ($items as $item) {
-		$sqlInsert = "INSERT INTO acticrearact_det_responsable (id, tercero, placa, estado, fecha_cambio, motivo, usuario) 
-		VALUES (
-			$i,
-			'$item[responsable]',
-			'$item[placa_nueva]',
-			'S',
-			'$item[fecha_compra]',
-			'',
-			''
-		)";
+	// $sql = "SELECT responsable, placa_nueva, fecha_compra FROM acti_activos_inicial ORDER BY id ASC";
+	// $items = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
+	// $i = 1;
+	// foreach ($items as $item) {
+	// 	$sqlInsert = "INSERT INTO acticrearact_det_responsable (id, tercero, placa, estado, fecha_cambio, motivo, usuario) 
+	// 	VALUES (
+	// 		$i,
+	// 		'$item[responsable]',
+	// 		'$item[placa_nueva]',
+	// 		'S',
+	// 		'$item[fecha_compra]',
+	// 		'',
+	// 		''
+	// 	)";
 		
-		mysqli_query($linkbd, $sqlInsert);
-		$i +=1;
-	}
+	// 	mysqli_query($linkbd, $sqlInsert);
+	// 	$i +=1;
+	// }
