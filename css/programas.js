@@ -493,9 +493,9 @@ function puntitos2(donde,caracter,campo)
 //Creo una función que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
 
 //INICIO CARGA BARRA DE IMAGENES
-function barra_imagenes(modulo){
+function barra_imagenes(modulo=""){
 
-	var imgmodulo;
+	var imgmodulo="";
 	switch(modulo){
 		case "plan":	imgmodulo="Planeacion estrategica";break;
 		case "acti":	imgmodulo="Activos fijos";break;
@@ -518,7 +518,10 @@ function barra_imagenes(modulo){
     if(typeof base_url != "undefined"){
         url = base_url+"/assets/img/logo_ideal.jpeg";
     }
-    let title = `IDEAL 10 SAS - ${imgmodulo}`;
+	let title="IDEAL 10 SAS";
+	if(imgmodulo!=""){
+		title = `IDEAL 10 SAS - ${imgmodulo}`;
+	}
     document.querySelector("title").innerHTML = title;
     let html =`
         <td class="header-content">

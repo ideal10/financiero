@@ -73,8 +73,18 @@
 				$_SESSION['ndecimales'] = 2;
 			}
             $this->selectModulos();
+            $this->selectCaracteres();
 			setLog($_SESSION['nickusu'],'PRI','V',"USUARIO INICIA SESION EN EL SISTEMA",getRealIP());
-            return $request;
+        }
+        private function selectCaracteres(){
+            $sql="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
+			$request = $this->select($sql);
+			$_SESSION['VERCARPHPINI'] = $request['valor_inicial'];
+			$_SESSION['VERCARPHPFIN'] = $request['valor_final'];
+			$sql = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
+			$request = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'];
+			$_SESSION['VERCARPDFFIN'] = $request['valor_final'];
         }
         private function selectModulos(){
             $this->intIdRol = $_SESSION['info']['id_rol'];

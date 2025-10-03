@@ -4,8 +4,10 @@ header("Content-Type: text/html;charset=utf8");
 $strNombrePagina = $data['nombre_tipo_pagina'];
 $strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
 $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
+$isHeader = true;
 $isNav = true;
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
+if(isset($data['header']) && !$data['header']){ $isHeader = false; }
 
 ?>
 <!DOCTYPE >
@@ -29,14 +31,14 @@ if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
         <style> [v-cloak]{display : none;} </style>
 	</head>
     <body>
-        <?php if($isNav){?>
+        <?php if($isHeader){?>
 		<header>
 			<table class="w-100">
 				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
 			</table>
 		</header>
         <?php }?>
-        <div id="myapp" v-cloak>
+        <div id="myapp" v-cloak class="h-100">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
@@ -48,7 +50,7 @@ if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
                 <?php getTemplate('navButtons',$data);?>
             </nav>
             <?php }?>
-            <div class="bg-white">
+            <div>
                 <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                 <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                 <?php if($strNombrePagina != ""){?>

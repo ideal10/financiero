@@ -43,8 +43,11 @@ body {
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3dlight-color: a;
-    background-color: var(--color-body) !important;
+    background-color: var(--color-white) !important;
     margin: 0;
+}
+html{
+    /* background-color: var(--color-white) !important; */
 }
 a{
     text-decoration: none !important;
@@ -90,9 +93,6 @@ h2{
 }
 .subsmenu{
     background-color: var(--color-white) !important;
-}
-html{
-    background-color: var(--color-body) !important;
 }
 img{
     border:none;
@@ -479,13 +479,13 @@ table.table.table-base{
     transition: all 0.5s ease;
 }
 .card{
-    height: 200px;
+    height: 180px;
     border-radius: 5px;
     background-color: var(--color-white);
     overflow: hidden;
 }
 .card img{
-    height: 200px;
+    height: 180px;
 }
 .card-description{
     position: absolute;
@@ -497,7 +497,13 @@ table.table.table-base{
     flex-direction: column;
     justify-content: space-between;
     padding: 0.5rem;
+    
     /* display: none; */
+}
+.card-description p{
+    max-height:48px ;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .card-cta{
     display: flex;
@@ -524,6 +530,18 @@ table.table.table-base{
 }
 .border{
     border: 1px solid var(--color-gray);
+}
+.border-bottom{
+    border-bottom: 1px solid var(--color-gray);
+}
+.border-top{
+    border-top: 1px solid var(--color-gray);
+}
+.border-left{
+    border-left: 1px solid var(--color-gray);
+}
+.border-right{
+    border-right: 1px solid var(--color-gray);
 }
 .border-primary{
     border: 1px solid var(--color-primary);
@@ -1120,6 +1138,11 @@ table.table.table-base{
     }
 }
 /***********************UTILITIES**********************/
+.text-truncate{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .resize-both{
     resize: both;
 }
@@ -1526,6 +1549,24 @@ table.table.table-base{
 .h-100{
     height: 100%!important;
 }
+.vh-25{
+    height: 25vh!important;
+}
+.vh-50{
+    height: 50vh!important;
+}
+.vh-75{
+    height: 75vh!important;
+}
+.vh-80{
+    height: 80vh!important;
+}
+.vh-90{
+    height: 90vh!important;
+}
+.vh-100{
+    height: 100vh!important;
+}
 .max-vh-15{
     max-height: 15vh!important;
 }
@@ -1537,6 +1578,9 @@ table.table.table-base{
 }
 .max-vh-75{
     max-height: 75vh !important;
+}
+.max-vh-100{
+    max-height: 100vh !important;
 }
 .text-center{
     text-align: center!important;

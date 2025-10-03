@@ -1,5 +1,4 @@
-
-<div class="bg-white group-btn p-1" id="newNavStyle">
+<div class="bg-white group-btn p-1 border-bottom " id="newNavStyle">
     <!-- NUEVO -->
     <?php if($data['botones']['nuevo']['mostrar']) { ?>
     <button type="button" onclick="window.location.href='<?=$data['botones']['nuevo']['url']?>'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
