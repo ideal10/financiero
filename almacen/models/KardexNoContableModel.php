@@ -40,7 +40,7 @@
 
             $sql_articulos = "SELECT DISTINCT det.cod_articulo FROM alm_registro_no_contable_det AS det
             JOIN alm_registro_no_contable AS cab ON det.registro_id = cab.id
-            WHERE det.bodega = $bodega_id $filtroCodArticulo $filtroFechas ORDER BY det.cod_articulo";
+            WHERE det.bodega = $bodega_id AND cab.estado = 'S' $filtroCodArticulo $filtroFechas ORDER BY det.cod_articulo";
             $row_articulos = $this->select_all($sql_articulos);
         
             foreach ($row_articulos as $key => $articulo) {
@@ -62,7 +62,7 @@
                     SUM(det.cantidad_salida * det.valor_unitario) AS total_valor_salidas
                     FROM alm_registro_no_contable_det AS det 
                     JOIN alm_registro_no_contable AS cab ON det.registro_id = cab.id
-                    WHERE det.bodega = '$bodega_id' AND det.cod_articulo = $articulo[cod_articulo] AND cab.fecha < '$fecha_ini'";
+                    WHERE det.bodega = '$bodega_id' AND det.cod_articulo = $articulo[cod_articulo] AND cab.fecha < '$fecha_ini' AND cab.estado = 'S'";
                     $row_saldo = $this->select($sql_saldo);
 
                     $saldo_cantidad = $row_saldo["total_cantidad_entrada"] - $row_saldo["total_cantidad_salida"];
@@ -107,7 +107,7 @@
                 FROM alm_registro_no_contable_det AS det 
                 JOIN alm_registro_no_contable AS cab
                 ON det.registro_id = cab.id
-                WHERE det.bodega = '$bodega_id' AND det.cod_articulo = $articulo[cod_articulo] $filtroFechas
+                WHERE det.bodega = '$bodega_id' AND cab.estado = 'S' AND det.cod_articulo = $articulo[cod_articulo] $filtroFechas
                 ORDER BY cab.id ASC";
                 $row_movimientos = $this->select_all($sql_movimientos);
 
