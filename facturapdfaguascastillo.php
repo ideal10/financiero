@@ -893,7 +893,9 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco agrario cuenta corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,$codtotn,'RL',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'BANCO AGRARARIO CUENTA CORRIENTE 345120000525','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtot, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);

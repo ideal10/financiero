@@ -324,11 +324,13 @@
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
                     $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
-                    $intSaludEmpleado = 0;
+                    if($det['novedad'] == 2){
+                        $intSaludEmpleado = 0;
+                        $intPensionEmpleado = 0;
+                    }
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpresa = $intTotalSalud;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpleado = 0;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                     $intPensionEmpresa = $intTotalPension;
 
