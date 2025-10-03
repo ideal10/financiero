@@ -2245,4 +2245,157 @@
 		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
 		fclose($f);
 	}
+    function updateExcel(){
+        $con = new Mysql();
+        $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
+        $inputFileType = PHPExcel_IOFactory::identify($archivo);
+        $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+        $objPHPExcel = $objReader->load($archivo);
+        $sheet = $objPHPExcel->getSheet(0);
+        $highestRow = $sheet->getHighestRow();
+        $highestColumn = $sheet->getHighestColumn();
+        $archivo = '.env';
+        $contenido = file_get_contents($archivo);
+        $contenido = explode("\n",$contenido);
+        //actualizar tablas
+        $num = 0;
+        for ($row = 1; $row <= $highestRow; $row++){
+            $num++;
+            $tipo = $sheet->getCell("A".$row)->getValue();
+            $nomtabla = $sheet->getCell("B".$row)->getValue();
+            $nomcampo = $sheet->getCell("C".$row)->getValue();
+            $instruccion = $sheet->getCell("D".$row)->getValue();
+            $nomcampo2 = $sheet->getCell("E".$row)->getValue();
+            $instruccion2 = $sheet->getCell("F".$row)->getValue();
+            switch ($tipo){
+                //******Crear campos en la tabla si no existen
+                case "1":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                        $request = $con->select($sql);
+                        if($instruccion != '' && empty($request)){
+                            $sql = $instruccion;
+                            $con->select($sql);
+                        }
+                    }
+                }break;
+                //******Crear la tabla si no existen
+                case "2":{
+                    if($nomtabla != ''){
+                        $sql = "SHOW TABLES LIKE '$nomtabla'";
+                        $request = $con->select($sql);
+                        if($instruccion != '' && empty($request)){
+                            $partestablas = explode('<->', $instruccion); ///dividir
+                            $numpartes = count($partestablas);
+                            for($x=0;$x<$numpartes;$x++){
+                                $sql = $partestablas[$x];
+                                $con->select($sql);
+                            }
+                        }
+                    }
+                }break;
+                //******modificar nombre campo o Crear campo en la tabla si no existen
+                case "3":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                        $request = $con->select($sql);
+                        if ( !empty($request) ){
+                            if($instruccion != '' && empty($request)){
+                                $sql = $instruccion;
+                                $con->select($sql);
+                            }
+                        }else{
+                            if($nomcampo2 != ''){
+                                $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
+                                $request = $con->select($sql);
+                                if($instruccion2 != ''){
+                                    $sql = $instruccion2;
+                                    $con->select($sql);
+                                }
+                            }
+                        }
+                    }
+                }break;
+                //******modificar el tipo de campo en una tabla
+                case "4":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+                        $request = $con->select($sql);
+                        if ( !empty($request)){
+                            if($request['COLUMN_TYPE'] != $nomcampo2){
+                                $sql = $instruccion;
+                                $con->select($sql);
+                            }
+                        }
+                    }
+                }break;
+                //******guardar en informacion en una tabla si no existe
+                case "5":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql = "SELECT 1 FROM $nomtabla where $nomcampo";
+                        $request = $con->select($sql);
+                        if($instruccion != '' && empty($request)){
+                            $sql = $instruccion;
+                            $con->select($sql);
+                        }
+                    }
+                }break;
+                //******Crear funcion MySQL si no existen
+                case "6":{
+                    if($nomtabla != ''){
+                        $sql = "SHOW CREATE FUNCTION $nomtabla";
+                        $request = $con->select($sql);
+                        if($instruccion != '' && empty($request)){
+                            //$sqlrat=$instruccion;
+                            //mysqli_query($linkbd,$sqlrat);
+                            $dbname = $datin[0];
+                            $dbhost = $datin[1];
+                            $dbuser = $datin[2];
+                            $dbpass = $datin[3];
+                            $backupFile1 = "funcionesmysql/$instruccion";
+                            $mysqldumppath1 = '"../../mysql/bin/mysql.exe"';
+                            //$command1 = "$mysqldumppath1 -h $dbhost -u$dbuser -p$dbpass $dbname < $backupFile1";
+                            //system($command1);
+                        }
+                    }
+                }break;
+                //******Crear campos en la tabla si no existen y rellenar campos si es necesario
+                case "7":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                        $request = $con->select($sql);
+                        if($instruccion != '' && empty($request)){
+                            $partestablas= explode('<->', $instruccion); ///dividir
+                            $numpartes=count($partestablas);
+                            for($x=0;$x<$numpartes;$x++){
+                                $sql=$partestablas[$x];
+                                $con->select($sql);
+                            }
+                        }
+                    }
+                }break;
+                //******modificar el archivo del vinculo en opciones
+                case "8":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql= "UPDATE opciones SET ruta_opcion = '$instruccion' WHERE nom_opcion = '$nomtabla' AND modulo = '$nomcampo'";
+                        $con->select($sql);
+                    }
+                }break;
+                //******modificar el archivo del vinculo en opciones buscando nombre de Link
+                case "9":{
+                    if($nomtabla != '' && $nomcampo != ''){
+                        $sql= "UPDATE opciones SET ruta_opcion = '$nomcampo' WHERE ruta_opcion = '$nomtabla' ";
+                        $con->select($sql);;
+                    }
+                }break;
+                case "10":{
+                    if($nomtabla != '' && $instruccion != '' && empty($request)){
+                        $sql= "DELETE FROM $nomtabla WHERE $instruccion";
+                        $con->select($sql);
+                    }
+                }break;
+            }
+        }
+        
+    }
 ?>
