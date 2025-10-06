@@ -2889,7 +2889,7 @@
 		}
 
         $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
-        <div class="d-flex"><button type="button" onClick="location.href=\'principal.php\'" class="btn btn-dropdown">Inicio</button>';
+        <div class="d-flex"><button type="button" onClick="location.href=\'inicio\'" class="btn btn-dropdown">Inicio</button>';
 		switch ($modulo){
 			case "plan":{
                 $htmlNav.= '

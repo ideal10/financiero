@@ -38,7 +38,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
 			</table>
 		</header>
         <?php }?>
-        <div id="myapp" v-cloak class="h-100">
+        <div id="myapp" v-cloak>
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>

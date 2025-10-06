@@ -1038,7 +1038,12 @@
         $arrModuloSel=[];
         if($modulo !=""){
             $arrModuloSel = $arrModulo[$modulo];
+            $arrInfoModulo = array_values(array_filter($_SESSION['modulos'],function($e) use($arrModuloSel){
+                return $arrModuloSel['modulo'] == $e['id'];
+            }))[0];
+            $_SESSION['modulo'] = $arrInfoModulo;
             $_SESSION[$arrModuloSel['link']] = [];
+
             $con = new Mysql();
             $sql="SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
             FROM rol_priv AS T1

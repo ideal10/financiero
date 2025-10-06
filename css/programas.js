@@ -1084,7 +1084,7 @@ async function shortcut(event){
                 window.location.href=url;
             }
         }else{
-            window.location.href="index2.php";
+            window.location.href=url+"/inicio";
         }
     }
 }

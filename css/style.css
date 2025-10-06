@@ -1474,8 +1474,11 @@ table.table.table-base{
 .bg-gray{
     background-color: var(--color-gray-light) !important;
 }
+.bg-black{
+    background-color: var(--color-black);
+}
 .bg{
-    background-color: var(--color-body) !important;
+    background-color: transparent !important;
 }
 .overflow-auto{
     overflow: auto!important;
@@ -1677,6 +1680,39 @@ table.table.table-base{
 }
 .cursor-none{
     cursor: none;
+}
+.opacity-0{
+    opacity: 0 !important;
+}
+.opacity-25{
+    opacity: 0.25 !important;
+}
+.opacity-50{
+    opacity: 0.50 !important;
+}
+.opacity-75{
+    opacity: 0.75 !important;
+}
+.opacity-100{
+    opacity: 1 !important;
+}
+.z-n1{
+    z-index: -1 !important;
+}
+.z-1{
+    z-index: 1 !important;
+}
+.z-2{
+    z-index: 2 !important;
+}
+.z-3{
+    z-index: 3 !important;
+}
+.z-4{
+    z-index: 4 !important;
+}
+.z-5{
+    z-index: 5 !important;
 }
 
 

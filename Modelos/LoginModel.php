@@ -43,7 +43,6 @@
 			$_SESSION['nickusu'] = $arrUsuario['usuario'];
 			$_SESSION['cedulausu'] = $arrUsuario['documento'];
 			$_SESSION['nivel'] = $arrUsuario['id_rol'];
-			$_SESSION['linkmod'] = array();
 			if($arrUsuario['foto'] == ""){
 				$_SESSION['fotousuario'] = BASE_URL."/imagenes/usuario_on.png";
 			}else{
@@ -93,13 +92,58 @@
             modulos.libre as ruta
             FROM modulos
             INNER JOIN modulo_rol ON modulos.id_modulo = modulo_rol.id_modulo 
-            WHERE modulo_rol.id_rol = $this->intIdRol 
+            WHERE modulo_rol.id_rol = $this->intIdRol AND modulos.id_modulo != 3
             GROUP BY modulos.nombre,modulos.id_modulo,modulos.libre 
             ORDER BY modulos.id_modulo";
             $request = $this->select_all($sql);
-            foreach ($request as $data) {
-                $_SESSION['linkmod'][$data['id']] =$data['ruta'];
+            foreach ($request as &$data) {
+                $data['ruta'] = str_replace(".php","",$data['ruta']);
+                $data['ruta'] = URL."/".$data['ruta'];
+                if($data['id'] == 1){
+                    $data['img'] = media()."/img/modulo_contabilidad.png";
+                    $data['descripcion'] = "Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.";
+                }else if($data['id'] == 8){
+                    $data['img'] = media()."/img/modulo_contratacion.png";
+                    $data['descripcion'] = "Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.";
+                }if($data['id'] == 2){
+                    $data['img'] = media()."/img/modulo_gestion_humana.png";
+                    $data['descripcion'] = "Optimice la administración del personal, desde la vinculación hasta la gestión del talento.";
+                }if($data['id'] == 9){
+                    $data['img'] = media()."/img/modulo_planeacion.png";
+                    $data['descripcion'] = "Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.";
+                }if($data['id'] == 11){
+                    $data['img'] = media()."/img/modulo_presupuesto.png";
+                    $data['descripcion'] = "Planifique y controle la ejecución de los recursos financieros de manera eficiente, asegurando la correcta asignación a las operaciones de la entidad.";
+                }if($data['id'] == 7){
+                    $data['img'] = media()."/img/modulo_mipg.png";
+                    $data['descripcion'] = "Implemente el Modelo Integrado de Planeación y Gestión con herramientas que facilitan el seguimiento, control y mejora continua de la gestión pública.";
+                }if($data['id'] == 4){
+                    $data['img'] = media()."/img/modulo_tesoreria.png";
+                    $data['descripcion'] = "Gestione con seguridad y precisión el flujo de caja y los movimientos bancarios, garantizando liquidez y control financiero.";
+                }if($data['id'] == 6){
+                    $data['img'] = media()."/img/modulo_activos.png";
+                    $data['descripcion'] = "Supervise y administre el ciclo de vida de los activos físicos de la entidad, asegurando su uso eficiente y prolongando su vida útil.";
+                }if($data['id'] == 5){
+                    $data['img'] = media()."/img/modulo_almacen.png";
+                    $data['descripcion'] = "Controle entradas, salidas e inventario con exactitud, asegurando disponibilidad de bienes y una logística eficiente.";
+                }if($data['id'] == 13){
+                    $data['img'] = media()."/img/modulo_parametrizacion.png";
+                    $data['descripcion'] = "Configure el sistema según las necesidades de la entidad, asegurando un inicio ágil y adaptado a cada proceso institucional.";
+                }if($data['id'] == 0){
+                    $data['img'] = media()."/img/modulo_administracion.png";
+                    $data['descripcion'] = "Centralice la gestión general de la entidad, con acceso a la creación de usuarios y gestión de permisos.";
+                }if($data['id'] == 12){
+                    $data['img'] = media()."/img/modulo_informes.png";
+                    $data['descripcion'] = "Acceda a reportes, indicadores y archivos actualizados que respaldan la transparencia y la rendición de cuentas.";
+                }if($data['id'] == 10){
+                    $data['img'] = media()."/img/modulo_servicios.png";
+                    $data['descripcion'] = "Gestione de forma organizada los servicios públicos de la entidad, garantizando continuidad y optimización de los recursos.";
+                }if($data['id'] == 14){
+                    $data['img'] = media()."/img/modulo_transporte.png";
+                    $data['descripcion'] = "Administre eficazmente los servicios de transporte y movilidad institucional, priorizando la eficiencia y el servicio a la comunidad.";
+                }
             }
+            $_SESSION['modulos'] = $request;
         }
     }
 ?>
