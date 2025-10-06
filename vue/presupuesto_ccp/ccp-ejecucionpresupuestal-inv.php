@@ -337,6 +337,36 @@
                 array_push($cuentasCcpetUsadasRpInv, $rpsInv);
             }
 
+            //CXP NOMINA INVERSION
+
+            $sqlrRpInv = "SELECT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag, CAB.consvigencia, CAB.vigencia FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuenta, 1, 3) = '2.3' AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND CAB.tipo_mov = DET.tipo_mov AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag, DET.tipo_mov, CAB.consvigencia, CAB.vigencia ";
+            $respRpInv = mysqli_query($linkbd, $sqlrRpInv);
+            while($rowRpInv = mysqli_fetch_row($respRpInv)){
+
+                $sqlrRpInvRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.estado != 'N' AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRpInv[7]' AND CAB.vigencia = '$rowRpInv[8]' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuenta, 1, 3) = '2.3' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.seccion_presupuestal = '$rowRpInv[0]' AND DET.bpim = '$rowRpInv[1]' AND DET.fuente = '$rowRpInv[2]' AND DET.medio_pago = '$rowRpInv[3]' AND  DET.indicador_producto = '$rowRpInv[4]' AND DET.codigo_vigenciag = '$rowRpInv[6]' $crit1Det $crit2Det $crit3_inv_cdpDet GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag";
+                /* if($rowRpInv[7] == '429'){
+                    echo $sqlrRpInvRev."separador";
+                } */
+                $respRpInvRev = mysqli_query($linkbd, $sqlrRpInvRev);
+                $rowRpInvRev = mysqli_fetch_row($respRpInvRev);
+
+                $rpsInv = [];
+                $totalRpInv = 0;
+                $totalRpInv = $rowRpInv[5] - $rowRpInvRev[0];
+
+                $cxpNominaNueva = [];
+
+                array_push($cxpNominaNueva, $rowRpInv[0]);
+                array_push($cxpNominaNueva, $rowRpInv[1]);
+                array_push($cxpNominaNueva, $rowRpInv[2]);
+                array_push($cxpNominaNueva, $rowRpInv[3]);
+                array_push($cxpNominaNueva, $rowRpInv[4]);
+                array_push($cxpNominaNueva, $totalRpInv);
+                array_push($cxpNominaNueva, $rowRpInv[6]);
+                
+                array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
+            }
+
             //Cxp Inversion
             $sqlrCxpInv = "SELECT DISTINCT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuentap, 1, 3) = '2.3' AND CAB.estado != 'R' AND CAB.estado != 'N' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag ";
             $respCxpInv = mysqli_query($linkbd, $sqlrCxpInv);
@@ -345,11 +375,11 @@
             }
 
             //Cxp Inversion Nomina
-            $sqlrCxpInvN = "SELECT DISTINCT HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, SUM(HD.valor), HD.vigencia_gasto FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HD.estado='P' AND SUBSTRING(HD.cuenta, 1, 3) = '2.3' AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom GROUP BY HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, HD.vigencia_gasto";
+            /* $sqlrCxpInvN = "SELECT DISTINCT HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, SUM(HD.valor), HD.vigencia_gasto FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HD.estado='P' AND SUBSTRING(HD.cuenta, 1, 3) = '2.3' AND HD.fuente LIKE '%$critFuenteInv%' $crit1_Nom $crit2_Nom $crit3_Nom GROUP BY HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, HD.vigencia_gasto";
             $respCxpInvN = mysqli_query($linkbd, $sqlrCxpInvN);
             while($rowCxpInvN = mysqli_fetch_row($respCxpInvN)){
                 array_push($cuentasCcpetUsadasCxpInv, $rowCxpInvN);
-            }
+            } */
 
             //Egreso Inversion
             $sqlrEgresoInv = "SELECT DISTINCT TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, SUM(TD.valor), TD.codigo_vigenciag FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigencia_ini' OR TD.vigencia = '$vigencia_fin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND SUBSTRING(TD.cuentap, 1, 3) = '2.3' AND TD.fuente LIKE '%$critFuenteInv%' $crit1_egresp_Nom $crit2_egreso_Nom $crit3_egreso_Nom_td GROUP BY TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, TD.codigo_vigenciag ";
