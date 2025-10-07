@@ -1,8 +1,4 @@
-
-<?php 
-    headerAdmin($data);
-    getModal("Administracion/modalModulo");
-?>
+<?php  headerAdmin($data); ?>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Código:</label>
@@ -37,16 +33,18 @@
                 <th>Imágen</th>
                 <th>Módulo</th>
                 <th>Orden</th>
+                <th>Descripción</th>
                 <th>Estado</th>
                 <th>Opciones</th>
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="isModalModulos=true">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)">
                 <td class="text-center">{{data.id}}</td>
-                <td><img :src="data.url" :alt="data.nombre"></td>
+                <td><div class="d-flex justify-center"><img :src="data.url" :alt="data.nombre" width="50"></div></td>
                 <td>{{data.nombre}}</td>
                 <td class="text-center">{{data.orden}}</td>
+                <td>{{data.descripcion}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 1 ? 'badge-success' : 'badge-danger']" class="badge">
                         {{ data.estado == 1 ? 'Activo' : 'Inactivo'}}
@@ -54,8 +52,8 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <app-button btn="editar" @click="isModalModulos = true"></app-button>
-                        <app-button btn="eliminar"></app-button>
+                        <app-button btn="editar" @click="view(data.id)"></app-button>
+                        <app-button btn="eliminar" @click="delItem(data.id)"></app-button>
                    </div> 
                 </td>
             </tr>

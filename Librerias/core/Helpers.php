@@ -66,13 +66,14 @@
         print_r($array);
         print"</pre>";
     }
-    function uploadFile(array $data, string $name){
+    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"){
         $url_temp = $data['tmp_name'];
-        $destino = BASE_URL.'/informacion/proyectos/temp/'.$name;
-        move_uploaded_file($url_temp, $destino);
+        $ruta = BASE_URL.$ruta.$nombre;
+        move_uploaded_file($url_temp, $ruta);
     }
-    function deleteFile(string $name){
-        unlink(BASE_URL.'/informacion/proyectos/temp/'.$name);
+    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"){
+        $ruta = BASE_URL.$ruta.$nombre;
+        if(file_exists($ruta)){ unlink($ruta); }
     }
     function getRealIP(){
         if (isset($_SERVER["HTTP_CLIENT_IP"])){
