@@ -79,7 +79,6 @@
                     $errores = validator()->validate([
                         "nombre"=>"required",
                         "orden"=>"required",
-                        "descripcion"=>"required",
                         "estado"=>"required",
                     ])->getErrors();
                     if(empty($errores)){
@@ -105,7 +104,11 @@
                         }
                         if($request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
-                            $arrResponse = array("status" => true, "msg" => 'Datos guardados.');
+                            if($opcion == 1){
+                                $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                            }else{
+                                $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                            }
                         }else if($request == "existe"){
                             $arrResponse = array("status" => false, "msg" => 'El nombre ya existe, intente con otro.');
                         }else{
