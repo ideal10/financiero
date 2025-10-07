@@ -774,7 +774,7 @@
 										$crit ='';
 										if($_POST['dntipoRet'][$x] == 'C')
 										{
-											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+											$crit = "AND DET.destino='".$_POST['dntipoRetencion'][$x]."' AND DET.conceptoingreso!= '-1'";
 										}
 
                                         $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[4]."' AND valor > 0";
@@ -788,7 +788,7 @@
                                             continue;
                                         }
 
-										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$sqlr="select *from tesoretenciones_det AS DET, tesoretenciones AS CAB where CAB.id='$row[0]' AND DET.codigo=CAB.codigo $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
 										for($xx = 0; $xx<count($rowRete); $xx++)
@@ -885,7 +885,7 @@
 										$crit ='';
 										if($_POST['dntipoRet'][$x] == 'C')
 										{
-											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+											$crit = "AND DET.destino='".$_POST['dntipoRetencion'][$x]."' AND DET.conceptoingreso!= '-1'";
 										}
 
                                         $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
@@ -899,7 +899,7 @@
                                             continue;
                                         }
 
-										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$sqlr="select *from tesoretenciones_det AS DET, tesoretenciones AS CAB where CAB.id='$row[0]' AND DET.codigo=CAB.codigo $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
 										for($xx = 0; $xx<count($rowRete); $xx++)
