@@ -1,7 +1,11 @@
+<?php
+    $nuevoEvento = isset($data['botones']['nuevo']['evento']) ?  $data['botones']['nuevo']['evento'] : "onclick";
+    $nuevoFuncion = isset($data['botones']['nuevo']['funcion']) ?  $data['botones']['nuevo']['funcion'] : "window.location.href='".$data['botones']['nuevo']['url']."'";
+?>
 <div class="bg-white group-btn p-1 border-bottom " id="newNavStyle">
     <!-- NUEVO -->
     <?php if($data['botones']['nuevo']['mostrar']) { ?>
-    <button type="button" onclick="window.location.href='<?=$data['botones']['nuevo']['url']?>'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+    <button type="button" <?="$nuevoEvento= $nuevoFuncion"?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
         <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path></svg>
     </button>
