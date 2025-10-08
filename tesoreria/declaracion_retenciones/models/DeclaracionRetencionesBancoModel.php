@@ -141,7 +141,7 @@
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
                     OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%') ORDER BY fechainicial DESC";
-                    $arrConcepto = $this->select_all($sql_concepto);
+                    $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
