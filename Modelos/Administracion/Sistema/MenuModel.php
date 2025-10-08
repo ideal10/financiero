@@ -80,7 +80,7 @@
         }
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "DELETE FROM modulos WHERE id = $this->intConsecutivo";
+            $sql = "DELETE FROM modulos_menu WHERE id = $this->intConsecutivo";
             $request = $this->delete($sql);
             return $request;
         }
