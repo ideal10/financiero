@@ -341,7 +341,7 @@
 								AND det.cuenta!='' 
 								GROUP BY det.tercero, det.id_comp
 								HAVING COUNT(DISTINCT det.id_comp) = 1
-								ORDER BY cab.fecha asc";
+								ORDER BY cab.fecha ASC , cab.tipo_comp ASC ";
 							}
 							$res = mysqli_query($linkbd, $sqlr);
 							while($row = mysqli_fetch_row($res)){
@@ -398,15 +398,26 @@
 									<td class='saludo3'>" . number_format($nuevosaldos[$x], 2) . "</td>";
 
 								if($vtipocomps[$x] == 4){
-									$sqlvl = "SELECT id_egreso, valor
-									FROM tesoegresosnomina_det
-									WHERE id_orden = '$ncomps[$x]' AND tercero = '$terceros[$x]'";//echo $sqlvl." - ";
+									$sqlvl = "SELECT det.id_egreso
+									FROM tesoegresosnomina_det det
+									INNER JOIN tesoegresosnomina cab
+									ON det.id_egreso = cab.id_egreso
+									WHERE det.id_orden = '$ncomps[$x]' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
 									$resvl = mysqli_query($linkbd, $sqlvl);
 									$rowvl = mysqli_fetch_row($resvl);
-									$diferencia = $creditos[$x] - $debitos[$x] - $rowvl[1];
+
+									$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito)
+									FROM comprobante_det det
+									INNER JOIN comprobante_cab cab
+									ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
+									WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+									$resvk = mysqli_query($linkbd, $sqlvk);
+									$rowvk = mysqli_fetch_row($resvk);
+									$valorvk = $rowvk[0] - $rowvk[1];
+									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk ;
 									echo "
 										<td class='saludo3'>" . $rowvl[0] . "</td>
-										<td class='saludo3'>" . number_format($rowvl[1], 2) . "</td>
+										<td class='saludo3'>" . number_format($valorvk, 2) . "</td>
 										<td class='saludo3'>" . number_format($diferencia, 2) . "</td>
 									</tr>";
 								}else{
