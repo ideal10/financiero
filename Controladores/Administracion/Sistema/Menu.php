@@ -140,11 +140,11 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("modulos_menu","id"),
+                            "consecutivos"=>getConsecutivos("niveles","id"),
                             "modulos"=>$this->model->selectModulos()
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("modulos_menu ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("niveles ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

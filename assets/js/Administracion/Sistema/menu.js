@@ -127,7 +127,7 @@ const app = {
                 this.arrModulos = objData.modulos;
                 this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
-                this.intModulo = objData.data.modulo_id;
+                this.intModulo = objData.data.id_modulo;
                 this.intEstado = objData.data.estado;
                 this.intOrden = objData.data.orden;
             }else{

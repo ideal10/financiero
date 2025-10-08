@@ -18,20 +18,18 @@
             }
             $sql = "SELECT cab.nombre as modulo,menu.nombre as menu,seccion.* 
             FROM modulos_secciones seccion
-            INNER JOIN modulos_menu menu ON menu.id = seccion.menu_id
-            INNER JOIN modulos cab ON cab.id = menu.modulo_id
+            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo_id
+            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_id AND menu.id_modulo = seccion.modulo_id
             WHERE seccion.id LIKE '$intCodigo%' 
             AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')
-            AND menu.estado = 1
             ORDER BY seccion.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
             FROM modulos_secciones seccion
-            INNER JOIN modulos_menu menu ON menu.id = seccion.menu_id
-            INNER JOIN modulos cab ON cab.id = menu.modulo_id
+            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo_id
+            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_id AND menu.id_modulo = seccion.modulo_id
             WHERE seccion.id LIKE '$intCodigo%' 
-            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')
-            AND menu.estado = 1";
+            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -55,12 +53,12 @@
             return $request;
         }
         public function selectModulos(){
-            $sql = "SELECT * FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_modulo as id, nombre FROM modulos WHERE estado = 1 ORDER BY nombre";
             $request = $this->select_all($sql);
             return $request;
         }
         public function selectMenus(){
-            $sql = "SELECT * FROM modulos_menu WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_nivel as id, nombre,id_modulo FROM niveles WHERE estado = 1 ORDER BY nombre";
             $request = $this->select_all($sql);
             return $request;
         }

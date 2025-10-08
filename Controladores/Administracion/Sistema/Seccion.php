@@ -80,7 +80,7 @@
                         "nombre"=>"required",
                         "orden"=>"required",
                         "modulo"=>"required",
-                        "menu"=>"required",
+                        "menu"=>"numeric",
                         "estado"=>"required",
                     ])->getErrors();
                     if(empty($errores)){

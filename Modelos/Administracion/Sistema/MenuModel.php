@@ -16,17 +16,15 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             $sql = "SELECT cab.nombre as modulo,menu.* 
-            FROM modulos_menu as menu
-            INNER JOIN modulos cab ON cab.id = menu.modulo_id
+            FROM niveles as menu
+            INNER JOIN modulos cab ON cab.id_modulo = menu.id_modulo
             WHERE menu.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')
-            AND cab.estado = 1
             ORDER BY menu.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
-            FROM modulos_menu as menu
-            INNER JOIN modulos cab ON cab.id = menu.modulo_id
-            WHERE menu.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')
-            AND cab.estado = 1";
+            FROM niveles as menu
+            INNER JOIN modulos cab ON cab.id = menu.id_modulo
+            WHERE menu.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -44,13 +42,12 @@
         }
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM modulos_menu WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM niveles WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
-            if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
             return $request;
         }
         public function selectModulos(){
-            $sql = "SELECT * FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_modulo as id, nombre FROM modulos WHERE estado = 1 ORDER BY nombre";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -61,8 +58,9 @@
             $this->intEstado = $intEstado;
             $this->intModulo = $intModulo;
             
-            $sql = "INSERT INTO modulos_menu(nombre,orden,estado,modulo_id) VALUES(?,?,?,?)";
+            $sql = "INSERT INTO niveles(nombre,orden,estado,id_modulo) VALUES(?,?,?,?)";
             $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->intModulo]);
+            $this->update("UPDATE niveles SET id_modulo = ? WHERE id_nivel = $request",[$request]);
             return $request;
         }
         public function updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo){
@@ -73,14 +71,14 @@
             $this->intModulo = $intModulo;
             $this->intConsecutivo = $intConsecutivo;
 
-            $sql = "UPDATE modulos_menu SET nombre =?,orden=?,estado=?,modulo_id=? WHERE id = $this->intConsecutivo";
+            $sql = "UPDATE niveles SET nombre =?,orden=?,estado=?,id_modulo=? WHERE id = $this->intConsecutivo";
             $arrData = [$this->strNombre,$this->intOrden,$this->intEstado,$this->intModulo];
             $request = $this->update($sql,$arrData);
             return $request;
         }
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "DELETE FROM modulos_menu WHERE id = $this->intConsecutivo";
+            $sql = "DELETE FROM niveles WHERE id = $this->intConsecutivo";
             $request = $this->delete($sql);
             return $request;
         }

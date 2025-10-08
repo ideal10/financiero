@@ -181,7 +181,7 @@ const app = {
     computed:{
         filterMenu:function(){
             const modulo = this.intModulo;
-            return this.arrMenus.filter(function(e){return e.modulo_id == modulo;})
+            return this.arrMenus.filter(function(e){return e.id_modulo == modulo;})
         }
     }
 };
