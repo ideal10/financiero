@@ -20,5 +20,11 @@
     $router->setRoute("administracion/sistema/opciones/buscar","Administracion/Sistema/Opciones/buscar");
     $router->setRoute("administracion/sistema/opciones/crear","Administracion/Sistema/Opciones/crear");
     $router->setRoute("administracion/sistema/opciones/ver","Administracion/Sistema/Opciones/ver");
+
+
+    //Perfiles
+    $router->setRoute("administracion/sistema/perfil/buscar","Administracion/Sistema/Perfil/buscar");
+    $router->setRoute("administracion/sistema/perfil/crear","Administracion/Sistema/Perfil/crear");
+    $router->setRoute("administracion/sistema/perfil/ver","Administracion/Sistema/Perfil/ver");
 ?>
 
