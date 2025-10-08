@@ -1,0 +1,100 @@
+<?php
+    class SeccionModel extends Mysql{
+        private $strNombre;
+        private $strDescripcion;
+        private $intOrden;
+        private $intEstado;
+        private $intModulo;
+        private $intMenu;
+        private $intConsecutivo;
+        function __construct(){
+            parent::__construct();
+        }
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $sql = "SELECT cab.nombre as modulo,menu.nombre as menu,seccion.* 
+            FROM modulos_secciones seccion
+            INNER JOIN modulos_menu menu ON menu.id = seccion.menu_id
+            INNER JOIN modulos cab ON cab.id = menu.modulo_id
+            WHERE seccion.id LIKE '$intCodigo%' 
+            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')
+            AND menu.estado = 1
+            ORDER BY seccion.id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total 
+            FROM modulos_secciones seccion
+            INNER JOIN modulos_menu menu ON menu.id = seccion.menu_id
+            INNER JOIN modulos cab ON cab.id = menu.modulo_id
+            WHERE seccion.id LIKE '$intCodigo%' 
+            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')
+            AND menu.estado = 1";
+
+            $request = $this->select_all($sql);
+            $totalRecords = $this->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+        public function selectDatos(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM modulos_secciones WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
+            return $request;
+        }
+        public function selectModulos(){
+            $sql = "SELECT * FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function selectMenus(){
+            $sql = "SELECT * FROM modulos_menu WHERE estado = 1 ORDER BY nombre";
+            $request = $this->select_all($sql);
+            return $request;
+        }
+        public function insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu){
+            $this->strNombre = $strNombre;
+            $this->strDescripcion = $strDescripcion;
+            $this->intOrden = $intOrden;
+            $this->intEstado = $intEstado;
+            $this->intModulo = $intModulo;
+            $this->intMenu = $intMenu;
+            
+            $sql = "INSERT INTO modulos_secciones(nombre,orden,estado,modulo_id,menu_id) VALUES(?,?,?,?,?)";
+            $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->intModulo,$this->intMenu]);
+            return $request;
+        }
+        public function updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu){
+            $this->strNombre = $strNombre;
+            $this->strDescripcion = $strDescripcion;
+            $this->intOrden = $intOrden;
+            $this->intEstado = $intEstado;
+            $this->intModulo = $intModulo;
+            $this->intMenu = $intMenu;
+            $this->intConsecutivo = $intConsecutivo;
+
+            $sql = "UPDATE modulos_secciones SET nombre =?,orden=?,estado=?,modulo_id=?,menu_id=? WHERE id = $this->intConsecutivo";
+            $arrData = [$this->strNombre,$this->intOrden,$this->intEstado,$this->intModulo,$this->intMenu];
+            $request = $this->update($sql,$arrData);
+            return $request;
+        }
+        public function deleteDatos(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "DELETE FROM modulos_secciones WHERE id = $this->intConsecutivo";
+            $request = $this->delete($sql);
+            return $request;
+        }
+    }
+?>

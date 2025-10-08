@@ -1,0 +1,181 @@
+<?php
+    class Seccion extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(!isset($_SESSION['login'])){
+				header('Location: '.URL);
+				die();
+			}
+        }
+        public function crear(){
+            if(isset($_SESSION['login'])){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
+                ];
+                $data['titulo_pagina'] = "Secciones de menú";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['vue'] = 1;
+                $data['modulo'] = "adm";
+                $data['js'] = "/administracion/sistema/seccion.js";
+                $this->view->getView($this,"seccion-crear",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function ver($params){
+            if(isset($_SESSION['login'])){
+                $intId = intval($params);
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/ver/$intId"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
+                ];
+                $data['consecutivo'] = $intId;
+                $data['titulo_pagina'] = "Secciones de menú";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['vue'] = 1;
+                $data['modulo'] = "adm";
+                $data['js'] = "/administracion/sistema/seccion.js";
+                $this->view->getView($this,"seccion-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function buscar(){
+            if(isset($_SESSION['login'])){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                ];
+                $data['titulo_pagina'] = "Secciones de menú";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['vue'] = 1;
+                $data['modulo'] = "adm";
+                $data['js'] = "/administracion/sistema/seccion.js";
+                $this->view->getView($this,"seccion-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function guardar(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $errores = validator()->validate([
+                        "nombre"=>"required",
+                        "orden"=>"required",
+                        "modulo"=>"required",
+                        "menu"=>"required",
+                        "estado"=>"required",
+                    ])->getErrors();
+                    if(empty($errores)){
+                        $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
+                        $intConsecutivo = intval($_POST['consecutivo']);
+                        $intOrden = intval($_POST['orden']);
+                        $intEstado = intval($_POST['estado']);
+                        $intModulo = intval($_POST['modulo']);
+                        $intMenu = intval($_POST['menu']);
+                        $opcion = "";
+                        if($intConsecutivo==0){
+                            $opcion = 1;
+                            $request = $this->model->insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu);
+                        }else{
+                            $opcion = 2;
+                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu);
+                        }
+                        if($request > 0){
+                            if($opcion == 1){
+                                $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                            }else{
+                                $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                            }
+                        }else{
+                            $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function getDatosIniciales(){
+            if(isset($_SESSION['login'])){
+                $arrResponse = [
+                    "modulos"=>$this->model->selectModulos(),
+                    "menus"=>$this->model->selectMenus(),
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getBuscar(){
+            if(isset($_SESSION['login'])){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $intCodigo = strClean($_POST['codigo']);
+                $strBuscar = strClean($_POST['buscar']);
+                $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        public function getDatos(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->model->selectDatos($intId);
+                    if(!empty($request)){
+                        $arrResponse = array(
+                            "status"=>true,
+                            "data"=>$request,
+                            "consecutivos"=>getConsecutivos("modulos_secciones","id"),
+                            "modulos"=>$this->model->selectModulos(),
+                            "menus"=>$this->model->selectMenus()
+                        );
+                    }else{
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("modulos_secciones ","id")-1);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+        public function delDatos(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $intId = intval($_POST['codigo']);
+                    $request = $this->model->selectDatos($intId);
+                    if(!empty($request)){ 
+                        $request = $this->model->deleteDatos($intId);
+                        if($request > 0 || $request =="ok"){
+                            $arrResponse = array("status"=>true,"msg"=>"Datos eliminados");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha encontrado ninguna información.");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+    }
+?>
