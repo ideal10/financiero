@@ -58,6 +58,7 @@
             if(empty($request)){
                 $sql = "INSERT INTO modulos(nombre,orden,estado,descripcion,img) VALUES(?,?,?,?,?)";
                 $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->strDescripcion,$this->strImagen]);
+                $this->update("UPDATE modulos SET id_modulo =? WHERE id = $request",[$request]);
             }else{
                 $request = "existe";
             }

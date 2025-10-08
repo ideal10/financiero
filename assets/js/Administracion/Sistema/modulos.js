@@ -134,6 +134,7 @@ const app = {
                 this.strDescripcion = objData.data.descripcion;
                 this.strImagenUrl=base_url+"/Assets/img/"+objData.data.img;
                 this.intEstado = objData.data.estado;
+                this.intOrden = objData.data.orden;
             }else{
                 window.location.href=base_url+'/administracion/sistema/modulos/ver/'+objData.consecutivo;
             }

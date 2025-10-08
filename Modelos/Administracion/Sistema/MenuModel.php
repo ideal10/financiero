@@ -50,7 +50,7 @@
             return $request;
         }
         public function selectModulos(){
-            $sql = "SELECT * FROM modulos ORDER BY nombre";
+            $sql = "SELECT * FROM modulos WHERE estado = 1 ORDER BY nombre";
             $request = $this->select_all($sql);
             return $request;
         }

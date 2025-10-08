@@ -129,6 +129,7 @@ const app = {
                 this.strNombre = objData.data.nombre;
                 this.intModulo = objData.data.modulo_id;
                 this.intEstado = objData.data.estado;
+                this.intOrden = objData.data.orden;
             }else{
                 window.location.href=base_url+'/administracion/sistema/menu/ver/'+objData.consecutivo;
             }
