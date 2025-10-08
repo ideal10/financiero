@@ -115,6 +115,11 @@
 		</div>
 
 		<form name="form2" method="post" action="">
+			<?php
+				if($_POST['oculto'] == '') {
+					$_POST['agrupado'] = '0';
+				}
+			?>
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">Comparación Liquidación de nomina - egresos</td>
@@ -136,11 +141,27 @@
 					<td>
 						<input type="search" name="ncuenta"  id="ncuenta" value="<?php echo $_POST['ncuenta']; ?>" onKeyUp="return tabular(event,this) " maxlength="9" autocomplete="off" style="text-align: center;" onchange="nombrecuenta()"; />
 					</td>
-					<td style="width:20%">
-						<input type="text" name="nomcuenta"  id="nomcuenta" value="<?php echo $_POST['nomcuenta']; ?>" onKeyUp="return tabular(event,this) " autocomplete="off" style="text-align: center;width:90%" readonly />
+					<td style="width:30%">
+						<input type="text" name="nomcuenta"  id="nomcuenta" value="<?php echo $_POST['nomcuenta']; ?>" onKeyUp="return tabular(event,this) " autocomplete="off" style="text-align: center;width:100%" readonly />
 					</td>
-
-					<td style="padding-bottom:0px">
+				</tr>
+				<tr>
+					<td class="tamano01" >Agrupado: </td>
+					<td>
+						<select name="agrupado" onKeyUp="return tabular(event,this)" style="width:96%;">
+							<?php 
+								if($_POST['agrupado'] == '0'){
+									echo"<option value='0' SELECTED>NO</option>
+									<option value='1'>SI</option>";
+								} else {
+									echo"<option value='0'>NO</option>
+									<option value='1' SELECTED>SI</option>";
+								}
+							?>
+							
+						</select>
+					</td>
+					<td style="padding-bottom:0px" colspan="4">
 						<em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
 					</td>
 				</tr>
@@ -217,7 +238,7 @@
 							$ntipocc = 'N';
 							$ncierre = '1';
 							$ncc = '';
-							$nresumido ='';
+							$nresumido = $_POST['agrupado'];
 
 							$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
 							$rs = mysqli_query($linkbd, $sqlr1);
@@ -318,10 +339,23 @@
 							$nuevosaldos = array();
 
 							if($nresumido == 1){
-								$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' $condicionRev $condicionIni AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2 $critconscierre AND det.centrocosto LIKE '%$ncc%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
+								$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) 
+								FROM comprobante_cab cab,comprobante_det det
+								WHERE det.cuenta='$vncuenta' 
+								AND  cab.fecha BETWEEN '$fechaf' 
+								AND '$fechaf2' 
+								AND det.tipo_comp=cab.tipo_comp 
+								AND det.numerotipo=cab.numerotipo  
+								AND cab.estado='1' $condicionRev $condicionIni 
+								AND cab.tipo_comp<>'102' 
+								AND cab.tipo_comp<>'103' 
+								AND cab.tipo_comp<>'101' 
+								$critcons $critcons2 $critconscierre 
+								AND det.centrocosto LIKE '%$ncc%' 
+								AND det.cuenta!='' 
+								GROUP BY cab.numerotipo, cab.tipo_comp 
+								ORDER BY cab.fecha ASC ";
 							} else {
-								/* $sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' $condicionRev $condicionIni AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2 $critconscierre AND det.centrocosto LIKE '%$ncc%' AND det.cuenta!='' ORDER BY cab.fecha asc "; */
-
 								$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, 
 									det.cuenta, det.tercero, det.centrocosto, det.detalle, 
 									SUM(det.valdebito) as valdebito, 
