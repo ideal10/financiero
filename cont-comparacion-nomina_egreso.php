@@ -398,25 +398,32 @@
 									<td class='saludo3'>" . number_format($nuevosaldos[$x], 2) . "</td>";
 
 								if($vtipocomps[$x] == 4){
-									$sqlvl = "SELECT det.id_egreso
+									$vnominas = '';
+									$valorvk = 0;
+									$sqlvl = "SELECT DISTINCT det.id_egreso
 									FROM tesoegresosnomina_det det
 									INNER JOIN tesoegresosnomina cab
 									ON det.id_egreso = cab.id_egreso
 									WHERE det.id_orden = '$ncomps[$x]' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
 									$resvl = mysqli_query($linkbd, $sqlvl);
-									$rowvl = mysqli_fetch_row($resvl);
-
-									$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito)
-									FROM comprobante_det det
-									INNER JOIN comprobante_cab cab
-									ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-									WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-									$resvk = mysqli_query($linkbd, $sqlvk);
-									$rowvk = mysqli_fetch_row($resvk);
-									$valorvk = $rowvk[0] - $rowvk[1];
+									while($rowvl = mysqli_fetch_row($resvl)){
+										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
+										FROM comprobante_det det
+										INNER JOIN comprobante_cab cab
+										ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
+										WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+										$resvk = mysqli_query($linkbd, $sqlvk);
+										$rowvk = mysqli_fetch_row($resvk);
+										$valorvk += $rowvk[0] - $rowvk[1];
+										if ($vnominas == ''){
+											$vnominas = $rowvk[2];
+										} else {
+											$vnominas = $vnominas . " - " . $rowvk[2];
+										}
+									}
 									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk ;
 									echo "
-										<td class='saludo3'>" . $rowvl[0] . "</td>
+										<td class='saludo3'>" . $vnominas . "</td>
 										<td class='saludo3'>" . number_format($valorvk, 2) . "</td>
 										<td class='saludo3'>" . number_format($diferencia, 2) . "</td>
 									</tr>";
