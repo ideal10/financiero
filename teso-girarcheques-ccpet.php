@@ -1386,10 +1386,11 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 }
                             }
 
-                            $sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['orden'] . "' AND TB1.id_retencion = TB2.id AND TB2.terceros != 1";
+                            $sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['orden'] . "' AND TB1.id_retencion = TB2.id AND TB2.terceros != 1";
                             $resRetencion = mysqli_query($linkbd, $sqlrRetencion);
                             while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
-                                $sqlr = "SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion AND tesoretenciones_det.codigo='" . $rowRetencion[0] . "'";
+                                $sqlr = "SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
+                                $sqlr = "";
                                 $resdes = mysqli_query($linkbd, $sqlr);
                                 $valordescuento = 0;
                                 while ($rowdes = mysqli_fetch_assoc($resdes)) {
@@ -1399,10 +1400,10 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                         $valordescuento = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);
                                     }
                                     if ($rowdes['cuentapres'] != "") {
-                                        $sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '" . $rowdes['cuentapres'] . "' ORDER BY vigencia DESC LIMIT 1";
+                                        /* $sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '" . $rowdes['cuentapres'] . "' ORDER BY vigencia DESC LIMIT 1";
                                         $respFuente = mysqli_query($linkbd, $sqlrFuente);
-                                        $rowFuente = mysqli_fetch_row($respFuente);
-                                        $sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('" . $rowdes['cuentapres'] . "', '" . $_POST['egreso'] . "', $valordescuento,'" . $_POST['vigenciaop'] . "', 'egreso', '" . $rowFuente[0] . "', '" . $rowdes['seccion'] . "', 'CSF', '1')";
+                                        $rowFuente = mysqli_fetch_row($respFuente); */
+                                        $sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('" . $rowdes['cuentapres'] . "', '" . $_POST['egreso'] . "', $valordescuento,'" . $_POST['vigenciaop'] . "', 'egreso', '" . $rowdes['fuente'] . "', '" . $rowdes['seccion'] . "', 'CSF', '1')";
                                         mysqli_query($linkbd, $sql);
                                     }
                                 }

@@ -280,7 +280,7 @@
 					$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
 					while ($rowRetencion = mysqli_fetch_row($resRetencion))
 					{
-						$sqlr="SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion AND tesoretenciones_det.codigo='".$rowRetencion[0]."'";
+						$sqlr="SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='".$rowRetencion[8]."'";
 						$resdes = mysqli_query($linkbd, $sqlr);
 						$valordes = 0;
 						while($rowdes = mysqli_fetch_assoc($resdes))
@@ -295,10 +295,10 @@
 							}
 							if($rowdes['cuentapres']!="")
 							{
-								$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
+								/* $sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
 								$respFuente = mysqli_query($linkbd, $sqlrFuente);
-								$rowFuente = mysqli_fetch_row($respFuente);
-								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '" . $rowdes['seccion'] . "', 'CSF', '1')";
+								$rowFuente = mysqli_fetch_row($respFuente); */
+								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowdes['fuente']."', '" . $rowdes['seccion'] . "', 'CSF', '1')";
 								mysqli_query($linkbd, $sql); 	
 							}
 						}
