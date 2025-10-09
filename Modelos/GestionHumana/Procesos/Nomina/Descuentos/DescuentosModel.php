@@ -113,7 +113,7 @@
                 T1.id_egreso,
                 T1.ntercero_det,
                 T1.cuentap,
-                nom.mes,
+                T1.mes,
                 nom.vigencia,
                 nom.id_nom,
                 DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
@@ -130,7 +130,7 @@
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    if(!empty($requestPago)){
+                    if(!empty($requestPago) && $requestPago['mes']== $cuota['mes']){
                         $cuota['id_descuento'] = "";
                         $cuota['id_nomina'] = $requestPago['id_nom'];
                         $cuota['id_egreso'] = $requestPago['id_egreso'];
