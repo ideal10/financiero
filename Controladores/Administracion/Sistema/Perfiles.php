@@ -168,5 +168,22 @@
             }
             die();
         }
+        public function getPermisos(){
+            if($_SESSION['permitsModule']['r']){
+                if($_POST){
+                    $intId = intval($_POST['id']);
+                    $request = $this->model->selectPermisos($intId);
+                    $arrResponse = [
+                        "data"=>$request,
+                        "r"=>!empty(array_filter($request,function($e){return $e['r'];})),
+                        "w"=>!empty(array_filter($request,function($e){return $e['w'];})),
+                        "u"=>!empty(array_filter($request,function($e){return $e['u'];})),
+                        "d"=>!empty(array_filter($request,function($e){return $e['d'];})),
+                    ];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
     }
 ?>

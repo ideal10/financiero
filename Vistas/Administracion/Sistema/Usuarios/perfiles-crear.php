@@ -16,6 +16,6 @@
 </div>
 <div class="form-control">
     <label class="form-label">Descripción:</label>
-    <textarea name="" id="" rows="5" v-model="strDescripcion"></textarea>
+    <input type="text" v-model="strDescripcion"></input>
 </div>
 <?php footerAdmin($data); ?>
