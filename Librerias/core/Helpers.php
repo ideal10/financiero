@@ -204,6 +204,20 @@
         $con->insert($sql,$arrData);
     }
 
+    function getIdFuncionAuditoria(string $tabla, string $nombreFuncion) {
+        $con = new Mysql();
+        $sqlFuncion = "
+            SELECT
+                id
+            FROM
+                $tabla
+            WHERE
+                nombre = '$nombreFuncion'
+        ";
+        $idFuncion = $con->select($sqlFuncion)['id'];
+        return $idFuncion;
+    }
+
     function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
         $con = new Mysql();
         $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";
@@ -215,6 +229,11 @@
             $request = $request['id'];
         }
         return $request;
+    }
+
+    function error($msg, $errores = []) {
+        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores], JSON_UNESCAPED_UNICODE);
+        die();
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){

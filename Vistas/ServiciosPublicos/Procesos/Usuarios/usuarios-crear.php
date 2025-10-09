@@ -26,7 +26,7 @@
 
             <div class="form-control">
                 <label class="form-label m-0" for="">Código catastral <span class="text-danger fw-bolder">*</span></label>
-                <input type="number" v-model="txtCodigoCatastral" :disabled="selectTipoPredial == 3">
+                <input type="text" v-model="txtCodigoCatastral" :disabled="selectTipoPredial == 3">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.codigo_catastral" :key="index">{{data}}</li></ul>
             </div>
 
@@ -44,7 +44,7 @@
                     <option value="sin instalar">Sin instalar</option>
                     <option value="suspendido">Suspendido</option>
                 </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.hogar_comunitario" :key="index">{{data}}</li></ul>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado_servicio" :key="index">{{data}}</li></ul>
             </div>
         </div>
 
@@ -138,6 +138,7 @@
                                     <option value="">Seleccione</option>
                                     <option v-for="item in arrClases" :value="item.id">{{ item.nombre }}</option>
                                 </select>
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.clase_uso" :key="index">{{data}}</li></ul>
                             </div>
                         </td>
                         <td>
@@ -169,6 +170,7 @@
                                     <option value="2">Medidor dañado</option>
                                     <option value="3">Sin medidor</option>
                                 </select>
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado_medidor" :key="index">{{data}}</li></ul>
                             </div>
                         </td>
                     </tr>
