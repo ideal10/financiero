@@ -7,11 +7,16 @@
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
         </div>
     </div>
-    <div class="w-50">
+    <div class="w-50 d-flex">
         <div class="form-control">
             <label class="form-label">Ruta <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" v-model="strRuta">
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.ruta" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control w-25">
+            <label class="form-label">Comando:</label>
+            <input type="text" v-model="strComando">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.comando" :key="index">{{data}}</li></ul>
         </div>
     </div>
 </div>

@@ -13,18 +13,24 @@
             <label class="form-label">Estado:</label>
             <span :class="[intEstado == 1 ? 'badge-success' : 'badge-danger']"class="badge">{{ intEstado == 1 ? 'Activo' : 'Inactivo'}}</span>
         </div>
-    </div>
-    <div class="d-flex w-50">
         <div class="form-control">
             <label class="form-label">Nombre <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" v-model="strNombre">
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
         </div>
+    </div>
+    <div class="d-flex w-50">
         <div class="form-control">
             <label class="form-label">Ruta <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" v-model="strRuta">
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.ruta" :key="index">{{data}}</li></ul>
         </div>
+        <div class="form-control w-25">
+            <label class="form-label">Comando:</label>
+            <input type="text" v-model="strComando">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.comando" :key="index">{{data}}</li></ul>
+        </div>
+    </div>
     </div>
 </div>
 <div class="d-flex">

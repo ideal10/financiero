@@ -32,6 +32,7 @@
                 <th>ID</th>
                 <th>Opción</th>
                 <th>Ruta</th>
+                <th>Comando</th>
                 <th>Sección</th>
                 <th>Menú</th>
                 <th>Módulo</th>
@@ -45,6 +46,7 @@
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.nombre}}</td>
                 <td>{{data.ruta}}</td>
+                <td>{{data.comando}}</td>
                 <td>{{data.seccion}}</td>
                 <td>{{data.menu}}</td>
                 <td>{{data.modulo}}</td>

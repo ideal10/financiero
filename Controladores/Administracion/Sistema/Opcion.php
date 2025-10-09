@@ -82,10 +82,12 @@
                         "modulo"=>"required",
                         "ruta"=>"required",
                         "estado"=>"required",
+                        "comando"=>"max:5"
                     ])->getErrors();
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                         $strRuta = strClean(strtolower($_POST['ruta']));
+                        $strComando = strClean(strtoupper($_POST['comando']));
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $intOrden = intval($_POST['orden']);
                         $intEstado = intval($_POST['estado']);
@@ -95,10 +97,10 @@
                         $opcion = "";
                         if($intConsecutivo==0){
                             $opcion = 1;
-                            $request = $this->model->insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta);
+                            $request = $this->model->insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta,$strComando);
                         }else{
                             $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta);
+                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta,$strComando);
                         }
                         if($request > 0){
                             if($opcion == 1){

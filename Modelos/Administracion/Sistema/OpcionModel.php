@@ -2,6 +2,7 @@
     class OpcionModel extends Mysql{
         private $strNombre;
         private $strRuta;
+        private $strComando;
         private $intOrden;
         private $intEstado;
         private $intModulo;
@@ -25,7 +26,8 @@
             op.ruta_opcion as ruta,
             op.orden,
             op.estado,
-            op.id_opcion as id
+            op.id_opcion as id,
+            op.comando
             FROM opciones op
             INNER JOIN modulos cab ON cab.id_modulo = op.modulo
             LEFT JOIN niveles menu ON menu.id_modulo = cab.id_modulo AND menu.id_nivel = op.niv_opcion
@@ -81,7 +83,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta){
+        public function insertDatos($strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta,$strComando){
             $this->strNombre = $strNombre;
             $this->intOrden = $intOrden;
             $this->intEstado = $intEstado;
@@ -89,8 +91,9 @@
             $this->intMenu = $intMenu;
             $this->intSeccion = $intSeccion;
             $this->strRuta = $strRuta;
+            $this->strComando = $strComando;
             
-            $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,niv_opcion,orden_sub_menu,ruta_opcion) VALUES(?,?,?,?,?,?,?)";
+            $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,niv_opcion,orden_sub_menu,ruta_opcion,comando) VALUES(?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                     $this->strNombre,
                     $this->intOrden, 
@@ -98,12 +101,13 @@
                     $this->intModulo,
                     $this->intMenu,
                     $this->intSeccion,
-                    $this->strRuta
+                    $this->strRuta,
+                    $this->strComando
                 ]
             );
             return $request;
         }
-        public function updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta){
+        public function updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu,$intSeccion,$strRuta,$strComando){
             $this->strNombre = $strNombre;
             $this->intOrden = $intOrden;
             $this->intEstado = $intEstado;
@@ -112,8 +116,9 @@
             $this->intSeccion = $intSeccion;
             $this->strRuta = $strRuta;
             $this->intConsecutivo = $intConsecutivo;
+            $this->strComando = $strComando;
 
-            $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta=? 
+            $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta_opcion=?,comando=?
             WHERE id_opcion = $this->intConsecutivo";
             $arrData = [
                 $this->strNombre,
@@ -122,7 +127,8 @@
                 $this->intModulo,
                 $this->intMenu,
                 $this->intSeccion,
-                $this->strRuta
+                $this->strRuta,
+                $this->strComando
             ];
             $request = $this->update($sql,$arrData);
             return $request;

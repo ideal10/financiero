@@ -28,6 +28,7 @@ const app = {
 			//Variables
             strNombre:"",
             strRuta:"",
+            strComando:"",
             intConsecutivo:"",
             intOrden:1,
             intEstado:1,
@@ -74,6 +75,7 @@ const app = {
                     formData.append("menu",vueObj.intMenu);
                     formData.append("seccion",vueObj.intSeccion);
                     formData.append("ruta",vueObj.strRuta);
+                    formData.append("comando",vueObj.strComando);
                     formData.append("consecutivo",vueObj.intConsecutivo);
                     vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Opcion/guardar",{method:"POST",body:formData});
@@ -140,6 +142,7 @@ const app = {
                 this.intConsecutivo = objData.data.id_opcion;
                 this.strNombre = objData.data.nom_opcion;
                 this.strRuta = objData.data.ruta_opcion;
+                this.strComando = objData.data.comando;
                 this.intModulo = objData.data.modulo;
                 this.intOrden = objData.data.orden;
                 this.intMenu = objData.data.niv_opcion;
