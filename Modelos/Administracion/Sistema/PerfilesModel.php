@@ -94,117 +94,141 @@
             $request = $this->delete($sql);
             return $request;
         }
-        public function insertPermisos($intId,$arrData){
-            $this->intId = $intId;
-            $this->delete("DELETE FROM module_permissions WHERE role_id = $this->intId;SET @autoid :=0; 
-			UPDATE module_permissions SET id = @autoid := (@autoid+1);
-			ALTER TABLE module_permissions Auto_Increment = 1");
+        public function insertPermisos($intConsecutivo,$arrData){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->delete("DELETE FROM modulo_permissions WHERE role_id = $this->intConsecutivo;SET @autoid :=0; 
+			UPDATE modulo_permissions SET id = @autoid := (@autoid+1);
+			ALTER TABLE modulo_permissions Auto_Increment = 1");
 
-            $this->delete("DELETE FROM module_sections_permissions WHERE role_id = $this->intId;SET @autoid :=0; 
-			UPDATE module_sections_permissions SET id = @autoid := (@autoid+1);
-			ALTER TABLE module_sections_permissions Auto_Increment = 1");
+            $this->delete("DELETE FROM modulo_sections_permissions WHERE role_id = $this->intConsecutivo;SET @autoid :=0; 
+			UPDATE modulo_sections_permissions SET id = @autoid := (@autoid+1);
+			ALTER TABLE modulo_sections_permissions Auto_Increment = 1");
 
-            $this->delete("DELETE FROM module_options_permissions WHERE role_id = $this->intId;SET @autoid :=0; 
-			UPDATE module_options_permissions SET id = @autoid := (@autoid+1);
-			ALTER TABLE module_options_permissions Auto_Increment = 1");
+            $this->delete("DELETE FROM modulo_options_permissions WHERE role_id = $this->intConsecutivo;SET @autoid :=0; 
+			UPDATE modulo_options_permissions SET id = @autoid := (@autoid+1);
+			ALTER TABLE modulo_options_permissions Auto_Increment = 1");
             foreach ($arrData as $modulo) {
-                $sql = "INSERT INTO module_permissions(role_id,module_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->intId,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d']]);
+                $sql = "INSERT INTO modulo_permissions(role_id,modulo_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->intConsecutivo,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d']]);
                 if($request == 0){  $request = ""; break;}
                 foreach ($modulo['options'] as $option) {
-                    $sql = "INSERT INTO module_options_permissions(role_id,option_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[$this->intId,$option['id'],$option['r'],$option['w'],$option['u'],$option['d']]);
+                    $sql = "INSERT INTO modulo_options_permissions(role_id,option_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
+                    $request = $this->insert($sql,[$this->intConsecutivo,$option['id'],$option['r'],$option['w'],$option['u'],$option['d']]);
                     if($request == 0){  $request = ""; break;}
                 }
                 foreach ($modulo['sections'] as $section) {
-                    $sql = "INSERT INTO module_sections_permissions(role_id,section_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[$this->intId,$section['id'],$section['r'],$section['w'],$section['u'],$section['d']]);
+                    $sql = "INSERT INTO modulo_sections_permissions(role_id,section_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
+                    $request = $this->insert($sql,[$this->intConsecutivo,$section['id'],$section['r'],$section['w'],$section['u'],$section['d']]);
                     if($request == 0){  $request = ""; break;}
 
                     foreach ($section['options'] as $option) {
-                        $sql = "INSERT INTO module_options_permissions(role_id,option_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                        $request = $this->insert($sql,[$this->intId,$option['id'],$option['r'],$option['w'],$option['u'],$option['d']]);
+                        $sql = "INSERT INTO modulo_options_permissions(role_id,option_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
+                        $request = $this->insert($sql,[$this->intConsecutivo,$option['id'],$option['r'],$option['w'],$option['u'],$option['d']]);
                         if($request == 0){  $request = ""; break;}
                     }
                 }
             }
             return $request;
         }
-        public function selectPermisos($intId){
-            $this->intId = $intId;
-            $sql = "SELECT idmodule as id,name FROM module";
-            $arrModules = $this->select_all($sql);
-            foreach ($arrModules as &$module) {
-                $sql = "SELECT r,w,u,d FROM module_permissions WHERE module_id = $module[id] AND role_id = $this->intId";
+        public function selectPermisos($intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT id_modulo as id,nombre FROM modulos ORDER BY orden";
+            $arrModulos = $this->select_all($sql);
+            foreach ($arrModulos as &$modulo) {
+                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $this->intConsecutivo";
                 $request = $this->select($sql);
                 if(!empty($request)){
-                    $module["r"] = boolval($request["r"]);
-                    $module["w"] = boolval($request["w"]);
-                    $module["u"] = boolval($request["u"]);
-                    $module["d"] = boolval($request["d"]);
+                    $modulo["r"] = boolval($request["r"]);
+                    $modulo["w"] = boolval($request["w"]);
+                    $modulo["u"] = boolval($request["u"]);
+                    $modulo["d"] = boolval($request["d"]);
                 }else{
-                    $module["r"] = false;
-                    $module["w"] = false;
-                    $module["u"] = false;
-                    $module["d"] = false;
+                    $modulo["r"] = false;
+                    $modulo["w"] = false;
+                    $modulo["u"] = false;
+                    $modulo["d"] = false;
                 }
                 
-                $sql = "SELECT * FROM module_sections WHERE module_id = $module[id]";
-                $arrSections = $this->select_all($sql);
-                foreach ($arrSections as &$section) {
-                    $sql = "SELECT r,w,u,d FROM module_sections_permissions WHERE section_id = $section[id] AND role_id = $this->intId";
+                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND estado = 1 ORDER BY orden";
+                $arrNiveles = $this->select_all($sql);
+                foreach ($arrNiveles as &$nivel) {
+                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $this->intConsecutivo";
                     $request = $this->select($sql);
                     if(!empty($request)){
-                        $section["r"] = boolval($request["r"]);
-                        $section["w"] = boolval($request["w"]);
-                        $section["u"] = boolval($request["u"]);
-                        $section["d"] = boolval($request["d"]);
+                        $nivel["r"] = boolval($request["r"]);
+                        $nivel["w"] = boolval($request["w"]);
+                        $nivel["u"] = boolval($request["u"]);
+                        $nivel["d"] = boolval($request["d"]);
                     }else{
-                        $section["r"] = false;
-                        $section["w"] = false;
-                        $section["u"] = false;
-                        $section["d"] = false;
+                        $nivel["r"] = false;
+                        $nivel["w"] = false;
+                        $nivel["u"] = false;
+                        $nivel["d"] = false;
                     }
-                    $sql = "SELECT * FROM module_options WHERE section_id = $section[id]";
-                    $arrOptionsSection = $this->select_all($sql);
-                    foreach ($arrOptionsSection as &$optionSection) {
-                        $sql = "SELECT r,w,u,d FROM module_options_permissions WHERE option_id = $optionSection[id] AND role_id = $this->intId";
+                    $sql = "SELECT * FROM modulos_secciones WHERE menu_id = $nivel[id] AND modulo_id = $modulo[id]  AND estado = 1 ORDER BY orden";
+                    $arrSecciones = $this->select_all($sql);
+                    foreach ($arrSecciones as &$seccion) {
+                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $this->intConsecutivo";
                         $request = $this->select($sql);
                         if(!empty($request)){
-                            $optionSection["r"] = boolval($request["r"]);
-                            $optionSection["w"] = boolval($request["w"]);
-                            $optionSection["u"] = boolval($request["u"]);
-                            $optionSection["d"] = boolval($request["d"]);
+                            $seccion["r"] = boolval($request["r"]);
+                            $seccion["w"] = boolval($request["w"]);
+                            $seccion["u"] = boolval($request["u"]);
+                            $seccion["d"] = boolval($request["d"]);
                         }else{
-                            $optionSection["r"] = false;
-                            $optionSection["w"] = false;
-                            $optionSection["u"] = false;
-                            $optionSection["d"] = false;
+                            $seccion["r"] = false;
+                            $seccion["w"] = false;
+                            $seccion["u"] = false;
+                            $seccion["d"] = false;
+                        }
+                        $sql = "SELECT *,nom_opcion as nombre, id_opcion as id 
+                        FROM opciones 
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 ORDER BY orden";
+                        $arrOpciones = $this->select_all($sql);
+                        foreach ($arrOpciones as &$opcion) {
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $this->intConsecutivo";
+                            $request = $this->select($sql);
+                            if(!empty($request)){
+                                $opcion["r"] = boolval($request["r"]);
+                                $opcion["w"] = boolval($request["w"]);
+                                $opcion["u"] = boolval($request["u"]);
+                                $opcion["d"] = boolval($request["d"]);
+                            }else{
+                                $opcion["r"] = false;
+                                $opcion["w"] = false;
+                                $opcion["u"] = false;
+                                $opcion["d"] = false;
+                            }
+                        }
+                        unset($opcion);
+                        $seccion['opciones'] = $arrOpciones;
+                    }
+                    $sql = "SELECT *,nom_opcion as nombre, id_opcion as id 
+                    FROM opciones 
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 ORDER BY orden";
+                    $arrOpciones = $this->select_all($sql);
+                    foreach ($arrOpciones as &$opcion) {
+                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $this->intConsecutivo";
+                        $request = $this->select($sql);
+                        if(!empty($request)){
+                            $opcion["r"] = boolval($request["r"]);
+                            $opcion["w"] = boolval($request["w"]);
+                            $opcion["u"] = boolval($request["u"]);
+                            $opcion["d"] = boolval($request["d"]);
+                        }else{
+                            $opcion["r"] = false;
+                            $opcion["w"] = false;
+                            $opcion["u"] = false;
+                            $opcion["d"] = false;
                         }
                     }
-                    $section['options'] = $arrOptionsSection;
+                    unset($opcion);
+                    $nivel['secciones'] = $arrSecciones;
+                    $nivel['opciones'] = $arrOpciones;
                 }
-                $sql = "SELECT * FROM module_options WHERE module_id = $module[id] AND section_id = 0";
-                $arrOptions = $this->select_all($sql);
-                foreach ($arrOptions as &$option) {
-                    $sql = "SELECT r,w,u,d FROM module_options_permissions WHERE option_id = $option[id] AND role_id = $this->intId";
-                    $request = $this->select($sql);
-                    if(!empty($request)){
-                        $option["r"] = boolval($request["r"]);
-                        $option["w"] = boolval($request["w"]);
-                        $option["u"] = boolval($request["u"]);
-                        $option["d"] = boolval($request["d"]);
-                    }else{
-                        $option["r"] = false;
-                        $option["w"] = false;
-                        $option["u"] = false;
-                        $option["d"] = false;
-                    }
-                }
-                $module['options'] = $arrOptions;
-                $module['sections'] = $arrSections;
+                $modulo['niveles'] = $arrNiveles;
             }
-            return $arrModules;
+            return $arrModulos;
         }
     }
 ?>

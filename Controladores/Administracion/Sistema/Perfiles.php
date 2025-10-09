@@ -169,10 +169,10 @@
             die();
         }
         public function getPermisos(){
-            if($_SESSION['permitsModule']['r']){
+            if(isset($_SESSION['login'])){
                 if($_POST){
-                    $intId = intval($_POST['id']);
-                    $request = $this->model->selectPermisos($intId);
+                    $intConsecutivo = intval($_POST['codigo']);
+                    $request = $this->model->selectPermisos($intConsecutivo);
                     $arrResponse = [
                         "data"=>$request,
                         "r"=>!empty(array_filter($request,function($e){return $e['r'];})),

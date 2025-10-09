@@ -33,6 +33,7 @@ const app = {
             intEstado:1,
             errores:[],
             arrConsecutivos:[],
+            arrPermisos:[],
 
 		};
 	},
@@ -42,6 +43,8 @@ const app = {
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
+        }else{
+            this.getData();
         }
 	},
 	methods: {
@@ -79,6 +82,13 @@ const app = {
                     }
                 }
             });
+        },
+        getData:async function(){
+            const formData = new FormData();
+            formData.append("codigo",this.intConsecutivo);
+            const response = await fetch(base_url+"/administracion/sistema/perfiles/getPermisos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrPermisos = objData;
         },
 		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
