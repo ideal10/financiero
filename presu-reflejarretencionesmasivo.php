@@ -276,7 +276,7 @@
 				{
 					$elimina = "DELETE FROM pptoretencionpago WHERE idrecibo='".$_POST['recaudocc'][$n]."'";
 					mysqli_query($linkbd, $elimina);
-					$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
+					$sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
 					$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
 					while ($rowRetencion = mysqli_fetch_row($resRetencion))
 					{
