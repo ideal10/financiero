@@ -78,32 +78,25 @@
                 if($_POST){
                     $errores = validator()->validate([
                         "nombre"=>"required",
-                        "orden"=>"required",
                         "estado"=>"required",
                     ])->getErrors();
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                         $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
                         $intConsecutivo = intval($_POST['consecutivo']);
-                        $intOrden = intval($_POST['orden']);
                         $intEstado = intval($_POST['estado']);
-                        $strImagen =  "";
-                        $arrImagen = [];
+                        $arrPermisos = json_decode($_POST['permisos'],true);
                         $opcion = "";
-
-                        if(isset($_FILES['imagen'])){
-                            $strImagen = "modulo_".bin2hex(random_bytes(6)).'.png';
-                            $arrImagen = $_FILES['imagen'];
-                        }
                         if($intConsecutivo==0){
                             $opcion = 1;
-                            $request = $this->model->insertDatos($strNombre,$strDescripcion,$intOrden,$intEstado,$strImagen);
+                            $request = $this->model->insertDatos($strNombre,$strDescripcion,$intEstado);
+                            $intConsecutivo = $request;
                         }else{
                             $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intOrden,$intEstado,$strImagen);
+                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
                         }
                         if($request > 0){
-                            if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
+                            $this->model->insertPermisos($intConsecutivo,$arrPermisos['data']);
                             if($opcion == 1){
                                 $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
                             }else{
@@ -139,7 +132,12 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("roles","id_rol"));
+                        $arrResponse = array(
+                            "status"=>true,
+                            "data"=>$request,
+                            "consecutivos"=>getConsecutivos("roles","id_rol"),
+                            "permisos"=>$this->getGeneralPermisos($intId)
+                        );
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("roles ","id_rol")-1);
                     }
@@ -172,18 +170,21 @@
             if(isset($_SESSION['login'])){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
-                    $request = $this->model->selectPermisos($intConsecutivo);
-                    $arrResponse = [
-                        "data"=>$request,
-                        "r"=>!empty(array_filter($request,function($e){return $e['r'];})),
-                        "w"=>!empty(array_filter($request,function($e){return $e['w'];})),
-                        "u"=>!empty(array_filter($request,function($e){return $e['u'];})),
-                        "d"=>!empty(array_filter($request,function($e){return $e['d'];})),
-                    ];
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
+        }
+        public function getGeneralPermisos($intConsecutivo){
+            $request = $this->model->selectPermisos($intConsecutivo);
+            $arrResponse = [
+                "data"=>$request,
+                "r"=>!empty(array_filter($request,function($e){return $e['r'];})),
+                "w"=>!empty(array_filter($request,function($e){return $e['w'];})),
+                "u"=>!empty(array_filter($request,function($e){return $e['u'];})),
+                "d"=>!empty(array_filter($request,function($e){return $e['d'];})),
+            ];
+            return $arrResponse;
         }
     }
 ?>

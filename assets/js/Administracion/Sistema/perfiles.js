@@ -67,6 +67,8 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("nombre",vueObj.strNombre);
+                    formData.append("descripcion",vueObj.strDescripcion);
+                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
                     formData.append("estado",vueObj.intEstado);
                     formData.append("consecutivo",vueObj.intConsecutivo);
                     const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:formData});
@@ -267,9 +269,8 @@ const app = {
                 this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
                 this.strDescripcion = objData.data.descripcion;
-                this.strImagenUrl=base_url+"/Assets/img/"+objData.data.img;
                 this.intEstado = objData.data.estado;
-                this.intOrden = objData.data.orden;
+                this.arrPermisos = objData.permisos;
             }else{
                 window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.consecutivo;
             }
