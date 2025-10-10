@@ -158,7 +158,6 @@
 									<option value='1' SELECTED>SI</option>";
 								}
 							?>
-							
 						</select>
 					</td>
 					<td style="padding-bottom:0px" colspan="4">
@@ -432,13 +431,25 @@
 									<td class='saludo3'>" . number_format($nuevosaldos[$x], 2) . "</td>";
 
 								if($vtipocomps[$x] == 4){
+									
+
+									$sqltn = "SELECT id_solicitud, id_aprob FROM humnomina_aprobado WHERE id_nom = $ncomps[$x] AND estado = 'S'";
+									$restn = mysqli_query($linkbd, $sqltn);
+									$rowtn = mysqli_fetch_row($restn);
+									if($rowtn[0] == 0){
+										$idvalida = $ncomps[$x];
+									}else{
+										$idvalida = $rowtn[1];
+									}
+
 									$vnominas = '';
 									$valorvk = 0;
+
 									$sqlvl = "SELECT DISTINCT det.id_egreso
 									FROM tesoegresosnomina_det det
 									INNER JOIN tesoegresosnomina cab
 									ON det.id_egreso = cab.id_egreso
-									WHERE det.id_orden = '$ncomps[$x]' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
+									WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
 									$resvl = mysqli_query($linkbd, $sqlvl);
 									while($rowvl = mysqli_fetch_row($resvl)){
 										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
