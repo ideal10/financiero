@@ -2,13 +2,13 @@
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../../../Librerias/core/Mysql.php';
 	require_once '../../../PHPExcel/Classes/PHPExcel.php';
-	require_once '../../../tcpdf/tcpdf_include.php';
 	require_once '../../../tcpdf/tcpdf.php';
+	
 	session_start();
-	/*ini_set('display_errors', '1');
+	/* ini_set('display_errors', '1');
 	ini_set('display_startup_errors', '1');
-	error_reporting(E_ALL);*/
-	class ConciliacionExportControler {
+	error_reporting(E_ALL);  */
+	class ConciliacionExportController {
 		public function exportExcel(){
 			if(!empty($_SESSION)){
 				$arrData = json_decode($_POST['data'],true);
@@ -16,7 +16,7 @@
 					$strType = $_POST['type'];
 					$arrData = json_decode($_POST['data'],true);
 					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "" && !$e['is_show'] ;});
+					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 					$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 					$arrFechaFinal = explode("-",$_POST['fecha_final']);
 					$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -455,8 +455,8 @@
 				$strType = $_POST['type'];
 				$arrData = json_decode($_POST['data'],true);
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "" && !$e['is_show'] ;});
-                $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
+				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
+				$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 				$arrFechaFinal = explode("-",$_POST['fecha_final']);
 				$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 				$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
@@ -867,9 +867,8 @@
 			$this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
-
 	if($_POST){
-		$obj = new ConciliacionExportControler();
+		$obj = new ConciliacionExportController();	
 		if($_POST['action'] == "excel"){
 			$obj->exportExcel();
 		}else if($_POST['action'] == "pdf"){
