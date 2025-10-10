@@ -1052,11 +1052,13 @@
             return $_SESSION['modulo']['id'] == $e['id'];
         }))[0];
         foreach ($arrModulo['niveles']['data'] as $nivel) {
-            $htmlNav.= '
-                div class="dropdown-container">
+            $htmlNav .= '
+                <div class="dropdown-container">
                     <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                        <span class="group-hover:text-white">'.$nivel['sistema'].'</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
+                        <span class="group-hover:text-white">' . htmlspecialchars($nivel['nombre']) . '</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                            <path d="M480-360 280-560h400L480-360Z"/>
+                        </svg>
                     </button>
                     <div class="dropdown-content d-none">
                         <ul></ul>
