@@ -618,7 +618,8 @@
 				if($_POST['bop'] == '1'){
 					if($_POST['orden']!=''){
 						//carga tipos procesos adicionales
-						$sqlr="SELECT rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '".$_POST['orden']."' AND estado = 'S'";
+						$liquidacion = $_POST['orden'];
+						$sqlr="SELECT rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '$liquidacion' AND estado = 'S' AND version = 0";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$row = mysqli_fetch_row($resp);
 						$_POST['bop'] = "";
