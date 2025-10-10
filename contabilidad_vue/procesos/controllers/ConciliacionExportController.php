@@ -16,7 +16,7 @@
 					$strType = $_POST['type'];
 					$arrData = json_decode($_POST['data'],true);
 					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "";});
+					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 					$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 					$arrFechaFinal = explode("-",$_POST['fecha_final']);
 					$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -455,7 +455,7 @@
 				$strType = $_POST['type'];
 				$arrData = json_decode($_POST['data'],true);
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != "";});
+				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 				$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
 				$arrFechaFinal = explode("-",$_POST['fecha_final']);
 				$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
