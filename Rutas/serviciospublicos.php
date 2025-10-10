@@ -32,6 +32,9 @@
     $router->setRoute("servicios-publicos/procesos/usuarios/buscar/", "ServiciosPublicos/Procesos/Usuarios/buscar");
     $router->setRoute("servicios-publicos/procesos/usuarios/ver/", "ServiciosPublicos/Procesos/Usuarios/ver");
 
+    /* orden de entrega ruta */
+    $router->setRoute("servicios-publicos/procesos/orden-entrega-ruta/crear/", "ServiciosPublicos/Procesos/OrdenEntregaRuta/crear");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */

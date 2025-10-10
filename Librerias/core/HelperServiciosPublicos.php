@@ -177,6 +177,21 @@ function selectAllRutas() {
     return $resultRutas;
 }
 
+/**
+ * Obtiene una lista paginada de registros de la tabla `terceros` según un término de búsqueda.
+ *
+ * Calcula el número total de páginas y retorna los resultados correspondientes
+ * a la página actual junto con la cantidad total de páginas disponibles.
+ *
+ * @param string $campoBusqueda Texto utilizado para filtrar los registros por cédula/NIT o nombre/razón social.
+ * @param int    $limitePagina  Cantidad de registros a mostrar por página.
+ * @param int    $paginaActual  Número de página actual (1 en adelante).
+ *
+ * @return array {
+ *     @type array $data  Lista de registros obtenidos según el filtro y la paginación.
+ *     @type int   $total Número total de páginas calculadas según la cantidad total de registros.
+ * }
+ */
 function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
     $con = new Mysql();
     $limit = $inicio = "";
