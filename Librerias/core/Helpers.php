@@ -1621,12 +1621,13 @@
     function getPermisos($intConsecutivo=0){
         if(isset($_SESSION['info'])){
             $con = new Mysql();
-            $sql = "SELECT id_modulo as id,nombre FROM modulos ORDER BY orden";
+            $sql = "SELECT id_modulo as id,nombre,img,descripcion FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
             foreach ($arrModulos as &$modulo) {
+                $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
+                $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
                 $request = $con->select($sql);
-                $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 if(!empty($request)){
                     $modulo["r"] = boolval($request["r"]);
                     $modulo["w"] = boolval($request["w"]);

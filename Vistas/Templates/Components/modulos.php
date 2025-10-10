@@ -7,12 +7,12 @@
     }
 ?>
 <div class="<?=$strClases?>">
-    <?php foreach ($_SESSION['modulos'] as $modulo) { 
-        if($validar == 1){
-            if($_SESSION['modulo']['id'] != $modulo['id']){
+    <?php foreach ($_SESSION['navegacion'] as $modulo) { 
+        if($validar == 1 && $modulo['r']){
+            
     ?>
-        <a href="<?=$modulo['ruta']?>" class="card position-relative">
-            <img src="<?=$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
+        <a href="<?=URL."/modulo/".$modulo['ruta']?>" class="card position-relative">
+            <img src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
             <div class="card-body text-center">
                 <div class="card-description">
                     <div>
@@ -25,9 +25,9 @@
                 </div>
             </div>
         </a>
-    <?php } }else{ ?>
-        <a href="<?=$modulo['ruta']?>" class="card position-relative">
-            <img src="<?=$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
+    <?php  }else{ ?>
+        <a href="<?=URL."/modulo/".$modulo['ruta']?>" class="card position-relative">
+            <img src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
             <div class="card-body text-center">
                 <div class="card-description">
                     <div>
