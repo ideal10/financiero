@@ -201,14 +201,14 @@
 						$crit3 = "AND fecha BETWEEN '$fechai' AND '$fechaf'";
 					}
 				}
-				$sqlr="SELECT * FROM tesoegresosnomina WHERE tesoegresosnomina.id_egreso>-1 $crit1 $crit2 $crit3 ORDER BY tesoegresosnomina.id_egreso DESC";
+				$sqlr="SELECT * FROM tesoegresosnomina WHERE version = 0 $crit1 $crit2 $crit3 ORDER BY id_egreso DESC";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$ntr1 = mysqli_num_rows($resp);
 				$_POST['numtop']=$ntr1;
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
 				if ($_POST['numres']!="-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-				$sqlr="SELECT * FROM tesoegresosnomina WHERE tesoegresosnomina.id_egreso>-1 $crit1 $crit2 $crit3 ORDER BY tesoegresosnomina.id_egreso DESC $cond2";
+				$sqlr="SELECT * FROM tesoegresosnomina WHERE version = 0 $crit1 $crit2 $crit3 ORDER BY id_egreso DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				
 				$con=1;
