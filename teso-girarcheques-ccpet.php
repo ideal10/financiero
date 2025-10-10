@@ -1403,7 +1403,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                         /* $sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '" . $rowdes['cuentapres'] . "' ORDER BY vigencia DESC LIMIT 1";
                                         $respFuente = mysqli_query($linkbd, $sqlrFuente);
                                         $rowFuente = mysqli_fetch_row($respFuente); */
-                                        $sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('" . $rowdes['cuentapres'] . "', '" . $_POST['egreso'] . "', $valordescuento,'" . $_POST['vigenciaop'] . "', 'egreso', '" . $rowdes['fuente'] . "', '" . $rowdes['seccion'] . "', 'CSF', '1')";
+                                        $sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto,productoservicio) values ('" . $rowdes['cuentapres'] . "', '" . $_POST['egreso'] . "', $valordescuento,'" . $_POST['vigenciaop'] . "', 'egreso', '" . $rowdes['fuente'] . "', '" . $rowdes['seccion'] . "', 'CSF', '1', '" . $rowdes['cuenta_clasificadora'] . "')";
                                         mysqli_query($linkbd, $sql);
                                     }
                                 }
