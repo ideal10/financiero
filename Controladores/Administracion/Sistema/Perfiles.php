@@ -3,7 +3,6 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            dep($_SESSION);exit;
             if(!isset($_SESSION['login'])){
 				header('Location: '.URL);
 				die();
