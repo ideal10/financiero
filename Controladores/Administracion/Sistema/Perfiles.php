@@ -3,6 +3,7 @@
         public function __construct(){
             session_start();
             parent::__construct();
+            dep($_SESSION);exit;
             if(!isset($_SESSION['login'])){
 				header('Location: '.URL);
 				die();
@@ -170,13 +171,13 @@
             if(isset($_SESSION['login'])){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
-                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
+                    echo json_encode(getPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
         public function getGeneralPermisos($intConsecutivo){
-            $request = $this->model->selectPermisos($intConsecutivo);
+            $request = getPermisos($intConsecutivo);
             $arrResponse = [
                 "data"=>$request,
                 "r"=>!empty(array_filter($request,function($e){return $e['r'];})),

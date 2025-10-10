@@ -39,6 +39,7 @@
                     $controller = new $controller(); //Creo la instancia del controlador
                     $controller->load($controllerFile);
                     if(method_exists($controller, $method)){//Valido si existe el método
+                        getPermisos();
                         $controller->{$method}($params);//Utilizo el método
                     }else{
                         if(file_exists($method.".php")){

@@ -74,6 +74,7 @@
             $this->selectModulos();
             $this->selectCaracteres();
 			setLog($_SESSION['nickusu'],'PRI','V',"USUARIO INICIA SESION EN EL SISTEMA",getRealIP());
+            getPermisos();
         }
         private function selectCaracteres(){
             $sql="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
