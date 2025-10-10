@@ -34,6 +34,10 @@ const app = {
             errores:[],
             arrConsecutivos:[],
             arrPermisos:[],
+            isCheckR:false,
+            isCheckW:false,
+            isCheckU:false,
+            isCheckD:false,
 
 		};
 	},
@@ -115,15 +119,141 @@ const app = {
                 this.arrBotones.push(i);
             }
         },
-		uploadImagen:function(e){
-            this.strImagen = e.target.files[0];
-            let type = this.strImagen.type;
-            if(type != "image/png" && type != "image/jpg" && type != "image/jpeg" && type != "image/gif"){
-                Swal.fire("Error","Solo se permite imágenes.","error");
-            }else{
-                let objectUrl = window.URL || window.webkitURL;
-                let route = objectUrl.createObjectURL(this.strImagen);
-                this.strImagenUrl = route;
+		setPermisos:function(type="modulo",data=[]){
+            if(type=="todo"){
+                this.forEach
+                for (let i = 0; i < this.arrPermisos.data.length; i++) {
+                    const modulo = this.arrPermisos.data[i];
+                    modulo.r = this.arrPermisos.r;
+                    modulo.w = this.arrPermisos.w;
+                    modulo.u = this.arrPermisos.u;
+                    modulo.d = this.arrPermisos.d;
+
+                    modulo.niveles.r = modulo.r;
+                    modulo.niveles.w = modulo.w;
+                    modulo.niveles.u = modulo.u;
+                    modulo.niveles.d = modulo.d;
+                    modulo.niveles.data.forEach(nivel=>{
+                        nivel.r = modulo.r;
+                        nivel.w = modulo.w;
+                        nivel.u = modulo.u;
+                        nivel.d = modulo.d;
+
+                        nivel.opciones.data.forEach(opcion=>{
+                            opcion.r = modulo.r;
+                            opcion.w = modulo.w;
+                            opcion.u = modulo.u;
+                            opcion.d = modulo.d;
+                        });
+
+                        nivel.secciones.data.forEach(seccion=>{
+                            seccion.r = modulo.r;
+                            seccion.w = modulo.w;
+                            seccion.u = modulo.u;
+                            seccion.d = modulo.d;
+
+                            seccion.opciones.data.forEach(opcion=>{
+                                opcion.r = modulo.r;
+                                opcion.w = modulo.w;
+                                opcion.u = modulo.u;
+                                opcion.d = modulo.d;
+                            });
+                        });
+                    });
+                }
+            }else if(type=="modulo"){
+                data.niveles.r = data.r;
+                data.niveles.w = data.w;
+                data.niveles.u = data.u;
+                data.niveles.d = data.d;
+                data.niveles.data.forEach(nivel=>{
+                    nivel.r = data.r;
+                    nivel.w = data.w;
+                    nivel.u = data.u;
+                    nivel.d = data.d;
+
+                    nivel.opciones.data.forEach(opcion=>{
+                        opcion.r = data.r;
+                        opcion.w = data.w;
+                        opcion.u = data.u;
+                        opcion.d = data.d;
+                    });
+
+                    nivel.secciones.data.forEach(seccion=>{
+                        seccion.r = data.r;
+                        seccion.w = data.w;
+                        seccion.u = data.u;
+                        seccion.d = data.d;
+
+                        seccion.opciones.data.forEach(opcion=>{
+                            opcion.r = data.r;
+                            opcion.w = data.w;
+                            opcion.u = data.u;
+                            opcion.d = data.d;
+                        });
+                    });
+                });
+            }else if(type=="niveles"){
+                data.data.forEach(nivel=>{
+                    nivel.r = data.r;
+                    nivel.w = data.w;
+                    nivel.u = data.u;
+                    nivel.d = data.d;
+
+                    nivel.opciones.data.forEach(opcion=>{
+                        opcion.r = data.r;
+                        opcion.w = data.w;
+                        opcion.u = data.u;
+                        opcion.d = data.d;
+                    });
+
+                    nivel.secciones.data.forEach(seccion=>{
+                        seccion.r = data.r;
+                        seccion.w = data.w;
+                        seccion.u = data.u;
+                        seccion.d = data.d;
+
+                        seccion.opciones.data.forEach(opcion=>{
+                            opcion.r = data.r;
+                            opcion.w = data.w;
+                            opcion.u = data.u;
+                            opcion.d = data.d;
+                        });
+                    });
+                });
+            }else if(type=="nivel"){
+                data.opciones.r = data.r;
+                data.opciones.w = data.w;
+                data.opciones.u = data.u;
+                data.opciones.d = data.d;
+
+                data.opciones.data.forEach(opcion=>{
+                    opcion.r = data.r;
+                    opcion.w = data.w;
+                    opcion.u = data.u;
+                    opcion.d = data.d;
+                });
+
+                data.secciones.data.forEach(seccion=>{
+                    seccion.r = data.r;
+                    seccion.w = data.w;
+                    seccion.u = data.u;
+                    seccion.d = data.d;
+
+                    seccion.opciones.data.forEach(opcion=>{
+                        opcion.r = data.r;
+                        opcion.w = data.w;
+                        opcion.u = data.u;
+                        opcion.d = data.d;
+                    });
+                });
+            }else if(type=="seccion"){
+                data.opciones.data.forEach(opcion=>{
+                    opcion.r = data.r;
+                    opcion.w = data.w;
+                    opcion.u = data.u;
+                    opcion.d = data.d;
+                });
             }
         },
         getEdit:async function(){
@@ -180,7 +310,8 @@ const app = {
                     }
                 }
             });
-        }
+        },
+
 	}
 };
 Vue.createApp(app).mount("#myapp");
