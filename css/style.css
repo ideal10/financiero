@@ -415,6 +415,8 @@ table.table.table-base{
 }
 
 .dropdown-content ul li{
+}
+.dropdown-item{
     border: 1px solid var(--color-white);
     border-radius: 10px 10px 10px 10px;
     padding: 5px 5px;
@@ -423,6 +425,7 @@ table.table.table-base{
     cursor: pointer;
     break-inside: avoid;
     border-bottom: 1px solid var(--color-blue-light);
+    background-color: var(--color-white);
 }
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
@@ -547,49 +550,49 @@ table.table.table-base{
 }
 /***********************BORDERS**********************/
 .border-rounded{
-    border-radius: 50%;
+    border-radius: 50% !important;
 }
 .border-none{
-    border: none;
+    border: none !important;
 }
 .border-radius{
-    border-radius: 10px 10px 10px 10px;
+    border-radius: 10px 10px 10px 10px !important;
 }
 .border{
-    border: 1px solid var(--color-gray);
+    border: 1px solid var(--color-gray) !important;
 }
 .border-bottom{
-    border-bottom: 1px solid var(--color-gray);
+    border-bottom: 1px solid var(--color-gray) !important;
 }
 .border-top{
-    border-top: 1px solid var(--color-gray);
+    border-top: 1px solid var(--color-gray) !important;
 }
 .border-left{
-    border-left: 1px solid var(--color-gray);
+    border-left: 1px solid var(--color-gray) !important;
 }
 .border-right{
-    border-right: 1px solid var(--color-gray);
+    border-right: 1px solid var(--color-gray) !important;
 }
 .border-primary{
-    border: 1px solid var(--color-primary);
+    border: 1px solid var(--color-primary) !important;
 }
 .border-secondary{
-    border: 1px solid var(--color-secondary);
+    border: 1px solid var(--color-secondary) !important;
 }
 .border-success{
-    border: 1px solid var(--color-success);
+    border: 1px solid var(--color-success) !important;
 }
 .border-warning{
-    border: 1px solid var(--color-warning);
+    border: 1px solid var(--color-warning) !important;
 }
 .border-danger{
-    border: 1px solid var(--color-danger);
+    border: 1px solid var(--color-danger) !important;
 }
 .border-blue{
-    border: 1px solid var(--color-blue);
+    border: 1px solid var(--color-blue) !important;
 }
 .border-bottom-blue{
-    border-bottom: 1px solid var(--color-blue);
+    border-bottom: 1px solid var(--color-blue) !important;
 }
 /***********************LOGIN**********************/
 .login-body *{
@@ -1741,7 +1744,11 @@ table.table.table-base{
 .z-5{
     z-index: 5 !important;
 }
-
+.hover-primary:hover, .hover-primary:hover svg{
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    fill: var(--color-white);
+}
 
 /***********************MEDIA QUERIES**********************/
 @media only screen and (min-width : 768px) and (max-width: 1599px){

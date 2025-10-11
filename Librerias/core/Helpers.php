@@ -1018,68 +1018,56 @@
     function menuOpciones($modulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
         <div class="d-flex h-100"><button type="button" onClick="location.href=\''.URL.'/inicio\'" class="btn btn-dropdown">Inicio</button>';
-        
-        /* if($modulo !=""){
-            $arrModuloSel = $arrModulo[$modulo];
-            $arrInfoModulo = array_values(array_filter($_SESSION['modulos'],function($e) use($arrModuloSel){
-                return $arrModuloSel['modulo'] == $e['id'];
-            }))[0];
-            $_SESSION['modulo'] = $arrInfoModulo;
-            $_SESSION[$arrModuloSel['link']] = [];
-
-            $con = new Mysql();
-            $sql="SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
-            FROM rol_priv AS T1
-            INNER JOIN opciones AS T2
-            ON T2.id_opcion = T1.id_opcion
-            WHERE T1.id_rol=$_SESSION[nivel] AND T2.modulo=$arrModuloSel[modulo]
-            GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
-            ORDER BY T2.orden";
-            $request = $con->select_all($sql);
-            $total = count($request);
-            for($i=0; $i < $total; $i++){
-                $data = $request[$i];
-                $intNivel = $data['niv_opcion'];
-                $strNombre = $data['nom_opcion'];
-                $strRuta = $data['ruta_opcion'];
-                $strComando = $data['comando'];
-                $strUrl = URL."/".$strRuta;
-                $_SESSION[$arrModuloSel['link']][$intNivel].='<li> <a href="'.$strUrl.'" style="cursor:pointer;">'.$strNombre.' <span style="float:right">'.$strComando.'</span></a></li>';
-            }
-
-        } */
         $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
             return $_SESSION['modulo']['id'] == $e['id'];
         }))[0];
         foreach ($arrModulo['niveles']['data'] as $nivel) {
+            $htmlOpciones ="";
+            foreach ($nivel['opciones']['data'] as $opcion) {
+                $htmlOpciones.='
+                    <li class="dropdown-item" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                ';
+            }
+            foreach ($nivel['secciones']['data'] as $seccion) {
+                $htmlSeccionOpciones ="";
+                foreach ($seccion['opciones']['data'] as $opcion) {
+                    $htmlSeccionOpciones.='
+                        <li class="dropdown-item" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                    ';
+                }
+                $htmlOpciones .= '
+                    <div class="dropdown-container">
+                        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                            <span >' . htmlspecialchars($seccion['nombre']) . '</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                <path d="M480-360 280-560h400L480-360Z"/>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content d-none w-100">
+                            <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
+                        </div>
+                    </div>
+                ';
+            }
             $htmlNav .= '
-                <div class="dropdown-container">
+                <div class="dropdown-container d-flex">
                     <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                        <span class="group-hover:text-white">' . htmlspecialchars($nivel['nombre']) . '</span>
+                        <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                             <path d="M480-360 280-560h400L480-360Z"/>
                         </svg>
                     </button>
                     <div class="dropdown-content d-none">
-                        <ul></ul>
+                        <ul>'.$htmlOpciones.'</ul>
                     </div>
                 </div>
             ';
+            
         }
-        /* <div class="dropdown-container">
-                            <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                                <span class="group-hover:text-white">Recursos</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-                            </button>
-                            <div class="dropdown-content d-none">
-                                <ul>'.$_SESSION['linksetpl'][1].'</ul>
-                            </div>
-                        </div> */
-        
         $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
         </div>
         <div class="d-flex">
-            <div class="form-control m-0">
+            <div class="form-control m-0 p-0">
                 <div class="d-flex">
                     <input type="search" placeholder="Digite atajo" onkeypress="shortcut(event)" id="strShortcut" class="h-100">
                     <button type="button" class="btn btn-dropdown" onclick="shortcut(event)">
@@ -1674,7 +1662,7 @@
                             $seccion["u"] = false;
                             $seccion["d"] = false;
                         }
-                        $sql = "SELECT *,nom_opcion as nombre, id_opcion as id 
+                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 ORDER BY orden";
                         $arrOpciones = $con->select_all($sql);
@@ -1701,9 +1689,9 @@
                         $seccion['opciones']["u"]=!empty(array_filter($arrOpciones,function($e){return $e['u'];}));
                         $seccion['opciones']["d"]=!empty(array_filter($arrOpciones,function($e){return $e['d'];}));
                     }
-                    $sql = "SELECT *,nom_opcion as nombre, id_opcion as id 
+                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                     FROM opciones 
-                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 ORDER BY orden";
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 AND orden_sub_menu = 0 ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
