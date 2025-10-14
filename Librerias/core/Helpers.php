@@ -27,31 +27,19 @@
     error_reporting(E_ALL);*/
     $flagSession = !empty($_SESSION);
     if($flagSession){
-        if($_POST['shortcut']){
-            $request = validRoutePermits($_POST['shortcut'],$_SESSION['idusuario']);
-            if(!empty($request)){
-                $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
+        if($_POST['shortcut'] && !empty($_POST['shortcut'])){
+            $strComando = strtoupper(strClean($_POST['shortcut']));
+            $arrOpciones = $_SESSION['opciones'];
+            $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
+                return $strComando == $e['comando'];
+            }))[0];
+            if(!empty($arrOpcion) && $arrOpcion['r']){
+                $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$arrOpcion['url']);
             }else{
                 $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
-        if($_POST['action'] =="valid"){
-            $arrMainRoutes = getRouteModules();
-            $arrOptionsRoutes = getRouteOptions();
-            $currentUrl = explode("/",$_SERVER['HTTP_REFERER']);
-            $currentPage = $currentUrl[count($currentUrl)-1];
-            if(!in_array($currentPage,$arrMainRoutes) && in_array($currentPage,$arrOptionsRoutes)){
-                $request = validRoutePermits($currentPage,$_SESSION['idusuario'],true);
-                if(!empty($request)){
-                    $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
-                }else{
-                    $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
-                }
-            }
-        }
-    }else{
-        //echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
     function baseDatos(){
         $zxy = funcion_empalme();
@@ -1619,8 +1607,9 @@
         if(isset($_SESSION['info'])){
             $intConsecutivo = $intConsecutivo != 0 ? $intConsecutivo : $_SESSION['info']['id_rol'];
             $con = new Mysql();
-            $sql = "SELECT id_modulo as id,nombre,img,descripcion FROM modulos WHERE estado = 1 ORDER BY orden";
+            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
+            $arrSesionOpciones = [];
             $arrOpcionesPermisos = [];
             $arrUrlPermisos=[];
             foreach ($arrModulos as &$modulo) {
@@ -1699,6 +1688,7 @@
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                             $arrUrlPermisos[$opcion['url']] = $opcion;
+                            array_push($arrSesionOpciones,$opcion);
                         }
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
@@ -1731,6 +1721,7 @@
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
+                        array_push($arrSesionOpciones,$opcion);
                     }
                     unset($opcion);
 
@@ -1756,10 +1747,14 @@
                 $modulo['niveles']["w"]=!empty(array_filter($arrNiveles,function($e){return $e['w'];}));
                 $modulo['niveles']["u"]=!empty(array_filter($arrNiveles,function($e){return $e['u'];}));
                 $modulo['niveles']["d"]=!empty(array_filter($arrNiveles,function($e){return $e['d'];}));
+                $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
                 $modulo['url'] = URL."/modulo/".$modulo['ruta'];
+                $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
+                $arrUrlPermisos[$modulo['url_temp']] = $modulo;
             }
             $_SESSION['navegacion'] = $arrModulos;
+            $_SESSION['opciones'] = $arrSesionOpciones;
             $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
             $_SESSION['url_permisos'] = $arrUrlPermisos;
         }

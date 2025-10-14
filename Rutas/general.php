@@ -4,5 +4,18 @@
 
     //Modulos
     $router->setRoute("modulo/","Principal/modulo",true);
-    
+    $router->setRoute("cont-principal/","Principal/modulo",true);
+    $router->setRoute("contra-principal/","Principal/modulo",true);
+    $router->setRoute("hum-principal/","Principal/modulo",true);
+    $router->setRoute("plan-principal/","Principal/modulo",true);
+    $router->setRoute("ccp-principal/","Principal/modulo",true);
+    $router->setRoute("meci-principal/","Principal/modulo",true);
+    $router->setRoute("teso-principal/","Principal/modulo",true);
+    $router->setRoute("acti-principal/","Principal/modulo",true);
+    $router->setRoute("inve-principal/","Principal/modulo",true);
+    $router->setRoute("para-principal/","Principal/modulo",true);
+    $router->setRoute("adm-principal/","Principal/modulo",true);
+    $router->setRoute("info-principal/","Principal/modulo",true);
+    $router->setRoute("serv-principal/","Principal/modulo",true);
+    $router->setRoute("trans-principal/","Principal/modulo",true);
 ?>

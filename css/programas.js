@@ -1078,9 +1078,6 @@ async function shortcut(event){
         if(objData.login){
             if(objData.status){
                 let url=objData.route;
-                if(typeof base_url != "undefined"){
-                    url = base_url+"/"+objData.route;
-                }
                 window.location.href=url;
             }
         }else{
