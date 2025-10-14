@@ -150,13 +150,14 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("opciones","id_opcion"),
+                            "consecutivos"=>$this->model->selectConsecutivos(),
                             "modulos"=>$this->model->selectModulos(),
                             "menus"=>$this->model->selectMenus(),
                             "secciones"=>$this->model->selectSecciones(),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("opciones ","id_opcion")-1);
+                        $arrConsecutivos = $this->model->selectConsecutivos();
+                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

@@ -12,14 +12,14 @@
     $router->setRoute("administracion/sistema/menu/ver","Administracion/Sistema/Menu/ver");
 
     //Secciones de menú
-    $router->setRoute("administracion/sistema/secciones/buscar","Administracion/Sistema/Secciones/buscar");
-    $router->setRoute("administracion/sistema/secciones/crear","Administracion/Sistema/Secciones/crear");
-    $router->setRoute("administracion/sistema/secciones/ver","Administracion/Sistema/Secciones/ver");
+    $router->setRoute("administracion/sistema/seccion/buscar","Administracion/Sistema/Seccion/buscar");
+    $router->setRoute("administracion/sistema/seccion/crear","Administracion/Sistema/Seccion/crear");
+    $router->setRoute("administracion/sistema/seccion/ver","Administracion/Sistema/Seccion/ver");
 
     //Opciones de menú
-    $router->setRoute("administracion/sistema/opciones/buscar","Administracion/Sistema/Opciones/buscar");
-    $router->setRoute("administracion/sistema/opciones/crear","Administracion/Sistema/Opciones/crear");
-    $router->setRoute("administracion/sistema/opciones/ver","Administracion/Sistema/Opciones/ver");
+    $router->setRoute("administracion/sistema/opcion/buscar","Administracion/Sistema/Opcion/buscar");
+    $router->setRoute("administracion/sistema/opcion/crear","Administracion/Sistema/Opcion/crear");
+    $router->setRoute("administracion/sistema/opcion/ver","Administracion/Sistema/Opcion/ver");
 
 
     //Perfiles

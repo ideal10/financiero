@@ -145,12 +145,13 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("modulos_secciones","id"),
+                            "consecutivos"=>$this->model->selectConsecutivos(),
                             "modulos"=>$this->model->selectModulos(),
                             "menus"=>$this->model->selectMenus()
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("modulos_secciones ","id")-1);
+                        $arrConsecutivos = $this->model->selectConsecutivos();
+                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

@@ -71,8 +71,10 @@ const app = {
                     formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
                     formData.append("estado",vueObj.intEstado);
                     formData.append("consecutivo",vueObj.intConsecutivo);
+                    vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
@@ -262,8 +264,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.intConsecutivo = objData.data.id;
@@ -303,8 +307,10 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("codigo",id);
+                    vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         vueObj.getSearch(vueObj.intPagina,"buscar");

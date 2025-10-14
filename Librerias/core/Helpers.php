@@ -1645,7 +1645,9 @@
                         $nivel["u"] = false;
                         $nivel["d"] = false;
                     }
-                    $sql = "SELECT * FROM modulos_secciones WHERE menu_id = $nivel[id] AND modulo_id = $modulo[id]  AND estado = 1 ORDER BY orden";
+                    $sql = "SELECT id_opcion as id, nom_opcion as nombre 
+                    FROM opciones 
+                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
                     $arrSecciones = $con->select_all($sql);
                     foreach ($arrSecciones as &$seccion) {
                         $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
@@ -1664,7 +1666,7 @@
                         }
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
-                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 ORDER BY orden";
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 ORDER BY orden";
                         $arrOpciones = $con->select_all($sql);
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
@@ -1691,7 +1693,9 @@
                     }
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                     FROM opciones 
-                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 AND orden_sub_menu = 0 ORDER BY orden";
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
+                    AND orden_sub_menu = 0 AND tipo = 1 
+                    ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";

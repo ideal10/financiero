@@ -124,8 +124,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Administracion/Sistema/Seccion/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrModulos = objData.modulos;
@@ -168,8 +170,10 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("codigo",id);
+                    vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Seccion/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueObj.isLoading = true;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         vueObj.getSearch(vueObj.intPagina,"buscar");

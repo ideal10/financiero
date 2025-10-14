@@ -67,8 +67,10 @@ const app = {
                     formData.append("descripcion",vueObj.strDescripcion);
                     formData.append("consecutivo",vueObj.intConsecutivo);
                     formData.append("imagen",vueObj.strImagen);
+                    vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Modulos/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
@@ -125,8 +127,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Administracion/Sistema/Modulos/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.intConsecutivo = objData.data.id;
@@ -167,8 +171,10 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("codigo",id);
+                    vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Administracion/Sistema/Modulos/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
+                    vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         vueObj.getSearch(vueObj.intPagina,"buscar");

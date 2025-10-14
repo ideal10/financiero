@@ -16,20 +16,20 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $sql = "SELECT cab.nombre as modulo,menu.nombre as menu,seccion.* 
-            FROM modulos_secciones seccion
-            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo_id
-            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_id AND menu.id_modulo = seccion.modulo_id
-            WHERE seccion.id LIKE '$intCodigo%' 
-            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')
-            ORDER BY seccion.id DESC $limit";
+            $sql = "SELECT cab.nombre as modulo,menu.nombre as menu,seccion.nom_opcion as nombre,seccion.id_opcion as id, seccion.orden, seccion.estado
+            FROM opciones seccion
+            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo
+            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_principal AND menu.id_modulo = seccion.modulo
+            WHERE seccion.id_opcion LIKE '$intCodigo%' 
+            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nom_opcion LIKE '$strBuscar%') AND seccion.tipo = 2
+            ORDER BY seccion.id_opcion DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
-            FROM modulos_secciones seccion
-            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo_id
-            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_id AND menu.id_modulo = seccion.modulo_id
-            WHERE seccion.id LIKE '$intCodigo%' 
-            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nombre LIKE '$strBuscar%')";
+            FROM opciones seccion
+            INNER JOIN modulos cab ON cab.id_modulo = seccion.modulo
+            INNER JOIN niveles menu ON menu.id_nivel = seccion.menu_principal AND menu.id_modulo = seccion.modulo
+            WHERE seccion.id_opcion LIKE '$intCodigo%' 
+            AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' OR seccion.nom_opcion LIKE '$strBuscar%') AND seccion.tipo = 2";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -47,9 +47,10 @@
         }
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM modulos_secciones WHERE id = $this->intConsecutivo";
+            $sql = "SELECT id_opcion as id,nom_opcion as nombre,modulo as modulo_id,orden, menu_principal as menu_id,estado 
+            FROM opciones 
+            WHERE id_opcion = $this->intConsecutivo";
             $request = $this->select($sql);
-            if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
             return $request;
         }
         public function selectModulos(){
@@ -70,8 +71,8 @@
             $this->intModulo = $intModulo;
             $this->intMenu = $intMenu;
             
-            $sql = "INSERT INTO modulos_secciones(nombre,orden,estado,modulo_id,menu_id) VALUES(?,?,?,?,?)";
-            $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->intModulo,$this->intMenu]);
+            $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,menu_principal,tipo) VALUES(?,?,?,?,?,?)";
+            $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->intModulo,$this->intMenu,2]);
             return $request;
         }
         public function updateDatos($intConsecutivo,$strNombre,$intOrden,$intEstado,$intModulo,$intMenu){
@@ -83,15 +84,20 @@
             $this->intMenu = $intMenu;
             $this->intConsecutivo = $intConsecutivo;
 
-            $sql = "UPDATE modulos_secciones SET nombre =?,orden=?,estado=?,modulo_id=?,menu_id=? WHERE id = $this->intConsecutivo";
-            $arrData = [$this->strNombre,$this->intOrden,$this->intEstado,$this->intModulo,$this->intMenu];
+            $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,tipo=? WHERE id = $this->intConsecutivo";
+            $arrData = [$this->strNombre,$this->intOrden,$this->intEstado,$this->intModulo,$this->intMenu,2];
             $request = $this->update($sql,$arrData);
             return $request;
         }
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "DELETE FROM modulos_secciones WHERE id = $this->intConsecutivo";
+            $sql = "DELETE FROM opciones WHERE id_opcion = $this->intConsecutivo";
             $request = $this->delete($sql);
+            return $request;
+        }
+        public function selectConsecutivos(){
+            $sql = "SELECT id_opcion as id FROM opciones WHERE tipo = 2";
+            $request = $this->select_all($sql);
             return $request;
         }
     }

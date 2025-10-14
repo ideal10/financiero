@@ -21,7 +21,7 @@
             $sql = "SELECT
             cab.nombre as modulo,
             menu.nombre as menu,
-            seccion.nombre as seccion,
+            seccion.nom_opcion as seccion,
             op.nom_opcion  as nombre,
             op.ruta_opcion as ruta,
             op.orden,
@@ -31,22 +31,22 @@
             FROM opciones op
             INNER JOIN modulos cab ON cab.id_modulo = op.modulo
             LEFT JOIN niveles menu ON menu.id_modulo = cab.id_modulo AND menu.id_nivel = op.niv_opcion
-            LEFT JOIN modulos_secciones seccion ON seccion.id = op.orden_sub_menu
+            LEFT JOIN opciones seccion ON seccion.id_opcion = op.orden_sub_menu
             WHERE op.id_opcion LIKE '$intCodigo%' 
             AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' 
-            OR seccion.nombre LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
-            OR op.ruta_opcion LIKE '$strBuscar%')
+            OR seccion.nom_opcion LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
+            OR op.ruta_opcion LIKE '$strBuscar%') AND op.tipo = 1
             ORDER BY op.id_opcion DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
             FROM opciones op
             INNER JOIN modulos cab ON cab.id_modulo = op.modulo
             LEFT JOIN niveles menu ON menu.id_modulo = cab.id_modulo AND menu.id_nivel = op.niv_opcion
-            LEFT JOIN modulos_secciones seccion ON seccion.id = op.orden_sub_menu
+            LEFT JOIN opciones seccion ON seccion.id_opcion = op.orden_sub_menu
             WHERE op.id_opcion LIKE '$intCodigo%' 
             AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' 
-            OR seccion.nombre LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
-            OR op.ruta_opcion LIKE '$strBuscar%')";
+            OR seccion.nom_opcion LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
+            OR op.ruta_opcion LIKE '$strBuscar%') AND op.tipo = 1";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -79,7 +79,7 @@
             return $request;
         }
         public function selectSecciones(){
-            $sql = "SELECT * FROM modulos_secciones WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_opcion as id, nom_opcion as nombre,menu_principal as menu_id FROM opciones WHERE estado = 1 AND tipo = 2 ORDER BY nom_opcion";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -137,6 +137,11 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "DELETE FROM modulos_secciones WHERE id = $this->intConsecutivo";
             $request = $this->delete($sql);
+            return $request;
+        }
+        public function selectConsecutivos(){
+            $sql = "SELECT id_opcion as id FROM opciones WHERE tipo = 1";
+            $request = $this->select_all($sql);
             return $request;
         }
     }
