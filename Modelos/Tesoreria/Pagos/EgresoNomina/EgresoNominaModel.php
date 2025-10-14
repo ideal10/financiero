@@ -50,8 +50,8 @@
                     }
                 });
                 //Guardo egreso
-                $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago,medio_pago,estado)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 $arrData = [
                     $this->intIdOrden,
                     $this->strFecha,
@@ -66,6 +66,7 @@
                     $this->strFormaPago,
                     $this->strMedioPago,
                     "S",
+                    1,
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
                 insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
@@ -154,8 +155,8 @@
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
             $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
             //Guardo egreso
-            $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago,medio_pago,estado)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $arrData = [
                 $this->intIdOrden,
                 $this->strFecha,
@@ -170,6 +171,7 @@
                 $this->strFormaPago,
                 $this->strMedioPago,
                 "S",
+                1,
             ];
             $this->intIdEgreso = $this->insert($sql,$arrData);
             insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
