@@ -1018,14 +1018,17 @@
     function menuOpciones($modulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
         <div class="d-flex h-100"><button type="button" onClick="location.href=\''.URL.'/inicio\'" class="btn btn-dropdown">Inicio</button>';
-        $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
-            return $_SESSION['modulo']['id'] == $e['id'];
-        }))[0];
-        dep($_SESSION['permisos']);
-        if(isset($_SESSION['permisos']) == ""){
-            $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
-                return $_SESSION['permisos']['modulo'] == $e['id'];
-            }))[0];
+
+        $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $arrModulo = [];
+        if($_SESSION['url_permisos'][$url]){
+            $arrModulo = $_SESSION['url_permisos'][$url];
+            if(!isset($arrModulo['niveles'])){
+                $idModulo = $arrModulo['modulo'];
+                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                    return $e['id'] == $idModulo;
+                }))[0];
+            }
         }
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
@@ -1038,7 +1041,7 @@
                 $htmlSeccionOpciones ="";
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
-                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                     ';
                 }
                 $htmlOpciones .= '
@@ -1619,6 +1622,7 @@
             $sql = "SELECT id_modulo as id,nombre,img,descripcion FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
             $arrOpcionesPermisos = [];
+            $arrUrlPermisos=[];
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
@@ -1694,6 +1698,7 @@
 
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                            $arrUrlPermisos[$opcion['url']] = $opcion;
                         }
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
@@ -1725,6 +1730,7 @@
                         }
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                        $arrUrlPermisos[$opcion['url']] = $opcion;
                     }
                     unset($opcion);
 
@@ -1750,9 +1756,12 @@
                 $modulo['niveles']["w"]=!empty(array_filter($arrNiveles,function($e){return $e['w'];}));
                 $modulo['niveles']["u"]=!empty(array_filter($arrNiveles,function($e){return $e['u'];}));
                 $modulo['niveles']["d"]=!empty(array_filter($arrNiveles,function($e){return $e['d'];}));
+                $modulo['url'] = URL."/modulo/".$modulo['ruta'];
+                $arrUrlPermisos[$modulo['url']] = $modulo;
             }
             $_SESSION['navegacion'] = $arrModulos;
             $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
+            $_SESSION['url_permisos'] = $arrUrlPermisos;
         }
         return $arrModulos;
     }

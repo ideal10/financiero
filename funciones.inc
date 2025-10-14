@@ -2870,17 +2870,19 @@
 	}
 	// INICIO CARGA MENU DESPLEGABLE
 	function menu_desplegable($modulo){
-		$url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		$url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
         <div class="d-flex h-100"><button type="button" onClick="location.href=\''.$url.'/inicio\'" class="btn btn-dropdown">Inicio</button>';
-        $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
-            return $_SESSION['modulo']['id'] == $e['id'];
-        }))[0];
 		
-        if(empty($arrModulo)){
-            $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
-                return $_SESSION['permisos']['modulo'] == $e['id'];
-            }))[0];
+        $arrModulo = [];
+        if($_SESSION['url_permisos'][$url]){
+            $arrModulo = $_SESSION['url_permisos'][$url];
+            if(!isset($arrModulo['niveles'])){
+                $idModulo = $arrModulo['modulo'];
+                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                    return $e['id'] == $idModulo;
+                }))[0];
+            }
         }
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
