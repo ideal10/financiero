@@ -663,6 +663,23 @@
                             ]
                         );
                     }
+                    //Fondo
+                    if($det['valor_fondo'] > 0){
+
+                        $tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+                        array_push($arrCuentas,[
+                                "centro_costo"=>$det['centro_costo'],
+                                "documento"=>$det['documento'],
+                                "total"=>$det['valor_fondo'],
+                                "cod_pago"=>$det['cod_pago'],
+                                "tipo"=>$det['ptto_para'],
+                                "detalle"=>"Fondo de solidaridad mes de ".$strMes,
+                                "cod_para"=>$tipo,
+                                "tipo_para"=>"empleado",
+                                "entidad"=>$det['tercero_afp'],
+                            ]
+                        );
+                    }
                     //Salud empresa
                     if($det['valor_salud_empresa'] > 0){
                         $tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
