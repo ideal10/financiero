@@ -16,6 +16,7 @@
                 $data['publicaciones'] = $this->model->selectPublicaciones();
                 $data['tareas'] = $this->model->selectTareas();
                 $data['js'] = "inicio.js";
+                $data['menu']= false;
                 $this->view->getView($this,"inicio",$data);
             }else{
                 header("location: ".URL);

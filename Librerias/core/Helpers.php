@@ -1021,7 +1021,8 @@
         $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
             return $_SESSION['modulo']['id'] == $e['id'];
         }))[0];
-        if(empty($arrModulo)){
+        dep($_SESSION['permisos']);
+        if(isset($_SESSION['permisos']) == ""){
             $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
                 return $_SESSION['permisos']['modulo'] == $e['id'];
             }))[0];
@@ -1030,14 +1031,14 @@
             $htmlOpciones ="";
             foreach ($nivel['opciones']['data'] as $opcion) {
                 $htmlOpciones.='
-                    <li class="dropdown-item" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                 ';
             }
             foreach ($nivel['secciones']['data'] as $seccion) {
                 $htmlSeccionOpciones ="";
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
-                        <li class="dropdown-item" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
                     ';
                 }
                 $htmlOpciones .= '
@@ -1690,6 +1691,8 @@
                                 $opcion["u"] = false;
                                 $opcion["d"] = false;
                             }
+
+                            $opcion['url'] = URL."/".$opcion['ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         }
                         unset($opcion);
@@ -1720,6 +1723,7 @@
                             $opcion["u"] = false;
                             $opcion["d"] = false;
                         }
+                        $opcion['url'] = URL."/".$opcion['ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                     }
                     unset($opcion);

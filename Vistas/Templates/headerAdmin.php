@@ -6,6 +6,8 @@ $strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagi
 $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
 $isHeader = true;
 $isNav = true;
+$isMenu = true;
+if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
 
@@ -44,9 +46,11 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
             </div>
             <?php if($isNav){?>
             <nav>
+                 <?php if($isMenu){?>
                 <table class="w-100">
                     <tr><?php menuOpciones($data['modulo']);?></tr>
                 </table>
+                <?php }?>
                 <?php getTemplate('navButtons',$data);?>
             </nav>
             <?php }?>
