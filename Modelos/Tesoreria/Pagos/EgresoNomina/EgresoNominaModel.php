@@ -266,20 +266,20 @@
             if ($this->intConsecutivo != ""){
                 $this->intConsecutivo = " AND cab.id_egreso = '$this->intConsecutivo'";
             }
-             if ($this->strTercero != ""){
+            if ($this->strTercero != ""){
                 $this->strTercero = " AND cab.tercero = '$this->strTercero'";
             }
 
             $sql = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
             LEFT JOIN terceros t ON t.cedulanit = cab.tercero
-            WHERE  cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
             GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC $limit";
 
             $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
-            WHERE  cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+            WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
             GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC";
 
