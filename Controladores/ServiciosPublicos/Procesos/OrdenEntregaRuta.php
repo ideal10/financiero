@@ -33,6 +33,19 @@ class OrdenEntregaRuta extends Controllers{
         }
     }
 
+    public function excelPlantilla(){
+        if(!empty($_SESSION)){
+            $data['titulo_pagina'] = "FORMATO ORDENAMIENTO DE RUTA ".$_POST['ruta_nombre'];
+            $data['modulo'] = "SERVICIOS PUBLICOS";
+            $data['nombre_archivo'] ="formato_ordenamiento_ruta_".$_POST['ruta_id'];
+            $data['ruta_id'] = $_POST['ruta_id'];
+            $this->view->getView($this,"ServiciosPublicos/Procesos/OrdenEntregaRuta/orden-entrega-ruta-formato",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     public function excelBuscar() {
         if(!empty($_SESSION)){
             $data['titulo_pagina'] = "USUARIOS";
@@ -69,6 +82,63 @@ class OrdenEntregaRuta extends Controllers{
             $arrResponse = array(
                 "listado_usuarios" => $this->model->getUsuariosPorRuta($rutaId),
             );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function save() {
+        if(!empty($_SESSION)) {
+            $dataUsuarios = json_decode($_POST['data_usuarios'], true);
+
+            $request = $this->model->updateRutaUsuarios($dataUsuarios);
+
+            if ($request == false) {
+                error("Error al actualizar la secuencia de ruta de los usuarios");
+            }
+
+            $arrResponse = ["status" => true, "msg" => "Secuencia de ruta de usuarios actualizada con exito"];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+     public function carguePlantilla() {
+        if (!empty($_SESSION)) {
+            $data = [];
+            $error = false;
+            $tmpfname = $_FILES['file']['tmp_name'];
+            $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+            $excelObj = $excelReader->load($tmpfname);
+            $hojaDatos = $excelObj->getSheet(0);
+            $lastRowFormatos = $hojaDatos->getHighestRow();
+
+            for ($i=4; $i <= $lastRowFormatos ; $i++) {
+                $codigoUsuario = $hojaDatos->getCell("A$i")->getValue(); //Valida existe cod usuario
+            
+                if ($this->model->existeCodUsuario($codigoUsuario) == 0) {
+                    error("Código de usuario en la fila número $i no existe en el sistema");
+                    break;
+                }
+
+                $secuenciaRuta = (float) $hojaDatos->getCell("B$i")->getValue(); //valida que sea número
+
+                $arrTemp = [
+                    "cod_usuario" => $codigoUsuario,
+                    "secuencia_ruta" => $secuenciaRuta
+                ];
+
+                array_push($data, $arrTemp);
+            }
+
+            $request = $this->model->updateRutaUsuarios($data);
+
+            if ($request == false) {
+                error("Error al actualizar la secuencia de ruta de los usuarios");
+            }
+
+            $arrResponse = ["status" => true, "msg" => "Secuencia de ruta de usuarios actualizada con exito"];
+
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

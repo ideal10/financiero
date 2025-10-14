@@ -40,7 +40,7 @@
                             <td>{{ item.direccion }}</td>
                             <td>
                                 <div class="form-control">
-                                    <input type="number" class="text-center" v-model="item.secuencia_ruta">
+                                    <input type="text" class="text-center" v-model="item.secuencia_ruta">
                                 </div>
                             </td>
                         </tr>
@@ -63,24 +63,24 @@
                 
                 <div class="form-control justify-between text-center w-50">
                     <label class="form-label m-0" for=""></label>
-                    <button type="button" class="btn btn-primary">Descargar plantilla</button>
+                    <button type="button" class="btn btn-primary" @click="descargarPlantilla()">Descargar plantilla</button>
                 </div>
             </div>
 
             <div class="form-control">
-                <label class="form-label fw-bold" for="">Paso 2: Llene la secuencia de la ruta en el Excel</label>
+                <label class="form-label fw-bold" for="">Paso 2: Llene el código de usuario y la secuencia de la ruta en el Excel</label>
                 <label class="form-label fw-bold" for="">Paso 3: Seleccione el archivo y click a cargar plantilla</label>
             </div>
 
             <div class="d-flex w-50">
                 <div class="form-control justify-between">
                     <label class="form-label" for=""></label>
-                    <input type="file" @change="getFile(this)" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                    <input type="file" id="inputFileElementId" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" @change="capturarPlantilla">
                 </div>
-    
-                <div class="form-control justify-between text-center w-50">
-                    <label class="form-label m-0" for=""></label>
-                    <button type="button" class="btn btn-primary">Cargar plantilla</button>
+
+                <div class="form-control justify-between w-50">
+                    <label class="form-label" for=""></label>
+                    <button type="button" class="btn btn-primary btn-sm m-0" @click="carguePlantilla()">Cargar plantilla</button>    
                 </div>
             </div>
         </div>

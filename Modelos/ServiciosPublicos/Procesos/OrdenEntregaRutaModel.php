@@ -24,9 +24,39 @@ class OrdenEntregaRutaModel extends Mysql {
                 cliente.id_ruta = $rutaId
                 AND cliente.estado = 'S'
             ORDER BY
-                cliente.codigo_ruta
+                CAST(cliente.codigo_ruta AS SIGNED INTEGER) ASC
         ";
         $resultUsuarios = $this->select_all($sqlUsuarios);
         return $resultUsuarios;
+    }
+
+    public function updateRutaUsuarios($usuarios) {
+        foreach ($usuarios as $usuario) {
+            $updateRuta = "
+                UPDATE
+                    srvclientes
+                SET
+                    codigo_ruta = ?
+                WHERE
+                    cod_usuario = '$usuario[cod_usuario]'
+            ";
+
+            $this->update($updateRuta, ["$usuario[secuencia_ruta]"]);
+        }
+
+        return true;
+    }
+
+    public function existeCodUsuario($codUsuario) {
+        $sqlCliente = "
+            SELECT
+                COUNT(*) AS total_row
+            FROM
+                srvclientes
+            WHERE
+                cod_usuario = '$codUsuario'
+        ";
+        $totalRow = $this->select($sqlCliente)['total_row'];
+        return $totalRow;
     }
 }
