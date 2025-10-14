@@ -40,6 +40,24 @@
                     $controller->load($controllerFile);
                     if(method_exists($controller, $method)){//Valido si existe el método
                         getPermisos();
+                        if(isset($_SESSION['opciones_permisos'])){
+                            $arrPermits = $_SESSION['opciones_permisos'];
+                            $arrKeysOptions = array_keys($arrPermits);
+                            $route = str_split($route);
+                            $totalChars = count($route);
+                            $route[$totalChars-1] = str_replace("/","",$route[$totalChars-1]);
+                            $route = implode("",$route);
+                            foreach ($arrKeysOptions as $option) {
+                                $arrOption = str_split($option);
+                                $totalChars = count($arrOption);
+                                $arrOption[$totalChars-1] = str_replace("/","",$arrOption[$totalChars-1]);
+                                $option = implode("",$arrOption);
+                                if($route == $option){
+                                    $_SESSION['permisos'] = $arrPermits[$option];
+                                    break;
+                                }
+                            }
+                        }
                         $controller->{$method}($params);//Utilizo el método
                     }else{
                         if(file_exists($method.".php")){

@@ -8,7 +8,9 @@
 ?>
 <div class="<?=$strClases?>">
     <?php foreach ($_SESSION['navegacion'] as $modulo) { 
-        if($validar == 1 && $modulo['r']){
+        if($modulo['r']){
+            if($validar == 1 ){
+                if($modulo['id'] != $_SESSION['modulo']['id']){
             
     ?>
         <a href="<?=URL."/modulo/".$modulo['ruta']?>" class="card position-relative">
@@ -25,7 +27,7 @@
                 </div>
             </div>
         </a>
-    <?php  }else{ ?>
+    <?php  } }else{ ?>
         <a href="<?=URL."/modulo/".$modulo['ruta']?>" class="card position-relative">
             <img src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
             <div class="card-body text-center">
@@ -40,5 +42,5 @@
                 </div>
             </div>
         </a>
-    <?php } }?>
+    <?php } } }?>
 </div>

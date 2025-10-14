@@ -1021,6 +1021,11 @@
         $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
             return $_SESSION['modulo']['id'] == $e['id'];
         }))[0];
+        if(empty($arrModulo)){
+            $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e){
+                return $_SESSION['permisos']['modulo'] == $e['id'];
+            }))[0];
+        }
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             foreach ($nivel['opciones']['data'] as $opcion) {
@@ -1608,9 +1613,11 @@
     }
     function getPermisos($intConsecutivo=0){
         if(isset($_SESSION['info'])){
+            $intConsecutivo = $intConsecutivo != 0 ? $intConsecutivo : $_SESSION['info']['id_rol'];
             $con = new Mysql();
             $sql = "SELECT id_modulo as id,nombre,img,descripcion FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
+            $arrOpcionesPermisos = [];
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
@@ -1683,6 +1690,7 @@
                                 $opcion["u"] = false;
                                 $opcion["d"] = false;
                             }
+                            $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         }
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
@@ -1712,8 +1720,10 @@
                             $opcion["u"] = false;
                             $opcion["d"] = false;
                         }
+                        $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                     }
                     unset($opcion);
+
                     $nivel['secciones']['data'] = $arrSecciones;
                     $nivel['secciones']["r"]=!empty(array_filter($arrOpciones,function($e){return $e['r'];}));
                     $nivel['secciones']["w"]=!empty(array_filter($arrOpciones,function($e){return $e['w'];}));
@@ -1738,6 +1748,7 @@
                 $modulo['niveles']["d"]=!empty(array_filter($arrNiveles,function($e){return $e['d'];}));
             }
             $_SESSION['navegacion'] = $arrModulos;
+            $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
         }
         return $arrModulos;
     }
