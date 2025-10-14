@@ -184,7 +184,12 @@
 							$fec = explode("/", $_POST['fechafin']);
 							$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-							$sqlReciboCaja = "SELECT id_nom, fecha FROM humnomina WHERE estado = 'P' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id_nom ASC";
+							$sqlReciboCaja = "SELECT nom.id_nom, nom.tipo, apr.fecha, apr.id_aprob, apr.id_solicitud
+							FROM humnomina AS nom
+							INNER JOIN humnomina_aprobado as apr
+							ON nom.id_nom = apr.id_nom
+							WHERE apr.estado = 'S' AND apr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' 
+							ORDER BY nom.id_nom ASC";
 							$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 							while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
 
@@ -192,8 +197,14 @@
 
 								$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_nom]";
 								$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
-
-								$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
+								
+								if($rowReciboCaja['id_solicitud'] == 0){
+									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
+								}else if($rowReciboCaja['tipo'] == 1){
+									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + salud + pension + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
+								} else {
+									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + saludemp + pensionemp) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
+								}
 								$rowReciboCajaDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlReciboCajaDetalles));
 
 								$valorTotalRecibo = $rowReciboCajaDetalles[0];
@@ -217,16 +228,15 @@
 										$estilo = "background-color: #e6b33d;";
 									}
 								}
-								?>
-								<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center; <?php echo $estilo; ?>" ondblclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['id_nom'] ?>);">
-									<td> <?php echo $rowReciboCaja['id_nom'] ?> </td>
-									<td> <?php echo date('d-m-Y',strtotime($rowReciboCaja['fecha'])) ?> </td>
-									<td style="text-align: left;"> <?php echo $rowComprobanteCab['concepto'] ?> </td>
-									<td> $ <?php echo number_format(round($valorTotalRecibo,2),2,',','.') ?> </td>
-									<td> $ <?php echo number_format($valorBanco,2,',','.') ?> </td>
-									<td> $ <?php echo number_format(round($diferencia,2),2,',','.') ?> </td>
-								</tr>
-								<?php
+								echo "
+								<tr class='$co' style='text-transform:uppercase; text-align:center; $estilo;' ondblclick=\"direccionaComprobante(".$rowIdCat['id_cat'].", $codigoComprobante, ".$rowReciboCaja['id_nom'].");\">
+									<td> ".$rowReciboCaja['id_nom']." (".$rowReciboCaja['id_aprob'].") </td>
+									<td> ".date('d-m-Y',strtotime($rowReciboCaja['fecha']))." </td>
+									<td style='text-align: left;'> ".$rowComprobanteCab['concepto']."</td>
+									<td> $ ".number_format(round($valorTotalRecibo,2),2,',','.')." </td>
+									<td> $ ".number_format($valorBanco,2,',','.')." </td>
+									<td> $ ".number_format(round($diferencia,2),2,',','.')." </td>
+								</tr>";
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
