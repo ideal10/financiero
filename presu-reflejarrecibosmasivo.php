@@ -349,7 +349,7 @@
 			$vigusu=$fecha[1];
 			$vigencia = $vigusu;
 
-			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id DESC LIMIT 1";
+			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id ASC LIMIT 1";
 			$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 			$rowSec = mysqli_fetch_row($respSec);
 			$seccion_presupuestal = $rowSec[0];
