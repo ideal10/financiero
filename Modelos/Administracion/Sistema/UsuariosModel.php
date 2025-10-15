@@ -1,11 +1,15 @@
 <?php
     class UsuariosModel extends Mysql{
         private $strNombre;
-        private $strDescripcion;
-        private $intOrden;
         private $intEstado;
         private $strImagen;
         private $intConsecutivo;
+        private $intPerfil;
+        private $strUsuario;
+        private $strDocumento;
+        private $strCorreo;
+        private $strContrasena;
+
         function __construct(){
             parent::__construct();
         }
@@ -30,7 +34,7 @@
 
             $sqlTotal = "SELECT count(*) as total FROM usuarios u
             INNER JOIN  roles r ON r.id_rol = u.id_rol
-            WHERE u.id_usu LIKE '$intCodigo%' AND (u.nom_usu LIKE '$strBuscar%' OR u.nom_rol LIKE '$strBuscar%' 
+            WHERE u.id_usu LIKE '$intCodigo%' AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
             OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%')
             ORDER BY u.id_usu";
 
@@ -51,39 +55,74 @@
         }
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id_rol as id,
-            nom_rol as nombre,
-            est_rol as estado, 
-            desc_rol as descripcion  
-            FROM roles WHERE id_rol = $this->intConsecutivo";
+            $sql = "SELECT id_rol,
+            id_usu as id,
+            nom_usu as nombre,
+            usu_usu as usuario,
+            cc_usu as documento,
+            est_usu as estado, 
+            foto_usu as as img,
+            correo
+            FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->select($sql);
+            if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
             return $request;
         }
-        public function insertDatos($strNombre,$strDescripcion,$intEstado){
+        public function insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado){
             $this->strNombre = $strNombre;
-            $this->strDescripcion = $strDescripcion;
+            $this->strUsuario = $strUsuario;
+            $this->strDocumento = $strDocumento;
+            $this->strCorreo = $strCorreo;
+            $this->intPerfil = $intPerfil;
+            $this->strImagen = $strImagen;
+            $this->strContrasena = $strContrasena;
             $this->intEstado = $intEstado;
-            $sql = "SELECT * FROM roles WHERE nom_rol = '$this->strNombre'";
+            $sql = "SELECT * FROM usuarios WHERE cc_usu = '$this->strDocumento' OR correo = '$this->strCorreo'";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "INSERT INTO roles(nom_rol,desc_rol,est_rol) VALUES(?,?,?)";
-                $request = $this->insert($sql,[$this->strNombre,$this->strDescripcion,$this->intEstado]);
+                $sql = "INSERT INTO usuarios(nom_usu,usu_usu,cc_usu,correo,id_rol,foto_usu,pass_usu,est_usu) VALUES(?,?,?,?,?,?,?,?)";
+                $arrData = [
+                    $this->strNombre,
+                    $this->strUsuario,
+                    $this->strDocumento,
+                    $this->strCorreo,
+                    $this->intPerfil,
+                    $this->strImagen,
+                    $this->strContrasena,
+                    $this->intEstado
+                ];
+                $request = $this->insert($sql,$arrData);
             }else{
                 $request = "existe";
             }
             return $request;
         }
-        public function updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado){
-            $this->strNombre = $strNombre;
-            $this->strDescripcion = $strDescripcion;
-            $this->intEstado = $intEstado;
+        public function updateDatos($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado){
             $this->intConsecutivo = $intConsecutivo;
+            $this->strNombre = $strNombre;
+            $this->strUsuario = $strUsuario;
+            $this->strDocumento = $strDocumento;
+            $this->strCorreo = $strCorreo;
+            $this->intPerfil = $intPerfil;
+            $this->strImagen = $strImagen;
+            $this->strContrasena = $strContrasena;
+            $this->intEstado = $intEstado;
 
-            $sql = "SELECT * FROM roles WHERE nom_rol = '$this->strNombre' AND id_rol != $this->intConsecutivo";
+            $sql = "SELECT * FROM usuarios WHERE (cc_usu = '$this->strNombre' OR correo = '$this->strCorreo') AND id_usu != $this->intConsecutivo";
             $request = $this->select($sql); 
             if(empty($request)){
-                $sql = "UPDATE roles SET nom_rol =?,desc_rol=?,est_rol=? WHERE id_rol = $this->intConsecutivo";
-                $arrData = [$this->strNombre,$this->strDescripcion,$this->intEstado];
+                $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,id_rol=?,foto_usu=?,pass_usu=?,est_usu=? 
+                WHERE id_usu = $this->intConsecutivo";
+                $arrData = [
+                    $this->strNombre,
+                    $this->strUsuario,
+                    $this->strDocumento,
+                    $this->strCorreo,
+                    $this->intPerfil,
+                    $this->strImagen,
+                    $this->strContrasena,
+                    $this->intEstado
+                ];
                 $request = $this->update($sql,$arrData);
             }else{
                 $request = "existe";
@@ -92,60 +131,77 @@
         }
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "DELETE FROM modulos WHERE id = $this->intConsecutivo";
+            $sql = "DELETE FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->delete($sql);
             return $request;
         }
-        public function insertPermisos($intConsecutivo,$arrData){
+        public function insertPermisos($intConsecutivo,$intPerfil,$arrData){
             $this->intConsecutivo = $intConsecutivo;
-            $this->delete("DELETE FROM modulo_rol WHERE id_rol = $this->intConsecutivo;SET @autoid :=0; 
+            $this->intPerfil = $intPerfil;
+            $this->delete("DELETE FROM modulo_rol WHERE id_rol = $this->intPerfil AND usuario_id = $this->intConsecutivo;SET @autoid :=0; 
 			UPDATE modulo_rol SET id = @autoid := (@autoid+1);
 			ALTER TABLE modulo_rol Auto_Increment = 1");
 
-            $this->delete("DELETE FROM modulos_niveles_permisos WHERE rol_id = $this->intConsecutivo;SET @autoid :=0; 
+            $this->delete("DELETE FROM modulos_niveles_permisos WHERE rol_id = $this->intPerfil AND usuario_id = $this->intConsecutivo;SET @autoid :=0; 
 			UPDATE modulos_niveles_permisos SET id = @autoid := (@autoid+1);
 			ALTER TABLE modulos_niveles_permisos Auto_Increment = 1");
 
-            $this->delete("DELETE FROM modulos_secciones_permisos WHERE rol_id = $this->intConsecutivo;SET @autoid :=0; 
+            $this->delete("DELETE FROM modulos_secciones_permisos WHERE rol_id = $this->intPerfil AND usuario_id = $this->intConsecutivo;SET @autoid :=0; 
 			UPDATE modulos_secciones_permisos SET id = @autoid := (@autoid+1);
 			ALTER TABLE modulos_secciones_permisos Auto_Increment = 1");
 
-            $this->delete("DELETE FROM rol_priv WHERE id_rol = $this->intConsecutivo;SET @autoid :=0; 
+            $this->delete("DELETE FROM rol_priv WHERE id_rol = $this->intPerfil AND usuario_id = $this->intConsecutivo;SET @autoid :=0; 
 			UPDATE rol_priv SET id_rolpriv = @autoid := (@autoid+1);
 			ALTER TABLE rol_priv Auto_Increment = 1");
 
             foreach ($arrData as $modulo) {
-                $sql = "INSERT INTO modulo_rol(id_rol,id_modulo,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->intConsecutivo,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d']]);
-                if($request == 0){  $request = ""; break;}
+                $sql = "INSERT INTO modulo_rol(id_rol,id_modulo,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[$this->intConsecutivo,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d'],$this->intPerfil]);
+
+                if($request == 0){  
+                    $request = ""; break;
+                }
+
                 foreach ($modulo['niveles']['data'] as $nivel) {
-                    $sql = "INSERT INTO modulos_niveles_permisos(rol_id,nivel_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[$this->intConsecutivo,$nivel['id'],$nivel['r'],$nivel['w'],$nivel['u'],$nivel['d']]);
-                    if($request == 0){  $request = ""; break;}
+                    $sql = "INSERT INTO modulos_niveles_permisos(rol_id,nivel_id,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
+                    $request = $this->insert($sql,[$this->intConsecutivo,$nivel['id'],$nivel['r'],$nivel['w'],$nivel['u'],$nivel['d'],$this->intPerfil]);
+                    
+                    if($request == 0){  
+                        $request = ""; break;
+                    }
                     
                     foreach ($nivel['opciones']['data'] as $opcion) {
-                        $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                        $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d']]);
-                        if($request == 0){  $request = ""; break;}
+                        $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
+                        $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intPerfil]);
+
+                        if($request == 0){  
+                            $request = ""; break;
+                        }
                     }
                     foreach ($nivel['secciones']['data'] as $seccion) {
-                        $sql = "INSERT INTO modulos_secciones_permisos(rol_id,seccion_id,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                        $request = $this->insert($sql,[$this->intConsecutivo,$seccion['id'],$seccion['r'],$seccion['w'],$seccion['u'],$seccion['d']]);
-                        if($request == 0){  $request = ""; break;}
+                        $sql = "INSERT INTO modulos_secciones_permisos(rol_id,seccion_id,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
+                        $request = $this->insert($sql,[$this->intConsecutivo,$seccion['id'],$seccion['r'],$seccion['w'],$seccion['u'],$seccion['d'],$this->intPerfil]);
+
+                        if($request == 0){  
+                            $request = ""; break;
+                        }
     
                         foreach ($seccion['opciones']['data'] as $opcion) {
-                            $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d) VALUES(?,?,?,?,?,?)";
-                            $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d']]);
-                            if($request == 0){  $request = ""; break;}
+                            $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
+                            $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intPerfil]);
+                            if($request == 0){  
+                                $request = ""; break;
+                            }
                         }
                     }
                 }
             }
             return $request;
         }
-        public function selectPermisos($intConsecutivo){
+        public function selectPermisos($intConsecutivo=0,$intPerfil=0){
 
-            $this->intConsecutivo = $_SESSION['info']['id_rol'];
+            $this->intConsecutivo = $intConsecutivo;
+            $this->intPerfil = $intPerfil;
             $con = new Mysql();
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
@@ -154,26 +210,31 @@
             $arrUrlPermisos=[];
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
-                $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
-                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
+                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $this->intPerfil AND usuario_id = $this->intConsecutivo";
                 $request = $con->select($sql);
+
+                if(empty($request)){
+                    $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $this->intPerfil";
+                    $request = $con->select($sql);
+                }
+
                 if(!empty($request)){
                     $modulo["r"] = boolval($request["r"]);
                     $modulo["w"] = boolval($request["w"]);
                     $modulo["u"] = boolval($request["u"]);
                     $modulo["d"] = boolval($request["d"]);
-                }else{
-                    $modulo["r"] = false;
-                    $modulo["w"] = false;
-                    $modulo["u"] = false;
-                    $modulo["d"] = false;
                 }
                 
                 $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND estado = 1 ORDER BY orden";
                 $arrNiveles = $con->select_all($sql);
+
                 foreach ($arrNiveles as &$nivel) {
-                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
+                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $this->intPerfil AND usuario_id = $this->intConsecutivo";
                     $request = $con->select($sql);
+                    if(empty($request)){
+                        $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $this->intPerfil";
+                        $request = $con->select($sql);
+                    }
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
                     if(!empty($request)){
                         $nivel["r"] = boolval($request["r"]);
@@ -191,7 +252,7 @@
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
                     $arrSecciones = $con->select_all($sql);
                     foreach ($arrSecciones as &$seccion) {
-                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
+                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $this->intConsecutivo";
                         $request = $con->select($sql);
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
                         if(!empty($request)){
@@ -210,7 +271,7 @@
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 ORDER BY orden";
                         $arrOpciones = $con->select_all($sql);
                         foreach ($arrOpciones as &$opcion) {
-                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $this->intConsecutivo";
                             $request = $con->select($sql);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
                             if(!empty($request)){
@@ -239,7 +300,7 @@
                     ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
                     foreach ($arrOpciones as &$opcion) {
-                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $this->intConsecutivo";
                         $request = $con->select($sql);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
                         if(!empty($request)){
@@ -273,13 +334,25 @@
                     $nivel["u"]=!empty(array_filter($arrOpciones,function($e){return $e['u'];}));
                     $nivel["d"]=!empty(array_filter($arrOpciones,function($e){return $e['d'];}));
                 }
+
                 $modulo['niveles']['data'] = $arrNiveles;
                 $modulo['niveles']["r"]=!empty(array_filter($arrNiveles,function($e){return $e['r'];}));
                 $modulo['niveles']["w"]=!empty(array_filter($arrNiveles,function($e){return $e['w'];}));
                 $modulo['niveles']["u"]=!empty(array_filter($arrNiveles,function($e){return $e['u'];}));
                 $modulo['niveles']["d"]=!empty(array_filter($arrNiveles,function($e){return $e['d'];}));
+
+                $modulo["r"] = $modulo['niveles']["r"];
+                $modulo["w"] = $modulo['niveles']["w"];
+                $modulo["u"] = $modulo['niveles']["u"];
+                $modulo["d"] = $modulo['niveles']["d"];
             }
             return $arrModulos;
+        }
+        public function selectPerfiles(){
+            $sql = "SELECT id_rol as id,nom_rol as nombre, est_rol as estado 
+            FROM roles WHERE est_rol = 1 ORDER BY id_rol DESC";
+            $request = $this->select_all($sql);
+            return $request;
         }
     }
 ?>

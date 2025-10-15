@@ -46,8 +46,8 @@
                 <td>{{data.perfil}}</td>
                 <td>{{data.documento}}</td>
                 <td class="text-center">
-                    <span :class="[data.estado == 1 ? 'badge-success' : 'badge-danger']" class="badge">
-                        {{ data.estado == 'S' ? 'Activo' : 'Inactivo'}}
+                    <span :class="[data.estado == '1' ? 'badge-success' : 'badge-danger']" class="badge">
+                        {{ data.estado == '1' ? 'Activo' : 'Inactivo'}}
                     </span>
                 </td>
                 <td>

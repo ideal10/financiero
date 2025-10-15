@@ -1604,24 +1604,22 @@
                 $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
                 $request = $con->select($sql);
+
                 if(!empty($request)){
                     $modulo["r"] = boolval($request["r"]);
                     $modulo["w"] = boolval($request["w"]);
                     $modulo["u"] = boolval($request["u"]);
                     $modulo["d"] = boolval($request["d"]);
-                }else{
-                    $modulo["r"] = false;
-                    $modulo["w"] = false;
-                    $modulo["u"] = false;
-                    $modulo["d"] = false;
                 }
                 
                 $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND estado = 1 ORDER BY orden";
                 $arrNiveles = $con->select_all($sql);
+
                 foreach ($arrNiveles as &$nivel) {
                     $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
                     $request = $con->select($sql);
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
+
                     if(!empty($request)){
                         $nivel["r"] = boolval($request["r"]);
                         $nivel["w"] = boolval($request["w"]);
@@ -1633,14 +1631,17 @@
                         $nivel["u"] = false;
                         $nivel["d"] = false;
                     }
+
                     $sql = "SELECT id_opcion as id, nom_opcion as nombre 
                     FROM opciones 
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
                     $arrSecciones = $con->select_all($sql);
+
                     foreach ($arrSecciones as &$seccion) {
                         $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
                         $request = $con->select($sql);
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
+
                         if(!empty($request)){
                             $seccion["r"] = boolval($request["r"]);
                             $seccion["w"] = boolval($request["w"]);
@@ -1652,14 +1653,17 @@
                             $seccion["u"] = false;
                             $seccion["d"] = false;
                         }
+
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 ORDER BY orden";
                         $arrOpciones = $con->select_all($sql);
+
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
                             $request = $con->select($sql);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
                             if(!empty($request)){
                                 $opcion["r"] = boolval($request["r"]);
                                 $opcion["w"] = boolval($request["w"]);
@@ -1677,6 +1681,7 @@
                             $arrUrlPermisos[$opcion['url']] = $opcion;
                             array_push($arrSesionOpciones,$opcion);
                         }
+
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
                         $seccion['opciones']["r"]=!empty(array_filter($arrOpciones,function($e){return $e['r'];}));
@@ -1690,10 +1695,12 @@
                     AND orden_sub_menu = 0 AND tipo = 1 
                     ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
+
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
                         $request = $con->select($sql);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+                        
                         if(!empty($request)){
                             $opcion["r"] = boolval($request["r"]);
                             $opcion["w"] = boolval($request["w"]);
@@ -1705,6 +1712,7 @@
                             $opcion["u"] = false;
                             $opcion["d"] = false;
                         }
+
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
@@ -1734,6 +1742,11 @@
                 $modulo['niveles']["w"]=!empty(array_filter($arrNiveles,function($e){return $e['w'];}));
                 $modulo['niveles']["u"]=!empty(array_filter($arrNiveles,function($e){return $e['u'];}));
                 $modulo['niveles']["d"]=!empty(array_filter($arrNiveles,function($e){return $e['d'];}));
+                $modulo["r"] = $modulo['niveles']["r"];
+                $modulo["w"] = $modulo['niveles']["w"];
+                $modulo["u"] = $modulo['niveles']["u"];
+                $modulo["d"] = $modulo['niveles']["d"];
+                
                 $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
                 $modulo['url'] = URL."/modulo/".$modulo['ruta'];
                 $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
@@ -1746,5 +1759,8 @@
             $_SESSION['url_permisos'] = $arrUrlPermisos;
         }
         return $arrModulos;
+    }
+    function isSha256($cadena) {
+        return preg_match('/^[a-f0-9]{64}$/i', $cadena) === 1;
     }
 ?>

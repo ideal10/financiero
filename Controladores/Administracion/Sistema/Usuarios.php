@@ -75,32 +75,53 @@
                 if($_POST){
                     $errores = validator()->validate([
                         "nombre"=>"required",
+                        "usuario"=>"required",
+                        "documento"=>"required;CC/NIT",
+                        "correo"=>"required|email",
+                        "perfil"=>"required|numeric",
+                        "contrasena"=>"required|min:8",
                         "estado"=>"required",
                     ])->getErrors();
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
-                        $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
+                        $strUsuario = strClean(strtoupper($_POST['descripcion']));
+                        $strDocumento = strClean($_POST['documento']);
+                        $strCorreo = strClean($_POST['correo']);
+                        $intPerfil = intval($_POST['perfil']);
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $intEstado = intval($_POST['estado']);
                         $arrPermisos = json_decode($_POST['permisos'],true);
+
+                        $strContrasena = strClean($_POST['contrasena']);
+                        $strContrasena =  hash("SHA256",$strContrasena);
+                        
+                        $strImagen =  "";
+                        $arrImagen = [];
                         $opcion = "";
+
+                        if(isset($_FILES['imagen'])){
+                            $strImagen = "perfil_".bin2hex(random_bytes(6)).'.png';
+                            $arrImagen = $_FILES['imagen'];
+                        }
                         if($intConsecutivo==0){
                             $opcion = 1;
-                            $request = $this->model->insertDatos($strNombre,$strDescripcion,$intEstado);
+                            $request = $this->model->insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
                             $intConsecutivo = $request;
                         }else{
                             $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
+                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
                         }
+
                         if($request > 0){
-                            $this->model->insertPermisos($intConsecutivo,$arrPermisos['data']);
+                            if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
+                            $this->model->insertPermisos($intConsecutivo,$intPerfil,$arrPermisos['data']);
                             if($opcion == 1){
                                 $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
                             }else{
                                 $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
                             }
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El nombre ya existe, intente con otro.');
+                            $arrResponse = array("status" => false, "msg" => 'El correo o documento ya existe, intente con otro.');
                         }else{
                             $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
                         }
@@ -132,11 +153,11 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("roles","id_rol"),
+                            "consecutivos"=>getConsecutivos("usuarios","id_usu"),
                             "permisos"=>$this->getGeneralPermisos($intId)
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("roles ","id_rol")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("usuarios ","id_usu")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -163,11 +184,24 @@
             }
             die();
         }
+        public function getDatosIniciales(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['codigo']);
+                    $arrResponse = [
+                        "permisos"=> $this->getGeneralPermisos($intConsecutivo),
+                        "perfiles"=>$this->model->selectPerfiles()
+                    ];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
         public function getPermisos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
-                    echo json_encode($this->model->selectPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
+                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
                 }
             }
             die();

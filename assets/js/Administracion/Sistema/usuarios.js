@@ -8,9 +8,6 @@ const app = {
 			//Otros
             isLoading:false,
 
-			//Modales
-			isModalModulos:false,
-
 			//Paginación
             intPagina:1,
             intInicioPagina:1,
@@ -27,13 +24,19 @@ const app = {
 
 			//Variables
             strNombre:"",
-            strDescripcion:"",
+            strUsuario:"",
+            strCorreo:"",
+            strDocumento:"",
+            strContrasena:"",
             intConsecutivo:"",
-            intOrden:1,
             intEstado:1,
+            intPerfil:"",
             errores:[],
             arrConsecutivos:[],
             arrPermisos:[],
+            arrPerfiles:[],
+            strImagen:"",
+			strImagenUrl:base_url+"/Assets/img/imagen_defecto.png",
             isCheckR:false,
             isCheckW:false,
             isCheckU:false,
@@ -67,19 +70,24 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("nombre",vueObj.strNombre);
-                    formData.append("descripcion",vueObj.strDescripcion);
-                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
+                    formData.append("usuario",vueObj.strUsuario);
+                    formData.append("correo",vueObj.strCorreo);
+                    formData.append("documento",vueObj.strDocumento);
+                    formData.append("contrasena",vueObj.strContrasena);
+                    formData.append("imagen",vueObj.strImagen);
+                    formData.append("perfil",vueObj.intPerfil);
                     formData.append("estado",vueObj.intEstado);
+                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
                     formData.append("consecutivo",vueObj.intConsecutivo);
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.id;
+                                window.location.href=base_url+'/administracion/sistema/usuarios/ver/'+objData.id;
                             },1500);
                         }else{
                             vueObj.getEdit();
@@ -91,39 +99,7 @@ const app = {
                 }
             });
         },
-        getData:async function(){
-            const formData = new FormData();
-            formData.append("codigo",this.intConsecutivo);
-            const response = await fetch(base_url+"/administracion/sistema/perfiles/getPermisos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrPermisos = objData;
-        },
-		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
-            this.intPagina = intPagina;
-            const formData = new FormData();
-            formData.append("action","search");
-            formData.append("codigo",this.strCodigo);
-            formData.append("buscar",strBuscar);
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina",this.intPagina);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getBuscar",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-        },
-		getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
-            }
-        },
-		setPermisos:function(type="modulo",data=[]){
+        setPermisos:function(type="modulo",data=[]){
             if(type=="todo"){
                 this.forEach
                 for (let i = 0; i < this.arrPermisos.data.length; i++) {
@@ -260,27 +236,75 @@ const app = {
                 });
             }
         },
+        getData:async function(){
+            const formData = new FormData();
+            formData.append("codigo",this.intConsecutivo);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/administracion/sistema/Usuarios/getDatosIniciales",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrPermisos = objData.permisos;
+            this.arrPerfiles = objData.perfiles;
+        },
+		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
+            const formData = new FormData();
+            formData.append("action","search");
+            formData.append("codigo",this.strCodigo);
+            formData.append("buscar",strBuscar);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/getBuscar",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+		getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+        getPermisos:async function(){
+            const formData = new FormData();
+            formData.append("codigo",this.intPerfil);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/administracion/sistema/Usuarios/getPermisos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrPermisos = objData;
+        },
         getEdit:async function(){
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
-                this.strDescripcion = objData.data.descripcion;
+                this.strUsuario = objData.data.usuario;
+                this.strImagenUrl= base_url+"/Assets/img/"+objData.data.img;
+                this.strDocumento = objData.data.documento;
+                this.intPerfil = objData.data.id_rol;
+                this.strCorreo = objData.data.correo;
                 this.intEstado = objData.data.estado;
                 this.arrPermisos = objData.permisos;
             }else{
-                window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/administracion/sistema/usuarios/ver/'+objData.consecutivo;
             }
         },
         view:function(id){
-            window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+id
+            window.location.href=base_url+'/administracion/sistema/usuarios/ver/'+id
         },
         nextItem:function(type){
             let id = this.intConsecutivo;
@@ -290,7 +314,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+id;
+            window.location.href=base_url+'/administracion/sistema/usuarios/ver/'+id;
         },
         delItem:function(id){
             const vueObj = this;
@@ -308,7 +332,7 @@ const app = {
                     const formData = new FormData();
                     formData.append("codigo",id);
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/delDatos",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){
@@ -318,7 +342,17 @@ const app = {
                 }
             });
         },
-
+        uploadImagen:function(e){
+            this.strImagen = e.target.files[0];
+            let type = this.strImagen.type;
+            if(type != "image/png" && type != "image/jpg" && type != "image/jpeg" && type != "image/gif"){
+                Swal.fire("Error","Solo se permite imágenes.","error");
+            }else{
+                let objectUrl = window.URL || window.webkitURL;
+                let route = objectUrl.createObjectURL(this.strImagen);
+                this.strImagenUrl = route;
+            }
+        },
 	}
 };
 Vue.createApp(app).mount("#myapp");

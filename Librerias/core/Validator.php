@@ -49,6 +49,14 @@
         public function getErrors(){
             return $this->errors;
         }
+        private function validateEmail($content){
+            if(filter_var($content, FILTER_VALIDATE_EMAIL)){
+                $flag = true;
+            }else{
+                $flag = false;
+            }
+            return $flag;
+        }
         private function validateString($content){
             return is_string($content);
         }
