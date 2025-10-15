@@ -23,8 +23,13 @@
 
 
     //Perfiles
-    $router->setRoute("administracion/sistema/perfil/buscar","Administracion/Sistema/Perfil/buscar");
-    $router->setRoute("administracion/sistema/perfil/crear","Administracion/Sistema/Perfil/crear");
-    $router->setRoute("administracion/sistema/perfil/ver","Administracion/Sistema/Perfil/ver");
+    $router->setRoute("administracion/sistema/perfiles/buscar","Administracion/Sistema/Perfiles/buscar");
+    $router->setRoute("administracion/sistema/perfiles/crear","Administracion/Sistema/Perfiles/crear");
+    $router->setRoute("administracion/sistema/perfiles/ver","Administracion/Sistema/Perfiles/ver");
+
+    //Usuarios
+    $router->setRoute("administracion/sistema/usuarios/buscar","Administracion/Sistema/Usuarios/buscar");
+    $router->setRoute("administracion/sistema/usuarios/crear","Administracion/Sistema/Usuarios/crear");
+    $router->setRoute("administracion/sistema/usuarios/ver","Administracion/Sistema/Usuarios/ver");
 ?>
 
