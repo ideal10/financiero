@@ -2883,6 +2883,8 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
+        }else if($_SESSION['modulo']){
+            $arrModulo = $_SESSION['modulo'];
         }
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
