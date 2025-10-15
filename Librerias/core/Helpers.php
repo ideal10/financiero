@@ -1590,9 +1590,9 @@
         }
         
     }
-    function getPermisos($intConsecutivo=0){
+    function getPermisos(){
         if(isset($_SESSION['info'])){
-            $intConsecutivo = $intConsecutivo != 0 ? $intConsecutivo : $_SESSION['info']['id_rol'];
+            $intConsecutivo = $_SESSION['info']['id_rol'];
             $con = new Mysql();
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
