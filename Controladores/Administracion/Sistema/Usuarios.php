@@ -8,6 +8,7 @@
 				die();
 			}
         }
+
         public function crear(){
             if(isset($_SESSION['login'])){
                 $data['botones'] = [
@@ -28,6 +29,7 @@
                 die();
             }
         }
+
         public function ver($params){
             if(isset($_SESSION['login'])){
                 $intId = intval($params);
@@ -51,6 +53,7 @@
                 die();
             }
         }
+
         public function buscar(){
             if(isset($_SESSION['login'])){
                 $data['botones'] = [
@@ -70,6 +73,7 @@
                 die();
             }
         }
+
         public function guardar(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -84,7 +88,7 @@
                     ])->getErrors();
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
-                        $strUsuario = strClean(strtoupper($_POST['descripcion']));
+                        $strUsuario = strClean(strtoupper($_POST['usuario']));
                         $strDocumento = strClean($_POST['documento']);
                         $strCorreo = strClean($_POST['correo']);
                         $intPerfil = intval($_POST['perfil']);
@@ -133,6 +137,7 @@
             }
             die();
         }
+
         public function getBuscar(){
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);
@@ -144,6 +149,7 @@
             }
             die();
         }
+
         public function getDatos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -154,7 +160,8 @@
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("usuarios","id_usu"),
-                            "permisos"=>$this->getGeneralPermisos($intId)
+                            "permisos"=>$this->getGeneralPermisos($intId,$request['id_rol']),
+                            "perfiles"=>$this->model->selectPerfiles()
                         );
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("usuarios ","id_usu")-1);
@@ -164,6 +171,43 @@
             }
             die();
         }
+
+        public function getDatosIniciales(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['codigo']);
+                    $arrResponse = [
+                        "permisos"=> $this->getGeneralPermisos($intConsecutivo),
+                        "perfiles"=>$this->model->selectPerfiles()
+                    ];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function getPermisos(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['codigo']);
+                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function getGeneralPermisos($intConsecutivo,$intPerfil){
+            $request = $this->model->selectPermisos($intConsecutivo,$intPerfil);
+            $arrResponse = [
+                "data"=>$request,
+                "r"=>array_every($request,function($e){return $e['r'];}),
+                "w"=>array_every($request,function($e){return $e['w'];}),
+                "u"=>array_every($request,function($e){return $e['u'];}),
+                "d"=>array_every($request,function($e){return $e['d'];}),
+            ];
+            return $arrResponse;
+        }
+
         public function delDatos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -183,39 +227,6 @@
                 }
             }
             die();
-        }
-        public function getDatosIniciales(){
-            if(isset($_SESSION['login'])){
-                if($_POST){
-                    $intConsecutivo = intval($_POST['codigo']);
-                    $arrResponse = [
-                        "permisos"=> $this->getGeneralPermisos($intConsecutivo),
-                        "perfiles"=>$this->model->selectPerfiles()
-                    ];
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
-        }
-        public function getPermisos(){
-            if(isset($_SESSION['login'])){
-                if($_POST){
-                    $intConsecutivo = intval($_POST['codigo']);
-                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
-        }
-        public function getGeneralPermisos($intConsecutivo){
-            $request = $this->model->selectPermisos($intConsecutivo);
-            $arrResponse = [
-                "data"=>$request,
-                "r"=>!empty(array_filter($request,function($e){return $e['r'];})),
-                "w"=>!empty(array_filter($request,function($e){return $e['w'];})),
-                "u"=>!empty(array_filter($request,function($e){return $e['u'];})),
-                "d"=>!empty(array_filter($request,function($e){return $e['d'];})),
-            ];
-            return $arrResponse;
         }
     }
 ?>

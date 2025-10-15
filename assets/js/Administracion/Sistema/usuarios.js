@@ -295,10 +295,12 @@ const app = {
                 this.strUsuario = objData.data.usuario;
                 this.strImagenUrl= base_url+"/Assets/img/"+objData.data.img;
                 this.strDocumento = objData.data.documento;
-                this.intPerfil = objData.data.id_rol;
                 this.strCorreo = objData.data.correo;
+                this.strContrasena = objData.data.contrasena;
+                this.intPerfil = objData.data.id_rol;
                 this.intEstado = objData.data.estado;
                 this.arrPermisos = objData.permisos;
+                this.arrPerfiles = objData.perfiles;
             }else{
                 window.location.href=base_url+'/administracion/sistema/usuarios/ver/'+objData.consecutivo;
             }

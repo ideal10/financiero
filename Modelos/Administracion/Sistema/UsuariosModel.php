@@ -55,14 +55,15 @@
         }
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id_rol,
-            id_usu as id,
+            $sql = "SELECT id_usu as id,
+            id_rol,
             nom_usu as nombre,
             usu_usu as usuario,
             cc_usu as documento,
             est_usu as estado, 
-            foto_usu as as img,
-            correo
+            foto_usu as img,
+            correo,
+            pass_usu as contrasena
             FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->select($sql);
             if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
@@ -156,7 +157,7 @@
 
             foreach ($arrData as $modulo) {
                 $sql = "INSERT INTO modulo_rol(id_rol,id_modulo,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->intConsecutivo,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d'],$this->intPerfil]);
+                $request = $this->insert($sql,[$this->intPerfil,$modulo['id'],$modulo['r'],$modulo['w'],$modulo['u'],$modulo['d'],$this->intConsecutivo]);
 
                 if($request == 0){  
                     $request = ""; break;
@@ -164,7 +165,7 @@
 
                 foreach ($modulo['niveles']['data'] as $nivel) {
                     $sql = "INSERT INTO modulos_niveles_permisos(rol_id,nivel_id,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[$this->intConsecutivo,$nivel['id'],$nivel['r'],$nivel['w'],$nivel['u'],$nivel['d'],$this->intPerfil]);
+                    $request = $this->insert($sql,[$this->intPerfil,$nivel['id'],$nivel['r'],$nivel['w'],$nivel['u'],$nivel['d'],$this->intConsecutivo]);
                     
                     if($request == 0){  
                         $request = ""; break;
@@ -172,7 +173,7 @@
                     
                     foreach ($nivel['opciones']['data'] as $opcion) {
                         $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
-                        $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intPerfil]);
+                        $request = $this->insert($sql,[$this->intPerfil,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intConsecutivo]);
 
                         if($request == 0){  
                             $request = ""; break;
@@ -180,7 +181,7 @@
                     }
                     foreach ($nivel['secciones']['data'] as $seccion) {
                         $sql = "INSERT INTO modulos_secciones_permisos(rol_id,seccion_id,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
-                        $request = $this->insert($sql,[$this->intConsecutivo,$seccion['id'],$seccion['r'],$seccion['w'],$seccion['u'],$seccion['d'],$this->intPerfil]);
+                        $request = $this->insert($sql,[$this->intPerfil,$seccion['id'],$seccion['r'],$seccion['w'],$seccion['u'],$seccion['d'],$this->intConsecutivo]);
 
                         if($request == 0){  
                             $request = ""; break;
@@ -188,7 +189,7 @@
     
                         foreach ($seccion['opciones']['data'] as $opcion) {
                             $sql = "INSERT INTO rol_priv(id_rol,id_opcion,r,w,u,d,usuario_id) VALUES(?,?,?,?,?,?,?)";
-                            $request = $this->insert($sql,[$this->intConsecutivo,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intPerfil]);
+                            $request = $this->insert($sql,[$this->intPerfil,$opcion['id'],$opcion['r'],$opcion['w'],$opcion['u'],$opcion['d'],$this->intConsecutivo]);
                             if($request == 0){  
                                 $request = ""; break;
                             }
