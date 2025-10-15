@@ -2890,14 +2890,14 @@
             $htmlOpciones ="";
             foreach ($nivel['opciones']['data'] as $opcion) {
                 $htmlOpciones.='
-                     <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                     <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                 ';
             }
             foreach ($nivel['secciones']['data'] as $seccion) {
                 $htmlSeccionOpciones ="";
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
-                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                     ';
                 }
                 $htmlOpciones .= '
