@@ -2888,14 +2888,14 @@
             $htmlOpciones ="";
             foreach ($nivel['opciones']['data'] as $opcion) {
                 $htmlOpciones.='
-                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                     <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                 ';
             }
             foreach ($nivel['secciones']['data'] as $seccion) {
                 $htmlSeccionOpciones ="";
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
-                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'">'.$opcion['nombre'].'</li>
+                        <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                     ';
                 }
                 $htmlOpciones .= '
@@ -3004,12 +3004,12 @@
             </button>
             <div class="d-none dropdown-content border border-radius bg-white">
                 <ul>
-                    <li>Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</li>
-                    <li>Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</li>
-                    <li>Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
-                    <li>Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
+                    <li class="dropdown-item">Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</li>
+                    <li class="dropdown-item">Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</li>
+                    <li class="dropdown-item">Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
+                    <li class="dropdown-item">Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
                     <hr>
-                    <li class="d-flex align-items-center">
+                    <li class="dropdown-item d-flex align-items-center">
                         <a href="logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>

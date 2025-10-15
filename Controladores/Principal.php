@@ -29,7 +29,7 @@
             $arrModulo = array_values(array_filter($arrNavegacion,function($e) use($params){
                 return $e['ruta'] == $params;
             }))[0];
-            if(isset($_SESSION['login'])){
+            if(isset($_SESSION['login']) && !empty($arrModulo)){
                 $_SESSION['modulo'] = $arrModulo;
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
@@ -38,9 +38,29 @@
                 $data['js'] = "modulo.js";
                 $this->view->getView($this,"modulo",$data);
             }else{
-                header("location: ".URL);
+                header("location: ".URL."/inicio");
                 die();
             }
+        }
+        public function atajo(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    if(!empty($_POST['shortcut'])){
+                        $strComando = strtoupper(strClean($_POST['shortcut']));
+                        $arrOpciones = $_SESSION['opciones'];
+                        $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
+                            return $strComando == $e['comando'];
+                        }))[0];
+                        if(!empty($arrOpcion) && $arrOpcion['r']){
+                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']);
+                        }else{
+                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>false,"msg"=>"Ruta no encontrada");
+                        }
+                        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    }
+                }
+            }
+            die();
         }
     }
 ?>

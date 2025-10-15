@@ -76,7 +76,8 @@
                     }
                 }
             }else{
-                 //getError(4);
+                header("location: ".URL."/inicio");
+                die();
             }
         }
         private function loadRoutes(){

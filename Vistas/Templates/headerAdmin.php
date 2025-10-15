@@ -29,7 +29,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link href="<?=URL?>/css/normalize.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="<?=URL?>/css/style.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script> const base_url = "<?=URL?>"; </script>
-		<script src="<?=URL?>/css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="<?=URL?>/css/programas.js?v=<?php echo date('d_m_Y_h_i_s');?>"></script>
         <style> [v-cloak]{display : none;} </style>
 	</head>
     <body>

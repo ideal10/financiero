@@ -1070,33 +1070,25 @@ function getCheckMultipleSelect(element,flag){
 }
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
+		const protocol = window.location.protocol; // "http:" or "https:"
+		const host = window.location.host;         // e.g., "example.com:8080"
+		const path = window.location.pathname;     // e.g., "/folder/script.js"
+		const dir = path.substring(0, path.lastIndexOf('/'));
+		let url = `${protocol}//${host}${dir}`;
+		if(typeof base_url !== "undefined"){ url = base_url; }
         const shortcut = document.querySelector("#strShortcut").value;
         const formData = new FormData();
         formData.append("shortcut",shortcut);
-        const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
+        const response = await fetch(url+"/Principal/atajo",{method:"POST",body:formData});
         const objData = await response.json();
         if(objData.login){
             if(objData.status){
-                let url=objData.route;
-                window.location.href=url;
+                window.location.href=objData.route;
             }
         }else{
             window.location.href=url+"/inicio";
         }
     }
-}
-async function validCurrentPage(){
-    /* const formData = new FormData();
-    formData.append("action","valid");
-    const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
-    const objData = await response.json();
-    if(objData.login){
-        if(!objData.status){
-            window.location.href="inicio";
-        }
-    }else{
-        window.location.href=base_url+"/login";
-    } */
 }
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
@@ -1114,6 +1106,5 @@ window.addEventListener("load", function(){
 	//setDefaultCheckMultipleSelect();
     setNewStyleFile();
     getNavInfo();
-    validCurrentPage();
 });
 
