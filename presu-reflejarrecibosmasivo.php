@@ -836,7 +836,8 @@
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
-														$valorcred=$row[5]-$rowcDescIntPredial[0];
+														//$valorcred=$row[5]-$rowcDescIntPredial[0];
+                                                        $valorcred=($row[5]-$rowcDescIntPredial[0])*$rowi[5]/100;
 
                                                         if($rowi[11] != '' && $rowi[11] != null){
                                                             $seccion_presupuestal = $rowi[11];
