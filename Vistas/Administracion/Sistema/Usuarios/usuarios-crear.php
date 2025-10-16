@@ -154,9 +154,9 @@
                                     </div>
                                 </td>
                             </tr>
-                            <!-- Niveles ligados al módulo -->
+                            <!-- Menús ligados al módulo -->
                             <tr class="bg-blue-water" v-show="modulo.niveles.data.length > 0">
-                                <td><div class="ps-1 fw-bold">Niveles</div></td>
+                                <td><div class="ps-1 fw-bold">Menú</div></td>
                                 <td style="width:20%">
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckNivelTodoR'+modulo.id+modulo.etiqueta" class="form-switch">
