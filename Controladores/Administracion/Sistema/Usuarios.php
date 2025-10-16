@@ -177,7 +177,7 @@
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
                     $arrResponse = [
-                        "permisos"=> $this->getGeneralPermisos($intConsecutivo),
+                        "permisos"=> $this->getGeneralPermisos("",$intConsecutivo),
                         "perfiles"=>$this->model->selectPerfiles()
                     ];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -190,14 +190,15 @@
             if(isset($_SESSION['login'])){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
-                    echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);
+                    echo json_encode($this->getGeneralPermisos("",$intConsecutivo),JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
 
-        public function getGeneralPermisos($intConsecutivo,$intPerfil){
+        public function getGeneralPermisos($intConsecutivo="",$intPerfil=""){
             $request = $this->model->selectPermisos($intConsecutivo,$intPerfil);
+            $arrPrueba =[false,false,false];
             $arrResponse = [
                 "data"=>$request,
                 "r"=>array_every($request,function($e){return $e['r'];}),
