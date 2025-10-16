@@ -317,6 +317,8 @@ class Usuarios extends Controllers{
             if (!$dataFactura || $dataFactura == 'P') {
                 $request = $this->model->desactivaUsuario($clienteId);
                 if ($request > 0) {
+                    $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Usuarios');
+                    insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Anular",$clienteId);
                     $arrResponse = ["status" => true, "msg" => "Usuario desactivado con exito"];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
                 } else {
