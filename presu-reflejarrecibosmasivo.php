@@ -436,7 +436,7 @@
 						else{$fechaf1=$_POST['fecha'];}
 
 						$bloq=bloqueos($_SESSION['cedulausu'],$fechaf1);
-						if($bloq>=1){
+						/* if($bloq>=1){ */
 
 							switch($_POST['tiporec'])
 							{
@@ -1611,9 +1611,9 @@
 							}break;
 						} //*****fin del switch
 						$recibos.=($_POST['recaudocc'][$n])." ";
-						}else{
+						/* }else{
 							$recibosfallidos.=($_POST['recaudocc'][$n])." ";
-						}
+						} */
 
 
 		}
