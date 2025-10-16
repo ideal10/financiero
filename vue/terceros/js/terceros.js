@@ -350,7 +350,7 @@ var app = new Vue({
                     return false;
                 }
             } else {
-                if (this.datos.razonsocial == "") {
+                if ((this.datos.razonsocial == "" && this.persona == 1)) {
                     Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
                     return false;
                 }
