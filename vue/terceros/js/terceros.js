@@ -200,14 +200,14 @@ var app = new Vue({
         },
 
         saveCreate: async function() {
-            console.log("informacion:", this.digitoVerificacion, "tipo:", typeof this.digitoVerificacion);
+            // console.log("informacion:", this.digitoVerificacion, "tipo:", typeof this.digitoVerificacion);
             if (this.persona == "" || this.regimen == "" || this.tipoDocumento == "" || this.documento == "") {
                 Swal.fire("Atención!","Por favor, completa los campos de Tipo persona, Regimen, Tipo documento y Documento","warning");
                 return false;
             }
 
             if (this.digitoVerificacion !== "") {
-                if (this.datos.razonsocial == "") {
+                if ((this.datos.razonsocial == "" && this.persona == 1)) {
                     Swal.fire("Atención!","Por favor, completa el campo Razón social","warning");
                     return false;
                 }
