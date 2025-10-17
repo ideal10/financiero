@@ -987,11 +987,11 @@ date_default_timezone_set("America/Bogota");
                                         if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
                                             $val1 = $_POST['dvalores'][$j];
                                             $val3 = $_POST['ddesvalores'][$x];
-                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
                                         } else {
                                             $val1 = $_POST['dvalores'][$j];
                                             $val3 = $_POST['ddesvalores'][$x];
-                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
                                         }
                                         $nomDescuento = $_POST['dndescuentos'][$x];
 
