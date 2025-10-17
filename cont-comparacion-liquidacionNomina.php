@@ -184,7 +184,7 @@
 							$fec = explode("/", $_POST['fechafin']);
 							$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-							$sqlReciboCaja = "SELECT nom.id_nom, nom.tipo, apr.fecha, apr.id_aprob, apr.id_solicitud
+							$sqlReciboCaja = "SELECT nom.id_nom, nom.tipo, nom.cc, apr.fecha, apr.id_aprob, apr.id_solicitud
 							FROM humnomina AS nom
 							INNER JOIN humnomina_aprobado as apr
 							ON nom.id_nom = apr.id_nom
@@ -198,24 +198,17 @@
 								$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_nom]";
 								$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
 								
-								switch ($rowReciboCaja['id_solicitud']){
-									case -1:
-									case 0:
-										$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'";break;
-									case 1:
-										if($rowReciboCaja['tipo'] == 1){
-											$sqlReciboCajaDetalles = "SELECT SUM(totaldev + salud + pension + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
-										} else {
-											$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + saludemp + pensionemp) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
-										}break;
-								}
-								/* if($rowReciboCaja['id_solicitud'] == 0){
+								if($rowReciboCaja['id_solicitud'] == 0){
 									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
 								}else if($rowReciboCaja['tipo'] == 1){
-									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + salud + pension + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
+									if($rowReciboCaja['cc'] == "-1"){ echo "si ";
+										$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'";
+									} else { echo "no ";
+										$sqlReciboCajaDetalles = "SELECT SUM(totaldev + salud + pension + fondosolid + retefte + otrasdeduc ) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'";
+									} 
 								} else {
 									$sqlReciboCajaDetalles = "SELECT SUM(totaldev + cajacf + sena + icbf + instecnicos + esap + arp + saludemp + pensionemp) AS total_general FROM humnomina_det WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'"; 
-								} */
+								}
 								$rowReciboCajaDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlReciboCajaDetalles));
 
 								$valorTotalRecibo = $rowReciboCajaDetalles[0];
