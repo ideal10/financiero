@@ -788,12 +788,12 @@
                         );
                     }
                     //Institutos
-                    if($det['valor_aporte_esap'] > 0){
+                    if($det['valor_aporte_inst'] > 0){
                         $tipo = ($det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F") ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
                         array_push($arrCuentas,[
                                 "centro_costo"=>$det['centro_costo'],
                                 "documento"=>$arrConfigBasica['istec_doc'] != "0" && $arrConfigBasica['istec_doc'] != "" ? $arrConfigBasica['istec_doc'] :  $det['documento'],
-                                "total"=>$det['valor_aporte_esap'],
+                                "total"=>$det['valor_aporte_inst'],
                                 "cod_pago"=>$det['cod_pago'],
                                 "tipo"=>$det['ptto_para'],
                                 "detalle"=>"Aporte institutos técnicos mes de ".$strMes,
