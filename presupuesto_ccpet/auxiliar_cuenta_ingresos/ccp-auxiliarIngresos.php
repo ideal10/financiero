@@ -574,8 +574,8 @@
                     
                     //dep($requestObj);
                     $estado = "";
-                    $url = "teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
-                    $reflejar = "#";
+                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
+                    $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,array(
                         "reflejar"=>$reflejar,
                         "url"=>$url,
@@ -624,8 +624,9 @@
                     
                     //dep($requestObj);
                     $estado = "";
-                    $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
-                    $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
+                    $url = "teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
+                    $reflejar = "#";
+                    
                     array_push($arrData,array(
                         "reflejar"=>$reflejar,
                         "url"=>$url,
