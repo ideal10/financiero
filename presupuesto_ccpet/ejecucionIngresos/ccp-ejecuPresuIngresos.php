@@ -595,6 +595,58 @@
 
                     $consulta = array();
 
+                    //pptobienesyservicios
+                    $sqlSinReciboCajaPpto = "SELECT psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, SUM(psrc.valor), psrc.productoservicio FROM pptobienesyservicios psrc, tesobienesservicios tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recaudo=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresu' AND psrc.vigencia_gasto LIKE '$vigGasto' AND psrc.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, psrc.productoservicio";
+                    $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
+                    while ($rowSinReciboCajaPpto = mysqli_fetch_row($resSinReciboCajaPpto)) {
+
+                        $datos2 = array();
+
+                        if ($rowSinReciboCajaPpto) {
+
+                            array_push($datos2, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($datos2, $rowSinReciboCajaPpto[0]); //fuente
+                            array_push($datos2, $rowSinReciboCajaPpto[1]); //sec presu
+                            array_push($datos2, $rowSinReciboCajaPpto[2]); //medio pago
+                            array_push($datos2, $rowSinReciboCajaPpto[3]); //vig gasto
+                            array_push($datos2, $rowSinReciboCajaPpto[4]); //valor
+                            array_push($datos2, $rowSinReciboCajaPpto[5]); //cpc
+
+                            array_push($consulta, $datos2);
+                        }
+                    }
+
+                    for ($i=0; $i < count($consulta); $i++) {
+
+                        $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
+
+                        if ($result == -1) {
+                            $prueba = array();
+
+                            array_push($prueba, 'C');
+                            array_push($prueba, $consulta[$i][4]); //vigencia gasto
+                            array_push($prueba, $consulta[$i][2]); //seccion presupuestal
+                            array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($prueba, $_POST["cuentas"][$x][1]); //Nombre cuenta
+                            array_push($prueba, $consulta[$i][1]); //fuente
+                            array_push($prueba, $consulta[$i][3]); //medio pago
+                            array_push($prueba, $consulta[$i][6]); //CPC
+                            array_push($prueba, "0"); //Valor inicial
+                            array_push($prueba, "0"); //adicion
+                            array_push($prueba, "0"); //reduccion
+                            array_push($prueba, "0"); //definitivo
+                            array_push($prueba, "0"); //reservas
+                            array_push($prueba, $consulta[$i][5]); //recaudo consulta
+
+                            array_push($datosBase, $prueba);
+                        }
+                        else {
+                            $datosBase[$result][13] += $consulta[$i][5]; //valor
+                        }
+                    }
+
+                    $consulta = array();
+
                     //ppto_trans_sin_recibocajappto
                     $sqlSinReciboCajaPpto = "SELECT psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, SUM(psrc.valor), psrc.productoservicio FROM ppto_trans_sin_recibocajappto psrc,trans_sin_recibos_cab tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresu' AND psrc.vigencia_gasto LIKE '$vigGasto' AND psrc.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, psrc.productoservicio";
                     $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
@@ -1253,6 +1305,12 @@
                             $rowSinReciboCajaPptoAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlSinReciboCajaPptoAcu));
 
                             $recaudoAcumulado += $rowSinReciboCajaPptoAcu[0];
+
+                            //pptobienesyservicios
+                            $sqlBienesYServiciosAcu = "SELECT COALESCE(SUM(psrc.valor),0) FROM pptobienesyservicios psrc,resobienesservicios tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recaudo=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.seccion_presupuestal LIKE '$seccionPresupuestal' AND psrc.medio_pago LIKE '$medioDePago' AND psrc.vigencia_gasto LIKE '$vigenciaGasto' AND psrc.fuente LIKE '$fuente'";
+                            $rowBienesYServiciosAcu = mysqli_fetch_row(mysqli_query($linkbd, $sqlBienesYServiciosAcu));
+
+                            $recaudoAcumulado += $rowBienesYServiciosAcu[0];
 
                             //ppto_trans_sin_recibocajappto
                             $sqlSinReciboCajaPptoAcu = "SELECT COALESCE(SUM(psrc.valor),0) FROM ppto_trans_sin_recibocajappto psrc,trans_sin_recibos_cab tsrc WHERE psrc.cuenta LIKE '".$_POST["cuentas"][$x][0]."' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.seccion_presupuestal LIKE '$seccionPresupuestal' AND psrc.medio_pago LIKE '$medioDePago' AND psrc.vigencia_gasto LIKE '$vigenciaGasto' AND psrc.fuente LIKE '$fuente'";
