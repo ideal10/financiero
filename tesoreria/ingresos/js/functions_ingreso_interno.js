@@ -133,10 +133,10 @@ var app = new Vue({
                 if(this.selectRecaudo == "banco"){
                     const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
-                }if(this.selectRecaudo == "caja"){
-                    /* const cuenta = this.arrCuentasCaja.filter(function(e){return e.cuenta_caja == app.recibo.cuentacaja});
-                    this.objCuentaCaja = cuenta.length > 0 ? cuenta[0] : {cuenta_caja:"",nombre:""}; */
-                }else{
+                }/* if(this.selectRecaudo == "caja"){
+                    const cuenta = this.arrCuentasCaja.filter(function(e){return e.cuenta_caja == app.recibo.cuentacaja});
+                    this.objCuentaCaja = cuenta.length > 0 ? cuenta[0] : {cuenta_caja:"",nombre:""};
+                } */else{
                     const cuenta = this.arrMediosDePago.filter(function(e){return e.medio_pago == app.recibo.mediopago});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }
