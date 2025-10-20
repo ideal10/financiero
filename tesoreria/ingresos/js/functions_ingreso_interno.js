@@ -113,6 +113,7 @@ var app = new Vue({
                 this.selectRecaudo = this.isSsf ? "ssf" : "banco";
                 this.selectRecaudo = this.recibo.recaudado;
                 this.objCuentaCaja = objData.cuentas_caja[0];
+                this.arrCuentas = objData.cuentas;
                 this.arrMediosDePago = objData.mediosDePago;
                 this.txtConsecutivo = this.recibo.id_recibos;
                 this.arrPres = this.recibo.pres;
@@ -131,7 +132,7 @@ var app = new Vue({
                     this.txtConceptoRev = this.reversado.concepto;
                 }
                 if(this.selectRecaudo == "banco"){
-                    const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == this.recibo.cuentabanco});
+                    const cuenta = this.arrCuentas.filter(function(e){return e.cuenta == app.recibo.cuentabanco});
                     this.objCuenta = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }/* if(this.selectRecaudo == "caja"){
                     const cuenta = this.arrCuentasCaja.filter(function(e){return e.cuenta_caja == app.recibo.cuentacaja});
