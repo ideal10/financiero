@@ -4820,14 +4820,16 @@
 											else {$pagos = -1 * round($rowegresonom[9], 2);}
 											//$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											if($rowegresonom[11] == 0){
-												$sqlrpnom = "SELECT id_rp FROM humnomina_aprobado WHERE id_nom = '$rowegresonom[1]'";
+												$sqlrpnom = "SELECT id_rp, id_nom FROM humnomina_aprobado WHERE id_nom = '$rowegresonom[1]'";
 											}else{
-												$sqlrpnom = "SELECT id_rp FROM humnomina_aprobado WHERE id_aprob = '$rowegresonom[1]'";
+												$sqlrpnom = "SELECT id_rp, id_nom FROM humnomina_aprobado WHERE id_aprob = '$rowegresonom[1]'";
+												
 											}
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
 											$numero_rp = $rowrpnom[0];
-											$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
+											$numero_nomina = $rowrpnom[1];
+											$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $numero_nomina, RP: $rowrpnom[0])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 
                                             $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
