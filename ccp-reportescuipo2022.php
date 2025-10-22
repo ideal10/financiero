@@ -4624,8 +4624,7 @@
 									{
 										$cx = 0;
 										//if ($_POST['tipodepago'] == '2'){
-											$sqlegresonom ="
-											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
+											$sqlegresonom = "SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal, T1.version
 											FROM tesoegresosnomina AS T1
 											INNER JOIN tesoegresosnomina_det AS T2
 											ON T1.id_egreso = T2.id_egreso
@@ -4730,7 +4729,12 @@
 											$obligaciones = 0;
 											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9], 2);}
 											else {$pagos = -1 * round($rowegresonom[9], 2);}
-											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
+											//$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
+											if($rowegresonom[11] == 0){
+												$sqlrpnom = "SELECT id_rp FROM humnomina_aprobado WHERE id_nom = '$rowegresonom[1]'";
+											}else{
+												$sqlrpnom = "SELECT id_rp FROM humnomina_aprobado WHERE id_aprob = '$rowegresonom[1]'";
+											}
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
 											$numero_rp = $rowrpnom[0];
