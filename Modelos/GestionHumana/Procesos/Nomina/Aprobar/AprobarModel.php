@@ -211,7 +211,7 @@
                 //Parafiscales
                 if(isset($det['cod_para'])){
                     $arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
-                    $codCredito = ($det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
+                    $codCredito = ($det['tipo'] =="I" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
                     if(isset($det['tipo_para'])){
                         $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
                         $arrConcepto[1] = array_values(array_filter(
