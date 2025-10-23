@@ -949,7 +949,7 @@
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
-								$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) ORDER BY id ASC";
+								$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) AND utilizadas != 'N' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta)){
