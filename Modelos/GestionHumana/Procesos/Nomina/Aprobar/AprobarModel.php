@@ -261,13 +261,15 @@
                     $arrConcepto = [$arrDebito,$arrCredito];
                 }
                 foreach($arrConcepto as $concepto){
+                    $numero_cuenta = "4 ".$this->strLiquidacion;
                     if (!is_array($concepto) || !isset($concepto['cuenta'], $concepto['debito'], $concepto['credito'])) {
-                        continue;
+                        $numero_cuenta = "Error Cuenta";
+                        //continue;
                     }
                     $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                     $data = [
-                        "4 ".$this->strLiquidacion,
+                        $numero_cuenta,
                         $concepto['cuenta'],
                         (isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
                         $det['centro_costo'] ?? null,
