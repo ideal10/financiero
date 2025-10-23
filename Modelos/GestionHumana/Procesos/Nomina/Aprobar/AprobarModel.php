@@ -263,8 +263,8 @@
                 foreach($arrConcepto as $concepto){
                     $numero_cuenta = "4 ".$this->strLiquidacion;
                     if (!is_array($concepto) || !isset($concepto['cuenta'], $concepto['debito'], $concepto['credito'])) {
-                        $numero_cuenta = "Error Cuenta";
-                        //continue;
+                        //$numero_cuenta = "Error Cuenta";
+                        continue;
                     }
                     $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
