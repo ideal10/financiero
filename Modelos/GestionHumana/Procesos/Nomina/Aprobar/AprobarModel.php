@@ -1,4 +1,5 @@
 <?php
+    
     class AprobarModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
@@ -219,7 +220,12 @@
                         ,function($e){return $e['credito'] == "S";}))[0];
                         $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
                     }else{
-                        $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'],"",$det['sector'])[0];
+                        if($det['tipo'] == 'F'){
+                            $numero_sector = '';
+                        }else {
+                            $numero_sector = $det['sector'];
+                        }
+                        $arrConcepto = getConceptoDet($codCredito, 2, $det['tipo'], $det['centro_costo'],"", $numero_sector)[0];
                         $arrDebito = $arrCredito = $arrConcepto;
                         $arrCredito['cuenta'] = $arrDebito['asociado_a'];
                         $arrCredito['debito'] = "N";
@@ -566,7 +572,7 @@
                     /********************************Salarios y otros pagos*********************************** */
                     //Salarios
                     if($det['total'] > 0 && $det['tipo_pago'] == "01"){
-                         if($det['tipo_contrato'] == 4){
+                        if($det['tipo_contrato'] == 4){
                             $tipo = ($det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : $det['ptto_para'] =="F") ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc'];
                         }else{
                             $tipo = ($det['ptto_para'] =="IN" ? $arrSueldo['inversion'] : $det['ptto_para'] =="F") ? $arrSueldo['funcionamiento'] : $arrSueldo['gastoscomerc'];
