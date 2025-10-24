@@ -127,9 +127,13 @@
                     $det = $request[$i];
                     $sector = substr($det['indicador_producto'],0,2);
                     $contrato = getContratoLaboral($det['documento']);
-                    $descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
-                        return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
-                    }));
+                    if($det['valor_descuento'] != 0){
+                        $descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
+                            return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
+                        }));
+                    } else {
+                        $descuentos = '';
+                    }
                     if(!empty($descuentos)){
                         $request[$i]['descuentos'] = $descuentos;
                     }
@@ -247,6 +251,7 @@
                         $arrConcepto[0] = $debito;
                         $arrConcepto[1]['credito'] = "S";
                         $arrConcepto[1]['cuenta'] = $det['cuenta'];
+                        
                     }else{
                         $arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
                         $arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
