@@ -2234,4 +2234,35 @@
         $resultado = round($resultado);
         return $resultado;
     }
+
+    /*  Crea un archivo .log para revisar 
+    los parametros son la descripción, luego el conjunto de variables a revisar(las variables pueden ser un array igual se muestra el contenido del array), mas un nombre de archivo.
+    logContabilidad("Parámetros de facturación", [
+        'ptto_para' => $det['ptto_para'],
+        'codigo_para' => $det['cod_para'],
+        'codCredito' => $codCredito,
+    ], 'facturacion'); ; */
+
+    function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
+		$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+		
+		if (!is_dir(dirname($logFile))) {
+			mkdir(dirname($logFile), 0777, true);
+		}
+		
+		$timestamp = date('Y-m-d H:i:s');
+		$linea = "[$timestamp] $mensaje";
+		
+		if ($data !== null) {
+			if (is_array($data)) {
+				$linea .= " - " . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+			} else {
+				$linea .= " - " . $data;
+			}
+		}
+		
+		file_put_contents($logFile, $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
+		
+		return $logFile;
+	}
 ?>
