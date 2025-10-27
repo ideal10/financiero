@@ -254,6 +254,7 @@ class UsuariosModel extends Mysql {
         $resultCliente['nombre_tercero'] = $dataTercero['nombre'];
         $resultCliente['documento_tercero'] = $dataTercero['cedulanit'];
         $resultCliente['direccion_tercero'] = $dataTercero['direccion'];
+        $resultCliente['celular_tercero'] = $dataTercero['celular'];
         return $resultCliente;
     }
 
@@ -268,6 +269,7 @@ class UsuariosModel extends Mysql {
             SELECT
                 cedulanit,
                 direccion,
+                celular,
                 CASE WHEN razonsocial IS NULL OR razonsocial = '' THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) ELSE razonsocial END AS nombre
             FROM
                 terceros
