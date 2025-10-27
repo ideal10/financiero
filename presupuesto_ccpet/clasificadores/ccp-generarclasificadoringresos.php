@@ -62,7 +62,7 @@
         if(isset($_POST['dependencia'])){
             $dependencia = $_POST['dependencia'];
             if($dependencia != ''){
-                $criterioDependencia = " AND dependencia = '$dependencia' ";
+                $criterioDependencia = " AND (dependencia = '$dependencia' OR dependencia IS NULL)";
             }
         }
         $sqlrAccounts = "SELECT 
