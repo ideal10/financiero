@@ -109,9 +109,11 @@
                         $valorMensual = $activo["valorActivo"] - $activo["valorDepreciado"];
                     }
 
+                    $valorADepreciar = $activo["valorActivo"] - $activo["valorDepreciado"];
+
                     $arrayTemp["placa"] = $activo["placa"];
-                    $arrayTemp["valorADepreciar"] = $activo["valorActivo"] - $activo["valorDepreciado"];
-                    $arrayTemp["valorDepreciarMensual"] = $valorMensual;
+                    $arrayTemp["valorADepreciar"] = $valorADepreciar < 0 ? 0 : $valorADepreciar;
+                    $arrayTemp["valorDepreciarMensual"] = $valorMensual < 0 ? 0 : $valorMensual;
                     array_push($data, $arrayTemp);
                 }
 
