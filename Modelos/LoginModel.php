@@ -19,7 +19,7 @@
             INNER JOIN roles ro ON us.id_rol = ro.id_rol
             WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
             $request = $this->select($sql);
-            
+
             if(!empty($request)){
                 if(!$this->isSha256($request['pass_usu'])){
                     $sql = "UPDATE usuarios SET pass_usu = ? WHERE id_usu = {$request['id']}";
@@ -35,6 +35,7 @@
             }
             return $request;
         }
+
         public function sessionLogin(int $id){
             $this->intId = $id;
             $sql = "SELECT us.nom_usu as nombre,
@@ -90,6 +91,12 @@
 			setLog($_SESSION['nickusu'],'PRI','V',"USUARIO INICIA SESION EN EL SISTEMA",getRealIP());
             getPermisos();
         }
+
+        public function updateSuperAdmin(){
+            $sql = "UPDATE usuarios SET id_usu = ? WHERE id_usu = 3";
+            $request = $this->update($sql,[1]);
+        }
+
         private function selectCaracteres(){
             $sql="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
 			$request = $this->select($sql);
@@ -100,6 +107,7 @@
 			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'];
 			$_SESSION['VERCARPDFFIN'] = $request['valor_final'];
         }
+
         private function selectModulos(){
             $this->intIdRol = $_SESSION['info']['id_rol'];
             $sql = "SELECT DISTINCT modulos.nombre,
@@ -160,6 +168,7 @@
             }
             $_SESSION['modulos'] = $request;
         }
+
         private function isSha256($cadena) {
             return preg_match('/^[a-f0-9]{64}$/i', $cadena) === 1;
         }

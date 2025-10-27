@@ -125,7 +125,7 @@ const app = {
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrModulos = objData.modulos;
-                this.intConsecutivo = objData.data.id;
+                this.intConsecutivo = objData.data.id_nivel;
                 this.strNombre = objData.data.nombre;
                 this.intModulo = objData.data.id_modulo;
                 this.intEstado = objData.data.estado;

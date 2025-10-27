@@ -15,16 +15,16 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $sql = "SELECT cab.nombre as modulo,menu.* 
+            $sql = "SELECT cab.nombre as modulo,menu.*, menu.id_nivel as id
             FROM niveles as menu
             INNER JOIN modulos cab ON cab.id_modulo = menu.id_modulo
-            WHERE menu.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')
-            ORDER BY menu.id DESC $limit";
+            WHERE menu.id_nivel LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')
+            ORDER BY menu.id_nivel DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
             FROM niveles as menu
             INNER JOIN modulos cab ON cab.id = menu.id_modulo
-            WHERE menu.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')";
+            WHERE menu.id_nivel LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%')";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -42,7 +42,7 @@
         }
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM niveles WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM niveles WHERE id_nivel = $this->intConsecutivo";
             $request = $this->select($sql);
             return $request;
         }

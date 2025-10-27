@@ -1,25 +1,11 @@
-<?php  
-    headerAdmin($data);
-    $configBasica = configBasica();
-    $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
-    
-    //Actualiza tablas desde el excel
-    updateExcel();
-    
-    //Crea registrios para las funciones auditoria
-
-    /* Para agregar nuevos registros en la tabla funciones auditoria,
-    debe indicarle el nombre de la tabla y un array con los nuevos registros
-    */
-    insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
-?>
+<?php  headerAdmin($data); ?>
 <div class="login-body">
     <div class="login-container">
         <form class="login-form">
             <div class="login-img d-flex justify-center mb-3">
                 <img src="<?=media()?>/img/logo_ideal.jpeg" alt="" height="100px">
             </div>
-            <h2 class="text-center fs-3">BIENVENIDO A <?=$razonsocial?>!</h2>
+            <h2 class="text-center fs-3">BIENVENIDO A <?=$data['razon_social']?>!</h2>
             <p class="mb-0 mt-2 text-center" >Inicia sesión para acceder a nuestros módulos.</p>
             <div class="form-control mt-4 mb-3">
                 <label class="form-label m-0" for="">Nombre de usuario</label>

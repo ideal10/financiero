@@ -11,11 +11,19 @@
 			}
         }
         public function login(){
+            updateExcel();
+            insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
+            $this->model->updateSuperAdmin();
+            $configBasica = configBasica();
+            $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
+
+            $data['razon_social'] = $razonsocial;
             $data['js'] = "login.js";
             $data['nav'] = false;
             $data['header'] = false;
             $this->view->getView($this,"login",$data);
         }
+        
         public function loginUser(){
             if($_POST){
                 $errors = validator()->validate([

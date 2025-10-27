@@ -3,13 +3,13 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(!isset($_SESSION['login'])){
+            if(!isset($_SESSION['login']) && $_SESSION['id'] != 1){
 				header('Location: '.URL);
 				die();
 			}
         }
         public function crear(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/buscar"],
@@ -30,7 +30,7 @@
             }
         }
         public function ver($params){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 $intId = intval($params);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
@@ -54,7 +54,7 @@
             }
         }
         public function buscar(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
@@ -74,7 +74,7 @@
             }
         }
         public function guardar(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 if($_POST){
                     $errores = validator()->validate([
                         "nombre"=>"required",
@@ -116,7 +116,7 @@
             die();
         }
         public function getDatosIniciales(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 $arrResponse = [
                     "modulos"=>$this->model->selectModulos(),
                     "menus"=>$this->model->selectMenus(),
@@ -126,7 +126,7 @@
             die();
         }
         public function getBuscar(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -137,7 +137,7 @@
             die();
         }
         public function getDatos(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -159,7 +159,7 @@
             die();
         }
         public function delDatos(){
-            if(isset($_SESSION['login'])){
+            if($_SESSION['id'] == 1){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);

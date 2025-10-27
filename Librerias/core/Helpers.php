@@ -994,6 +994,28 @@
 
         $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         $arrModulo = [];
+
+        if($_SESSION["id"]==1){
+            $htmlNav .='
+                <div class="dropdown-container d-flex">
+                    <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+                        <span class="text-nowrap">Navegación</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                            <path d="M480-360 280-560h400L480-360Z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-content d-none">
+                        <ul>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/modulos/buscar'".'">Módulos</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/menu/buscar'".'">Menú</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/seccion/buscar'".'">Secciones</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/opcion/buscar'".'">Opciones</li>
+                        </ul>
+                    </div>
+                </div>
+            ';
+        }
+
         if($_SESSION['url_permisos'][$url]){
             $arrModulo = $_SESSION['url_permisos'][$url];
             if(!isset($arrModulo['niveles'])){
@@ -1005,6 +1027,7 @@
         }else if($_SESSION['modulo']){
             $arrModulo = $_SESSION['modulo'];
         }
+        
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             foreach ($nivel['opciones']['data'] as $opcion) {
