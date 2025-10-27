@@ -110,6 +110,7 @@ let app = new Vue({
             let partesFecha = fechaIn.split('/');
             let formDataDet = new FormData();
             formDataDet.append("vigencia", partesFecha[2])
+            formDataDet.append("dependencia", this.secPresu)
             await axios.post('presupuesto_ccpet/clasificadores/ccp-generarclasificadoringresos.php', formDataDet)
                 .then(
                     (response) => {
@@ -230,7 +231,7 @@ let app = new Vue({
 
             await this.fuentesOpciones();
 
-            await this.datosIniciales();
+            //await this.datosIniciales();
 
             let fechaIni = document.getElementById('fechaIni').value;
             let fechaFin = document.getElementById('fechaFin').value;

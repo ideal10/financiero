@@ -58,12 +58,17 @@
             array_push($rubroNom, $rubro);
             array_push($rubrosInicial, $rubroNom);
         }
-
-
+        $criterioDependencia = '';
+        if(isset($_POST['dependencia'])){
+            $dependencia = $_POST['dependencia'];
+            if($dependencia != ''){
+                $criterioDependencia = " AND dependencia = '$dependencia' ";
+            }
+        }
         $sqlrAccounts = "SELECT 
                             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
-                            tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
+                            tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion $criterioDependencia";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);
