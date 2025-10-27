@@ -1,4 +1,5 @@
 <?php
+    require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
     class Login extends Controllers{
         public function __construct(){
             session_start();
