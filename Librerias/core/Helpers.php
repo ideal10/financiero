@@ -1772,7 +1772,4 @@
         }
         return false;
     }
-    function isSha256($cadena) {
-        return preg_match('/^[a-f0-9]{64}$/i', $cadena) === 1;
-    }
 ?>

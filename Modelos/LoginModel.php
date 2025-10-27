@@ -14,11 +14,25 @@
         public function loginUser($strUsuario,$strContrasena){
             $this->strUsuario = $strUsuario;
             $this->strContrasena = $strContrasena;
-            $sql="SELECT us.nom_usu as usuario,us.est_usu as estado,us.id_usu as id
+            $sql="SELECT us.nom_usu as usuario,us.est_usu as estado,us.id_usu as id,pass_usu
             FROM usuarios us
             INNER JOIN roles ro ON us.id_rol = ro.id_rol
             WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
             $request = $this->select($sql);
+            
+            if(!empty($request)){
+                if(!$this->isSha256($request['pass_usu'])){
+                    $sql = "UPDATE usuarios SET pass_usu = ? WHERE id_usu = {$request['id']}";
+                    $this->update($sql,[hash("SHA256",$this->strContrasena)]);
+                }
+            }else{
+                $this->strContrasena = hash("SHA256",$this->strContrasena);
+                $sql="SELECT us.nom_usu as usuario,us.est_usu as estado,us.id_usu as id,pass_usu
+                FROM usuarios us
+                INNER JOIN roles ro ON us.id_rol = ro.id_rol
+                WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
+                $request = $this->select($sql);
+            }
             return $request;
         }
         public function sessionLogin(int $id){
@@ -145,6 +159,9 @@
                 }
             }
             $_SESSION['modulos'] = $request;
+        }
+        private function isSha256($cadena) {
+            return preg_match('/^[a-f0-9]{64}$/i', $cadena) === 1;
         }
     }
 ?>

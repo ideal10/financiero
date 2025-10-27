@@ -22,10 +22,12 @@
                     "usuario"=>"required",
                     "contrasena"=>"required"
                 ])->getErrors();
+
                 if(empty($errors)){
                     $strUsuario = strClean($_POST['usuario']);
                     $strContrasena = strClean($_POST['contrasena']);
                     $request = $this->model->loginUser($strUsuario, $strContrasena);
+
                     if(!empty($request)){
                         if($request['estado']){
                             $_SESSION['id'] = $request['id'];
