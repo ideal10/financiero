@@ -197,7 +197,7 @@ let app = new Vue({
 
         datosIniciales: async function() {
 
-            await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosIniciales')
+            await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosIniciales&dependencia=' + this.secPresu)
             .then((response) => {
                 this.seccionPresupuestal = response.data.secPresupuestal;
                 this.vigenciaGasto = response.data.vigGasto;
@@ -229,6 +229,8 @@ let app = new Vue({
         traeDatosFormulario: async function() {
 
             await this.fuentesOpciones();
+
+            await this.datosIniciales();
 
             let fechaIni = document.getElementById('fechaIni').value;
             let fechaFin = document.getElementById('fechaFin').value;
