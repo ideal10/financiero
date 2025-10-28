@@ -31,13 +31,11 @@
                     }
                 }
                 $strColumnas = implode("=?,",$arrColumnas)."=?";
-                $sql = "SELECT * FROM modulos WHERE id_modulo = {$modulo['id']} OR nombre = {$modulo['nombre']}";
+                $sql = "SELECT * FROM modulos WHERE id_modulo = {$modulo['id']} OR nombre = '{$modulo['nombre']}'";
                 $request = $this->con->select($sql);
-                
                 if(!empty($request)){
                     $sql = "UPDATE modulos SET $strColumnas WHERE id_modulo = {$modulo['id']}";
                     $this->con->update($sql,$arrValores);
-                    
                     if($menu && isset($modulo['menu'])){
                         $this->menu->updateMenu($modulo,$seccion,$opcion);
                     }

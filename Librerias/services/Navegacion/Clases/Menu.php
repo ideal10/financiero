@@ -30,12 +30,15 @@
                         array_push($arrValores,$menu[$key]);
                     }
                 }
+
                 $strColumnas = implode("=?,",$arrColumnas)."=?";
                 $sql = "SELECT * FROM niveles 
-                WHERE (id_nivel = {$menu['id_nivel']} AND id_modulo = {$this->arrModulo['id']}) OR (nombre = {$menu['nombre']} AND id_modulo = {$this->arrModulo['id']})";
+                WHERE (id_nivel = {$menu['id_nivel']} AND id_modulo = {$this->arrModulo['id']}) 
+                OR (nombre = '{$menu['nombre']}' AND id_modulo = {$this->arrModulo['id']})";
                 $request = $this->con->select($sql);
+
                 if(!empty($request)){
-                    $arrValores['id_modulo'] = $this->arrModulo['id'];
+                    array_push($arrValores,$this->arrModulo['id']);
                     $sql = "UPDATE niveles SET $strColumnas,id_modulo =? WHERE id_nivel = {$menu['id_nivel']}";
                     $this->con->update($sql,$arrValores);
                 }
