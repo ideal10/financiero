@@ -35,7 +35,7 @@
                 $this->con->update($sql,$arrValores);
                 
                 if($menu){
-                    dep($this->menu);exit;
+                    //dep($this->menu);exit;
                 }
             }
         }
