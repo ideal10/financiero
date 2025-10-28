@@ -35,6 +35,13 @@
     /* orden de entrega ruta */
     $router->setRoute("servicios-publicos/procesos/orden-entrega-ruta/crear/", "ServiciosPublicos/Procesos/OrdenEntregaRuta/crear");
 
+    /* cargue lecturas */
+    $router->setRoute("servicios-publicos/procesos/cargue-lecturas/crear/", "ServiciosPublicos/Procesos/CargueLecturas/crear");
+    $router->setRoute("servicios-publicos/procesos/cargue-lecturas/buscar/", "ServiciosPublicos/Procesos/CargueLecturas/buscar");
+
+    /* Recaudo anticipo */
+    $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/crear/", "ServiciosPublicos/Procesos/RecaudoAnticipo/crear");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */
