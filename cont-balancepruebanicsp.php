@@ -966,7 +966,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
                 $tam = $niveles[$_POST['nivel'] - 1];
                 //echo "tc:".count($pctas);
                 //******MOVIMIENTOS PERIODO
-                $sqlr3 = "SELECT
+                $sqlr3 = "SELECT DISTINCT
         		SUBSTR(comprobante_det.cuenta,1,$tam),
         		sum(comprobante_det.valdebito),
         		sum(comprobante_det.valcredito)
