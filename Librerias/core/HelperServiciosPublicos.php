@@ -172,6 +172,8 @@ function selectAllRutas() {
             srvrutas
         WHERE
             estado = 'S'
+        ORDER BY
+            id ASC
     ";
     $resultRutas = $con->select_all($sqlRutas);
     return $resultRutas;
@@ -217,4 +219,25 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
     return array("data"=>$row,"total"=>$totalPages);
+}
+
+function getCuentasBanco() {
+    $con = new Mysql();
+    $sqlBancos = "
+        SELECT 
+            B.cuenta AS cuenta_contable,
+            B.tercero AS documento_tercero,
+            B.ncuentaban AS cuenta_bancaria,
+            B.tipo AS tipo_cuenta,
+            T.razonsocial AS nombre_banco 
+        FROM 
+            tesobancosctas B 
+        JOIN 
+            terceros T 
+            ON B.tercero = T.cedulanit 
+        WHERE 
+            B.estado = 'S'
+    ";
+    $row = $con->select_all($sqlBancos);
+    return $row;
 }
