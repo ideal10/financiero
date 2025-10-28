@@ -64,6 +64,7 @@
                                 <li onClick="location.href='cont-variacionesRelativas.php'" style="cursor:pointer;">Variaciones relativas</li>
                                 <li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
                                 <li onClick="location.href='cont-cuentasnoexistentes.php'" style="cursor:pointer;">Cuentas no existentes en el catalogo.</li>
+                                <li onClick="location.href='cont-cabecerarepetida.php'" style="cursor:pointer;">Cabeceras repetidas.</li>
                             </ol>
                         </td>
                     </tr>

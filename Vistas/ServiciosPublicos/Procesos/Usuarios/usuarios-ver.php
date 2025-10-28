@@ -106,6 +106,11 @@
                 <label class="form-label m-0" for="">Dirección tercero</label>
                 <input type="text" v-model="txtDireccionTercero" readonly>
             </div>
+
+            <div class="form-control w-50">
+                <label class="form-label m-0" for="">Celular tercero</label>
+                <input type="text" v-model="txtCelularTercero" readonly>
+            </div>
         </div>
 
         <div class="d-flex">

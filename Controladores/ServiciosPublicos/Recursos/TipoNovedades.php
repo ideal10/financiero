@@ -102,7 +102,7 @@ class TipoNovedades extends Controllers{
             $dataDet = json_decode($_POST['data_det'], true);
 
             $errores = validator()->validate([
-                "codigo"=>"required|numeric|min:0;código",
+                "codigo"=>"numeric|min:0;código",
                 "descripcion"=>"required|string;descripcion",
                 "estado_medidor"=>"required|;estado medidor",
             ],$dataCab)->getErrors();

@@ -172,6 +172,15 @@
 
         $seccionPresupuestal = array();
 
+        $criterioDependencia = '';
+
+        if(isset($_GET['dependencia'])){
+            $dependencia = $_GET['dependencia'];
+            if($dependencia != ''){
+                $criterioDependencia = " AND dependencia = '$dependencia' ";
+            }
+        }
+
         $sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado='S' ";
         $res = mysqli_query($linkbd, $sqlr);
         while ($row = mysqli_fetch_row($res)) {
@@ -193,7 +202,7 @@
         $sqlCuentasIngresos = "SELECT 
                                     IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                                     IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
-                                    tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
+                                    tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' $criterioDependencia ORDER BY id ASC";
         $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
         while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
 

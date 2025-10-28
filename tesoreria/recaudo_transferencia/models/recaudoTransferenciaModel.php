@@ -369,6 +369,7 @@
             return $request;
         }
         public function selectEdit(int $intConsecutivo){
+            $version = $this->selectMaxVersion();
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT tr.id_recaudo,
             tr.idcomp,
@@ -394,28 +395,36 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                     
                     $sqlDet = "SELECT
-                        det.ingreso as codigo_ingreso,
-                        det.valor,
-                        det.estado,
-                        det.cc as codigo_seccion,
-                        COALESCE(seccion.nombre,'') as nombre_seccion,
-                        det.fuente as codigo_fuente,
-                        COALESCE(f.nombre,'') as nombre_fuente,
-                        COALESCE(i.nombre,'') as nombre_ingreso
-                        FROM tesorecaudotransferencialiquidar_det det
-                        LEFT JOIN pptoseccion_presupuestal seccion ON det.cc = seccion.id_seccion_presupuestal
-                        LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        INNER JOIN tesoingresos i ON det.ingreso = i.codigo
-                        WHERE id_recaudo = $id";
+                    det.ingreso as codigo_ingreso,
+                    det.valor,
+                    det.estado,
+                    det.cc as codigo_seccion,
+                    COALESCE(seccion.nombre,'') as nombre_seccion,
+                    det.fuente as codigo_fuente,
+                    COALESCE(f.nombre,'') as nombre_fuente,
+                    COALESCE(i.nombre,'') as nombre_ingreso
+                    FROM tesorecaudotransferencialiquidar_det det
+                    LEFT JOIN pptoseccion_presupuestal seccion ON det.cc = seccion.id_seccion_presupuestal
+                    LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                    INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+                    WHERE id_recaudo = $id";
+
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor, ptto.fuente
                     FROM pptoingtranppto ptto
                     INNER JOIN cuentasingresosccpet ccpet ON ccpet.codigo = ptto.cuenta
-                    WHERE ptto.idrecibo = $idRecibo AND ccpet.version = (SELECT MAX(ccpet2.version) FROM cuentasingresosccpet ccpet2 WHERE ccpet2.codigo = ccpet.codigo)";
+                    WHERE ptto.idrecibo = $idRecibo AND ccpet.version = $version";
+
                     $request[$i]['det'] = $this->select_all($sqlDet);
                     $request[$i]['pres'] = $this->select_all($sqlPres);
                 }
             }
             return $request;
+        }
+        
+        public function selectMaxVersion(){
+            $sql = "SELECT MAX(version) as version FROM cuentasingresosccpet";
+            $request = $this->select($sql);
+            return $request['version'];
         }
     }
 ?>

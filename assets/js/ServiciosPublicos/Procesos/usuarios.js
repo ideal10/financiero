@@ -28,6 +28,7 @@ const app = ({
             selectEstadoServicio: '',
             txtDocumentoTercero: '',
             txtNombreTercero: '',
+            txtCelularTercero: '',
             intTerceroId: '',
             isModalTercero: '',
             arrTerceros: [],
@@ -131,6 +132,7 @@ const app = ({
                 this.txtNombreTercero = data.nombre;
                 this.txtDireccionTercero = data.direccion;
                 this.intTerceroId = data.id_tercero;
+                this.txtCelularTercero = data.celular;
                 this.isModalTercero = false;
                 this.txtSearchTercero = "";
             }
@@ -283,6 +285,7 @@ const app = ({
             this.txtNombreTercero = objData.data_cliente.nombre_tercero;
             this.intTerceroId = objData.data_cliente.id_tercero;
             this.txtDireccionTercero = objData.data_cliente.direccion_tercero;
+            this.txtCelularTercero = objData.data_cliente.celular_tercero;
             this.txtDireccion = objData.data_cliente.direccion;
             this.arrEstratos = objData.estratos;
             this.arrBarrios = this.arrBarriosCopy = objData.barrios;
