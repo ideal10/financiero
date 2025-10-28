@@ -1030,32 +1030,37 @@
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
+            
             foreach ($nivel['opciones']['data'] as $opcion) {
                 $htmlOpciones.='
                     <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                 ';
             }
+
             foreach ($nivel['secciones']['data'] as $seccion) {
                 $htmlSeccionOpciones ="";
+
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
                         <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                     ';
                 }
+
                 $htmlOpciones .= '
                     <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
-                            <span >' . htmlspecialchars($seccion['nombre']) . '</span>
+                            <span>' . htmlspecialchars($seccion['nombre']) . '</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
                         </button>
-                        <div class="dropdown-content d-none w-100">
+                        <div class="dropdown-content-submenu d-none w-100">
                             <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
                         </div>
                     </div>
                 ';
             }
+
             $htmlNav .= '
                 <div class="dropdown-container d-flex">
                     <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
@@ -1071,6 +1076,7 @@
             ';
             
         }
+
         $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
         </div>
         <div class="d-flex">

@@ -974,6 +974,7 @@ function showDropdown(element){
     let maxOptionsDropdown = 10;
     const nextElement = element.nextElementSibling;
     if(nextElement.classList.contains("d-none")){
+
         nextElement.classList.remove("d-none");
         const contentList = nextElement.children[0];
         const contentListChildren = Array.from(contentList.children)
@@ -983,22 +984,28 @@ function showDropdown(element){
             let columns = Math.ceil(listLength/maxOptionsDropdown);
             contentList.style.columnCount = columns;
         }
+
         const windowWidth = window.innerWidth;
         const dropContentBounding = nextElement.getBoundingClientRect();
+
         if(dropContentBounding.right > windowWidth){
             nextElement.style.right = '25%';
         }
+
         if(dropContentBounding.left > windowWidth){
             nextElement.style.left = '25%';
         }
+
         contentListChildren.forEach(e => {
             if( e.children[0].children.length > 0 ){
                 const currentSpan = e.children[0].children[0];
-                const span = currentSpan.innerHTML;
-                currentSpan.remove();
-                const link = e.innerHTML;
-                e.innerHTML=link+span;
-                e.classList.add("d-flex","justify-between");
+				if(e.children[0].nodeName != "BUTTON"){
+					const span = currentSpan.innerHTML;
+					currentSpan.remove();
+					const link = e.innerHTML;
+					e.innerHTML=link+span;
+					e.classList.add("d-flex","justify-between");
+				}
             }
         });
 

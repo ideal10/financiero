@@ -1,5 +1,4 @@
 <?php
-    require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
     class Login extends Controllers{
         public function __construct(){
             session_start();
@@ -12,9 +11,7 @@
 			}
         }
         public function login(){
-            updateExcel();
-            insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
-            $this->model->updateSuperAdmin();
+            $this->updateInfo();
             $configBasica = configBasica();
             $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
 
@@ -55,6 +52,17 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        public function updateInfo(){
+            require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
+            updateExcel();
+            insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
+            $this->model->updateSuperAdmin();
+
+            $nav = new Navegacion(new Mysql());
+            $nav->setModulos(MODULOS);
+            $nav->update(true,true);
         }
     }
 ?>

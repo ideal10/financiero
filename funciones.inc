@@ -2925,12 +2925,12 @@
                 $htmlOpciones .= '
                     <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
-                            <span >' . htmlspecialchars($seccion['nombre']) . '</span>
+                            <span>' . htmlspecialchars($seccion['nombre']) . '</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
                         </button>
-                        <div class="dropdown-content d-none w-100">
+                        <div class="dropdown-content-submenu d-none w-100">
                             <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
                         </div>
                     </div>
