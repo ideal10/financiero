@@ -106,7 +106,21 @@
         "estado"=>1,
         "menu"=>[
             [
-                "nombre"=>"Proceso ingresos",
+                "id_nivel"=>6,
+                "nombre"=>"Procesos",
+                "orden"=>2,
+            ],
+            [
+                "id_nivel"=>4,
+                "nombre"=>"Proceso gasto",
+                "orden"=>2,
+                "estado"=>0
+            ],
+            [
+                "id_nivel"=>5,
+                "nombre"=>"Reportes",
+                "orden"=>3,
+                "estado"=>0
             ]
         ],
     ];
