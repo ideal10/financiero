@@ -109,18 +109,48 @@
                 "id_nivel"=>6,
                 "nombre"=>"Procesos",
                 "orden"=>2,
+                "secciones"=>[
+                    [
+                        "nombre"=>"Captura de presupuesto inicial",
+                        "orden"=>1,
+                    ],
+                    [
+                        "nombre"=>"Ciclo de ejecucion presupuestal",
+                        "orden"=>2,
+                    ],
+                    [
+                        "nombre"=>"Modificaciones al presupuesto",
+                        "orden"=>3,
+                    ],
+                    [
+                        "nombre"=>"Reintegro ciclo presupuestal",
+                        "orden"=>4,
+                    ],
+                    [
+                        "nombre"=>"Seguimiento constitución cierre presupuestal",
+                        "orden"=>5,
+                    ],
+                    [
+                        "nombre"=>"Constitución cierre presupuestal",
+                        "orden"=>6,
+                    ],
+                ],
             ],
             [
-                "id_nivel"=>4,
+                "id_nivel"=>3,
                 "nombre"=>"Proceso gasto",
                 "orden"=>2,
                 "estado"=>0
             ],
             [
-                "id_nivel"=>5,
+                "id_nivel"=>4,
                 "nombre"=>"Reportes",
                 "orden"=>3,
-                "estado"=>0
+            ],
+            [
+                "id_nivel"=>5,
+                "nombre"=>"Herramientas",
+                "orden"=>4,
             ]
         ],
     ];

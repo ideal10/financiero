@@ -18,10 +18,6 @@
             $this->arrModulos = $arrModulos;
         }
 
-        public function setMenu(){
-
-        }
-
         public function getModulos(array $arrModulos){
             return $this->arrModulos;
         }
