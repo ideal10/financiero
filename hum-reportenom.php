@@ -165,7 +165,7 @@
 						while ($rowt = mysqli_fetch_row($respt)){
 							$empleado = buscatercero($rowt[1]);
 							$diasla = $diasnov = $pagosubali = 0;
-							$devenfun = $rowt[9];
+							$devenfun = $rowt[4];
 							$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 							$resdl = mysqli_query($linkbd,$sqldl);
 							while ($rowdl = mysqli_fetch_row($resdl)){
