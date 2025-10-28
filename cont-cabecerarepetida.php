@@ -113,7 +113,7 @@
 						$fechaf=$_POST['fecha'];
 						$fechaf2=$_POST['fecha2'];
   						echo "<table class='inicio' >
-							<tr><td colspan='9' class='titulos'>COMPROBANTES DE OTRA VIGENCIA</td></tr>";
+							<tr><td colspan='9' class='titulos'>COMPROBANTES CON CABECERA REPETIDA</td></tr>";
 						//$nc=buscacuenta($_POST['cuenta']);
 						echo "<tr>
 								<td class='titulos2' style='width: 15%;'>TIPO COMPROBANTE</td>
