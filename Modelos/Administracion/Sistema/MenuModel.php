@@ -65,7 +65,7 @@
             
             $sql = "INSERT INTO niveles(nombre,orden,estado,id_modulo) VALUES(?,?,?,?)";
             $request = $this->insert($sql,[$this->strNombre,$this->intOrden, $this->intEstado,$this->intModulo]);
-            $this->update("UPDATE niveles SET id_nivel = ? WHERE id_nivel = $request",[$request]);
+            $this->update("UPDATE niveles SET id_nivel = ? WHERE id = $request",[$request]);
             return $request;
         }
 
