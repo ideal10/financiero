@@ -325,7 +325,7 @@
 	$fill = true;  
 
 	foreach ($arrArticulos as $data) {
-		if($pdf->GetY()>230){
+		if($pdf->GetY()>210){
 			$pdf->AddPage();
 		}
 
