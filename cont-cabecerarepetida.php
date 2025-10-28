@@ -116,11 +116,10 @@
 							<tr><td colspan='9' class='titulos'>COMPROBANTES DE OTRA VIGENCIA</td></tr>";
 						//$nc=buscacuenta($_POST['cuenta']);
 						echo "<tr>
-								<td class='titulos2'>TIPO COMPROBANTE</td>
+								<td class='titulos2' style='width: 15%;'>TIPO COMPROBANTE</td>
 								<td class='titulos2' style='width: 10%;'>COMPROBANTE</td>
 								<td class='titulos2' style='width: 10%;'>FECHA</td>
-								<td class='titulos2' style='width: 10%;'>CUENTA</td>
-								<td class='titulos2' style='width: 10%;'>REFLEJAR</td>
+								<td class='titulos2' >OBJETO</td>
 							</tr>";
 						$res=mysqli_query($linkbd, $sqlr);
 						$co="zebra1";
