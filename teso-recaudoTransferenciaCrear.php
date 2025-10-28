@@ -295,6 +295,7 @@
                                 <table class="table table-hover fw-normal">
                                     <thead>
                                         <tr>
+                                            <th>Cuenta</th>
                                             <th>Banco</th>
                                             <th>Nombre</th>
                                         </tr>
@@ -303,6 +304,7 @@
                                         <tr  v-for="(data,index) in arrCuentasCopy" :key="index" @dblclick="selectItem(data,'modal_cuenta')">
                                             <td>{{data.cuenta_banco}}</td>
                                             <td>{{data.nombre}}</td>
+                                            <td>{{data.nombre_cuenta}}</td>
                                         </tr>
                                     </tbody>
                                 </table>

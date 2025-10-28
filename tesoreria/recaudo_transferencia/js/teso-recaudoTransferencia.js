@@ -159,7 +159,8 @@ var app = new Vue({
                     || e.concepto.toLowerCase().includes(search))];
                 this.txtResultadosliquidacion = this.arrLiquidacionCopy.length;
             }else if(type=="modal_cuenta"){
-                this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
+                this.arrCuentasCopy = [...this.arrCuentas.filter(e=>e.cuenta_banco.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search) 
+                || e.nombre_cuenta.toLowerCase().includes(search))];
                 this.txtResultadosCuenta = this.arrCuentasCopy.length;
             }else if(type=="modal_medios_de_pago"){
                 this.arrMediosDePagoCopy = [...this.arrMediosDePago.filter(e=>e.nombre.toLowerCase().includes(search) || e.cuenta.toLowerCase().includes(search))];
