@@ -266,7 +266,7 @@
 							$_POST['totalauxalim']=@$_POST['totalauxalim']+$pagosubali;
 							$_POST['totalauxtra']=@$_POST['totalauxtra']+$rowt[7];
 							$_POST['totalhorex']=@$_POST['totalhorex']+$rowt[8];
-							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[9];
+							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[4];
 							$_POST['totalibc']=@$_POST['totalibc']+$rowt[5];
 							$_POST['totalsalud']=@$_POST['totalsalud']+$rowt[10];
 							$_POST['totalpension']=@$_POST['totalpension']+$rowt[12];
