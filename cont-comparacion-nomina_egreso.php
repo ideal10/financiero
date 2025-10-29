@@ -417,8 +417,13 @@
 								$saldant=$ns;
 							}
 							for ($x = 0;$x < count($fechas);$x++){
+								if($vtipocomps[$x] == '4' && $vtipocomps[$x] == '17'){
+									$estilo = "";
+								}else{
+									$estilo = "style='background-color: #e6b33d';'";
+								}
 								echo "
-								<tr>
+								<tr $estilo>
 									<td class='saludo3'>" . $fechas[$x] . "</td>
 									<td class='saludo3'>" . $tipocomps[$x] . "</td>
 									<td class='saludo3'>" . $ncomps[$x] . "</td>
