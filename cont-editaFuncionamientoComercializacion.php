@@ -37,7 +37,7 @@
 			<input type="hidden" value = "3" ref="pageType">
 			<input type="hidden" value = "CP" ref="tipo">
             <input type="hidden" value = "2" ref="modulo">
-			<input type="hidden" value = "cont-editaComercializacion.php" ref="url">
+			<input type="hidden" value = "cont-editaFuncionamientoComercializacion.php" ref="url">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
