@@ -93,7 +93,7 @@
 
 						<div class="form-control w-15">
 							<label class="form-label">Tipo</label>
-							<input type="text" value="G1" class="text-center" readonly>
+							<input type="text" value="CT" class="text-center" readonly>
 						</div>
 					</div>
 
