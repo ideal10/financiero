@@ -417,10 +417,10 @@
 								$saldant=$ns;
 							}
 							for ($x = 0;$x < count($fechas);$x++){
-								if($vtipocomps[$x] == '4' && $vtipocomps[$x] == '17'){
+								if(in_array($vtipocomps[$x], ['4', '17'])){
 									$estilo = "";
 								}else{
-									$estilo = "style='background-color: #e6b33d';'";
+									$estilo = "style='background-color: #e6b33d !important;'";
 								}
 								echo "
 								<tr $estilo>
