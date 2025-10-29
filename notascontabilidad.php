@@ -96,19 +96,18 @@
 					</td>
 				</tr>
 				<tr>
-					<td><input type="button" value="Guardar" onClick="guardar()">
-					<input type="button" value="Limpiar" onClick="limpiar()">
-					<?php
-						if($_POST['guardo']=='3')
-							echo "Se almaceno la nota con exito";
-					?>
+					<td>
+                        <input type="button" value="Guardar" onClick="guardar()">
+					    <input type="button" value="Limpiar" onClick="limpiar()">
+                        <?php
+                            if($_POST['guardo']=='3')
+                                echo "Se almaceno la nota con exito";
+                        ?>
+
+                        <label for="">Cantidad de caracteres:</label>
+                        <input type="text" id="charCount" name="charCount" value="<?php echo $_POST['charCount'];?>" readonly>
 					
 					</td>
-
-                    <td>
-                        <label for="">Cantidad de caracteres</label>
-                        <input type="text" id="charCount" name="charCount" value="<?php echo $_POST['charCount'];?>" readonly>
-                    </td>
 					
 				</tr>
 				
