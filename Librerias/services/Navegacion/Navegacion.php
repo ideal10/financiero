@@ -9,7 +9,10 @@
         private $arrModulo;
         private $arrMenu;
         private $arrSeccion;
-        private $intId;
+        private $arrOpcion;
+        private $intIdModulo;
+        private $intIdMenu;
+        private $intIdSeccion;
 
         public function __construct($con){
             $this->con = $con;
@@ -23,12 +26,7 @@
             return $this->arrModulos;
         }
 
-        public function update($menu=false,$seccion=false,$opcion=false){
-            $this->updateModulos($this->arrModulos,$menu,$seccion,$opcion);
-        }
-
-        private function updateModulos(array $data,$menu=false,$seccion=false,$opcion=false){
-            $this->arrModulos = $data;
+        public function update(){
             $excepciones = ["id","menu"];
             foreach ($this->arrModulos as $modulo) {
                 $arrKeys = array_keys($modulo);
@@ -51,13 +49,13 @@
                     $this->con->update($sql,$arrValores);
                 }
 
-                if($menu && isset($modulo['menu'])){
-                    $this->updateMenu($modulo,$seccion,$opcion);
+                if(isset($modulo['menu'])){
+                    $this->updateMenu($modulo);
                 }
             }
         }
 
-        private function updateMenu(array $data,$seccion=false,$opcion=false){
+        private function updateMenu(array $data){
             $this->arrMenu = $data['menu'];
             $this->arrModulo = $data;
             $excepciones = ["id","secciones"];
@@ -90,51 +88,92 @@
                     $id = $this->con->insert($sql,$arrValores);
                     $this->con->update("UPDATE niveles SET id_nivel = ? WHERE id = $id",[$id]);
                 }
-                $menu['id'] = $id;
 
-                if($seccion && isset($menu['secciones'])){
-                    $this->updateSeccion($this->arrModulo['id'],$menu,$opcion);
+                $menu['id'] = $id;
+                if(isset($menu['secciones'])){
+                    $this->updateSeccion($this->arrModulo['id'],$menu);
                 }
             }
         }
 
-        private function updateSeccion($intId,array $data,$opcion=false){
-            $this->intId = $intId;
+        private function updateSeccion($intIdModulo,array $data){
+            $this->intIdModulo = $intIdModulo;
             $this->arrSeccion = $data['secciones'];
             $this->arrMenu = $data;
-            $excepciones = ["id","opciones"];
 
             foreach ($this->arrSeccion as $seccion) {
-                $sql = "SELECT * FROM niveles 
-                WHERE nombre = '{$seccion['nombre']}' AND id_modulo = {$this->arrMenu['id']}";
+                $sql = "SELECT * FROM opciones 
+                WHERE nom_opcion = '{$seccion['nombre']}' AND modulo = {$this->intIdModulo} AND tipo = 2";
                 $request = $this->con->select($sql);
-                
+                $id = $request['id_opcion'];
+
                 if(!empty($request)){
                     $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,tipo=? 
-                    WHERE menu_principal = $this->arrMenu['id'] AND nom_opcion = '{$seccion['nombre']}' AND modulo = $this->intId";
-                    $this->con->insert($sql,[
+                    WHERE menu_principal = {$this->arrMenu['id']} AND nom_opcion = '{$seccion['nombre']}' AND modulo = $this->intIdModulo";
+                    $this->con->update($sql,[
                         $seccion['nombre'],
                         $seccion['orden'],
                         $seccion['estado'],
-                        $this->intId,
+                        $this->intIdModulo,
                         $this->arrMenu['id'],
                         2
                     ]);
                 }else{
                     $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,menu_principal,tipo) VALUES(?,?,?,?,?,?)";
-                    $this->con->insert($sql,[
+                    $id = $this->con->insert($sql,[
                         $seccion['nombre'],
                         $seccion['orden'],
                         $seccion['estado'],
-                        $this->intId,
+                        $this->intIdModulo,
                         $this->arrMenu['id'],
                         2
                     ]);
                 }
 
-                /* if($seccion && isset($menu['secciones'])){
-                    $this->updateSeccion($this->arrModulo['id'],$menu,$opcion);
-                } */
+                $seccion['id'] = $id;
+                if(isset($seccion['opciones'])){
+                    $this->updateOpcion($this->intIdModulo,$this->arrMenu['id'],$seccion);
+                }
+            }
+        }
+
+        private function updateOpcion($intIdModulo,$intIdMenu,array $data){
+            $this->intIdModulo = $intIdModulo;
+            $this->intIdMenu = $intIdMenu;
+            $this->arrOpcion = $data['opciones'];
+            $this->arrSeccion = $data;
+            foreach ($this->arrOpcion as $opcion) {
+                $sql = "SELECT * FROM opciones 
+                WHERE nom_opcion = '{$opcion['nombre']}' AND modulo = {$this->intIdModulo}";
+                $request = $this->con->select($sql);
+                if(!empty($request)){
+                    $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta_opcion=?,comando=?,tipo=?
+                    WHERE menu_principal = $this->intIdMenu AND modulo = $this->intIdModulo";
+                    $this->con->update($sql,[
+                        $opcion['nombre'],
+                        $opcion['orden'],
+                        $opcion['estado'],
+                        $this->intIdModulo,
+                        $this->intIdMenu,
+                        $this->arrSeccion['id'],
+                        $opcion['ruta'],
+                        $opcion['comando'],
+                        1
+                    ]);
+                }else{
+                    $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,niv_opcion,orden_sub_menu,ruta_opcion,comando,tipo) VALUES(?,?,?,?,?,?,?,?,?)";
+                    $this->con->insert($sql,[
+                        $opcion['nombre'],
+                        $opcion['orden'],
+                        $opcion['estado'],
+                        $this->intIdModulo,
+                        $this->intIdMenu,
+                        $this->arrSeccion['id'],
+                        $opcion['ruta'],
+                        $opcion['comando'],
+                        1
+                    ]);
+                }
             }
         }
     }

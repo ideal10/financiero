@@ -62,7 +62,7 @@
 
             $nav = new Navegacion(new Mysql());
             $nav->setModulos(MODULOS);
-            $nav->update(true,true);
+            $nav->update();
         }
     }
 ?>

@@ -1650,15 +1650,15 @@
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
 
                     if(!empty($request)){
-                        $nivel["r"] = boolval($request["r"]);
-                        $nivel["w"] = boolval($request["w"]);
-                        $nivel["u"] = boolval($request["u"]);
-                        $nivel["d"] = boolval($request["d"]);
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
                     }else{
-                        $nivel["r"] = false;
-                        $nivel["w"] = false;
-                        $nivel["u"] = false;
-                        $nivel["d"] = false;
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : false;
                     }
 
                     $sql = "SELECT id_opcion as id, nom_opcion as nombre 
@@ -1672,15 +1672,15 @@
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
 
                         if(!empty($request)){
-                            $seccion["r"] = boolval($request["r"]);
-                            $seccion["w"] = boolval($request["w"]);
-                            $seccion["u"] = boolval($request["u"]);
-                            $seccion["d"] = boolval($request["d"]);
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
                         }else{
-                            $seccion["r"] = false;
-                            $seccion["w"] = false;
-                            $seccion["u"] = false;
-                            $seccion["d"] = false;
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
 
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
@@ -1694,15 +1694,15 @@
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 
                             if(!empty($request)){
-                                $opcion["r"] = boolval($request["r"]);
-                                $opcion["w"] = boolval($request["w"]);
-                                $opcion["u"] = boolval($request["u"]);
-                                $opcion["d"] = boolval($request["d"]);
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
                             }else{
-                                $opcion["r"] = false;
-                                $opcion["w"] = false;
-                                $opcion["u"] = false;
-                                $opcion["d"] = false;
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                             }
 
                             $opcion['url'] = URL."/".$opcion['ruta'];
@@ -1727,15 +1727,15 @@
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
                         
                         if(!empty($request)){
-                            $opcion["r"] = boolval($request["r"]);
-                            $opcion["w"] = boolval($request["w"]);
-                            $opcion["u"] = boolval($request["u"]);
-                            $opcion["d"] = boolval($request["d"]);
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
                         }else{
-                            $opcion["r"] = false;
-                            $opcion["w"] = false;
-                            $opcion["u"] = false;
-                            $opcion["d"] = false;
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
 
                         $opcion['url'] = URL."/".$opcion['ruta'];

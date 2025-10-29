@@ -115,33 +115,58 @@
                 "estado"=>1,
                 "secciones"=>[
                     [
-                        "nombre"=>"Captura de presupuesto inicial",
+                        "nombre"=>"Ciclo de ejecucion presupuestal",
                         "orden"=>1,
                         "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Solicitud de CDP",
+                                "comando"=>"PPAS",
+                                "estado"=>1,
+                                "orden"=>1,
+                                "ruta"=>"plan-creaSolicitudCdp",
+                            ],
+                            [
+                                "nombre"=>"Certificado Disponibilidad Presupuestal",
+                                "comando"=>"PPBC",
+                                "estado"=>1,
+                                "orden"=>2,
+                                "ruta"=>"ccp-gestioncdp",
+                            ],
+                            [
+                                "nombre"=>"Registro de contratos",
+                                "comando"=>"PPCR",
+                                "estado"=>1,
+                                "orden"=>3,
+                                "ruta"=>"ccp-registroContratoCrear.php",
+                            ],
+                            [
+                                "nombre"=>"Registro Presupuestal (RP)",
+                                "comando"=>"PPDR",
+                                "estado"=>1,
+                                "orden"=>4,
+                                "ruta"=>"ccp-rpbasico.php",
+                            ]
+                        ],
                     ],
                     [
-                        "nombre"=>"Ciclo de ejecucion presupuestal",
+                        "nombre"=>"Modificaciones al presupuesto",
                         "orden"=>2,
                         "estado"=>1,
                     ],
                     [
-                        "nombre"=>"Modificaciones al presupuesto",
+                        "nombre"=>"Reintegro ciclo presupuestal",
                         "orden"=>3,
                         "estado"=>1,
                     ],
                     [
-                        "nombre"=>"Reintegro ciclo presupuestal",
+                        "nombre"=>"Seguimiento constitución cierre presupuestal",
                         "orden"=>4,
                         "estado"=>1,
                     ],
                     [
-                        "nombre"=>"Seguimiento constitución cierre presupuestal",
-                        "orden"=>5,
-                        "estado"=>1,
-                    ],
-                    [
                         "nombre"=>"Constitución cierre presupuestal",
-                        "orden"=>6,
+                        "orden"=>5,
                         "estado"=>1,
                     ],
                 ],

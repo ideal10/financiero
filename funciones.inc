@@ -2910,18 +2910,22 @@
         }
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
+            
             foreach ($nivel['opciones']['data'] as $opcion) {
                 $htmlOpciones.='
-                     <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                 ';
             }
+
             foreach ($nivel['secciones']['data'] as $seccion) {
                 $htmlSeccionOpciones ="";
+
                 foreach ($seccion['opciones']['data'] as $opcion) {
                     $htmlSeccionOpciones.='
                         <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".$url."/".$opcion['ruta']."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                     ';
                 }
+
                 $htmlOpciones .= '
                     <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
@@ -2936,6 +2940,7 @@
                     </div>
                 ';
             }
+
             $htmlNav .= '
                 <div class="dropdown-container d-flex">
                     <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
