@@ -61,7 +61,6 @@
             $this->model->updateSuperAdmin();
 
             $nav = new Navegacion(new Mysql());
-            $nav->setModulos(MODULOS);
             $nav->update();
         }
     }

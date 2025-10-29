@@ -4,31 +4,13 @@
     require_once BASE_URL.'/Librerias/services/Navegacion/Utiles/Variables.php';
 
     class Navegacion{
-        private $modulo;
-        private $arrModulos;
-        private $arrModulo;
-        private $arrMenu;
-        private $arrSeccion;
-        private $arrOpcion;
-        private $intIdModulo;
-        private $intIdMenu;
-        private $intIdSeccion;
 
         public function __construct($con){
             $this->con = $con;
         }
-
-        public function setModulos(array $arrModulos){
-            $this->arrModulos = $arrModulos;
-        }
-
-        public function getModulos(array $arrModulos){
-            return $this->arrModulos;
-        }
-
         public function update(){
             $excepciones = ["id","menu"];
-            foreach ($this->arrModulos as $modulo) {
+            foreach (MODULOS as $modulo) {
                 $arrKeys = array_keys($modulo);
                 $arrColumnas = [];
                 $arrValores = [];
@@ -56,10 +38,10 @@
         }
 
         private function updateMenu(array $data){
-            $this->arrMenu = $data['menu'];
-            $this->arrModulo = $data;
+            $arrMenu = $data['menu'];
+            $arrModulo = $data;
             $excepciones = ["id","secciones"];
-            foreach ($this->arrMenu as $menu) {
+            foreach ($arrMenu as $menu) {
                 $arrKeys = array_keys($menu);
                 $arrColumnas = [];
                 $arrValores = [];
@@ -71,15 +53,15 @@
                     }
                 }
 
-                array_push($arrValores,$this->arrModulo['id']);
+                array_push($arrValores,$arrModulo['id']);
                 $sql = "SELECT * FROM niveles 
-                WHERE nombre = '{$menu['nombre']}' AND id_modulo = {$this->arrModulo['id']}";
+                WHERE nombre = '{$menu['nombre']}' AND id_modulo = {$arrModulo['id']}";
                 $request = $this->con->select($sql);
                 $id = $request['id_nivel'];
                 
                 if(!empty($request)){
                     $strColumnas = implode("=?,",$arrColumnas)."=?";
-                    $sql = "UPDATE niveles SET $strColumnas,id_modulo =? WHERE nombre = '{$menu['nombre']}' AND id_modulo = {$this->arrModulo['id']}";
+                    $sql = "UPDATE niveles SET $strColumnas,id_modulo =? WHERE nombre = '{$menu['nombre']}' AND id_modulo = {$arrModulo['id']}";
                     $this->con->update($sql,$arrValores);
                 }else{
                     $strColumnas = implode(",",$arrColumnas).",id_modulo";
@@ -91,31 +73,30 @@
 
                 $menu['id'] = $id;
                 if(isset($menu['secciones'])){
-                    $this->updateSeccion($this->arrModulo['id'],$menu);
+                    $this->updateSeccion($arrModulo['id'],$menu);
                 }
             }
         }
 
         private function updateSeccion($intIdModulo,array $data){
-            $this->intIdModulo = $intIdModulo;
-            $this->arrSeccion = $data['secciones'];
-            $this->arrMenu = $data;
+            $arrSeccion = $data['secciones'];
+            $arrMenu = $data;
 
-            foreach ($this->arrSeccion as $seccion) {
+            foreach ($arrSeccion as $seccion) {
                 $sql = "SELECT * FROM opciones 
-                WHERE nom_opcion = '{$seccion['nombre']}' AND modulo = {$this->intIdModulo} AND tipo = 2";
+                WHERE nom_opcion = '{$seccion['nombre']}' AND modulo = {$intIdModulo} AND tipo = 2";
                 $request = $this->con->select($sql);
                 $id = $request['id_opcion'];
 
                 if(!empty($request)){
                     $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,tipo=? 
-                    WHERE menu_principal = {$this->arrMenu['id']} AND nom_opcion = '{$seccion['nombre']}' AND modulo = $this->intIdModulo";
+                    WHERE menu_principal = {$arrMenu['id']} AND nom_opcion = '{$seccion['nombre']}' AND modulo = $intIdModulo";
                     $this->con->update($sql,[
                         $seccion['nombre'],
                         $seccion['orden'],
                         $seccion['estado'],
-                        $this->intIdModulo,
-                        $this->arrMenu['id'],
+                        $intIdModulo,
+                        $arrMenu['id'],
                         2
                     ]);
                 }else{
@@ -124,38 +105,38 @@
                         $seccion['nombre'],
                         $seccion['orden'],
                         $seccion['estado'],
-                        $this->intIdModulo,
-                        $this->arrMenu['id'],
+                        $intIdModulo,
+                        $arrMenu['id'],
                         2
                     ]);
                 }
 
                 $seccion['id'] = $id;
                 if(isset($seccion['opciones'])){
-                    $this->updateOpcion($this->intIdModulo,$this->arrMenu['id'],$seccion);
+                    //$this->updateOpcion($intIdModulo,$arrMenu['id'],$seccion);
                 }
             }
         }
 
         private function updateOpcion($intIdModulo,$intIdMenu,array $data){
-            $this->intIdModulo = $intIdModulo;
-            $this->intIdMenu = $intIdMenu;
-            $this->arrOpcion = $data['opciones'];
-            $this->arrSeccion = $data;
-            foreach ($this->arrOpcion as $opcion) {
+            $intIdModulo = $intIdModulo;
+            $intIdMenu = $intIdMenu;
+            $$arrOpcion = $data['opciones'];
+            $arrSeccion = $data;
+            foreach ($$arrOpcion as $opcion) {
                 $sql = "SELECT * FROM opciones 
-                WHERE nom_opcion = '{$opcion['nombre']}' AND modulo = {$this->intIdModulo}";
+                WHERE nom_opcion = '{$opcion['nombre']}' AND modulo = {$intIdModulo}";
                 $request = $this->con->select($sql);
                 if(!empty($request)){
                     $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta_opcion=?,comando=?,tipo=?
-                    WHERE menu_principal = $this->intIdMenu AND modulo = $this->intIdModulo";
+                    WHERE menu_principal = $intIdMenu AND modulo = $intIdModulo";
                     $this->con->update($sql,[
                         $opcion['nombre'],
                         $opcion['orden'],
                         $opcion['estado'],
-                        $this->intIdModulo,
-                        $this->intIdMenu,
-                        $this->arrSeccion['id'],
+                        $intIdModulo,
+                        $intIdMenu,
+                        $arrSeccion['id'],
                         $opcion['ruta'],
                         $opcion['comando'],
                         1
@@ -166,9 +147,9 @@
                         $opcion['nombre'],
                         $opcion['orden'],
                         $opcion['estado'],
-                        $this->intIdModulo,
-                        $this->intIdMenu,
-                        $this->arrSeccion['id'],
+                        $intIdModulo,
+                        $intIdMenu,
+                        $arrSeccion['id'],
                         $opcion['ruta'],
                         $opcion['comando'],
                         1
