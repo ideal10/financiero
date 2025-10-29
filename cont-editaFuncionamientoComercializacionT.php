@@ -36,6 +36,7 @@
 		<section id="myapp" v-cloak>
 			<input type="hidden" value = "3" ref="pageType">
 			<input type="hidden" value = "CT" ref="tipo">
+            <input type="hidden" value = "2" ref="modulo">
 			<input type="hidden" value = "cont-editaComercializacion.php" ref="url">
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
