@@ -10,9 +10,9 @@
         }
 
         public function crear(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("w")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/crear"],
@@ -31,11 +31,11 @@
         }
 
         public function ver($params){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("u")){
                 $intId = intval($params);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/ver/$intId"],
@@ -55,9 +55,9 @@
         }
 
         public function buscar(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("r")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
@@ -75,24 +75,30 @@
         }
 
         public function guardar(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("w")){
                 if($_POST){
-                    $errores = validator()->validate([
+                    $intConsecutivo = intval($_POST['consecutivo']);
+                    $arrValidaciones = [
                         "nombre"=>"required",
                         "usuario"=>"required",
                         "documento"=>"required;CC/NIT",
                         "correo"=>"required|email",
                         "perfil"=>"required|numeric",
-                        "contrasena"=>"required|min:8",
                         "estado"=>"required",
-                    ])->getErrors();
+                    ];
+                    
+                    if($intConsecutivo == 0){
+                        $arrValidaciones["contrasena"] = "required|min:8";
+                    }
+                    
+                    $errores = validator()->validate($arrValidaciones)->getErrors();
+
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                         $strUsuario = strClean(strtoupper($_POST['usuario']));
                         $strDocumento = strClean($_POST['documento']);
                         $strCorreo = strClean($_POST['correo']);
                         $intPerfil = intval($_POST['perfil']);
-                        $intConsecutivo = intval($_POST['consecutivo']);
                         $intEstado = intval($_POST['estado']);
                         $arrPermisos = json_decode($_POST['permisos'],true);
 
@@ -108,12 +114,16 @@
                             $arrImagen = $_FILES['imagen'];
                         }
                         if($intConsecutivo==0){
-                            $opcion = 1;
-                            $request = $this->model->insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
-                            $intConsecutivo = $request;
+                            if(checkPermiso("w")){
+                                $opcion = 1;
+                                $request = $this->model->insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
+                                $intConsecutivo = $request;
+                            }
                         }else{
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
+                            if(checkPermiso("u")){
+                                $opcion = 2;
+                                $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
+                            }
                         }
 
                         if($request > 0){
@@ -139,7 +149,7 @@
         }
 
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -151,10 +161,15 @@
         }
 
         public function getDatos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectDatos($intId);
+                    $request = [];
+
+                    if($intId != 1 || $_SESSION['id'] == 1){
+                        $request = $this->model->selectDatos($intId);
+                    }
+                    
                     if(!empty($request)){
                         $arrResponse = array(
                             "status"=>true,
@@ -173,21 +188,19 @@
         }
 
         public function getDatosIniciales(){
-            if(isset($_SESSION['login'])){
-                if($_POST){
-                    $intConsecutivo = intval($_POST['codigo']);
-                    $arrResponse = [
-                        "permisos"=> $this->getGeneralPermisos("",$intConsecutivo),
-                        "perfiles"=>$this->model->selectPerfiles()
-                    ];
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            if($_POST){
+                $intConsecutivo = intval($_POST['codigo']);
+                $arrResponse = [
+                    "permisos"=> $this->getGeneralPermisos("",$intConsecutivo),
+                    "perfiles"=>$this->model->selectPerfiles()
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
-            }
             die();
         }
 
         public function getPermisos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
                     echo json_encode($this->getGeneralPermisos("",$intConsecutivo),JSON_UNESCAPED_UNICODE);
@@ -210,7 +223,7 @@
         }
 
         public function delDatos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("d")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);

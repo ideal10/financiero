@@ -47,6 +47,7 @@
                             $totalChars = count($route);
                             $route[$totalChars-1] = str_replace("/","",$route[$totalChars-1]);
                             $route = implode("",$route);
+                            
                             foreach ($arrKeysOptions as $option) {
                                 $arrOption = str_split($option);
                                 $totalChars = count($arrOption);
@@ -99,13 +100,20 @@
         private function getRoute(){
             $strUrlNormalized = $this->normalizeRoute($this->strUrl);
             $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
-            $arrUrl = explode("/",$strUrlNormalized);
+            $arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
+            $totalUrl = count($arrUrl);
             $strName = "";
             $arrRouteContent = [];
+
             foreach ($arrUrl as $name) {
+                if($totalUrl == 1){
+                    $strName ="$name/";
+                }
+
                 $content = $this->arrRoutes[$strName];
                 $params = !empty($content['params']) ? implode("/",explode(",",$content['params']))."/" : "";
                 $route = $content['name'].$params;
+
                 if($route == $strUrlNormalized){
                     $arrRouteContent = $content;
                     break;
@@ -114,22 +122,27 @@
                     $strName = str_replace(".php","",$strName);
                 }
             } 
+
             if(empty($arrRouteContent)){
                 $arrUrl = explode("/",$this->strUrl);
                 $controllerFile = "Controladores/";
                 $controller = "";
                 $method="";
                 $params="";
+
                 for ($i=0; $i < count($arrUrl); $i++) {
                     $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
+
                     if(file_exists($controllerFile.$cont)){
                         $controller = $cont;
                         $method = isset($arrUrl[$i+1]) ? $arrUrl[$i+1] : $cont;
                         $method = str_replace(".php","",$method);
+
                         if(isset($arrUrl[$i+2])){
                             $params = implode(",",array_slice($arrUrl,$i+2));
                             $params = str_replace(".php","",$params);
                         }
+                        
                         $controllerFile = $controllerFile.$controller;
                         $routeName = strtolower(str_replace(".php","",$controller))."/".$method;
                         $routeName.= $params!= "" ? "/".str_replace(",","/",$params):"";

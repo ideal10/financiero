@@ -13,12 +13,20 @@
         function __construct(){
             parent::__construct();
         }
+
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar){
+            $condicion ="";
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
+
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
+
+            if($_SESSION['id'] != 1){
+                $condicion = "AND u.id_usu != 1";
+            }
+
             $sql = "SELECT u.id_usu as id,
             u.nom_usu as nombre,
             u.usu_usu as usuario,
@@ -29,13 +37,13 @@
             FROM usuarios u
             INNER JOIN  roles r ON r.id_rol = u.id_rol
             WHERE u.id_usu LIKE '$intCodigo%' AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
-            OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%')
+            OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
             ORDER BY u.id_usu DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total FROM usuarios u
             INNER JOIN  roles r ON r.id_rol = u.id_rol
             WHERE u.id_usu LIKE '$intCodigo%' AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
-            OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%')
+            OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
             ORDER BY u.id_usu";
 
             $request = $this->select_all($sql);
@@ -53,6 +61,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT id_usu as id,
@@ -69,6 +78,7 @@
             if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
             return $request;
         }
+
         public function insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado){
             $this->strNombre = $strNombre;
             $this->strUsuario = $strUsuario;
@@ -98,6 +108,7 @@
             }
             return $request;
         }
+
         public function updateDatos($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado){
             $this->intConsecutivo = $intConsecutivo;
             $this->strNombre = $strNombre;
@@ -112,8 +123,6 @@
             $sql = "SELECT * FROM usuarios WHERE (cc_usu = '$this->strNombre' OR correo = '$this->strCorreo') AND id_usu != $this->intConsecutivo";
             $request = $this->select($sql); 
             if(empty($request)){
-                $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,id_rol=?,foto_usu=?,pass_usu=?,est_usu=? 
-                WHERE id_usu = $this->intConsecutivo";
                 $arrData = [
                     $this->strNombre,
                     $this->strUsuario,
@@ -121,21 +130,32 @@
                     $this->strCorreo,
                     $this->intPerfil,
                     $this->strImagen,
-                    $this->strContrasena,
-                    $this->intEstado
+                    $this->intEstado,
                 ];
+
+                if($this->strContrasena ==""){
+                    $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,id_rol=?,foto_usu=?,est_usu=?
+                    WHERE id_usu = $this->intConsecutivo";
+                }else{
+                    $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,id_rol=?,foto_usu=?,est_usu=?,pass_usu=?
+                    WHERE id_usu = $this->intConsecutivo";
+                    array_push($arrData,$this->strContrasena);
+                }
+                
                 $request = $this->update($sql,$arrData);
             }else{
                 $request = "existe";
             }
             return $request;
         }
+
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "DELETE FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->delete($sql);
             return $request;
         }
+
         public function insertPermisos($intConsecutivo,$intPerfil,$arrData){
             $this->intConsecutivo = $intConsecutivo;
             $this->intPerfil = $intPerfil;
@@ -199,6 +219,7 @@
             }
             return $request;
         }
+
         public function selectPermisos($intConsecutivo=0,$intPerfil=0){
 
             $this->intConsecutivo = $intConsecutivo;
@@ -370,11 +391,13 @@
             }
             return $arrModulos;
         }
+
         public function selectPerfiles(){
             $sql = "SELECT id_rol as id,nom_rol as nombre, est_rol as estado 
             FROM roles WHERE est_rol = 1 ORDER BY id_rol DESC";
             $request = $this->select_all($sql);
             return $request;
         }
+
     }
 ?>
