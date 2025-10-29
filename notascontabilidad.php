@@ -106,6 +106,8 @@
 
                         <label style=" margin-left: 10px; margin-right: 10px; margin-top: 10px; color: #000000; font-size: 14px;" for="">Cantidad de caracteres:</label>
                         <input type="text" id="charCount" name="charCount" style=" width: 10%; text-align: center; border: none; background: none; font-weight: bold; color: #000000; font-size: 15px;" value="<?php echo $_POST['charCount'];?>" readonly>
+
+                        <em style=" margin-left: 10px; margin-right: 10px; margin-top: 10px; color: #ff0000; font-size: 12px;">* Minimo 200 caracteres</em>
 					
 					</td>
 					
