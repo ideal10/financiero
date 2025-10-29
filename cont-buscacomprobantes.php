@@ -8,8 +8,7 @@ require 'funcionesSP.inc.php';
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-var_dump($_POST['tipocomprobante']);
-$idComprobante = $_POST['ncomp'];
+
 session_start();
 date_default_timezone_set("America/Bogota");
 
@@ -546,10 +545,8 @@ date_default_timezone_set("America/Bogota");
         }
 
         if ($_POST["movAnular"]) {
-            $sql = "SELECT * FROM comprobante_cab WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$idComprobante'";
-            $request = mysqli_query($linkbd, $sql)->fetch_assoc();
-            if ($request['estado'] != 0) {
-                $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$idComprobante'";
+            if ($_POST['estadoc'] != "ANULADO") {
+                $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$_POST[ncomp]'";
                 mysqli_query($linkbd, $sql_update_status);
             } else {
                 echo "<script>despliegamodalm('visible','2','Comprobante ya ha sido anulado');</script>";
@@ -586,7 +583,7 @@ date_default_timezone_set("America/Bogota");
 
                     <td class="saludo1" style="width:4%;" >No:</td>
                     <td style="width:12%;">
-                        <input type="hidden" name="ntipocomp" value="<?php echo $_POST['ntipocomp'] ?>"><a onClick="atrasc()" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>&nbsp;<input type="text" name="ncomp" onKeyPress="javascript:return solonumeros(event)" value="<?php echo $idComprobante ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()"  style="width:60%;text-align:center"><input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente" ><input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">&nbsp;<a onClick="adelante()" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
+                        <input type="hidden" name="ntipocomp" value="<?php echo $_POST['ntipocomp'] ?>"><a onClick="atrasc()" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>&nbsp;<input type="text" name="ncomp" onKeyPress="javascript:return solonumeros(event)" value="<?php echo $_POST['ncomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()"  style="width:60%;text-align:center"><input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente" ><input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">&nbsp;<a onClick="adelante()" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
                     </td>
                     <td class="saludo1" >Fecha: </td>
                     <td  style="width:20%;"><input type="text" name="fecha" id="fecha" title="YYYY-MM-DD" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)"  style="width:50%;" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2" >&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
