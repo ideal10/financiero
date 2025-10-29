@@ -47,8 +47,8 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-                            <li onClick="location.href='cont-buscaFuncionamientoComercializacion.php'" style="cursor:pointer;">2.4.1 - Gastos de Comercializaci&oacute;n Funcionamiento Permanente</li>
-                            <li onClick="location.href='cont-buscaFuncionamientoComercializacionT.php'" style="cursor:pointer;">2.4.1 - Gastos de Comercializaci&oacute;n Funcionamiento Temporal</li>
+                            <li onClick="location.href='cont-buscaFuncionamientoComercializacion.php'" style="cursor:pointer;">2.4.1.01 - Gastos de Comercializaci&oacute;n Funcionamiento Permanente</li>
+                            <li onClick="location.href='cont-buscaFuncionamientoComercializacionT.php'" style="cursor:pointer;">2.4.1.02 - Gastos de Comercializaci&oacute;n Funcionamiento Temporal</li>
                             <li onClick="location.href='cont-buscaComercializacion.php'" style="cursor:pointer;">2.4.5 - Gastos de Comercializaci&oacute;n y Producci&oacute;n</li>
                         </ol>
                     </td>
