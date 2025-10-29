@@ -1,11 +1,32 @@
 <?php
     const MODULO_ADMINISTRACION = [
-            "id"=>0,
-            "orden"=>11,
-            "nombre"=>"Adminstración",
-            "img" => "modulo_administracion.png",
-            "descripcion" => "Centralice la gestión general de la entidad, con acceso a la creación de usuarios y gestión de permisos.",
-            "estado"=>1
+        "id"=>0,
+        "orden"=>11,
+        "nombre"=>"Adminstración",
+        "img" => "modulo_administracion.png",
+        "descripcion" => "Centralice la gestión general de la entidad, con acceso a la creación de usuarios y gestión de permisos.",
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Sistema",
+                "opciones"=>[
+                    [
+                        "nombre"=>"Perfiles",
+                        "comando"=>"AD01",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"administracion/sistema/perfiles/buscar",
+                    ],
+                    [
+                        "nombre"=>"Usuarios",
+                        "comando"=>"AD02",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"administracion/sistema/usuarios/buscar",
+                    ],
+                ]
+            ],
+        ]
     ];
 
     const MODULO_CONTABILIDAD = [
@@ -153,6 +174,50 @@
                         "nombre"=>"Modificaciones al presupuesto",
                         "orden"=>2,
                         "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Captura de presupuesto inicial",
+                                "comando"=>"PPMA",
+                                "estado"=>1,
+                                "orden"=>1,
+                                "ruta"=>"ccp-capturapresupuestoinicial",
+                            ],
+                            [
+                                "nombre"=>"Creacion de rubros",
+                                "comando"=>"PPMB",
+                                "estado"=>1,
+                                "orden"=>2,
+                                "ruta"=>"ccp-rubros",
+                            ],
+                            [
+                                "nombre"=>"Actos Administrativos",
+                                "comando"=>"PPMC",
+                                "estado"=>1,
+                                "orden"=>2,
+                                "ruta"=>"ccp-crearActoAdministrativo",
+                            ],
+                            [
+                                "nombre"=>"Adicion",
+                                "comando"=>"PPMD",
+                                "estado"=>1,
+                                "orden"=>3,
+                                "ruta"=>"ccp-adicion",
+                            ],
+                            [
+                                "nombre"=>"Reduccion",
+                                "comando"=>"PPME",
+                                "estado"=>1,
+                                "orden"=>4,
+                                "ruta"=>"ccp-reduccion-vue",
+                            ],
+                            [
+                                "nombre"=>"Traslado",
+                                "comando"=>"PPMF",
+                                "estado"=>1,
+                                "orden"=>5,
+                                "ruta"=>"ccp-traslados-vue",
+                            ]
+                        ],
                     ],
                     [
                         "nombre"=>"Reintegro ciclo presupuestal",
@@ -168,6 +233,22 @@
                         "nombre"=>"Constitución cierre presupuestal",
                         "orden"=>5,
                         "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Cuentas por pagar",
+                                "comando"=>"PPCA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"",
+                            ],
+                            [
+                                "nombre"=>"Reservas de apropiación",
+                                "comando"=>"PPCB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"",
+                            ]
+                        ],
                     ],
                 ],
             ],
@@ -175,11 +256,263 @@
                 "nombre"=>"Reportes",
                 "orden"=>4,
                 "estado"=>1,
+                "secciones"=>[
+                    [
+                        "nombre"=>"Detalle rubro presupuestal",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Auxiliar por cuenta de gastos",
+                                "comando"=>"PDAA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-auxiliarGastosCuenta",
+                            ],
+                            [
+                                "nombre"=>"Auxiliar por cuenta de ingresos",
+                                "comando"=>"PDAB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-auxiliarIngresosCuenta",
+                            ],
+                        ],
+                    ],
+                    [
+                        "nombre"=>"Libros presupuestales",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Auxiliar certificados de disponibilidades presupuestal",
+                                "comando"=>"PRAA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-informeCDP",
+                            ],
+                            [
+                                "nombre"=>"Auxiliar registros presupuestales",
+                                "comando"=>"PRAB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-informeRP",
+                            ],
+                        ],
+                    ],
+                    [
+                        "nombre"=>"Ejecuciones presupuestales",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Ejecución de ingresos",
+                                "comando"=>"PREA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecuPresuIngresos",
+                            ],
+                            [
+                                "nombre"=>"Ejecución de gastos - general",
+                                "comando"=>"PREB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecucionpresupuestal-vue",
+                            ],
+                            [
+                                "nombre"=>"Ejecución de gastos - por sectores - inversion",
+                                "comando"=>"PREC",
+                                "orden"=>3,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecucionpresupuestal-inv",
+                            ],
+                            [
+                                "nombre"=>"Ejecución de gastos - CPC - Funcionamiento",
+                                "comando"=>"PRED",
+                                "orden"=>4,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecuPresuGastos",
+                            ],
+                            [
+                                "nombre"=>"Ejecución de gastos - por dependencia",
+                                "comando"=>"PREE",
+                                "orden"=>5,
+                                "estado"=>1,
+                                "ruta"=>"presupuesto/reportes/ejecuciones/gastos",
+                            ],
+                            [
+                                "nombre"=>"Ejecución Presupuestal Cuipo",
+                                "comando"=>"PREF",
+                                "orden"=>6,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecucionpresupuestalcuipo",
+                            ],
+                            
+                        ],
+                    ],
+                    [
+                        "nombre"=>"Gastos de inversion",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Por Sector",
+                                "comando"=>"PRGA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-reportegastosinversionsector",
+                            ],
+                            [
+                                "nombre"=>"Reporte inversion por codigo indicador y meta PDM",
+                                "comando"=>"PRGB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-reportegastosinversionprogramatico",
+                            ],
+                        ],
+                    ],
+                    [
+                        "nombre"=>"Otros reportes",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Reporte disponibilidades",
+                                "comando"=>"PROA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccpet-informe-consolidado-cdp",
+                            ],
+                            [
+                                "nombre"=>"Reporte compromisos",
+                                "comando"=>"PROB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccpet-informe-consolidado-rp",
+                            ],
+                            [
+                                "nombre"=>"Reporte por fuente de recursos",
+                                "comando"=>"PROC",
+                                "orden"=>3,
+                                "estado"=>1,
+                                "ruta"=>"ccp-reporteFuentesRecursos",
+                            ],
+                            [
+                                "nombre"=>"Reporte PAC",
+                                "comando"=>"PROD",
+                                "orden"=>4,
+                                "estado"=>1,
+                                "ruta"=>"ccp-reportepac",
+                            ],
+                            [
+                                "nombre"=>"Reportes Registros Presupuestales - Contratos",
+                                "comando"=>"PROE",
+                                "orden"=>5,
+                                "estado"=>1,
+                                "ruta"=>"ccp-buscarContratos",
+                            ],
+                            [
+                                "nombre"=>"Reportes saldos Registros Presupuestales",
+                                "comando"=>"PROF",
+                                "orden"=>6,
+                                "estado"=>1,
+                                "ruta"=>"ccp-saldosrp",
+                            ],
+                            [
+                                "nombre"=>"Valor de rps por rubros presupuestales",
+                                "comando"=>"PROG",
+                                "orden"=>7,
+                                "estado"=>1,
+                                "ruta"=>"ccp-saldoscuentasejecucion",
+                            ],
+                        ],
+                    ],
+                    [
+                        "nombre"=>"Graficos",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Gráfico ejecucion de ingresos",
+                                "comando"=>"PGAA",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecuPresuIngresosGraf",
+                            ],
+                            [
+                                "nombre"=>"Gráfico ejecucion de gastos",
+                                "comando"=>"PGAB",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-ejecucionpresupuestal-inv-graf",
+                            ],
+                        ],
+                    ],
+                ],
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informes diari",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ]
+                ],
             ],
             [
                 "nombre"=>"Herramientas",
                 "orden"=>3,
                 "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Desbloquear Actos Admin",
+                        "comando"=>"PHA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"ccp-desbacuerdos",
+                    ],
+                    [
+                        "nombre"=>"Tipo de Norma Cuentas",
+                        "comando"=>"PHB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"ccp-normasbuscar",
+                    ],
+                    [
+                        "nombre"=>"Distribucion Compes",
+                        "comando"=>"PHC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"ccp-distribucionconpes",
+                    ],
+                    [
+                        "nombre"=>"Clasificadores presupuestales",
+                        "comando"=>"PHD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"ccp-visualizarclasificadorpresupuestal",
+                    ],
+                    [
+                        "nombre"=>"Programar clasificadores presupuestales",
+                        "comando"=>"PHE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"ccp-programarclasificadorpresupuestal",
+                    ],
+                    [
+                        "nombre"=>"Normas Ingresos",
+                        "comando"=>"PHF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"ccp-cuentasingresostiponorma",
+                    ],
+                    [
+                        "nombre"=>"Reflejar documentos presupuestales",
+                        "comando"=>"PHG",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"ccp-reflejar",
+                    ],
+                ],
             ],
             [
                 "nombre"=>"Proceso ingreso",
@@ -198,7 +531,80 @@
         "nombre"=>"Informes",
         "img" => "modulo_informes.png",
         "descripcion" => "Acceda a reportes, indicadores y archivos actualizados que respaldan la transparencia y la rendición de cuentas.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Presupuesto",
+                "estado"=>1,
+                "secciones"=>[
+                    [
+                        "nombre"=>"Formatos FUT",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Homologar fuentes F05",
+                                "comando"=>"",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"ccp-homologarfuentesf05",
+                            ],
+                            [
+                                "nombre"=>"Formato F05",
+                                "comando"=>"",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof05",
+                            ],
+                            [
+                                "nombre"=>"Formato F06C - modificaciones al presupuesto de ingresos",
+                                "comando"=>"",
+                                "orden"=>3,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof06c",
+                            ],
+                            [
+                                "nombre"=>"Formato F07C - modificiones presupuesto de gastos",
+                                "comando"=>"",
+                                "orden"=>4,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof07c",
+                            ],
+                            [
+                                "nombre"=>"Formato F15 - constitucion de cuentas por pagar",
+                                "comando"=>"",
+                                "orden"=>5,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof15",
+                            ],
+                            [
+                                "nombre"=>"Formato F16 - constitucion de reservas presupuestales",
+                                "comando"=>"",
+                                "orden"=>6,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof16",
+                            ],
+                            [
+                                "nombre"=>"Formato F16A - cancelacion de reservas presupuestales",
+                                "comando"=>"",
+                                "orden"=>7,
+                                "estado"=>1,
+                                "ruta"=>"ccp-formatof16a",
+                            ],
+                        ],
+                    ],
+                ],
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informes diari APPUI",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"ccp-informesdiari",
+                    ]
+                ],
+            ],
+        ]
     ];
 
     const MODULO_PARAMETRIZACION = [

@@ -40,7 +40,7 @@
         private function updateMenu(array $data){
             $arrMenu = $data['menu'];
             $arrModulo = $data;
-            $excepciones = ["id","secciones"];
+            $excepciones = ["id","secciones","opciones"];
             foreach ($arrMenu as $menu) {
                 $arrKeys = array_keys($menu);
                 $arrColumnas = [];
@@ -75,6 +75,12 @@
                 if(isset($menu['secciones'])){
                     $this->updateSeccion($arrModulo['id'],$menu);
                 }
+
+                if(isset($menu['opciones'])){
+                    $idMenu = $menu['id'];
+                    $menu['id'] = 0;
+                    $this->updateOpcion($arrModulo['id'],$idMenu,$menu);
+                }
             }
         }
 
@@ -84,7 +90,7 @@
 
             foreach ($arrSeccion as $seccion) {
                 $sql = "SELECT * FROM opciones 
-                WHERE nom_opcion = '{$seccion['nombre']}' AND modulo = {$intIdModulo} AND tipo = 2";
+                WHERE nom_opcion = '{$seccion['nombre']}' AND modulo = {$intIdModulo} AND menu_principal = {$arrMenu['id']} AND tipo = 2";
                 $request = $this->con->select($sql);
                 $id = $request['id_opcion'];
 
@@ -113,23 +119,23 @@
 
                 $seccion['id'] = $id;
                 if(isset($seccion['opciones'])){
-                    //$this->updateOpcion($intIdModulo,$arrMenu['id'],$seccion);
+                    $this->updateOpcion($intIdModulo,$arrMenu['id'],$seccion);
                 }
             }
         }
 
         private function updateOpcion($intIdModulo,$intIdMenu,array $data){
             $intIdModulo = $intIdModulo;
-            $intIdMenu = $intIdMenu;
-            $$arrOpcion = $data['opciones'];
+            $arrOpcion = $data['opciones'];
             $arrSeccion = $data;
-            foreach ($$arrOpcion as $opcion) {
+
+            foreach ($arrOpcion as $opcion) {
                 $sql = "SELECT * FROM opciones 
-                WHERE nom_opcion = '{$opcion['nombre']}' AND modulo = {$intIdModulo}";
+                WHERE nom_opcion = '{$opcion['nombre']}' AND modulo = {$intIdModulo} AND tipo = 1";
                 $request = $this->con->select($sql);
                 if(!empty($request)){
-                    $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta_opcion=?,comando=?,tipo=?
-                    WHERE menu_principal = $intIdMenu AND modulo = $intIdModulo";
+                    $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,orden_sub_menu=?,ruta_opcion=?,comando=?,tipo=?,niv_opcion=?
+                    WHERE  modulo = $intIdModulo AND nom_opcion = '{$opcion['nombre']}' AND tipo = 1";
                     $this->con->update($sql,[
                         $opcion['nombre'],
                         $opcion['orden'],
@@ -139,10 +145,11 @@
                         $arrSeccion['id'],
                         $opcion['ruta'],
                         $opcion['comando'],
-                        1
+                        1,
+                        $intIdMenu,
                     ]);
                 }else{
-                    $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,niv_opcion,orden_sub_menu,ruta_opcion,comando,tipo) VALUES(?,?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO opciones(nom_opcion,orden,estado,modulo,menu_principal,orden_sub_menu,ruta_opcion,comando,tipo,niv_opcion) VALUES(?,?,?,?,?,?,?,?,?,?)";
                     $this->con->insert($sql,[
                         $opcion['nombre'],
                         $opcion['orden'],
@@ -152,7 +159,8 @@
                         $arrSeccion['id'],
                         $opcion['ruta'],
                         $opcion['comando'],
-                        1
+                        1,
+                        $intIdMenu,
                     ]);
                 }
             }
