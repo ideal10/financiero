@@ -417,23 +417,23 @@
 								$saldant=$ns;
 							}
 							for ($x = 0;$x < count($fechas);$x++){
-								if($vtipocomps[$x] == '4' && $vtipocomps[$x] == '17'){
-									$estilo = "";
+								if(in_array($vtipocomps[$x], [4, 17])){
+									$estilo_td = "class='saludo3'";
 								}else{
-									$estilo = "style='background-color: #e6b33d';'";
+									$estilo_td = "class='saludo3' style='background-color: #e6b33d;'";
 								}
 								echo "
 								<tr $estilo>
-									<td class='saludo3'>" . $fechas[$x] . "</td>
-									<td class='saludo3'>" . $tipocomps[$x] . "</td>
-									<td class='saludo3'>" . $ncomps[$x] . "</td>
-									<td class='saludo3'>" . $ccs[$x] . "</td>
-									<td class='saludo3'>" . $nterceros[$x] . "</td>
-									<td class='saludo3'>" . $detalles[$x] . "</td>
-									<td class='saludo3'>" . number_format($saldanteriores[$x], 2) . "</td>
-									<td class='saludo3'>" . number_format($debitos[$x], 2) . "</td>
-									<td class='saludo3'>" . number_format($creditos[$x], 2) . "</td>
-									<td class='saludo3'>" . number_format($nuevosaldos[$x], 2) . "</td>";
+									<td $estilo_td>" . $fechas[$x] . "</td>
+									<td $estilo_td>" . $tipocomps[$x] . "</td>
+									<td $estilo_td>" . $ncomps[$x] . "</td>
+									<td $estilo_td>" . $ccs[$x] . "</td>
+									<td $estilo_td>" . $nterceros[$x] . "</td>
+									<td $estilo_td>" . $detalles[$x] . "</td>
+									<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
+									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+									<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>";
 
 								if($vtipocomps[$x] == 4){
 									
@@ -473,15 +473,15 @@
 									}
 									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk ;
 									echo "
-										<td class='saludo3'>" . $vnominas . "</td>
-										<td class='saludo3'>" . number_format($valorvk, 2) . "</td>
-										<td class='saludo3'>" . number_format($diferencia, 2) . "</td>
+										<td $estilo_td>" . $vnominas . "</td>
+										<td $estilo_td>" . number_format($valorvk, 2) . "</td>
+										<td $estilo_td>" . number_format($diferencia, 2) . "</td>
 									</tr>";
 								}else{
 									echo "
-										<td class='saludo3'> - </td>
-										<td class='saludo3'> - </td>
-										<td class='saludo3'> - </td>
+										<td $estilo_td> - </td>
+										<td $estilo_td> - </td>
+										<td $estilo_td> - </td>
 									</tr>";
 								}
 							}
