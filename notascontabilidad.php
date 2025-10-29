@@ -49,6 +49,11 @@
 				alert("Se elimino con exito");
 				document.form2.submit();
 			}
+
+            function countChar(val) {
+                var len = val.value.length;
+                document.getElementById('charCount').value = len;
+            };
 		</script>
 	</head>
 	<body >
@@ -66,6 +71,7 @@
 		$resp=mysqli_query($linkbd_v7, $sql);
 		$row=mysqli_fetch_row($resp);
 		$_POST['nota1']=$row[0];
+        $_POST['charCount'] = strlen($_POST['nota1']);
 		
 		//$_POST[guardo]=1;
 		
@@ -84,7 +90,7 @@
 				<tr>
 					<td>
 						
-						<?php echo "<textarea name='texta' id='texta' rows='24' cols='120' >$_POST[nota1]</textarea>";?>
+						<?php echo "<textarea name='texta' id='texta' rows='24' cols='120' onKeyUp='countChar(this)' >$_POST[nota1]</textarea>";?>
 						<input type="hidden" name="nota1" id="nota1" value="<?php echo $_POST['nota1']?>">
 						
 					</td>
@@ -98,6 +104,11 @@
 					?>
 					
 					</td>
+
+                    <td>
+                        <label for="">Cantidad de caracteres</label>
+                        <input type="text" id="charCount" name="charCount" value="<?php echo $_POST['charCount'];?>" readonly>
+                    </td>
 					
 				</tr>
 				
