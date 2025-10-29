@@ -78,7 +78,7 @@
 		?>
 		<table  class="inicio" style="width:99.4%;">
   			<tr >
-    			<td class="titulos" colspan="2">:. Notas Contabilidad</td>
+    			<td class="titulos" colspan="2">:. Notas Contabilidad:</td>
 				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
 			</tr>
       	</table> 
