@@ -188,7 +188,7 @@
 
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
-                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 ORDER BY orden";
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
                         $arrOpciones = $this->select_all($sql);
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $this->intConsecutivo";

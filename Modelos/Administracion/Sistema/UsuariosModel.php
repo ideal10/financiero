@@ -300,7 +300,7 @@
                         
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
-                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 ORDER BY orden";
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
                         $arrOpciones = $this->select_all($sql);
                         foreach ($arrOpciones as &$opcion) {
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
