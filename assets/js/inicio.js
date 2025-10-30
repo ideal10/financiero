@@ -23,24 +23,26 @@ var app = new Vue({
 			this.isModalNoticia = true;
 		},
         setCarousel:function(){
-            $(".owl-carousel").owlCarousel({
-                loop:true,
-                margin:10,
-                responsiveClass:true,
-                responsive:{
-                    0:{
-                        items:1,
-                        loop:true
-                    },
-                    600:{
-                        items:1,
-                        loop:true
-                    },
-                    1000:{
-                        items:1,
-                        loop:true
+            $(document).ready(function(){
+                $(".owl-carousel").owlCarousel({
+                    loop:true,
+                    margin:10,
+                    responsiveClass:true,
+                    responsive:{
+                        0:{
+                            items:1,
+                            loop:true
+                        },
+                        600:{
+                            items:1,
+                            loop:true
+                        },
+                        1000:{
+                            items:1,
+                            loop:true
+                        }
                     }
-                }
+                });
             });
         }
 	}
