@@ -88,7 +88,7 @@
                     <div ref="noticiaDescripcion"></div>
                     <img height= "200" class="img-cover" :src="objNoticia.imgnombre">
                 </div>
-                <a v-show="objNoticia.link != ''" :href="objNoticia.link" class="btn btn-primary">Enlace</a>
+                <a v-if="objNoticia.link != ''" :href="objNoticia.link" target="_blank" class="btn btn-primary mt-3">Enlace</a>
             </div>
         </div>
     </div>
