@@ -16,7 +16,7 @@ var app = new Vue({
             const formData = new FormData();
             formData.append("usuario",this.strUsuario);
             formData.append("contrasena",this.strContrasena);
-            const response = await fetch(base_url+"/login/loginUser",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Login/Login/loginUser",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 window.location.href=base_url+"/inicio";
