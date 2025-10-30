@@ -1,6 +1,7 @@
 <?php
     $router->setRoute("inicio/","Principal/inicio");
-    $router->setRoute("login/","Login/login");
+    $router->setRoute("auth/login/","Auth/Login/login");
+    $router->setRoute("auth/logout/","Auth/Logout");
 
     //Modulos
     $router->setRoute("modulo/","Principal/modulo",true);
