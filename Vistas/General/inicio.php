@@ -88,3 +88,29 @@
     </div>
 </div>
 <?php footerAdmin($data); ?>
+
+<script src="<?=media()."/plugins/owlcarousel/owl.carousel.min.js"?>" type="text/javascript"></script>
+<script>
+    $(document).ready(function(){
+        $(".owl-carousel").owlCarousel({
+            loop:true,
+            margin:10,
+            responsiveClass:true,
+            responsive:{
+                0:{
+                    items:1,
+                    loop:true
+                },
+                600:{
+                    items:1,
+                    loop:true
+                },
+                1000:{
+                    items:1,
+                    loop:true
+                }
+            }
+        });
+    });
+
+</script>

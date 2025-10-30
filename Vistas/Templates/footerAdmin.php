@@ -3,7 +3,6 @@
     </div>
     <footer>
         <script src='<?=media()."/plugins/jquery/jquery.min.js"?>' type="text/javascript"></script>
-        <script src="<?=media()."/plugins/owlcarousel/owl.carousel.min.js"?>" type="text/javascript"></script>
         <script src="<?=URL?>/sweetalert2/dist/sweetalert2.min.js"></script>
 
         <?php if($data['vue']==1){?>
