@@ -1,5 +1,5 @@
 <?php
-    class PrincipalModel extends Mysql{
+    class InicioModel extends Mysql{
         private $vigencia;
         function __construct(){
             parent::__construct();

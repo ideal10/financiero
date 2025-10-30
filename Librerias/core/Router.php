@@ -6,10 +6,10 @@
             $this->strUrl = $url;
             $this->loadRoutes();
         }
-        public function setRoute($name,$route){
+        public function setRoute($name,$route,$params=true){
             $name = $this->normalizeRoute($name);
             $arrRoute = $this->validRoute($route);
-            $arrParams = $this->getParams($name,$this->strUrl);
+            $arrParams = $params ? $this->getParams($name,$this->strUrl) : [];
             $this->arrRoutes[$name] = [
                 "name"=>$name,
                 "controller"=>$arrRoute['controller'],

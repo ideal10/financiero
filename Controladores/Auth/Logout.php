@@ -4,7 +4,7 @@
             session_start();
             session_unset();
             session_destroy();
-            header('location: '.URL."/login");
+            header('location: '.URL."/auth/login");
             die();
         }
     }

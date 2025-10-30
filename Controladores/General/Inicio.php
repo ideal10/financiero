@@ -1,5 +1,5 @@
 <?php
-    class Principal extends Controllers{
+    class Inicio extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -8,6 +8,7 @@
                 die();
             }
         }
+
         public function inicio(){
             if(isset($_SESSION['login'])){
                 $data['botones'] = [
@@ -23,17 +24,19 @@
                 die();
             }
         }
+
         public function modulo($params){
             $params = strClean($params);
             $arrNavegacion = $_SESSION['navegacion'];
             $arrModulo = array_values(array_filter($arrNavegacion,function($e) use($params){
                 return $e['ruta'] == $params;
             }))[0];
+
             if(isset($_SESSION['login']) && !empty($arrModulo)){
                 $_SESSION['modulo'] = $arrModulo;
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/modulo/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/inicio/modulo/$params"],
                 ];
                 $data['js'] = "modulo.js";
                 $this->view->getView($this,"modulo",$data);
@@ -42,15 +45,18 @@
                 die();
             }
         }
+
         public function atajo(){
             if(isset($_SESSION['login'])){
                 if($_POST){
                     if(!empty($_POST['shortcut'])){
+                        
                         $strComando = strtoupper(strClean($_POST['shortcut']));
                         $arrOpciones = $_SESSION['opciones'];
                         $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
                             return $strComando == $e['comando'];
                         }))[0];
+
                         if(!empty($arrOpcion) && $arrOpcion['r']){
                             $arrResponse = array("login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']);
                         }else{

@@ -1086,7 +1086,7 @@ async function shortcut(event){
         const shortcut = document.querySelector("#strShortcut").value;
         const formData = new FormData();
         formData.append("shortcut",shortcut);
-        const response = await fetch(url+"/Principal/atajo",{method:"POST",body:formData});
+        const response = await fetch(url+"/General/Inicio/atajo",{method:"POST",body:formData});
         const objData = await response.json();
         if(objData.login){
             if(objData.status){

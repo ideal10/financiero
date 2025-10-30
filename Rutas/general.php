@@ -1,22 +1,22 @@
 <?php
-    $router->setRoute("inicio/","Principal/inicio");
-    $router->setRoute("auth/login/","Auth/Login/login");
-    $router->setRoute("auth/logout/","Auth/Logout");
+    $router->setRoute("inicio/","General/Inicio/inicio",false);
+    $router->setRoute("auth/login/","Auth/Login/login",false);
+    $router->setRoute("auth/logout/","Auth/Logout",false);
 
     //Modulos
-    $router->setRoute("modulo/","Principal/modulo",true);
-    $router->setRoute("cont-principal/","Principal/modulo",true);
-    $router->setRoute("contra-principal/","Principal/modulo",true);
-    $router->setRoute("hum-principal/","Principal/modulo",true);
-    $router->setRoute("plan-principal/","Principal/modulo",true);
-    $router->setRoute("ccp-principal/","Principal/modulo",true);
-    $router->setRoute("meci-principal/","Principal/modulo",true);
-    $router->setRoute("teso-principal/","Principal/modulo",true);
-    $router->setRoute("acti-principal/","Principal/modulo",true);
-    $router->setRoute("inve-principal/","Principal/modulo",true);
-    $router->setRoute("para-principal/","Principal/modulo",true);
-    $router->setRoute("adm-principal/","Principal/modulo",true);
-    $router->setRoute("info-principal/","Principal/modulo",true);
-    $router->setRoute("serv-principal/","Principal/modulo",true);
-    $router->setRoute("trans-principal/","Principal/modulo",true);
+    $router->setRoute("inicio/modulo/","General/Inicio/modulo");
+    $router->setRoute("cont-principal/","General/Inicio/modulo");
+    $router->setRoute("contra-principal/","General/Inicio/modulo");
+    $router->setRoute("hum-principal/","General/Inicio/modulo");
+    $router->setRoute("plan-principal/","General/Inicio/modulo");
+    $router->setRoute("ccp-principal/","General/Inicio/modulo");
+    $router->setRoute("meci-principal/","General/Inicio/modulo");
+    $router->setRoute("teso-principal/","General/Inicio/modulo");
+    $router->setRoute("acti-principal/","General/Inicio");
+    $router->setRoute("inve-principal/","General/Inicio/modulo");
+    $router->setRoute("para-principal/","General/Inicio/modulo");
+    $router->setRoute("adm-principal/","General/Inicio/modulo");
+    $router->setRoute("info-principal/","General/Inicio/modulo");
+    $router->setRoute("serv-principal/","General/Inicio/modulo");
+    $router->setRoute("trans-principal/","General/Inicio/modulo");
 ?>
