@@ -269,6 +269,13 @@
 					$arrCredito['debito'] = "N";
 					$arrCredito['credito'] = "S";
 					$arrConcepto = [$arrDebito,$arrCredito];
+					logContabilidad("Parámetros pagos", [
+						'codigo pago' => $det['cod_pago'],
+						'tipo' => $det['tipo'],
+						'cc' => $det['centro_costo'],
+						'sector' => $det['sector'],
+						'$arrConcepto' => $arrConcepto
+					], 'pagos');	
 				}
 				foreach($arrConcepto as $concepto){
 					$numero_cuenta = "4 ".$this->strLiquidacion;
@@ -549,7 +556,7 @@
 						$det['ptto_salario'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
 					}else if($det['ptto_salario'] == "G"){
-						$det['ptto_salario'] = "GP";
+						$det['ptto_salario'] = "CP";
 						$det['cod_pago'] = $det['comercial'];
 					}else{
 						$det['cod_pago'] = $det['funcionamiento'];
@@ -558,7 +565,7 @@
 						$det['ptto_para'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
 					}else if($det['ptto_para'] == "G"){
-						$det['ptto_para'] = "GP";
+						$det['ptto_para'] = "CP";
 						$det['cod_pago'] = $det['comercial'];
 					}else{
 						$det['cod_pago'] = $det['funcionamiento'];
@@ -567,7 +574,7 @@
 						$det['ptto_pago'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
 					}else if($det['ptto_pago'] == "G"){
-						$det['ptto_pago'] = "GP";
+						$det['ptto_pago'] = "CP";
 						$det['cod_pago'] = $det['comercial'];
 					}else{
 						$det['cod_pago'] = $det['funcionamiento'];
