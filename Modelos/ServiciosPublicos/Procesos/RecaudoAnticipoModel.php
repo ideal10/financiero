@@ -3,11 +3,13 @@
 class RecaudoAnticipoModel extends Mysql {
     private $corteActual;
     private $versionTarifas;
+    private $tipoComprobante;
 
     function __construct(){
         parent::__construct();
         $this->corteActual = $this->getCorteActual();
         $this->versionTarifas = $this->getMaxVersionTarifas();
+        $this->tipoComprobante = 40;
     }
 
     public function getCorteActual() {
@@ -179,7 +181,7 @@ class RecaudoAnticipoModel extends Mysql {
         return $requestId;
     }
 
-    public function insertContabilidad($params) {
+    public function insertContabilidad($recaudoAnticipoId, $fechaRecaudo, $codigoUsuario) {
         $insertCont = "
             INSERT INTO comprobante_cab (
                 numerotipo,
@@ -193,7 +195,11 @@ class RecaudoAnticipoModel extends Mysql {
         ";
 
         $values = [
-            
+            $recaudoAnticipoId,
+            $this->tipoComprobante,
+            "$fechaRecaudo",
+            "Pago por anticipo del usuario $codigoUsuario",
+            "S"
         ];
     }
 
