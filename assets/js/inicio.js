@@ -8,10 +8,27 @@ var app = new Vue({
 		};
 	},
 	mounted(){
-        const vueObject = this;
-        Vue.nextTick(async function(){
-            vueObject.setCarousel();
-        }.bind(vueObject));
+        $(document).ready(function(){
+            $(".owl-carousel").owlCarousel({
+                loop:true,
+                margin:10,
+                responsiveClass:true,
+                responsive:{
+                    0:{
+                        items:1,
+                        loop:true
+                    },
+                    600:{
+                        items:1,
+                        loop:true
+                    },
+                    1000:{
+                        items:1,
+                        loop:true
+                    }
+                }
+            });
+        });
 	},
 	methods: {
 		async loadContentIntoModal(id) {
@@ -22,28 +39,5 @@ var app = new Vue({
             document.querySelector(".modal-body").innerHTML = objData.contenido;
 			this.isModalNoticia = true;
 		},
-        setCarousel:function(){
-            $(document).ready(function(){
-                $(".owl-carousel").owlCarousel({
-                    loop:true,
-                    margin:10,
-                    responsiveClass:true,
-                    responsive:{
-                        0:{
-                            items:1,
-                            loop:true
-                        },
-                        600:{
-                            items:1,
-                            loop:true
-                        },
-                        1000:{
-                            items:1,
-                            loop:true
-                        }
-                    }
-                });
-            });
-        }
 	}
 });
