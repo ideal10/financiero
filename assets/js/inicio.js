@@ -5,6 +5,7 @@ var app = new Vue({
 		return {
 			isModalNoticia: false,
             isLoading:false,
+            objNoticia:{},
 		};
 	},
 	methods: {
@@ -13,7 +14,8 @@ var app = new Vue({
             formData.append("id",id);
             const response = await fetch(base_url+"/General/Inicio/getPublicacion",{method:"POST",body:formData});
             const objData = await response.json();
-            document.querySelector(".modal-body").innerHTML = objData.contenido;
+            this.objNoticia = objData;
+            this.$refs.noticiaDescripcion.innerHTML = objData.contenido;
 			this.isModalNoticia = true;
 		},
 	}

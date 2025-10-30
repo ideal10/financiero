@@ -80,10 +80,16 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Publicaciones</h5>
+                <h5 class="modal-title">{{objNoticia.titulos}}</h5>
                 <button type="button" @click="isModalNoticia=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
-            <div class="modal-body"></div>
+            <div class="modal-body">
+                <div class="d-flex">
+                    <div ref="noticiaDescripcion"></div>
+                    <img height= "200" class="img-cover" :src="objNoticia.imgnombre">
+                </div>
+                <a v-show="objNoticia.link != ''" :href="objNoticia.link" class="btn btn-primary">Enlace</a>
+            </div>
         </div>
     </div>
 </div>
