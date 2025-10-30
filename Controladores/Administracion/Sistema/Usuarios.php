@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("u")){
+            if(checkPermiso("r")){
                 $intId = intval($params);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],

@@ -32,7 +32,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("u")){
+            if(checkPermiso("r")){
                 $intId = intval($params);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
@@ -57,7 +57,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("w")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
@@ -78,12 +78,13 @@
         }
 
         public function guardar(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("w")){
                 if($_POST){
                     $errores = validator()->validate([
                         "nombre"=>"required",
                         "estado"=>"required",
                     ])->getErrors();
+
                     if(empty($errores)){
                         $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                         $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
@@ -96,8 +97,10 @@
                             $request = $this->model->insertDatos($strNombre,$strDescripcion,$intEstado);
                             $intConsecutivo = $request;
                         }else{
-                            $opcion = 2;
-                            $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
+                            if(checkPermiso("u")){
+                                $opcion = 2;
+                                $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
+                            }
                         }
                         if($request > 0){
                             $this->model->insertPermisos($intConsecutivo,$arrPermisos['data']);
@@ -121,7 +124,7 @@
         }
 
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -133,7 +136,7 @@
         }
 
         public function getDatos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -154,7 +157,7 @@
         }
 
         public function delDatos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("d")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -175,7 +178,7 @@
         }
 
         public function getPermisos(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intConsecutivo = intval($_POST['codigo']);
                     echo json_encode($this->getGeneralPermisos($intConsecutivo),JSON_UNESCAPED_UNICODE);

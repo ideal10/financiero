@@ -1,5 +1,5 @@
 <div class="d-flex gap-2">
-    <div class="w-55"><?php getComponent("modulos",["clases"=>'d-flex justify-start gap-2 flex-wrap',"validar"=>true]);?></div>
+    <div class="w-55 mb-4 me-2 ms-2"><?php getComponent("modulos",["clases"=>'d-flex justify-start gap-2 flex-wrap',"validar"=>true]);?></div>
     <div class="w-45 position-relative">
         <img class="h-100 w-100" src="<?=media()."/img/".$_SESSION['modulo']['img']?>" alt="<?=$_SESSION['modulo']['nombre']?>">
         <div class="position-absolute top-0 start-0 p-4 text-white z-1">
