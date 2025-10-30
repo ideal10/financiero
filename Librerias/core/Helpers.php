@@ -936,7 +936,7 @@
     }
     function menuOpciones($modulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
-        <div class="d-flex h-100"><button type="button" onClick="location.href=\''.URL.'/inicio\'" class="btn btn-dropdown">Inicio</button>';
+        <div class="d-flex h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 
         $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         $arrModulo = [];

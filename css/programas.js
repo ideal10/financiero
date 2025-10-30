@@ -1093,7 +1093,7 @@ async function shortcut(event){
                 window.location.href=objData.route;
             }
         }else{
-            window.location.href=url+"/inicio";
+            window.location.href=url;
         }
     }
 }

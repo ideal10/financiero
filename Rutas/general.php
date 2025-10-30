@@ -1,10 +1,10 @@
 <?php
-    $router->setRoute("inicio/","General/Inicio/inicio",false);
+    $router->setRoute("principal/inicio/","General/Inicio/inicio",false);
     $router->setRoute("auth/login/","Auth/Login/login",false);
     $router->setRoute("auth/logout/","Auth/Logout",false);
 
     //Modulos
-    $router->setRoute("inicio/modulo/","General/Inicio/modulo");
+    $router->setRoute("principal/modulo/","General/Inicio/modulo");
     $router->setRoute("cont-principal/","General/Inicio/modulo");
     $router->setRoute("contra-principal/","General/Inicio/modulo");
     $router->setRoute("hum-principal/","General/Inicio/modulo");

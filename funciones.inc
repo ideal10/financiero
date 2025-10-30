@@ -2873,7 +2873,7 @@
 		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$urlPermisos =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
-        <div class="d-flex h-100"><button type="button" onClick="location.href=\''.$url.'/inicio\'" class="btn btn-dropdown">Inicio</button>';
+        <div class="d-flex h-100"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 
 		if($_SESSION["id"]==1){
             $htmlNav .='

@@ -41,7 +41,7 @@
                 $data['js'] = "modulo.js";
                 $this->view->getView($this,"modulo",$data);
             }else{
-                header("location: ".URL."/inicio");
+                header("location: ".URL);
                 die();
             }
         }

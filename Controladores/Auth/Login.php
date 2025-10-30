@@ -2,11 +2,10 @@
     class Login extends Controllers{
         public function __construct(){
             session_start();
-			session_regenerate_id(true);
+			//session_regenerate_id(true);
             parent::__construct();
-
-            if(isset($_SESSION['login'])){
-				header('Location: '.URL."/inicio");
+            if($_SESSION['login']){
+				header('Location: '.URL."/principal/inicio");
 				die();
 			}
         }
@@ -28,7 +27,6 @@
                     "usuario"=>"required",
                     "contrasena"=>"required"
                 ])->getErrors();
-
                 if(empty($errors)){
                     $strUsuario = strClean($_POST['usuario']);
                     $strContrasena = strClean($_POST['contrasena']);
