@@ -269,13 +269,6 @@
 					$arrCredito['debito'] = "N";
 					$arrCredito['credito'] = "S";
 					$arrConcepto = [$arrDebito,$arrCredito];
-					logContabilidad("Parámetros pagos", [
-						'codigo pago' => $det['cod_pago'],
-						'tipo' => $det['tipo'],
-						'cc' => $det['centro_costo'],
-						'sector' => $det['sector'],
-						'$arrConcepto' => $arrConcepto
-					], 'pagos');	
 				}
 				foreach($arrConcepto as $concepto){
 					$numero_cuenta = "4 ".$this->strLiquidacion;
