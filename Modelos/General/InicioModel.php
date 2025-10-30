@@ -1,6 +1,8 @@
 <?php
     class InicioModel extends Mysql{
         private $vigencia;
+        private $intId;
+
         function __construct(){
             parent::__construct();
             $this->vigencia = date("Y");
@@ -16,10 +18,39 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectPublicaciones(){
             $sql = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
             $request = $this->select_all($sql);
             return $request;
         }
+
+        public function selectPublicacion($id){
+            $this->intId = $id;
+            $sql = "SELECT * FROM infor_interes WHERE indices = {$this->intId}";
+            $request = $this->select($sql);
+            $request['contenido'] ="";
+            $request['titulos'] = strtoupper($request['titulos']);
+            $request['imgnombre'] = $request['imgnombre'] ? "informacion/imagenes/".$request['imgnombre'] : "";
+            $request['imgnombre'] = URL."/".$request['imgnombre'];
+            $txtarchivo = URL."/informacion/archivos/".$request['texnombre'];
+
+            try {
+                $ar = fopen($txtarchivo, "r");
+                if (!$ar) {
+                    throw new Exception("");
+                }
+
+                while (!feof($ar)) {
+                    $linea = fgets($ar);
+                    $request['contenido'] .= str_replace('<br />', '', nl2br($linea));
+                }
+                fclose($ar);
+            } catch (Exception $e) {
+                $request['contenido'] = "No se pudo abrir el archivo";
+            }
+            return $request;
+        }
+
     }
 ?>

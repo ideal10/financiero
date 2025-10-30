@@ -68,5 +68,14 @@
             }
             die();
         }
+
+        public function getPublicacion(){
+            if($_POST){
+                $id = intval($_POST['id']);
+                $request = $this->model->selectPublicacion($id);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 ?>

@@ -2983,6 +2983,7 @@
 	//FIN CARGA MENU DESPLEGABLE
 	//INICIO CARGA CUADRO DE TITULOS
 	function cuadro_titulos(){
+		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$hora=time();
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -3047,7 +3048,7 @@
                     <li class="dropdown-item">Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
                     <hr>
                     <li class="dropdown-item d-flex align-items-center">
-                        <a href="'.URL.'/auth/logout"> Cerrar sesion</a>
+                        <a href="'.$url.'/auth/logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>
                 </ul>
