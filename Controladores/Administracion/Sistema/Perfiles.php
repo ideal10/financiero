@@ -8,10 +8,11 @@
 				die();
 			}
         }
+
         public function crear(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("w")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/crear"],
@@ -29,12 +30,13 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("u")){
                 $intId = intval($params);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/ver/$intId"],
@@ -53,10 +55,11 @@
                 die();
             }
         }
+
         public function buscar(){
-            if(isset($_SESSION['login'])){
+            if(checkPermiso("w")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
@@ -73,6 +76,7 @@
                 die();
             }
         }
+
         public function guardar(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -115,6 +119,7 @@
             }
             die();
         }
+
         public function getBuscar(){
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);
@@ -126,6 +131,7 @@
             }
             die();
         }
+
         public function getDatos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -146,6 +152,7 @@
             }
             die();
         }
+
         public function delDatos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -166,6 +173,7 @@
             }
             die();
         }
+
         public function getPermisos(){
             if(isset($_SESSION['login'])){
                 if($_POST){
@@ -175,6 +183,7 @@
             }
             die();
         }
+
         public function getGeneralPermisos($intConsecutivo){
             $request = $this->model->selectPermisos($intConsecutivo);
             $arrResponse = [

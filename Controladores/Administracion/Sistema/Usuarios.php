@@ -114,11 +114,9 @@
                             $arrImagen = $_FILES['imagen'];
                         }
                         if($intConsecutivo==0){
-                            if(checkPermiso("w")){
-                                $opcion = 1;
-                                $request = $this->model->insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
-                                $intConsecutivo = $request;
-                            }
+                            $opcion = 1;
+                            $request = $this->model->insertDatos($strNombre,$strUsuario,$strDocumento,$strCorreo,$intPerfil,$strImagen,$strContrasena,$intEstado);
+                            $intConsecutivo = $request;
                         }else{
                             if(checkPermiso("u")){
                                 $opcion = 2;
@@ -188,14 +186,16 @@
         }
 
         public function getDatosIniciales(){
-            if($_POST){
-                $intConsecutivo = intval($_POST['codigo']);
-                $arrResponse = [
-                    "permisos"=> $this->getGeneralPermisos("",$intConsecutivo),
-                    "perfiles"=>$this->model->selectPerfiles()
-                ];
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            if(checkPermiso("r")){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['codigo']);
+                    $arrResponse = [
+                        "permisos"=> $this->getGeneralPermisos("",$intConsecutivo),
+                        "perfiles"=>$this->model->selectPerfiles()
+                    ];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
+            }
             die();
         }
 

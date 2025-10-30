@@ -39,7 +39,11 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)">
+            <?php if(checkPermiso("u")){?> 
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)"> 
+            <?php }else{?>
+            <tr v-for="(data,index) in arrData" :key="index"> 
+            <?php }?>
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.nombre}}</td>
                 <td>{{data.usuario}}</td>
