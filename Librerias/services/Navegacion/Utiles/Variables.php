@@ -256,6 +256,36 @@
                 "nombre"=>"Reportes",
                 "orden"=>4,
                 "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informes diari",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Libros Presupuestales",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Ejecuciones Presupuestales",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Reporte compromisos de inversion",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ]
+                ],
                 "secciones"=>[
                     [
                         "nombre"=>"Detalle rubro presupuestal",
@@ -448,36 +478,7 @@
                         ],
                     ],
                 ],
-                "opciones"=>[
-                    [
-                        "nombre"=>"Informes diari",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Libros Presupuestales",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Ejecuciones Presupuestales",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Reporte compromisos de inversion",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ]
-                ],
+                
             ],
             [
                 "nombre"=>"Herramientas",

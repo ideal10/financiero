@@ -96,7 +96,7 @@
 
                 if(!empty($request)){
                     $sql = "UPDATE opciones SET nom_opcion =?,orden=?,estado=?,modulo=?,menu_principal=?,tipo=? 
-                    WHERE menu_principal = {$arrMenu['id']} AND nom_opcion = '{$seccion['nombre']}' AND modulo = $intIdModulo";
+                    WHERE menu_principal = {$arrMenu['id']} AND nom_opcion = '{$seccion['nombre']}' AND modulo = $intIdModulo AND tipo = 2";
                     $this->con->update($sql,[
                         $seccion['nombre'],
                         $seccion['orden'],

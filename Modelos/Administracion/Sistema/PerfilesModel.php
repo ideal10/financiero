@@ -248,10 +248,17 @@
                     $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
     
-                    $nivel["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                    $nivel["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                    $nivel["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                    $nivel["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    if(empty($arrOpciones)){
+                        $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any($arrSecciones,function($e){return $e['d'];});
+                    }else{
+                        $nivel["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    }
                 }
                 $modulo['niveles']['data'] = $arrNiveles;
                 $modulo['niveles']["r"]=array_any($arrNiveles,function($e){return $e['r'];});
