@@ -163,7 +163,7 @@
                                         <td class="text-center">{{data.id_rp}}</td>
                                         <td class="text-left">{{data.tercero}} {{"-"}}{{data.nombre}}</td>
                                         <td class="text-left">{{data.conceptorden}}</td>
-                                        <td class="text-right">{{data.valorrp}}</td>
+                                        <td class="text-right">{{data.valorpagar}}</td>
                                         <td class="text-center">{{data.fecha}}</td> 
                                         <td class="text-center">
                                             <span class="badge" :class="[data.estado == 'S' ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']">{{data.estado == 'S' ? 'Activo' : data.estado == 'N' ? 'Anulado' : data.estado == 'P' ? 'Pagado' :'Reversado'}}</span>

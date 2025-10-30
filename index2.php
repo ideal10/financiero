@@ -1,6 +1,7 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+	header("location: login");
 	require 'comun.inc';
 	require 'funciones.inc';
 	require 'funcionesSP.inc.php';

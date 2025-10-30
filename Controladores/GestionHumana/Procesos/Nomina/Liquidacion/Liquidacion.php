@@ -53,10 +53,16 @@
         }
         public function verPlanilla($params){
             if(!empty($_SESSION)){
-                $intId = $params;
+                $intId = intval($params);
+                $request = $this->model->selectLiquidacion($intId);
+                $estado = $request['estado'];
+                $flag = false;
+                if($estado == "S" && $request['solicitud'] =='' && $request['tipo'] == 2){
+                    $flag = true;
+                }
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$flag ,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/ver/$intId"],
@@ -119,10 +125,16 @@
         }
         public function ver($params){
             if(!empty($_SESSION)){
-                $intId = $params;
+                $intId = intval($params);
+                $request = $this->model->selectLiquidacion($intId);
+                $estado = $request['estado'];
+                $flag = false;
+                if($estado == "S" && $request['solicitud'] =='' && !$request['planilla']){
+                    $flag = true;
+                }
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$flag,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/ver/$intId"],
@@ -183,6 +195,7 @@
                 if( empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
+                    $intConsecutivo = intval($_POST['consecutivo']);
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($arrNovedad['mes']);
                     $intVigencia = intval($arrNovedad['vigencia']);
@@ -192,22 +205,32 @@
                     $intIdNovedad = intval($arrNovedad['id']);
                     $arrDescuentos = json_decode($_POST['descuentos'],true);
                     $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    if($intTipo == 1){
-                        $strDescripcion = strClean($arrNovedad['descripcion']);
-                    }else if($intTipo == 2){
-                        $fecha = date_create($strFecha);
-                        $intVigencia = date_format($fecha,"Y");
-                        $intMes = date_format($fecha,"m");
-                        $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
-                        $intIdNovedad = 0;
-                        $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                    $opcion = 2;
+                    if($intConsecutivo == 0 ){
+                        $opcion = 1;
+                        if($intTipo == 1){
+                            $strDescripcion = strClean($arrNovedad['descripcion']);
+                        }else if($intTipo == 2){
+                            $fecha = date_create($strFecha);
+                            $intVigencia = date_format($fecha,"Y");
+                            $intMes = date_format($fecha,"m");
+                            $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
+                            $intIdNovedad = 0;
+                            $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                        }
+                        $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
+                        $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
                     }
-                    $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
-                    $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
-                    if($request > 0){
-                        $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
-                        insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                    if($request > 0 || $intConsecutivo > 0){
+                        if($opcion == 1){
+                            $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        }else{
+                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData);
+                            insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
+                        } 
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                     }
@@ -220,7 +243,7 @@
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
                 $intTipo = intval($_POST['tipo']);
-                $request = $this->model->selectLiquidacion($intId,$tipo);
+                $request = $this->model->selectLiquidacion($intId);
                 if(!empty($request)){
                     $arrLiquidacion = [];
                     $arrDet = $request['detalle'];
@@ -239,6 +262,7 @@
                     $valorNetoPension=0;
                     $valorNetoSaludEmpleado = 0;
                     $valorNetoPensionEmpleado=0;
+                    $valorNetoFondoEmpleado = 0;
                     $netoTotalSalud = 0;
                     $netoPensionEmpleado = 0;
                     $netoPensionEmpresa = 0;
@@ -261,6 +285,7 @@
                         $totalPensionEmpresa = 0;
                         $valorTotalPensionEmpleado = 0;
                         $valorTotalSaludEmpleado = 0;
+                        $valorTotalFondoEmpleado = 0;
                         $totalSalud = 0;
                         $totalPension = 0;
                         $totalFondoSolidario = 0;
@@ -279,6 +304,7 @@
                         foreach ($detalle as $det) {
                             $valorTotalPensionEmpleado +=$det['pension_empleado'];
                             $valorTotalSaludEmpleado +=$det['salud_empleado'];
+                            $valorTotalFondoEmpleado +=$det['fondo_empleado'];
                             $totalBaseIBC+=$det['valor_ibc'];
                             $totalBasePara +=$det['valor_ibc_para'];
                             $totalBaseArl +=$det['valor_ibc_arl'];
@@ -335,12 +361,29 @@
                                 "valor_empleado"=>$det['valor_empleado'],
                                 "pension_empleado"=>$det['pension_empleado'],
                                 "salud_empleado"=>$det['salud_empleado'],
+                                "fondo_empleado"=>$det['fondo_empleado'],
                                 "pension"=>$det['pension_empleado']+$det['valor_pension_empresa'],
                                 "salud"=>$det['salud_empleado']+$det['valor_salud_empresa'],
                                 "resultado"=>$det['resultado'],
                                 "descuentos"=>$det['descuentos'],
                                 "sector"=>$det['sector'],
                                 "cargo"=>$det['nombre_cargo'],
+                                "vinculacion"=>$det['vinculacion'],
+                                "ptto_salario"=>$det['ptto_salario'],
+                                "ptto_pago"=>$det['ptto_pago'],
+                                "ptto_para"=>$det['ptto_para'],
+                                "bpin"=>$det['bpin'],
+                                "indicador"=>$det['indicador'],
+                                "fuente"=>$det['fuente'],
+                                "cesantias"=>$det['cesantias'],
+                                "tercero_eps"=>$det['tercero_eps'],
+                                "tercero_arl"=>$det['tercero_arl'],
+                                "tercero_afp"=>$det['tercero_afp'],
+                                "tercero_fondo"=>$det['tercero_fondo'],
+                                "seccion"=>$det['seccion'],
+                                "tipo_contrato"=>$det['tipo_contrato'],
+                                "tipo_fondo"=>$det['tipo_fondo'],
+                                "centro"=>$det['centro'],
 
                                 "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
                                 "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),
@@ -357,6 +400,7 @@
                         }
                         $valorNetoSaludEmpleado+= $valorTotalSaludEmpleado;
                         $valorNetoPensionEmpleado+=$valorTotalPensionEmpleado;
+                        $valorNetoFondoEmpleado+=$valorTotalFondoEmpleado;
                         $netoAporteCcf += $totalAporteCcf;
                         $netoAporteArl += $totalArl;
                         $netoAporteIcbf += $totalAporteIcbf;
@@ -405,6 +449,7 @@
                                 "total_resultado"=>$totalResultado,
                                 "valor_total_pension_empleado"=>$valorTotalPensionEmpleado,
                                 "valor_total_salud_empleado"=>$valorTotalSaludEmpleado,
+                                "valor_total_fondo_empleado"=>$valorTotalFondoEmpleado,
                                 "valor_total_pension"=>($valorTotalPensionEmpleado+$totalPensionEmpresa),
                                 "valor_total_salud"=>($valorTotalSaludEmpleado+$totalSaludEmpresa)
                             )
@@ -443,6 +488,7 @@
                                     "neto_resultado"=>$netoTotalResultado,
                                     "valor_neto_salud_empleado"=>$valorNetoSaludEmpleado,
                                     "valor_neto_pension_empleado"=>$valorNetoPensionEmpleado,
+                                    "valor_neto_fondo_empleado"=>$valorNetoFondoEmpleado,
                                     "valor_neto_salud"=>$valorNetoSaludEmpleado+$netoSaludEmpresa,
                                     "valor_neto_pension"=>$valorNetoPensionEmpleado+$netoPensionEmpresa
                                 ],
@@ -563,6 +609,7 @@
                         $netoTotalSaludEmpresa = 0;
                         $netoTotalPensionEmpleado = 0;
                         $netoTotalSaludEmpleado = 0;
+                        $netoTotalFondo = 0;
                         $netoPago = 0;
                         $netoTotalValor = 0;
                         $netoTotalEmpleado = 0;
@@ -583,12 +630,14 @@
                             $totalValor = 0;
                             $totalEmpleado = 0;
                             $totalResultado = 0;
+                            $totalFondo = 0;
                             foreach ($arr as $det) {
                                 $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
                                 +$det['valor_aporte_sena']+$det['valor_arl']+$det['valor_pension_empresa']+$det['valor_salud_empresa'];
                                 $valorNetoEmpleado = $det['valor_fondo']+$det['valor_pension_empleado']+$det['valor_salud_empleado'];
                                 $resultado = $valorNeto+$valorNetoEmpleado;
                                 $totalPago +=$valorNeto;
+                                $totalFondo +=$det['valor_fondo'];
                                 $totalAporteCcf += $det['valor_aporte_ccf'];
                                 $totalAporteEsap += $det['valor_aporte_esap'];
                                 $totalAporteIcbf += $det['valor_aporte_icbf'];
@@ -625,6 +674,7 @@
                             $netoTotalAporteInst += $totalAporteInst;
                             $netoTotalAporteSena += $totalAporteSena;
                             $netoTotalArl += $totalArl;
+                            $netoTotalFondo += $totalFondo;
                             $netoTotalPensionEmpresa += $totalPensionEmpresa;
                             $netoTotalSaludEmpresa += $totalSaludEmpresa;
                             $netoTotalPensionEmpleado += $totalPensionEmpleado;
@@ -642,6 +692,7 @@
                                     "total_aporte_inst"=>$totalAporteInst,
                                     "total_aporte_sena"=>$totalAporteSena,
                                     "total_arl"=>$totalArl,
+                                    "total_fondo"=>$totalFondo,
                                     "total_pension_empresa"=>$totalPensionEmpresa,
                                     "total_salud_empresa"=>$totalSaludEmpresa,
                                     "total_pension_empleado"=>$totalPensionEmpleado,
@@ -671,6 +722,7 @@
                             "neto_arl"=>$netoTotalArl,
                             "neto_pension_empresa"=>$netoTotalPensionEmpresa,
                             "neto_pension_empleado"=>$netoTotalPensionEmpleado,
+                            "neto_fondo"=>$netoTotalFondo,
                             "neto_pension"=>$netoTotalPensionEmpresa+$netoTotalPensionEmpleado,
                             "neto_salud_empresa"=>$netoTotalSaludEmpresa,
                             "neto_salud_empleado"=>$netoTotalSaludEmpleado,

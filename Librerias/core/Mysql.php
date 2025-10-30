@@ -97,21 +97,29 @@
 
 		}
 		//Busca un registro
-		public function select(string $query)
-		{
-			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$result->execute();
-			$data = $result->fetch(PDO::FETCH_ASSOC);
+		public function select(string $query){	
+			$data = [];
+			try {
+				$this->strquery = $query;
+				$result = $this->conexion->prepare($this->strquery);
+				$result->execute();
+				$data = $result->fetch(PDO::FETCH_ASSOC);
+			} catch (\Throwable $th) {
+				//throw $th;
+			}
 			return $data;
 		}
 		//Devuelve todos los registros
-		public function select_all(string $query)
-		{
-			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$result->execute();
-			$data = $result->fetchall(PDO::FETCH_ASSOC);
+		public function select_all(string $query){
+			$data = [];
+			try {
+				$this->strquery = $query;
+				$result = $this->conexion->prepare($this->strquery);
+				$result->execute();
+				$data = $result->fetchall(PDO::FETCH_ASSOC);
+			} catch (\Throwable $th) {
+				//throw $th;
+			}
 			return $data;
 		}
 		//Actualiza registros

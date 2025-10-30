@@ -155,7 +155,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	SELECT SUM(TD.valor) FROM tesoordenpago AS T
 	INNER JOIN tesoordenpago_det AS TD 
 	ON T.id_orden = TD.id_orden AND TD.tipo_mov = T.tipo_mov 
-	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.estado != 'R' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.estado != 'R' AND T.estado != 'N' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$query1);
 	$row = mysqli_fetch_array($result);
 	if($row[0] != null){$entsig = $row[0];}
@@ -243,6 +243,7 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 								AND TD.codigo_vigenciag='$codigo_vigenciag' 
 								AND TD.seccion_presupuestal='$seccion_presupuestal' 
 								AND TD.tipo_gasto='$tipo_gasto' 
+                                AND NOT(T.estado='N')
 								AND T.tipo_mov='201' 
 								AND T.id_orden=TD.id_orden 
 								AND TD.cuentap='$cuenta'

@@ -46,3 +46,29 @@ function getServicios() {
     $resultServicios = $con->select_all($sqlServicios);
     return $resultServicios;
 }
+
+/**
+ * Obtiene todas las ubicaciones activas desde la base de datos.
+ *
+ * Esta función realiza una consulta a la tabla `srv_ubicacion` para recuperar
+ * todas las ubicaciones cuyo estado sea 'S' (activo). 
+ * Devuelve un arreglo asociativo con los campos:
+ * - `id`: Identificador de la ubicación (`id_ubicacion`).
+ * - `nombre`: Nombre de la ubicación (`nombre_ubicacion`).
+ *
+ * @return array Retorna un arreglo de ubicaciones activas con sus respectivos id y nombre.
+*/
+function selectAllUbicaciones() {
+    $con = new Mysql();
+    $sqlUbicacion = "
+        SELECT
+            id_ubicacion AS id,
+            nombre_ubicacion AS nombre
+        FROM
+            srv_ubicacion
+        WHERE
+            estado = 'S'
+    ";
+    $resultUbicaciones = $con->select_all($sqlUbicacion);
+    return $resultUbicaciones;
+}

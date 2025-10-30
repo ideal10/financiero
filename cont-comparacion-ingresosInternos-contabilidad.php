@@ -256,7 +256,7 @@
                             }
 
                     ?>
-							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center; <?php echo $estilo; ?>" onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['id_recibos'] ?>);">
+							<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center; <?php echo $estilo; ?>" ondblclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['id_recibos'] ?>);">
 								<td> <?php echo $rowReciboCaja['id_recibos'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($rowReciboCaja['fecha'])) ?> </td>
 								<td style="text-align: left;"> <?php echo $rowComprobanteCab['concepto'] ?> </td>

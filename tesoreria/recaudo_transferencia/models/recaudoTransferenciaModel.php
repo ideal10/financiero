@@ -410,7 +410,7 @@
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor, ptto.fuente
                     FROM pptoingtranppto ptto
                     INNER JOIN cuentasingresosccpet ccpet ON ccpet.codigo = ptto.cuenta
-                    WHERE ptto.idrecibo = $idRecibo";
+                    WHERE ptto.idrecibo = $idRecibo AND ccpet.version = (SELECT MAX(ccpet2.version) FROM cuentasingresosccpet ccpet2 WHERE ccpet2.codigo = ccpet.codigo)";
                     $request[$i]['det'] = $this->select_all($sqlDet);
                     $request[$i]['pres'] = $this->select_all($sqlPres);
                 }

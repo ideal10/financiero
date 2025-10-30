@@ -39,6 +39,26 @@
                     $controller = new $controller(); //Creo la instancia del controlador
                     $controller->load($controllerFile);
                     if(method_exists($controller, $method)){//Valido si existe el método
+                        getPermisos();
+                        if(isset($_SESSION['opciones_permisos'])){
+                            $arrPermits = $_SESSION['opciones_permisos'];
+                            $arrKeysOptions = array_keys($arrPermits);
+                            $route = str_split($route);
+                            $totalChars = count($route);
+                            $route[$totalChars-1] = str_replace("/","",$route[$totalChars-1]);
+                            $route = implode("",$route);
+                            
+                            foreach ($arrKeysOptions as $option) {
+                                $arrOption = str_split($option);
+                                $totalChars = count($arrOption);
+                                $arrOption[$totalChars-1] = str_replace("/","",$arrOption[$totalChars-1]);
+                                $option = implode("",$arrOption);
+                                if($route == $option){
+                                    $_SESSION['permisos'] = $arrPermits[$option];
+                                    break;
+                                }
+                            }
+                        }
                         $controller->{$method}($params);//Utilizo el método
                     }else{
                         if(file_exists($method.".php")){
@@ -57,7 +77,8 @@
                     }
                 }
             }else{
-                 getError(4);
+                header("location: ".URL."/inicio");
+                die();
             }
         }
         private function loadRoutes(){
@@ -79,13 +100,20 @@
         private function getRoute(){
             $strUrlNormalized = $this->normalizeRoute($this->strUrl);
             $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
-            $arrUrl = explode("/",$strUrlNormalized);
+            $arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
+            $totalUrl = count($arrUrl);
             $strName = "";
             $arrRouteContent = [];
+
             foreach ($arrUrl as $name) {
+                if($totalUrl == 1){
+                    $strName ="$name/";
+                }
+
                 $content = $this->arrRoutes[$strName];
                 $params = !empty($content['params']) ? implode("/",explode(",",$content['params']))."/" : "";
                 $route = $content['name'].$params;
+
                 if($route == $strUrlNormalized){
                     $arrRouteContent = $content;
                     break;
@@ -94,22 +122,27 @@
                     $strName = str_replace(".php","",$strName);
                 }
             } 
+
             if(empty($arrRouteContent)){
                 $arrUrl = explode("/",$this->strUrl);
                 $controllerFile = "Controladores/";
                 $controller = "";
                 $method="";
                 $params="";
+
                 for ($i=0; $i < count($arrUrl); $i++) {
                     $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
+
                     if(file_exists($controllerFile.$cont)){
                         $controller = $cont;
                         $method = isset($arrUrl[$i+1]) ? $arrUrl[$i+1] : $cont;
                         $method = str_replace(".php","",$method);
+
                         if(isset($arrUrl[$i+2])){
                             $params = implode(",",array_slice($arrUrl,$i+2));
                             $params = str_replace(".php","",$params);
                         }
+                        
                         $controllerFile = $controllerFile.$controller;
                         $routeName = strtolower(str_replace(".php","",$controller))."/".$method;
                         $routeName.= $params!= "" ? "/".str_replace(",","/",$params):"";

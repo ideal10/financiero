@@ -1,5 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../Librerias/core/HelperServiciosPublicos.php';
     require_once '../models/cargoFijo_model.php';
     session_start();
 
@@ -9,6 +10,7 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "servicios" => $this->servicios(),
+                    "ubicaciones" => selectAllUbicaciones(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -20,7 +22,8 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "servicios" => $this->servicios(),
-                    "versiones" => $this->versiones()
+                    "versiones" => $this->versiones(),
+                    "ubicaciones" => selectAllUbicaciones(),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -32,16 +35,17 @@
             if (!empty($_SESSION)) {
                 $codigoVersion = intval($_POST["codigo"]);
                 $servicioId = intval($_POST["servicioId"]);
-                if($this->validaCrearTarifas($codigoVersion, $servicioId)) {
+                $ubicacionId = intval($_POST["ubicacion_id"]);
+                if($this->validaCrearTarifas($codigoVersion, $servicioId, $ubicacionId)) {
                     $arrResponse = array(
                         "status" => true,
-                        "data" => $this->clasesDeUso($codigoVersion, $servicioId)
+                        "data" => $this->clasesDeUso()
                     );
                 }
                 else {
                     $arrResponse = array(
                         "status" => true,
-                        "data" => $this->buscarTarifas($codigoVersion, $servicioId)
+                        "data" => $this->buscarTarifas($codigoVersion, $servicioId, $ubicacionId)
                     );
                 }
 
@@ -55,11 +59,12 @@
             if (!empty($_SESSION)) {
                 $codigoVersion = intval($_POST["codigo"]);
                 $servicioId = intval($_POST["servicioId"]);
+                $ubicacionId = intval($_POST["ubicacion_id"]);
 
-                if(!$this->validaCrearTarifas($codigoVersion, $servicioId)) {
+                if(!$this->validaCrearTarifas($codigoVersion, $servicioId, $ubicacionId)) {
                     $arrResponse = array(
                         "status" => true,
-                        "data" => $this->buscarTarifas($codigoVersion, $servicioId)
+                        "data" => $this->buscarTarifas($codigoVersion, $servicioId, $ubicacionId)
                     );
                 }
                 else {
@@ -77,6 +82,7 @@
             if (!empty($_SESSION)) {
                 $codigoVersion = intval($_POST["codigo"]);
                 $servicioId = intval($_POST["servicioId"]);
+                $ubicacionId = intval($_POST["ubicacion_id"]);
                 $data = json_decode($_POST['data'],true);
                 $error = true;
 
@@ -89,7 +95,7 @@
                     }
     
                     if ($error) {
-                        $request = $this->insertaCargoFijos($codigoVersion, $servicioId, $data);
+                        $request = $this->insertaCargoFijos($codigoVersion, $servicioId, $ubicacionId, $data);
 
                         if ($request > 0) {
                             $arrResponse = array(

@@ -4,6 +4,13 @@ header("Content-Type: text/html;charset=utf8");
 $strNombrePagina = $data['nombre_tipo_pagina'];
 $strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
 $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
+$isHeader = true;
+$isNav = true;
+$isMenu = true;
+if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
+if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
+if(isset($data['header']) && !$data['header']){ $isHeader = false; }
+
 ?>
 <!DOCTYPE >
 <html lang=en>
@@ -14,36 +21,43 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
         <meta name="description" content="">
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-		<title></title>
-		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
-		<link href="<?=URL?>/css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="<?=URL?>/css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="<?=URL?>/css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="<?=URL?>/css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<title>IDEAL 10</title>
         <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
+        <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
+		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
+		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
+        <link href="<?=URL?>/css/normalize.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="<?=URL?>/css/style.css?v=<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script> const base_url = "<?=URL?>"; </script>
-		<script src="<?=URL?>/css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="<?=URL?>/css/programas.js?v=<?php echo date('d_m_Y_h_i_s');?>"></script>
         <style> [v-cloak]{display : none;} </style>
 	</head>
     <body>
-
+        <?php if($isHeader){?>
 		<header>
-			<table>
+			<table class="w-100">
 				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
 			</table>
 		</header>
+        <?php }?>
         <div id="myapp" v-cloak>
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
+            <?php if($isNav){?>
             <nav>
-                <table>
+                 <?php if($isMenu){?>
+                <table class="w-100">
                     <tr><?php menuOpciones($data['modulo']);?></tr>
                 </table>
+                <?php }?>
                 <?php getTemplate('navButtons',$data);?>
             </nav>
-            <div class="bg-white">
-            <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
-            <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-            <h2 class="titulos m-0"><?=$strTitulo?></h2>
+            <?php }?>
+            <div>
+                <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
+                <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+                <?php if($strNombrePagina != ""){?>
+                <h2 class="titulos m-0"><?=$strTitulo?></h2>
+                <?php }?>
 

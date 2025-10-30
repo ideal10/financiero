@@ -1,0 +1,66 @@
+<?php
+    class Principal extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(!isset($_SESSION['login'])){
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function inicio(){
+            if(isset($_SESSION['login'])){
+                $data['botones'] = [
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                ];
+                $data['publicaciones'] = $this->model->selectPublicaciones();
+                $data['tareas'] = $this->model->selectTareas();
+                $data['js'] = "inicio.js";
+                $data['menu']= false;
+                $this->view->getView($this,"inicio",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        public function modulo($params){
+            $params = strClean($params);
+            $arrNavegacion = $_SESSION['navegacion'];
+            $arrModulo = array_values(array_filter($arrNavegacion,function($e) use($params){
+                return $e['ruta'] == $params;
+            }))[0];
+            if(isset($_SESSION['login']) && !empty($arrModulo)){
+                $_SESSION['modulo'] = $arrModulo;
+                $data['botones'] = [
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/modulo/$params"],
+                ];
+                $data['js'] = "modulo.js";
+                $this->view->getView($this,"modulo",$data);
+            }else{
+                header("location: ".URL."/inicio");
+                die();
+            }
+        }
+        public function atajo(){
+            if(isset($_SESSION['login'])){
+                if($_POST){
+                    if(!empty($_POST['shortcut'])){
+                        $strComando = strtoupper(strClean($_POST['shortcut']));
+                        $arrOpciones = $_SESSION['opciones'];
+                        $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
+                            return $strComando == $e['comando'];
+                        }))[0];
+                        if(!empty($arrOpcion) && $arrOpcion['r']){
+                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']);
+                        }else{
+                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>false,"msg"=>"Ruta no encontrada");
+                        }
+                        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    }
+                }
+            }
+            die();
+        }
+    }
+?>

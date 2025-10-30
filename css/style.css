@@ -1,11 +1,11 @@
 :root{
     --spacer: 1rem;
-    --color-primary:#26abd7;
-    --color-blue:#2563eb;
+    --color-primary:#004aad;
+    --color-blue:#004aad;
     --color-blue-light: #dbeafe;
     --color-blue-water:#d1f0ff;
     --color-blue-cyan:#7ff0ff;
-    --color-background:#ebebf5;
+    --color-body:#ebebf5;
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
@@ -16,11 +16,11 @@
     --color-gray:#ccc;
     --color-yellow:yellow;
     --color-gray-light:#eee;
-    --btn-color-primary:#26abd7;
+    --btn-color-primary:#004aad;
     --btn-color-danger:#dc3545;
     --btn-color-success:#198754;
     --btn-color-white:#fff;
-    --btn-hover-color-primary: #0b92be;
+    --btn-hover-color-primary: #033474;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
     --btn-hover-color-success: #096339;
@@ -33,15 +33,55 @@ input.bg-warning,input.colordobleclik{
     border: 1px solid #39c !important;
    /*  border:none !important; */
 }
-body{
-    background-color: #ebebf5 !important;
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	scrollbar-arrow-color: white;
+	scrollbar-base-color: white;
+	scrollbar-color: #000080;
+	scrollbar-track-color: #0080C0;
+	scrollbar-face-color: #000080;
+	scrollbar-shadow-color: white;
+	scrollbar-highlight-color: white;
+	scrollbar-3dlight-color: a;
+    background-color: var(--color-white) !important;
     margin: 0;
+}
+html{
+    /* background-color: var(--color-white) !important; */
+}
+a{
+    text-decoration: none !important;
+    color: var(--color-black);
 }
 h2{
     font-size: initial;
 }
 #todastablas2 + table tr td{
     background-color: var(--color-blue) !important;
+}
+.titulos{
+    padding: calc(0.25* var(--spacer)) !important;
+    background-color: var(--color-blue-light) !important;
+    color: var(--color-black-light) !important;
+}
+.uploadImg{
+    width: 150px;
+    height: 150px;
+    margin: auto;
+    position: relative;
+}
+.uploadImg img{
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: 50% 50%;
+    border-radius: 50%;
+}
+.uploadImg label{
+    position: absolute;
+    bottom:0;
+    right:0;
+    width: 100%;
 }
 .divmenu{
     box-shadow: none !important;
@@ -77,9 +117,6 @@ h2{
 }
 .subsmenu{
     background-color: var(--color-white) !important;
-}
-html{
-    background-color: #f3f4f6 !important;
 }
 img{
     border:none;
@@ -181,15 +218,15 @@ tbody, td, tfoot, th, thead, tr {
 .nav-item{
     padding: 5px;
     border-radius: 5px;
-    background-color: #99ddff;
+    background-color: var(--color-blue-light);
     color:#000;
     cursor: pointer;
     margin: 4px 4px 10px 0;
     font-weight: bold;
 }
 .nav-item.active{
-    color:#fff;
-    background-color: #3399cc;
+    color:var(--color-white);
+    background-color: var(--color-primary);
 }
 .nav-content{
     display: none;
@@ -215,7 +252,7 @@ table thead{
     min-height: 1.5rem;
 }
 .table thead tr th{
-    background-color: var(--color-secondary);
+    background-color: var(--color-blue-light);
     color: var(--color-black-light);
     border: 3px solid var(--color-white) !important;
 }
@@ -281,7 +318,7 @@ table.table.table-base{
 /***********************MODAL**********************/
 .modal{
     position: fixed;
-    z-index: 20;
+    z-index: 500;
     top: 0;
     left: 0;
     height: 100%;
@@ -305,8 +342,10 @@ table.table.table-base{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
 }
 .modal-body{
+    width: 100%;
     padding: 1rem;
     display: flex;
     flex-direction: column;
@@ -315,6 +354,7 @@ table.table.table-base{
     padding: 1rem;
     display: flex;
     justify-content: end;
+    width: 100%;
 }
 .modal-title{
     font-size: 1.25rem;
@@ -363,6 +403,15 @@ table.table.table-base{
     top:100% ;
     z-index: 10;
 }
+.dropdown-content{
+    position: absolute;
+    top:100% ;
+    z-index: 10;
+}
+.dropdown-content-submenu{
+    position: relative;
+    top:100% ;
+}
 .dropdown-content ul{
     margin: 0;
     padding: 10px;
@@ -375,6 +424,8 @@ table.table.table-base{
 }
 
 .dropdown-content ul li{
+}
+.dropdown-item{
     border: 1px solid var(--color-white);
     border-radius: 10px 10px 10px 10px;
     padding: 5px 5px;
@@ -383,11 +434,12 @@ table.table.table-base{
     cursor: pointer;
     break-inside: avoid;
     border-bottom: 1px solid var(--color-blue-light);
+    background-color: var(--color-white);
 }
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
 .dropdown-content ul li:hover svg{
-    background: #2563eb;
+    background: var(--color-primary);
     color: var(--color-white);
     fill:var(--color-white);
 }
@@ -403,8 +455,8 @@ table.table.table-base{
     width: 100%;
 }
 .img-fluid{
-    height: 30px;
-    width: 100%;
+    height: auto;
+    max-width: 100%;
 }
 .img-fill{
     object-fit: fill;
@@ -434,7 +486,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #ebebf5;
+    background-color: var(--color-body);
 }
 .main-content{
     display: flex;
@@ -452,32 +504,54 @@ table.table.table-base{
     box-shadow: 0px 6px 11px 0px rgba(0,0,0,0.75);
     background-color: var(--color-white);
 }
-.card-container{
-    height: 100%;
+.card-body{
     width: 100%;
+    height: 100%;
+    position: absolute;
+    bottom: -75%;
+    left: 0;
+    background-color: #00000090;
+    color:var(--color-white);
+    padding: 5px;
+    border-radius: 5px;
+    overflow: hidden;
+    transition: all 0.5s ease;
 }
 .card{
+    height: 180px;
+    border-radius: 5px;
+    background-color: var(--color-white);
+    overflow: hidden;
+}
+.card img{
+    height: 180px;
+}
+.card-description{
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
     width: 100%;
-    border-radius: 10px 10px 10px 10px;
-    border:1px solid var(--color-blue);
-
-    background: rgb(255,255,255);
-    transition: 0.5s all ease;
-
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.5rem;
+    
+    /* display: none; */
 }
-.card h2{
-    color: var(--color-blue);
+.card-description p{
+    max-height:48px ;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-
-.card:hover{
-    background-color: var(--color-blue);
-    color:var(--color-white);
+.card-cta{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
-.card:hover h2{
-    color:var(--color-white);
-}
-.card:hover svg{
-    fill:var(--color-white);
+.card:hover .card-body{
+    bottom: 0;
+    transition: all 0.5s ease;
 }
 /***********************SHADOWS**********************/
 .shadow-b{
@@ -485,37 +559,49 @@ table.table.table-base{
 }
 /***********************BORDERS**********************/
 .border-rounded{
-    border-radius: 50%;
+    border-radius: 50% !important;
 }
 .border-none{
-    border: none;
+    border: none !important;
 }
 .border-radius{
-    border-radius: 10px 10px 10px 10px;
+    border-radius: 10px 10px 10px 10px !important;
 }
 .border{
-    border: 1px solid var(--color-gray);
+    border: 1px solid var(--color-gray) !important;
+}
+.border-bottom{
+    border-bottom: 1px solid var(--color-gray) !important;
+}
+.border-top{
+    border-top: 1px solid var(--color-gray) !important;
+}
+.border-left{
+    border-left: 1px solid var(--color-gray) !important;
+}
+.border-right{
+    border-right: 1px solid var(--color-gray) !important;
 }
 .border-primary{
-    border: 1px solid var(--color-primary);
+    border: 1px solid var(--color-primary) !important;
 }
 .border-secondary{
-    border: 1px solid var(--color-secondary);
+    border: 1px solid var(--color-secondary) !important;
 }
 .border-success{
-    border: 1px solid var(--color-success);
+    border: 1px solid var(--color-success) !important;
 }
 .border-warning{
-    border: 1px solid var(--color-warning);
+    border: 1px solid var(--color-warning) !important;
 }
 .border-danger{
-    border: 1px solid var(--color-danger);
+    border: 1px solid var(--color-danger) !important;
 }
 .border-blue{
-    border: 1px solid var(--color-blue);
+    border: 1px solid var(--color-blue) !important;
 }
 .border-bottom-blue{
-    border-bottom: 1px solid var(--color-blue);
+    border-bottom: 1px solid var(--color-blue) !important;
 }
 /***********************LOGIN**********************/
 .login-body *{
@@ -530,7 +616,7 @@ table.table.table-base{
     left: 0;
     width: 100%;
     min-height: 100vh;
-    background-color: #ebebf5;
+    background-color:var(--color-body);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -614,7 +700,7 @@ table.table.table-base{
 .form-control{
     display: flex;
     flex-direction: column;
-    margin: 0.5rem;
+    padding: 0.2rem;
     width: 100%;
     gap: 0.3rem;
     position: relative;
@@ -785,9 +871,9 @@ table.table.table-base{
 }
 .form-switch{
     position: relative;
-    height: 1.5rem;
-    width: 1.5rem;
-    padding-left: 1rem;
+    height: 2rem;
+    width: 2rem;
+    padding-left: 2rem;
     padding-right: 1rem;
     border-radius: 20px;
     border: 1px solid var(--color-gray);
@@ -813,8 +899,8 @@ table.table.table-base{
     left: 0;
     top: 0;
     z-index: 5;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2rem;
+    height: 2rem;
     background-color: var(--color-gray);
     border-radius: 50%;
     transition: 0.4s;
@@ -1064,7 +1150,7 @@ table.table.table-base{
     border-radius: 50%;
     border: 1px solid var(--color-success);
     background-color: var(--color-white);
-    position: absolute;
+    position: fixed;
     height: 50px;
     width: 50px;
     display: flex;
@@ -1074,6 +1160,7 @@ table.table.table-base{
     right: 20px;
     cursor: pointer;
     padding: 10px;
+    z-index: 10;
 }
 #website svg{
     height: 50px;
@@ -1090,6 +1177,11 @@ table.table.table-base{
     }
 }
 /***********************UTILITIES**********************/
+.text-truncate{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .resize-both{
     resize: both;
 }
@@ -1122,28 +1214,40 @@ table.table.table-base{
     position: fixed;
 }
 .top-50 {
-    right: 50% !important;
+    top: 50% !important;
 }
 .bottom-50 {
-    right: 50% !important;
+    bottom: 50% !important;
 }
 .start-50 {
-    right: 50% !important;
+    left: 50% !important;
 }
 .end-50 {
     right: 50% !important;
 }
 .top-0 {
-    right: 0% !important;
+    top: 0% !important;
 }
 .bottom-0 {
-    right: 0% !important;
+    bottom: 0% !important;
 }
 .start-0 {
-    right: 0% !important;
+    left: 0% !important;
 }
 .end-0 {
     right: 0% !important;
+}
+.position-relative{
+    position: relative !important;
+}
+.position-absolute{
+    position: absolute !important;
+}
+.position-fixed{
+    position: fixed !important;
+}
+.position-sticky{
+    position: sticky !important;
 }
 .d-flex{
     display: flex !important;
@@ -1186,18 +1290,6 @@ table.table.table-base{
 }
 .flex-nowrap{
     flex-wrap: nowrap!important;
-}
-.position-relative{
-    position: relative !important;
-}
-.position-absolute{
-    position: absolute !important;
-}
-.position-fixed{
-    position: fixed !important;
-}
-.position-sticky{
-    position: sticky !important;
 }
 .m-0{
     margin: calc(0 * var(--spacer)) !important;
@@ -1382,6 +1474,9 @@ table.table.table-base{
 .bg-transparent{
     background-color: transparent !important;
 }
+.bg-body{
+    background-color: var(--color-body) !important;
+}
 .bg-white{
     background-color: var(--color-white) !important;
 }
@@ -1418,8 +1513,11 @@ table.table.table-base{
 .bg-gray{
     background-color: var(--color-gray-light) !important;
 }
+.bg-black{
+    background-color: var(--color-black);
+}
 .bg{
-    background-color: var(--color-background) !important;
+    background-color: transparent !important;
 }
 .overflow-auto{
     overflow: auto!important;
@@ -1439,8 +1537,32 @@ table.table.table-base{
 .w-25{
     width: 25%!important;
 }
+.w-30{
+    width: 30%!important;
+}
+.w-35{
+    width: 35%!important;
+}
+.w-40{
+    width: 40%!important;
+}
+.w-45{
+    width: 45%!important;
+}
 .w-50{
     width: 50%!important;
+}
+.w-55{
+    width: 55%!important;
+}
+.w-60{
+    width: 60%!important;
+}
+.w-65{
+    width: 65%!important;
+}
+.w-70{
+    width: 70%!important;
 }
 .w-75{
     width: 75%!important;
@@ -1469,6 +1591,24 @@ table.table.table-base{
 .h-100{
     height: 100%!important;
 }
+.vh-25{
+    height: 25vh!important;
+}
+.vh-50{
+    height: 50vh!important;
+}
+.vh-75{
+    height: 75vh!important;
+}
+.vh-80{
+    height: 80vh!important;
+}
+.vh-90{
+    height: 90vh!important;
+}
+.vh-100{
+    height: 100vh!important;
+}
 .max-vh-15{
     max-height: 15vh!important;
 }
@@ -1480,6 +1620,9 @@ table.table.table-base{
 }
 .max-vh-75{
     max-height: 75vh !important;
+}
+.max-vh-100{
+    max-height: 100vh !important;
 }
 .text-center{
     text-align: center!important;
@@ -1529,6 +1672,24 @@ table.table.table-base{
 .fw-bolder{
     font-weight: bolder!important;
 }
+.gap-0{
+    gap: calc(0 * var(--spacer)) !important;
+}
+.gap-1{
+    gap: calc(0.25 * var(--spacer)) !important;
+}
+.gap-2{
+    gap: calc(0.5 * var(--spacer)) !important;
+}
+.gap-3{
+    gap: var(--spacer) !important;
+}
+.gap-4{
+    gap: calc(1.5 * var(--spacer)) !important;
+}
+.gap-5{
+    gap: calc(3 * var(--spacer)) !important;
+}
 .fs-0{
     font-size: calc(0 * var(--spacer)) !important;
 }
@@ -1559,7 +1720,44 @@ table.table.table-base{
 .cursor-none{
     cursor: none;
 }
-
+.opacity-0{
+    opacity: 0 !important;
+}
+.opacity-25{
+    opacity: 0.25 !important;
+}
+.opacity-50{
+    opacity: 0.50 !important;
+}
+.opacity-75{
+    opacity: 0.75 !important;
+}
+.opacity-100{
+    opacity: 1 !important;
+}
+.z-n1{
+    z-index: -1 !important;
+}
+.z-1{
+    z-index: 1 !important;
+}
+.z-2{
+    z-index: 2 !important;
+}
+.z-3{
+    z-index: 3 !important;
+}
+.z-4{
+    z-index: 4 !important;
+}
+.z-5{
+    z-index: 5 !important;
+}
+.hover-primary:hover, .hover-primary:hover svg{
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    fill: var(--color-white);
+}
 
 /***********************MEDIA QUERIES**********************/
 @media only screen and (min-width : 768px) and (max-width: 1599px){
@@ -1580,22 +1778,20 @@ table.table.table-base{
         margin-bottom: 1px;
     }
     .form-switch,.form-switch span::before{
-        height: 1rem;
-        width: 1rem;
+        height: 1.5rem;
+        width: 1.5rem;
     }
     .form-label{
         margin-bottom: 1px;
     }
     .titulos{
         font-size: 14px;
-        height: 18px;
+        background-color: var(--color-primary);
+        color: var(--color-white);
     }
     .nav-item{
         margin-bottom: 2px;
         padding: 2.5px;
-    }
-    .form-control{
-        margin: 0.2rem;
     }
     .form-control input, .form-control select{
         height: 1.5rem;
@@ -1628,18 +1824,6 @@ table.table.table-base{
     .containernew-right{
         margin-right: 8rem;
     }
-    .card div{
-        padding: 4px !important;
-    }
-    .card div svg{
-        height: 20px !important;
-    }
-    .card div h2{
-        font-size: 15px !important;
-    }
-    .card div p{
-        font-size: 12px !important;
-    }
     .header-logo {
         padding: 7px !important;
     }
@@ -1660,9 +1844,6 @@ table.table.table-base{
     }
 }
 @media only screen and (min-width : 1600px) {
-    .card p{
-        margin: 0;
-    }
     .table-sm {
         height: 15rem;
     }
@@ -1673,15 +1854,16 @@ table.table.table-base{
         padding: 5px;
     }
     .titulos{
-        font-size: 16px;
-        height: 24px;
+        font-size: 14px;
+        background-color: var(--color-primary);
+        color: var(--color-white);
     }
     .form-switch,.form-switch span::before{
         height: 1.5rem;
         width: 1.5rem;
     }
     .form-control{
-        margin: 0.5rem;
+        margin: 0rem;
     }
     .form-number span,.form-icon span{
         height: 1.9rem;

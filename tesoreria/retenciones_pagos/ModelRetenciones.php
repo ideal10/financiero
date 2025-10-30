@@ -28,18 +28,12 @@
         }
         public function updateCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
             insertAuditoria("teso_auditoria","teso_funciones_id",2,"Editar",$intCodigo);
-            $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre' AND codigo != '$intCodigo'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            if(empty($request)){
-                $sql = "UPDATE tesoretenciones SET nombre='$strNombre',tipo='$strTipo',estado='S',retencion = '$intRetencion',
-                terceros='$isTerceros',iva='$isIva',destino='$strDestino',nomina='$isNomina',participacion='$strParticipacion'
-                WHERE id = '$intCodigo'";
-                mysqli_query($this->linkbd,$sql);
-                $request = $intCodigo;
-            }else{
-                $request = "existe";
-            }
-            return $request;
+            $sql = "UPDATE tesoretenciones SET nombre='$strNombre',tipo='$strTipo',estado='S',retencion = '$intRetencion',
+            terceros='$isTerceros',iva='$isIva',destino='$strDestino',nomina='$isNomina',participacion='$strParticipacion'
+            WHERE codigo = '$intCodigo'";
+
+            mysqli_query($this->linkbd,$sql);
+            return $intCodigo;
         }
         public function insertDetalle($intCodigo,$objDetalles,$objFuentes){
             mysqli_query($this->linkbd,"DELETE FROM tesoretenciones_det WHERE codigo = '$intCodigo'");
@@ -166,9 +160,14 @@
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($request)){
                 $maxVersion = getVersionIngresosCcpet();
-                $this->intId = $request['id'];
-                $sqlDet = "SELECT * FROM tesoretenciones_det  tr
-                INNER JOIN tesoretenciones_det_presu tp ON tr.id = tp.id_retencion
+                $sqlDet = "SELECT DISTINCT tr.*, 
+                tp.cod_presu,
+                tp.cuentapres,
+                tp.cuenta_clasificadora,
+                tp.fuente,
+                tp.seccion
+                FROM tesoretenciones_det  tr
+                INNER JOIN tesoretenciones_det_presu tp ON tr.codigo = tp.codigo AND tp.cod_presu = tr.cod_presu
                 WHERE tr.codigo = '$this->intId'";
                 $arrDet = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
                 $totalDet = count($arrDet);
