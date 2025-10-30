@@ -20,7 +20,7 @@ class RecaudoAnticipo extends Controllers{
                 "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-anticipo/crear"],
             ];
-            $data['titulo_pagina'] = "Recaudo anticipo";
+            $data['titulo_pagina'] = "Recaudo de anticipo";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "serv";
@@ -41,7 +41,7 @@ class RecaudoAnticipo extends Controllers{
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-anticipo/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
             ];
-            $data['titulo_pagina'] = "Recaudo anticipo";
+            $data['titulo_pagina'] = "Recaudo de anticipo";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "serv";
@@ -58,11 +58,12 @@ class RecaudoAnticipo extends Controllers{
         if(!empty($_SESSION)){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-anticipo/crear"],
-                "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
+                "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-anticipo/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
             ];
-            $data['titulo_pagina'] = "Recaudo anticipo";
+            $data['titulo_pagina'] = "Recaudo de anticipo";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
@@ -70,6 +71,20 @@ class RecaudoAnticipo extends Controllers{
             $data['consecutivo'] = $params;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_anticipo.js";
             $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function pdfVer() {
+        if(!empty($_SESSION)){
+            $dataAnticipo = json_decode($_POST['data'], true);
+            $data['titulo_pagina'] = "RECAUDO POR ANTICIPO";
+            $data['modulo'] = "SERVICIOS PÚBLICOS";
+            $data['nombre_archivo'] ="recaudo_anticipo_" . $dataAnticipo['consecutivo'];
+            $data['data'] = $dataAnticipo;
+            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-pdf-ver",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -162,9 +177,45 @@ class RecaudoAnticipo extends Controllers{
                 error("Por favor, revise los campos", $errores);
             }
 
-            $requestId = $this->model->insertRecaudoAnticipo($data);
+            $statusBlock = checkBlock($_SESSION['cedulausu'], $data['fecha_recaudo']);
 
-            $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo guardado con éxito"];
+            if ($statusBlock == false) {
+                error("Fecha de recaudo se encuentra bloqueada en el sistema");
+            }
+
+            $requestId = $this->model->insertRecaudoAnticipo($data);
+            
+            if ($requestId <= 0) {
+                error("Error al guardar recaudo de anticipo");
+            }
+
+            $comprobanteCabId = $this->model->insertComprobanteCab($requestId, $data['fecha_recaudo'], $data['codigo_usuario']);
+
+            if ($comprobanteCabId <= 0) {
+                error("Error al guardar la cabecera del comprobante contable");
+            }
+
+            $statusComprobanteDet = $this->model->insertComprobanteDet($requestId, $data);
+
+            if ($statusComprobanteDet == false) {
+                error("Error al guardar el detalle del comprobante contable");
+            }
+
+            $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo guardado con éxito", "id" => $requestId];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function getDataVer() {
+        if(!empty($_SESSION)) {
+            $anticipoId = $_POST['anticipo_id'];
+        
+            $arrResponse = [
+                "data" => $this->model->getDataAnticipoPorId($anticipoId),
+                "consecutivos" => getConsecutivos('srvrecaudo_anticipo', 'id'),
+                "bancos" => getCuentasBanco(),
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

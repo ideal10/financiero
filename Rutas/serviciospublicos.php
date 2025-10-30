@@ -41,6 +41,7 @@
 
     /* Recaudo anticipo */
     $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/crear/", "ServiciosPublicos/Procesos/RecaudoAnticipo/crear");
+    $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/ver/", "ServiciosPublicos/Procesos/RecaudoAnticipo/ver");
 
     /* HERRAMIENTAS */
 

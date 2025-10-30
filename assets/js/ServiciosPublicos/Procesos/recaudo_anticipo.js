@@ -37,6 +37,9 @@ const app = ({
             selectBanco: '',
             arrBancos: [],
             /* Vista */
+            intCodigo: 0,
+            txtDescripcion: '',
+            arrConsecutivos: [],
             /* Buscar */
         }
     },
@@ -117,7 +120,6 @@ const app = ({
         async save() {
             if (this.selectMedioPago == 'banco' && this.selectBanco == "") {
                 this.errores = {...this.errores, banco: ["El campo banco es obligatorio"]};
-                // Swal.fire("Error","El campo banco no ha sido seleccionado","warning");
                 return false;
             }
 
@@ -148,9 +150,9 @@ const app = ({
                     vue.errores = [];
                     Swal.fire("Guardado",objData.msg,"success");
                     
-                    // setTimeout(function(){
-                    //     vue.redireccionVer(objData.id);
-                    // },1500);
+                    setTimeout(function(){
+                        vue.redireccionVer(objData.id);
+                    },1500);
                 } else {
                     Swal.fire("Error",objData.msg,"error");
                     vue.errores = objData.errores;
@@ -166,13 +168,35 @@ const app = ({
         },
 
         redireccionVer(id) {
-            window.location.href=base_url+'/servicios-publicos/procesos/usuarios/ver/'+id;
+            window.location.href=base_url+'/servicios-publicos/procesos/recaudo-anticipo/ver/'+id;
         },
         /* --------------------------
             MÉTODOS VER
         --------------------------- */
         async getDataVer() {
-            
+            if (this.$refs.intConsecutivo.value <= 0) {
+                return false;
+            }
+
+            // this.isLoading = true;
+            this.intCodigo = this.$refs.intConsecutivo.value;
+            const formData = new FormData();
+            formData.append("anticipo_id", this.intCodigo);
+            const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/getDataVer",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrBancos = objData.bancos;
+            this.arrConsecutivos = objData.consecutivos;
+            this.txtFechaRecaudo = objData.data.fecha;
+            this.txtCodigoUsuario = objData.data.cod_usuario;
+            this.txtNombreTercero = objData.data.nombre;
+            this.txtDocumentoTercero = objData.data.cedulanit;
+            this.txtDireccion = objData.data.direccion;
+            this.floatTarifaMensual = objData.data.tarifa_mensual;
+            this.intMesesAbonar = objData.data.meses_abonados;
+            this.totalAbonar = objData.data.total_abono;
+            this.selectMedioPago = objData.data.medio_pago;
+            this.selectBanco = this.selectMedioPago == 'caja' ? '' : objData.data.cuenta_pago;
+            this.isLoading = false;
         },
 
         async update () {
@@ -185,7 +209,7 @@ const app = ({
         },
 
         nextItem:function(type){
-            let id = this.intClienteId;
+            let id = this.intCodigo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && this.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
@@ -202,6 +226,46 @@ const app = ({
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
+        },
+
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/excelBuscar"
+            }else if(type=="pdf"){
+                urlExport = base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/pdfVer"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            const data = {
+                consecutivo: this.intCodigo,
+                fecha_recaudo: this.txtFechaRecaudo,
+                codigo_usuario: this.txtCodigoUsuario,
+                documento_tercero: this.txtDocumentoTercero,
+                nombre_tercero: this.txtNombreTercero,
+                direccion: this.txtDireccion,
+                total_abono: parseFloat(this.floatTotalAbonar),
+                medio_pago: this.selectMedioPago,
+                banco: this.selectBanco,
+                descripcion: this.txtDescripcion
+            };
+
+            addField("data",JSON.stringify(data));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 })

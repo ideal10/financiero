@@ -181,7 +181,7 @@ class RecaudoAnticipoModel extends Mysql {
         return $requestId;
     }
 
-    public function insertContabilidad($recaudoAnticipoId, $fechaRecaudo, $codigoUsuario) {
+    public function insertComprobanteCab(int $recaudoAnticipoId, string $fechaRecaudo, string $codigoUsuario) {
         $insertCont = "
             INSERT INTO comprobante_cab (
                 numerotipo,
@@ -199,13 +199,111 @@ class RecaudoAnticipoModel extends Mysql {
             $this->tipoComprobante,
             "$fechaRecaudo",
             "Pago por anticipo del usuario $codigoUsuario",
-            "S"
+            "1"
         ];
+
+        $request = $this->insert($insertCont, $values);
+        return $request;
+    }
+
+    public function insertComprobanteDet(int $recaudoAnticipoId, array $params) {
+        $insertCont = "
+            INSERT INTO comprobante_det (
+                id_comp,
+                cuenta,
+                tercero,
+                centrocosto,
+                detalle,
+                valdebito,
+                valcredito,
+                estado,
+                vigencia
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+        ";
+
+        $cuentaPago = $params['medio_pago'] == 'caja' ? $this->getCuentaCaja() : $params['banco'];
+        $centroCostos = $this->getCentroCostosServicio(1);
+        $cuentaAnticipo = $this->getCuentaAnticipos("SA", 10, $centroCostos);
+        $vigencia = date('Y', strtotime($params['fecha_recaudo']));
+
+        $valuesDebito = [
+            "$this->tipoComprobante $recaudoAnticipoId",
+            "$cuentaPago",
+            "$params[documento_tercero]",
+            "$centroCostos",
+            "Recaudo por anticipo",
+            $params['total_abono'],
+            0,
+            1,
+            "$vigencia"
+        ];
+
+        $valuesCredito = [
+            "$this->tipoComprobante $recaudoAnticipoId",
+            "$cuentaAnticipo",
+            "$params[documento_tercero]",
+            "$centroCostos",
+            "Recaudo por anticipo",
+            0,
+            $params['total_abono'],
+            1,
+            "$vigencia"
+        ];
+
+        $this->insert($insertCont, $valuesDebito);
+        $this->insert($insertCont, $valuesCredito);
+        return true;
     }
 
     public function getCuentaCaja() {
         $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
         $cuentaCaja = $this->select($sqlCuentaCaja)['cuentacaja'];
         return $cuentaCaja;
+    }
+
+    public function getCentroCostosServicio(int $servicioId) {
+        $sql = "SELECT cc FROM srvservicios WHERE id = $servicioId";
+        return $this->select($sql)['cc'];
+    }
+
+    public function getCuentaAnticipos(string $tipo, int $modulo, string $cc) {
+        $sql = "SELECT cuenta FROM conceptoscontables_det WHERE tipo = '$tipo' AND modulo = '$modulo' AND cc = '$cc'";
+        return $this->select($sql)['cuenta'];
+    }
+
+    public function getDataAnticipoPorId($recaudoAnticipoId) {
+        $sqlAnticipo = "
+            SELECT
+                anticipo.fecha,
+                cliente.cod_usuario,
+                CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre,
+                tercero.cedulanit,
+                direccion.direccion,
+                anticipo.valor_mensual AS tarifa_mensual,
+                anticipo.meses_abonados,
+                anticipo.valor_total AS total_abono,
+                anticipo.recaudo_en AS medio_pago,
+                anticipo.cuenta_banco AS cuenta_pago
+            FROM
+                srvrecaudo_anticipo anticipo
+            INNER JOIN
+                srvclientes cliente
+            ON
+                cliente.id = anticipo.id_cliente
+            INNER JOIN
+                terceros tercero
+            ON
+                tercero.id_tercero = cliente.id_tercero
+            INNER JOIN
+                srvdireccion_cliente direccion
+            ON
+                cliente.id = direccion.id_cliente
+            WHERE
+                anticipo.id = $recaudoAnticipoId
+        ";
+        $rowAnticipo = $this->select($sqlAnticipo);
+        return $rowAnticipo;
     }
 }
