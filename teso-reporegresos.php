@@ -267,7 +267,7 @@
 										<td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
 									</tr>
 									<tr>
-										<td colspan='12' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td>
+										<td colspan='14' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td>
 									</tr>
 									<tr>
 										<td  class='titulos2'>Egreso</td>
@@ -276,7 +276,9 @@
 										<td class='titulos2'>Tercero</td>
 										<td class='titulos2'>Fecha</td>
 										<td class='titulos2'>Cheque/Transferencia</td>
-										<td class='titulos2'>Forma pago</td>
+                                        <td class='titulos2'>Forma pago</td>
+										<td class='titulos2'>Cuenta Bancaria</td>
+										<td class='titulos2'>Tipo Comprobante</td>
 										<td class='titulos2'>Valor</td>
 										<td class='titulos2'>Valor Pago</td>
 										<td class='titulos2'>Retenci&oacute;n</td>
@@ -306,6 +308,12 @@
 									</td>
 									<td >
 										<input type='hidden' name='forma_pago[]' value='$row[10]'>$row[10]
+									</td>
+                                    <td >
+										<input type='hidden' name='cuenta_bancaria[]' value='$row[12]'>$row[12]
+									</td>
+                                    <td >
+										<input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Egresos Normales
 									</td>
 									<td >
 										<input type='hidden' name='cheques[]' value='$row[14]'>$row[14]
@@ -355,6 +363,12 @@
 									</td>
 									<td >
 									</td>
+                                    <td >
+										<input type='hidden' name='cuenta_bancaria[]' value='$row[12]'>$row[12]
+									</td>
+                                    <td >
+										<input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Egresos Nomina
+									</td>
 									<td align='right' >
 										<input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."
 									</td>
@@ -379,6 +393,9 @@
 								if(($crit20=="")&&($crit21=="")){
 									while ($row3 =mysqli_fetch_row($resp3)) 
 									{
+                                        $sqlrCB = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$row[2]'";
+                                        $resCB = mysqli_query($linkbd, $sqlrCB);
+                                        $rowCB = mysqli_fetch_row($resCB);
 										$ntr=buscatercero($row3[1]);
 										echo "<tr class='$iter'>
 										<td >
@@ -401,6 +418,12 @@
 										</td>
 										<td >
 										</td>
+                                        <td >
+										<input type='hidden' name='cuenta_bancaria[]' value='$rowCB[0]'>$rowCB[0]
+                                        </td>
+                                        <td >
+                                            <input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Pago Terceros
+                                        </td>
 										<td align='right' >
 											<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
 										</td>
@@ -424,6 +447,9 @@
  									}
 									while ($row4 = mysqli_fetch_row($resp4)) 
 									{
+                                        $sqlrCB = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$row[2]'";
+                                        $resCB = mysqli_query($linkbd, $sqlrCB);
+                                        $rowCB = mysqli_fetch_row($resCB);
 										$ntr=buscatercero($row4[1]);
 										echo "<tr class='$iter'>
 										<td >
@@ -446,6 +472,12 @@
 										</td>
 										<td >
 										</td>
+                                        <td >
+										<input type='hidden' name='cuenta_bancaria[]' value='$rowCB[0]'>$rowCB[0]
+                                        </td>
+                                        <td >
+                                            <input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Egresos no presupuestales
+                                        </td>
 										<td align='right' >
 											<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
 										</td>

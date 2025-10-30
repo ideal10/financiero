@@ -49,6 +49,11 @@
 				alert("Se elimino con exito");
 				document.form2.submit();
 			}
+
+            function countChar(val) {
+                var len = val.value.length;
+                document.getElementById('charCount').value = len;
+            };
 		</script>
 	</head>
 	<body >
@@ -66,13 +71,14 @@
 		$resp=mysqli_query($linkbd_v7, $sql);
 		$row=mysqli_fetch_row($resp);
 		$_POST['nota1']=$row[0];
+        $_POST['charCount'] = strlen($_POST['nota1']);
 		
 		//$_POST[guardo]=1;
 		
 		?>
 		<table  class="inicio" style="width:99.4%;">
   			<tr >
-    			<td class="titulos" colspan="2">:. Notas Contabilidad</td>
+    			<td class="titulos" colspan="2">:. Notas Contabilidad:</td>
 				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
 			</tr>
       	</table> 
@@ -84,18 +90,24 @@
 				<tr>
 					<td>
 						
-						<?php echo "<textarea name='texta' id='texta' rows='24' cols='120' >$_POST[nota1]</textarea>";?>
+						<?php echo "<textarea name='texta' id='texta' rows='24' cols='120' onKeyUp='countChar(this)' >$_POST[nota1]</textarea>";?>
 						<input type="hidden" name="nota1" id="nota1" value="<?php echo $_POST['nota1']?>">
 						
 					</td>
 				</tr>
 				<tr>
-					<td><input type="button" value="Guardar" onClick="guardar()">
-					<input type="button" value="Limpiar" onClick="limpiar()">
-					<?php
-						if($_POST['guardo']=='3')
-							echo "Se almaceno la nota con exito";
-					?>
+					<td>
+                        <input type="button" value="Guardar" onClick="guardar()">
+					    <input type="button" value="Limpiar" onClick="limpiar()">
+                        <?php
+                            if($_POST['guardo']=='3')
+                                echo "Se almaceno la nota con exito";
+                        ?>
+
+                        <label style=" margin-left: 10px; margin-right: 10px; margin-top: 10px; color: #000000; font-size: 14px;" for="">Cantidad de caracteres:</label>
+                        <input type="text" id="charCount" name="charCount" style=" width: 10%; text-align: center; border: none; background: none; font-weight: bold; color: #000000; font-size: 15px;" value="<?php echo $_POST['charCount'];?>" readonly>
+
+                        <em style=" margin-left: 10px; margin-right: 10px; margin-top: 10px; color: #ff0000; font-size: 12px;">* Mínimo 200 caracteres</em>
 					
 					</td>
 					
