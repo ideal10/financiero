@@ -20,14 +20,14 @@
                     $fecha = date_format(date_create($fecha),"d/m/Y");
                     $url = URL."/informacion/imagenes/".$publicacion['imgnombre'];
                     $html = '
-                        <div class="d-flex gap-2 w-100 cursor-pointer"  @click="loadContentIntoModal('.$publicacion['indices'].')">
+                        <div class="d-flex gap-2 w-100">
                             <img height= "200" class="img-cover"src="'.$url.'">
                             <div class="d-flex flex-column justify-between">
                                 <div>
                                     <p>'.$fecha.'</p>
                                     <h2>'.$titulo.'</h2>
                                 </div>
-                                <button class="btn btn-primary"> Ver más</button>
+                                <button class="btn btn-primary"  @click="loadContentIntoModal('.$publicacion['indices'].')"> Ver más</button>
                             </div>
                         </div>
                     ';
