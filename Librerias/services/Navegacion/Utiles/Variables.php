@@ -455,6 +455,27 @@
                         "orden"=>1,
                         "estado"=>0,
                         "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Libros Presupuestales",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Ejecuciones Presupuestales",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Reporte compromisos de inversion",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
                     ]
                 ],
             ],
