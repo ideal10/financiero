@@ -20,7 +20,7 @@
                 $data['menu']= false;
                 $this->view->getView($this,"inicio",$data);
             }else{
-                header("location: ".URL);
+                header("location: ".URL."/principal/inicio");
                 die();
             }
         }
@@ -41,7 +41,7 @@
                 $data['js'] = "modulo.js";
                 $this->view->getView($this,"modulo",$data);
             }else{
-                header("location: ".URL);
+                header("location: ".URL."/principal/inicio");
                 die();
             }
         }

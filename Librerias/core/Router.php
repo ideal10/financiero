@@ -77,7 +77,7 @@
                     }
                 }
             }else{
-                header("location: ".URL."/inicio");
+                header("location: ".URL."/principal/inicio");
                 die();
             }
         }
@@ -100,7 +100,8 @@
         private function getRoute(){
             $strUrlNormalized = $this->normalizeRoute($this->strUrl);
             $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
-            $arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
+            //$arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
+            $arrUrl = explode("/",$strUrlNormalized);
             $totalUrl = count($arrUrl);
             $strName = "";
             $arrRouteContent = [];

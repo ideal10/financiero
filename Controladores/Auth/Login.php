@@ -2,7 +2,7 @@
     class Login extends Controllers{
         public function __construct(){
             session_start();
-			//session_regenerate_id(true);
+			session_regenerate_id(true);
             parent::__construct();
             if($_SESSION['login']){
 				header('Location: '.URL."/principal/inicio");
