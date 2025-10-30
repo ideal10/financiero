@@ -22,6 +22,7 @@ const app = ({
             txtFechaRecaudo: '',
             intClienteId: '',
             txtCodigoUsuario: '',
+            txtDocumentoTercero: '',
             txtNombreTercero: '',
             txtDireccion: '',
             searchUsuario: '',
@@ -30,13 +31,22 @@ const app = ({
             arrUsuarios: [],
             isModalUsuario: false,
             floatTarifaMensual: '0',
-            intMesesAbonar: 0,
-            floatTotalAbonar: '0',
+            intMesesAbonar: '',
+            floatTotalAbonar: 0,
             selectMedioPago: '',
             selectBanco: '',
             arrBancos: [],
             /* Vista */
             /* Buscar */
+        }
+    },
+    computed: {
+        // total numérico
+        totalAbonar() {
+            const tarifa = parseFloat(this.floatTarifaMensual) || 0;
+            const meses = parseFloat(this.intMesesAbonar) || 0;
+            this.floatTotalAbonar = tarifa * meses;
+            return tarifa * meses;
         }
     },
     mounted() {
@@ -85,7 +95,11 @@ const app = ({
         },
 
         async getTarifaUsuario(clienteId) {
-            
+            let formData = new FormData();
+            formData.append("cliente_id", clienteId);
+            const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/getTarifaMensual",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.floatTarifaMensual = objData.tarifa_mensual;
         },
 
         async selectItem(type, data) {
@@ -93,17 +107,55 @@ const app = ({
                 this.intClienteId = data.id;
                 this.txtCodigoUsuario = data.cod_usuario;
                 this.txtNombreTercero = data.cedulanit + ' - ' + data.nombre;
+                this.txtDocumentoTercero = data.cedulanit;
                 this.txtDireccion = data.direccion;
+                this.getTarifaUsuario(data.id);
                 this.isModalUsuario = false;
             }
         },
 
         async save() {
+            if (this.selectMedioPago == 'banco' && this.selectBanco == "") {
+                this.errores = {...this.errores, banco: ["El campo banco es obligatorio"]};
+                // Swal.fire("Error","El campo banco no ha sido seleccionado","warning");
+                return false;
+            }
+
             const vue = this;
             const result = await mostrarConfirmacion("guardar", "guardar");
 
             if (result.isConfirmed) {
-                
+                const data = {
+                    fecha_recaudo: this.txtFechaRecaudo,
+                    cliente_id: this.intClienteId,
+                    codigo_usuario: this.txtCodigoUsuario,
+                    documento_tercero: this.txtDocumentoTercero,
+                    tarifa_mensual: parseFloat(this.floatTarifaMensual),
+                    meses_abonar: parseInt(this.intMesesAbonar),
+                    total_abono: parseFloat(this.floatTotalAbonar),
+                    medio_pago: this.selectMedioPago,
+                    banco: this.selectBanco
+                };
+
+                vue.errores = [];
+                const formData = new FormData();
+                formData.append("data", JSON.stringify(data));
+
+                const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/save",{method:"POST",body:formData});
+                const objData = await response.json();
+
+                if(objData.status) {
+                    vue.errores = [];
+                    Swal.fire("Guardado",objData.msg,"success");
+                    
+                    // setTimeout(function(){
+                    //     vue.redireccionVer(objData.id);
+                    // },1500);
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                    vue.errores = objData.errores;
+                    console.log(vue.errores);
+                }
             }
         },
         /* --------------------------

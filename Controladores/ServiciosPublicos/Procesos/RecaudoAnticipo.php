@@ -130,4 +130,43 @@ class RecaudoAnticipo extends Controllers{
         }
         die();
     }
+
+    public function getTarifaMensual() {
+        if(!empty($_SESSION)) {
+            $clienteId = $_POST['cliente_id'];
+            $estratoId = $this->model->getEstratoUsuario($clienteId);
+            $tarifaCargoFijo = $this->model->getTarifaCargoFijo(1, $estratoId);
+            $tarifaCostoEstandar = $this->model->getTarifaCostoEstandar(1, $estratoId);
+            $tarifaMensual = $tarifaCargoFijo + $tarifaCostoEstandar;
+            
+            $arrResponse = array("tarifa_mensual" => $tarifaMensual);
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function save() {
+        if(!empty($_SESSION)) {
+            $data = json_decode($_POST['data'], true);
+
+            $errores = validator()->validate([
+                "fecha_recaudo"=>"required|string; fecha de recaudo",
+                "codigo_usuario"=>"required|string; codigo de usuario",
+                "tarifa_mensual"=>"required|numeric|min:0; tarifa mensual",
+                "meses_abonar"=>"required|numeric|min:0; meses abonar",
+                "total_abono"=>"required|numeric|min:0; valor total abonar",
+                "medio_pago"=>"required|; medio de pago",
+            ],$data)->getErrors();
+
+            if (!empty($errores)) {
+                error("Por favor, revise los campos", $errores);
+            }
+
+            $requestId = $this->model->insertRecaudoAnticipo($data);
+
+            $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo guardado con éxito"];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
 }

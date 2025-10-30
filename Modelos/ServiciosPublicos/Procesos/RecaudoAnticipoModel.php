@@ -104,11 +104,102 @@ class RecaudoAnticipoModel extends Mysql {
         return array("data"=>$row,"total"=>$totalPages);
     }
 
-    public function getEstratoUsuario($clienteId) {
+    public function getEstratoUsuario(int $clienteId) {
         $sqlUsuario = "SELECT id_estrato FROM srvclientes WHERE id = $clienteId";
+        $estratoId = $this->select($sqlUsuario)['id_estrato'];
+        return $estratoId;
     }
 
-    public function getTarifaUsuario($clienteId) {
+    public function getTarifaCargoFijo(int $servicioId, int $estratoId) {
+        $sqlCargoFijo = "
+            SELECT 
+                costo_unidad 
+            FROM 
+                srvcargo_fijo 
+            WHERE 
+                id_servicio = $servicioId 
+                AND id_estrato = $estratoId 
+                AND estado = 'S'
+                AND version = $this->versionTarifas 
+        ";
+        $valorCargoFijo = $this->select($sqlCargoFijo)['costo_unidad'];
+        return $valorCargoFijo;
+    }
 
+    public function getTarifaCostoEstandar(int $servicioId, int $estratoId) {
+        $sqlCostoEstandar = "
+            SELECT
+                costo_unidad
+            FROM
+                srvcostos_estandar
+            WHERE
+                id_servicio = $servicioId
+                AND id_estrato = $estratoId
+                AND estado = 'S'
+                AND version = $this->versionTarifas
+        ";
+        $valorCostoEstandar = $this->select($sqlCostoEstandar)['costo_unidad'];
+        return $valorCostoEstandar;
+    }
+
+    public function insertRecaudoAnticipo(array $params) {
+        $insertRecaudo = "
+            INSERT INTO srvrecaudo_anticipo (
+                id_cliente,
+                tipo_movimiento,
+                fecha,
+                recaudo_en,
+                cuenta_banco,
+                meses_abonados,
+                valor_mensual,
+                valor_total,
+                estado,
+                user
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+        ";
+
+        $cuentaPago = $params['medio_pago'] == 'caja' ? $this->getCuentaCaja() : $params['banco'];
+
+        $values = [
+            $params['cliente_id'],
+            204,
+            "$params[fecha_recaudo]",
+            "$params[medio_pago]",
+            "$cuentaPago",
+            $params['meses_abonar'],
+            $params['tarifa_mensual'],
+            $params['total_abono'],
+            "S",
+            "$_SESSION[usuario]"
+        ];
+
+        $requestId = $this->insert($insertRecaudo, $values);
+        return $requestId;
+    }
+
+    public function insertContabilidad($params) {
+        $insertCont = "
+            INSERT INTO comprobante_cab (
+                numerotipo,
+                tipo_comp,
+                fecha,
+                concepto,
+                estado
+            ) Values (
+                ?, ?, ?, ?, ?
+            )
+        ";
+
+        $values = [
+            
+        ];
+    }
+
+    public function getCuentaCaja() {
+        $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
+        $cuentaCaja = $this->select($sqlCuentaCaja)['cuentacaja'];
+        return $cuentaCaja;
     }
 }

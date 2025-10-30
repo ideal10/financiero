@@ -31,21 +31,24 @@
             <label class="form-label m-0" for="">Tarifa mensual <span class="text-danger fw-bolder">*</span></label>
             <div class="form-number number-primary">
                 <span></span>
-                <input type="text" class="text-right" v-model="floatTarifaMensual" readonly>
+                <input type="text" class="text-right" :value="$formatNumber(floatTarifaMensual)" readonly>
             </div>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tarifa_mensual" :key="index">{{data}}</li></ul>
         </div>
 
         <div class="form-control">
             <label class="form-label m-0" for="">Meses abonar <span class="text-danger fw-bolder">*</span></label>
-            <input type="text" class="text-center" v-model="intMesesAbonar">
+            <input type="number" class="text-center" v-model="intMesesAbonar">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.meses_abonar" :key="index">{{data}}</li></ul>
         </div>
 
         <div class="form-control">
             <label class="form-label m-0" for="">Valor total abonar <span class="text-danger fw-bolder">*</span></label>
             <div class="form-number number-primary">
                 <span></span>
-                <input type="text" class="text-right" v-model="intMesesAbonar" readonly>
+                <input type="text" class="text-right" :value="$formatNumber(totalAbonar)" readonly>
             </div>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.total_abono" :key="index">{{data}}</li></ul>
         </div>
     </div>
 
@@ -57,6 +60,7 @@
                 <option value="caja">Caja</option>
                 <option value="banco">Banco</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
         </div>
 
         <div class="form-control">
@@ -65,6 +69,7 @@
                 <option value="">Seleccione</option>
                 <option v-for="item in arrBancos" :value="item.cuenta_contable">{{ item.nombre_banco }} - {{ item.cuenta_bancaria }} - {{ item.tipo_cuenta }}</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.banco" :key="index">{{data}}</li></ul>
         </div>
     </div>
 </div>
