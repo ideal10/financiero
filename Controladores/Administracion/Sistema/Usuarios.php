@@ -77,6 +77,7 @@
         public function perfil(){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/perfil"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/principal/inicio"],
             ];
