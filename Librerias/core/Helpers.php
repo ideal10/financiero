@@ -1640,6 +1640,7 @@
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
+                $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
                 $request = $con->select($sql);
 

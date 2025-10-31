@@ -13,7 +13,7 @@
                 if($modulo['id'] != $_SESSION['modulo']['id']){
             
     ?>
-        <a href="<?=URL."/principal/modulo/".$modulo['ruta']?>" class="card position-relative">
+        <a href="<?=$modulo['full_ruta']?>" class="card position-relative">
             <img src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
             <div class="card-body text-center">
                 <div class="card-description">
@@ -28,7 +28,7 @@
             </div>
         </a>
     <?php  } }else{ ?>
-        <a href="<?=URL."/principal/modulo/".$modulo['ruta']?>" class="card position-relative">
+        <a href="<?=$modulo['full_ruta']?>" class="card position-relative">
             <img src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
             <div class="card-body text-center">
                 <div class="card-description">

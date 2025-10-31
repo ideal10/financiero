@@ -7,3 +7,4 @@ RewriteRule ^([^\.]+)$ $1.php [NC,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ app.php?url=$1 [QSA,L]
+ErrorDocument 404 /index2.php
