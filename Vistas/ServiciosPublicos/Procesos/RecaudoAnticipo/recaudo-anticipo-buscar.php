@@ -67,7 +67,7 @@
                     <td>{{ item.id }}</td>
                     <td>{{ item.fecha }}</td>
                     <td>{{ item.cod_usuario }}</td>
-                    <td>{{ item.cedulanit }} - {{ item.nombre }}</td>
+                    <td class="text-left">{{ item.cedulanit }} - {{ item.nombre }}</td>
                     <td>{{ item.medio_pago }}</td>
                     <td>{{ item.meses_abonados }}</td>
                     <td>{{ $formatNumber(item.total_abono) }}</td>
