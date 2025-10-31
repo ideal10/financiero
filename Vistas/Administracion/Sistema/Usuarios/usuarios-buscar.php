@@ -39,7 +39,7 @@
             </tr>
         </thead>
         <tbody>
-            <?php if(checkPermiso("u")){?> 
+            <?php if(checkPermiso("r")){?> 
             <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)"> 
             <?php }else{?>
             <tr v-for="(data,index) in arrData" :key="index"> 
@@ -56,7 +56,7 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <?php if(checkPermiso("u")){?> <app-button btn="editar" @click="view(data.id)"></app-button> <?php }?>
+                        <?php if(checkPermiso("r")){?> <app-button btn="editar" @click="view(data.id)"></app-button> <?php }?>
                         <?php if(checkPermiso("d")){?> <app-button btn="eliminar" @click="delItem(data.id)"></app-button> <?php }?>
                    </div> 
                 </td>

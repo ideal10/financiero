@@ -941,27 +941,6 @@
         $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
         $arrModulo = [];
 
-        if($_SESSION["id"]==1){
-            $htmlNav .='
-                <div class="dropdown-container d-flex">
-                    <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                        <span class="text-nowrap">Navegación</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                            <path d="M480-360 280-560h400L480-360Z"/>
-                        </svg>
-                    </button>
-                    <div class="dropdown-content d-none">
-                        <ul>
-                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/modulos/buscar'".'">Módulos</li>
-                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/menu/buscar'".'">Menú</li>
-                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/seccion/buscar'".'">Secciones</li>
-                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/opcion/buscar'".'">Opciones</li>
-                        </ul>
-                    </div>
-                </div>
-            ';
-        }
-
         if($_SESSION['url_permisos'][$url]){
             $arrModulo = $_SESSION['url_permisos'][$url];
             if(!isset($arrModulo['niveles'])){
@@ -1059,6 +1038,27 @@
             '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
         </p>';
 
+        if($_SESSION["id"]==1){
+            $htmlSuperAdmin.='
+                <div class="dropdown-container">
+                    <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                        <span class="text-nowrap">Navegación</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                            <path d="M480-360 280-560h400L480-360Z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-content-submenu d-none w-100">
+                        <ul class="border-none">
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/modulos/buscar'".'">Módulos</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/menu/buscar'".'">Menú</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/seccion/buscar'".'">Secciones</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/opcion/buscar'".'">Opciones</li>
+                        </ul>
+                    </div>
+                </div>
+            ';
+        }
+
         $htmlBtn = '
             <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
                 <img class="img-contain border-rounded" src="'.media()."/img/".$_SESSION['info']['foto'].'" height="40">
@@ -1068,6 +1068,7 @@
                     <li class="dropdown-item" >Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
                     <li class="dropdown-item" >Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
                     <hr>
+                    '.$htmlSuperAdmin.'
                     <li class="dropdown-item d-flex align-items-center">
                         <a href="'.URL.'/administracion/sistema/usuarios/perfil">Mi perfil</a>
                         <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
@@ -1076,6 +1077,7 @@
                         <a href="'.URL.'/auth/logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>
+                    
                 </ul>
             </div>
         ';
@@ -1089,6 +1091,7 @@
             </button>
         ';
         }
+
         $html = '
             <td class="header-content">
                 <div class="me-3 ms-3">

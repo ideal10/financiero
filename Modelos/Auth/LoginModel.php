@@ -31,8 +31,9 @@
                 FROM usuarios us
                 INNER JOIN roles ro ON us.id_rol = ro.id_rol
                 WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
-                $request = $this->select($sql);
             }
+            
+            $request = $this->select($sql);
             return $request;
         }
 
