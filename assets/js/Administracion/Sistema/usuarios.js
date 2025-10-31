@@ -36,7 +36,7 @@ const app = {
             arrPermisos:[],
             arrPerfiles:[],
             strImagen:"",
-			strImagenUrl:base_url+"/Assets/img/imagen_defecto.png",
+			strImagenUrl:base_url+"/assets/img/usuario_defecto.png",
             isCheckR:false,
             isCheckW:false,
             isCheckU:false,
@@ -293,7 +293,7 @@ const app = {
                 this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
                 this.strUsuario = objData.data.usuario;
-                this.strImagenUrl= base_url+"/Assets/img/"+objData.data.img;
+                this.strImagenUrl= base_url+"/assets/img/"+objData.data.img;
                 this.strDocumento = objData.data.documento;
                 this.strCorreo = objData.data.correo;
                 this.strContrasena = "";

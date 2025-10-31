@@ -17,7 +17,7 @@ const app = {
             errores:[],
             arrPerfil:[],
             strImagen:"",
-			strImagenUrl:base_url+"/Assets/img/usuario_defecto.png",
+			strImagenUrl:base_url+"/assets/img/usuario_defecto.png",
 		};
 	},
 	mounted(){
@@ -67,7 +67,7 @@ const app = {
 
             this.strNombre = objData.nombre;
             this.strUsuario = objData.usuario;
-            this.strImagenUrl= base_url+"/Assets/img/"+objData.img;
+            this.strImagenUrl= base_url+"/assets/img/"+objData.img;
             this.strDocumento = objData.documento;
             this.strCorreo = objData.correo;
         },
