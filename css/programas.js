@@ -1077,7 +1077,6 @@ function getCheckMultipleSelect(element,flag){
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
 		let url = getUrl();
-		if(typeof base_url !== "undefined"){ url = base_url; }
         const shortcut = document.querySelector("#strShortcut").value;
         const formData = new FormData();
         formData.append("shortcut",shortcut);
@@ -1109,6 +1108,7 @@ function getUrl(){
 	const path = window.location.pathname;     // e.g., "/folder/script.js"
 	const dir = path.substring(0, path.lastIndexOf('/'));
 	let url = `${protocol}//${host}${dir}`;
+	if(typeof base_url !== "undefined"){ url = base_url; }
 	return url;
 }
 
