@@ -1108,7 +1108,7 @@ function getUrl(){
 	const path = window.location.pathname;     // e.g., "/folder/script.js"
 	const dir = path.substring(0, path.lastIndexOf('/'));
 	let url = `${protocol}//${host}${dir}`;
-	if(typeof base_url !== "undefined"){ url = base_url; }
+	//if(typeof base_url !== "undefined"){ url = base_url; }
 	return url;
 }
 
