@@ -4146,36 +4146,17 @@
 											$idtemporal++;
 
                                             $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
-											$activarvl = 1;
-											$sqlvalrp1 = "SELECT COUNT(*) as total1, nomina FROM hum_nom_cdp_rp WHERE rp = $rowrp[0] AND vigencia = $vigusu";
-											$resvalrp1 = mysqli_query($linkmulti,$sqlvalrp1);
-											$filvalrp1 = mysqli_fetch_assoc($resvalrp1);
+											
+											if($_POST['tipoentidad'] == 'RG' ){
 
-											if ($filvalrp1['total1'] > 0) {
-												$sqlvalrp2 = "SELECT COUNT(*) as total2 FROM humnomina_aprobado WHERE id_nom = " . $filvalrp1['nomina'] . " AND id_rp = $rowrp[0] AND vigencia = $vigusu AND estado = 'S'";
-												$resvalrp2 = mysqli_query($linkmulti,$sqlvalrp2);
-												$filvalrp2 = mysqli_fetch_assoc($resvalrp2);
-												if ($filvalrp2['total2'] > 0) {
-													$activarvl = 1;
-												} else {
-													$activarvl = 0;
-												}
-											} else {
-												$activarvl = 1;
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+
+											}else{
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
 											}
 											
-											if ($activarvl == 1) {
-												if($_POST['tipoentidad'] == 'RG' ){
-
-													$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-													mysqli_query($linkbd,$sqltabla2);
-
-												}else{
-													$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-													mysqli_query($linkbd,$sqltabla2);
-												}
-											}
-
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
