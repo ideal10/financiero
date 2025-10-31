@@ -2,7 +2,7 @@
 <div>
     <div class="d-flex">
         <div class="form-control w-50">
-            <label class="form-label m-0" for="">Código recaudo <span class="text-danger fw-bolder">*</span></label>
+            <label class="form-label m-0" for="">Consecutivo <span class="text-danger fw-bolder">*</span></label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                 <input type="text" v-model="intCodigo" class="text-center" disabled>
@@ -46,18 +46,26 @@
         </div>
 
         <div class="form-control">
-            <label class="form-label m-0" for="">Meses abonar <span class="text-danger fw-bolder">*</span></label>
+            <label class="form-label m-0" for="">Meses abonados <span class="text-danger fw-bolder">*</span></label>
             <input type="number" class="text-center" v-model="intMesesAbonar" readonly>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.meses_abonar" :key="index">{{data}}</li></ul>
         </div>
 
         <div class="form-control">
-            <label class="form-label m-0" for="">Valor total abonar <span class="text-danger fw-bolder">*</span></label>
+            <label class="form-label m-0" for="">Valor total abonado <span class="text-danger fw-bolder">*</span></label>
             <div class="form-number number-primary">
                 <span></span>
                 <input type="text" class="text-right" :value="$formatNumber(totalAbonar)" readonly>
             </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.total_abono" :key="index">{{data}}</li></ul>
+        </div>
+
+        <div class="form-control">
+            <label class="form-label m-0" for="">Abono facturado <span class="text-danger fw-bolder">*</span></label>
+            <div class="form-number number-primary">
+                <span></span>
+                <input type="text" class="text-right" :value="$formatNumber(floatAnticipoFacturado)" readonly>
+            </div>
         </div>
     </div>
 

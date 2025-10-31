@@ -25,7 +25,7 @@ class RecaudoAnticipoModel extends Mysql {
         return $row['version'];
     }
 
-    public function getUsuariosSinDeuda(array $paramsSearch, int $limitePagina, int $paginaActual) {
+    public function getUsuariosSinDeuda(array $paramsSearch, string $limitePagina, int $paginaActual) {
         $limit = $inicio = "";
 
         $inicio = ($paginaActual - 1) * $limitePagina;
@@ -285,7 +285,8 @@ class RecaudoAnticipoModel extends Mysql {
                 anticipo.meses_abonados,
                 anticipo.valor_total AS total_abono,
                 anticipo.recaudo_en AS medio_pago,
-                anticipo.cuenta_banco AS cuenta_pago
+                anticipo.cuenta_banco AS cuenta_pago,
+                anticipo.anticipo_facturado
             FROM
                 srvrecaudo_anticipo anticipo
             INNER JOIN
@@ -305,5 +306,111 @@ class RecaudoAnticipoModel extends Mysql {
         ";
         $rowAnticipo = $this->select($sqlAnticipo);
         return $rowAnticipo;
+    }
+
+    public function getAllDataAnticipos(array $paramsSearch, string $limitePagina, int $paginaActual) {
+        $limit = $inicio = "";
+
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if (!empty($limitePagina)) {
+            $limit = "LIMIT $inicio, $limitePagina";
+        }
+
+        if (!empty($paramsSearch["searchId"])) $searchId = " AND anticipo.id = '$paramsSearch[searchId]'";
+
+        if (!empty($paramsSearch["searchUsuario"])) $searchUsuario = " AND cliente.cod_usuario LIKE '$paramsSearch[searchUsuario]%'";
+
+        if (!empty($paramsSearch["searchTercero"])) $searchTercero = " AND tercero.cedulanit LIKE '$paramsSearch[searchTercero]%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$paramsSearch[searchTercero]%'";
+
+        if (!empty($paramsSearch["searchEstado"])) $searchEstado = " AND anticipo.estado = '$paramsSearch[searchEstado]'";
+
+        $sqlAnticipo = "
+            SELECT
+                anticipo.id,
+                anticipo.fecha,
+                cliente.cod_usuario,
+                CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre,
+                anticipo.recaudo_en AS medio_pago,
+                tercero.cedulanit,
+                anticipo.meses_abonados,
+                anticipo.valor_total AS total_abono,
+                anticipo.anticipo_facturado,
+                anticipo.estado
+                
+            FROM
+                srvrecaudo_anticipo anticipo
+            INNER JOIN
+                srvclientes cliente
+            ON
+                cliente.id = anticipo.id_cliente
+            INNER JOIN
+                terceros tercero
+            ON
+                tercero.id_tercero = cliente.id_tercero
+            WHERE
+                anticipo.id > 0
+                $searchId
+                $searchUsuario
+                $searchTercero
+                $searchEstado
+            ORDER BY
+                anticipo.id DESC
+            $limit
+        ";
+        $row = $this->select_all($sqlAnticipo);
+
+        $sqlTotal = "
+            SELECT
+                COUNT(*) AS total
+            FROM
+                srvrecaudo_anticipo anticipo
+            INNER JOIN
+                srvclientes cliente
+            ON
+                cliente.id = anticipo.id_cliente
+            INNER JOIN
+                terceros tercero
+            ON
+                tercero.id_tercero = cliente.id_tercero
+            WHERE
+                anticipo.id > 0
+                $searchId
+                $searchUsuario
+                $searchTercero
+                $searchEstado
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        return array("data"=>$row,"total"=>$totalPages);
+    }
+
+    public function setEstadoAnticipo($id) {
+        $updateEstado = "
+            UPDATE
+                srvrecaudo_anticipo
+            SET
+                estado = ?
+            WHERE
+                id = $id
+        ";
+        $row = $this->update($updateEstado, ['N']);
+        return $row;
+    }
+
+    public function setEstadoComprobante($id) {
+        $updateEstado = "
+            UPDATE
+                comprobante_cab
+            SET
+                estado = ?
+            WHERE
+                tipo_comp = '$this->tipoComprobante'
+                AND numerotipo = '$id'
+        ";
+        $row = $this->update($updateEstado, ['0']);
+        return $row;
     }
 }

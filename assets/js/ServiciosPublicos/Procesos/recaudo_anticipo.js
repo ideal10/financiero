@@ -40,7 +40,13 @@ const app = ({
             intCodigo: 0,
             txtDescripcion: '',
             arrConsecutivos: [],
+            floatAnticipoFacturado: 0,
             /* Buscar */
+            arrDataSearch: [],
+            intSearchId: '',
+            txtSearchCodUsuario: '',
+            txtSearchTercero: '',
+            selectEstado: '',
         }
     },
     computed: {
@@ -55,7 +61,6 @@ const app = ({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 3){
-            this.getDataEstratos();
             this.getDataBuscar();
         }else if(intPageVal == 2){
             this.getDataVer();
@@ -164,7 +169,44 @@ const app = ({
             MÉTODOS BUSCAR
         --------------------------- */
         async getDataBuscar(intPagina=1) {
-            
+            this.isLoading = true;
+            this.paginaActual = intPagina;
+
+            let formData = new FormData();
+            formData.append("search_id", this.intSearchId);
+            formData.append("search_usuario", this.txtSearchCodUsuario);
+            formData.append("search_tercero", this.searchTercero);
+            formData.append("search_estado", this.selectEstado);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+
+            const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/getDataBuscar",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDataSearch = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+        },
+
+        async anular(id, key) {
+            const vue = this;
+            const result = await mostrarConfirmacion("anular", "anular");
+
+            if (result.isConfirmed) {
+                let formData = new FormData();
+                formData.append("id", id);
+                const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/anularAnticipo",{method:"POST",body:formData});
+                const objData = await response.json();
+
+                if(objData.status) {
+                    Swal.fire("Actualizado",objData.msg,"success");
+                    vue.arrDataSearch[key].estado = 'N';
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                }
+            }
         },
 
         redireccionVer(id) {
@@ -196,16 +238,8 @@ const app = ({
             this.totalAbonar = objData.data.total_abono;
             this.selectMedioPago = objData.data.medio_pago;
             this.selectBanco = this.selectMedioPago == 'caja' ? '' : objData.data.cuenta_pago;
+            this.floatAnticipoFacturado = objData.data.anticipo_facturado;
             this.isLoading = false;
-        },
-
-        async update () {
-            const vue = this;
-            const result = await mostrarConfirmacion("actualizar", "actualizar");
-
-            if (result.isConfirmed) {
-                
-            }
         },
 
         nextItem:function(type){
@@ -248,20 +282,25 @@ const app = ({
                 form.appendChild(input);
             }
 
-            const data = {
-                consecutivo: this.intCodigo,
-                fecha_recaudo: this.txtFechaRecaudo,
-                codigo_usuario: this.txtCodigoUsuario,
-                documento_tercero: this.txtDocumentoTercero,
-                nombre_tercero: this.txtNombreTercero,
-                direccion: this.txtDireccion,
-                total_abono: parseFloat(this.floatTotalAbonar),
-                medio_pago: this.selectMedioPago,
-                banco: this.selectBanco,
-                descripcion: this.txtDescripcion
-            };
+            if(type=="excel"){
+                addField("data_anticipos",JSON.stringify(this.arrDataSearch));
+            }else if(type=="pdf"){
+                const data = {
+                    consecutivo: this.intCodigo,
+                    fecha_recaudo: this.txtFechaRecaudo,
+                    codigo_usuario: this.txtCodigoUsuario,
+                    documento_tercero: this.txtDocumentoTercero,
+                    nombre_tercero: this.txtNombreTercero,
+                    direccion: this.txtDireccion,
+                    total_abono: parseFloat(this.floatTotalAbonar),
+                    medio_pago: this.selectMedioPago,
+                    banco: this.selectBanco,
+                    descripcion: this.txtDescripcion
+                };
 
-            addField("data",JSON.stringify(data));
+                addField("data",JSON.stringify(data));
+            }
+            
 
             document.body.appendChild(form);
             form.submit();

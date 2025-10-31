@@ -47,7 +47,7 @@ class RecaudoAnticipo extends Controllers{
             $data['modulo'] = "serv";
             $data['vue'] = true;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_anticipo.js";
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/usuarios-buscar",$data,true);
+            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -93,14 +93,14 @@ class RecaudoAnticipo extends Controllers{
 
     public function excelBuscar() {
         if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "USUARIOS";
+            $data['titulo_pagina'] = "RECAUDO DE ANTICIPOS";
             $data['modulo'] = "SERVICIOS PUBLICOS";
-            $data['nombre_archivo'] ="listado_usuarios";
+            $data['nombre_archivo'] ="listado_anticipos";
             $data['data'] = [
-                "data_usuarios" => $_POST['data_usuarios']
+                "data_anticipos" => $_POST['data_anticipos']
             ];
             
-            $this->view->getView($this,"ServiciosPublicos/Procesos/Usuarios/usuarios-excel-buscar",$data,true);
+            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-excel-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -216,6 +216,56 @@ class RecaudoAnticipo extends Controllers{
                 "consecutivos" => getConsecutivos('srvrecaudo_anticipo', 'id'),
                 "bancos" => getCuentasBanco(),
             ];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function getDataBuscar() {
+        if(!empty($_SESSION)) {
+            $paramsSearch = [
+                "searchId" => $_POST['search_id'],
+                "searchUsuario" => $_POST['search_usuario'],
+                "searchTercero" => $_POST['search_tercero'],
+                "searchEstado" => $_POST['search_estado'],
+            ];
+            $limitePagina = $_POST['limite_pagina'];
+            $paginaActual = $_POST['pagina_actual'];
+
+            $request = $this->model->getAllDataAnticipos($paramsSearch, $limitePagina, $paginaActual);
+            
+            $totalPaginas = $request['total'];
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+            $arrResponse = array(
+                "data" => $request["data"],
+                "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function anularAnticipo() {
+        if(!empty($_SESSION)) {
+            $id = $_POST['id'];
+
+            $requestAnticipo = $this->model->setEstadoAnticipo($id);
+    
+            if ($requestAnticipo <= 0) {
+                error("Error al anular el anticipo");
+            }
+
+            $requestComprobante = $this->model->setEstadoComprobante($id);
+
+            if ($requestComprobante <= 0) {
+                error("Error al anular el anticipo");
+            }
+
+            $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo anulado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
