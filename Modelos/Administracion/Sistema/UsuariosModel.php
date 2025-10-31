@@ -146,6 +146,7 @@
             }else{
                 $request = "existe";
             }
+            $this->updateSessionPerfil($this->intConsecutivo);
             return $request;
         }
 

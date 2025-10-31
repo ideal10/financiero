@@ -23,7 +23,7 @@
             WHERE id_rol LIKE '$intCodigo%' AND nom_rol LIKE '$strBuscar%'
             ORDER BY id_rol DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total FROM modulos
+            $sqlTotal = "SELECT count(*) as total FROM roles
             WHERE id_rol LIKE '$intCodigo%' AND nom_rol LIKE '$strBuscar%'";
 
             $request = $this->select_all($sql);
@@ -41,6 +41,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT id_rol as id,
@@ -51,6 +52,7 @@
             $request = $this->select($sql);
             return $request;
         }
+
         public function insertDatos($strNombre,$strDescripcion,$intEstado){
             $this->strNombre = $strNombre;
             $this->strDescripcion = $strDescripcion;
@@ -65,6 +67,7 @@
             }
             return $request;
         }
+
         public function updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado){
             $this->strNombre = $strNombre;
             $this->strDescripcion = $strDescripcion;
@@ -82,6 +85,7 @@
             }
             return $request;
         }
+
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "DELETE FROM roles WHERE id_rol = $this->intConsecutivo";
@@ -89,6 +93,7 @@
             $this->delete("DELETE FROM usuarios WHERE id_rol = $this->intConsecutivo");
             return $request;
         }
+
         public function insertPermisos($intConsecutivo,$arrData){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM modulo_rol WHERE id_rol = $this->intConsecutivo;SET @autoid :=0; 
@@ -136,6 +141,7 @@
             }
             return $request;
         }
+
         public function selectPermisos($intConsecutivo=0){
 
             $this->intConsecutivo = $intConsecutivo;
