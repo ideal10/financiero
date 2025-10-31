@@ -1087,7 +1087,7 @@ async function shortcut(event){
             if(objData.status){
                 window.location.href=objData.route;
             }else{
-				alert("No tiene acceso, por favor comuníquese con su administrador.");
+				alert(objData.msg);
 			}
         }else{
             window.location.href=url;
