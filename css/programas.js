@@ -526,9 +526,7 @@ function barra_imagenes(modulo=""){
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
-                <div class="border-rounded p-2 me-3 header-logo">
-                    <img  class="img-contain" src="${url}" alt="" height="30">
-                </div>
+				<img  class="border-rounded p-2 me-3 header-logo" src="${url}" alt="" height="50">
                 <div>
                     <h2 class="text-white fw-bold m-0">${title}</h2>
                     <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>

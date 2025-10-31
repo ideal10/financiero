@@ -50,6 +50,8 @@
             INNER JOIN roles ro ON us.id_rol = ro.id_rol
             WHERE us.id_usu  = $this->intId";
             $arrUsuario = $this->select($sql);
+
+            $arrUsuario['foto'] = $arrUsuario['foto'] != "" ? $arrUsuario['foto'] : "usuario_defecto.png";
             $_SESSION['info'] = $arrUsuario;
             $_SESSION['vigencia'] = $this->intVigencia;
 			$_SESSION['usuario'] = $arrUsuario['nombre'];
@@ -58,11 +60,13 @@
 			$_SESSION['nickusu'] = $arrUsuario['usuario'];
 			$_SESSION['cedulausu'] = $arrUsuario['documento'];
 			$_SESSION['nivel'] = $arrUsuario['id_rol'];
+
 			if($arrUsuario['foto'] == ""){
 				$_SESSION['fotousuario'] = BASE_URL."/imagenes/usuario_on.png";
 			}else{
 				$_SESSION["fotousuario"] = BASE_URL."/informacion/fotos_usuarios/$dirfoto";
 			}
+
             $_SESSION['prcrear'] = 1;
 			$_SESSION['preditar'] = 1;
 			$_SESSION['prdesactivar'] = 1;
@@ -70,6 +74,7 @@
 
             $sql = "SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio='SEPARADOR_NUMERICO'";
 			$arrSeparadores = $this->select($sql);
+
 			if($arrSeparadores['valor_inicial']!=''){
 				$_SESSION['spdecimal'] = $arrSeparadores['valor_inicial'];
 			}else{
@@ -86,6 +91,7 @@
 			else{
 				$_SESSION['ndecimales'] = 2;
 			}
+
             $this->selectCaracteres();
 			setLog($_SESSION['nickusu'],'PRI','V',"USUARIO INICIA SESION EN EL SISTEMA",getRealIP());
             getPermisos();

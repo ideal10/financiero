@@ -75,7 +75,7 @@
             pass_usu as contrasena
             FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->select($sql);
-            if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
+            if($request['img'] ==""){ $request['img'] = "usuario_defecto.png";}
             return $request;
         }
 
@@ -404,6 +404,60 @@
             FROM roles WHERE est_rol = 1 ORDER BY id_rol DESC";
             $request = $this->select_all($sql);
             return $request;
+        }
+
+        public function updateDatosPerfil($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$strImagen,$strContrasena){
+            $this->intConsecutivo = $intConsecutivo;
+            $this->strNombre = $strNombre;
+            $this->strUsuario = $strUsuario;
+            $this->strDocumento = $strDocumento;
+            $this->strCorreo = $strCorreo;
+            $this->strImagen = $strImagen;
+            $this->strContrasena = $strContrasena;
+
+            $sql = "SELECT * FROM usuarios WHERE (cc_usu = '$this->strNombre' OR correo = '$this->strCorreo') AND id_usu != $this->intConsecutivo";
+            $request = $this->select($sql); 
+            if(empty($request)){
+                $arrData = [
+                    $this->strNombre,
+                    $this->strUsuario,
+                    $this->strDocumento,
+                    $this->strCorreo,
+                    $this->strImagen,
+                ];
+
+                if($this->strContrasena ==""){
+                    $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,foto_usu=?
+                    WHERE id_usu = $this->intConsecutivo";
+                }else{
+                    $sql = "UPDATE usuarios SET nom_usu=?,usu_usu=?,cc_usu=?,correo=?,foto_usu=?,pass_usu=?
+                    WHERE id_usu = $this->intConsecutivo";
+                    array_push($arrData,$this->strContrasena);
+                }
+                $request = $this->update($sql,$arrData);
+            }else{
+                $request = "existe";
+            }
+            $this->updateSessionPerfil($this->intConsecutivo);
+            return $request;
+        }
+        
+        private function updateSessionPerfil($id){
+            $this->intConsecutivo = $id;
+            $sql = "SELECT us.nom_usu as nombre,
+            us.est_usu as estado,
+            us.id_usu as id,
+            us.id_rol,
+            us.cc_usu as documento,
+            us.usu_usu as usuario,
+            us.foto_usu as foto,
+            ro.nom_rol as rol
+            FROM usuarios us
+            INNER JOIN roles ro ON us.id_rol = ro.id_rol
+            WHERE us.id_usu  = $this->intConsecutivo";
+            $arrUsuario = $this->select($sql);
+            $arrUsuario['foto'] = $arrUsuario['foto'] != "" ? $arrUsuario['foto'] : "usuario_defecto.png";
+            $_SESSION['info'] = $arrUsuario;
         }
 
     }

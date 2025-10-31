@@ -28,6 +28,7 @@
     $router->setRoute("administracion/sistema/perfiles/ver/","Administracion/Sistema/Perfiles/ver");
 
     //Usuarios
+    $router->setRoute("administracion/sistema/usuarios/perfil/","Administracion/Sistema/Usuarios/perfil");
     $router->setRoute("administracion/sistema/usuarios/buscar/","Administracion/Sistema/Usuarios/buscar");
     $router->setRoute("administracion/sistema/usuarios/crear/","Administracion/Sistema/Usuarios/crear");
     $router->setRoute("administracion/sistema/usuarios/ver/","Administracion/Sistema/Usuarios/ver");
