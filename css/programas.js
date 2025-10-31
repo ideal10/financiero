@@ -1073,13 +1073,10 @@ function getCheckMultipleSelect(element,flag){
         selectHeader.innerHTML = "Seleccione";
     }
 }
+
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
-		const protocol = window.location.protocol; // "http:" or "https:"
-		const host = window.location.host;         // e.g., "example.com:8080"
-		const path = window.location.pathname;     // e.g., "/folder/script.js"
-		const dir = path.substring(0, path.lastIndexOf('/'));
-		let url = `${protocol}//${host}${dir}`;
+		let url = getUrl();
 		if(typeof base_url !== "undefined"){ url = base_url; }
         const shortcut = document.querySelector("#strShortcut").value;
         const formData = new FormData();
@@ -1089,12 +1086,32 @@ async function shortcut(event){
         if(objData.login){
             if(objData.status){
                 window.location.href=objData.route;
-            }
+            }else{
+				alert("No tiene acceso, por favor comuníquese con su administrador.");
+			}
         }else{
             window.location.href=url;
         }
     }
 }
+
+async function validRutaPermiso(){
+	const response = await fetch(getUrl()+"/General/Inicio/validarPermisos");
+    const flag = await response.json();
+	if(!flag){
+		window.location.href=getUrl()+"/principal/inicio";
+	}
+}
+
+function getUrl(){
+	const protocol = window.location.protocol; // "http:" or "https:"
+	const host = window.location.host;         // e.g., "example.com:8080"
+	const path = window.location.pathname;     // e.g., "/folder/script.js"
+	const dir = path.substring(0, path.lastIndexOf('/'));
+	let url = `${protocol}//${host}${dir}`;
+	return url;
+}
+
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
@@ -1109,6 +1126,7 @@ window.addEventListener("load", function(){
 		}
     }
 	//setDefaultCheckMultipleSelect();
+	validRutaPermiso();
     setNewStyleFile();
     getNavInfo();
 });

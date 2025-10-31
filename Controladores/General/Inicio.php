@@ -69,6 +69,12 @@
             die();
         }
 
+        public function validarPermisos(){
+            $url = $_SERVER['HTTP_REFERER'];
+            $flag = $_SESSION['url_permisos'][$url]['r'];
+            echo json_encode($flag,JSON_UNESCAPED_UNICODE);
+        }
+
         public function getPublicacion(){
             if($_POST){
                 $id = intval($_POST['id']);
