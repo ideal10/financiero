@@ -1630,6 +1630,7 @@
     function getPermisos(){
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
+            $idUsuario = $_SESSION['id'];
             $con = new Mysql();
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $con->select_all($sql);
@@ -1641,7 +1642,7 @@
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $modulo['ruta'] = replaceChar(str_replace(" ","-",strtolower($modulo['nombre'])));
                 $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
-                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
+                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                 $request = $con->select($sql);
 
                 if(!empty($request)){
@@ -1655,7 +1656,7 @@
                 $arrNiveles = $con->select_all($sql);
 
                 foreach ($arrNiveles as &$nivel) {
-                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
+                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
                     $request = $con->select($sql);
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
 
@@ -1677,7 +1678,7 @@
                     $arrSecciones = $con->select_all($sql);
 
                     foreach ($arrSecciones as &$seccion) {
-                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
+                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = $con->select($sql);
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
 
@@ -1699,7 +1700,7 @@
                         $arrOpciones = $con->select_all($sql);
 
                         foreach ($arrOpciones as &$opcion) {
-                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                             $request = $con->select($sql);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 
@@ -1733,7 +1734,7 @@
                     $arrOpciones = $con->select_all($sql);
 
                     foreach ($arrOpciones as &$opcion) {
-                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = $con->select($sql);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
                         
