@@ -175,7 +175,7 @@ const app = ({
             let formData = new FormData();
             formData.append("search_id", this.intSearchId);
             formData.append("search_usuario", this.txtSearchCodUsuario);
-            formData.append("search_tercero", this.searchTercero);
+            formData.append("search_tercero", this.txtSearchTercero);
             formData.append("search_estado", this.selectEstado);
             formData.append("limite_pagina", this.selectPorPagina);
             formData.append("pagina_actual", this.paginaActual);
