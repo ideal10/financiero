@@ -3033,8 +3033,8 @@
 
         $infoUser = '
         <p class="text-white fw-normal m-0">
-            Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
-            Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
+            Usuario: '.ucwords((strtolower($_SESSION['usuario']))).' |
+            Perfil: '.ucwords((strtolower($_SESSION["perfil"]))).'
         </p>';
 
 		if($_SESSION["id"]==1){

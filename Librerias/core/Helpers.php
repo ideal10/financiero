@@ -1034,8 +1034,8 @@
 		$ttentidad=$row['razonsocial'];
         $infoUser = '
         <p class="text-white fw-normal m-0">
-            '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
-            '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
+            '.ucwords((strtolower($_SESSION['usuario']))).' |
+            '.ucwords((strtolower($_SESSION["perfil"]))).'
         </p>';
 
         if($_SESSION["id"]==1){
@@ -1647,6 +1647,11 @@
                 $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                 $request = $con->select($sql);
+                
+                if(empty($request)){
+                    $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
+                    $request = $con->select($sql);
+                }
 
                 if(!empty($request)){
                     $modulo["r"] = boolval($request["r"]);
@@ -1662,6 +1667,11 @@
                     $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
                     $request = $con->select($sql);
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
+
+                    if(empty($request)){
+                        $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
+                        $request = $con->select($sql);
+                    }
 
                     if(!empty($request)){
                         $nivel["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
@@ -1685,6 +1695,11 @@
                         $request = $con->select($sql);
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
 
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
+                            $request = $con->select($sql);
+                        }
+
                         if(!empty($request)){
                             $seccion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
                             $seccion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
@@ -1706,6 +1721,11 @@
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                             $request = $con->select($sql);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                            if(empty($request)){
+                                $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                                $request = $con->select($sql);
+                            }
 
                             if(!empty($request)){
                                 $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
@@ -1740,6 +1760,11 @@
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = $con->select($sql);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                            $request = $con->select($sql);
+                        }
                         
                         if(!empty($request)){
                             $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);

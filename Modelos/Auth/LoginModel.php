@@ -22,9 +22,14 @@
 
             if(!empty($request)){
                 if(!$this->isSha256($request['pass_usu'])){
-                    $sql = "UPDATE usuarios SET pass_usu = ? WHERE id_usu = {$request['id']}";
-                    $this->update($sql,[hash("SHA256",$this->strContrasena)]);
+                    $this->strContrasena = hash("SHA256",$this->strContrasena);
+                    $sqlUpdate = "UPDATE usuarios SET pass_usu = ? WHERE id_usu = {$request['id']}";
+                    $this->update($sqlUpdate,[$this->strContrasena]);
                 }
+                $sql="SELECT us.nom_usu as usuario,us.est_usu as estado,us.id_usu as id,pass_usu
+                FROM usuarios us
+                INNER JOIN roles ro ON us.id_rol = ro.id_rol
+                WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
             }else{
                 $this->strContrasena = hash("SHA256",$this->strContrasena);
                 $sql="SELECT us.nom_usu as usuario,us.est_usu as estado,us.id_usu as id,pass_usu
@@ -32,7 +37,6 @@
                 INNER JOIN roles ro ON us.id_rol = ro.id_rol
                 WHERE us.usu_usu='$this->strUsuario' AND us.pass_usu='$this->strContrasena' AND us.est_usu='1'";
             }
-            
             $request = $this->select($sql);
             return $request;
         }
@@ -115,7 +119,7 @@
         }
 
         private function isSha256($cadena) {
-            return str_spli($cadena) === 64;
+            return count(str_split($cadena)) === 64;
         }
     }
 ?>
