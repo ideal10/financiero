@@ -27,6 +27,23 @@
 
     /* PROCESOS */
 
+    /* usuarios */
+    $router->setRoute("servicios-publicos/procesos/usuarios/crear/", "ServiciosPublicos/Procesos/Usuarios/crear");
+    $router->setRoute("servicios-publicos/procesos/usuarios/buscar/", "ServiciosPublicos/Procesos/Usuarios/buscar");
+    $router->setRoute("servicios-publicos/procesos/usuarios/ver/", "ServiciosPublicos/Procesos/Usuarios/ver");
+
+    /* orden de entrega ruta */
+    $router->setRoute("servicios-publicos/procesos/orden-entrega-ruta/crear/", "ServiciosPublicos/Procesos/OrdenEntregaRuta/crear");
+
+    /* cargue lecturas */
+    $router->setRoute("servicios-publicos/procesos/cargue-lecturas/crear/", "ServiciosPublicos/Procesos/CargueLecturas/crear");
+    $router->setRoute("servicios-publicos/procesos/cargue-lecturas/buscar/", "ServiciosPublicos/Procesos/CargueLecturas/buscar");
+
+    /* Recaudo anticipo */
+    $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/crear/", "ServiciosPublicos/Procesos/RecaudoAnticipo/crear");
+    $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/ver/", "ServiciosPublicos/Procesos/RecaudoAnticipo/ver");
+    $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/buscar/", "ServiciosPublicos/Procesos/RecaudoAnticipo/buscar");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */

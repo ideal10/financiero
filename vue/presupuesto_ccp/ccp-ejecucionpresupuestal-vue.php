@@ -554,7 +554,7 @@
                 }
 
                 //cxp funcionamiento
-                $sqlrCxp = "SELECT DISTINCT DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuentap, 1, 3) = '2.1' OR SUBSTRING(DET.cuentap, 1, 3) = '2.2' OR SUBSTRING(DET.cuentap, 1, 3) = '2.4') AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago ORDER BY DET.cuentap ASC ";
+                $sqlrCxp = "SELECT DISTINCT DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND ( SUBSTRING(DET.cuentap, 1, 3) = '2.1' OR SUBSTRING(DET.cuentap, 1, 3) = '2.2' OR SUBSTRING(DET.cuentap, 1, 3) = '2.4') AND CAB.estado != 'R' AND CAB.estado != 'N' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.cuentap, DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago ORDER BY DET.cuentap ASC ";
 
                 $respCxp = mysqli_query($linkmulti, $sqlrCxp);
                 while($rowCxp = mysqli_fetch_row($respCxp)){
@@ -577,7 +577,7 @@
 
 
                 //Cxp Inversion
-                $sqlrCxpInv = "SELECT DISTINCT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuentap, 1, 3) = '2.3' AND CAB.estado != 'R' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag ";
+                $sqlrCxpInv = "SELECT DISTINCT DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, SUM(DET.valor), DET.codigo_vigenciag FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigencia_ini' OR DET.vigencia = '$vigencia_fin') AND SUBSTRING(DET.cuentap, 1, 3) = '2.3' AND CAB.estado != 'R' AND CAB.estado != 'N' AND DET.fuente LIKE '%$critFuenteInv%' $crit1Det $crit2Det $crit3_inv_cdpDet $crit_vig_gasto_det_p GROUP BY DET.seccion_presupuestal, DET.bpim, DET.fuente, DET.medio_pago, DET.indicador_producto, DET.codigo_vigenciag ";
                 $respCxpInv = mysqli_query($linkmulti, $sqlrCxpInv);
                 while($rowCxpInv = mysqli_fetch_row($respCxpInv)){
                     array_push($rowCxpInv, $unidad);

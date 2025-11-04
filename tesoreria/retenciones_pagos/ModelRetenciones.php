@@ -138,7 +138,7 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $codigo = $request[$i]['id'];
+                $codigo = $request[$i]['codigo'];
                 $sqlDet = "SELECT cuentapres,cuenta_clasificadora
                 FROM tesoretenciones_det_presu WHERE codigo = '$codigo' ORDER BY id DESC";
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;

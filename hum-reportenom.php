@@ -21,51 +21,46 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function validar(formulario)
-			{
-				if(document.form2.nnomina.value=="")
-				{
+			function validar(formulario){
+				if(document.form2.nnomina.value==""){
 					document.form2.oculto2.value = '1';
-					document.form2.action="hum-reportenom.php";
+					document.form2.action = "hum-reportenom.php";
 					document.form2.submit();
 				}
-				if(document.form2.nnomina.value!="")
-				{
+				if(document.form2.nnomina.value != ""){
 					document.form2.oculto.value = '1';
-					document.form2.action="hum-reportenom.php";
+					document.form2.action = "hum-reportenom.php";
 					document.form2.submit();
 				}
 			}
-			function excell()
-			{
-				document.form2.action="hum-reportenominaexcel2.php";
-				document.form2.target="_BLANK";
+			function excell(){
+				document.form2.action = "hum-reportenominaexcel2.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
-			function pdf()
-			{
-				document.form2.action="pdfreportennom.php";
-				document.form2.target="_BLANK";
+			function pdf(){
+				document.form2.action = "pdfreportennom.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
-			function despliegamodal2(_valor)
-			{
+			function despliegamodal2(_valor){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="hum-nnomina.php";}
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src = "";
+				}else {
+					document.getElementById('ventana2').src = "hum-nnomina.php";
+				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta, variable){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				} else {
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -124,25 +119,25 @@
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden">
 				<?php
 					
-					if(@ $_POST['oculto'] == '1')
-					{
-						$sqlfc="SELECT fecha FROM humnomina WHERE id_nom = '".$_POST['nnomina']."'";
-						$rowfc =mysqli_fetch_row(mysqli_query($linkbd,$sqlfc));
-						$fecha=$rowfc[0];
+					if($_POST['oculto'] == '1'){
+						$sqlfc = "SELECT fecha FROM humnomina WHERE id_nom = '".$_POST['nnomina']."'";
+						$rowfc = mysqli_fetch_row(mysqli_query($linkbd,$sqlfc));
+						$fecha = $rowfc[0];
 						echo "<input type='hidden' name='fecha' value='$rowfc[0]'/>";
-						$con=1;
-						$iter='zebra1';
-						$iter2='zebra2';
-						$_POST['totaldevini']=$_POST['totalauxalim']=$_POST['totalauxtra']=$_POST['totalhorex']= $_POST['totaldevtot']=0;
-						$_POST['totalsalud']=$_POST['totalpension']= $_POST['totalfondosolida']=$_POST['totalotrasreducciones']=0;
-						$_POST['totaldeductot']=$_POST['totalnetopago']=$_POST['totalretef']=0;
-						$sqlr="SELECT * FROM humnomina WHERE id_nom = ".$_POST['nnomina']."";
+						$con = 1;
+						$iter = 'zebra1';
+						$iter2 = 'zebra2';
+						$_POST['totaldevini'] = $_POST['totalauxalim'] = $_POST['totalauxtra'] = $_POST['totalhorex'] = $_POST['totaldevtot'] = 0;
+						$_POST['totalsalud'] = $_POST['totalpension'] = $_POST['totalfondosolida'] = $_POST['totalotrasreducciones'] = 0;
+						$_POST['totaldeductot'] = $_POST['totalnetopago'] = $_POST['totalretef'] = 0;
+						$sqlr = "SELECT * FROM humnomina WHERE id_nom = ".$_POST['nnomina']."";
 						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row1 =mysqli_fetch_row($resp))
-						{echo "<script> document.form2.vigencias.value = $row1[7]; </script>";}
-						$sqlrt="SELECT id_nom,cedulanit,salbas,diaslab,SUM(devendias),SUM(ibc),SUM(auxalim),SUM(auxtran),SUM(valhorex), SUM(totaldev),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(retefte),SUM(otrasdeduc),SUM(totaldeduc),SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
+						while ($row1 =mysqli_fetch_row($resp)){
+							echo "<script> document.form2.vigencias.value = $row1[7]; </script>";
+						}
+						$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias), SUM(ibc), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
 						$respt = mysqli_query($linkbd,$sqlrt);
-						$ntr=mysqli_num_rows($respt);
+						$ntr = mysqli_num_rows($respt);
 						echo "
 						<table class='inicio' align='center' width='99%'>
 							<tr><td colspan='19' class='titulos'>.: Resultados Busqueda: $ntr Empleados</td></tr>
@@ -167,21 +162,22 @@
 								<td class='titulos2' >TOT DEDUC</td>
 								<td class='titulos2' >NETO PAG</td>
 							</tr>";
-						while ($rowt =mysqli_fetch_row($respt))
-						{
-							$empleado=buscatercero($rowt[1]);
-							$diasla=$diasnov=$pagosubali=0;
-							$devenfun=$rowt[4];
-							$sqldl="SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario='$rowt[19]' AND tipopago='01'";
+						while ($rowt = mysqli_fetch_row($respt)){
+							$empleado = buscatercero($rowt[1]);
+							$diasla = $diasnov = $pagosubali = 0;
+							$devenfun = $rowt[4];
+							$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 							$resdl = mysqli_query($linkbd,$sqldl);
-							while ($rowdl =mysqli_fetch_row($resdl))
-							{
-								if($rowdl[1]=='nomina'){$diasla=$diasla+$rowdl[0];}
-								else{$diasnov=$diasnov+$rowdl[0];}
+							while ($rowdl = mysqli_fetch_row($resdl)){
+								if($rowdl[1]=='nomina'){
+									$diasla=$diasla+$rowdl[0];
+								} else {
+									$diasnov=$diasnov+$rowdl[0];
+								}
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
+							$sqlsub="SELECT netopagar FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
 							$ressub = mysqli_query($linkbd,$sqlsub);
-							$rowsub =mysqli_fetch_row($ressub);
+							$rowsub = mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
 							{
 								$pagosubali=$rowsub[0];
@@ -191,7 +187,8 @@
 							{
 								$pagosubali=$rowt[6];
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'";
+							$sqlsub="SELECT netopagar FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago = '05'";
+							/* $sqlsub="SELECT devendias FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'"; */
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
@@ -203,7 +200,8 @@
 							{
 								$pagosubtrans=$rowt[6];
 							}
-							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
+							$sqlsub="SELECT SUM(netopagar) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
+							/* $sqlsub="SELECT SUM(devendias) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ; */
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub2);
 							if(@ $rowsub[0]!='')
@@ -268,7 +266,7 @@
 							$_POST['totalauxalim']=@$_POST['totalauxalim']+$pagosubali;
 							$_POST['totalauxtra']=@$_POST['totalauxtra']+$rowt[7];
 							$_POST['totalhorex']=@$_POST['totalhorex']+$rowt[8];
-							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[9];
+							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[4];
 							$_POST['totalibc']=@$_POST['totalibc']+$rowt[5];
 							$_POST['totalsalud']=@$_POST['totalsalud']+$rowt[10];
 							$_POST['totalpension']=@$_POST['totalpension']+$rowt[12];
@@ -279,35 +277,35 @@
 							$_POST['totalnetopago']=@$_POST['totalnetopago']+$rowt[18];
 						}
 						echo "
-						<tr class='saludo3'>
-							<td colspan='7'></td>
-							<td style='text-align:right;'>$".number_format($_POST['totaldevini'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalauxalim'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalauxtra'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalhorex'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totaldevtot'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalsalud'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalpension'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalfondosolida'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalretef'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalotrasreducciones'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totaldeductot'],0)."</td>
-							<td style='text-align:right;'>$".number_format($_POST['totalnetopago'],0)."</td>
-							<input type='hidden' name='totaldevini' value='".@$_POST['totaldevini']."'>
-							<input type='hidden' name='totalauxalim' value='".@$_POST['totalauxalim']."'>
-							<input type='hidden' name='totalauxtra' value='".@$_POST['totalauxtra']."'>
-							<input type='hidden' name='totalhorex' value='".@$_POST['totalhorex']."'>
-							<input type='hidden' name='totaldevtot' value='".@$_POST['totaldevtot']."'>
-							<input type='hidden' name='totalibc' value='".@$_POST['totalibc']."'>
-							<input type='hidden' name='totalsalud' value='".@$_POST['totalsalud']."'>
-							<input type='hidden' name='totalpension' value='".@$_POST['totalpension']."'>
-							<input type='hidden' name='totalfondosolida' value='".@$_POST['totalfondosolida']."'>
-							<input type='hidden' name='totalretef' value='".@$_POST['totalretef']."'>
-							<input type='hidden' name='totalotrasreducciones' value='".@$_POST['totalotrasreducciones']."'>
-							<input type='hidden' name='totaldeductot' value='".@$_POST['totaldeductot']."'>
-							<input type='hidden' name='totalnetopago' value='".@$_POST['totalnetopago']."'>
-						</tr>";
- 						echo"</table>";
+							<tr class='saludo3'>
+								<td colspan='7'></td>
+								<td style='text-align:right;'>$".number_format($_POST['totaldevini'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalauxalim'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalauxtra'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalhorex'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totaldevtot'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalsalud'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalpension'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalfondosolida'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalretef'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalotrasreducciones'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totaldeductot'],0)."</td>
+								<td style='text-align:right;'>$".number_format($_POST['totalnetopago'],0)."</td>
+								<input type='hidden' name='totaldevini' value='".@$_POST['totaldevini']."'>
+								<input type='hidden' name='totalauxalim' value='".@$_POST['totalauxalim']."'>
+								<input type='hidden' name='totalauxtra' value='".@$_POST['totalauxtra']."'>
+								<input type='hidden' name='totalhorex' value='".@$_POST['totalhorex']."'>
+								<input type='hidden' name='totaldevtot' value='".@$_POST['totaldevtot']."'>
+								<input type='hidden' name='totalibc' value='".@$_POST['totalibc']."'>
+								<input type='hidden' name='totalsalud' value='".@$_POST['totalsalud']."'>
+								<input type='hidden' name='totalpension' value='".@$_POST['totalpension']."'>
+								<input type='hidden' name='totalfondosolida' value='".@$_POST['totalfondosolida']."'>
+								<input type='hidden' name='totalretef' value='".@$_POST['totalretef']."'>
+								<input type='hidden' name='totalotrasreducciones' value='".@$_POST['totalotrasreducciones']."'>
+								<input type='hidden' name='totaldeductot' value='".@$_POST['totaldeductot']."'>
+								<input type='hidden' name='totalnetopago' value='".@$_POST['totalnetopago']."'>
+							</tr>
+						</table>";
 					}
 				?>
 			</div>

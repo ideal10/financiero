@@ -107,22 +107,21 @@
                 FROM humretenempleados_det
                 WHERE cab_id = $this->intConsecutivo ORDER BY cuota";
                 $requestDet = $this->select_all($sqlDet);
-
                 //Cuotas Pagos
                 $sqlPago = "SELECT
                 T1.id_egreso,
                 T1.ntercero_det,
                 T1.cuentap,
-                nom.mes,
-                nom.vigencia,
-                nom.id_nom,
+                T1.mes,
+                apro.vigencia,
+                apro.id_aprob,
                 DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
                 FROM tesoegresosnomina_det AS T1
                 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
-                INNER JOIN humnomina AS nom ON nom.id_nom = T1.id_orden
+                INNER JOIN humnomina_aprobado AS apro ON apro.id_aprob = T1.id_orden
                 WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS' AND T2.estado = 'S'";
 
-                $requestPago = $this->select($sqlPago);
+                $requestPago = $this->select_all($sqlPago);
                 $totalDet = count($requestDet);
                 for ($i=0; $i < $totalDet ; $i++) {
                     $cuota = $requestDet[$i];
@@ -130,11 +129,14 @@
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    if(!empty($requestPago)){
+                    $arrPago = array_values(array_filter($requestPago,function($e) use($cuota){
+                        return $e['mes'] == $cuota['mes'];
+                    }))[0];
+                    if(!empty($arrPago)){
                         $cuota['id_descuento'] = "";
-                        $cuota['id_nomina'] = $requestPago['id_nom'];
-                        $cuota['id_egreso'] = $requestPago['id_egreso'];
-                        $cuota['cuenta_ptto'] = $requestPago['cuentap'];
+                        $cuota['id_nomina'] = $arrPago['id_aprob'];
+                        $cuota['id_egreso'] = $arrPago['id_egreso'];
+                        $cuota['cuenta_ptto'] = $arrPago['cuentap'];
                         $cuota['estado'] = "P";
 
                     }

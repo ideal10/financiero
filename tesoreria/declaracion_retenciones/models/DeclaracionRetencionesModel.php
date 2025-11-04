@@ -39,7 +39,8 @@
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
-                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
+                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
+                    OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%') ORDER BY fechainicial DESC";
                     $arrConcepto =$this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
@@ -139,7 +140,8 @@
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
-                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND cuenta LIKE '2%' ORDER BY fechainicial DESC";
+                    AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
+                    OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%') ORDER BY fechainicial DESC";
                     $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
@@ -257,13 +259,15 @@
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
+                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden[id_retencion]}'";
+                $codigoRetencion = $this->select($sql)['codigo'];
                 if($parametros == 1){
                     $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
-                    $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$arrOrden[id_retencion]' $condicion ORDER BY porcentaje DESC";
+                    $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$codigoRetencion' $condicion ORDER BY porcentaje DESC";
                 }else{
                     $condicion = $data['tipo'] == "C" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
-                    $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$arrOrden[id_retencion]'
-                    AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
+                    $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$codigoRetencion'
+                    AND tesoretenciones.codigo=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                 }
 
                 $request_ret = $this->select_all($sql_ret);

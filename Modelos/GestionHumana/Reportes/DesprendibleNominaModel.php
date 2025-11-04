@@ -59,7 +59,7 @@
                 LEFT JOIN meses m ON cab.mes = m.id
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-                WHERE det.idfuncionario = $this->intConsecutivo AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' $intMes
+                WHERE cab.estado = 'P' AND det.idfuncionario = $this->intConsecutivo AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' $intMes
                 ORDER BY det.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;

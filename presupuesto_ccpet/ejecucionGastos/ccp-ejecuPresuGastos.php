@@ -277,7 +277,7 @@
                     $rowRpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpRev));
 
                     //cxp
-                    $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."%' AND DET.cuentap NOT LIKE '2.3%' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
+                    $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."%' AND DET.cuentap NOT LIKE '2.3%' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R' AND CAB.estado != 'C' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
                     $rowCxp = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxp));
 
                     //cxp nomina
@@ -690,7 +690,7 @@
                     //CXP
                     $cxp = array();
 
-                    $sqlCxp = "SELECT DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.productoservicio FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.productoservicio";
+                    $sqlCxp = "SELECT DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.productoservicio FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R' AND CAB.estado != 'N' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.productoservicio";
                     $resCxp = mysqli_query($linkbd, $sqlCxp);
                     while ($rowCxp = mysqli_fetch_row($resCxp)) {
                         
@@ -944,7 +944,7 @@
                             $datosBase[$i][15] = $rowRp[0] - $rowRpRev[0];
 
                             //cxp
-                            $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$seccionPresupuestal' AND DET.medio_pago LIKE '$medioDePago' AND DET.codigo_vigenciag LIKE '$vigenciaGasto' AND DET.fuente LIKE '$fuente' AND CAB.estado != 'R'";
+                            $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$seccionPresupuestal' AND DET.medio_pago LIKE '$medioDePago' AND DET.codigo_vigenciag LIKE '$vigenciaGasto' AND DET.fuente LIKE '$fuente' AND CAB.estado != 'R' AND CAB.estado != 'N'";
                             $rowCxp = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxp));
 
                             //cxp nomina

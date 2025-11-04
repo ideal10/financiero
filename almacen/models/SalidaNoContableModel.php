@@ -40,15 +40,16 @@
 
         public function getAllArticulos($bodega_id) {
             $sql_inventario = "SELECT 
-            cod_articulo,
-            SUM(cantidad_entrada) AS total_cantidad_entrada,
-            SUM(cantidad_entrada * valor_unitario) AS total_valor_entradas,
-            SUM(cantidad_salida) AS total_cantidad_salida,
-            SUM(cantidad_salida * valor_unitario) AS total_valor_salidas
-            FROM alm_registro_no_contable_det 
-            WHERE bodega = '$bodega_id'
-            GROUP BY cod_articulo 
-            ORDER BY id";
+            det.cod_articulo,
+            SUM(det.cantidad_entrada) AS total_cantidad_entrada,
+            SUM(det.cantidad_entrada * det.valor_unitario) AS total_valor_entradas,
+            SUM(det.cantidad_salida) AS total_cantidad_salida,
+            SUM(det.cantidad_salida * det.valor_unitario) AS total_valor_salidas
+            FROM alm_registro_no_contable_det det
+            JOIN alm_registro_no_contable cab ON det.registro_id = cab.id
+            WHERE det.bodega = '$bodega_id' AND cab.estado = 'S'
+            GROUP BY det.cod_articulo 
+            ORDER BY det.id";
             $row_inventario = $this->select_all($sql_inventario);
             
             foreach ($row_inventario as $key => $inventario) {

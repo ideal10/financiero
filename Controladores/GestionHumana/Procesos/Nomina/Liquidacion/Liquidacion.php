@@ -227,7 +227,7 @@
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData);
+                            $this->model->updateLiquidacionDet($intConsecutivo,$arrData,$intTipo);
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                         } 

@@ -178,6 +178,20 @@
         $con->insert($sql,$arrData);
     }
 
+    function getIdFuncionAuditoria(string $tabla, string $nombreFuncion) {
+        $con = new Mysql();
+        $sqlFuncion = "
+            SELECT
+                id
+            FROM
+                $tabla
+            WHERE
+                nombre = '$nombreFuncion'
+        ";
+        $idFuncion = $con->select($sqlFuncion)['id'];
+        return $idFuncion;
+    }
+
     function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
         $con = new Mysql();
         $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";
@@ -189,6 +203,11 @@
             $request = $request['id'];
         }
         return $request;
+    }
+
+    function error($msg, $errores = []) {
+        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores], JSON_UNESCAPED_UNICODE);
+        die();
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
@@ -571,12 +590,15 @@
     }
     function getCuentasBancos(){
         $con = new Mysql();
-        $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+        $sql = "SELECT TB2.razonsocial as nombre,
+        TB1.cuenta,
+        TB1.ncuentaban as cuenta_banco,
+        TB1.tipo, 
+        TB1.tercero,
+        TB3.nombre as nombre_cuenta
         FROM tesobancosctas TB1
-        INNER JOIN terceros TB2
-        ON TB1.tercero = TB2.cedulanit
-        INNER JOIN cuentasnicsp TB3
-        ON TB1.cuenta=TB3.cuenta
+        INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+        INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
         WHERE TB1.estado='S'";
         $request = $con->select_all($sql);
         return $request;
@@ -1450,6 +1472,37 @@
         $resultado = round($resultado);
         return $resultado;
     }
+
+    /*  Crea un archivo .log para revisar 
+    los parametros son la descripción, luego el conjunto de variables a revisar(las variables pueden ser un array igual se muestra el contenido del array), mas un nombre de archivo.
+    logContabilidad("Parámetros de facturación", [
+        'ptto_para' => $det['ptto_para'],
+        'codigo_para' => $det['cod_para'],
+        'codCredito' => $codCredito,
+    ], 'facturacion'); ; */
+
+    function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
+		$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+		
+		if (!is_dir(dirname($logFile))) {
+			mkdir(dirname($logFile), 0777, true);
+		}
+		
+		$timestamp = date('Y-m-d H:i:s');
+		$linea = "[$timestamp] $mensaje";
+		
+		if ($data !== null) {
+			if (is_array($data)) {
+				$linea .= " - " . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+			} else {
+				$linea .= " - " . $data;
+			}
+		}
+		
+		file_put_contents($logFile, $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
+		
+		return $logFile;
+	}
     function getUnidadesPresupuestales(){
         $con = new Mysql();
         $sql = "SELECT id_cc as codigo, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";

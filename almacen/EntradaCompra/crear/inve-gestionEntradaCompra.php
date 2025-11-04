@@ -283,7 +283,7 @@
                 $totalRp = 0;
                 $requestInve = mysqli_fetch_all(mysqli_query($this->linkbd,
                 "SELECT consec, tiporeg FROM almginventario
-                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1'")
+                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1' AND estado = 'S'")
                 ,MYSQLI_ASSOC);
                 $totalInve = count($requestInve);
                 for ($j=0; $j < $totalInve ; $j++) {

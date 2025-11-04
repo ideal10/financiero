@@ -49,7 +49,7 @@
 						$crit1=" ";
 						$crit2=" ";
 						if ($_POST['numero']!=""){$crit1=" and (id_nom like '%".$_POST['numero']."%') ";}
-						$sqlr="select id_nom, id_rp, FECHA, ESTADO from humnomina_aprobado where estado='S' $crit1 $crit2 order by id_nom desc";
+						$sqlr="SELECT id_nom, id_rp, fecha, estado FROM humnomina_aprobado WHERE estado = 'S' AND id_solicitud = 0 $crit1 $crit2 ORDER BY id_nom DESC";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$ntr = mysqli_num_rows($resp);
 						$con=1;

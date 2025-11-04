@@ -34,10 +34,11 @@
 			var tercero = document.form2.ntercero.value;
 			var retencion = document.form2.retencion.value;
 			var cuentasCont = document.getElementsByName('cuentaDebito[]');
+            var cuentasCont2 = document.getElementsByName('cuentaCredito[]');
 			var retenciones_det = document.getElementsByName('ddescuentos[]');
 			var cuentaContable = true;
 			for (var x = 0; x < cuentasCont.length; x++) {
-				if (cuentasCont[x].value == '') {
+				if (cuentasCont[x].value == '' || cuentasCont2[x].value == '') {
 					cuentaContable = false;
 				}
 			}

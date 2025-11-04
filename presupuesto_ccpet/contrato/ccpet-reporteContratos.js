@@ -13,6 +13,7 @@ const app = Vue.createApp({
     data() {
       return {
         detalles: [],
+        fuentes: [],
         numContrato: '',
         loading: false,
         checked: '',

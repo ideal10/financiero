@@ -20,8 +20,7 @@ class MYPDF extends TCPDF
             $nalca = $row[6];
         }
         $detallegreso = $_POST['detallegreso'];
-
-        if ($_POST['estadoc'] == 'ANULADO') {
+        if ($_POST['estadoc'] == 'ANULADO' || $_POST['estadoc'] == 'REVERSADO') {
             $this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
         }
         //Parte Izquierda

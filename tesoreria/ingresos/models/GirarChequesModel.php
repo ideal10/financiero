@@ -99,7 +99,7 @@ class GirarChequesModel extends Mysql{
         FROM tesoegresos ts 
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
-        ORDER BY id_orden DESC $limit";
+        ORDER BY id_egreso DESC $limit";
         //dep($sql);exit;
         $request = $this->select_all($sql);
        //dep($sql);exit;
@@ -131,7 +131,7 @@ class GirarChequesModel extends Mysql{
         FROM tesoegresos ts 
         INNER JOIN terceros tr ON ts.tercero = tr.cedulanit
         WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden
-        ORDER BY id_orden DESC $limit";
+        ORDER BY id_egreso DESC $limit";
 
         $requestFullData= $this ->select_all( $sqlFullData );
 

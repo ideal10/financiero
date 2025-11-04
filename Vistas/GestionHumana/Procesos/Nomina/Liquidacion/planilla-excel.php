@@ -224,7 +224,7 @@
                 ->setCellValueExplicit ("K$row", $data['valor_salud_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("L$row", $data['valor_total_salud'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("M$row", $data['pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("N$row", $data['valor_fondo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("N$row", $data['fondo_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("O$row", $data['valor_pension_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("P$row", $data['valor_total_pension'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("Q$row", $data['valor_aporte_ccf'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -265,7 +265,7 @@
                 ->setCellValueExplicit ("K$row", $data['total']['total_salud_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("L$row", $data['total']['total_salud'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("M$row", $data['total']['valor_total_pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("N$row", $data['total']['total_fondo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("N$row", $data['total']['valor_total_fondo_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("O$row", $data['total']['total_pension_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("P$row", $data['total']['total_pension'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                 ->setCellValueExplicit ("Q$row", $data['total']['total_aporte_ccf'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -341,7 +341,7 @@
         ->setCellValueExplicit ("K$row", $arrNeto['neto_salud_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("L$row", $arrNeto['valor_neto_salud'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("M$row", $arrNeto['valor_neto_pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$row", $arrNeto['neto_fsp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$row", $arrNeto['valor_neto_fondo_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("O$row", $arrNeto['neto_pension_empresa'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("P$row", $arrNeto['valor_neto_pension'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("Q$row", $arrNeto['neto_ccf'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -901,7 +901,7 @@
                     $intTotalPensionEmpresa +=$det['valor_pension_empresa'];
                     $intTotalSaludEmpleado +=$det['salud_empleado'];
                     $intTotalPensionEmpleado +=$det['pension_empleado'];
-                    $intTotalFsp +=$det['valor_fondo'];
+                    $intTotalFsp +=$det['fondo_empleado'];
                     $intTotalCcf +=$det['valor_aporte_ccf'];
                     $intTotalSena +=$det['valor_aporte_sena'];
                     $intTotalIcbf +=$det['valor_aporte_icbf'];

@@ -156,17 +156,17 @@
         ELSE t.razonsocial END AS nombre_tercero
         FROM planaccargos c
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
+        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo AND pt.estado = 'S'
         LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
         LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
-        WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
-        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%'
+        WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%')
         ORDER BY c.codcargo DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
         FROM planaccargos c
         LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
-        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
+        LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo AND pt.estado = 'S'
         LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
         LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
         WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'

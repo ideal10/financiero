@@ -349,7 +349,7 @@
 			$vigusu=$fecha[1];
 			$vigencia = $vigusu;
 
-			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id DESC LIMIT 1";
+			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id ASC LIMIT 1";
 			$respSec = mysqli_query($linkbd_v7, $sqlrSec);
 			$rowSec = mysqli_fetch_row($respSec);
 			$seccion_presupuestal = $rowSec[0];
@@ -436,7 +436,7 @@
 						else{$fechaf1=$_POST['fecha'];}
 
 						$bloq=bloqueos($_SESSION['cedulausu'],$fechaf1);
-						if($bloq>=1){
+						/* if($bloq>=1){ */
 
 							switch($_POST['tiporec'])
 							{
@@ -836,7 +836,8 @@
                                                         $rescDescIntPredial = mysqli_query($linkbd_v7, $sqlrDescIntPredial);
                                                         $rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
 
-														$valorcred=$row[5]-$rowcDescIntPredial[0];
+														//$valorcred=$row[5]-$rowcDescIntPredial[0];
+                                                        $valorcred=($row[5]-$rowcDescIntPredial[0])*$rowi[5]/100;
 
                                                         if($rowi[11] != '' && $rowi[11] != null){
                                                             $seccion_presupuestal = $rowi[11];
@@ -1611,9 +1612,9 @@
 							}break;
 						} //*****fin del switch
 						$recibos.=($_POST['recaudocc'][$n])." ";
-						}else{
+						/* }else{
 							$recibosfallidos.=($_POST['recaudocc'][$n])." ";
-						}
+						} */
 
 
 		}

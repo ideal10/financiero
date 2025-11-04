@@ -965,7 +965,7 @@ date_default_timezone_set("America/Bogota");
                                 for ($x = 0; $x < $cantDescuentos; $x++) {
                                     $dd = $_POST['ddescuentos'][$x];
 
-                                    $sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
+                                    $sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
 
                                     $resdes = mysqli_query($linkbd_V7, $sqlr);
                                     $valordes = 0;
@@ -987,11 +987,11 @@ date_default_timezone_set("America/Bogota");
                                         if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
                                             $val1 = $_POST['dvalores'][$j];
                                             $val3 = $_POST['ddesvalores'][$x];
-                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
                                         } else {
                                             $val1 = $_POST['dvalores'][$j];
                                             $val3 = $_POST['ddesvalores'][$x];
-                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+                                            $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
                                         }
                                         $nomDescuento = $_POST['dndescuentos'][$x];
 

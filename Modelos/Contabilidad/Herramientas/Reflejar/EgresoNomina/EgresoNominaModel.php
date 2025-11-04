@@ -109,23 +109,27 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
+
             if(!empty($request)){
+
                 $sqlDesc =  "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
                 FROM humvariablesretenciones AS T1
                 INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
                 WHERE T1.beneficiario = '$request[tercero]' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
                 $arrRetencion = $this->select($sqlDesc);
                 $strCuenta = $arrRetencion['cuenta'];
-                $sqlDet="SELECT det.*,ap.id_nom 
+
+                $sqlDet="SELECT det.*,ap.id_nom
                 FROM tesoegresosnomina_det det
                 INNER JOIN humnomina_aprobado ap ON det.id_orden = ap.id_aprob
-                WHERE id_egreso = $this->intConsecutivo";
+                WHERE det.id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $totalPago = 0;
+
                 foreach ($arrDetalle as &$data) {
                     $totalPago +=$data['valor'];
                     $sqlPtto = "SELECT ptto_salario,ptto_pago, ptto_para,cc as centro_costo 
-                    FROM humnomina_det 
+                    FROM humnomina_det
                     WHERE id_nom = $data[id_nom] AND cedulanit = '$data[ntercero_det]'";
                     
                     $arrPtto = $this->select($sqlPtto);
@@ -133,34 +137,42 @@
                     if($arrPtto['ptto_para'] == "I"){
                         $arrPtto['ptto_para'] = "IN";
                     }else if($arrPtto['ptto_para'] == "G"){
-                        $arrPtto['ptto_para'] = "GP";
+                        $arrPtto['ptto_para'] = "CP";
                     }
                     $arrConceptos = [];
                     if($data['ndes']==0){
-                        $sqlCont = "SELECT concepto_nom as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$data['cuentap']}' AND estado = 'S'";
+
+                        $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$data['cuentap']}' AND estado = 'S'";
                         $arrCont = $this->select($sqlCont);
                         $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$data['centro_costo'],"","",false,"credito");
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM ccpethumvariables WHERE codigo = '$data[tipo]'")['nombre'];
+
                     }else if($data['tipo'] == "DS"){
+
                         $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$strCuenta);
                         $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$request['banco']);
                         $data['nombre_tipo'] = $arrRetencion['nombre'];
+
                     }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" || $data['tipo'] == "FS"){
+
                         $arrConceptos = getConceptoDet($data['ndes'],2,$arrPtto['ptto_para'],$data['centro_costo'],"","",false,"credito");
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
+
                     }else{
+
                         $arrConcepto = getConceptoDet($data['ndes'], 2, $arrPtto['ptto_para'], $data['centro_costo'], "")[0];
                         $arrDebito = $arrConcepto;
                         $arrDebito['cuenta'] = $arrDebito['asociado_a'];
                         $arrConceptos[0] = $arrDebito;
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
+                        
                     }
                     $data['conceptos'] = $arrConceptos;
                 }
@@ -172,6 +184,7 @@
         public function selectDatos(){
             $sql = "SELECT * FROM tesoegresosnomina WHERE estado = 'S'";
             $request = $this->select_all($sql);
+
             if(!empty($request)){
                 foreach ($request as &$cab) {
                     $totalPago = 0;
@@ -180,47 +193,61 @@
                     INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
                     WHERE T1.beneficiario = '$cab[tercero]' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
                     $arrRetencion = $this->select($sqlDesc);
+
                     $strCuenta = $arrRetencion['cuenta'];
-                    $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $cab[id_orden]";
+                    $sqlDet="SELECT det.*,ap.id_nom FROM tesoegresosnomina_det det
+                    INNER JOIN humnomina_aprobado ap ON det.id_orden = ap.id_aprob
+                    WHERE id_egreso = $cab[id_orden]";
                     $arrDetalle = $this->select_all($sqlDet);
+
                     foreach ($arrDetalle as &$data) {
                         $totalPago +=$data['valor'];
                         $sqlPtto = "SELECT ptto_salario,ptto_pago, ptto_para,cc as centro_costo 
                         FROM humnomina_det 
-                        WHERE id_nom = $data[id_orden] AND cedulanit = '$data[ntercero_det]'";
+                        WHERE id_nom = $data[id_nom] AND cedulanit = '$data[ntercero_det]'";
                         $arrPtto = $this->select($sqlPtto);
                         $data['centro_costo'] = $arrPtto['centro_costo'];
+
                         if($arrPtto['ptto_para'] == "I"){
                             $arrPtto['ptto_para'] = "IN";
                         }else if($arrPtto['ptto_para'] == "G"){
                             $arrPtto['ptto_para'] = "GP";
                         }
+                        
                         $arrConceptos = [];
                         if($data['ndes']==0){
-                            $sqlCont = "SELECT concepto_nom as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$data['cuentap']}' AND estado = 'S'";
+
+                            $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$data['cuentap']}' AND estado = 'S'";
                             $arrCont = $this->select($sqlCont);
                             $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$data['centro_costo'],"","",false,"credito");
                             $arrConceptos[0]['debito'] = "S";
                             $arrConceptos[0]['credito'] = "N";
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']];
                             $data['nombre_tipo'] = $this->select("SELECT nombre FROM ccpethumvariables WHERE codigo = '$data[tipo]'")['nombre'];
+
                         }else if($data['tipo'] == "DS"){
+
                             $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$strCuenta);
                             $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']);
                             $data['nombre_tipo'] = $arrRetencion['nombre'];
+
                         }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" ){
+
                             $arrConceptos = getConceptoDet($data['ndes'],2,$arrPtto['ptto_para'],$data['centro_costo'],"","",false,"credito");
                             $arrConceptos[0]['debito'] = "S";
                             $arrConceptos[0]['credito'] = "N";
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']];
                             $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
+
                         }else{
+
                             $arrConcepto = getConceptoDet($data['ndes'], 2, $arrPtto['ptto_para'], $data['centro_costo'], "")[0];
                             $arrDebito = $arrConcepto;
                             $arrDebito['cuenta'] = $arrDebito['asociado_a'];
                             $arrConceptos[0] = $arrDebito;
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']];
                             $data['nombre_tipo'] = $this->select("SELECT nombre FROM humparafiscalesccpet WHERE codigo = '$data[ndes]'")['nombre'];
+
                         }
                         $data['conceptos'] = $arrConceptos;
                     }

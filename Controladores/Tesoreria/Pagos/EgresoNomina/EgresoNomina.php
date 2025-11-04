@@ -402,10 +402,12 @@
                 foreach ($detalle as $det) {
                     if($intTipoEgreso != 3 && !$this->model->validarEgresos($intTipoEgreso,$tercero,$intIdAprobado)){
                         if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
+                            
                             $arr = $det;
+                            $tipoPtto = $det['tipo_pago'] == "01" ? $arr['ptto_salario'] : $arr['ptto_pago'];
                             $arrPtto = $det['presupuesto'];
-                            $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr){
-                                return $arr['ptto_salario'] == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
+                            $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
+                                return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
                             }))[0];
                             $totalNeto += $arr['valor_neto'];
                             $totalValor+=$arr['total'];
