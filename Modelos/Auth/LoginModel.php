@@ -115,7 +115,7 @@
         }
 
         private function isSha256($cadena) {
-            return preg_match('/^[a-f0-9]{64}$/i', $cadena) === 1;
+            return str_spli($cadena) === 64;
         }
     }
 ?>
