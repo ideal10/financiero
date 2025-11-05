@@ -425,7 +425,7 @@
                                 $det['ptto_para'] = "IN";
                                 $det['cod_pago'] = $det['inversion'];
                             }else if($det['ptto_para'] == "G"){
-                                $det['ptto_para'] = "GP";
+                                $det['ptto_para'] = "CP";
                                 $det['cod_pago'] = $det['comercial'];
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
