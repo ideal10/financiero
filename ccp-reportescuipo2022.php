@@ -4146,7 +4146,7 @@
 											$idtemporal++;
 
                                             $politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
-
+											
 											if($_POST['tipoentidad'] == 'RG' ){
 
 												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -4156,7 +4156,7 @@
 												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 												mysqli_query($linkbd,$sqltabla2);
 											}
-
+											
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';

@@ -221,7 +221,7 @@
                 //Contabilidad Salario, otros pagos y parafiscales
                 $strConcepto = $det['nombre_tipo'];
                 $strTercero = $det['documento_entidad'];
-                if($det['tipo_pago'] == "PE" || $det['tipo_pago'] == "SE" ){
+                if($det['tipo_pago'] == "PE" || $det['tipo_pago'] == "SE" || $det['tipo_pago'] == "FS" ){
                     $arrPtto['centroCosto'] = $det['centro_costo'];
                     $arrConceptos = getConceptoDet($det['cod_para'],2,$det['ptto_para'],$arrPtto['centroCosto'],"","",false,"credito");
                     $arrConceptos[0]['debito'] = "S";

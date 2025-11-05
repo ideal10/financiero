@@ -98,7 +98,7 @@
                         $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
                         $det['documento_entidad'] = $det['tercero_afp'];
                         $det['tipo'] = "seguridad";
-                        $det['valor_neto'] = $det['valor_pension_empleado'];
+                        $det['valor_neto'] = $det['valor_pension_empleado']+$det['valor_fondo'];
                         array_push($arrSeguridadSocial,$det);
                     }
                 }else{

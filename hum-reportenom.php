@@ -165,7 +165,7 @@
 						while ($rowt = mysqli_fetch_row($respt)){
 							$empleado = buscatercero($rowt[1]);
 							$diasla = $diasnov = $pagosubali = 0;
-							$devenfun = $rowt[9];
+							$devenfun = $rowt[4];
 							$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 							$resdl = mysqli_query($linkbd,$sqldl);
 							while ($rowdl = mysqli_fetch_row($resdl)){
@@ -175,7 +175,7 @@
 									$diasnov=$diasnov+$rowdl[0];
 								}
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
+							$sqlsub="SELECT netopagar FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub = mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
@@ -187,7 +187,7 @@
 							{
 								$pagosubali=$rowt[6];
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'";
+							$sqlsub="SELECT netopagar FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago = '05'";
 							/* $sqlsub="SELECT devendias FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'"; */
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub);
@@ -200,7 +200,7 @@
 							{
 								$pagosubtrans=$rowt[6];
 							}
-							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
+							$sqlsub="SELECT SUM(netopagar) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
 							/* $sqlsub="SELECT SUM(devendias) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ; */
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub2);
@@ -266,7 +266,7 @@
 							$_POST['totalauxalim']=@$_POST['totalauxalim']+$pagosubali;
 							$_POST['totalauxtra']=@$_POST['totalauxtra']+$rowt[7];
 							$_POST['totalhorex']=@$_POST['totalhorex']+$rowt[8];
-							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[9];
+							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[4];
 							$_POST['totalibc']=@$_POST['totalibc']+$rowt[5];
 							$_POST['totalsalud']=@$_POST['totalsalud']+$rowt[10];
 							$_POST['totalpension']=@$_POST['totalpension']+$rowt[12];
