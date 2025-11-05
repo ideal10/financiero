@@ -782,8 +782,12 @@
 								$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det','id_det');
 								$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '".$_POST['ddescuentos'][$x]."', '".$_POST['dndescuentos'][$x]."', 'RN', '".$_POST['dporcentajes'][$x]."', '".$_POST['ddesvalores'][$x]."', '".$_POST['dncc'][0]."', '".$_POST['dfuente'][0]."', 'S')";
 								mysqli_query($linkbd, $sql);
+
+								$sql_codR ="SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '".$_POST['ddescuentos'][$x]."' AND tipoconce = 'RE-RI'";
+								$res_codR = mysqli_query($linkbd,$sql_codR);
+								$row_codR = mysqli_fetch_row($res_codR);
 								
-								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '".$_POST['ddescuentos'][$x]."' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
+								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '$row_codR[0]' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
 								$row1 = mysqli_fetch_row($res1);
 								$cuentaretencion = $row1[0];
