@@ -5,15 +5,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function buscarPlanilla(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -30,8 +31,9 @@
                 die();
             }
         }
+
         public function crearPlanilla(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
@@ -51,17 +53,18 @@
                 die();
             }
         }
+
         public function verPlanilla($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($params);
                 $request = $this->model->selectLiquidacion($intId);
                 $estado = $request['estado'];
                 $flag = false;
-                if($estado == "S" && $request['solicitud'] =='' && $request['tipo'] == 2){
+                if($estado == "S" && $request['solicitud'] =='' && $request['tipo'] == 2 && checkPermiso("u")){
                     $flag = true;
                 }
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/planilla/crear"],
                     "guardar" => ["mostrar"=>$flag ,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/planilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
@@ -82,10 +85,11 @@
                 die();
             }
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -102,8 +106,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
@@ -124,16 +129,16 @@
             }
         }
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($params);
                 $request = $this->model->selectLiquidacion($intId);
                 $estado = $request['estado'];
                 $flag = false;
-                if($estado == "S" && $request['solicitud'] =='' && !$request['planilla']){
+                if($estado == "S" && $request['solicitud'] =='' && !$request['planilla'] && checkPermiso("u")){
                     $flag = true;
                 }
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/pagos/crear"],
                     "guardar" => ["mostrar"=>$flag,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/pagos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
@@ -155,7 +160,7 @@
             }
         }
         public function excel(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intTipo = intval($_POST['tipo']);
                 $data['modulo'] = "GESTIÓN HUMANA";
                 if($intTipo == 1){
@@ -173,7 +178,7 @@
             }
         }
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intRetroactivo = intval($_POST['retroactivo']);
@@ -188,7 +193,7 @@
             die();
         }
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 $arrNovedad = json_decode($_POST['novedad'],true);
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
@@ -239,8 +244,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $intTipo = intval($_POST['tipo']);
                 $request = $this->model->selectLiquidacion($intId);
@@ -505,8 +511,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intPaginas = intval($_POST['paginas']);
@@ -520,8 +527,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $intModo = intval($_POST['modo']);
                 $intTipo = intval($_POST['tipo']);
@@ -538,8 +546,9 @@
             }
             die();
         }
+
         public function getSelectNov(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intCodigo = intval($_POST['codigo']);

@@ -3,15 +3,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+        
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -27,8 +28,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
@@ -47,12 +49,13 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/ver/$intId"],
@@ -70,12 +73,13 @@
                 die();
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrTercero = json_decode($_POST['tercero'],true);
                 $arrLiquidacion = json_decode($_POST['liquidacion'],true);
                 $intMovimiento = intval($_POST['movimiento']);
-                if($intMovimiento == 201){
+                if($intMovimiento == 201 && checkPermiso("w")){
                     if(empty($arrTercero) || empty($arrLiquidacion)){
                         $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                     }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
@@ -108,28 +112,30 @@
                         }
                     }
                 }else{
-                    if(empty($_POST['descripcion_rev']) || empty($_POST['nomina_rev'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                    }else{
-                        $strDescripcion = strClean($_POST['descripcion_rev']);
-                        $intNomina = intval($_POST['nomina_rev']);
-                        $strFecha = strClean($_POST['fecha_rev']);
-                        $intAprobado = intval($_POST['aprobado']);
-                        $request = $this->model->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
-                        if($request > 0){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$request);
-                        }else if($request == "aprob"){
-                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar la aprobación");
-                        }else if($request == "aprov_rev"){
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar la aprobación reversada");
-                        }else if($request == "comp_det"){
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
-                        }else if($request == "comp"){
-                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
-                        }else if($request == "existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
-                        }else if($request == "egreso"){
-                            $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intNomina." ya tiene egreso, no puede reversar.");
+                    if((checkPermiso("u"))){
+                        if(empty($_POST['descripcion_rev']) || empty($_POST['nomina_rev'])){
+                            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        }else{
+                            $strDescripcion = strClean($_POST['descripcion_rev']);
+                            $intNomina = intval($_POST['nomina_rev']);
+                            $strFecha = strClean($_POST['fecha_rev']);
+                            $intAprobado = intval($_POST['aprobado']);
+                            $request = $this->model->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
+                            if($request > 0){
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$request);
+                            }else if($request == "aprob"){
+                                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar la aprobación");
+                            }else if($request == "aprov_rev"){
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar la aprobación reversada");
+                            }else if($request == "comp_det"){
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                            }else if($request == "comp"){
+                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                            }else if($request == "existe"){
+                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
+                            }else if($request == "egreso"){
+                                $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intNomina." ya tiene egreso, no puede reversar.");
+                            }
                         }
                     }
                 }
@@ -137,8 +143,9 @@
             }
             die();
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = array(
                     "liquidaciones" =>$this->model->selectLiquidaciones(),
                     "terceros"=>getTerceros(),
@@ -148,8 +155,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
@@ -161,8 +169,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
@@ -172,8 +181,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $strFechaFinal = strClean($_POST['fecha']);
                 if(checkBlock($_SESSION['cedulausu'],$strFechaFinal )){
                     $id = intval($_POST['id']);

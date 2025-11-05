@@ -69,4 +69,5 @@
     //Reporte de nómina por entidad
     $router->setRoute("gestion-humana/reportes/nomina-entidad/","GestionHumana/Reportes/ReporteEntidad/nominas");
     $router->setRoute("gestion-humana/reportes/nomina-entidad-pdf/","GestionHumana/Reportes/ReporteEntidad/pdf");
+    $router->setRoute("gestion-humana/reportes/desprendible/","GestionHumana/Reportes/DesprendibleNomina/reporte");
 ?>

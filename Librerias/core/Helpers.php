@@ -1904,7 +1904,12 @@
         }
         return false;
     }
-    function checkPermiso($permiso){
+    function checkPermiso($permiso,$ruta=""){
+        getPermisos();
+        if($ruta != ""){
+            $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
+        }
+
         return $_SESSION['permisos'][$permiso];
     }
 ?>

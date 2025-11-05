@@ -3,16 +3,17 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-                    "cargar" => ["mostrar"=>true,"funcion"=>"isModal=true","nombre"=>"Cargar descuentos"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
+                    "cargar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"isModal=true","nombre"=>"Cargar descuentos"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -28,8 +29,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
@@ -48,12 +50,13 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/nomina/menu"),"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/nomina/menu"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/ver/$intId"],
@@ -71,8 +74,9 @@
                 die();
             }
         }
+
         public function plantilla(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['titulo_pagina'] = "PLANTILLA DESCUENTOS DE NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="plantilla_descuentos_nomina_".rand()*1000;
@@ -82,8 +86,9 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrResponse = [
                     "variables_pago"=>$this->model->selectVariablesPago(),
                     "variables_ret"=>$this->model->selectVariablesRetenciones(),
@@ -93,8 +98,9 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($_POST['codigo']) || empty($_POST['cuotas']) || empty($_POST['valor']) || empty($arrData)
                 || empty($_POST['descripcion']) || empty($_POST['modo_pago']) || empty($_POST['variable_retencion'])){
@@ -112,33 +118,37 @@
 
                     $opcion="";
                     if($intConsecutivo == 0){
-                        $opcion = 1;
-
-                        $request = $this->model->insertData(
-                            $strDescripcion,
-                            $strFecha,
-                            $intContrato,
-                            $intValorDeuda,
-                            $intCuotas,
-                            $strModoPago,
-                            $strVariableRetencion,
-                            $strTercero
-                        );
-                        $id = $request;
+                        if(checkPermiso("w")){
+                            $opcion = 1;
+    
+                            $request = $this->model->insertData(
+                                $strDescripcion,
+                                $strFecha,
+                                $intContrato,
+                                $intValorDeuda,
+                                $intCuotas,
+                                $strModoPago,
+                                $strVariableRetencion,
+                                $strTercero
+                            );
+                            $id = $request;
+                        }
                     }else{
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->model->updateData(
-                            $intConsecutivo,
-                            $strDescripcion,
-                            $strFecha,
-                            $intContrato,
-                            $intValorDeuda,
-                            $intCuotas,
-                            $strModoPago,
-                            $strVariableRetencion,
-                            $strTercero
-                        );
+                        if(checkPermiso("u")){
+                            $opcion = 2;
+                            $id = $intConsecutivo;
+                            $request = $this->model->updateData(
+                                $intConsecutivo,
+                                $strDescripcion,
+                                $strFecha,
+                                $intContrato,
+                                $intValorDeuda,
+                                $intCuotas,
+                                $strModoPago,
+                                $strVariableRetencion,
+                                $strTercero
+                            );
+                        }
                     }
                     if($request > 0){
                         $this->model->insertDet($id,$arrData);
@@ -159,8 +169,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
@@ -179,6 +190,7 @@
             }
             die();
         }
+
         public function getSearch(){
             if(!empty($_SESSION)){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -193,8 +205,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $idContrato = intval($_POST['contrato']);
                 $idRetencion = strClean($_POST['retencion']);
@@ -210,8 +223,9 @@
             }
             die();
         }
+
         public function upload(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $arrContratos = $this->model->selectContratos();
                 $tmpfname = $_FILES['file']['tmp_name'];
                 $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
@@ -220,9 +234,8 @@
                 $lastRow = $sheet->getHighestRow();
                 $errores = [];
                 $objFecha = new DateTime();
-                //insertAuditoria("trans_auditoria","trans_funciones_id",100,"Crear",$intVigencia,"Base gravable","trans_funciones");
+
                 for ($i=4; $i <= $lastRow ; $i++) {
-                    //$contrato = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("A$i")->getValue()))));
                     $intContrato = intval($sheet->getCell("A$i")->getValue());
                     $intValorDeuda = doubleval($sheet->getCell("B$i")->getValue());
                     $intCuotas = intval($sheet->getCell("C$i")->getValue());
@@ -278,6 +291,7 @@
             }
             die();
         }
+
         public function getPlantilla(){
             if(!empty($_SESSION)){
                 

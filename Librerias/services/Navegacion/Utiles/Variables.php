@@ -45,7 +45,49 @@
         "Gestion Humana",
         "img" => "modulo_gestion_humana.png",
         "descripcion" => "Optimice la administración del personal, desde la vinculación hasta la gestión del talento.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Procesos",
+                "estado"=>1,
+                "orden"=>1,
+            ],
+            [
+                "nombre"=>"Informes",
+                "estado"=>1,
+                "orden"=>2,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Desprendible General Funcionario",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"gestion-humana/reportes/desprendible",
+                    ],
+                    [
+                        "nombre"=>"Reporte nomina",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"hum-reportenom",
+                    ],
+                    [
+                        "nombre"=>"Reporte Personal y Costos Nomina",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"hum-desprendibleglobal2",
+                    ],
+                    [
+                        "nombre"=>"Reporte Nomina por Entidad",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"gestion-humana/reportes/nomina-entidad",
+                    ],
+                ]
+            ],
+        ]
     ];
 
     const MODULO_PRESUPUESTO = [
