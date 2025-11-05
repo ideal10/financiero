@@ -284,6 +284,27 @@
                         "orden"=>1,
                         "estado"=>0,
                         "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Reportes CDP",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Reportes Rps",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Gastos inversion",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
                     ]
                 ],
                 "secciones"=>[

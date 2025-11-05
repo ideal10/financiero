@@ -1126,7 +1126,7 @@ window.addEventListener("load", function(){
 		}
     }
 	//setDefaultCheckMultipleSelect();
-	validRutaPermiso();
+	//validRutaPermiso();
     setNewStyleFile();
     getNavInfo();
 });
