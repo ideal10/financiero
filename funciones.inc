@@ -2875,27 +2875,6 @@
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
         <div class="d-flex h-100"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 
-		if($_SESSION["id"]==1){
-            $htmlNav .='
-                <div class="dropdown-container d-flex">
-                    <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-                        <span class="text-nowrap">Navegación</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                            <path d="M480-360 280-560h400L480-360Z"/>
-                        </svg>
-                    </button>
-                    <div class="dropdown-content d-none">
-                        <ul>
-                            <li class="dropdown-item" onclick="location.href='."'".$url."/administracion/sistema/modulos/buscar'".'">Módulos</li>
-                            <li class="dropdown-item" onclick="location.href='."'".$url."/administracion/sistema/menu/buscar'".'">Menú</li>
-                            <li class="dropdown-item" onclick="location.href='."'".$url."/administracion/sistema/seccion/buscar'".'">Secciones</li>
-                            <li class="dropdown-item" onclick="location.href='."'".$url."/administracion/sistema/opcion/buscar'".'">Opciones</li>
-                        </ul>
-                    </div>
-                </div>
-            ';
-        }
-
         $arrModulo = [];
         if($_SESSION['url_permisos'][$urlPermisos]){
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
