@@ -1009,7 +1009,7 @@
 					if ($opcion == "2") {
 						$cantDescuentos = count($_POST['dndescuentos']);
 						for ($x = 0; $x < $cantDescuentos; $x++) {
-							$sqlr = "SELECT * FROM tesoretenciones,tesoretenciones_det WHERE tesoretenciones_det.codigo=tesoretenciones.id AND tesoretenciones.codigo='".$_POST['codigos'][$x]."' ORDER BY porcentaje DESC";
+							$sqlr = "SELECT * FROM tesoretenciones,tesoretenciones_det WHERE tesoretenciones_det.codigo=tesoretenciones.codigo AND tesoretenciones.codigo='".$_POST['codigos'][$x]."' ORDER BY porcentaje DESC";
 							$resdes = mysqli_query($linkbd_V7, $sqlr);
 							$valordes = 0;
 							$val2 = 0;
