@@ -759,11 +759,11 @@
 								for($xy=0;$xy<count($_POST['ddescuentos']);$xy++){
 									$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
 
-									$sql_codR ="SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '$codrete' AND tipoconce = 'RE-RI'"; echo $sql_codR;
+									$sql_codR ="SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '$codrete' AND tipoconce = 'RE-RI'"; 
 									$res_codR = mysqli_query($linkbd,$sql_codR);
 									$row_codR = mysqli_fetch_row($res_codR);
 
-									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$detalle['centro_costo']."' AND codigo = '$row_codR[0]' AND cuenta != ''"; echo $sql3;
+									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$detalle['centro_costo']."' AND codigo = '$row_codR[0]' AND cuenta != ''"; 
 									$res3 = mysqli_query($linkbd,$sql3);
 									$row3 = mysqli_fetch_row($res3);
 

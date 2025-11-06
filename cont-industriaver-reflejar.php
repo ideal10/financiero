@@ -588,26 +588,19 @@
 							$totalavisos = $_POST['avisos']-$_POST['descuenaviso'];
 							$totalretencionica = $totalretencionavisos = $totalretencionbomberil = 0;
 							$restem1 = $totalica - $_POST['retenciones'] - $_POST['autoretenciones'];
-							//echo "$sumtop=".$_POST['industria']."+".$_POST['avisos']."+".$_POST['bomberil']."-".$_POST['descuenindus']."-".$_POST['descuenaviso']."-".$_POST['descuenbombe']."-".$_POST['antivigant']."-".$_POST['retenciones']."+".$_POST['sanciones'].";";
-							//echo "$sumtop $totalica $totalbombe $totalavisos $restem1";
-							if ($restem1>=0){
-								//$totalica=$restem1;
+							
+							if ($restem1 >= 0){
 								$totalretencionica = $_POST['retenciones'] + $_POST['autoretenciones'];
 							} else {
-								//$totalica=0;
 								$totalretencionica = $totalica;
 								if($totalavisos>0){
-									//$restem2=$totalavisos+$totalica-$_POST['retenciones'];
-									$restem2 = $totalavisos+$restem1; 
+									$restem2 = $totalavisos + $restem1; 
 									if($restem2 >= 0){
 										$totalavisos = $restem2;
 										$totalretencionavisos = $_POST['retenciones'] + $_POST['autoretenciones'] - $totalica;
 									} else {
-										//$totalavisos=0;
-										//$totalretencionavisos=$totalica+$totalavisos;
 										$totalretencionavisos = $totalavisos;
 										if($totalbombe > 0){
-											//$restem3=$totalbombe+$totalavisos+$totalica-$_POST['retenciones'];
 											$restem3 = $totalbombe+$restem2;
 											if($restem3>0){
 												$totalbombe = $restem3;
