@@ -24,7 +24,7 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/Administracion/Sistema/perfiles.js";
-                $this->view->getView($this,"/Administracion/Sistema/Usuarios/perfiles-crear",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Usuarios/perfiles-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -49,7 +49,7 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/Administracion/Sistema/perfiles.js";
-                $this->view->getView($this,"/Administracion/Sistema/Usuarios/perfiles-ver",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Usuarios/perfiles-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -70,7 +70,7 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/Administracion/Sistema/perfiles.js";
-                $this->view->getView($this,"/Administracion/Sistema/Usuarios/perfiles-buscar",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Usuarios/perfiles-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();

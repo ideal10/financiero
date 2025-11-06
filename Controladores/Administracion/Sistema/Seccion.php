@@ -23,12 +23,13 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/administracion/sistema/seccion.js";
-                $this->view->getView($this,"/Administracion/Sistema/Modulos/seccion-crear",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
             }
         }
+
         public function ver($params){
             if($_SESSION['id'] == 1){
                 $intId = intval($params);
@@ -47,12 +48,13 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/administracion/sistema/seccion.js";
-                $this->view->getView($this,"/Administracion/Sistema/Modulos/seccion-ver",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
             }
         }
+        
         public function buscar(){
             if($_SESSION['id'] == 1){
                 $data['botones'] = [
@@ -67,7 +69,7 @@
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
                 $data['js'] = "/administracion/sistema/seccion.js";
-                $this->view->getView($this,"/Administracion/Sistema/Modulos/seccion-buscar",$data,true);
+                $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
