@@ -3,15 +3,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -27,8 +28,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
@@ -47,18 +49,19 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $request = $this->model->selectEdit($intId);
                 $btnGuardar = false;
-                if($request['estado'] == "S" && $request['prenomina']==0){
+                if($request['estado'] == "S" && $request['prenomina']==0 && checkPermiso("u")){
                     $btnGuardar = true;
                 }else if($request['prenomina'] > 0){
                     $btnGuardar = false;
                 }
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/crear"],
                     "guardar" => ["mostrar"=>$btnGuardar,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/preliquidacion/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
@@ -77,8 +80,9 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intMes = intval($_POST['mes']);
                 $intAnio = intval($_POST['anio']);
                 $arrResponse = [
@@ -91,8 +95,9 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if( empty($_POST['anio']) || empty($_POST['mes']) || empty($arrData) || empty($_POST['descripcion'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
@@ -104,13 +109,17 @@
                     $strDescripcion = replaceChar(strClean($_POST['descripcion']));
                     $opcion="";
                     if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->model->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
-                        $id = $request;
+                        if(checkPermiso("w")){
+                            $opcion = 1;
+                            $request = $this->model->insertData($strFecha,$intMes,$intAnio,$strDescripcion);
+                            $id = $request;
+                        }
                     }else{
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->model->updateData($intConsecutivo,$strFecha,$intMes,$intAnio,$strDescripcion);
+                        if(checkPermiso("u")){
+                            $opcion = 2;
+                            $id = $intConsecutivo;
+                            $request = $this->model->updateData($intConsecutivo,$strFecha,$intMes,$intAnio,$strDescripcion);
+                        }
                     }
                     if($request > 0){
                         $this->model->insertDet($id,$strDescripcion,$arrData);
@@ -129,8 +138,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
@@ -378,8 +388,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -390,8 +401,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id,$estado);
@@ -405,8 +417,9 @@
             }
             die();
         }
+        
         public function delData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $request = $this->model->deleteData($id);
                 if($request == "ok"){

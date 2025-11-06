@@ -3,13 +3,14 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],

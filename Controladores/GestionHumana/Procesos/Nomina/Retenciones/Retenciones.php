@@ -7,16 +7,17 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
             $this->liquidacion = new LiquidacionModel();
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/retenciones/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/retenciones/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -32,8 +33,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
@@ -52,18 +54,19 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $request = $this->model->selectRetencionEdit($intId);
                 $btnGuardar = false;
-                if($request['estado'] == "S" && $request['id_nom']==0){
+                if($request['estado'] == "S" && $request['id_nom']==0 && checkPermiso("u")){
                     $btnGuardar = true;
                 }else if($request['estado'] == "P" || $request['id_nom'] > 0 && $request['estado'] == "S"){
                     $btnGuardar = false;
                 }
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/retenciones/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/retenciones/crear"],
                     "guardar" => ["mostrar"=>$btnGuardar,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/retenciones/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
@@ -82,14 +85,16 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $request = $this->liquidacion->selectNovedades();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData) || empty($_POST['fecha']) || empty($_POST['novedad'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
@@ -102,13 +107,17 @@
                     $intTotal = intval($_POST['total']);
                     $opcion="";
                     if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->model->insertRetencion($strFecha,$arrNovedad,$intTotal);
-                        $id = $request;
+                        if(checkPermiso("w")){
+                            $opcion = 1;
+                            $request = $this->model->insertRetencion($strFecha,$arrNovedad,$intTotal);
+                            $id = $request;
+                        }
                     }else{
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->model->updateRetencion($intConsecutivo,$strFecha,$intTotal);
+                        if(checkPermiso("u")){
+                            $opcion = 2;
+                            $id = $intConsecutivo;
+                            $request = $this->model->updateRetencion($intConsecutivo,$strFecha,$intTotal);
+                        }
                     }
                     if($request > 0){
                         $this->model->insertRetencionDet($id,$arrData,$strFecha);
@@ -127,8 +136,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectRetencionEdit($intId);
                 if(!empty($request)){
@@ -162,8 +172,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
@@ -172,8 +183,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateRetencionesStatus($id,$estado);
@@ -187,8 +199,9 @@
             }
             die();
         }
+
         public function getSelectNov($intCodigo ="",$arrRetenciones=[]){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $codigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
                 $arrRetenciones = isset($_POST['retenciones']) ? json_decode($_POST['retenciones'],true) : $arrRetenciones;
                 $intUvt = $this->liquidacion->selectGenerales()['uvt'];
@@ -205,7 +218,8 @@
             }
             die();
         }
-        public function getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt){
+
+        private function getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt){
             $arrData = [];
             $arrTerceros = array_unique(array_column($arrNovedades,"documento"));
             foreach ($arrTerceros as $tercero) {
