@@ -20,7 +20,7 @@ class CargueLecturas extends Controllers{
                 "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/cargue-lecturas/crear"],
             ];
-            $data['titulo_pagina'] = "Cargue lecturas";
+            $data['titulo_pagina'] = "Ingreso lecturas";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "serv";
@@ -54,7 +54,7 @@ class CargueLecturas extends Controllers{
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/cargue-lecturas/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
             ];
-            $data['titulo_pagina'] = "Cargue lecturas";
+            $data['titulo_pagina'] = "Ingreso lecturas";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "serv";
