@@ -89,7 +89,10 @@
 
          	</tr>
 		</table>
- 		<form name="form2" method="post" action="cont-auxiliarcuenta.php">
+		<form name="form2" method="post" action="cont-auxiliarcuenta.php">
+			<!-- Valores por defecto para checkboxes: 0 será sobreescrito por 1 si el checkbox está chequeado -->
+			<input type="hidden" name="resumido" value="0">
+			<input type="hidden" name="sinReversion" value="0">
   			<?php
   				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				if(isset($_GET['cod'])){
@@ -111,17 +114,15 @@
 			 		$nresul=buscacuenta($_POST['cuenta']);
 			  		if($nresul!=''){$_POST['ncuenta']=$nresul;}
 			 		else {$_POST['ncuenta']="";}
-				 }
-				if($_POST['resumido']==1)
-	 			{
-					$chk=" checked";
-	 			}
-				else
-				{
-					$chk=" ";
 				}
 
-                $checkRev = $_POST['sinReversion'] == '1' ? 'checked' : '';
+			 // Normalizar valores de checkboxes: por defecto 1 (marcado) si no viene POST
+			 $resumido_val = isset($_POST['resumido']) ? $_POST['resumido'] : 1;
+			 if($resumido_val == 1) { $chk = " checked"; }
+			 else { $chk = " "; }
+
+			 $sinReversion_val = isset($_POST['sinReversion']) ? $_POST['sinReversion'] : 1;
+			 $checkRev = $sinReversion_val == '1' ? 'checked' : '';
 			?>
     		<table  align="center" class="inicio" >
       			<tr>
@@ -173,8 +174,8 @@
                     </td>
                	</tr>
     		</table>
-    		<input type="hidden" value="0" name="bc">
-    		<input name="oculto" type="hidden" value="1">
+			<input type="hidden" value="0" name="bc">
+			<input name="oculto" type="hidden" value="1">
 			<?php
 				$cuentav=array();
 				$sqlr1="SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna='$_POST[cuenta]'";
