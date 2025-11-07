@@ -247,7 +247,7 @@
                     $modulo["d"] = boolval($request["d"]);
                 }
                 
-                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND estado = 1 ORDER BY orden";
+                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
                 $arrNiveles = $this->select_all($sql);
 
                 foreach ($arrNiveles as &$nivel) {

@@ -518,13 +518,13 @@ table.table.table-base{
     transition: all 0.5s ease;
 }
 .card{
-    height: 180px;
+    height: 200px;
     border-radius: 5px;
     background-color: var(--color-white);
     overflow: hidden;
 }
 .card img{
-    height: 180px;
+    height: 200px;
 }
 .card-description{
     position: absolute;

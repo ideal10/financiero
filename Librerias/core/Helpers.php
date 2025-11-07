@@ -1688,7 +1688,7 @@
             $intConsecutivo = $_SESSION['info']['id_rol'];
             $idUsuario = $_SESSION['id'];
             $con = new Mysql();
-            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
+            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
             $arrModulos = $con->select_all($sql);
             $arrSesionOpciones = [];
             $arrOpcionesPermisos = [];
@@ -1713,7 +1713,7 @@
                     $modulo["d"] = boolval($request["d"]);
                 }
                 
-                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND estado = 1 ORDER BY orden";
+                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
                 $arrNiveles = $con->select_all($sql);
 
                 foreach ($arrNiveles as &$nivel) {
@@ -1741,6 +1741,7 @@
                     $sql = "SELECT id_opcion as id, nom_opcion as nombre 
                     FROM opciones 
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
+                    
                     $arrSecciones = $con->select_all($sql);
 
                     foreach ($arrSecciones as &$seccion) {
@@ -1801,14 +1802,14 @@
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
                     }
-
+                    
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                     FROM opciones 
                     WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
                     AND orden_sub_menu = 0 AND tipo = 1 
                     ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
-
+                    //if($modulo['id'] == 7){dep($sql);exit;}
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = $con->select($sql);
@@ -1836,6 +1837,7 @@
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);
                     }
+                    
                     unset($opcion);
 
                     
@@ -1879,6 +1881,8 @@
                 $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
                 $arrUrlPermisos[$modulo['url_temp']] = $modulo;
+
+                
             }
 
             $_SESSION['navegacion'] = $arrModulos;
