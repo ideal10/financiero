@@ -464,6 +464,9 @@ table.table.table-base{
 .img-cover{
     object-fit: cover;
 }
+.object-center{
+    object-position: center;
+}
 .img-contain{
     object-fit: contain;
 }
@@ -525,6 +528,7 @@ table.table.table-base{
 }
 .card img{
     height: 200px;
+    width: 100%;
 }
 .card-description{
     position: absolute;
@@ -602,6 +606,24 @@ table.table.table-base{
 }
 .border-bottom-blue{
     border-bottom: 1px solid var(--color-blue) !important;
+}
+.border-0{
+    border-width: calc(0 * var(--spacer)) !important;
+}
+.border-1{
+    border-width: calc(0.25 * var(--spacer)) !important;
+}
+.border-2{
+    border-width: calc(0.5 * var(--spacer)) !important;
+}
+.border-3{
+    border-width: var(--spacer) !important;
+}
+.border-4{
+    border-width: calc(1.5 * var(--spacer)) !important;
+}
+.border-5{
+    border-width: calc(3 * var(--spacer)) !important;
 }
 /***********************LOGIN**********************/
 .login-body *{

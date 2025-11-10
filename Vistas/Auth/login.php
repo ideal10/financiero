@@ -1,7 +1,7 @@
 <?php  headerAdmin($data); ?>
 
-<div class="login-body d-flex">
-    <div class="d-flex align-items-center p-5 vh-100 w-100">
+<div class="login-body d-flex flex-wrap">
+    <div class="d-flex align-items-center p-5 vh-100 w-50">
         <form class="login-form p-5 w-100">
             <h2 class="text-center fs-3">BIENVENIDO A <?=$data['razon_social']?>!</h2>
             <p class="mb-0 mt-2 text-center" >Inicia sesión para acceder a nuestros módulos.</p>
@@ -31,14 +31,16 @@
             <p class="text-center" style="font-size:12px">Este Software es propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
         </form>
     </div>
-    <div class="bg-primary vh-100 w-100 position-relative overflow-hidden">
+    <div class="bg-primary vh-100 w-50 position-relative overflow-hidden">
         <img class="img-cover h-100 w-100" src="<?=media()."/img/login.jpg"?>" alt="">
-        <div class="d-flex gap-4 flex-column justify-center align-items-center position-absolute top-0 start-0 h-100 w-100 p-5">
-            <div class="login-img d-flex justify-center mb-3">
-                <img class="border-rounded" src="<?=media()?>/img/logo_ideal.jpeg" alt="" height="50px">
+        <div class="d-flex justify-center align-items-center position-absolute top-0 start-0 h-100 w-100 p-5">
+            <div class="w-75 d-flex flex-column align-items-center justify-center">
+                <div class="d-flex justify-center mb-4 border border-primary border-rounded border-1 bg-white p-4 overflow-hidden" style="height:200px;width:200px;">
+                    <img class="img-cover w-100" src="<?=media()?>/img/logo_ideal.jpeg" alt="">
+                </div>
+                <h1 class="text-center fw-bold flex-wrap text-white mb-3">Informacion Digital Estrategica Administrativa en Linea.</h1>
+                <p class="text-white fs-3 text-center">Centraliza, controla y administra cada módulo desde un solo lugar</p>
             </div>
-            <h1 class="text-center fw-bold flex-wrap text-white mb-4">Tu gestión más fácil que nunca.</h1>
-            <p class="text-white">Accede a herramientas diseñadas para optimizar la administración de la entidad</p>
         </div>
     </div>
 </div>
