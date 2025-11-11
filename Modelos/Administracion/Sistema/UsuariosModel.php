@@ -227,9 +227,6 @@
             $this->intPerfil = $intPerfil;
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY orden";
             $arrModulos = $this->select_all($sql);
-            $arrSesionOpciones = [];
-            $arrOpcionesPermisos = [];
-            $arrUrlPermisos=[];
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = '$this->intPerfil' AND usuario_id = '$this->intConsecutivo'";

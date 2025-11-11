@@ -978,7 +978,7 @@ function showDropdown(element){
         const contentListChildren = Array.from(contentList.children)
         const listLength = contentListChildren.length;
 
-        if(listLength>maxOptionsDropdown){
+        if(listLength>maxOptionsDropdown && !contentList.classList.contains("no-column")){
             let columns = Math.ceil(listLength/maxOptionsDropdown);
             contentList.style.columnCount = columns;
         }
@@ -997,7 +997,7 @@ function showDropdown(element){
         contentListChildren.forEach(e => {
             if( e.children[0].children.length > 0 ){
                 const currentSpan = e.children[0].children[0];
-				if(e.children[0].nodeName != "BUTTON"){
+				if(e.children[0].nodeName != "BUTTON" && !e.children[0].classList.contains("exclude")){
 					const span = currentSpan.innerHTML;
 					currentSpan.remove();
 					const link = e.innerHTML;

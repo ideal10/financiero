@@ -424,6 +424,7 @@ table.table.table-base{
 }
 
 .dropdown-content ul li{
+
 }
 .dropdown-item{
     border: 1px solid var(--color-white);
@@ -443,6 +444,22 @@ table.table.table-base{
     color: var(--color-white);
     fill:var(--color-white);
 }
+.dropdown-content.no-hover ul li:hover,
+.dropdown-content.no-hover ul li:hover a,
+.dropdown-content.no-hover ul li:hover svg{
+    background: var(--color-white);
+    color: var(--color-black);
+    fill:var(--color-black);
+}
+
+.dropdown-content-submenu.no-hover ul li:hover,
+.dropdown-content-submenu.no-hover ul li:hover a,
+.dropdown-content-submenu.no-hover ul li:hover svg{
+    background: var(--color-white);
+    color: var(--color-black);
+    fill:var(--color-black);
+}
+
 .dropdown-content svg{
     height: 1.4rem;
     width: 1.2rem;

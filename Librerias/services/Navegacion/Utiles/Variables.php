@@ -169,7 +169,19 @@
         "estado"=>1,
         "menu"=>[
             [
+                "nombre"=>"Recursos",
+                "estado"=>0,
+            ],
+            [
                 "nombre"=>"Proceso gasto",
+                "estado"=>0,
+            ],
+            [
+                "nombre"=>"Proceso Gastos",
+                "estado"=>0,
+            ],
+            [
+                "nombre"=>"Proceso Ingresos",
                 "estado"=>0,
             ],
             [
