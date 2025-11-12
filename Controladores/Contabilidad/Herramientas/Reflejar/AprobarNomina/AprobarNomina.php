@@ -119,7 +119,7 @@
             }
             return $arrResponse;
         }
-        public function getBuscar(){
+        public function getBuscar(){ 
             if(!empty($_SESSION)){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);

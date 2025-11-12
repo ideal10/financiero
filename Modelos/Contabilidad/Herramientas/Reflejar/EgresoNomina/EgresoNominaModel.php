@@ -144,8 +144,9 @@
 
                         $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$data['cuentap']}' AND estado = 'S'";
                         $arrCont = $this->select($sqlCont);
-                        $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$data['centro_costo'],"","",false,"credito");
+                        $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$data['centro_costo'],"","",false,"debito");
                         $arrConceptos[0]['debito'] = "S";
+                        $arrConceptos[0]['cuenta'] = $arrConceptos[0]['asociado_a'];
                         $arrConceptos[0]['credito'] = "N";
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $this->select("SELECT nombre FROM ccpethumvariables WHERE codigo = '$data[tipo]'")['nombre'];

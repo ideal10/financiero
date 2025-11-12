@@ -408,7 +408,11 @@
                             $arrPtto = $det['presupuesto'];
                             $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
                                 return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
-                            }))[0];
+                            }));
+                            
+                            if(count($arrPtto) == 1){
+                                $arrPtto = $arrPtto[0];
+                            }
                             $totalNeto += $arr['valor_neto'];
                             $totalValor+=$arr['total'];
                             $arr['selected'] = 1;
@@ -425,7 +429,7 @@
                                 $det['ptto_para'] = "IN";
                                 $det['cod_pago'] = $det['inversion'];
                             }else if($det['ptto_para'] == "G"){
-                                $det['ptto_para'] = "GP";
+                                $det['ptto_para'] = "CP";
                                 $det['cod_pago'] = $det['comercial'];
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
@@ -433,7 +437,7 @@
                             //Salud empleado
                             if($det['valor_salud_empleado'] > 0){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['comercial']);
                                 $arr['nombre_entidad'] = $arr['nombre_eps'];
                                 $arr['documento_entidad'] = $arr['tercero_eps'];
                                 $arr['nombre_tipo'] = "SALUD EMPLEADO";
@@ -447,7 +451,7 @@
                             //Salud empresa
                             if($det['valor_salud_empresa']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['comercial']);
                                 $arr['nombre_entidad'] = $arr['nombre_eps'];
                                 $arr['documento_entidad'] = $arr['tercero_eps'];
                                 $arr['nombre_tipo'] = "SALUD EMPRESA";
@@ -457,7 +461,12 @@
                                 $arrPtto = $det['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "S".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
@@ -465,7 +474,7 @@
                             //Pension empleado
                             if($det['valor_pension_empleado'] > 0){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['comercial']);
                                 $arr['nombre_entidad'] = $arr['nombre_afp'];
                                 $arr['documento_entidad'] = $arr['tercero_afp'];
                                 $arr['nombre_tipo'] = "PENSION EMPLEADO";
@@ -480,7 +489,7 @@
                             //Pension empresa
                             if($det['valor_pension_empresa']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['comercial']);
                                 $arr['nombre_entidad'] = $arr['nombre_afp'];
                                 $arr['documento_entidad'] = $arr['tercero_afp'];
                                 $arr['nombre_tipo'] = "PENSION EMPRESA";
@@ -491,14 +500,19 @@
                                 $arrPtto = $det['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "P".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+                                
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+                                
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
                             //FONDO
                             if($det['valor_fondo']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : ($arr['ptto_para'] =="F" ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['comercial']);
                                 $arr['nombre_entidad'] = $arr['nombre_fondo'];
                                 $arr['documento_entidad'] = $arr['tercero_fondo'];
                                 $arr['nombre_tipo'] = "FONDO DE SOLIDARIDAD";
@@ -512,7 +526,7 @@
                             //ARL
                             if($det['valor_arl']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrArl['inversion'] : ($arr['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrArl['inversion'] : ($arr['ptto_para'] =="F" ? $arrArl['funcionamiento'] : $arrArl['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['arl_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['arl_doc'];
                                 $arr['nombre_tipo'] = "ARL";
@@ -522,7 +536,12 @@
                                 $arrPtto = $det['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
@@ -530,7 +549,7 @@
                             //SENA
                             if($det['valor_aporte_sena']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSena['inversion'] : ($arr['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrSena['inversion'] : ($arr['ptto_para'] =="F" ? $arrSena['funcionamiento'] : $arrSena['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['sena_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['sena_doc'];
                                 $arr['nombre_tipo'] = "SENA";
@@ -540,14 +559,18 @@
                                 $arrPtto = $arr['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
                             //CCF
                             if($det['valor_aporte_ccf']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrCcf['inversion'] : ($arr['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrCcf['inversion'] : ($arr['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['cajac_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['cajac_doc'];
                                 $arr['nombre_tipo'] = "CAJA DE COMPENSACIÓN FAMILIAR";
@@ -557,14 +580,19 @@
                                 $arrPtto = $arr['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
                             //ICBF
                             if($det['valor_aporte_icbf']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrIcbf['inversion'] : ($arr['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrIcbf['inversion'] : ($arr['ptto_para'] =="F" ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['icbf_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['icbf_doc'];
                                 $arr['nombre_tipo'] = "ICBF";
@@ -574,14 +602,19 @@
                                 $arrPtto = $arr['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
                             //INSTITUTOS
                             if($det['valor_aporte_inst']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrInst['inversion'] : ($arr['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrInst['inversion'] : ($arr['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['istec_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['istec_doc'];
                                 $arr['nombre_tipo'] = "INSTITUOS TÉCNICOS";
@@ -591,14 +624,19 @@
                                 $arrPtto = $arr['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }
                             //ESAP
                             if($det['valor_aporte_esap']){
                                 $arr = $det;
-                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrEsap['inversion'] : ($arr['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc']);
+                                $arr['cod_para'] = $arr['ptto_para'] =="IN" ? $arrEsap['inversion'] : ($arr['ptto_para'] =="F" ? $arrEsap['funcionamiento'] : $arrEsap['comercial']);
                                 $arr['nombre_entidad'] = $arrConfig['esap_nombre'];
                                 $arr['documento_entidad'] = $arrConfig['esap_cod'];
                                 $arr['nombre_tipo'] = "ESAP";
@@ -608,7 +646,12 @@
                                 $arrPtto = $arr['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$pttoPara){
                                     return $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago'];
-                                }))[0];
+                                }));
+
+                                if(count($arrPtto) == 1){
+                                    $arrPtto = $arrPtto[0];
+                                }
+                                
                                 $arr['presupuesto'] = $arrPtto;
                                 array_push($arrTemp,$arr);
                             }

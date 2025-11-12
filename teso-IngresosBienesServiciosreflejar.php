@@ -607,7 +607,12 @@
 							//$verificareten = $rowrt [0];
 							$verificareten = '';
 							if($verificareten == ''){
-								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '".$_POST['ddescuentos'][$x]."' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
+
+								$sql_codR ="SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '".$_POST['ddescuentos'][$x]."' AND tipoconce = 'RE-RI'";
+								$res_codR = mysqli_query($linkbd,$sql_codR);
+								$row_codR = mysqli_fetch_row($res_codR);
+
+								$sql1 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][0]."' AND codigo = '$row_codR[0]' AND cuenta != '' AND debito = 'S' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
 								$row1 = mysqli_fetch_row($res1);
 								$cuentaretencion = $row1[0];

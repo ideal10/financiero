@@ -160,7 +160,7 @@ function selectAllBarrios() {
  * - `id`: Identificador de la ruta (`id_ruta`).
  * - `nombre`: Nombre de la ruta (`nombre_ruta`).
  *
- * @return array Retorna un arreglo de barrios activos con sus respectivos id y nombre.
+ * @return array Retorna un arreglo de rutas activos con sus respectivos id y nombre.
 */
 function selectAllRutas() {
     $con = new Mysql();
@@ -221,6 +221,10 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     return array("data"=>$row,"total"=>$totalPages);
 }
 
+/**
+ * Obtiene todas las cuentas bancarias activas desde la base de datos.
+ * @return array Retorna un arreglo de cuentas activass con sus respectivos la cuenta contable, documento de banco, cuenta bancaria, tipo cuenta y nombre del banco
+*/
 function getCuentasBanco() {
     $con = new Mysql();
     $sqlBancos = "
@@ -240,4 +244,67 @@ function getCuentasBanco() {
     ";
     $row = $con->select_all($sqlBancos);
     return $row;
+}
+
+/**
+ * Obtiene los periodos de corte liquidados desde la base de datos.
+ *
+ * Esta función establece el idioma de los nombres de los meses en español
+ * y consulta la tabla `srvcortes` para obtener la información de los cortes
+ * registrados. 
+ *
+ * Los resultados son devueltos en orden descendente por número de corte.
+ */
+function getPeriodosLiquidados() {
+    $con = new Mysql();
+    $sql = "SET lc_time_names = 'es_ES'";
+    $con->select($sql);
+
+    $sqlCortes = "
+        SELECT
+            numero_corte, 
+            UPPER(MONTHNAME(fecha_inicial)) AS mes_inicial, 
+            UPPER(MONTHNAME(fecha_final)) AS mes_final, 
+            YEAR(fecha_inicial) AS vigencia_inicial, 
+            YEAR(fecha_final) AS vigencia_final
+        FROM
+            srvcortes
+        ORDER BY
+            numero_corte DESC
+    ";
+    $rowCortes = $con->select_all($sqlCortes);
+    return $rowCortes;
+}
+
+/**
+ * Calcula el promedio de consumo de los últimos 7 periodos de lectura por cliente.
+ *
+ * Esta función recibe el identificador de un periodo actual y calcula el promedio
+ * de consumo para cada cliente tomando en cuenta las últimas siete lecturas
+ * (el periodo actual y los seis anteriores). 
+ *
+ * La información se obtiene de la tabla `srvlectura`, filtrando únicamente
+ * los registros correspondientes al servicio con `id_servicio = 1`.
+ *
+ * @param int $periodoId Identificador del periodo actual a partir del cual se calcularán las últimas siete lecturas.
+ * @return array Retorna un arreglo asociativo con el promedio de consumo por cliente.  
+ */
+function getCalculaPromedioUltimas7Lecturas(int $periodoId) {
+    $con = new Mysql();
+    $periodoInicial = $periodoId - 6;
+    $periodoFinal = $periodoId;
+    $sqlLectura = "
+        SELECT
+            id_cliente,
+            ROUND(AVG(consumo)) AS promedio_consumo
+        FROM
+            srvlectura
+        WHERE
+            id_servicio = 1
+            AND corte BETWEEN $periodoInicial AND $periodoFinal
+        GROUP BY
+            id_cliente
+    ";
+    $rowPromedios = $con->select_all($sqlLectura);
+    return $rowPromedios;
 }

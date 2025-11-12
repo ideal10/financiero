@@ -31,7 +31,7 @@
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo);
     $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A3', 'Id')
+        ->setCellValue('A3', 'Fecha creacion')
         ->setCellValue('B3', 'Código de usuario')
         ->setCellValue('C3', 'Código catastral')
         ->setCellValue('D3', 'Documento tercero')
@@ -83,7 +83,7 @@
     $row = 4;
     foreach ($dataUsuarios as $item) {
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue ("A$row", $item['id'])
+        ->setCellValue ("A$row", $item['fecha_creacion'])
         ->setCellValue ("B$row", $item['cod_usuario'])
         ->setCellValue ("C$row", $item['cod_catastral'])
         ->setCellValue ("D$row", $item['documento_tercero'])

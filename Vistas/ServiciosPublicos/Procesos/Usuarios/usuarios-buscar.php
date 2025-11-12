@@ -58,6 +58,7 @@
             <thead>
                 <tr class="text-center">
                     <th>Id</th>
+                    <th>Fecha creación</th>
                     <th>Código usuario</th>
                     <th>Código catastral</th>
                     <th>Documento tercero</th>
@@ -73,6 +74,7 @@
             <tbody>
                 <tr class="text-center" v-for="(item,index) in arrDataSearch" :key="index" @dblclick="redireccionVer(item.id)">
                     <td>{{ item.id }}</td>
+                    <td>{{ item.fecha_creacion }}</td>
                     <td>{{ item.cod_usuario }}</td>
                     <td class="text-left">{{ item.cod_catastral }}</td>
                     <td>{{ item.documento_tercero }}</td>

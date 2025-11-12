@@ -567,6 +567,7 @@
         ORDER BY fechainicial DESC
         LIMIT 1)
         ";
+
         $request = $con->select_all($sql);
         if($volcar){
             $total = count($request);

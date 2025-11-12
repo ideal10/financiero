@@ -132,7 +132,7 @@
 				{
 					$nomter=buscatercero($row[6]);
 					$con2=$con+ $_POST['numpos'];
-					echo"<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo"<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]')\">
 					<td>$con2</td>
 					<td>$row[0]</td>
 					<td>$row[3]</td>

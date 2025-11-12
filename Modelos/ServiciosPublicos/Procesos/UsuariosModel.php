@@ -457,6 +457,7 @@ class UsuariosModel extends Mysql {
         $sqlUsuarios = "
             SELECT
                 cliente.id,
+                DATE_FORMAT(cliente.fecha_creacion, '%d/%m/%Y') AS fecha_creacion,
                 cliente.cod_usuario,
                 cliente.cod_catastral,
                 tercero.cedulanit AS documento_tercero,
