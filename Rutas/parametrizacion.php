@@ -69,4 +69,11 @@
 
     /* ACTIVOS FIJOS */
 
+    /* PRESUPUESTO */
+
+    //Dependencias
+    $router->setRoute("parametrizacion/presupuesto/dependencias/buscar/", "Parametrizacion/Presupuesto/Dependencias/buscar");
+    $router->setRoute("parametrizacion/presupuesto/dependencias/ver/", "Parametrizacion/Presupuesto/Dependencias/ver");
+    $router->setRoute("parametrizacion/presupuesto/dependencias/crear/", "Parametrizacion/Presupuesto/Dependencias/crear");
+
 ?>

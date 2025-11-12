@@ -33,6 +33,7 @@
                         $ruleName = $ruleSet;
                     }
                     $method = "validate".ucFirst(strtolower($ruleName));
+                    $method = explode(";",$method)[0];
                     if(method_exists($this,$method)){
                         $result = $this->$method($content,$params);
                         if(!$result){
@@ -111,6 +112,7 @@
             }
         }
         private function getMessage($field,$rule,$params,$content){
+            $rule = explode(";",$rule)[0];
             $messages = [
                 "required" => "El campo $field es obligatorio",
                 "string"=>"El campo $field debe ser texto",
