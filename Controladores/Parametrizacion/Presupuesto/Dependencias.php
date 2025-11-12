@@ -3,16 +3,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
         
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
@@ -32,10 +32,10 @@
         }
 
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/ver/$params"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
@@ -57,9 +57,9 @@
         }
 
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/dependencias/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/dependencias/buscar"],
                     "excel" => ["mostrar"=>false,"funcion"=>"exportData('excel')"],
@@ -79,7 +79,7 @@
         }
 
         public function guardar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 if($_POST){
                     $errores = validator()->validate([
                         "vigencia"=>"required|numeric|min:4|max:4;Vigencia",
@@ -87,7 +87,7 @@
                         "estado"=>"required;Estado",
                         "seccion"=>"required;Sección",
                         "codigo"=>"required|min:1|max:2;Código",
-                    ],$data)->getErrors();
+                    ])->getErrors();
 
                     if(empty($errores)){
                         $strNombre = strtoupper(strClean($_POST['nombre']));
@@ -99,18 +99,22 @@
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $opcion="";
                         if($intConsecutivo == 0){
-                            $opcion = 1;
-                            $request = $this->model->insertData($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                            if(checkPermiso("w")){
+                                $opcion = 1;
+                                $request = $this->model->insertDatos($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                            }
                         }else{
-                            $opcion = 2;
-                            $request = $this->model->updateData($intConsecutivo,$strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                            if(checkPermiso("u")){
+                                $opcion = 2;
+                                $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                            }
                         }
                         if($request > 0){
                             if($opcion == 1){
-                                //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Dependencias","hum_funciones");
+                                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
-                                //insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","hum_funciones");
+                                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
@@ -127,15 +131,21 @@
             die();
         }
 
-        public function getEdit(){
-            if(!empty($_SESSION)){
+        public function getDatos(){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectEdit($intId);
+                    $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_horas_mesuales","id"));
+                        $arrResponse = array(
+                            "status"=>true,
+                            "data"=>$request,
+                            "consecutivos"=>getConsecutivos("pptoseccion_presupuestal","id"),
+                            "secciones"=>$this->model->selectSecciones(),
+                            "entidades"=>$this->model->selectAesgpriet()
+                        );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_horas_mesuales ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("pptoseccion_presupuestal ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -144,7 +154,7 @@
         }
 
         public function getDatosIniciales(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $arrResponse = array(
                     "secciones"=>$this->model->selectSecciones(),
                     "entidades"=>$this->model->selectAesgpriet()
@@ -156,7 +166,7 @@
         }
 
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -166,24 +176,6 @@
                 $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSeccion,$intVigencia,$strNombre);
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function changeData(){
-            if(!empty($_SESSION)){
-                if($_POST){
-                    $id = intval($_POST['id']);
-                    $estado = $_POST['estado'];
-                    $request = $this->model->updateStatus($id,$estado);
-                    if($request == 1){
-                        insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Dependencias","hum_funciones");
-                        $arrResponse = array("status"=>true);
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
-                    }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                }
             }
             die();
         }

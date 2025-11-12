@@ -137,18 +137,21 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            const response = await fetch(base_url+"/Administracion/Sistema/Menu/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/Dependencias/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
-                this.arrModulos = objData.modulos;
-                this.intConsecutivo = objData.data.id_nivel;
+                this.arrSecciones = objData.secciones;
+                this.arrEntidades = objData.entidades;
+                this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
-                this.intModulo = objData.data.id_modulo;
+                this.strCodigo = objData.data.id_seccion_presupuestal;
+                this.strEntidad = objData.data.aesgpriet;
+                this.intSeccion = objData.data.id_unidad_ejecutora;
+                this.intVigencia = objData.data.vigencia;
                 this.intEstado = objData.data.estado;
-                this.intOrden = objData.data.orden;
             }else{
-                window.location.href=base_url+'/administracion/sistema/menu/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+objData.consecutivo;
             }
         },
 

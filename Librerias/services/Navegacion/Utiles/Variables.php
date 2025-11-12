@@ -710,7 +710,21 @@
         "nombre"=>"Parametrización",
         "img" => "modulo_parametrizacion.png",
         "descripcion" => "Configure el sistema según las necesidades de la entidad, asegurando un inicio ágil y adaptado a cada proceso institucional.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Presupuesto",
+                "opciones"=>[
+                    [
+                        "nombre"=>"Dependencia",
+                        "comando"=>"PAD",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/presupuesto/dependencias/buscar",
+                    ],
+                ]
+            ],
+        ]
     ];
 
     const MODULO_TRANSPORTE = [

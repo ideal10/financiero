@@ -12,7 +12,7 @@
             parent::__construct();
         }
 
-        public function insertData($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado){
+        public function insertDatos($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado){
             $this->strCodigo = $strCodigo;
             $this->strNombre = $strNombre;
             $this->intSeccion = $intSeccion;
@@ -24,6 +24,7 @@
             WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia'";
             $request = $this->select_all($sql);
             $return = "";
+
             if(empty($request)){
                 $sql="INSERT INTO pptoseccion_presupuestal(id_seccion_presupuestal,nombre,id_unidad_ejecutora,vigencia,aesgpriet,estado) 
                 VALUES(?,?,?,?,?,?)";
@@ -42,24 +43,38 @@
             return $return;
         }
 
-        public function updateData(int $intConsecutivo,int $intValor){
-            $this->intValor = $intValor;
+        public function updateDatos($intConsecutivo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado){
+            $this->strNombre = $strNombre;
+            $this->intSeccion = $intSeccion;
+            $this->intVigencia = $intVigencia;
+            $this->strEntidad = $strEntidad;
+            $this->strEstado = $strEstado;
+
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM hum_horas_mesuales WHERE valor = '$this->intValor' AND id != $this->intConsecutivo";
+            $sql = "SELECT * FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$this->strCodigo' 
+            AND vigencia = '$this->intVigencia' AND id != $this->intConsecutivo";
             $request = $this->select_all($sql);
             $return = "";
+
             if(empty($request)){
-                $sql="UPDATE hum_horas_mesuales SET valor=? WHERE id = $this->intConsecutivo";
-                $return = $this->update($sql,[$this->intValor]);
+                $sql="UPDATE pptoseccion_presupuestal SET nombre=?,id_unidad_ejecutora=?,vigencia=?,aesgpriet=?,estado=?
+                WHERE id = $this->intConsecutivo";
+                $return = $this->update($sql,[
+                    $this->strNombre,
+                    $this->intSeccion,
+                    $this->intVigencia,
+                    $this->strEntidad,
+                    $this->strEstado,
+                ]);
             }else{
                 $return = "existe";
             }
             return $return;
         }
 
-        public function selectEdit($intConsecutivo){
+        public function selectDatos($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM hum_horas_mesuales WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM pptoseccion_presupuestal WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             return $request;
         }
@@ -82,14 +97,14 @@
             de.estado
             FROM pptoseccion_presupuestal de
             INNER JOIN pptouniejecu sec ON sec.id_cc = de.id_unidad_ejecutora
-            WHERE sec.nombre LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
+            WHERE de.id_unidad_ejecutora LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
             AND de.id_seccion_presupuestal LIKE '$intCodigo%' AND de.vigencia LIKE '$intVigencia%'
             ORDER BY de.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
             FROM pptoseccion_presupuestal de
             INNER JOIN pptouniejecu sec ON sec.id_cc = de.id_unidad_ejecutora
-            WHERE sec.nombre LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
+            WHERE de.id_unidad_ejecutora LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
             AND de.id_seccion_presupuestal LIKE '$intCodigo%' AND de.vigencia LIKE '$intVigencia%'";
 
             $request = $this->select_all($sql);
