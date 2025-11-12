@@ -52,7 +52,7 @@
             die();
         }
 
-        public function updateInfo(){
+        private function updateInfo(){
             require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
             updateExcel();
             insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
