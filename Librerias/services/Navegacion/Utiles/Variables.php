@@ -716,11 +716,25 @@
                 "nombre"=>"Presupuesto",
                 "opciones"=>[
                     [
-                        "nombre"=>"Dependencia",
-                        "comando"=>"PAD",
+                        "nombre"=>"Sección Presupuestal",
+                        "comando"=>"PAC",
                         "orden"=>1,
                         "estado"=>1,
+                        "ruta"=>"ccp-buscauniejecutora",
+                    ],
+                    [
+                        "nombre"=>"Dependencia",
+                        "comando"=>"PAD",
+                        "orden"=>2,
+                        "estado"=>1,
                         "ruta"=>"parametrizacion/presupuesto/dependencias/buscar",
+                    ],
+                    [
+                        "nombre"=>"Orden presupuestal",
+                        "comando"=>"PAG",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"ccp-ordenpresupuestal",
                     ],
                 ]
             ],
