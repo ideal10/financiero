@@ -60,7 +60,7 @@
             die();
         }
         public function orderData($data,$nivel){
-            $arrComp = array_column($data,"comprobante");
+            $arrComp = array_column($data,"reciprocaConcat");
             $arrChip = [2,3,4,9];
             $arrNoCorriente = [3,4,5,6,7,8,9];
             $arrNoCorriente2 = [16,17,18,27];
@@ -73,7 +73,7 @@
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['comprobante']){
+                    if($arrComp[$i] == $data[$j]['reciprocaConcat']){
                         $comprobante = $arrComp[$i];
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
@@ -258,7 +258,7 @@
             return $request;
         }
         public function selectReciprocas(){
-            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
+            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor, CONCAT(cuenta,tercero) as reciprocaConcat FROM cuentasreciprocas
             WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
