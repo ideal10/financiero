@@ -47,7 +47,6 @@
                 foreach ($arrReciprocas['con_valor'] as $data) {
                     $data['comprobante'] = $data['cuenta'];
                     $data['saldo'] = $data['valor'];
-                    $data['reciprocaConcat'] = $data['reciprocaConcat'];
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
@@ -61,7 +60,7 @@
             die();
         }
         public function orderData($data,$nivel){
-            $arrComp = array_column($data,"reciprocaConcat");
+            $arrComp = array_column($data,"comprobante");
             $arrChip = [2,3,4,9];
             $arrNoCorriente = [3,4,5,6,7,8,9];
             $arrNoCorriente2 = [16,17,18,27];
@@ -74,8 +73,8 @@
             for ($i=0; $i < $totalComp ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['reciprocaConcat']){
-                        $comprobante = $data[$j]['comprobante'];
+                    if($arrComp[$i] == $data[$j]['comprobante']){
+                        $comprobante = $arrComp[$i];
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
                         $arrInfo['saldo_chip'] = $saldo;
@@ -204,21 +203,18 @@
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
                     if(!empty($movimiento)){
                         $movimiento['tercero'] = $reciproca['tercero'];
-                        $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                         array_push($arrTempData,$movimiento);
                     }
                     if($strFechaFinal>='2018-01-01'){
                         $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
-                            $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                             array_push($arrTempData,$movimiento);
                         }
                     }else{
                         $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
-                            $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                             array_push($arrTempData,$movimiento);
                         }
                     }
@@ -229,7 +225,7 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {
-                        if($data['reciprocaConcat'] == $arrData[$i]['reciprocaConcat']){
+                        if($data['comprobante'] == $arrData[$i]['comprobante']){
                             $arrData[$i]['saldo']+=$data['saldo'];
                             $arrData[$i]['debito']+=$data['debito'];
                             $arrData[$i]['credito']+=$data['credito'];
@@ -262,8 +258,8 @@
             return $request;
         }
         public function selectReciprocas(){
-            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor, CONCAT(cuenta,tercero) as reciprocaConcat FROM cuentasreciprocas
-            WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
+            $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
+            WHERE estado ='S' GROUP BY cuenta ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
