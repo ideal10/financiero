@@ -47,6 +47,7 @@
                 foreach ($arrReciprocas['con_valor'] as $data) {
                     $data['comprobante'] = $data['cuenta'];
                     $data['saldo'] = $data['valor'];
+                    $data['reciprocaConcat'] = $data['reciprocaConcat'];
                     array_push($arrData,$data);
                 }
                 $arrData = $this->setNiveles($arrData,$arrNiveles,$intNivel);
@@ -203,18 +204,21 @@
                     $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
                     if(!empty($movimiento)){
                         $movimiento['tercero'] = $reciproca['tercero'];
+                        $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                         array_push($arrTempData,$movimiento);
                     }
                     if($strFechaFinal>='2018-01-01'){
                         $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
+                            $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                             array_push($arrTempData,$movimiento);
                         }
                     }else{
                         $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
+                            $movimiento['reciprocaConcat'] = $reciproca['reciprocaConcat'];
                             array_push($arrTempData,$movimiento);
                         }
                     }
@@ -225,7 +229,7 @@
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {
-                        if($data['comprobante'] == $arrData[$i]['comprobante']){
+                        if($data['reciprocaConcat'] == $arrData[$i]['reciprocaConcat']){
                             $arrData[$i]['saldo']+=$data['saldo'];
                             $arrData[$i]['debito']+=$data['debito'];
                             $arrData[$i]['credito']+=$data['credito'];
