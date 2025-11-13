@@ -115,7 +115,7 @@
                                         <th>Clase de uso</th>
                                         <th>Valor</th>
                                         <th>Subsidio</th>
-                                        <th>Contribuccion</th>
+                                        <th>Contribución</th>
                                     </tr>
                                 </thead>
                                 <tbody>
