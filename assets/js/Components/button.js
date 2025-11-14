@@ -36,7 +36,7 @@ export default {
         },
         size:{ // Cambia el tamaño del botón
             type:String,
-            default:"sm"
+            default:""
         },
         icon:{ // Cambia el icono
             type:String,

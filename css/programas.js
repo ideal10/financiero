@@ -986,11 +986,11 @@ function showDropdown(element){
         const windowWidth = window.innerWidth;
         const dropContentBounding = nextElement.getBoundingClientRect();
 
-        if(dropContentBounding.right > windowWidth){
+        if(dropContentBounding.right > windowWidth && !contentList.classList.contains("no-column")){
             nextElement.style.right = '25%';
         }
 
-        if(dropContentBounding.left > windowWidth){
+        if(dropContentBounding.left > windowWidth && !contentList.classList.contains("no-column")){
             nextElement.style.left = '25%';
         }
 

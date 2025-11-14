@@ -1,0 +1,141 @@
+<?php headerAdmin($data); ?>
+<p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label" for="labelSelectName2">Plan de desarrollo territorial <span class="text-danger fw-bolder">*</span>:</label>
+        <select id="labelSelectName2" v-model="intSeccion">
+            <option value="" selected>Seleccione</option>
+            <option v-for="(data,index) in arrPlanes" :key="index" :value="data.id">{{data.nombre + " - "+data.periodo}}</option>
+        </select>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
+    </div>
+    <multiselect tag="lineas"  title="Lineas estratégicas"  format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
+        :options="arrLineas"  v-model="selectLineas">
+        <template v-slot="{options}">
+            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'lineas'+index" :data="data">
+                {{data.codigo+'-'+data.nombre}}
+            </multiselect-option>
+        </template>
+    </multiselect>
+</div>
+<div class="d-flex">
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="input" class="bg-warning cursor-pointer">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="input" class="bg-warning cursor-pointer">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Subprograma <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="input" class="bg-warning cursor-pointer">
+        </div>
+    </div>
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Producto <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="input" class="bg-warning cursor-pointer">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Indicador producto:</label>
+            <div class="d-flex">
+                <input type="input" class="bg-warning cursor-pointer">
+                <app-button color="primary">Agregar</app-button>
+            </div>
+        </div>
+    </div>
+</div>
+<h2 class="titulos mt-2 mb-2">Indicadores y metas</h2>
+<div class="table-responsive overflow-auto" style="height:45vh">
+    <div class="dropdown-container">
+        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+            <span>Indicador 1</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                <path d="M480-360 280-560h400L480-360Z"/>
+            </svg>
+        </button>
+        <div class="dropdown-content-submenu d-none w-100">
+            <ul class="border-none p-0 no-column">
+                <li class="dropdown-item exclude">
+                    <div class="exclude d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Código de la meta:</label>
+                            <input type="text">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Descripción:</label>
+                            <input type="text">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Valor programado:</label>
+                            <div class="d-flex">
+                                <input type="text">
+                                <app-button color="primary">Agregar</app-button>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Meta</th>
+                                <th>Opciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                        </tbody>
+                    </table>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="dropdown-container">
+        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+            <span>Indicador 2</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                <path d="M480-360 280-560h400L480-360Z"/>
+            </svg>
+        </button>
+        <div class="dropdown-content-submenu d-none w-100">
+            <ul class="border-none p-0 no-column">
+                <li class="dropdown-item exclude">
+                    <div class="exclude d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Código de la meta:</label>
+                            <input type="text">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Descripción:</label>
+                            <input type="text">
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Valor programado:</label>
+                            <div class="d-flex">
+                                <input type="text">
+                                <app-button color="primary">Agregar</app-button>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Meta</th>
+                                <th>Opciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                        </tbody>
+                    </table>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+<?php footerAdmin($data); ?>

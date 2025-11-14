@@ -752,7 +752,6 @@ table.table.table-base{
 .select-multiple{
     display: flex;
     align-items: center;
-    height: 1.4rem;
     overflow: hidden;
 }
 .select-multiple-content{
@@ -782,7 +781,7 @@ table.table.table-base{
 }
 
 .form-control input, .form-control select, .form-control .select-multiple{
-    height: 2rem;
+    height: 1.7rem !important;
     font-size: 0.8rem;
     border-radius: 5px;
     padding-left: 1rem;
@@ -1893,14 +1892,8 @@ table.table.table-base{
         margin-bottom: 2px;
         padding: 2.5px;
     }
-    .form-control input, .form-control select{
+    .form-control input, .form-control select,.form-control .select-multiple{
         height: 1.5rem;
-        padding-left: 0.7rem;
-        padding-right: 0.7rem;
-        width: 100%;
-    }
-    .form-control .select-multiple{
-        height: 1.4rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         width: 100%;
@@ -1909,7 +1902,7 @@ table.table.table-base{
         height: 1.4rem;
     }
     .btn {
-        --bs-btn-padding-y: 0.10rem ;
+        --bs-btn-padding-y: 0.07rem ;
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
@@ -1968,14 +1961,8 @@ table.table.table-base{
     .form-number span,.form-icon span{
         height: 1.9rem;
     }
-    .form-control input, .form-control select{
+    .form-control input, .form-control select,.form-control .select-multiple{
         height: 2rem;
-        font-size: 0.8rem;
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-    .form-control .select-multiple{
-        height: 1.85rem;
         font-size: 0.8rem;
         padding-left: 1rem;
         padding-right: 1rem;
