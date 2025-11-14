@@ -210,7 +210,7 @@
                                         <label class="form-label" for="">División de retención <span class="text-danger fw-bolder">*</span>:</label>
                                         <input type="number" v-model="txtCompRetencion" min="0" max="100" >
                                     </div>
-                                    <div class="form-control">
+                                    <div class="form-control" v-show="!checkTerceros">
                                         <label class="form-label" for="">Sección presupuestal</label>
                                         <select v-model="selectSeccion">
                                             <option value="">Seleccione</option>
