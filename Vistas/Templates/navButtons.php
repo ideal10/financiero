@@ -2,7 +2,7 @@
     $nuevoEvento = isset($data['botones']['nuevo']['evento']) ?  $data['botones']['nuevo']['evento'] : "onclick";
     $nuevoFuncion = isset($data['botones']['nuevo']['funcion']) ?  $data['botones']['nuevo']['funcion'] : "window.location.href='".$data['botones']['nuevo']['url']."'";
 ?>
-<div class="bg-white group-btn p-1 border-bottom " id="newNavStyle">
+<div class="bg-white group-btn p-1 gap-1 border-bottom " id="newNavStyle">
     <!-- NUEVO -->
     <?php if($data['botones']['nuevo']['mostrar']) { ?>
     <button type="button" <?="$nuevoEvento= $nuevoFuncion"?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">

@@ -735,7 +735,7 @@ table.table.table-base{
 
 /***********************FORMS**********************/
 .form-label{
-    margin-bottom: 0.5rem;
+    margin-bottom: 0 !important;
 }
 .form-control{
     display: flex;
@@ -953,8 +953,8 @@ table.table.table-base{
 }
 /***********************BUTTONS**********************/
 .btn {
-    --bs-btn-padding-x: 0.75rem;
-    --bs-btn-padding-y: 0.32rem;
+    --bs-btn-padding-x: 0.20rem !important;
+    --bs-btn-padding-y: 0.18rem !important;
     --bs-btn-font-family: ;
     --bs-btn-font-size: 0.815rem;
     --bs-btn-font-weight: 400;
@@ -1881,7 +1881,7 @@ table.table.table-base{
         width: 1.5rem;
     }
     .form-label{
-        margin-bottom: 1px;
+        margin-bottom: 0;
     }
     .titulos{
         font-size: 14px;
@@ -1900,9 +1900,6 @@ table.table.table-base{
     }
     .form-number span,.form-icon span{
         height: 1.4rem;
-    }
-    .btn {
-        --bs-btn-padding-y: 0.07rem ;
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
@@ -1969,9 +1966,6 @@ table.table.table-base{
     }
     .table-responsive{
         height: 23rem;
-    }
-    .btn{
-        --bs-btn-padding-y: 0.32rem;
     }
     .form-label{
         margin-bottom: 0.5rem;
