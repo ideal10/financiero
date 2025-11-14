@@ -12,12 +12,21 @@
         function __construct(){
             parent::__construct();
         }
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar){
-            $limit ="";
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar,$selectModulo, $selectMenu){
+            $limit = $searchModulo = $searchMenu = "";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
+
+            if ($selectModulo != "") {
+                $searchModulo = " AND op.modulo = $selectModulo ";
+            }
+
+            if ($selectMenu != "") {
+                $searchMenu = " AND op.niv_opcion = $selectMenu ";
+            }
+
             $sql = "SELECT
             cab.nombre as modulo,
             menu.nombre as menu,
@@ -36,6 +45,7 @@
             AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' 
             OR seccion.nom_opcion LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
             OR op.ruta_opcion LIKE '$strBuscar%') AND op.tipo = 1
+            $searchModulo $searchMenu
             ORDER BY op.id_opcion DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total 
@@ -46,7 +56,8 @@
             WHERE op.id_opcion LIKE '$intCodigo%' 
             AND (cab.nombre LIKE '$strBuscar%' OR menu.nombre LIKE '$strBuscar%' 
             OR seccion.nom_opcion LIKE '$strBuscar%' OR op.nom_opcion LIKE '$strBuscar%'
-            OR op.ruta_opcion LIKE '$strBuscar%') AND op.tipo = 1";
+            OR op.ruta_opcion LIKE '$strBuscar%') AND op.tipo = 1
+            $searchModulo $searchMenu";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -69,12 +80,12 @@
             return $request;
         }
         public function selectModulos(){
-            $sql = "SELECT id_modulo as id, nombre FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_modulo as id, nombre FROM modulos WHERE estado = 1 ORDER BY id_modulo ASC";
             $request = $this->select_all($sql);
             return $request;
         }
         public function selectMenus(){
-            $sql = "SELECT id_nivel as id, nombre,id_modulo FROM niveles WHERE estado = 1 ORDER BY nombre";
+            $sql = "SELECT id_nivel as id, nombre,id_modulo FROM niveles WHERE estado = 1 ORDER BY id_nivel ASC";
             $request = $this->select_all($sql);
             return $request;
         }

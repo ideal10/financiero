@@ -48,6 +48,7 @@ const app = {
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
+            this.getInitialSearch();
             this.getSearch();
         }else{
             this.getData();
@@ -104,12 +105,22 @@ const app = {
             this.arrMenus = objData.menus;
             this.arrSecciones = objData.secciones;
         },
+        getInitialSearch: async function() {
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Administracion/Sistema/Opcion/getDatosInicialesBuscar");
+            const objData = await response.json();
+            this.arrModulos = objData.modulos;
+            this.arrMenus = objData.menus;
+            this.isLoading = false;
+        },
 		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("codigo",this.strCodigo);
             formData.append("buscar",strBuscar);
+            formData.append("modulo",this.intModulo);
+            formData.append("menu",this.intMenu);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             this.isLoading = true;

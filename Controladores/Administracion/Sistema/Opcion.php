@@ -130,13 +130,26 @@
             }
             die();
         }
+        public function getDatosInicialesBuscar() {
+            if($_SESSION['id'] == 1){
+                $arrResponse = [
+                    "modulos"=>$this->model->selectModulos(),
+                    "menus"=>$this->model->selectMenus(),
+                ];
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
         public function getBuscar(){
             if($_SESSION['id'] == 1){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
-                $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                $selectModulo = $_POST['modulo'];
+                $selectMenu = $_POST['menu'];
+
+                $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar, $selectModulo, $selectMenu);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

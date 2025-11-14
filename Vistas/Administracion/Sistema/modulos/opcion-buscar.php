@@ -8,6 +8,20 @@
         <label class="form-label">Buscar:</label>
         <input type="text" v-model="strBuscar">
     </div>
+    <div class="form-control">
+        <label class="form-label">Módulo <span class="text-danger fw-bolder">*</span>:</label>
+        <select v-model="intModulo">
+            <option value="">Seleccione</option>
+            <option :value="data.id" v-for="(data,index) in arrModulos" :key="data.id">{{data.nombre}}</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Menú:</label>
+        <select v-model="intMenu">
+            <option value="">Seleccione</option>
+            <option :value="data.id" v-for="(data,index) in filterMenu" :key="data.id">{{data.nombre}}</option>
+        </select>
+    </div>
     <div class="form-control w-25">
         <label class="form-label" for="">Por página:</label>
         <select v-model="selectPorPagina">
