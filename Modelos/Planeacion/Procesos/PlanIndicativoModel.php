@@ -123,28 +123,15 @@
             return $arrResponse;
         }
 
-        public function selectSecciones(){
-            $sql = "SELECT id_cc as id,nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY nombre";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-        
-        public function selectAesgpriet(){
-            $sql = "SELECT entidad as codigo, nombre FROM aesgpriet ORDER BY nombre";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-
-        public function selectSectores(){
-            $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-
         public function selectProgramas(){
             $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
             $request = $this->select_all($sql);
             return $request;
+        }
+
+        public function selectLineasEstrategicas($id){
+            $sql = "SELECT id,nombre FROM plan_eje_estrategico WHERE pdt_id = $id AND estado = 'S'";
+            return $this->select_all($sql);
         }
 
         public function selectPlanes() {

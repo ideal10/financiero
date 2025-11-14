@@ -13,7 +13,10 @@ const app = {
             isLoading:false,
 
             //Modales
-            isModalModulos:false,
+            isModalSectores:false,
+            isModalProgramas:false,
+            isModalProductos:false,
+            isModalIndicadores:false,
 
             //Paginación
             intPagina:1,
@@ -32,10 +35,14 @@ const app = {
             intVigencia:"",
 
             //Variables
+            objSector:{codigo:"",nombre:""},
+            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+            objProducto:{codigo:"",nombre:""},
+            objIndicador:{codigo:"",nombre:""},
             strNombre:"",
             intConsecutivo:"",
             intEstado:"S",
-            intSeccion:"",
+            intPlanDesarrollo:"",
             strEntidad:"",
             selectLineas:[],
             errores:[],
@@ -111,7 +118,33 @@ const app = {
             this.arrPlanes = objData.planes;
         },
 
+        getLineasEstrategicas:async function(){
+            const formData = new FormData();
+            formData.append("id_plan",this.intPlanDesarrollo);
+            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getLineasEstrategicas",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrLineas = objData;
+        },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
+                this.isModalProgramas = false;
+                Swal.fire("Atención!","Debe seleccionar un sector","warning");
+                return false;
+            }
+
+            if(tipoBusqueda == "productos" && this.objPrograma.codigo == ""){
+                this.isModalProductos = false;
+                Swal.fire("Atención!","Debe seleccionar un programa","warning");
+                return false;
+            }
+
+            if(tipoBusqueda == "indicadores" && this.objProducto.codigo == ""){
+                this.isModalIndicadores = false;
+                Swal.fire("Atención!","Debe seleccionar un producto","warning");
+                return false;
+            }
+
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
@@ -121,8 +154,13 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
+            formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("sector",this.objSector.codigo);
+            formData.append("programa",this.objPrograma.codigo);
+            formData.append("producto",this.objProducto.codigo);
+
             this.isLoading = true;
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/Dependencias/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -158,6 +196,22 @@ const app = {
                 this.intEstado = objData.data.estado;
             }else{
                 window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+objData.consecutivo;
+            }
+        },
+
+        selectItem:function ({...data},type=""){
+            if(type =="sectores"){
+                this.objSector = data;
+                this.isModalSectores = false;
+            }else if(type =="programas"){
+                this.objPrograma = data;
+                this.isModalProgramas = false;
+            }else if(type =="productos"){
+                this.objProducto = data;
+                this.isModalProductos = false;
+            }else if(type =="indicadores"){
+                this.objIndicador = data;
+                this.isModalIndicadores = false;
             }
         },
 

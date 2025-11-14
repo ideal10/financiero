@@ -14,6 +14,7 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
+                    "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
                 ];
@@ -35,6 +36,7 @@
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
+                    "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/ver/$params"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
                 ];
@@ -56,6 +58,7 @@
             if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
+                    "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
                 ];
                 $data['titulo_pagina'] = "Plan indicativo";
@@ -134,8 +137,6 @@
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("pptoseccion_presupuestal","id"),
-                            "secciones"=>$this->model->selectSecciones(),
-                            "entidades"=>$this->model->selectAesgpriet()
                         );
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("pptoseccion_presupuestal ","id")-1);
@@ -149,11 +150,19 @@
         public function getDatosIniciales(){
             if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
                 $arrResponse = array(
-                    "sectores"=>$this->model->selectSectores(),
                     "planes"=>$this->model->selectPlanes(),
                 );
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getLineasEstrategicas(){
+            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+                $id = intval($_POST['id_plan']);
+                $request = $this->model->selectLineasEstrategicas($id);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -165,8 +174,24 @@
                 $intCodigo = strClean($_POST['codigo']);
                 $intVigencia = strClean($_POST['vigencia']);
                 $strSeccion = strClean($_POST['seccion']);
-                $strNombre = strClean($_POST['buscar']);
-                $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSeccion,$intVigencia,$strNombre);
+                $strBuscar = strClean($_POST['buscar']);
+                $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
+
+                $intSector = intval($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
+                $strProducto = strClean($_POST['producto']);
+
+                if($strTipoBusqueda == "sectores"){
+                    $request = getPaginacionSectores($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "programas"){
+                    $request = getPaginacionProgramas($intPaginas,$intPaginaNow,$intSector,$strBuscar);
+                }else if($strTipoBusqueda == "productos"){
+                    $request = getPaginacionProductos($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
+                }else if($strTipoBusqueda == "indicadores"){
+                    $request = getPaginacionIndicadores($intPaginas,$intPaginaNow,$strProducto,$strBuscar);
+                }else{
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSeccion,$intVigencia,$strBuscar);
+                }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

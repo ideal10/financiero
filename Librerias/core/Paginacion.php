@@ -39,6 +39,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionPlacas(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -135,6 +136,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
     }
+
     function getPaginacionCargos(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $con = new Mysql();
         $limit ="";
@@ -257,6 +259,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionContratos(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strCodigo,string $strTercero,string $strTipoContrato){
         $con = new Mysql();
         $limit ="";
@@ -403,6 +406,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionRubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador=""){
         $intVigencia = date_create()->format('Y');
         $limit ="";
@@ -515,6 +519,7 @@
         );
         return array("data"=>$arrResponse);
     }
+
     function getPaginacionFuentes(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -543,6 +548,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionCuentasIngresosCCPET(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $maxVersion = getVersionIngresosCcpet();
         $limit ="";
@@ -577,6 +583,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionCuentasGastosCCPET(string $intPaginas,string $intPaginaNow,string $strBuscar){
         $maxVersion = getVersionGastosCcpet();
         $limit ="";
@@ -608,6 +615,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionNominasAprobadas(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -681,6 +689,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -714,6 +723,7 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
     function getPaginacionCdpContratos(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,int $intAreas,$strBuscar,string $strCdp) {
         $intVigencia = date_format(date_create("now"),'Y');
         $con = new Mysql();
@@ -766,6 +776,132 @@
         foreach ($request as &$data) {
             $data['valor_format'] = formatNum($data['valor']);
         }
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+    
+    function getPaginacionSectores(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT codigo, nombre 
+        FROM ccpetsectores 
+        WHERE version = (SELECT MAX(version) FROM ccpetsectores) AND (codigo LIKE '$strBuscar%' OR nombre LIKE '$strBuscar%') $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpetsectores 
+        WHERE version = (SELECT MAX(version) FROM ccpetsectores) AND (codigo LIKE '$strBuscar%' OR nombre LIKE '$strBuscar%')";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
+    function getPaginacionProgramas(string $intPaginas,string $intPaginaNow,int $intSector,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT codigo, nombre,CONCAT(codigo,codigo_subprograma) AS codigo_subprograma,nombre_subprograma 
+        FROM ccpetprogramas 
+        WHERE version = (SELECT MAX(version) FROM ccpetprogramas) AND SUBSTR(codigo,1,2) = $intSector AND
+        (codigo LIKE '$strBuscar%' OR nombre LIKE '$strBuscar%' OR CONCAT(codigo,codigo_subprograma) LIKE '$strBuscar%' OR nombre_subprograma LIKE '$strBuscar%') $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpetprogramas 
+        WHERE version = (SELECT MAX(version) FROM ccpetprogramas) AND SUBSTR(codigo,1,2) = $intSector AND
+        (codigo LIKE '$strBuscar%' OR nombre LIKE '$strBuscar%' OR CONCAT(codigo,codigo_subprograma) LIKE '$strBuscar%' OR nombre_subprograma LIKE '$strBuscar%')";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
+    function getPaginacionProductos(string $intPaginas,string $intPaginaNow,string $strPrograma,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT cod_producto as codigo, producto as nombre,descripcion,unidad_medida 
+        FROM ccpetproductos 
+        WHERE SUBSTR(cod_producto,1,4) = '$strPrograma' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
+        GROUP BY cod_producto $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpetproductos 
+        WHERE SUBSTR(cod_producto,1,4) = '$strPrograma' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
+        GROUP BY cod_producto";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
+    function getPaginacionIndicadores(string $intPaginas,string $intPaginaNow,string $strProducto,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT codigo_indicador as codigo, indicador_producto as nombre,unidad_medida 
+        FROM ccpetproductos 
+        WHERE SUBSTR(cod_producto,1,7) = '$strProducto' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
+        GROUP BY codigo_indicador $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpetproductos 
+        WHERE SUBSTR(cod_producto,1,7) = '$strProducto' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
+        GROUP BY codigo_indicador";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
 
         $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
