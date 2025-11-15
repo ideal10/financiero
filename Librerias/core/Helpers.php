@@ -19,8 +19,17 @@
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/Validator.php";
-    require_once BASE_URL."/zxy.inc.php";
+    //require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
+
+    $dominio_actual = $_SERVER['HTTP_HOST'];
+	$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+
+	if ($codigo_dominio) {
+        require_once BASE_URL."/zxy/zxy'.$codigo_dominio.'.inc.php";
+	} else {
+		require_once BASE_URL."/zxy.inc.php";
+	}
     session_start();
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
