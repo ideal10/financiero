@@ -23,7 +23,7 @@
     require_once BASE_URL."/conversor.php";
 
     $dominio_actual = $_SERVER['HTTP_HOST'];
-	$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+	$codigo_dominio = obtenerCodigoDominioB($dominio_actual);
 
 	if ($codigo_dominio) {
         require_once BASE_URL."/zxy/zxy'.$codigo_dominio.'.inc.php";
@@ -62,6 +62,24 @@
     }else{
         echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
+    function obtenerCodigoDominioB($dominio) {
+		$archivo = 'inizxy.txt';
+		$codigo = null;
+		
+		if (file_exists($archivo)) {
+			$lineas = file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+			
+			foreach ($lineas as $linea) {
+				$partes = explode('<->', $linea);
+				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
+					$codigo = trim($partes[1]);
+					break;
+				}
+			}
+		}
+		
+		return $codigo;
+	}
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);
