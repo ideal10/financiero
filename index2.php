@@ -19,7 +19,7 @@
 	$linkbd -> set_charset("utf8");
 	$datin = datosiniciales();
 	$sqlr="select *from configbasica where estado='S' ";
-	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial']))); echo "domi: ".$_SESSION['codigo_dominio'];
+	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
 ?>
 <!DOCTYPE >
 <html lang="es">
