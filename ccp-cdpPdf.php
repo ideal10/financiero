@@ -1,6 +1,6 @@
 <?php
 	require_once ("tcpdf/tcpdf_include.php");
-	require ('comun.inc');
+	require 'comun.inc';
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
 	session_start();
@@ -21,7 +21,7 @@
 		}
 	}
 	$dominio_actual = $_SERVER['HTTP_HOST'];
-	$codigo_dominio = obtenerCodigoDominioB($dominio_actual);
+	$codigo_dominio = obtenerCodigoDominio($dominio_actual);
 
 	if ($codigo_dominio) {
 		$logo1 = "logos/escudo".$codigo_dominio.".jpg";
@@ -34,7 +34,7 @@ class MYPDF extends TCPDF
 	public function Header()
 	{
 		global $logo1;
-		
+
 		if ($_POST['tipomov'] == '401' || $_POST['tipomov'] == '402') {
 			$this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
 		}
