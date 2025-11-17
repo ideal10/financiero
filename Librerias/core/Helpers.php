@@ -14,6 +14,7 @@
     use Laravel\Route;
     use Laravel\DB;
 
+    session_start();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
@@ -22,15 +23,16 @@
     //require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
 
-    $dominio_actual = $_SERVER['HTTP_HOST'];
-	$codigo_dominio = obtenerCodigoDominioB($dominio_actual);
+    //$dominio_actual = $_SERVER['HTTP_HOST'];
+	//$codigo_dominio = obtenerCodigoDominioB($dominio_actual);
+    $codigo_dominio = $_SESSION['codigo_dominio'];
 
 	if ($codigo_dominio) {
         require_once BASE_URL."/zxy/zxy".$codigo_dominio.".inc.php";
 	} else {
 		require_once BASE_URL."/zxy.inc.php";
 	}
-    session_start();
+    //session_start();
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -62,7 +64,7 @@
     }else{
         echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
-    function obtenerCodigoDominioB($dominio) {
+    /* function obtenerCodigoDominioB($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
 		
@@ -79,7 +81,7 @@
 		}
 		
 		return $codigo;
-	}
+	} */
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);

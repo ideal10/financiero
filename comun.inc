@@ -16,7 +16,7 @@
 				}
 			}
 		}
-		
+		$_SESSION['codigo_dominio'] = $codigo;
 		return $codigo;
 	}
 	if($_SESSION['codigo_dominio']){
@@ -28,7 +28,6 @@
 
 	if ($codigo_dominio) {
 		require 'zxy/zxy'.$codigo_dominio.'.inc.php';
-		$_SESSION['codigo_dominio'] = $codigo_dominio;
 	} else {
 		require 'zxy.inc.php';
 		
