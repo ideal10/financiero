@@ -30,7 +30,6 @@
 		require 'zxy/zxy'.$codigo_dominio.'.inc.php';
 	} else {
 		require 'zxy.inc.php';
-		
 	}
 
 function datosiniciales(){

@@ -20,11 +20,8 @@
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/Validator.php";
-    //require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
 
-    //$dominio_actual = $_SERVER['HTTP_HOST'];
-	//$codigo_dominio = obtenerCodigoDominioB($dominio_actual);
     $codigo_dominio = $_SESSION['codigo_dominio'];
 
 	if ($codigo_dominio) {
@@ -32,7 +29,7 @@
 	} else {
 		require_once BASE_URL."/zxy.inc.php";
 	}
-    //session_start();
+    
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -64,24 +61,7 @@
     }else{
         echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
-    /* function obtenerCodigoDominioB($dominio) {
-		$archivo = 'inizxy.txt';
-		$codigo = null;
-		
-		if (file_exists($archivo)) {
-			$lineas = file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-			
-			foreach ($lineas as $linea) {
-				$partes = explode('<->', $linea);
-				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
-					$codigo = trim($partes[1]);
-					break;
-				}
-			}
-		}
-		
-		return $codigo;
-	} */
+    
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);

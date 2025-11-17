@@ -20,8 +20,8 @@
 			$_POST['nomcargo'][] = $row1[1];
 		}
 	}
-	$dominio_actual = $_SERVER['HTTP_HOST'];
-	$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+
+	$codigo_dominio = $_SESSION['codigo_dominio'];
 
 	if ($codigo_dominio) {
 		$logo1 = "logos/escudo".$codigo_dominio.".jpg";
@@ -29,10 +29,9 @@
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
 	}
-class MYPDF extends TCPDF
-{
-	public function Header()
-	{
+class MYPDF extends TCPDF{
+	public function Header(){
+
 		global $logo1;
 
 		if ($_POST['tipomov'] == '401' || $_POST['tipomov'] == '402') {
@@ -83,8 +82,7 @@ class MYPDF extends TCPDF
 		$this->SetX(257);
 		$this->Cell(35, 4, " VIGENCIA: " . $_POST['vigencia'], "L", 0, 'L');
 	}
-	public function Footer()
-	{
+	public function Footer(){
 		$linkbd = conectar_v7();
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -160,7 +158,6 @@ $crit1 = " ";
 $crit2 = " ";
 $crit3 = " ";
 
-
 $vig = vigencia_usuarios($_SESSION['cedulausu']);
 if ($_POST['vigencia'] != "") {
 	$crit1 = " AND TB1.vigencia ='" . $_POST['vigencia'] . "' ";
@@ -200,8 +197,6 @@ $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, $altobj, "OBJETO:", 'R', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 9);
 $pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, 0, false, true, '', 'T', false);
-
-
 
 $pdf->RoundedRect(10, $y, 277, $altobj + 7, 1, '1111');
 $pdf->ln(2);
