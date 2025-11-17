@@ -1,5 +1,6 @@
 <?php
 	ob_end_clean();
+	session_start();
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
@@ -18,13 +19,19 @@
 		
 		return $codigo;
 	}
-	$dominio_actual = $_SERVER['HTTP_HOST'];
-	$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+	if($_SESSION['codigo_dominio']){
+		$codigo_dominio = $_SESSION['codigo_dominio'];
+	} else {
+		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+	}
 
 	if ($codigo_dominio) {
 		require 'zxy/zxy'.$codigo_dominio.'.inc.php';
+		$_SESSION['codigo_dominio'] = $codigo_dominio;
 	} else {
 		require 'zxy.inc.php';
+		
 	}
 
 function datosiniciales(){
