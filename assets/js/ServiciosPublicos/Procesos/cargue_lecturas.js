@@ -107,6 +107,7 @@ const app = ({
 
                 if(objData.status) {
                     vue.errores = [];
+                    Swal.fire("Guardado",objData.msg,"success");
                 } else {
                     Swal.fire("Error",objData.msg,"error");
                     vue.errores = objData.errores;

@@ -213,7 +213,7 @@ class CargueLecturasModel extends Mysql {
         $rowLecturas = $this->select_all($sqlLecturas);
         
         foreach ($rowLecturas as $key => $lectura) {
-            $usuario['nombre'] = preg_replace("/\s+/", " ", trim($lectura['nombre']));
+            $lectura[$key]['nombre'] = preg_replace("/\s+/", " ", trim($lectura['nombre']));
             $sqlLecturaAnt = "
                 SELECT
                     lectura_medidor
