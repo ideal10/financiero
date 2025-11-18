@@ -56,28 +56,31 @@
 <h2 class="titulos mt-2 mb-2">Indicadores y metas</h2>
 <div class="table-responsive overflow-auto" style="height:45vh">
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
-        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+        <button type="button" onclick="showDropdown(this)" class="dropdown-item d-flex align-items-center justify-between w-100">
             <span>{{data.nombre}}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                <path d="M480-360 280-560h400L480-360Z"/>
-            </svg>
+            <div class="d-flex gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                    <path d="M480-360 280-560h400L480-360Z"/>
+                </svg>
+                <app-button btn="eliminar" @click="delItem('',data)"></app-button>
+            </div>
         </button>
         <div class="dropdown-content-submenu d-none w-100">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">
                         <div class="form-control">
-                            <label class="form-label">Código de la meta:</label>
-                            <input type="text">
+                            <label class="form-label">Código:</label>
+                            <input type="text" v-model="objMeta.codigo">
                         </div>
                         <div class="form-control">
                             <label class="form-label">Descripción:</label>
-                            <input type="text">
+                            <input type="text" v-model="objMeta.descripcion">
                         </div>
                         <div class="form-control">
                             <label class="form-label">Valor:</label>
                             <div class="d-flex">
-                                <input type="number">
+                                <input type="number" v-model="objMeta.valor">
                                 <app-button color="primary" @click="addItem('meta',data)">Agregar</app-button>
                             </div>
                         </div>
@@ -94,11 +97,11 @@
                         <tbody>
                             <tr v-for="(meta,j) in data.metas" :key="j">
                                 <td class="text-center">{{meta.codigo}}</td>
-                                <td class="text-center">{{meta.descripcion}}</td>
-                                <td class="text-center">{{meta.valor}}</td>
+                                <td>{{meta.descripcion}}</td>
+                                <td class="text-right">{{formatNum(meta.valor)}}</td>
                                 <td>
                                     <div class="d-flex justify-center">
-                                        <app-button btn="eliminar" @click="delItem(data)"></app-button>
+                                        <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
                                     </div>
                                 </td>
                             </tr>
@@ -108,51 +111,6 @@
             </ul>
         </div>
     </div>
-    <div class="dropdown-container">
-        <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
-            <span>Indicador 2</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                <path d="M480-360 280-560h400L480-360Z"/>
-            </svg>
-        </button>
-        <div class="dropdown-content-submenu d-none w-100">
-            <ul class="border-none p-0 no-column">
-                <li class="dropdown-item exclude">
-                    <div class="exclude d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Código de la meta:</label>
-                            <input type="text">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Descripción:</label>
-                            <input type="text">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Valor programado:</label>
-                            <div class="d-flex">
-                                <input type="text">
-                                <app-button color="primary">Agregar</app-button>
-                            </div>
-                        </div>
-                    </div>
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Código</th>
-                                <th>Descripción</th>
-                                <th>Meta</th>
-                                <th>Opciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            
-                        </tbody>
-                    </table>
-                </li>
-            </ul>
-        </div>
-    </div>
 </div>
-
 
 <?php footerAdmin($data); ?>

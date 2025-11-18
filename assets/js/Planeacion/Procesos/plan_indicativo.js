@@ -51,6 +51,7 @@ const app = {
             arrPlanes:[],
             arrLineas:[],
             arrIndicadores:[],
+            objMeta:{indicador:"",codigo:"",descripcion:"",valor:0}
 
         };
     },
@@ -232,13 +233,23 @@ const app = {
         },
 
         addItem:function(type="",data={}){
+            const vueObj = this;
             if(type==""){
                 let nombre = "Producto: "+this.objProducto.codigo+" - "+this.objProducto.nombre;
+                let codigo = this.objProducto.codigo;
                 if(this.objIndicador.codigo != ""){
                     nombre = "Indicador: "+this.objIndicador.codigo+" - "+this.objIndicador.nombre;
+                    codigo = this.objIndicador.codigo;
+                }
+
+                let flag = this.arrIndicadores.filter(function(e){return e.codigo == codigo}).length > 0;
+                if(flag){
+                    Swal.fire("Atención",`El ${nombre}, ya está agregado, intente con otro.`,"warning");
+                    return false;
                 }
     
                 const obj = {
+                    codigo: codigo,
                     nombre:nombre,
                     sector:this.objSector,
                     programa:this.objPrograma,
@@ -248,9 +259,40 @@ const app = {
                 }
                 this.arrIndicadores.push(obj);
             }else if(type=="meta"){
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let indicador = this.arrIndicadores[index];
+                let metas = indicador.metas;
 
+                let flag = metas.filter(function(e){return e.codigo == vueObj.objMeta.codigo}).length > 0;
+                if(flag){
+                    Swal.fire("Atención",`La meta con el código ${vueObj.objMeta.codigo} para el ${indicador}, ya está agregado, intente con otro.`,"warning");
+                    return false;
+                }
+
+                this.objMeta.indicador = indicador.codigo;
+                metas.push(this.objMeta);
+                this.arrIndicadores[index].metas = metas;
+                this.objMeta = {indicador:"",codigo:"",descripcion:"",valor:0}
             }
-        }
+        },
+
+        delItem:function(type="",data){
+            if(type==""){
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                this.arrIndicadores.splice(index,1);
+            }else if(type=="meta"){
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                let indicador = this.arrIndicadores[index];
+                let metas = indicador.metas;
+                let indexMeta = metas.findIndex(function(e){return e.codigo == data.codigo;});
+                metas.splice(indexMeta,1);
+                this.arrIndicadores[index].metas = metas;
+            }
+        },
+
+        formatNum: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
     }
 };
 Vue.createApp(app).mount("#myapp");
