@@ -2,7 +2,7 @@ import {filterArray} from "../../utils/arrays.js";
 export default{
     template:`
         <div class="form-control" v-clickout>
-            <span class="form-label mb-0" @click="show">{{title}}:</span>
+            <span class="form-label mb-0" @click="show">{{title}} <span v-if="required=='true'" class="text-danger fw-bolder">*</span>:</span>
             <div class="select-multiple-container d-flex position-relative">
                 <div class="select-multiple" :id="'selectMultiple'+tag" @click="show"> {{showData}}</div>
                 <div class="position-absolute w-100 h-100 d-flex justify-end align-items-center" @click="show">
@@ -22,6 +22,10 @@ export default{
         </div>
     `,
     props:{
+        required:{
+            type:String,
+            default:'false'
+        },
         title:{ //Titulo o nombre de la etiqueta
             type:String,
             default:"" 

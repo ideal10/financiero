@@ -77,6 +77,8 @@
         public function guardar(){
             if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
                 if($_POST){
+                    $arrData = json_decode($_POST['data'],true);
+                    dep($arrData);exit;
                     $errores = validator()->validate([
                         "vigencia"=>"required|numeric|min:4|max:4;Vigencia",
                         "nombre"=>"required;Nombre",

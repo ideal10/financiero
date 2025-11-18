@@ -15,7 +15,7 @@
         </select>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
     </div>
-    <multiselect tag="lineas"  title="Lineas estratégicas"  format="-" search="true" :values="['id']"  :showup="['nombre']" 
+    <multiselect tag="lineas"  title="Lineas estratégicas"  required='true' format="-" search="true" :values="['id']"  :showup="['nombre']" 
         :options="arrLineas"  v-model="selectLineas">
         <template v-slot="{options}">
             <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'lineas'+index" :data="data">
@@ -81,7 +81,7 @@
                             <label class="form-label">Valor:</label>
                             <div class="d-flex">
                                 <input type="number" v-model="objMeta.valor">
-                                <app-button color="primary" @click="addItem('meta',data)">Agregar</app-button>
+                                <app-button color="primary" @click="addItem('meta',data)">Agregar meta</app-button>
                             </div>
                         </div>
                     </div>

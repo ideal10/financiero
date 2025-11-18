@@ -80,19 +80,22 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    let obj = {
+                        "estado":vueObj.intEstado,
+                        "consecutivo":vueObj.intConsecutivo,
+                        "indicadores":vueObj.arrIndicadores,
+                        "lineas":vueObj.selectLineas,
+                        "plan":vueObj.intPlanDesarrollo,
+                    }
                     const formData = new FormData();
-                    formData.append("nombre",vueObj.strNombre);
-                    formData.append("codigo",vueObj.strCodigo);
-                    formData.append("entidad",vueObj.strEntidad);
-                    formData.append("estado",vueObj.intEstado);
-                    formData.append("seccion",vueObj.intSeccion);
-                    formData.append("consecutivo",vueObj.intConsecutivo);
-                    formData.append("vigencia",vueObj.intVigencia);
+                    formData.append("data",JSON.stringify(obj));
+
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/Dependencias/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
+                    console.log(objData);
                     vueObj.isLoading = false;
-                    if(objData.status){
+                    /* if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
@@ -108,7 +111,7 @@ const app = {
                             vueObj.errores =[];
                         }
                         Swal.fire("Error",objData.msg,"error");
-                    }
+                    } */
                 }
             });
         },
@@ -129,6 +132,12 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && this.arrIndicadores.length > 0){
+                this.isModalProgramas = false;
+                this.isModalSectores = false;
+                Swal.fire("Atención!","Ya hay indicadores y/o productos agregados, eliminelos para cambiar de sector o programa","warning");
+                return false;
+            }
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
                 Swal.fire("Atención!","Debe seleccionar un sector","warning");
@@ -237,6 +246,7 @@ const app = {
             if(type==""){
                 let nombre = "Producto: "+this.objProducto.codigo+" - "+this.objProducto.nombre;
                 let codigo = this.objProducto.codigo;
+
                 if(this.objIndicador.codigo != ""){
                     nombre = "Indicador: "+this.objIndicador.codigo+" - "+this.objIndicador.nombre;
                     codigo = this.objIndicador.codigo;
@@ -258,14 +268,17 @@ const app = {
                     metas:[], 
                 }
                 this.arrIndicadores.push(obj);
+                this.objIndicador = {codigo:"",nombre:""};
+
             }else if(type=="meta"){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
                 let indicador = this.arrIndicadores[index];
                 let metas = indicador.metas;
+                vueObj.objMeta.codigo = vueObj.objMeta.codigo.toUpperCase();
 
                 let flag = metas.filter(function(e){return e.codigo == vueObj.objMeta.codigo}).length > 0;
                 if(flag){
-                    Swal.fire("Atención",`La meta con el código ${vueObj.objMeta.codigo} para el ${indicador}, ya está agregado, intente con otro.`,"warning");
+                    Swal.fire("Atención",`La meta con el código ${vueObj.objMeta.codigo} para el ${indicador.nombre}, ya está agregado, intente con otro.`,"warning");
                     return false;
                 }
 
@@ -280,6 +293,7 @@ const app = {
             if(type==""){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
                 this.arrIndicadores.splice(index,1);
+
             }else if(type=="meta"){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
                 let indicador = this.arrIndicadores[index];
