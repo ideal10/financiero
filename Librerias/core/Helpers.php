@@ -25,7 +25,7 @@
     $codigo_dominio = $_SESSION['codigo_dominio'];
 
 	if ($codigo_dominio) {
-        require_once BASE_URL."/zxy/zxy".$codigo_dominio.".inc.php";
+        require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
 	} else {
 		require_once BASE_URL."/zxy.inc.php";
 	}
