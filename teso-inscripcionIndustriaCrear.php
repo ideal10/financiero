@@ -144,12 +144,12 @@ date_default_timezone_set("America/Bogota");
                                     <div class="d-flex justify-between w-50">
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Matrícula mercantil <span
-                                                    class="text-danger fw-bolder">*</span>:</label>
+                                                    class="text-danger fw-bolder"></span>:</label>
                                             <input type="text" v-model="txtMatricula">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Fecha matrícula mercantil <span
-                                                    class="text-danger fw-bolder">*</span>:</label>
+                                                    class="text-danger fw-bolder"></span>:</label>
                                             <input type="text" id="fechaMatricula" name="fechaMatricula"
                                                 onKeyUp="return tabular(event,this)" id="fechaMatricula"
                                                 title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');"
