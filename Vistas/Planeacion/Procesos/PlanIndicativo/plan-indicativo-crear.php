@@ -48,16 +48,16 @@
             <label class="form-label mb-0" for="">Indicador producto:</label>
             <div class="d-flex">
                 <input type="input" class="bg-warning cursor-pointer" readonly :value="objIndicador.codigo" @dblclick="isModalIndicadores=true;getSearch(1,'indicadores');">
-                <app-button color="primary">Agregar</app-button>
+                <app-button color="primary" @click="addItem()">Agregar</app-button>
             </div>
         </div>
     </div>
 </div>
 <h2 class="titulos mt-2 mb-2">Indicadores y metas</h2>
 <div class="table-responsive overflow-auto" style="height:45vh">
-    <div class="dropdown-container">
+    <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
         <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
-            <span>Indicador 1</span>
+            <span>{{data.nombre}}</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                 <path d="M480-360 280-560h400L480-360Z"/>
             </svg>
@@ -75,10 +75,10 @@
                             <input type="text">
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Valor programado:</label>
+                            <label class="form-label">Valor:</label>
                             <div class="d-flex">
-                                <input type="text">
-                                <app-button color="primary">Agregar</app-button>
+                                <input type="number">
+                                <app-button color="primary" @click="addItem('meta',data)">Agregar</app-button>
                             </div>
                         </div>
                     </div>
@@ -87,12 +87,21 @@
                             <tr class="text-center">
                                 <th>Código</th>
                                 <th>Descripción</th>
-                                <th>Meta</th>
+                                <th>Valor</th>
                                 <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            
+                            <tr v-for="(meta,j) in data.metas" :key="j">
+                                <td class="text-center">{{meta.codigo}}</td>
+                                <td class="text-center">{{meta.descripcion}}</td>
+                                <td class="text-center">{{meta.valor}}</td>
+                                <td>
+                                    <div class="d-flex justify-center">
+                                        <app-button btn="eliminar" @click="delItem(data)"></app-button>
+                                    </div>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </li>

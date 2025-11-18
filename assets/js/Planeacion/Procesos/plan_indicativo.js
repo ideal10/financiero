@@ -50,6 +50,7 @@ const app = {
             arrSectores:[],
             arrPlanes:[],
             arrLineas:[],
+            arrIndicadores:[],
 
         };
     },
@@ -230,29 +231,25 @@ const app = {
             window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+id;
         },
 
-        delItem:function(id){
-            const vueObj = this;
-            Swal.fire({
-                title:"¿Estás segur@ de eliminar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, eliminar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("codigo",id);
-                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/Dependencias/delDatos",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        vueObj.getSearch(vueObj.intPagina,"buscar");
-                    }
+        addItem:function(type="",data={}){
+            if(type==""){
+                let nombre = "Producto: "+this.objProducto.codigo+" - "+this.objProducto.nombre;
+                if(this.objIndicador.codigo != ""){
+                    nombre = "Indicador: "+this.objIndicador.codigo+" - "+this.objIndicador.nombre;
                 }
-            });
+    
+                const obj = {
+                    nombre:nombre,
+                    sector:this.objSector,
+                    programa:this.objPrograma,
+                    producto:this.objProducto,
+                    indicador:this.objIndicador,
+                    metas:[], 
+                }
+                this.arrIndicadores.push(obj);
+            }else if(type=="meta"){
+
+            }
         }
     }
 };
