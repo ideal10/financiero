@@ -157,7 +157,366 @@
         "nombre"=>"Servicios publicos",
         "img" => "modulo_servicios.png",
         "descripcion" => "Gestione de forma organizada los servicios públicos de la entidad, garantizando continuidad y optimización de los recursos.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Recursos",
+                "estado"=>1,
+                "orden"=>1,
+                "opciones"=>[
+                    //Desactiva
+                    [
+                        "nombre"=>"Parametros SP",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Suscriptores",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Tarifas de Consumo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Tarifa de cargo fijo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Tarifa de consumo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    //Activa
+                    [
+                        "nombre"=>"Parametros",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/recursos/parametros/crear",
+                    ],
+                    [
+                        "nombre"=>"Servicios publicos",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/recursos/servicios/buscar",
+                    ],
+                    [
+                        "nombre"=>"Terceros",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"serv-tercerosBuscar",
+                    ],
+                    [
+                        "nombre"=>"Estratos",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/recursos/estratos/buscar",
+                    ],
+                    [
+                        "nombre"=>"Clase de uso",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/recursos/clases-uso/buscar",
+                    ],
+                    [
+                        "nombre"=>"Barrios",
+                        "comando"=>"",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"serv-buscarBarrios",
+                    ],
+                    [
+                        "nombre"=>"Rutas",
+                        "comando"=>"",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"serv-buscarBarrios",
+                    ],
+                    [
+                        "nombre"=>"Novedades",
+                        "comando"=>"",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/recursos/rutas/buscar",
+                    ],
+                ],
+                "secciones"=>[
+                    [
+                        "nombre"=> "Tarifas",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Cargo fijo",
+                                "comando"=>"",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"serv-buscaCargoFijo",
+                            ],
+                            [
+                                "nombre"=>"Costo estandar",
+                                "comando"=>"",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"serv-costos_estandarbuscar",
+                            ],
+                            [
+                                "nombre"=>"Costo variable",
+                                "comando"=>"",
+                                "orden"=>3,
+                                "estado"=>1,
+                                "ruta"=>"serv-tarifasbuscar",
+                            ],
+                        ],
+                    ]
+                ],
+            ],
+
+            [
+                "nombre"=>"Procesos",
+                "estado"=>1,
+                "orden"=>2,
+                "opciones"=>[
+                    //Desactiva
+                    [
+                        "nombre"=>"Lectura acueducto y alcantarillado",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Asigna novedades",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Menu facturacion",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Facturas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Recaudo Completo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Recaudo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Recaudo archivo plano",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activa
+                    [
+                        "nombre"=>"Usuarios",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/procesos/usuarios/buscar",
+                    ],
+                    [
+                        "nombre"=>"Usuarios",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/procesos/orden-entrega-ruta/crear",
+                    ],
+                    [
+                        "nombre"=>"Ingreso lecturas",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/procesos/cargue-lecturas/buscar",
+                    ],
+                    [
+                        "nombre"=>"Ingreso novedades",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"serv-asigna-novedades",
+                    ],
+                    [
+                        "nombre"=>"Menu facturacion",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"serv-menuFacturacionNew",
+                    ],
+                    [
+                        "nombre"=>"Historial facturas",
+                        "comando"=>"",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"serv-buscarLiquidacionNew",
+                    ],
+                    [
+                        "nombre"=>"Recaudo factura",
+                        "comando"=>"",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"serv-recaudoFactura",
+                    ],
+                    [
+                        "nombre"=>"Acuerdo de pago",
+                        "comando"=>"",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"serv-crearAcuerdoPago",
+                    ],
+                    [
+                        "nombre"=>"Recaudo por archivo plano",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"serv-pagoArchivoPlano",
+                    ],
+                    [
+                        "nombre"=>"Prescripcion",
+                        "comando"=>"",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"serv-crearPrescripcion",
+                    ],
+                ],
+            ],
+
+            [
+                "nombre"=>"Herramientas",
+                "estado"=>1,
+                "orden"=>3,
+                "opciones"=>[
+                    //Desactiva
+                    [
+                        "nombre"=>"Reversa factura",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Reliquidar factura",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Habilitar facturas vencidas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activa
+                    [
+                        "nombre"=>"Menu certificados",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"serv-menuCertificados",
+                    ],
+                    [
+                        "nombre"=>"Cierre diario",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"ServCierreDiario/buscar",
+                    ],
+                    [
+                        "nombre"=>"Ajuste cartera",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"servicios-publicos/herramientas/reversa-factura/buscar",
+                    ],
+                    [
+                        "nombre"=>"Reliquidacion factura",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"serv-buscaReliquidaciones",
+                    ],
+                    [
+                        "nombre"=>"Gestion facturas",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"serv-habilitarPagosVencidos",
+                    ],
+                ]
+            ],
+
+            [
+                "nombre"=>"Informes",
+                "estado"=>1,
+                "orden"=>4,
+                "opciones"=> [
+                    [
+                        "nombre"=>"Menu informes",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"serv-menuInformes",
+                    ],
+                ],
+            ],
+
+            [
+                "nombre"=>"PQR",
+                "estado"=>1,
+                "orden"=>5,
+                "opciones" => [
+                    [
+                        "nombre"=>"Menu PQR",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"serv-menuPQR",
+                    ],
+                ],
+            ],
+        ]
     ];
 
     const MODULO_PRESUPUESTO_CCPET = [
