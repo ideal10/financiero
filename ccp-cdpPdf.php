@@ -24,7 +24,7 @@
 	$codigo_dominio = $_SESSION['codigo_dominio'];
 
 	if ($codigo_dominio) {
-		$logo1 = "logos/escudo".$codigo_dominio.".jpg";
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
 		
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
