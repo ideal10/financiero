@@ -184,8 +184,8 @@ date_default_timezone_set("America/Bogota");
                                                     class="text-danger fw-bolder">*</span>:</label>
                                             <select disabled readonly v-model="objTerceroPrin.tipo">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="1">Natural</option>
-                                                <option value="2">Jurídica</option>
+                                                <option value="1">Jurídica</option>
+                                                <option value="2">Natural</option>
                                             </select>
                                         </div>
                                         <div class="form-control">
