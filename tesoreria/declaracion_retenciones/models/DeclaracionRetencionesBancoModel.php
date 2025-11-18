@@ -298,8 +298,8 @@
             $arrData = [];
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);
-            $strFechaInicial = substr($arrFechaInicial[1],1,1);
-            $strFechaFinal = substr($arrFechaFinal[1],1,1);
+            $strFechaInicial = intval($arrFechaInicial[1]);
+            $strFechaFinal = intval($arrFechaFinal[1]);
             $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
             FROM hum_retencionesfun
             WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N' AND vigencia = $arrFechaFinal[0]";
