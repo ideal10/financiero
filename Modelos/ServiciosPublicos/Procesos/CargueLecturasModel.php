@@ -19,7 +19,7 @@ class CargueLecturasModel extends Mysql {
 
     public function selectUsuariosRuta($rutaId) {
         $sqlUsuarios = "
-            SELECT
+            SELECT DISTINCT
                 cliente.id,
                 cliente.cod_usuario,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE razonsocial END AS nombre,
