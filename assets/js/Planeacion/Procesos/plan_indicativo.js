@@ -43,6 +43,7 @@ const app = {
             intConsecutivo:"",
             intEstado:"S",
             intPlanDesarrollo:"",
+            intPlanVigenciaInicial:"",
             strEntidad:"",
             selectLineas:[],
             errores:[],
@@ -51,8 +52,8 @@ const app = {
             arrPlanes:[],
             arrLineas:[],
             arrIndicadores:[],
-            objMeta:{indicador:"",codigo:"",descripcion:"",valor:0}
-
+            objMeta:{tipo:"",indicador:"",codigo:"",nombre:"",cantidad:0,unidad:""},
+            arrCuatrenio:[],
         };
     },
     mounted(){
@@ -128,7 +129,12 @@ const app = {
             formData.append("id_plan",this.intPlanDesarrollo);
             const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getLineasEstrategicas",{method:"POST",body:formData});
             const objData = await response.json();
+
+            const obj = this;
             this.arrLineas = objData;
+            let vigenciaInicial = parseInt(this.arrPlanes.filter(function(e){return e.id == obj.intPlanDesarrollo;})[0].vigencia_inicial);
+            
+            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { this.arrCuatrenio.push(i); }
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -213,9 +219,14 @@ const app = {
         selectItem:function ({...data},type=""){
             if(type =="sectores"){
                 this.objSector = data;
+                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+                this.objProducto = {codigo:"",nombre:""},
+                this.objIndicador = {codigo:"",nombre:""},
                 this.isModalSectores = false;
             }else if(type =="programas"){
                 this.objPrograma = data;
+                this.objProducto = {codigo:"",nombre:""},
+                this.objIndicador = {codigo:"",nombre:""},
                 this.isModalProgramas = false;
             }else if(type =="productos"){
                 this.objProducto = data;
@@ -244,11 +255,13 @@ const app = {
         addItem:function(type="",data={}){
             const vueObj = this;
             if(type==""){
-                let nombre = "Producto: "+this.objProducto.codigo+" - "+this.objProducto.nombre;
+                let tipo = "Producto";
+                let nombre = this.objProducto.nombre;
                 let codigo = this.objProducto.codigo;
 
                 if(this.objIndicador.codigo != ""){
-                    nombre = "Indicador: "+this.objIndicador.codigo+" - "+this.objIndicador.nombre;
+                    tipo = "Indicador";
+                    nombre = this.objIndicador.nombre;
                     codigo = this.objIndicador.codigo;
                 }
 
@@ -261,14 +274,20 @@ const app = {
                 const obj = {
                     codigo: codigo,
                     nombre:nombre,
+                    tipo:tipo,
                     sector:this.objSector,
                     programa:this.objPrograma,
                     producto:this.objProducto,
                     indicador:this.objIndicador,
+                    unidad_medida:this.objIndicador.unidad_medida,
                     metas:[], 
                 }
                 this.arrIndicadores.push(obj);
-                this.objIndicador = {codigo:"",nombre:""};
+                
+                this.objMeta.indicador = this.objIndicador.codigo;
+                this.objMeta.unidad = this.objIndicador.unidad_medida;
+                this.objMeta.nombre = this.objIndicador.nombre;
+                this.objMeta.tipo = tipo;
 
             }else if(type=="meta"){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
@@ -281,11 +300,8 @@ const app = {
                     Swal.fire("Atención",`La meta con el código ${vueObj.objMeta.codigo} para el ${indicador.nombre}, ya está agregado, intente con otro.`,"warning");
                     return false;
                 }
-
-                this.objMeta.indicador = indicador.codigo;
                 metas.push(this.objMeta);
                 this.arrIndicadores[index].metas = metas;
-                this.objMeta = {indicador:"",codigo:"",descripcion:"",valor:0}
             }
         },
 
@@ -307,6 +323,10 @@ const app = {
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
+        changePlan:function(){
+
+        }
     }
 };
 Vue.createApp(app).mount("#myapp");

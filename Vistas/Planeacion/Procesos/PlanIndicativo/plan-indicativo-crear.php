@@ -56,8 +56,8 @@
 <h2 class="titulos mt-2 mb-2">Indicadores y metas</h2>
 <div class="table-responsive overflow-auto" style="height:45vh">
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
-        <button type="button" onclick="showDropdown(this)" class="dropdown-item d-flex align-items-center justify-between w-100">
-            <span>{{data.nombre}}</span>
+        <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
+            <span>{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
             <div class="d-flex gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>
@@ -74,40 +74,77 @@
                             <input type="text" v-model="objMeta.codigo">
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Descripción:</label>
-                            <input type="text" v-model="objMeta.descripcion">
+                            <label class="form-label">Nombre:</label>
+                            <input type="text" v-model="objMeta.nombre">
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Valor:</label>
+                            <label class="form-label">Unidad de medida:</label>
+                            <input type="text" :value="objMeta.unidad" disabled>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Cantidad - cuatrenio:</label>
                             <div class="d-flex">
-                                <input type="number" v-model="objMeta.valor">
-                                <app-button color="primary" @click="addItem('meta',data)">Agregar meta</app-button>
+                                <input type="number" v-model="objMeta.cantidad" class="text-center">
+                                <app-button color="primary" @click="addItem('meta',data)">Agregar</app-button>
                             </div>
                         </div>
                     </div>
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Código</th>
-                                <th>Descripción</th>
-                                <th>Valor</th>
-                                <th>Opciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(meta,j) in data.metas" :key="j">
-                                <td class="text-center">{{meta.codigo}}</td>
-                                <td>{{meta.descripcion}}</td>
-                                <td class="text-right">{{formatNum(meta.valor)}}</td>
-                                <td>
-                                    <div class="d-flex justify-center">
-                                        <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="exclude mt-2 fw-bold">Metas agregadas</div>
                 </li>
+                <div class="pe-2 dropdown-container" v-for="(meta,j) in data.metas" :key="j">
+                    <button type="button" onclick="showDropdown(this)" class="bg-blue-water dropdown-item d-flex align-items-center justify-between w-100 exclude">
+                        <div class="d-flex gap-2">
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold">Codigo:</p>
+                                <p>{{meta.codigo}}</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold">Nombre:</p>
+                                <p>{{meta.nombre}}</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold">Unidad de medida:</p>
+                                <p>{{meta.unidad}}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                <path d="M480-360 280-560h400L480-360Z"/>
+                            </svg>
+                            <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
+                        </div>
+                    </button>
+                    <div class="dropdown-content-submenu d-none w-100">
+                        <ul class="border-none p-0 no-column">
+                            <li class="dropdown-item exclude">
+                                <table class="table fw-normal exclude">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Periodo</th>
+                                            <th>Cantidad</th>
+                                            <th>Observación</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="dropdown-item exclude" v-for="(periodo,k) in arrCuatrenio" :key="k">
+                                            <td class="text-center">{{periodo}}</td>
+                                            <td class="text-center w-25">
+                                                <div class="form-control">
+                                                    <input type="text" value="" placeholder="Digite cantidad" class="text-center">
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="form-control">
+                                                    <input type="text" value="" placeholder="Observaciones">
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </ul>
         </div>
     </div>

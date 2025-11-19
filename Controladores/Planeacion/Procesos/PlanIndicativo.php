@@ -78,33 +78,31 @@
             if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
-                    dep($arrData);exit;
-                    $errores = validator()->validate([
-                        "vigencia"=>"required|numeric|min:4|max:4;Vigencia",
-                        "nombre"=>"required;Nombre",
-                        "estado"=>"required;Estado",
-                        "seccion"=>"required;Sección",
-                        "codigo"=>"required|min:1|max:2;Código",
-                    ])->getErrors();
+                    $arrValid = [
+                        "plan"=>$arrData['plan'],
+                        "lineas"=>$arrData['lineas'],
+                        "indicadores"=>$arrData['indicadores']
+                    ];
 
+                    $errores = validator()->validate([
+                        "plan"=>"required|numeric;Plan de desarrollo territorial",
+                        "lineas"=>"required|array|min:1;Lineas estratégicas",
+                        "indicadores"=>"required|array|min:1;Indicadores",
+                    ],$arrValid)->getErrors();
+                    dep($arrData);
+                    dep($errores);exit;
                     if(empty($errores)){
-                        $strNombre = strtoupper(strClean($_POST['nombre']));
-                        $strEstado = strtoupper(strClean($_POST['estado']));
-                        $intSeccion = intval($_POST['seccion']);
-                        $strEntidad = strClean($_POST['entidad']);
-                        $strCodigo = strtoupper(strClean($_POST['codigo']));
-                        $intVigencia = intval($_POST['vigencia']);
-                        $intConsecutivo = intval($_POST['consecutivo']);
+                        $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
                         if($intConsecutivo == 0){
                             if(checkPermiso("w")){
                                 $opcion = 1;
-                                $request = $this->model->insertDatos($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                                $request = $this->model->insertDatos($arrData);
                             }
                         }else{
                             if(checkPermiso("u")){
                                 $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
+                                $request = $this->model->updateDatos($intConsecutivo,$arrData);
                             }
                         }
                         if($request > 0){

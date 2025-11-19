@@ -137,6 +137,7 @@
         public function selectPlanes() {
             $sql = "SELECT P.id, 
             P.nombre_pdt as nombre,
+            PG.vigencia_inicial,
             CONCAT(PG.vigencia_inicial, ' - ', PG.vigencia_final) AS periodo, P.id 
             FROM plan_pdt AS P 
             INNER JOIN para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id 
