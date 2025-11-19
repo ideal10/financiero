@@ -24,7 +24,6 @@ class CargueLecturasModel extends Mysql {
                 cliente.cod_usuario,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE razonsocial END AS nombre,
                 direccion.direccion,
-                servicio.id_medidor AS numero_medidor,
                 cliente.codigo_ruta
             FROM
                 srvclientes cliente
@@ -36,14 +35,8 @@ class CargueLecturasModel extends Mysql {
                 srvdireccion_cliente direccion
             ON
                 cliente.id = direccion.id_cliente
-            INNER JOIN
-                srvasignacion_servicio servicio
-            ON
-                cliente.id = servicio.id_clientes AND (servicio.id_servicio = 1 OR servicio.id_servicio = 2)
             WHERE
                 cliente.id_ruta = $rutaId
-                AND servicio.consumo = 'S' 
-                AND servicio.estado = 'S'
                 AND cliente.estado = 'S'
             ORDER BY
                 CAST(cliente.codigo_ruta AS UNSIGNED) ASC,
@@ -51,49 +44,65 @@ class CargueLecturasModel extends Mysql {
 
         ";
         $rowUsuarios = $this->select_all($sqlUsuarios);
+    
+        $arrDatos = [];
 
         foreach ($rowUsuarios as &$usuario) {
-            $usuario['nombre'] = preg_replace("/\s+/", " ", trim($usuario['nombre']));
-            $sqlLecturaAnt = "
-                SELECT
-                    lectura_medidor,
-                    consumo
-                FROM
-                    srvlectura
-                WHERE
-                    corte = $this->corteActual
-                    AND id_cliente = $usuario[id]
-                    AND id_servicio = 1
-                    AND estado = 'S'
-            ";
-            $rowLecturaAnt = $this->select($sqlLecturaAnt);
-            
-            $lecturaAnterior = $rowLecturaAnt['lectura_medidor'] == NULL ? 0 : $rowLecturaAnt['lectura_medidor'];
-            $consumoAnterior = $rowLecturaAnt['consumo'] == NULL ? 0 : $rowLecturaAnt['consumo'];
+            $sqlServiciosCliente = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $usuario[id] AND (id_servicio LIKE '1' OR id_servicio LIKE '2') AND consumo = 'S' AND estado = 'S'";
+            $rowServiciosCliente = $this->select($sqlServiciosCliente);
 
-            $sqlLecturaAct = "
-                SELECT
-                    lectura_medidor,
-                    consumo
-                FROM
-                    srvlectura
-                WHERE
-                    corte = $this->corteProximo
-                    AND id_cliente = $usuario[id]
-                    AND id_servicio = 1
-                    AND estado = 'S'
-            ";
-            $rowLecturaAct = $this->select($sqlLecturaAct);
-            $lecturaActual = $rowLecturaAct['lectura_medidor'] == NULL ? 0 : $rowLecturaAct['lectura_medidor'];
-            $consumoActual = $rowLecturaAct['consumo'] == NULL ? 0 : $rowLecturaAct['consumo'];
+            if ($rowServiciosCliente['id_servicio'] != '') {
+                $usuario['nombre'] = preg_replace("/\s+/", " ", trim($usuario['nombre']));
 
-            $usuario['lectura_anterior'] = $lecturaAnterior;
-            $usuario['consumo_anterior'] = $consumoAnterior;
-            $usuario['lectura_actual'] = $lecturaActual;
-            $usuario['consumo_actual'] = $consumoActual;
+                $sqlLecturaAnt = "
+                    SELECT
+                        lectura_medidor,
+                        consumo
+                    FROM
+                        srvlectura
+                    WHERE
+                        corte = $this->corteActual
+                        AND id_cliente = $usuario[id]
+                        AND id_servicio = 1
+                        AND estado = 'S'
+                ";
+                $rowLecturaAnt = $this->select($sqlLecturaAnt);
+                
+                $lecturaAnterior = $rowLecturaAnt['lectura_medidor'] == NULL ? 0 : $rowLecturaAnt['lectura_medidor'];
+                $consumoAnterior = $rowLecturaAnt['consumo'] == NULL ? 0 : $rowLecturaAnt['consumo'];
+
+                $sqlLecturaAct = "
+                    SELECT
+                        lectura_medidor,
+                        consumo
+                    FROM
+                        srvlectura
+                    WHERE
+                        corte = $this->corteProximo
+                        AND id_cliente = $usuario[id]
+                        AND id_servicio = 1
+                        AND estado = 'S'
+                ";
+                $rowLecturaAct = $this->select($sqlLecturaAct);
+                $lecturaActual = $rowLecturaAct['lectura_medidor'] == NULL ? 0 : $rowLecturaAct['lectura_medidor'];
+                $consumoActual = $rowLecturaAct['consumo'] == NULL ? 0 : $rowLecturaAct['consumo'];
+
+                $arrDatos[] = [
+                    "id" => $usuario["id"],
+                    "cod_usuario" => $usuario["cod_usuario"],
+                    "nombre" => $usuario["nombre"],
+                    "direccion" => $usuario["direccion"],
+                    "codigo_ruta" => $usuario["codigo_ruta"],
+                    "numero_medidor" => $rowServiciosCliente["id_medidor"],
+                    "lectura_anterior" => $lecturaAnterior,
+                    "consumo_anterior" => $consumoAnterior,
+                    "lectura_actual" => $lecturaActual,
+                    "consumo_actual" => $consumoActual
+                ];
+            }
         }
 
-        return $rowUsuarios;
+        return $arrDatos;
     }
 
     public function insertLecturas(array $arrData) {
