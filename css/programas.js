@@ -1115,7 +1115,11 @@ function getUrl(){
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
-    dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
+    dropdowns.forEach(e => {if(!e.contains(event.target)){
+		if(!e.children[1].classList.contains("no-hide")){
+			e.children[1].classList.add("d-none")
+		}
+	}});
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){

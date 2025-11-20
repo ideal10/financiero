@@ -89,8 +89,7 @@
                         "lineas"=>"required|array|min:1;Lineas estratégicas",
                         "indicadores"=>"required|array|min:1;Indicadores",
                     ],$arrValid)->getErrors();
-                    dep($arrData);
-                    dep($errores);exit;
+
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
@@ -107,14 +106,14 @@
                         }
                         if($request > 0){
                             if($opcion == 1){
-                                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
+                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
-                                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
+                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"La dependencia con este código y vigencia ya existe, pruebe con otro.");
+                            $arrResponse = array("status"=>false,"msg"=>"Ya existe un plan indicativo con el plan de desarrollo territorial seleccionado, intente con otro.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
@@ -133,13 +132,17 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
+                        $arrPrograma = getPaginacionProgramas(1,1,$request['sector'],$request['programa'])['data'][0];
+                        $request['subprograma'] = $arrPrograma['codigo_subprograma'];
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("pptoseccion_presupuestal","id"),
+                            "planes"=>$this->model->selectPlanes(),
+                            "lineas"=>$this->model->selectLineasEstrategicas($request['pdt_id']),
+                            "consecutivos"=>getConsecutivos("plan_indicativo_cab","id"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("pptoseccion_presupuestal ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_indicativo_cab ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

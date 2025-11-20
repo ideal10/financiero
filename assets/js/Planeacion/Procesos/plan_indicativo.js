@@ -81,12 +81,16 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    if(!vueObj.validCuatrenioCantidad()){
+                        return false;
+                    }
+
                     let obj = {
-                        "estado":vueObj.intEstado,
                         "consecutivo":vueObj.intConsecutivo,
-                        "indicadores":vueObj.arrIndicadores,
-                        "lineas":vueObj.selectLineas,
                         "plan":vueObj.intPlanDesarrollo,
+                        "lineas":vueObj.selectLineas,
+                        "estado":vueObj.intEstado,
+                        "indicadores":vueObj.arrIndicadores,
                     }
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
@@ -94,13 +98,13 @@ const app = {
                     vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
-                    console.log(objData);
                     vueObj.isLoading = false;
-                    /* if(objData.status){
+
+                    if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+objData.id;
+                                window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
                             },1500);
                         }else{
                             vueObj.getEdit();
@@ -112,7 +116,7 @@ const app = {
                             vueObj.errores =[];
                         }
                         Swal.fire("Error",objData.msg,"error");
-                    } */
+                    }
                 }
             });
         },
@@ -120,7 +124,6 @@ const app = {
         getData:async function(){
             const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getDatosIniciales");
             const objData = await response.json();
-            this.arrSectores = objData.sectores;
             this.arrPlanes = objData.planes;
         },
 
@@ -134,16 +137,33 @@ const app = {
             this.arrLineas = objData;
             let vigenciaInicial = parseInt(this.arrPlanes.filter(function(e){return e.id == obj.intPlanDesarrollo;})[0].vigencia_inicial);
             
-            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { this.arrCuatrenio.push(i); }
+            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { 
+                this.arrCuatrenio.push({
+                    "periodo":i,
+                    "cantidad":0,
+                    "observaciones":""
+                }); 
+            }
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas" || tipoBusqueda == "productos" 
+                || tipoBusqueda == "indicadores") && this.intPlanDesarrollo ==""){
+                this.isModalProgramas = false;
+                this.isModalSectores = false;
+                this.isModalProductos = false;
+                this.isModalIndicadores = false;
+                Swal.fire("Atención!","Debe seleccionar el plan de desarrollo","warning");
+                return false;
+            }
+
             if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && this.arrIndicadores.length > 0){
                 this.isModalProgramas = false;
                 this.isModalSectores = false;
                 Swal.fire("Atención!","Ya hay indicadores y/o productos agregados, eliminelos para cambiar de sector o programa","warning");
                 return false;
             }
+
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
                 Swal.fire("Atención!","Debe seleccionar un sector","warning");
@@ -198,21 +218,23 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/Dependencias/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
+                const data = objData.data;
+                this.arrPlanes = objData.planes;
+                this.arrLineas = objData.lineas;
                 this.arrConsecutivos = objData.consecutivos;
-                this.arrSecciones = objData.secciones;
-                this.arrEntidades = objData.entidades;
-                this.intConsecutivo = objData.data.id;
-                this.strNombre = objData.data.nombre;
-                this.strCodigo = objData.data.id_seccion_presupuestal;
-                this.strEntidad = objData.data.aesgpriet;
-                this.intSeccion = objData.data.id_unidad_ejecutora;
-                this.intVigencia = objData.data.vigencia;
-                this.intEstado = objData.data.estado;
+                this.intConsecutivo = data.id;
+                this.intEstado = data.estado;
+                this.intPlanDesarrollo = data.pdt_id;
+                this.selectLineas = data.lineas;
+                this.objSector.codigo = data.sector;
+                this.objPrograma.codigo = data.programa;
+                this.objPrograma.codigo_subprograma = data.subprograma;
+                this.arrIndicadores = data.indicadores;
             }else{
-                window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
             }
         },
 
@@ -249,7 +271,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+id;
+            window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+id;
         },
 
         addItem:function(type="",data={}){
@@ -267,42 +289,88 @@ const app = {
 
                 let flag = this.arrIndicadores.filter(function(e){return e.codigo == codigo}).length > 0;
                 if(flag){
-                    Swal.fire("Atención",`El ${nombre}, ya está agregado, intente con otro.`,"warning");
+                    Swal.fire("Atención",`El ${tipo}: ${codigo+" - "+nombre}, ya está agregado, intente con otro.`,"warning");
                     return false;
                 }
-    
+                this.objMeta= {
+                    tipo:tipo,
+                    indicador:this.objIndicador.codigo,
+                    codigo:"",
+                    nombre:this.objIndicador.nombre,
+                    cantidad:0,
+                    unidad:this.objIndicador.unidad_medida,
+                    cuatrenio:this.arrCuatrenio,
+                };
+
                 const obj = {
                     codigo: codigo,
                     nombre:nombre,
                     tipo:tipo,
-                    sector:this.objSector,
-                    programa:this.objPrograma,
-                    producto:this.objProducto,
-                    indicador:this.objIndicador,
-                    unidad_medida:this.objIndicador.unidad_medida,
+                    sector:this.objSector.codigo,
+                    programa:this.objPrograma.codigo,
+                    producto:this.objProducto.codigo,
+                    indicador:this.objIndicador.codigo,
+                    unidad:this.objIndicador.unidad_medida,
+                    meta: JSON.parse(JSON.stringify(this.objMeta)),
                     metas:[], 
                 }
                 this.arrIndicadores.push(obj);
-                
-                this.objMeta.indicador = this.objIndicador.codigo;
-                this.objMeta.unidad = this.objIndicador.unidad_medida;
-                this.objMeta.nombre = this.objIndicador.nombre;
-                this.objMeta.tipo = tipo;
 
             }else if(type=="meta"){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
                 let indicador = this.arrIndicadores[index];
+                let meta = indicador.meta;
                 let metas = indicador.metas;
-                vueObj.objMeta.codigo = vueObj.objMeta.codigo.toUpperCase();
+                meta.codigo = meta.codigo.toUpperCase();
 
-                let flag = metas.filter(function(e){return e.codigo == vueObj.objMeta.codigo}).length > 0;
+                let flag = metas.filter(function(e){return e.codigo == meta.codigo}).length > 0;
                 if(flag){
-                    Swal.fire("Atención",`La meta con el código ${vueObj.objMeta.codigo} para el ${indicador.nombre}, ya está agregado, intente con otro.`,"warning");
+                    Swal.fire("Atención!",`La meta con el código ${meta.codigo} para el ${indicador.nombre}, ya está agregado, intente con otro.`,"warning");
                     return false;
                 }
-                metas.push(this.objMeta);
+
+                if(meta.cantidad <= 0 ){
+                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                    return false;
+                }
+                metas.push(JSON.parse(JSON.stringify(meta)));
                 this.arrIndicadores[index].metas = metas;
             }
+        },
+        
+        validCuatrenio:function(cantidad,data){
+            let flag = true;
+            cantidad = parseFloat(cantidad);
+            let total = 0;
+            data.forEach(e => { total+= parseFloat(e.cantidad);});
+            if(total != cantidad){
+                flag = false;
+            }
+            return flag;
+        },
+
+        validCuatrenioCantidad(){
+            let flag = true;
+            for (let i = 0; i < this.arrIndicadores.length; i++) {
+                const indicador = this.arrIndicadores[i];
+                if(indicador.metas.length > 0){
+                    for (let j = 0; j < indicador.metas.length; j++) {
+                        const meta = indicador.metas[j];
+                        const cuatrenio = meta.cuatrenio;
+                        flag = this.validCuatrenio(meta.cantidad,cuatrenio);
+                        if(!flag){
+                            Swal.fire(
+                                "Atención",`La cantidad total de los periodos de la meta 
+                                ${meta.codigo+" - "+meta.nombre} del ${indicador.tipo}: ${indicador.codigo+" - "+indicador.nombre}, 
+                                debe ser igual a la cantidad del cuatrenio.`,
+                                "warning"
+                            );
+                            return flag;
+                        }
+                    }
+                }
+            }
+            return flag;
         },
 
         delItem:function(type="",data){
@@ -324,9 +392,6 @@ const app = {
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
-        changePlan:function(){
-
-        }
     }
 };
 Vue.createApp(app).mount("#myapp");

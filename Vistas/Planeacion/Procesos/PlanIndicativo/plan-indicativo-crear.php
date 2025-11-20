@@ -53,11 +53,10 @@
         </div>
     </div>
 </div>
-<h2 class="titulos mt-2 mb-2">Indicadores y metas</h2>
-<div class="table-responsive overflow-auto" style="height:45vh">
+<div class="mt-3">
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
-            <span>{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
+            <span class="fw-bold">{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
             <div class="d-flex gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>
@@ -65,46 +64,49 @@
                 <app-button btn="eliminar" @click="delItem('',data)"></app-button>
             </div>
         </button>
-        <div class="dropdown-content-submenu d-none w-100">
+        <div class="dropdown-content-submenu d-none w-100 no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">
                         <div class="form-control">
-                            <label class="form-label">Código:</label>
-                            <input type="text" v-model="objMeta.codigo">
+                            <label class="form-label">Código de meta:</label>
+                            <input type="text" v-model="data.meta.codigo">
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Nombre:</label>
-                            <input type="text" v-model="objMeta.nombre">
+                            <label class="form-label">Nombre de meta:</label>
+                            <input type="text" v-model="data.meta.nombre">
                         </div>
                         <div class="form-control">
                             <label class="form-label">Unidad de medida:</label>
-                            <input type="text" :value="objMeta.unidad" disabled>
+                            <input type="text" :value="data.meta.unidad" disabled>
                         </div>
                         <div class="form-control">
                             <label class="form-label">Cantidad - cuatrenio:</label>
                             <div class="d-flex">
-                                <input type="number" v-model="objMeta.cantidad" class="text-center">
+                                <input type="number" v-model="data.meta.cantidad" class="text-center">
                                 <app-button color="primary" @click="addItem('meta',data)">Agregar</app-button>
                             </div>
                         </div>
                     </div>
-                    <div class="exclude mt-2 fw-bold">Metas agregadas</div>
                 </li>
-                <div class="pe-2 dropdown-container" v-for="(meta,j) in data.metas" :key="j">
+                <div class="ps-2 dropdown-container" v-for="(meta,j) in data.metas" :key="j">
                     <button type="button" onclick="showDropdown(this)" class="bg-blue-water dropdown-item d-flex align-items-center justify-between w-100 exclude">
                         <div class="d-flex gap-2">
                             <div class="d-flex gap-1">
-                                <p class="fw-bold">Codigo:</p>
-                                <p>{{meta.codigo}}</p>
+                                <p class="fw-bold m-0 ">Codigo:</p>
+                                <p class="m-0">{{meta.codigo}}</p>
                             </div>
                             <div class="d-flex gap-1">
-                                <p class="fw-bold">Nombre:</p>
-                                <p>{{meta.nombre}}</p>
+                                <p class="fw-bold m-0">Nombre:</p>
+                                <p class="m-0">{{meta.nombre}}</p>
                             </div>
                             <div class="d-flex gap-1">
-                                <p class="fw-bold">Unidad de medida:</p>
-                                <p>{{meta.unidad}}</p>
+                                <p class="fw-bold m-0">Unidad de medida:</p>
+                                <p class="m-0">{{meta.unidad}}</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold m-0">Cantidad - cuatrenio:</p>
+                                <p class="m-0">{{meta.cantidad}}</p>
                             </div>
                         </div>
                         <div class="d-flex gap-2">
@@ -114,7 +116,7 @@
                             <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
                         </div>
                     </button>
-                    <div class="dropdown-content-submenu d-none w-100">
+                    <div class="dropdown-content-submenu w-100 no-hide">
                         <ul class="border-none p-0 no-column">
                             <li class="dropdown-item exclude">
                                 <table class="table fw-normal exclude">
@@ -122,20 +124,20 @@
                                         <tr class="text-center">
                                             <th>Periodo</th>
                                             <th>Cantidad</th>
-                                            <th>Observación</th>
+                                            <th>Observaciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr class="dropdown-item exclude" v-for="(periodo,k) in arrCuatrenio" :key="k">
-                                            <td class="text-center">{{periodo}}</td>
+                                        <tr class="dropdown-item exclude" v-for="(cuatrenio,k) in meta.cuatrenio" :key="k">
+                                            <td class="text-center">{{cuatrenio.periodo}}</td>
                                             <td class="text-center w-25">
                                                 <div class="form-control">
-                                                    <input type="text" value="" placeholder="Digite cantidad" class="text-center">
+                                                    <input type="text" v-model="cuatrenio.cantidad" placeholder="Digite cantidad" class="text-center">
                                                 </div>
                                             </td>
                                             <td class="text-center">
                                                 <div class="form-control">
-                                                    <input type="text" value="" placeholder="Observaciones">
+                                                    <input type="text" v-model="cuatrenio.observaciones" placeholder="Observaciones">
                                                 </div>
                                             </td>
                                         </tr>

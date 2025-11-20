@@ -148,7 +148,110 @@
         "nombre"=>"Planeación",
         "img" => "modulo_planeacion.png",
         "descripcion" => "Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Procesos",
+                "estado"=>1,
+                "orden"=>2,
+                "opciones"=>[
+                    //Desactivar
+                    [
+                        "nombre"=>"Expedir Certificado BPIM",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-expedirbppim.php",
+                    ],
+                    [
+                        "nombre"=>"Menú de plan estrategico",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanEstrategico",
+                    ],
+                    [
+                        "nombre"=>"Menú de plan plurianual",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanPlurianual",
+                    ],
+                    [
+                        "nombre"=>"Menú de plan indicativo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanIndicativo",
+                    ],
+                    [
+                        "nombre"=>"Menú de plan anual de adquisiciones",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanAnualAdquisiciones",
+                    ],
+                    [
+                        "nombre"=>"Expedir certificado PAA",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"contra-expedirpaa",
+                    ],
+                    [
+                        "nombre"=>"Listado de plan anual de adquisiciones",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-listadoPlanCompras",
+                    ],
+
+                    //Nuevas opciones
+                    [
+                        "nombre"=>"Plan de desarrollo",
+                        "comando"=>"PPAD",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-buscaPdt",
+                    ],
+                    [
+                        "nombre"=>"Lineas estratégicas",
+                        "comando"=>"PPBE",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"plan-buscaEjeEstrategico",
+                    ],
+                    [
+                        "nombre"=>"Plan plurianual de inversiones",
+                        "comando"=>"PPCI",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Plan indicativo",
+                        "comando"=>"PPDI",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/procesos/plan-indicativo/buscar",
+                    ],
+                    [
+                        "nombre"=>"Banco de proyectos",
+                        "comando"=>"PPEP",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"plan-bancoproyctos",
+                    ],
+                    [
+                        "nombre"=>"Certificacion de banco de programas y proyectos",
+                        "comando"=>"PPFP",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"contra-expedirpaabuscar",
+                    ],
+                ]
+            ],
+        ],
     ];
 
     const MODULO_SERVICIOS = [

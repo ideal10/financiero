@@ -1,81 +1,131 @@
 <?php
     class PlanIndicativoModel extends Mysql{
         private $intConsecutivo;
-        private $strCodigo;
-        private $strNombre;
-        private $intSeccion;
-        private $intVigencia;
-        private $strEntidad;
-        private $strEstado;
 
         function __construct(){
             parent::__construct();
         }
 
-        public function insertDatos($strCodigo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado){
-            $this->strCodigo = $strCodigo;
-            $this->strNombre = $strNombre;
-            $this->intSeccion = $intSeccion;
-            $this->intVigencia = $intVigencia;
-            $this->strEntidad = $strEntidad;
-            $this->strEstado = $strEstado;
-
-            $sql = "SELECT * FROM pptoseccion_presupuestal 
-            WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia'";
+        public function insertDatos($arrData){
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']}";
             $request = $this->select_all($sql);
-            $return = "";
 
             if(empty($request)){
-                $sql="INSERT INTO pptoseccion_presupuestal(id_seccion_presupuestal,nombre,id_unidad_ejecutora,vigencia,aesgpriet,estado) 
-                VALUES(?,?,?,?,?,?)";
-                $return = $this->insert($sql,[
-                        $this->strCodigo,
-                        $this->strNombre,
-                        $this->intSeccion,
-                        $this->intVigencia,
-                        $this->strEntidad,
-                        $this->strEstado,
-                    ]
-                );
+                $sql = "INSERT INTO plan_indicativo_cab (pdt_id,sector,programa,estado) VALUES(?,?,?,?)";
+                $arrIndicadores = $arrData['indicadores'];
+                $arrLineas = $arrData['lineas'];
+    
+                $request = $this->insert($sql,[
+                    $arrData['plan'],
+                    $arrIndicadores[0]['sector'],
+                    $arrIndicadores[0]['programa'],
+                    $arrData['estado']
+                ]);
+    
+                if($request > 0){
+                    $this->insertLineas($request,$arrLineas);
+                    $this->insertIndicadores($request,$arrIndicadores);
+                }
             }else{
-                $return = "existe";
+                $request = "existe";
             }
-            return $return;
+
+            return $request;
         }
 
-        public function updateDatos($intConsecutivo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado){
-            $this->strNombre = $strNombre;
-            $this->intSeccion = $intSeccion;
-            $this->intVigencia = $intVigencia;
-            $this->strEntidad = $strEntidad;
-            $this->strEstado = $strEstado;
-
-            $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$this->strCodigo' 
-            AND vigencia = '$this->intVigencia' AND id != $this->intConsecutivo";
+        public function updateDatos($id,$arrData){
+            $this->intConsecutivo = $id;
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo";
             $request = $this->select_all($sql);
-            $return = "";
 
             if(empty($request)){
-                $sql="UPDATE pptoseccion_presupuestal SET nombre=?,id_unidad_ejecutora=?,vigencia=?,aesgpriet=?,estado=?
-                WHERE id = $this->intConsecutivo";
-                $return = $this->update($sql,[
-                    $this->strNombre,
-                    $this->intSeccion,
-                    $this->intVigencia,
-                    $this->strEntidad,
-                    $this->strEstado,
+                $sql = "UPDATE plan_indicativo_cab SET  pdt_id=?,sector=?,programa=?,estado=? WHERE id = $this->intConsecutivo";
+                $arrIndicadores = $arrData['indicadores'];
+                $arrLineas = $arrData['lineas'];
+    
+                $request = $this->update($sql,[
+                    $arrData['plan'],
+                    $arrIndicadores[0]['sector'],
+                    $arrIndicadores[0]['programa'],
+                    $arrData['estado']
                 ]);
+    
+                if($request > 0){
+                    $this->insertLineas($request,$arrLineas);
+                    $this->insertIndicadores($request,$arrIndicadores);
+                }
             }else{
-                $return = "existe";
+                $request = "existe";
             }
-            return $return;
+
+            return $request;
+
+        }
+
+        private function insertLineas($id,$arrData){
+            $this->delete("DELETE FROM plan_indicativo_det_lineas WHERE plan_id = $id");
+            $sql = "INSERT INTO plan_indicativo_det_lineas (plan_id ,linea_id) VALUES(?,?)";
+            foreach ($arrData as $data) { $this->insert($sql,[ $id, $data]); }
+        }
+
+        private function insertIndicadores($id,$arrData){
+            $this->delete("DELETE FROM plan_indicativo_det_indicadores WHERE plan_id = $id");
+            $this->delete("DELETE FROM plan_indicativo_det_metas WHERE plan_id = $id");
+
+            foreach ($arrData as $data) {
+                $metas = $data['metas'];
+
+                $sql = "INSERT INTO plan_indicativo_det_indicadores (codigo,nombre,tipo,plan_id,unidad) VALUES(?,?,?,?,?)";
+                $this->insert($sql,[ $data['codigo'], $data['nombre'], $data['tipo'],  $id, $data['unidad']]);
+
+                foreach ($metas as $meta) {
+                    $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id) VALUES(?,?,?,?,?,?,?)";
+                    $this->insert($sql,[ 
+                        $meta['codigo'], 
+                        $meta['nombre'], 
+                        $meta['cantidad'],
+                        $meta['unidad'],  
+                        json_encode($meta['cuatrenio'],JSON_UNESCAPED_UNICODE),
+                        $data['codigo'],
+                        $id
+                    ]);
+                }
+            }
         }
 
         public function selectDatos($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM pptoseccion_presupuestal WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT linea_id FROM plan_indicativo_det_lineas WHERE plan_id = $this->intConsecutivo";
+                $lineas = $this->select_all($sql);
+                $arrLineas = [];
+                foreach ($lineas as $linea) { $arrLineas[] = $linea['linea_id'];}
+
+                $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE plan_id = $this->intConsecutivo";
+                $arrIndicadores = $this->select_all($sql);
+
+                foreach ($arrIndicadores as &$indicador) {
+                    $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $this->intConsecutivo";
+                    $metas = $this->select_all($sql);
+
+                    foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+                    $indicador['metas'] = $metas;
+                    $indicador['sector'] = $request['sector'];
+                    $indicador['programa'] = $request['programa'];
+                    $indicador['meta'] = [
+                        "tipo"=>$indicador['tipo'],
+                        "indicador"=>$indicador['codigo'],
+                        "codigo"=>"",
+                        "nombre"=>$indicador['nombre'],
+                        "cantidad"=>0,
+                        "unidad"=>$indicador['unidad'],
+                    ];
+                }
+                $request['lineas']=$arrLineas;
+                $request['indicadores']=$arrIndicadores;
+            }
             return $request;
         }
 
