@@ -25,6 +25,11 @@
     $router->setRoute("servicios-publicos/recursos/rutas/buscar/", "ServiciosPublicos/Recursos/Rutas/buscar");
     $router->setRoute("servicios-publicos/recursos/rutas/ver/", "ServiciosPublicos/Recursos/Rutas/ver");
 
+    /* otros cobros */
+    $router->setRoute("servicios-publicos/recursos/otros-cobros/crear/", "ServiciosPublicos/Recursos/OtrosCobros/crear");
+    $router->setRoute("servicios-publicos/recursos/otros-cobros/buscar/", "ServiciosPublicos/Recursos/OtrosCobros/buscar");
+    $router->setRoute("servicios-publicos/recursos/otros-cobros/ver/", "ServiciosPublicos/Recursos/OtrosCobros/ver");
+
     /* PROCESOS */
 
     /* usuarios */
