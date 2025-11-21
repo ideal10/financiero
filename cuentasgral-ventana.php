@@ -20,7 +20,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script >
-			function ponprefijo(pref,opc,objeto,nobjeto){   
+			function ponprefijo(pref,opc,objeto,nobjeto){
 				opener.document.getElementById(''+objeto).value =pref;
 				opener.document.getElementById(''+nobjeto).value =opc ;
 				//opener.document.form2.nobjeto.value =opc ;

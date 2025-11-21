@@ -192,6 +192,7 @@ var app = new Vue({
                     3:{nombre:"Servicios",cuentas:objData.servicios}
                 };
                 this.arrSecciones = objData.secciones;
+                this.selectSeccion = objData.secciones.length > 0 ? objData.secciones[0].codigo : "";
                 this.arrConsecutivos = objData.consecutivos;
                 this.txtConsecutivo = objData.data.codigo;
                 this.txtCodigo = objData.data.id;

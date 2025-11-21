@@ -5,8 +5,17 @@
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	$val = 0;
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
 	class MYPDF extends TCPDF{
 		public function Header(){
+			global $logo1;
 			if ($_POST['estado']=='R'){
 				$this->Image('imagenes/reversado02.png',200,10,50,15);
 			}
@@ -21,7 +30,7 @@
 			}
 			$detallegreso = $_POST['detallegreso'];
 			//Parte Izquierda
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,'1111');

@@ -14,14 +14,22 @@
     use Laravel\Route;
     use Laravel\DB;
 
+    session_start();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/Validator.php";
-    require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
-    session_start();
+
+    $codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+        require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+	} else {
+		require_once BASE_URL."/zxy.inc.php";
+	}
+    
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -53,6 +61,7 @@
     }else{
         echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
     }
+    
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);

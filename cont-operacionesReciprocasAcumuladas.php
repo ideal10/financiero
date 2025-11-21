@@ -86,7 +86,7 @@
                         </div>
                         <div>
                             <h2 class="titulos m-0">Balance de prueba</h2>
-                            <div class="table-responsive">
+                            <div class="table-responsive overflow-auto" style="height:50vh">
                                 <table  class="table fw-normal">
                                     <thead>
                                         <tr>

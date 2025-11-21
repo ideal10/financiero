@@ -114,8 +114,8 @@ class CargueLecturas extends Controllers{
             
             foreach ($arrUsuarios as $item) {
                 $erroresUsuarios = validator()->validate([
-                    "lectura_actual"=>"integer|min=0; Lectura actual",
-                    "consumo_actual"=>"integer|min=0; Consumo actual",
+                    "lectura_actual"=>"min=0; Lectura actual",
+                    "consumo_actual"=>"min=0; Consumo actual",
                 ],$item)->getErrors();
             }
 
