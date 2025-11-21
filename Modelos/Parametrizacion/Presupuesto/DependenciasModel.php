@@ -21,10 +21,10 @@
             $this->strEstado = $strEstado;
 
             $sql = "SELECT * FROM pptoseccion_presupuestal 
-            WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia'";
+            WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia' AND estado = 'S'";
             $request = $this->select_all($sql);
             $return = "";
-
+            
             if(empty($request)){
                 $sql="INSERT INTO pptoseccion_presupuestal(id_seccion_presupuestal,nombre,id_unidad_ejecutora,vigencia,aesgpriet,estado) 
                 VALUES(?,?,?,?,?,?)";
@@ -87,7 +87,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $sql = "SELECT id,
+            $sql = "SELECT de.id,
             de.id_seccion_presupuestal as codigo,
             de.id_unidad_ejecutora as  codigo_seccion,
             de.aesgpriet,
