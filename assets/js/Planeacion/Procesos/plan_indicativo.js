@@ -253,6 +253,7 @@ const app = {
                 this.objIndicador = {codigo:"",nombre:""},
                 this.isModalProgramas = false;
             }else if(type =="productos"){
+                this.objIndicador = {codigo:"",nombre:""},
                 this.objProducto = data;
                 this.isModalProductos = false;
             }else if(type =="indicadores"){
