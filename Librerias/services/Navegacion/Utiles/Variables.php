@@ -1189,7 +1189,7 @@
                         "comando"=>"PAC",
                         "orden"=>1,
                         "estado"=>1,
-                        "ruta"=>"ccp-buscauniejecutora",
+                        "ruta"=>"parametrizacion/presupuesto/secciones-presupuestales/buscar",
                     ],
                     [
                         "nombre"=>"Dependencia",
