@@ -7,22 +7,34 @@
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
-    <div class="form-control">
-        <label class="form-label m-0" for="labelSelectName2">Plan de desarrollo territorial <span class="text-danger fw-bolder">*</span>:</label>
-        <select id="labelSelectName2" v-model="intPlanDesarrollo" @change="getLineasEstrategicas()">
-            <option value="" selected>Seleccione</option>
-            <option v-for="(data,index) in arrPlanes" :key="index" :value="data.id">{{data.nombre + " - "+data.periodo}}</option>
-        </select>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
+    <div class="w-50">
+        <div class="form-control">
+            <label class="form-label m-0" for="labelSelectName2">Plan de desarrollo territorial <span class="text-danger fw-bolder">*</span>:</label>
+            <select id="labelSelectName2" v-model="intPlanDesarrollo" @change="getLineasEstrategicas()">
+                <option value="" selected>Seleccione</option>
+                <option v-for="(data,index) in arrPlanes" :key="index" :value="data.id">{{data.nombre + " - "+data.periodo}}</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
+        </div>
     </div>
-    <multiselect tag="lineas"  title="Lineas estratégicas"  required='true' format="-" search="true" :values="['id']"  :showup="['nombre']" 
-        :options="arrLineas"  v-model="selectLineas">
-        <template v-slot="{options}">
-            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'lineas'+index" :data="data">
-                {{data.nombre}}
-            </multiselect-option>
-        </template>
-    </multiselect>
+    <div class="w-50 d-flex">
+        <multiselect tag="lineas"  title="Lineas estratégicas"  required='true' format="-" search="true" :values="['id']"  :showup="['nombre']" 
+            :options="arrLineas"  v-model="selectLineas">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'lineas'+index" :data="data">
+                    {{data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
+        <div class="form-control">
+            <label class="form-label">Estado <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="intEstado">
+                <option value="S">Activo</option>
+                <option value="N">Inactivo</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado" :key="index">{{data}}</li></ul>
+        </div>
+    </div>
 </div>
 <div class="d-flex">
     <div class="w-50 d-flex">
