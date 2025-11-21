@@ -38,9 +38,7 @@
 				var fechaFinal = document.getElementById('fechafin').value;
 
 				if (fechaInicial != '' && fechaFinal != '') {
-
 					if (fechaInicial <= fechaFinal) {
-
 						document.form2.oculto.value='2';
 						document.form2.submit();
 					}
@@ -65,13 +63,21 @@
 			}
 			
 			function direccionaComprobante(idCat,tipo_compro,num_compro) {
-
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
 
 			$(window).load(function () {
 				$('#cargando').hide();
 			});
+
+			function despliegamodal2(_valor,_num){
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){
+					document.getElementById('ventana2').src = "";
+				}else{
+					document.getElementById('ventana2').src = "cuentasgral-ventana01.php?objeto=ncuenta&nobjeto=nomcuenta";
+				}
+			}
 		</script>
 
 		<?php
@@ -155,7 +161,7 @@
 					</td>
 					<td class="tamano01" >Cuenta: </td>
 					<td>
-						<input type="search" name="ncuenta"  id="ncuenta" value="<?php echo $_POST['ncuenta']; ?>" onKeyUp="return tabular(event,this) " maxlength="9" autocomplete="off" style="text-align: center;" onchange="nombrecuenta()"; />
+						<input type="search" name="ncuenta"  id="ncuenta" value="<?php echo $_POST['ncuenta']; ?>" onKeyUp="return tabular(event,this) " maxlength="9" style="text-align: center;" onchange="nombrecuenta()"; onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
 					</td>
 					<td style="width:30%">
 						<input type="text" name="nomcuenta"  id="nomcuenta" value="<?php echo $_POST['nomcuenta']; ?>" onKeyUp="return tabular(event,this) " autocomplete="off" style="text-align: center;width:100%" readonly />
@@ -469,7 +475,7 @@
 									INNER JOIN tesoegresosnomina cab
 									ON det.id_egreso = cab.id_egreso
 									WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);echo $sqlvl."<->";
+									$resvl = mysqli_query($linkbd, $sqlvl);
 									while($rowvl = mysqli_fetch_row($resvl)){
 										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 										FROM comprobante_det det

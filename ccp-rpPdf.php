@@ -1,118 +1,125 @@
 <?php
-require_once ("tcpdf/tcpdf_include.php");
-require ('comun.inc');
-require "funciones.inc";
-session_start();
-date_default_timezone_set("America/Bogota");
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-class MYPDF extends TCPDF
-{
-    public function Header()
-    {
-        $linkbd = conectar_v7();
-        $linkbd->set_charset("utf8");
-        $sqlr = "select *from configbasica where estado='S' ";
-        $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
-            $nit = $row[0];
-            $rs = $row[1];
-            $nalca = $row[6];
-        }
-        $detallegreso = $_POST['detallegreso'];
-        if ($_POST['estadoc'] == 'ANULADO' || $_POST['estadoc'] == 'REVERSADO') {
-            $this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
-        }
-        //Parte Izquierda
-        $this->Image('imagenes/escudo.jpg', 13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
-        $this->SetFont('helvetica', 'B', 8);
-        $this->SetY(10);
-        $this->RoundedRect(10, 10, 277, 25, 1, '1001');
-        $this->Cell(0.1);
-        $this->Cell(26, 25, '', 'R', 0, 'L');
-        $this->SetY(8);
-        $this->SetX(80);
-        $this->SetFont('helvetica', 'B', 9);
-        $this->Cell(160, 15, strtoupper("$rs"), 0, 0, 'C');
-        $this->SetFont('helvetica', 'B', 7);
-        $this->SetY(12);
-        $this->SetX(80);
-        $this->Cell(160, 15, 'NIT: ' . $nit, 0, 0, 'C');
-        //*****************************************************************************************************************************
-        $this->SetFont('helvetica', 'B', 9);
-        $this->SetY(23);
-        $this->SetX(36);
-        $this->Cell(251, 12, "REGISTRO PRESUPUESTAL DE COMPROMISO", 'T', 0, 'C');
-        $this->SetFont('helvetica', 'B', 6);
-        $this->SetY(10);
-        $this->SetX(257);
-        $this->Cell(30, 4, " NÚMERO RP: " . $_POST['numero'], "L", 0, 'L');
-        $this->SetY(14);
-        $this->SetX(257);
-        $this->Cell(35, 5, " FECHA: " . $_POST['fecha'], "L", 0, 'L');
-        $this->SetY(19);
-        $this->SetX(257);
-        $this->Cell(35, 4, " VIGENCIA: " . $_POST['vigencia'], "L", 1, 'L');
-        $this->SetY(35);
-        $this->Cell(92.2, 4, " CDP No: " . $_POST['numerocdp'], 'LB', 0, 'C');
-        $this->Cell(92.2, 4, " EXPEDIDO EL: " . $_POST['fechacdp'], 'B', 0, 'C');
-        $this->Cell(92.6, 4, " CONTRATO: " . $_POST['ncontrato'], 'RB', 0, 'C');
+    require_once ("tcpdf/tcpdf_include.php");
+    require ('comun.inc');
+    require "funciones.inc";
+    session_start();
+    date_default_timezone_set("America/Bogota");
+    $linkbd = conectar_v7();
+    $linkbd->set_charset("utf8");
+    $codigo_dominio = $_SESSION['codigo_dominio'];
 
-    }
-    public function Footer()
-    {
-        $linkbd = conectar_v7();
-        $linkbd->set_charset("utf8");
-        $sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-        $resp = mysqli_query($linkbd, $sqlr);
-        $user = $_SESSION['nickusu'];
-        $fecha = date("Y-m-d H:i:s");
-        $ip = $_SERVER['REMOTE_ADDR'];
-        $useri = $_POST['user'];
-        while ($row = mysqli_fetch_row($resp)) {
-            $direcc = strtoupper($row[0]);
-            $telefonos = $row[1];
-            $dirweb = strtoupper($row[3]);
-            $coemail = strtoupper($row[2]);
-        }
-        if ($direcc != '') {
-            $vardirec = "Dirección: $direcc, ";
-        } else {
-            $vardirec = "";
-        }
-        if ($telefonos != '') {
-            $vartelef = "Telefonos: $telefonos";
-        } else {
-            $vartelef = "";
-        }
-        if ($dirweb != '') {
-            $varemail = "Email: $dirweb, ";
-        } else {
-            $varemail = "";
-        }
-        if ($coemail != '') {
-            $varpagiw = "Pagina Web: $coemail";
-        } else {
-            $varpagiw = "";
-        }
-        $this->SetFont('helvetica', 'I', 8);
-        $txt = <<<EOD
-			$vardirec $vartelef
-			$varemail $varpagiw
-			EOD;
-        $this->SetFont('helvetica', 'I', 6);
-        $this->Cell(277, 10, '', 'T', 0, 'T');
-        $this->ln(2);
-        $this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-        $this->Cell(25, 10, 'Hecho por: ' . $useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $this->Cell(100, 10, 'Impreso por: ' . $user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $this->Cell(30, 10, 'IP: ' . $ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        $this->Cell(102, 10, '', 0, false, 'C', 0, '', 0, false, 'T', 'M');
-        /* $this->Cell(102, 10, 'Fecha: ' . $fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M'); */
-        $this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina ' . $this->getAliasNumPage() . '/' . $this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
+    class MYPDF extends TCPDF{
+        public function Header() {
+            global $logo1;
+            $linkbd = conectar_v7();
+            $linkbd->set_charset("utf8");
+            $sqlr = "select *from configbasica where estado='S' ";
+            $res = mysqli_query($linkbd, $sqlr);
+            while ($row = mysqli_fetch_row($res)) {
+                $nit = $row[0];
+                $rs = $row[1];
+                $nalca = $row[6];
+            }
+            $detallegreso = $_POST['detallegreso'];
+            if ($_POST['estadoc'] == 'ANULADO' || $_POST['estadoc'] == 'REVERSADO') {
+                $this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
+            }
+            //Parte Izquierda
+            $this->Image($logo1, 13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+            $this->SetFont('helvetica', 'B', 8);
+            $this->SetY(10);
+            $this->RoundedRect(10, 10, 277, 25, 1, '1001');
+            $this->Cell(0.1);
+            $this->Cell(26, 25, '', 'R', 0, 'L');
+            $this->SetY(8);
+            $this->SetX(80);
+            $this->SetFont('helvetica', 'B', 9);
+            $this->Cell(160, 15, strtoupper("$rs"), 0, 0, 'C');
+            $this->SetFont('helvetica', 'B', 7);
+            $this->SetY(12);
+            $this->SetX(80);
+            $this->Cell(160, 15, 'NIT: ' . $nit, 0, 0, 'C');
+            //*****************************************************************************************************************************
+            $this->SetFont('helvetica', 'B', 9);
+            $this->SetY(23);
+            $this->SetX(36);
+            $this->Cell(251, 12, "REGISTRO PRESUPUESTAL DE COMPROMISO", 'T', 0, 'C');
+            $this->SetFont('helvetica', 'B', 6);
+            $this->SetY(10);
+            $this->SetX(257);
+            $this->Cell(30, 4, " NÚMERO RP: " . $_POST['numero'], "L", 0, 'L');
+            $this->SetY(14);
+            $this->SetX(257);
+            $this->Cell(35, 5, " FECHA: " . $_POST['fecha'], "L", 0, 'L');
+            $this->SetY(19);
+            $this->SetX(257);
+            $this->Cell(35, 4, " VIGENCIA: " . $_POST['vigencia'], "L", 1, 'L');
+            $this->SetY(35);
+            $this->Cell(92.2, 4, " CDP No: " . $_POST['numerocdp'], 'LB', 0, 'C');
+            $this->Cell(92.2, 4, " EXPEDIDO EL: " . $_POST['fechacdp'], 'B', 0, 'C');
+            $this->Cell(92.6, 4, " CONTRATO: " . $_POST['ncontrato'], 'RB', 0, 'C');
 
+        }
+        public function Footer()
+        {
+            $linkbd = conectar_v7();
+            $linkbd->set_charset("utf8");
+            $sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+            $resp = mysqli_query($linkbd, $sqlr);
+            $user = $_SESSION['nickusu'];
+            $fecha = date("Y-m-d H:i:s");
+            $ip = $_SERVER['REMOTE_ADDR'];
+            $useri = $_POST['user'];
+            while ($row = mysqli_fetch_row($resp)) {
+                $direcc = strtoupper($row[0]);
+                $telefonos = $row[1];
+                $dirweb = strtoupper($row[3]);
+                $coemail = strtoupper($row[2]);
+            }
+            if ($direcc != '') {
+                $vardirec = "Dirección: $direcc, ";
+            } else {
+                $vardirec = "";
+            }
+            if ($telefonos != '') {
+                $vartelef = "Telefonos: $telefonos";
+            } else {
+                $vartelef = "";
+            }
+            if ($dirweb != '') {
+                $varemail = "Email: $dirweb, ";
+            } else {
+                $varemail = "";
+            }
+            if ($coemail != '') {
+                $varpagiw = "Pagina Web: $coemail";
+            } else {
+                $varpagiw = "";
+            }
+            $this->SetFont('helvetica', 'I', 8);
+            $txt = <<<EOD
+                $vardirec $vartelef
+                $varemail $varpagiw
+                EOD;
+            $this->SetFont('helvetica', 'I', 6);
+            $this->Cell(277, 10, '', 'T', 0, 'T');
+            $this->ln(2);
+            $this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+            $this->Cell(25, 10, 'Hecho por: ' . $useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(100, 10, 'Impreso por: ' . $user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(30, 10, 'IP: ' . $ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(102, 10, '', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            /* $this->Cell(102, 10, 'Fecha: ' . $fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M'); */
+            $this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina ' . $this->getAliasNumPage() . '/' . $this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
+        }
     }
-}
 $pdf = new MYPDF('L', 'mm', 'Letter', true, 'iso-8859-1', false);
 $pdf->SetDocInfoUnicode(true);
 // set document information

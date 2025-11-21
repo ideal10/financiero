@@ -115,14 +115,15 @@ var app = new Vue({
                 Swal.fire("Error","Seleccione el tipo de matrícula","error");
                 return false;
             }
-            if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
+            //if(fechaRegistro=="" || fechaMatricula=="" || fechaInicio==""){
+            if(fechaRegistro=="" || fechaInicio==""){
                 Swal.fire("Error","Las fecha de registro, inicio de actividades y matrícula son obligatorias","error");
                 return false;
             }
-            if(this.txtMatricula ==""){
+            /* if(this.txtMatricula ==""){
                 Swal.fire("Error","La matrícula no puede estar vacía","error");
                 return false;
-            }
+            } */
             if(this.objTerceroPrin.documento ==""){
                 Swal.fire("Error","Debe asignar al representante","error");
                 return false;

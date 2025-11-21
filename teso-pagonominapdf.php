@@ -5,11 +5,18 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
-	class MYPDF extends TCPDF 
-	{
-		public function Header() 
-		{
-			$linkbd=conectar_v7();
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
+	class MYPDF extends TCPDF {
+		public function Header() {
+			global $logo1;
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
@@ -25,7 +32,7 @@
 				$this->StopTransform();
 			}
 			$this->SetTextColor(0,0,0);
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,'1111'); //Borde del encabezado

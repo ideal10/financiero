@@ -4,10 +4,17 @@
 	require('funciones.inc');
 	session_start();	
 	date_default_timezone_set("America/Bogota");
-    class MYPDF extends TCPDF 
-	{
-        public function Header() 
-		{
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
+    class MYPDF extends TCPDF {
+        public function Header() {
+			global $logo1;
             $linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
@@ -27,7 +34,7 @@
 			if ($estado == 'R'){
 				$this->Image('imagenes/reversado02.png',140,25,50,15);
 			}
-			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1, 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
             $this->RoundedRect(10, 10, 190, 29, 1,'1001' );
