@@ -283,11 +283,13 @@ const app = {
                 let tipo = "Producto";
                 let nombre = this.objProducto.nombre;
                 let codigo = this.objProducto.codigo;
+                let unidad = this.objProducto.unidad_medida;
 
                 if(this.objIndicador.codigo != ""){
                     tipo = "Indicador";
                     nombre = this.objIndicador.nombre;
                     codigo = this.objIndicador.codigo;
+                    unidad = this.objIndicador.unidad_medida;
                 }
 
                 let flag = this.arrIndicadores.filter(function(e){return e.codigo == codigo}).length > 0;
@@ -297,11 +299,11 @@ const app = {
                 }
                 this.objMeta= {
                     tipo:tipo,
-                    indicador:this.objIndicador.codigo,
+                    indicador:codigo,
                     codigo:"",
-                    nombre:this.objIndicador.nombre,
+                    nombre:nombre,
                     cantidad:0,
-                    unidad:this.objIndicador.unidad_medida,
+                    unidad:unidad,
                     cuatrenio:this.arrCuatrenio,
                 };
 
@@ -313,7 +315,7 @@ const app = {
                     programa:this.objPrograma.codigo,
                     producto:this.objProducto.codigo,
                     indicador:this.objIndicador.codigo,
-                    unidad:this.objIndicador.unidad_medida,
+                    unidad:unidad,
                     meta: JSON.parse(JSON.stringify(this.objMeta)),
                     metas:[], 
                 }
