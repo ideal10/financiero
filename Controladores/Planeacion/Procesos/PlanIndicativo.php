@@ -132,8 +132,6 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrPrograma = getPaginacionProgramas(1,1,$request['sector'],$request['programa'])['data'][0];
-                        $request['subprograma'] = $arrPrograma['codigo_subprograma'];
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
@@ -175,14 +173,14 @@
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
-                $intVigencia = strClean($_POST['vigencia']);
-                $strSeccion = strClean($_POST['seccion']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
                 $intSector = intval($_POST['sector']);
                 $strPrograma = strClean($_POST['programa']);
                 $strProducto = strClean($_POST['producto']);
+
+                
 
                 if($strTipoBusqueda == "sectores"){
                     $request = getPaginacionSectores($intPaginas,$intPaginaNow,$strBuscar);
@@ -193,7 +191,10 @@
                 }else if($strTipoBusqueda == "indicadores"){
                     $request = getPaginacionIndicadores($intPaginas,$intPaginaNow,$strProducto,$strBuscar);
                 }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSeccion,$intVigencia,$strBuscar);
+                    $strBuscarSector = strClean($_POST['buscar_sector']);
+                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
+                    $strBuscarSubprograma = strClean($_POST['buscar_subprograma']);
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscarSubprograma,$strBuscar);
                 }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);

@@ -5,16 +5,20 @@
         <input type="text" v-model="strCodigo">
     </div>
     <div class="form-control">
-        <label class="form-label">Sección:</label>
-        <input type="text" v-model="strSeccion">
-    </div>
-    <div class="form-control">
-        <label class="form-label">Vigencia:</label>
-        <input type="text" v-model="intVigencia">
-    </div>
-    <div class="form-control">
-        <label class="form-label">Nombre:</label>
+        <label class="form-label">Plan de desarrollo:</label>
         <input type="text" v-model="strBuscar">
+    </div>
+    <div class="form-control">
+        <label class="form-label">Sector:</label>
+        <input type="text" v-model="strSector">
+    </div>
+    <div class="form-control">
+        <label class="form-label">Programa:</label>
+        <input type="text" v-model="strPrograma">
+    </div>
+    <div class="form-control">
+        <label class="form-label">Subprograma:</label>
+        <input type="text" v-model="strSubprograma">
     </div>
     <div class="form-control w-25">
         <label class="form-label" for="">Por página:</label>
@@ -38,13 +42,15 @@
     <table class="table table-hover fw-normal">
         <thead>
             <tr class="text-center">
-                <th>ID</th>
                 <th>Código</th>
-                <th>Dependencia</th>
-                <th>Sección</th>
-                <th>Vigencia</th>
-                <th class="text-center">Estado</th>
-                <th class="text-center">Opciones</th>
+                <th>Plan de desarrollo</th>
+                <th>Líneas estratégicas</th>
+                <th>Sector</th>
+                <th>Programa</th>
+                <th>Subprograma</th>
+                <th>Indicadores</th>
+                <th>Estado</th>
+                <th>Opciones</th>
             </tr>
         </thead>
         <tbody>
@@ -54,10 +60,12 @@
             <tr v-for="(data,index) in arrData" :key="index"> 
             <?php }?>
                 <td class="text-center">{{data.id}}</td>
-                <td class="text-center">{{data.codigo}}</td>
-                <td>{{data.nombre}}</td>
-                <td>{{data.codigo_seccion+"-"+data.seccion}}</td>
-                <td class="text-center">{{data.vigencia}}</td>
+                <td>{{data.nombre_plan}}</td>
+                <td>{{data.lineas}}</td>
+                <td>{{data.sector+"-"+data.nombre_sector}}</td>
+                <td>{{data.programa+"-"+data.nombre_programa}}</td>
+                <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
+                <td>{{data.indicadores}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']" class="badge">
                         {{ data.estado == 'S' ? 'Activo' : 'Inactivo'}}

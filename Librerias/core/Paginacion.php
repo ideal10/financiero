@@ -860,12 +860,12 @@
         $con = new Mysql();
         $sql = "SELECT cod_producto as codigo, producto as nombre,descripcion,unidad_medida 
         FROM ccpetproductos 
-        WHERE SUBSTR(cod_producto,1,4) = '$strPrograma' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
+        WHERE SUBSTR(cod_producto,1,4) LIKE '$strPrograma%' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
         GROUP BY cod_producto $limit";
 
         $sqlTotal = "SELECT count(*) as total
         FROM ccpetproductos 
-        WHERE SUBSTR(cod_producto,1,4) = '$strPrograma' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
+        WHERE SUBSTR(cod_producto,1,4) LIKE '$strPrograma%' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
         GROUP BY cod_producto";
 
         $request = $con->select_all($sql);
@@ -892,12 +892,12 @@
         $con = new Mysql();
         $sql = "SELECT codigo_indicador as codigo, indicador_producto as nombre,unidad_medida 
         FROM ccpetproductos 
-        WHERE SUBSTR(cod_producto,1,7) = '$strProducto' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
+        WHERE SUBSTR(cod_producto,1,7) LIKE '$strProducto%' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
         GROUP BY codigo_indicador $limit";
 
         $sqlTotal = "SELECT count(*) as total
         FROM ccpetproductos 
-        WHERE SUBSTR(cod_producto,1,7) = '$strProducto' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
+        WHERE SUBSTR(cod_producto,1,7) LIKE '$strProducto%' AND (codigo_indicador LIKE '$strBuscar%' OR indicador_producto LIKE '$strBuscar%') 
         GROUP BY codigo_indicador";
 
         $request = $con->select_all($sql);

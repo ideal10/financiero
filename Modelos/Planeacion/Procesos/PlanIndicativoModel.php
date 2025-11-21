@@ -7,7 +7,7 @@
         }
 
         public function insertDatos($arrData){
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']}";
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
@@ -23,8 +23,9 @@
                 ]);
     
                 if($request > 0){
-                    $this->insertLineas($request,$arrLineas);
-                    $this->insertIndicadores($request,$arrIndicadores);
+                    $this->intConsecutivo = $request;
+                    $this->insertLineas($arrLineas);
+                    $this->insertIndicadores($arrIndicadores);
                 }
             }else{
                 $request = "existe";
@@ -35,7 +36,7 @@
 
         public function updateDatos($id,$arrData){
             $this->intConsecutivo = $id;
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo";
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
@@ -51,8 +52,8 @@
                 ]);
     
                 if($request > 0){
-                    $this->insertLineas($request,$arrLineas);
-                    $this->insertIndicadores($request,$arrIndicadores);
+                    $this->insertLineas($arrLineas);
+                    $this->insertIndicadores($arrIndicadores);
                 }
             }else{
                 $request = "existe";
@@ -62,21 +63,21 @@
 
         }
 
-        private function insertLineas($id,$arrData){
-            $this->delete("DELETE FROM plan_indicativo_det_lineas WHERE plan_id = $id");
+        private function insertLineas($arrData){
+            $this->delete("DELETE FROM plan_indicativo_det_lineas WHERE plan_id = $this->intConsecutivo");
             $sql = "INSERT INTO plan_indicativo_det_lineas (plan_id ,linea_id) VALUES(?,?)";
-            foreach ($arrData as $data) { $this->insert($sql,[ $id, $data]); }
+            foreach ($arrData as $data) { $this->insert($sql,[ $this->intConsecutivo, $data]); }
         }
 
-        private function insertIndicadores($id,$arrData){
-            $this->delete("DELETE FROM plan_indicativo_det_indicadores WHERE plan_id = $id");
-            $this->delete("DELETE FROM plan_indicativo_det_metas WHERE plan_id = $id");
+        private function insertIndicadores($arrData){
+            $this->delete("DELETE FROM plan_indicativo_det_indicadores WHERE plan_id = $this->intConsecutivo");
+            $this->delete("DELETE FROM plan_indicativo_det_metas WHERE plan_id = $this->intConsecutivo");
 
             foreach ($arrData as $data) {
                 $metas = $data['metas'];
 
                 $sql = "INSERT INTO plan_indicativo_det_indicadores (codigo,nombre,tipo,plan_id,unidad) VALUES(?,?,?,?,?)";
-                $this->insert($sql,[ $data['codigo'], $data['nombre'], $data['tipo'],  $id, $data['unidad']]);
+                $this->insert($sql,[ $data['codigo'], $data['nombre'], $data['tipo'],  $this->intConsecutivo, $data['unidad']]);
 
                 foreach ($metas as $meta) {
                     $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id) VALUES(?,?,?,?,?,?,?)";
@@ -87,7 +88,7 @@
                         $meta['unidad'],  
                         json_encode($meta['cuatrenio'],JSON_UNESCAPED_UNICODE),
                         $data['codigo'],
-                        $id
+                        $this->intConsecutivo
                     ]);
                 }
             }
@@ -95,7 +96,9 @@
 
         public function selectDatos($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE id = $this->intConsecutivo";
+            $sql = "SELECT cab.*,concat(cab.programa,pro.codigo_subprograma) as subprograma FROM plan_indicativo_cab cab
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT linea_id FROM plan_indicativo_det_lineas WHERE plan_id = $this->intConsecutivo";
@@ -129,7 +132,7 @@
             return $request;
         }
 
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSeccion,$intVigencia,$strNombre){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strSubprograma,$strNombre){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -137,27 +140,64 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $sql = "SELECT id,
-            de.id_seccion_presupuestal as codigo,
-            de.id_unidad_ejecutora as  codigo_seccion,
-            de.aesgpriet,
-            de.vigencia,
-            de.nombre,
-            sec.nombre as seccion,
-            de.estado
-            FROM pptoseccion_presupuestal de
-            INNER JOIN pptouniejecu sec ON sec.id_cc = de.id_unidad_ejecutora
-            WHERE de.id_unidad_ejecutora LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
-            AND de.id_seccion_presupuestal LIKE '$intCodigo%' AND de.vigencia LIKE '$intVigencia%'
-            ORDER BY de.id DESC $limit";
+            $sql = "SELECT 
+            cab.id,
+            cab.sector,
+            cab.programa,
+            concat(cab.programa,pro.codigo_subprograma) as subprograma,  
+            pdt.nombre_pdt as nombre_plan,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            se.nombre as nombre_sector,
+            cab.estado
+            FROM plan_indicativo_cab cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
+            AND (concat(cab.programa,pro.codigo_subprograma) LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+            AND pdt.nombre_pdt LIKE '$strNombre%'
+            ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total 
-            FROM pptoseccion_presupuestal de
-            INNER JOIN pptouniejecu sec ON sec.id_cc = de.id_unidad_ejecutora
-            WHERE de.id_unidad_ejecutora LIKE '$strSeccion%' AND de.nombre LIKE '$strNombre%' 
-            AND de.id_seccion_presupuestal LIKE '$intCodigo%' AND de.vigencia LIKE '$intVigencia%'";
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_indicativo_cab cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
+            AND (concat(cab.programa,pro.codigo_subprograma) LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+            AND pdt.nombre_pdt LIKE '$strNombre%'";
 
             $request = $this->select_all($sql);
+
+            foreach ($request as &$data) {
+                $sql = "SELECT li.nombre
+                FROM plan_indicativo_det_lineas cab 
+                INNER JOIN plan_eje_estrategico li ON cab.linea_id = li.id
+                WHERE cab.plan_id = {$data['id']}";
+                $lineas = $this->select_all($sql);
+
+                $sql = "SELECT * FROM plan_indicativo_det_indicadores cab WHERE plan_id = {$data['id']}";
+                $indicadores = $this->select_all($sql);
+
+                $arrLineas = [];
+                foreach ($lineas as $linea) { $arrLineas[] = $linea['nombre'];}
+                $data['lineas'] = implode(", ",$arrLineas);
+
+                $arrIndicadores = [];
+                foreach ($indicadores as $indicador) { 
+                    if($indicador['tipo'] == "Indicador"){
+                        $nombre = getPaginacionIndicadores(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
+                    }else{
+                        $nombre = getPaginacionProductos(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
+                    }
+                    $arrIndicadores[] = $indicador['codigo']."-".$nombre;
+
+                }
+                $data['indicadores'] = implode(", ",$arrIndicadores);
+            }
 
             $totalRecords = $this->select($sqlTotal)['total'];
 

@@ -88,7 +88,7 @@
                 <app-button btn="eliminar" @click="delItem('',data)"></app-button>
             </div>
         </button>
-        <div class="dropdown-content-submenu d-none w-100 no-hide">
+        <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">

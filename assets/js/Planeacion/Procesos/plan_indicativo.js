@@ -31,8 +31,9 @@ const app = {
             //Filtros
             strBuscar:"",
             strCodigo:"",
-            strSeccion:"",
-            intVigencia:"",
+            strSector:"",
+            strPrograma:"",
+            strSubprograma:"",
 
             //Variables
             objSector:{codigo:"",nombre:""},
@@ -106,8 +107,6 @@ const app = {
                             setTimeout(function(){
                                 window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
                             },1500);
-                        }else{
-                            vueObj.getEdit();
                         }
                     }else{
                         if(objData.errores){
@@ -195,6 +194,9 @@ const app = {
             formData.append("sector",this.objSector.codigo);
             formData.append("programa",this.objPrograma.codigo);
             formData.append("producto",this.objProducto.codigo);
+            formData.append("buscar_sector",this.strSector);
+            formData.append("buscar_programa",this.strPrograma);
+            formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData});
@@ -260,7 +262,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/parametrizacion/presupuesto/dependencias/ver/'+id
+            window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+id
         },
 
         nextItem:function(type){
