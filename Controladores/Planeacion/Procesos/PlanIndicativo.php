@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -55,7 +55,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -75,7 +75,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -127,7 +127,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -149,7 +149,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 $arrResponse = array(
                     "planes"=>$this->model->selectPlanes(),
                 );
@@ -160,7 +160,7 @@
         }
 
         public function getLineasEstrategicas(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 $id = intval($_POST['id_plan']);
                 $request = $this->model->selectLineasEstrategicas($id);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -169,7 +169,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","parametrizacion/presupuesto/dependencias/buscar")){
+            if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
