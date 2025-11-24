@@ -1,5 +1,5 @@
 <?php
-    class PlanIndicativoModel extends Mysql{
+    class BancoProyectosModel extends Mysql{
         private $intConsecutivo;
 
         function __construct(){
@@ -63,40 +63,47 @@
 
         }
 
-        public function selectDatos($intConsecutivo){
-            $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.*,concat(cab.programa,pro.codigo_subprograma) as subprograma FROM plan_indicativo_cab cab
+        public function selectPlanes(){
+            $sql = "SELECT cab.*,
+            CONCAT(cab.programa,pro.codigo_subprograma) as subprograma,
+            CONCAT(p.nombre_pdt,' ',PG.vigencia_inicial, ' - ', PG.vigencia_final) as nombre,
+            pg.vigencia_inicial,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            sec.nombre as nombre_sector
+            FROM plan_indicativo_cab cab
+            INNER JOIN ccpetsectores sec ON cab.sector = sec.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            WHERE cab.id = $this->intConsecutivo";
-            $request = $this->select($sql);
+            INNER JOIN plan_pdt p ON cab.pdt_id = p.id 
+            INNER JOIN para_periodos_gobierno pg ON p.periodo_gobierno_id = pg.id 
+            WHERE cab.estado = 'S'";
+            $request = $this->select_all($sql);
             if(!empty($request)){
-                $sql = "SELECT linea_id FROM plan_indicativo_det_lineas WHERE plan_id = $this->intConsecutivo";
-                $lineas = $this->select_all($sql);
-                $arrLineas = [];
-                foreach ($lineas as $linea) { $arrLineas[] = $linea['linea_id'];}
+                foreach ($request as &$e) {
+                    $id = $e['id'];
+                    $sql = "SELECT li.linea_id, pe.nombre 
+                    FROM plan_indicativo_det_lineas li
+                    INNER JOIN plan_eje_estrategico pe ON li.linea_id = pe.id 
+                    WHERE plan_id = $id";
 
-                $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE plan_id = $this->intConsecutivo";
-                $arrIndicadores = $this->select_all($sql);
+                    $arrLineas = $this->select_all($sql);
 
-                foreach ($arrIndicadores as &$indicador) {
-                    $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $this->intConsecutivo";
-                    $metas = $this->select_all($sql);
+                    $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE plan_id = $id";
+                    $arrIndicadores = $this->select_all($sql);
 
-                    foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
-                    $indicador['metas'] = $metas;
-                    $indicador['sector'] = $request['sector'];
-                    $indicador['programa'] = $request['programa'];
-                    $indicador['meta'] = [
-                        "tipo"=>$indicador['tipo'],
-                        "indicador"=>$indicador['codigo'],
-                        "codigo"=>"",
-                        "nombre"=>$indicador['nombre'],
-                        "cantidad"=>0,
-                        "unidad"=>$indicador['unidad'],
-                    ];
+                    foreach ($arrIndicadores as &$indicador) {
+                        $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
+                        $metas = $this->select_all($sql);
+
+                        foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+                        $indicador['metas'] = $metas;
+                        $indicador['sector'] = $e['sector'];
+                        $indicador['programa'] = $e['programa'];
+                    }
+                    $e['lineas']=$arrLineas;
+                    $e['indicadores']=$arrIndicadores;
                 }
-                $request['lineas']=$arrLineas;
-                $request['indicadores']=$arrIndicadores;
+
             }
             return $request;
         }
@@ -184,18 +191,6 @@
 
         public function selectProgramas(){
             $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-
-        public function selectPlanes() {
-            $sql = "SELECT P.id, 
-            P.nombre_pdt as nombre,
-            PG.vigencia_inicial,
-            CONCAT(PG.vigencia_inicial, ' - ', PG.vigencia_final) AS periodo, P.id 
-            FROM plan_pdt AS P 
-            INNER JOIN para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id 
-            WHERE P.estado = 'S' ORDER BY P.id";
             $request = $this->select_all($sql);
             return $request;
         }

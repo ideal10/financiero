@@ -36,14 +36,10 @@ const app = {
             strSubprograma:"",
 
             //Variables
-            objSector:{codigo:"",nombre:""},
-            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-            objProducto:{codigo:"",nombre:""},
-            objIndicador:{codigo:"",nombre:""},
             strNombre:"",
             intConsecutivo:"",
             intEstado:"S",
-            intPlanDesarrollo:"",
+            intPlan:"",
             intPlanVigenciaInicial:"",
             strEntidad:"",
             selectLineas:[],
@@ -53,8 +49,8 @@ const app = {
             arrPlanes:[],
             arrLineas:[],
             arrIndicadores:[],
-            objMeta:{tipo:"",indicador:"",codigo:"",nombre:"",cantidad:0,unidad:""},
             arrCuatrenio:[],
+            objPlan:{}
         };
     },
     mounted(){
@@ -64,7 +60,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            //this.getData();
+            this.getData();
         }
     },
     methods: {
@@ -121,7 +117,7 @@ const app = {
         },
 
         getData:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getDatosIniciales");
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
             const objData = await response.json();
             this.arrPlanes = objData.planes;
         },
