@@ -47,6 +47,8 @@
         <input type="input" disabled :value="objPlan.nombre_subprograma">
     </div>
 </div>
+
+<!-- Asignación de valor y fuentes a indicadores -->
 <div v-if="objPlan.indicadores && objPlan.indicadores.length > 0">
     <h2 class="titulos m-0">Indicadores</h2>
     <table class="table fw-normal">
@@ -95,13 +97,74 @@
         </tbody>
     </table>
 </div>
-<div v-if="intPlan !=''" class="mt-2">
+
+<!-- Detalle del proyecto -->
+<div v-if="intPlan !=''" class="mt-2 d-flex">
     <div class="form-control">
         <label class="form-label mb-0" for="">Vigencias:</label>
-        <div class="d-flex">
-            <input v-for="(data,index) in arrCuatrenio" :key="index" type="input" disabled :value="data">
-        </div>
+        <input  type="text" disabled :value="objPlan.vigencia_inicial+'-'+objPlan.vigencia_final">
     </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
+        <input  type="text" v-model="strBpin" @keyup="changeValor()">
+    </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
+        <input  type="date" v-model="strFechaRegistro" @change="changeSeccion()">
+    </div>
+    <div class="form-control">
+        <label class="form-label m-0" for="labelSelectName3">Estado del proyecto <span class="text-danger fw-bolder">*</span>:</label>
+        <select id="labelSelectName3" v-model="strEstadoProyecto">
+            <option value="" selected>Seleccione</option>
+            <option value="inscrito" selected>Inscrito</option>
+            <option value="viabilizado" selected>Viabilizado</option>
+            <option value="priorizado" selected>Priorizado</option>
+            <option value="no viabilizado" selected>No viabilizado</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+        <select v-model="intSeccion" @change="changeSeccion()">
+            <option value="" selected>Seleccione</option>
+            <option v-for="(data,index) in arrSecciones" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
+        <select v-model="intDependencia">
+            <option value="" selected>Seleccione</option>
+            <option v-for="(data,index) in arrDependencias" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+        </select>
+    </div>
+</div>
+
+<!-- Estructura presupuestal -->
+<div v-if="objPlan.indicadores && objPlan.indicadores.length > 0">
+    <h2 class="titulos m-0">Estructura presupuestal</h2>
+    <table class="table fw-normal">
+        <thead>
+            <tr class="text-center">
+                <th>Sector</th>
+                <th>Programa</th>
+                <th>Subprograma</th>
+                <th>Producto</th>
+                <th>BPIN</th>
+                <th>Fuente</th>
+                <th>Rubro</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="(data,index) in arrIndicadores" :key="index">
+                <td>{{objPlan.sector+" - "+objPlan.nombre_sector}}</td>
+                <td>{{objPlan.programa+" - "+objPlan.nombre_programa}}</td>
+                <td>{{objPlan.subprograma+" - "+objPlan.nombre_subprograma}}</td>
+                <td>{{data.codigo+" - "+data.nombre}}</td>
+                <td>{{data.bpin}}</td>
+                <td>{{data.fuente.codigo+" - "+data.fuente.nombre}}</td>
+                <td>{{data.rubro}}</td>
+            </tr>
+        </tbody>
+    </table>
 </div>
 
 <?php footerAdmin($data); ?>

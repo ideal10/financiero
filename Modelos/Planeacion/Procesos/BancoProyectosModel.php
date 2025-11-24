@@ -68,6 +68,7 @@
             CONCAT(cab.programa,pro.codigo_subprograma) as subprograma,
             CONCAT(p.nombre_pdt,' ',PG.vigencia_inicial, ' - ', PG.vigencia_final) as nombre,
             pg.vigencia_inicial,
+            pg.vigencia_final,
             pro.nombre as nombre_programa,
             pro.nombre_subprograma,
             sec.nombre as nombre_sector
@@ -101,6 +102,7 @@
                         $indicador['programa'] = $e['programa'];
                         $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
                         $indicador['bpin'] ="";
+                        $indicador['rubro'] ="";
 
                         if($indicador['tipo']=="Indicador"){
                             $indicador['producto'] = substr($indicador['codigo'],0,7);

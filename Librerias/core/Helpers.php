@@ -657,9 +657,13 @@
         }
         return $request;
     }
-    function getSeccionesPresupuestales(){
+    function getSeccionesPresupuestales($intUnidad="",$intVigencia=""){
+        $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
+        $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
+
         $con = new Mysql();
-        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad FROM pptoseccion_presupuestal WHERE estado='S'";
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
+        FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
         return $request;
     }

@@ -35,23 +35,26 @@ const app = {
 
             //Variables
             strNombre:"",
+            strEntidad:"",
+            strBpin:"",
+            strObjeto:"",
+            strFechaRegistro:new Date().toISOString().split("T")[0],
+            strEstadoProyecto:"",
             intConsecutivo:"",
             intEstado:"S",
             intPlan:"",
             intLinea:"",
-            intPlanVigenciaInicial:"",
-            strEntidad:"",
-            strBpin:"",
-            strObjeto:"",
+            intDependencia:"",
+            intSeccion:"",
             errores:[],
             arrConsecutivos:[],
-            arrSectores:[],
             arrPlanes:[],
-            arrLineas:[],
             arrIndicadores:[],
-            arrCuatrenio:[],
+            arrSecciones:[],
+            arrDependencias:[],
             objPlan:{},
             intIndex:"",
+            
         };
     },
     mounted(){
@@ -121,6 +124,19 @@ const app = {
             const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
             const objData = await response.json();
             this.arrPlanes = objData.planes;
+            this.arrSecciones = objData.secciones;
+        },
+
+        changeSeccion:async function(){
+            this.arrDependencias = [];
+            if(this.intSeccion != ""){
+                const formData = new FormData();
+                formData.append("seccion",this.intSeccion);
+                formData.append("vigencia",this.strFechaRegistro.split("-")[0]);
+                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDependencias",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.arrDependencias = objData;
+            }
         },
 
         changePlan:function(){
@@ -129,9 +145,7 @@ const app = {
             if(this.intPlan != ""){
                 this.objPlan = this.arrPlanes.filter(function(e){return vue.intPlan == e.id;})[0];
                 this.arrIndicadores = this.objPlan.indicadores;
-                let intVigenciaInicial = parseInt(this.objPlan.vigencia_inicial);
-
-                for (let i = intVigenciaInicial; i < intVigenciaInicial+4; i++) {  this.arrCuatrenio.push(i);}
+                this.changeValor();
             }
         },
 
@@ -141,6 +155,11 @@ const app = {
                 let valor = this.setValue(e.fuente.valor_formato);
                 e.fuente.valor = valor;
                 e.fuente.valor_formato = this.formatMoney(valor);
+                e.bpin = this.strBpin;
+
+                let rubro = this.formatCodigo(this.objPlan.subprograma,[2,2,3,3]);
+                rubro+='-'+e.codigo+'-'+e.bpin+"-"+e.fuente.codigo;
+                e.rubro = rubro;
 
                 this.arrIndicadores[i] = e;
             }
@@ -216,6 +235,7 @@ const app = {
             this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
             this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
             this.isModalFuente = false;
+            this.changeValor();
         },
 
         view:function(id){
@@ -326,6 +346,19 @@ const app = {
             : `$${formattedInteger}`;
         },
 
+        formatCodigo:function(codigo, patron, separador = ".") {
+            let posicion = 0;
+            let resultado = [];
+
+            for (let longitud of patron) {
+                resultado.push(codigo.substr(posicion, longitud));
+                posicion += longitud;
+            }
+
+            return resultado.join(separador);
+        }
+
+
     },
     computed:{
         totalValor:function(){
@@ -334,7 +367,7 @@ const app = {
                 total+=parseFloat(e.fuente.valor);
             });
             return total;
-        }
+        },
     }
 };
 Vue.createApp(app).mount("#myapp");

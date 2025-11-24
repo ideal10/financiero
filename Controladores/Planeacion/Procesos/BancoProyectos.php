@@ -73,7 +73,7 @@
             }
         }
 
-        public function guardar(){
+        /* public function guardar(){
             if(checkPermiso("r")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
@@ -123,7 +123,7 @@
                 }
             }
             die();
-        }
+        } */
 
         public function getDatos(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
@@ -147,17 +147,6 @@
             die();
         }
 
-        public function getDatosIniciales(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
-                $arrResponse = array(
-                    "planes"=>$this->model->selectPlanes(),
-                );
-
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
         public function getBuscar(){
             if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
@@ -174,6 +163,27 @@
                 }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDatosIniciales(){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+                $arrResponse = array(
+                    "planes"=>$this->model->selectPlanes(),
+                    "secciones"=>getUnidadesPresupuestales()
+                );
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDependencias(){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+                $intVigencia = intval($_POST['vigencia']);
+                $strSeccion = strClean($_POST['seccion']);
+                echo json_encode(getSeccionesPresupuestales($strSeccion,$intVigencia),JSON_UNESCAPED_UNICODE);
             }
             die();
         }
