@@ -497,7 +497,7 @@
                 WHERE det.id_nom = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sql);
                 $total = count($arrDetalle);
-                $arrCdpDet = $this->selectNominaCdpDet($this->intIdCdp,$this->intVigencia);
+                $arrCdpDet = $this->selectNominaCdpDet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
@@ -533,12 +533,10 @@
             $request = $this->select($sql);
             return $request;
         }
-        public function selectNominaCdpDet(int $intIdCdp,int $intVigencia){
-            $this->intIdCdp = $intIdCdp;
-            $this->intVigencia = $intVigencia;
+        public function selectNominaCdpDet(){
             $sql = "SELECT aux.*, ptto.porcentaje 
             FROM ccpetcdp_proyecto_aux aux
-            INNER JOIN hum_contratos_ptto_pagos ptto 
+            LEFT JOIN hum_contratos_ptto_pagos ptto 
             ON ptto.contrato_id = aux.codFuncionario AND estado = 'S'
             AND aux.seccionPresu = ptto.seccion AND ptto.centro = aux.centroCosto 
             WHERE consvigencia = $this->intIdCdp AND vigencia = $this->intVigencia";
