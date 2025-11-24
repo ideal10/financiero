@@ -166,25 +166,11 @@
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
-                $intSector = intval($_POST['sector']);
-                $strPrograma = strClean($_POST['programa']);
-                $strProducto = strClean($_POST['producto']);
 
-                
-
-                if($strTipoBusqueda == "sectores"){
-                    $request = getPaginacionSectores($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipoBusqueda == "programas"){
-                    $request = getPaginacionProgramas($intPaginas,$intPaginaNow,$intSector,$strBuscar);
-                }else if($strTipoBusqueda == "productos"){
-                    $request = getPaginacionProductos($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
-                }else if($strTipoBusqueda == "indicadores"){
-                    $request = getPaginacionIndicadores($intPaginas,$intPaginaNow,$strProducto,$strBuscar);
+                if($strTipoBusqueda == "fuentes"){
+                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
                 }else{
-                    $strBuscarSector = strClean($_POST['buscar_sector']);
-                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
-                    $strBuscarSubprograma = strClean($_POST['buscar_subprograma']);
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscarSubprograma,$strBuscar);
+                    
                 }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);

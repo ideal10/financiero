@@ -99,6 +99,12 @@
                         $indicador['metas'] = $metas;
                         $indicador['sector'] = $e['sector'];
                         $indicador['programa'] = $e['programa'];
+                        $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
+                        $indicador['bpin'] ="";
+
+                        if($indicador['tipo']=="Indicador"){
+                            $indicador['producto'] = substr($indicador['codigo'],0,7);
+                        }
                     }
                     $e['lineas']=$arrLineas;
                     $e['indicadores']=$arrIndicadores;
