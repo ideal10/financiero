@@ -10,6 +10,11 @@
     $router->setRoute("presupuesto/procesos/cdp/nomina/crear/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/crear");
     $router->setRoute("presupuesto/procesos/cdp/nomina/buscar/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/buscar");
     $router->setRoute("presupuesto/procesos/cdp/nomina/ver/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/ver");
+
+    /* Herramientas */
+
+    //Selecciona cuentas ingresos
+    $router->setRoute("presupuesto/herramientas/seleccion-cuentas-ingresos/buscar/","Presupuesto/Herramientas/SeleccionCuentasIngresos/buscar");
     
     /* Reportes */
 
