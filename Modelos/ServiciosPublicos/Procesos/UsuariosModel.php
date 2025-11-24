@@ -402,7 +402,8 @@ class UsuariosModel extends Mysql {
                     tarifa_medidor = ?,
                     cargo_fijo = ?,
                     consumo = ?,
-                    estado_medidor = ?
+                    estado_medidor = ?,
+                    estado = ?
                 WHERE 
                     id_clientes = $clienteId 
                     AND id_servicio = $servicio[id]
@@ -418,7 +419,8 @@ class UsuariosModel extends Mysql {
                 "$tipoTarifa",
                 "$checkCargoFijo",
                 "$checkConsumo",
-                "$servicio[estado_medidor]"
+                "$servicio[estado_medidor]",
+                "S"
             ];
 
             $this->update($updateAsignaServicios, $values);

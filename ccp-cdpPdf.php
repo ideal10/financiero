@@ -2,6 +2,7 @@
 	require_once ("tcpdf/tcpdf_include.php");
 	require 'comun.inc';
 	require "funciones.inc";
+    require "conversor.php";
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	$linkbd = conectar_v7();
@@ -22,7 +23,7 @@
 	}
 
 	$codigo_dominio = $_SESSION['codigo_dominio'];
-
+	
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
 		
@@ -253,7 +254,7 @@ while ($con < count($_POST['dcuenta'])) {
 		$rubro = $partsCuenta[0] . "-" . $partsFuente[0];
 	}
 	$contadorRubro = $pdf->getNumLines($rubro, 21);
-	$contadorProyecto = $pdf->getNumLines($_POST['dbpim'][$con] . ' - ' . strtolower($_POST['nombreProyecto'][$con]), 41);
+	$contadorProyecto = $pdf->getNumLines($_POST['dbpim'][$con] . ' - ' . ucwords($_POST['nombreProyecto'][$con]), 41);
 	$contadorProgramatico = $pdf->getNumLines($_POST['dprogramatico'][$con] . ' - ' . $_POST['indpro'][$con], 26);
 	$contadorCCPET = $pdf->getNumLines($_POST['dcuenta'][$con], 31);
 	$contadorFuente = $pdf->getNumLines($_POST['dfuente'][$con], 31);
@@ -263,10 +264,10 @@ while ($con < count($_POST['dcuenta'])) {
 	//mostrar tabla
 	$pdf->SetFont('helvetica', '', 6);
 	$pdf->MultiCell(20, $altura, $rubro, 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-	$pdf->MultiCell(31, $altura, strtolower($_POST['dsecPresupuestal'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+	$pdf->MultiCell(31, $altura, ucwords($_POST['dsecPresupuestal'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->MultiCell(21, $altura, $_POST['dmedioPago'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->MultiCell(26, $altura, $_POST['dvigGasto'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-	$pdf->MultiCell(41, $altura, $_POST['dbpim'][$con] . ' - ' . strtolower($_POST['nombreProyecto'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+	$pdf->MultiCell(41, $altura, $_POST['dbpim'][$con] . ' - ' . ucwords($_POST['nombreProyecto'][$con]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->MultiCell(26, $altura, $_POST['dprogramatico'][$con] . ' - ' . $_POST['indpro'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->MultiCell(31, $altura, $_POST['dcuenta'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->MultiCell(31, $altura, $_POST['dfuente'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
@@ -274,6 +275,64 @@ while ($con < count($_POST['dcuenta'])) {
 	$pdf->MultiCell(24, $altura, "$ " . number_format($_POST['dvalor'][$con], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
 	$con = $con + 1;
 
+}
+if(count($_POST['dvigenciafutura']) > 0){
+    $pdf->ln(4);
+    $pdf->SetFont('helvetica', 'B', 8);
+    $pdf->Cell(277, 5, 'VIGENCIAS FUTURAS:', 0, 1, 'L');
+    $pdf->SetFont('helvetica', '', 8);
+    $pdf->Cell(252, 7, $_POST['numacuerdo'] . ' - ' . $_POST['objacuerdo'], 0, 1, 'L', false, 0, 0, false, '', 'C');
+
+    $pdf->SetFont('helvetica', '', 6);
+
+    $y = $pdf->GetY();
+    $pdf->SetFillColor(222, 222, 222);
+    $pdf->SetFont('helvetica', 'B', 6);
+
+    $pdf->Cell(20, 5, 'Vigencia', 0, 0, 'C', 1);
+    $pdf->SetY($y);
+    $pdf->Cell(21);
+    $pdf->Cell(50, 5, 'Sector', 0, 0, 'C', 1);
+    $pdf->SetY($y);
+    $pdf->Cell(72);
+    $pdf->Cell(80, 5, 'Fuente', 0, 0, 'C', 1);
+    $pdf->SetY($y);
+    $pdf->Cell(153);
+    $pdf->Cell(93, 5, 'Proyecto', 0, 0, 'C', 1);
+    $pdf->SetY($y);
+    $pdf->Cell(247);
+    $pdf->Cell(30, 5, 'Valor', 0, 0, 'C', 1);
+    $pdf->SetY($y);
+    $pdf->Cell(250);
+
+    $pdf->ln(4);
+    $y = $pdf->GetY();
+    
+
+    for ($i = 0; $i < count($_POST['dvigenciafutura']); $i++) {
+        $v = $pdf->gety();
+        if ($v >= 155) {
+            $pdf->AddPage();
+        }
+        $altura = 5;
+        if ($i % 2 == 0) {
+            $pdf->SetFillColor(255, 255, 255);
+        } else {
+            $pdf->SetFillColor(245, 245, 245);
+        }
+        //mostrar tabla
+        $pdf->SetFont('helvetica', '', 6);
+        $pdf->MultiCell(20, $altura, $_POST['dvigenciafutura'][$i], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell(50, $altura, ucwords($_POST['dsectorfuturo'][$i]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell(80, $altura, ucwords($_POST['dfuentefutura'][$i]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell(93, $altura, ucwords($_POST['dproyectofuturo'][$i]), 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell(33, $altura, "$ " . number_format($_POST['dvalorfuturo'][$i], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+        $_POST['cuentagas2'] = $_POST['cuentagas2'] + $_POST['dvalorfuturo'][$i];
+        
+    }
+    $resultado = convertir($_POST['cuentagas2']);
+    $_POST['letras'] = $resultado . " Pesos";
+    
 }
 $pdf->ln(4);
 $pdf->SetFont('helvetica', 'B', 7);
