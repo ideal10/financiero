@@ -819,6 +819,73 @@
         return $arrResponse;
     }
 
+    function getPaginacionSectoresPlanIndicativo(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT se.codigo, se.nombre 
+        FROM plan_indicativo_cab cab
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        WHERE se.codigo LIKE '$strBuscar%' OR se.nombre LIKE '$strBuscar%' GROUP by se.codigo $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM plan_indicativo_cab cab
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        WHERE se.codigo LIKE '$strBuscar%' OR se.nombre LIKE '$strBuscar%' GROUP by se.codigo";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
+    function getPaginacionProgramasPlanIndicativo(string $intPaginas,string $intPaginaNow,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT pro.codigo, 
+        pro.nombre,
+        concat(pro.codigo,pro.codigo_subprograma) as codigo_subprograma, 
+        pro.nombre_subprograma  
+        FROM plan_indicativo_cab cab
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        WHERE pro.codigo LIKE '$strBuscar%' OR pro.nombre LIKE '$strBuscar%' GROUP by pro.codigo $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM plan_indicativo_cab cab
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        WHERE pro.codigo LIKE '$strBuscar%' OR pro.nombre LIKE '$strBuscar%' GROUP by pro.codigo";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
     function getPaginacionProgramas(string $intPaginas,string $intPaginaNow,int $intSector,string $strBuscar){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
