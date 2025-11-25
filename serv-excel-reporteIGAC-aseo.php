@@ -124,8 +124,10 @@
             }
         }
      
-        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 3 AND version = $version LIMIT 1";
+        $sqlTarifa = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 3 AND version = $version AND estado = 'S' LIMIT 1";
         $rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
+
+        $valorSubCont = 0;
 
         if ($rowTarifa["subsidio"] > 0) {
             $factorSubCont = $rowTarifa["subsidio"] * -1;
@@ -176,7 +178,7 @@
         if ($rowLecturaActual["consumo"] == "") { $consumo = 0;} else {$consumo = $rowLecturaActual["consumo"];}
 
         if ($rowUsuarios["codCatastral"] != "" || strlen($rowUsuarios["codCatastral"]) >= 15) {$infoPredial = 1;} else {$infoPredial = 3;}
-        if ($rowUsuarios["ubicacion"] == 1) {$ubicacion = 2;} else {$ubicacion = 1;}
+        if ($rowUsuarios["ubicacion"] == 1) {$ubicacion = 2; $facturacionConjunta = 2;} else {$ubicacion = 1; $facturacionConjunta = 1;}
 
         if ($rowUsuarios["codClaseUso"] <= 6) {
             $codFactorProduccion = $rowUsuarios["codClaseUso"];
@@ -202,7 +204,7 @@
         }
 
         if ($valorConsumo == 0) {
-            $codFactorProduccion = 9;
+            $codFactorProduccion = 8;
             $valueFactorProduccion = 0;
         }
 
@@ -216,7 +218,7 @@
         $datos[8] = $rowUsuarios["direccion"];
         $datos[9] = $fechaExpedicion;
         $datos[10] = 3; //metologia tarifaria
-        $datos[11] = 45019; //NUAP;
+        $datos[11] = 11750251; //NUAP;
         $datos[12] = $fechaInicio;
         $datos[13] = $rowUsuarios["numFactura"];
         $datos[14] = ""; //multiusuario
@@ -232,12 +234,12 @@
         $datos[24] = 2; //vivienda de interes social
         $datos[25] = $rowUsuarios["hogarComunitario"];
         $datos[26] = $diasFacturados;
-        $datos[27] = $toneladasResiduosNoAprovechables;
+        $datos[27] = ""; //trlb
         $datos[28] = ""; //trlu
-        $datos[29] = 0.0428; //trlb
+        $datos[29] = $toneladasResiduosNoAprovechables; //trna
         $datos[30] = ""; //toneladas aprovechados
         $datos[31] = ""; //toneladas de rechazo
-        $datos[32] = ""; //facturacion conjunta
+        $datos[32] = $facturacionConjunta; //facturacion conjunta
         $datos[33] = $tarifaComercializacion; //tarifa de comercializacion
         $datos[34] = ""; //tlu
         $datos[35] = $tarifaBarrido; //tarifa de barrido
