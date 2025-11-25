@@ -19,6 +19,9 @@ const app = ({
             codigoDependencia: '',
             arrDependencias: [],
             arrCuentas: [],
+            isModalCreaCuentas: false,
+            arrCuentasAuxiliares: [],
+            rubro: '',
         }
     },
     mounted() {
@@ -54,13 +57,56 @@ const app = ({
                 return false;
             }
 
-            // this.isLoading = true;
+            this.isLoading = true;
             let formData = new FormData();
             formData.append("filtro_busqueda", this.filtroBusqueda);
             formData.append("codigo_dependencia", this.codigoDependencia);
             const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getDataCuentas",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrCuentas = objData.cuentas;
+            this.isLoading = false;
+        },
+
+        getCuentasAuxiliares: async function(rubro) {
+            if (this.codigoDependencia == "") {
+                Swal.fire("Campos incompletos","El campo dependencia es obligatorio","info");
+                return false;
+            }
+
+            this.isLoading = true;
+            this.rubro = rubro;
+            this.arrCuentasAuxiliares = [];
+            let formData = new FormData();
+            formData.append("rubro", rubro);
+            formData.append("codigo_dependencia", this.codigoDependencia);
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasAuxiliares",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrCuentasAuxiliares = objData.cuentas_auxiliares;
+            this.isLoading = false;
+            this.isModalCreaCuentas = true;
+        },
+
+        agregaCuentaAuxiliar: function() {
+            if (this.arrCuentasAuxiliares.length == 0) {
+                this.arrCuentasAuxiliares.push({
+                    rubro: this.rubro + '-' + '01',
+                    nombre: ""
+                });
+            } else {
+                const ultimoRubro = this.arrCuentasAuxiliares[this.arrCuentasAuxiliares.length - 1].rubro;
+                const partes = ultimoRubro.split("-");
+                const ultimoNumero = parseInt(partes[1], 10);
+                const nuevoNumero = (ultimoNumero + 1).toString().padStart(2, "0");
+                const nuevoRubro = `${partes[0]}-${nuevoNumero}`;
+                this.arrCuentasAuxiliares.push({
+                    rubro: nuevoRubro,
+                    nombre: ""
+                });
+            }
+        },
+
+        eliminaCuentaAuxiliar: function(index) {
+            this.arrCuentasAuxiliares.splice(index, 1);
         },
 
         /* --------------------------
