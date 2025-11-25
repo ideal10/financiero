@@ -103,7 +103,7 @@
             </div>
 
             <div class="d-flex justify-end gap-2 p-1">
-                <button type="button" class="btn btn-primary">Guardar</button>
+                <button type="button" class="btn btn-primary" @click="saveCuentasAuxiliares">Guardar</button>
                 <button type="button" class="btn btn-danger" @click="isModalCreaCuentas=false;">Cerrar</button>
             </div>  
         </div>

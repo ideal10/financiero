@@ -77,7 +77,7 @@ const app = ({
             this.rubro = rubro;
             this.arrCuentasAuxiliares = [];
             let formData = new FormData();
-            formData.append("rubro", rubro);
+            formData.append("rubro", this.rubro);
             formData.append("codigo_dependencia", this.codigoDependencia);
             const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasAuxiliares",{method:"POST",body:formData});
             const objData = await response.json();
@@ -109,29 +109,37 @@ const app = ({
             this.arrCuentasAuxiliares.splice(index, 1);
         },
 
+        saveCuentasAuxiliares: async function() {
+            const vue = this;
+            const result = await mostrarConfirmacion("guardar cuentas auxiliares", "guardar");
+
+            if (result.isConfirmed) {
+                let formData = new FormData();
+                formData.append("rubro", this.rubro);
+                formData.append("codigo_dependencia", this.codigoDependencia);
+                formData.append("cuentas_auxiliares", JSON.stringify(this.arrCuentasAuxiliares));
+                const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/saveCuentasAuxiliares",{method:"POST",body:formData});
+                const objData = await response.json();
+                if(objData.status) {
+                    vue.errores = [];
+                    Swal.fire("Guardado",objData.msg,"success");
+                    vue.isModalCreaCuentas = false;
+                    setTimeout(function(){
+                        vue.getCuentasIngresos();
+                    },1500);
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                    vue.errores = objData.errores;
+                }
+            }
+        },
+
         /* --------------------------
             MÉTODOS PARA VER
         --------------------------- */
         /* --------------------------
             MÉTODOS GENERALES
         --------------------------- */
-        nextItem:function(type){
-            let id = this.$refs.intConsecutivo.value;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && this.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && this.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-            window.location.href=base_url+"/Parametrizacion/Presupuesto/SeccionesPresupuestales/ver/"+id;
-        },
-
-        getBotones:function(){
-            this.arrBotones = [];
-            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
-                this.arrBotones.push(i);
-            }
-        },
     },
 })
 const App = Vue.createApp(app);

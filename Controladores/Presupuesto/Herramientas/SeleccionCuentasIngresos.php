@@ -67,4 +67,30 @@ class SeleccionCuentasIngresos extends Controllers{
         }
         die();
     }
+
+    public function saveCuentasAuxiliares() {
+        if(!empty($_SESSION)) {
+            $rubro = $_POST['rubro'];
+            $codigoDependencia = $_POST['codigo_dependencia'];
+            $arrCuentasAuxiliares = json_decode($_POST['cuentas_auxiliares'], true);
+
+            foreach ($arrCuentasAuxiliares as $cuenta) {
+                $erroresCuentas = validator()->validate([
+                    "nombre"=>"required|string; nombre",
+                ],$cuenta)->getErrors();
+            }
+
+            if (!empty($erroresCuentas)) {
+                error("Por favor, revise los campos", $erroresCuentas);
+            }
+
+            $this->model->eliminaAuxiliaresDeRubro($rubro, $codigoDependencia);
+
+            $request = $this->model->insertCuentasAuxiliares($rubro, $codigoDependencia, $arrCuentasAuxiliares);
+
+            $arrResponse = ["status" => true, "msg" => "Cuentas auxiliares guardadas con éxito"];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
 }
