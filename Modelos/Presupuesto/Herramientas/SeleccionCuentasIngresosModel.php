@@ -30,7 +30,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 )
                 $filtro
             ORDER BY 
-            codigo ASC
+                rubro ASC
         ";
         $row = $this->select_all($sql);
         
@@ -57,5 +57,21 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 codigo = '$rubro'
         ";
         return $this->select($sql)['total_row'];
+    }
+
+    public function getCuentasIngresosAuxiliaresByRubro($rubro, $codigoDependencia) {
+        $sql = "
+            SELECT
+                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
+                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN nombre ELSE CONCAT(nombre, ' - ', nombre_auxiliar) END AS nombre 
+            FROM
+                cuentasingresosccpet
+            WHERE
+                codigo = '$rubro'
+                AND codigo_auxiliar != ''
+                AND dependencia = '$codigoDependencia'
+        ";
+        $row = $this->select_all($sql);
+        return $row;
     }
 }

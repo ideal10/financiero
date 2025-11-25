@@ -56,33 +56,13 @@ class SeleccionCuentasIngresos extends Controllers{
         die();
     }
 
-    public function save() {
+    public function getCuentasAuxiliares() {
         if(!empty($_SESSION)) {
-            $data = json_decode($_POST['data'], true);
-    
-            $errores = validator()->validate([
-                "codigo"=>"required|string;codigo cuipo",
-                "nombre"=>"required|string;nombre",
-                "tipo_entidad"=>"required|string;tipo de entidad",
-                "estado"=>"required|string;estado",
-            ],$data)->getErrors();
-
-            if(!empty($errores)) {
-                error("Por favor, revise los campos", $errores);
-            }
-
-            if ($this->model->existeCodigoCuipo($data['codigo']) <> 0) {
-                error("El código CUIPO ya esta en uso en una sección presupuestal");
-            } 
-
-            $data['nombre'] = replaceChar(strClean($data['nombre']));
-            $requestId = $this->model->insertSeccionPresupuestal($data);
-    
-            if ($requestId < 0) {
-                error("Ocurrió un error al guardar la información.");
-            }
-
-            $arrResponse = array("status"=>true,"msg"=>"La sección presupuestal se ha guardado correctamente.", "id" => $requestId);        
+            $rubro = $_POST['rubro'];
+            $codigoDependencia = $_POST['codigo_dependencia'];
+            
+            $requestCuentas = $this->model->getCuentasIngresosAuxiliaresByRubro($rubro, $codigoDependencia);
+            $arrResponse = array("cuentas_auxiliares" => $requestCuentas);
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
