@@ -113,7 +113,7 @@
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Ya existe un plan indicativo con el plan de desarrollo territorial seleccionado, intente con otro.");
+                            $arrResponse = array("status"=>false,"msg"=>"Este sector y programa ya está asignado al plan indicativo, pruebe con otro.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
