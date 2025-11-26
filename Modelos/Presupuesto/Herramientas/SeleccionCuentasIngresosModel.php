@@ -8,7 +8,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         $this->versionCatalogoIngresos = ultimaVersionCatalogoIngresos();
     }
 
-    public function getCuentasIngresos(string $codigoDependencia, $filtroBusqueda) {
+    public function getCuentasIngresos(string $codigoDependencia, string $filtroBusqueda) {
         if(!empty($filtroBusqueda)) $filtro = " AND (CONCAT(id, ' ', nombre, ' ', id_cc) LIKE '%$filtroBusqueda%')";
 
         $sql = "
@@ -47,7 +47,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         return $row;
     }
 
-    public function getExisteCuentaSeleccionada($rubro) {
+    public function getExisteCuentaSeleccionada(string $rubro) {
         $sql = "
             SELECT
                 COUNT(*) AS total_row
@@ -59,7 +59,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         return $this->select($sql)['total_row'];
     }
 
-    public function getCuentasIngresosAuxiliaresByRubro($rubro, $codigoDependencia) {
+    public function getCuentasIngresosAuxiliaresByRubro(string $rubro, string $codigoDependencia) {
         $sql = "
             SELECT
                 CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
@@ -73,5 +73,79 @@ class SeleccionCuentasIngresosModel extends Mysql {
         ";
         $row = $this->select_all($sql);
         return $row;
+    }
+
+    public function insertCuentasAuxiliares(string $rubro, string $codigoDependencia, array $arrCuentasAuxiliares) {
+        $sqLDatosRubro = "
+            SELECT
+                nombre,
+                padre,
+                nivel,
+                version,
+                tipo,
+                municipio,
+                departamento
+            FROM
+                cuentasingresosccpet
+            WHERE
+                codigo = '$rubro'
+                AND version = $this->versionCatalogoIngresos
+        ";
+        $rowDatosRubro = $this->select($sqLDatosRubro);
+
+        foreach ($arrCuentasAuxiliares as $key => $cuenta) {
+            $partesRubro = explode("-", $cuenta['rubro']);
+            $codigoAuxiliar = $partesRubro[1] ?? '';
+
+            $sql = "
+                INSERT INTO
+                    cuentasingresosccpet (
+                        codigo,
+                        nombre,
+                        padre,
+                        nivel,
+                        version,
+                        tipo,
+                        municipio,
+                        departamento,
+                        codigo_auxiliar,
+                        nombre_auxiliar,
+                        dependencia,
+                        utilizadas
+                    )
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+            ";
+
+            $request = $this->insert($sql, [
+                "$rubro",
+                "$rowDatosRubro[nombre]",
+                "$rowDatosRubro[padre]",
+                "$rowDatosRubro[nivel]",
+                "$rowDatosRubro[version]",
+                "$rowDatosRubro[tipo]",
+                "$rowDatosRubro[municipio]",
+                "$rowDatosRubro[departamento]",
+                "$codigoAuxiliar",
+                "$cuenta[nombre]",
+                "$codigoDependencia",
+                "S"
+            ]);
+        }
+
+        return $request;
+    }
+
+    public function eliminaAuxiliaresDeRubro(string $rubro, string $codigoDependencia) {
+        $sql = "
+            DELETE FROM
+                cuentasingresosccpet
+            WHERE
+                codigo = '$rubro'
+                AND codigo_auxiliar <> ''
+                AND dependencia = '$codigoDependencia'
+        ";
+        $this->delete($sql);
     }
 }
