@@ -15,6 +15,8 @@ const app = {
 
             //Modales
             isModalFuente:false,
+            isModalSectores:false,
+            isModalProgramas:false,
 
             //Paginación
             intPagina:1,
@@ -53,7 +55,10 @@ const app = {
             arrSecciones:[],
             arrDependencias:[],
             objPlan:{},
+            objSector:{codigo:"",nombre:""},
+            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
             intIndex:"",
+            arrRubros:[],
             
         };
     },
@@ -157,7 +162,7 @@ const app = {
                 e.fuente.valor_formato = this.formatMoney(valor);
                 e.bpin = this.strBpin;
 
-                let rubro = this.formatCodigo(this.objPlan.subprograma,[2,2,3,3]);
+                let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
                 rubro+='-'+e.codigo+'-'+e.bpin+"-"+e.fuente.codigo;
                 e.rubro = rubro;
 
@@ -176,7 +181,30 @@ const app = {
             return valor;
         },
 
+        setRubros:function(){
+            this.arrRubros = [];
+            const vue = this;
+            for (let i = 0; i < this.arrIndicadores.length; i++) {
+                const e = this.arrIndicadores[i];
+                const fuentes = e.fuentes;
+
+                fuentes.forEach(fuente => {
+                    fuente.codigo_indicador = e.codigo;
+                    fuente.nombre_indicador = e.nombre;
+                    let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
+                    fuente.rubro = rubro;
+                    vue.arrRubros.push(fuente);
+                });
+            }
+        },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+
+            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
+                this.isModalProgramas = false;
+                Swal.fire("Atención!","Debe seleccionar un sector","warning");
+                return false;
+            }
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -188,6 +216,7 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("sector",this.objSector.codigo);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData});
@@ -231,11 +260,28 @@ const app = {
             }
         },
 
-        selectItem:function ({...data},type=""){
-            this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
-            this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
-            this.isModalFuente = false;
-            this.changeValor();
+        selectItem:async function ({...data},type=""){
+            if(type =="sectores"){
+                this.objSector = data;
+                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+                this.objProducto = {codigo:"",nombre:""},
+                this.objIndicador = {codigo:"",nombre:""},
+                this.isModalSectores = false;
+            }else if(type =="programas"){
+                this.objPrograma = data;
+                this.isModalProgramas = false;
+                const formData = new FormData();
+                formData.append("programa",this.objPrograma.codigo);
+                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.arrIndicadores = objData;
+                
+            }else if(type=="fuente"){
+                this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
+                this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
+                this.isModalFuente = false;
+                //this.changeValor();
+            }
         },
 
         view:function(id){
@@ -254,84 +300,49 @@ const app = {
         },
 
         addItem:function(type="",data={}){
-            const vueObj = this;
-            if(type==""){
-                let tipo = "Producto";
-                let nombre = this.objProducto.nombre;
-                let codigo = this.objProducto.codigo;
-                let unidad = this.objProducto.unidad_medida;
+            let total = 0;
+            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+            let indicador = this.arrIndicadores[index];
+            let fuente = indicador.fuente;
+            let fuentes = indicador.fuentes;
 
-                if(this.objIndicador.codigo != ""){
-                    tipo = "Indicador";
-                    nombre = this.objIndicador.nombre;
-                    codigo = this.objIndicador.codigo;
-                    unidad = this.objIndicador.unidad_medida;
-                }
-
-                let flag = this.arrIndicadores.filter(function(e){return e.codigo == codigo}).length > 0;
-                if(flag){
-                    Swal.fire("Atención",`El ${tipo}: ${codigo+" - "+nombre}, ya está agregado, intente con otro.`,"warning");
-                    return false;
-                }
-                this.objMeta= {
-                    tipo:tipo,
-                    indicador:codigo,
-                    codigo:"",
-                    nombre:nombre,
-                    cantidad:0,
-                    unidad:unidad,
-                    cuatrenio:this.arrCuatrenio,
-                };
-
-                const obj = {
-                    codigo: codigo,
-                    nombre:nombre,
-                    tipo:tipo,
-                    sector:this.objSector.codigo,
-                    programa:this.objPrograma.codigo,
-                    producto:this.objProducto.codigo,
-                    indicador:this.objIndicador.codigo,
-                    unidad:unidad,
-                    meta: JSON.parse(JSON.stringify(this.objMeta)),
-                    metas:[], 
-                }
-                this.arrIndicadores.push(obj);
-
-            }else if(type=="meta"){
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
-                let indicador = this.arrIndicadores[index];
-                let meta = indicador.meta;
-                let metas = indicador.metas;
-                meta.codigo = meta.codigo.toUpperCase();
-
-                let flag = metas.filter(function(e){return e.codigo == meta.codigo}).length > 0;
-                if(flag){
-                    Swal.fire("Atención!",`La meta con el código ${meta.codigo} para el ${indicador.nombre}, ya está agregado, intente con otro.`,"warning");
-                    return false;
-                }
-
-                if(meta.cantidad <= 0 ){
-                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
-                    return false;
-                }
-                metas.push(JSON.parse(JSON.stringify(meta)));
-                this.arrIndicadores[index].metas = metas;
+            let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
+            if(flag){
+                Swal.fire(
+                    "Atención!",
+                    `La fuente con el código ${fuente.codigo} para el ${indicador.tipo} ${indicador.codigo}, ya está agregada, intente con otra.`
+                    ,"warning"
+                );
+                return false;
             }
+
+            if(fuente.valor <= 0 ){
+                Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                return false;
+            }
+
+            fuente['indicador'] = indicador.codigo;
+            fuentes.push(JSON.parse(JSON.stringify(fuente)));
+            fuentes.forEach(e => { total+= parseFloat(e.valor); });
+
+            this.arrIndicadores[index].fuentes = fuentes;
+            this.arrIndicadores[index].valor_total = total;
+            this.setRubros();
         },
 
         delItem:function(type="",data){
-            if(type==""){
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
-                this.arrIndicadores.splice(index,1);
+            let total =0;
+            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+            let indicador = this.arrIndicadores[index];
+            let fuentes = indicador.fuentes;
+            let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
 
-            }else if(type=="meta"){
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-                let indicador = this.arrIndicadores[index];
-                let metas = indicador.metas;
-                let indexMeta = metas.findIndex(function(e){return e.codigo == data.codigo;});
-                metas.splice(indexMeta,1);
-                this.arrIndicadores[index].metas = metas;
-            }
+            fuentes.splice(indexFuente,1);
+            fuentes.forEach(e => { total+= parseFloat(e.valor); });
+
+            this.arrIndicadores[index].fuentes = fuentes;
+            this.arrIndicadores[index].valor_total = total;
+            this.setRubros();
         },
 
         formatMoney:function(valor){

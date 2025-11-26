@@ -19,6 +19,7 @@ export default{
                     <slot :options="filteredOptions"/>
                 </ul>
             </div>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errors" :key="index">{{data}}</li></ul>
         </div>
     `,
     props:{
@@ -61,7 +62,8 @@ export default{
         modelValue:{ //Propiedad que se enlaza con la directiva v-model
             type:Array,
             default:[],
-        }
+        },
+        errors:[]
     },
     data(){
         return{

@@ -197,9 +197,27 @@
             return $arrResponse;
         }
 
-        public function selectProgramas(){
-            $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
+        public function selectIndicadores(string $programa){
+            $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
             $request = $this->select_all($sql);
+
+            foreach ($request as &$indicador) {
+                $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
+                $metas = $this->select_all($sql);
+
+                foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+                $indicador['metas'] = $metas;
+                $indicador['sector'] = $e['sector'];
+                $indicador['programa'] = $e['programa'];
+                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
+                $indicador['fuentes'] = [];
+                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"rubro"=>"","bpin"];
+                $indicador['valor_total'] = 0;
+
+                if($indicador['tipo']=="Indicador"){
+                    $indicador['producto'] = substr($indicador['codigo'],0,7);
+                }
+            }
             return $request;
         }
     }

@@ -7,18 +7,23 @@
         }
 
         public function insertDatos($arrData){
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND estado = 'S'";
+            $arrIndicadores = $arrData['indicadores'];
+            $sector = $arrIndicadores[0]['sector'];
+            $programa = $arrIndicadores[0]['programa'];
+
+            $sql = "SELECT * FROM plan_indicativo_cab 
+            WHERE pdt_id = {$arrData['plan']} AND sector = '{$sector}' AND programa = '{$programa}' AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
                 $sql = "INSERT INTO plan_indicativo_cab (pdt_id,sector,programa,estado) VALUES(?,?,?,?)";
-                $arrIndicadores = $arrData['indicadores'];
+                
                 $arrLineas = $arrData['lineas'];
     
                 $request = $this->insert($sql,[
                     $arrData['plan'],
-                    $arrIndicadores[0]['sector'],
-                    $arrIndicadores[0]['programa'],
+                    $sector,
+                    $programa,
                     $arrData['estado']
                 ]);
     
@@ -36,18 +41,24 @@
 
         public function updateDatos($id,$arrData){
             $this->intConsecutivo = $id;
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo AND estado = 'S'";
+            $arrIndicadores = $arrData['indicadores'];
+            $sector = $arrIndicadores[0]['sector'];
+            $programa = $arrIndicadores[0]['programa'];
+
+            $sql = "SELECT * FROM plan_indicativo_cab WHERE 
+            pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo 
+            AND sector = '{$sector}' AND programa = '{$programa}' AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
                 $sql = "UPDATE plan_indicativo_cab SET  pdt_id=?,sector=?,programa=?,estado=? WHERE id = $this->intConsecutivo";
-                $arrIndicadores = $arrData['indicadores'];
+                
                 $arrLineas = $arrData['lineas'];
     
                 $request = $this->update($sql,[
                     $arrData['plan'],
-                    $arrIndicadores[0]['sector'],
-                    $arrIndicadores[0]['programa'],
+                    $sector,
+                    $programa,
                     $arrData['estado']
                 ]);
     

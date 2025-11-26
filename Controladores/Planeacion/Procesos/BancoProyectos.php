@@ -155,11 +155,14 @@
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
+                $intSector = intval($_POST['sector']);
 
                 if($strTipoBusqueda == "fuentes"){
                     $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }else{
-                    
+                }if($strTipoBusqueda == "sectores"){
+                    $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "programas"){
+                    $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$intSector,$strBuscar);
                 }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -186,6 +189,14 @@
                 echo json_encode(getSeccionesPresupuestales($strSeccion,$intVigencia),JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        public function getIndicadores(){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+                $strPrograma = strClean($_POST['programa']);
+                $request = $this->model->selectIndicadores($strPrograma);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
         }
     }
 ?>
