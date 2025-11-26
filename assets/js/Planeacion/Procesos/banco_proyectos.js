@@ -89,7 +89,7 @@ const app = {
                 if(result.isConfirmed){
                     let obj = {
                         "consecutivo":vueObj.intConsecutivo,
-                        "plan":vueObj.objSector.plan,
+                        "plan":vueObj.objSector.pdt_id,
                         "sector":vueObj.objSector.codigo,
                         "programa":vueObj.objPrograma.codigo,
                         "subprograma":vueObj.objPrograma.codigo_subprograma,

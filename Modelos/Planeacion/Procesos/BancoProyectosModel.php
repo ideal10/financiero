@@ -7,28 +7,39 @@
         }
 
         public function insertDatos($arrData){
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND estado = 'S'";
-            $request = $this->select_all($sql);
+            $arrRubros = $arrData['rubros'];
+            $intPlan = intval($arrData['plan']);
+            $strSector = strClean($arrData['sector']);
+            $strPrograma = strClean($arrData['programa']);
+            $strSubprograma = strClean($arrData['subprograma']);
+            $strEstado = strClean($arrData['estado']);
+            $strSeccion = strClean($arrData['seccion']);
+            $strDependencia = strClean($arrData['dependencia']);
+            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
+            $strBpin = strClean($arrData['bpin']);
+            $strObjeto = strClean($arrData['objeto']);
+            $strFecha = strClean($arrData['fecha_registro']);
 
-            if(empty($request)){
-                $sql = "INSERT INTO plan_indicativo_cab (pdt_id,sector,programa,estado) VALUES(?,?,?,?)";
-                $arrIndicadores = $arrData['indicadores'];
-                $arrLineas = $arrData['lineas'];
-    
-                $request = $this->insert($sql,[
-                    $arrData['plan'],
-                    $arrIndicadores[0]['sector'],
-                    $arrIndicadores[0]['programa'],
-                    $arrData['estado']
-                ]);
-    
-                if($request > 0){
-                    $this->intConsecutivo = $request;
-                    $this->insertLineas($arrLineas);
-                    $this->insertIndicadores($arrIndicadores);
-                }
-            }else{
-                $request = "existe";
+            foreach ($arrRubros as $rubro) {
+                $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,indicador,bpin,fuente,
+                seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro,valor) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $data = [
+                    $intPlan,
+                    $strSector,
+                    $strPrograma,
+                    $strSubprograma,
+                    $rubro['indicador'],
+                    $strBpin,
+                    $rubro['codigo'],
+                    $strSeccion,
+                    $strDependencia,
+                    $strObjeto,
+                    $strEstadoProyecto,
+                    $strEstado,
+                    $strFecha,
+                    $rubro['valor'],
+                ];
+                $request = $this->insert($sql,$data);
             }
 
             return $request;
@@ -211,7 +222,7 @@
                 $indicador['programa'] = $e['programa'];
                 $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
                 $indicador['fuentes'] = [];
-                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"rubro"=>"","bpin"=>""];
+                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
                 $indicador['valor_total'] = 0;
 
                 if($indicador['tipo']=="Indicador"){

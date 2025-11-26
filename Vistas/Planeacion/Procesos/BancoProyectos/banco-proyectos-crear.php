@@ -115,7 +115,6 @@
                                 <th class="bg-blue-water" >Código</th>
                                 <th class="bg-blue-water" >Nombre</th>
                                 <th class="bg-blue-water" >Valor</th>
-                                <th class="bg-blue-water" >Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -124,12 +123,10 @@
                                 <td>{{fuente.nombre}}</td>
                                 <td class="text-center w-25">
                                     <div class="form-control">
-                                        <input type="text" v-model="fuente.valor" placeholder="Digite valor" class="text-right">
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex justify-center">
-                                        <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
+                                        <div class="d-flex align-items-center">
+                                            <input type="text" v-model="fuente.valor" placeholder="Digite valor" class="text-right">
+                                            <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
