@@ -1,6 +1,7 @@
 <?php
 	session_start();
 	define('URL_LEGACY', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+	define("BASE_URL_LEGACY",__DIR__);
 
 	$host= $_SERVER["HTTP_HOST"];
 	$url= $_SERVER["REQUEST_URI"];
@@ -6447,6 +6448,10 @@
             }
         }
         return false;
+    }
+
+	function getTemplateLegacy(string $name,$data=""){
+        require_once BASE_URL_LEGACY."/Vistas/Templates/{$name}.php";
     }
 	
 ?>
