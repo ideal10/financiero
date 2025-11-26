@@ -64,6 +64,7 @@
                             $temp['valor_aporte_icbf']+=$det['valor_aporte_icbf'];
                             $temp['valor_aporte_inst']+=$det['valor_aporte_inst'];
                             $temp['valor_aporte_esap']+=$det['valor_aporte_esap'];
+                            $temp['valor_arl']+=$det['valor_arl'];
                             $arrTempDet[$i] = $temp;
                             $flag = false;
                             break;
@@ -122,8 +123,8 @@
                 }
                  //ARL
                 if($det['valor_arl']){
-                    $det['nombre_entidad'] = $arrConfig['arl_nombre'];
-                    $det['documento_entidad'] = $arrConfig['arl_doc'];
+                    $det['nombre_entidad'] = $det['tercero_arl'] != "" ? getNombreTercero($det['tercero_arl']):"";
+                    $det['documento_entidad'] = $det['tercero_arl'];
                     $det['tipo'] = "seguridad";
                     $det['valor_neto'] = $det['valor_arl'];
                     array_push($arrSeguridadSocial,$det);
