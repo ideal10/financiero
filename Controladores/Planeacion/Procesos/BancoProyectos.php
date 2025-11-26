@@ -73,32 +73,43 @@
             }
         }
 
-        /* public function guardar(){
-            if(checkPermiso("r")){
+        public function guardar(){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
-                        "plan"=>$arrData['plan'],
-                        "lineas"=>$arrData['lineas'],
-                        "indicadores"=>$arrData['indicadores']
+                        "sector"=>$arrData['sector'],
+                        "programa"=>$arrData['programa'],
+                        "bpin"=>$arrData['bpin'],
+                        "seccion"=>$arrData['seccion'],
+                        "dependencia"=>$arrData['dependencia'],
+                        "estado_proyecto"=>$arrData['estado_proyecto'],
+                        "objeto"=>$arrData['objeto'],
+                        "rubros"=>$arrData['rubros'],
                     ];
 
+                    $totalRubros = count($arrData['indicadores']);
                     $errores = validator()->validate([
-                        "plan"=>"required|numeric;Plan de desarrollo territorial",
-                        "lineas"=>"required|array|min:1;Lineas estratégicas",
-                        "indicadores"=>"required|array|min:1;Indicadores",
+                        "sector"=>"required",
+                        "programa"=>"required",
+                        "bpin"=>"required|min:13",
+                        "seccion"=>"required",
+                        "dependencia"=>"required",
+                        "objeto"=>"required",
+                        "estado_proyecto"=>"required;estado del proyecto",
+                        "rubros"=>"array|min:$totalRubros;estructura presupuestal no puede estar sin fuentes y"
                     ],$arrValid)->getErrors();
 
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
                         if($intConsecutivo == 0){
-                            if(checkPermiso("w")){
+                            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
                                 $opcion = 1;
                                 $request = $this->model->insertDatos($arrData);
                             }
                         }else{
-                            if(checkPermiso("u")){
+                            if(checkPermiso("u","planeacion/procesos/plan-indicativo/buscar")){
                                 $opcion = 2;
                                 $request = $this->model->updateDatos($intConsecutivo,$arrData);
                             }
@@ -123,7 +134,7 @@
                 }
             }
             die();
-        } */
+        }
 
         public function getDatos(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){

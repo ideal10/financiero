@@ -55,7 +55,7 @@ const app = {
             arrSecciones:[],
             arrDependencias:[],
             objPlan:{},
-            objSector:{codigo:"",nombre:""},
+            objSector:{codigo:"",nombre:"",plan:""},
             objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
             intIndex:"",
             arrRubros:[],
@@ -87,32 +87,37 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    if(!vueObj.validCuatrenioCantidad()){
-                        return false;
-                    }
-
                     let obj = {
                         "consecutivo":vueObj.intConsecutivo,
-                        "plan":vueObj.intPlanDesarrollo,
-                        "lineas":vueObj.selectLineas,
+                        "plan":vueObj.objSector.plan,
+                        "sector":vueObj.objSector.codigo,
+                        "programa":vueObj.objPrograma.codigo,
+                        "subprograma":vueObj.objPrograma.codigo_subprograma,
+                        "bpin":vueObj.strBpin,
+                        "objeto":vueObj.strObjeto,
+                        "fecha_registro":vueObj.strFechaRegistro,
+                        "seccion":vueObj.intSeccion,
+                        "dependencia":vueObj.intDependencia,
+                        "estado_proyecto":vueObj.strEstadoProyecto,
                         "estado":vueObj.intEstado,
+                        "rubros":vueObj.arrRubros,
                         "indicadores":vueObj.arrIndicadores,
                     }
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        if(objData.id && vueObj.intConsecutivo == 0){
+                        /* if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
                                 window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
                             },1500);
-                        }
+                        } */
                     }else{
                         if(objData.errores){
                             vueObj.errores = objData.errores;
@@ -267,6 +272,8 @@ const app = {
                 this.objProducto = {codigo:"",nombre:""},
                 this.objIndicador = {codigo:"",nombre:""},
                 this.isModalSectores = false;
+                this.arrRubros = [];
+                this.arrIndicadores = [];
             }else if(type =="programas"){
                 this.objPrograma = data;
                 this.isModalProgramas = false;
@@ -275,6 +282,7 @@ const app = {
                 const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrIndicadores = objData;
+                this.arrRubros = [];
                 
             }else if(type=="fuente"){
                 this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
@@ -305,6 +313,11 @@ const app = {
             let indicador = this.arrIndicadores[index];
             let fuente = indicador.fuente;
             let fuentes = indicador.fuentes;
+
+            if(fuente.codigo == ""){
+                Swal.fire("Atención!","Debe seleccionar una fuente","warning");
+                return false;
+            }
 
             let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
             if(flag){

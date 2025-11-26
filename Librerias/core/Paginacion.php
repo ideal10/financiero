@@ -826,7 +826,7 @@
             $limit = " LIMIT $intInicio,$intPaginas";
         }
         $con = new Mysql();
-        $sql = "SELECT se.codigo, se.nombre 
+        $sql = "SELECT se.codigo, se.nombre, cab.pdt_id 
         FROM plan_indicativo_cab cab
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
         WHERE se.codigo LIKE '$strBuscar%' OR se.nombre LIKE '$strBuscar%' GROUP by se.codigo $limit";

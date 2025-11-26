@@ -9,6 +9,7 @@
     <div class="form-control">
         <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
         <input  type="text" v-model="strBpin">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
@@ -23,6 +24,7 @@
             <option value="priorizado" selected>Priorizado</option>
             <option value="no viabilizado" selected>No viabilizado</option>
         </select>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado_proyecto" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
@@ -30,6 +32,7 @@
             <option value="" selected>Seleccione</option>
             <option v-for="(data,index) in arrSecciones" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
         </select>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
@@ -37,11 +40,13 @@
             <option value="" selected>Seleccione</option>
             <option v-for="(data,index) in arrDependencias" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
         </select>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.dependencia" :key="index">{{data}}</li></ul>
     </div>
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Objeto del proyecto <span class="text-danger fw-bolder">*</span>:</label>
     <textarea rows="2" v-model="strObjeto"></textarea>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
 </div>
 
 <div class="form-control">
@@ -50,6 +55,7 @@
         <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="objSector.codigo" @dblclick="isModalSectores=true;getSearch(1,'sectores');">
         <input type="text" :value="objSector.nombre" disabled>
     </div>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.sector" :key="index">{{data}}</li></ul>
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
@@ -57,6 +63,7 @@
         <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="objPrograma.codigo" @dblclick="isModalProgramas=true;getSearch(1,'programas');">
         <input type="text" :value="objPrograma.nombre" disabled>
     </div>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.programa" :key="index">{{data}}</li></ul>
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Subprograma <span class="text-danger fw-bolder">*</span>:</label>
@@ -141,6 +148,7 @@
 
     <!-- Estructura presupuestal -->
     <div class="mt-2">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rubros" :key="index">{{data}}</li></ul>
         <h2 class="titulos m-0">Estructura presupuestal</h2>
         <table class="table fw-normal">
             <thead>

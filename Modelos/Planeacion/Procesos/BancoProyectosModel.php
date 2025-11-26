@@ -211,7 +211,7 @@
                 $indicador['programa'] = $e['programa'];
                 $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
                 $indicador['fuentes'] = [];
-                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"rubro"=>"","bpin"];
+                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"rubro"=>"","bpin"=>""];
                 $indicador['valor_total'] = 0;
 
                 if($indicador['tipo']=="Indicador"){
