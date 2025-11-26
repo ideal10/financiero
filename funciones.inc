@@ -1,4 +1,7 @@
 <?php
+	session_start();
+	define('URL_LEGACY', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+
 	$host= $_SERVER["HTTP_HOST"];
 	$url= $_SERVER["REQUEST_URI"];
 	$url2 =$_SERVER["PHP_SELF"];
@@ -24,7 +27,7 @@
         FROM tesoordenpago ord
         INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
         WHERE co.comision = 'S' AND ord.tercero = '$strDocumento' AND ord.tipo_mov = '201' AND ord.estado != 'R'";
-        $arrObligaciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $arrObligaciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
 
         if(!empty($arrObligaciones)){
 
@@ -44,7 +47,7 @@
             INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE l.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrLegalizacion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+            $arrLegalizacion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
 
             //Devoluciones
             $sql = "SELECT
@@ -61,7 +64,7 @@
             INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE devolucion.id != 0  AND devolucion.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrDevolucion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+            $arrDevolucion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
 
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
@@ -2874,7 +2877,7 @@
 		$urlPermisos =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex h-100 gap-3"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-
+		
         $arrModulo = [];
         if($_SESSION['url_permisos'][$urlPermisos]){
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
@@ -6165,4 +6168,285 @@
 		$row = mysqli_fetch_row($res);
 		return $row[0];
 	}
+
+	function getPermisos(){
+		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+        if(isset($_SESSION['info'])){
+            $intConsecutivo = $_SESSION['info']['id_rol'];
+            $idUsuario = $_SESSION['id'];
+			$linkbd = conectar_v7();
+            $linkbd->set_charset("utf8");
+
+            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $arrModulos = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
+            $arrSesionOpciones = [];
+            $arrOpcionesPermisos = [];
+            $arrUrlPermisos=[];
+
+            foreach ($arrModulos as &$modulo) {
+                $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
+                $modulo['ruta'] = str_replace(" ","-",strtolower(replaceCaracter($modulo['nombre'])));
+                $modulo['full_ruta'] = $url."/principal/modulo/".$modulo['ruta'];
+                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                
+                if(empty($request)){
+                    $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
+                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                }
+
+                if(!empty($request)){
+                    $modulo["r"] = boolval($request["r"]);
+                    $modulo["w"] = boolval($request["w"]);
+                    $modulo["u"] = boolval($request["u"]);
+                    $modulo["d"] = boolval($request["d"]);
+                }
+                
+                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
+                $arrNiveles = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+                foreach ($arrNiveles as &$nivel) {
+                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
+                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                    $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
+
+                    if(empty($request)){
+                        $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
+                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                    }
+
+                    if(!empty($request)){
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                    }else{
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : false;
+                    }
+
+                    $sql = "SELECT id_opcion as id, nom_opcion as nombre 
+                    FROM opciones 
+                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
+                    
+                    $arrSecciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+                    foreach ($arrSecciones as &$seccion) {
+                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
+                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
+
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
+                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        }
+
+                        if(!empty($request)){
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                        }else{
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : false;
+                        }
+
+                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
+                        FROM opciones 
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
+                        $arrOpciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+
+                        foreach ($arrOpciones as &$opcion) {
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                            $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                            if(empty($request)){
+                                $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                            }
+
+                            if(!empty($request)){
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                            }else{
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : false;
+                            }
+
+                            $opcion['url'] = $url."/".$opcion['ruta'];
+                            $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                            $arrUrlPermisos[$opcion['url']] = $opcion;
+                            array_push($arrSesionOpciones,$opcion);
+                        }
+
+                        unset($opcion);
+                        $seccion['opciones']['data'] = $arrOpciones;
+                    }
+                    
+                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
+                    FROM opciones 
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
+                    AND orden_sub_menu = 0 AND tipo = 1 
+                    ORDER BY orden";
+                    $arrOpciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+                    //if($modulo['id'] == 7){dep($sql);exit;}
+                    foreach ($arrOpciones as &$opcion) {
+                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        }
+                        
+                        if(!empty($request)){
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                        }else{
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : false;
+                        }
+
+                        $opcion['url'] = $url."/".$opcion['ruta'];
+                        $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                        $arrUrlPermisos[$opcion['url']] = $opcion;
+                        array_push($arrSesionOpciones,$opcion);
+                    }
+                    
+                    unset($opcion);
+
+                    
+                    $nivel['secciones']['data'] = $arrSecciones;
+                    $nivel['secciones']["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
+                    $nivel['secciones']["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
+                    $nivel['secciones']["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
+                    $nivel['secciones']["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+    
+                    $nivel['opciones']['data'] = $arrOpciones;
+                    $nivel['opciones']["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
+                    $nivel['opciones']["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
+                    $nivel['opciones']["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
+                    $nivel['opciones']["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+                    
+                    if(empty($arrOpciones)){
+                        $nivel["r"]=array_any_funcion($arrSecciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any_funcion($arrSecciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any_funcion($arrSecciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any_funcion($arrSecciones,function($e){return $e['d'];});
+                    }else{
+                        $nivel["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+                    }
+
+                }
+                $modulo['niveles']['data'] = $arrNiveles;
+                $modulo['niveles']["r"]=array_any_funcion($arrNiveles,function($e){return $e['r'];});
+                $modulo['niveles']["w"]=array_any_funcion($arrNiveles,function($e){return $e['w'];});
+                $modulo['niveles']["u"]=array_any_funcion($arrNiveles,function($e){return $e['u'];});
+                $modulo['niveles']["d"]=array_any_funcion($arrNiveles,function($e){return $e['d'];});
+                $modulo["r"] = $modulo['niveles']["r"];
+                $modulo["w"] = $modulo['niveles']["w"];
+                $modulo["u"] = $modulo['niveles']["u"];
+                $modulo["d"] = $modulo['niveles']["d"];
+                
+                $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
+                $modulo['url'] = $url."/modulo/".$modulo['ruta'];
+                $modulo['url_temp'] = $url."/".$modulo['ruta_temp'];
+                $arrUrlPermisos[$modulo['url']] = $modulo;
+                $arrUrlPermisos[$modulo['url_temp']] = $modulo;
+
+                
+            }
+
+            $_SESSION['navegacion'] = $arrModulos;
+            $_SESSION['opciones'] = $arrSesionOpciones;
+            $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
+            $_SESSION['url_permisos'] = $arrUrlPermisos;
+        }
+        return $arrModulos;
+    }
+
+	function checkPermiso($permiso,$ruta=""){
+		getPermisos();
+        if($ruta != ""){
+            $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
+        }
+        return $_SESSION['permisos'][$permiso];
+    }
+
+	function replaceCaracter(string $cadena){
+        //Reemplazamos la A y a
+        $cadena = str_replace(
+        array('Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'),
+        array('A', 'A', 'A', 'A', 'a', 'a', 'a', 'a', 'a'),
+        $cadena
+        );
+
+        //Reemplazamos la E y e
+        $cadena = str_replace(
+        array('É', 'È', 'Ê', 'Ë', 'é', 'è', 'ë', 'ê'),
+        array('E', 'E', 'E', 'E', 'e', 'e', 'e', 'e'),
+        $cadena );
+
+        //Reemplazamos la I y i
+        $cadena = str_replace(
+        array('Í', 'Ì', 'Ï', 'Î', 'í', 'ì', 'ï', 'î'),
+        array('I', 'I', 'I', 'I', 'i', 'i', 'i', 'i'),
+        $cadena );
+
+        //Reemplazamos la O y o
+        $cadena = str_replace(
+        array('Ó', 'Ò', 'Ö', 'Ô', 'ó', 'ò', 'ö', 'ô'),
+        array('O', 'O', 'O', 'O', 'o', 'o', 'o', 'o'),
+        $cadena );
+
+        //Reemplazamos la U y u
+        $cadena = str_replace(
+        array('Ú', 'Ù', 'Û', 'Ü', 'ú', 'ù', 'ü', 'û'),
+        array('U', 'U', 'U', 'U', 'u', 'u', 'u', 'u'),
+        $cadena );
+
+        //Reemplazamos la N, n, C y c
+        $cadena = str_replace(
+        array('Ñ', 'ñ', 'Ç', 'ç',',',';'),
+        array('N', 'n', 'C', 'c','',''),
+        $cadena
+        );
+        return $cadena;
+    }
+
+	function array_every_funcion(array $arr, callable $callback){
+        foreach ($arr as $e) {
+            if(!$callback($e)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function array_any_funcion(array $arr, callable $callback){
+        foreach ($arr as $e) {
+            if($callback($e)){
+                return true;
+            }
+        }
+        return false;
+    }
+	
 ?>
