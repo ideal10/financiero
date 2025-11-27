@@ -19,10 +19,10 @@
         <label class="form-label m-0" for="labelSelectName3">Estado del proyecto <span class="text-danger fw-bolder">*</span>:</label>
         <select id="labelSelectName3" v-model="strEstadoProyecto">
             <option value="" selected>Seleccione</option>
-            <option value="inscrito" selected>Inscrito</option>
-            <option value="viabilizado" selected>Viabilizado</option>
-            <option value="priorizado" selected>Priorizado</option>
-            <option value="no viabilizado" selected>No viabilizado</option>
+            <option value="inscrito">Inscrito</option>
+            <option value="viabilizado">Viabilizado</option>
+            <option value="priorizado">Priorizado</option>
+            <option value="no viabilizado">No viabilizado</option>
         </select>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado_proyecto" :key="index">{{data}}</li></ul>
     </div>

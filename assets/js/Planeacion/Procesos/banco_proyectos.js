@@ -41,9 +41,10 @@ const app = {
             strBpin:"",
             strObjeto:"",
             strFechaRegistro:new Date().toISOString().split("T")[0],
+            strFechaActualizacion:"",
             strEstadoProyecto:"",
             intConsecutivo:"",
-            intEstado:"S",
+            strEstado:"S",
             intPlan:"",
             intLinea:"",
             intDependencia:"",
@@ -99,7 +100,7 @@ const app = {
                         "seccion":vueObj.intSeccion,
                         "dependencia":vueObj.intDependencia,
                         "estado_proyecto":vueObj.strEstadoProyecto,
-                        "estado":vueObj.intEstado,
+                        "estado":vueObj.strEstado,
                         "rubros":vueObj.arrRubros,
                         "indicadores":vueObj.arrIndicadores,
                     }
@@ -113,11 +114,11 @@ const app = {
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /* if(objData.id && vueObj.intConsecutivo == 0){
+                        if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.id;
+                                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
                             },1500);
-                        } */
+                        }
                     }else{
                         if(objData.errores){
                             vueObj.errores = objData.errores;
@@ -141,8 +142,16 @@ const app = {
             this.arrDependencias = [];
             if(this.intSeccion != ""){
                 const formData = new FormData();
+                let vigencia = this.strFechaRegistro.split("-")[0];
+
+                if(this.intConsecutivo != ""){
+                    vigencia = this.strFechaActualizacion.split("-")[0];
+                }
+
                 formData.append("seccion",this.intSeccion);
-                formData.append("vigencia",this.strFechaRegistro.split("-")[0]);
+                formData.append("vigencia",vigencia);
+                
+                
                 const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDependencias",{method:"POST",body:formData});
                 const objData = await response.json();
                 this.arrDependencias = objData;
@@ -245,23 +254,38 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             if(objData.status){
                 const data = objData.data;
-                this.arrPlanes = objData.planes;
-                this.arrLineas = objData.lineas;
-                this.arrConsecutivos = objData.consecutivos;
-                this.intConsecutivo = data.id;
-                this.intEstado = data.estado;
-                this.intPlanDesarrollo = data.pdt_id;
-                this.selectLineas = data.lineas;
-                this.objSector.codigo = data.sector;
-                this.objPrograma.codigo = data.programa;
-                this.objPrograma.codigo_subprograma = data.subprograma;
+                this.intConsecutivo = codigo;
+                this.strBpin = data.bpin;
+                this.strObjeto = data.objeto;
+                this.strFechaRegistro = data.fecha_registro;
+                this.strFechaActualizacion = data.fecha_actualizacion;
+                this.strEstadoProyecto = data.estado_proyecto;
+                this.strEstado = data.estado;
+                this.arrSecciones = objData.secciones;
+                this.arrDependencias = objData.dependencias;
+                this.intSeccion = data.seccion; 
+                this.intDependencia = data.dependencia;
                 this.arrIndicadores = data.indicadores;
+                this.arrRubros = data.rubros;
+                this.arrConsecutivos = objData.consecutivos;
+
+                this.objSector = {
+                    codigo:data.sector,
+                    nombre:data.nombre_sector,
+                    plan:data.plan
+                };
+                this.objPrograma = {
+                    codigo:data.programa,
+                    nombre:data.nombre_programa,
+                    codigo_subprograma:data.subprograma,
+                    nombre_subprograma:data.nombre_subprograma
+                };
             }else{
-                window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
+                //window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
             }
         },
 

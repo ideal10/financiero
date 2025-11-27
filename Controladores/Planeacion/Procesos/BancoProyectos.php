@@ -103,6 +103,7 @@
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
+
                         if($intConsecutivo == 0){
                             if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
                                 $opcion = 1;
@@ -114,10 +115,11 @@
                                 $request = $this->model->updateDatos($intConsecutivo,$arrData);
                             }
                         }
+
                         if($request > 0){
                             if($opcion == 1){
                                 //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$this->model->selectConsecutivo());
                             }else{
                                 //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
@@ -142,15 +144,19 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
+                        $intVigencia = explode("-",$request['fecha_actualizacion'])[0];
+                        $arrDependencias = getSeccionesPresupuestales($request['seccion'],$intVigencia);
+
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "planes"=>$this->model->selectPlanes(),
-                            "lineas"=>$this->model->selectLineasEstrategicas($request['pdt_id']),
-                            "consecutivos"=>getConsecutivos("plan_indicativo_cab","id"),
+                            "consecutivos"=>$this->model->selectConsecutivos(),
+                            "secciones"=>getUnidadesPresupuestales(),
+                            "dependencias"=>$arrDependencias
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_indicativo_cab ","id")-1);
+                        $arrConsecutivos = $this->model->selectConsecutivos();
+                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]['id']);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -184,7 +190,6 @@
         public function getDatosIniciales(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $arrResponse = array(
-                    "planes"=>$this->model->selectPlanes(),
                     "secciones"=>getUnidadesPresupuestales()
                 );
 
