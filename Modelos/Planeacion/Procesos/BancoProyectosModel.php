@@ -297,7 +297,7 @@
         }
 
         public function selectConsecutivos(){
-            $sql = "SELECT id FROM plan_banco_proyectos GROUP BY bpin";
+            $sql = "SELECT id FROM plan_banco_proyectos GROUP BY bpin ORDER BY id asc";
             $request = $this->select_all($sql);
             return $request;
         }

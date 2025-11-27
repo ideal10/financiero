@@ -285,7 +285,7 @@ const app = {
                     nombre_subprograma:data.nombre_subprograma
                 };
             }else{
-                //window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.consecutivo;
             }
         },
 
@@ -328,7 +328,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+id;
+            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id;
         },
 
         addItem:function(type="",data={}){

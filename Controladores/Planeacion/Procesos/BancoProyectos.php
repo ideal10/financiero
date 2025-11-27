@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
