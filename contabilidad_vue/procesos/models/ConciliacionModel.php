@@ -103,7 +103,7 @@
 			}
 
 			$sql = "SELECT cab.id_comp,
-			det.id_comp as id_comp_det,
+			concat(det.tipo_comp,' ',det.numerotipo) as id_comp_det,
 			cab.numerotipo,
 			cab.tipo_comp,
 			cab.fecha,
