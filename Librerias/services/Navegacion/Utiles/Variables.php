@@ -240,7 +240,7 @@
                         "comando"=>"PPEP",
                         "orden"=>5,
                         "estado"=>1,
-                        "ruta"=>"plan-bancoproyctos",
+                        "ruta"=>"planeacion/procesos/banco-proyectos/buscar",
                     ],
                     [
                         "nombre"=>"Certificacion de banco de programas y proyectos",
