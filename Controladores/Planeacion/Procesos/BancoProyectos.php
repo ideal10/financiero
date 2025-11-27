@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -74,7 +74,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -105,12 +105,12 @@
                         $opcion="";
 
                         if($intConsecutivo == 0){
-                            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
+                            if(checkPermiso("w")){
                                 $opcion = 1;
                                 $request = $this->model->insertDatos($arrData);
                             }
                         }else{
-                            if(checkPermiso("u","planeacion/procesos/plan-indicativo/buscar")){
+                            if(checkPermiso("u")){
                                 $opcion = 2;
                                 $request = $this->model->updateDatos($intConsecutivo,$arrData);
                             }
@@ -139,7 +139,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -190,7 +190,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $arrResponse = array(
                     "secciones"=>getUnidadesPresupuestales()
                 );
@@ -201,7 +201,7 @@
         }
 
         public function getDependencias(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $intVigencia = intval($_POST['vigencia']);
                 $strSeccion = strClean($_POST['seccion']);
                 echo json_encode(getSeccionesPresupuestales($strSeccion,$intVigencia),JSON_UNESCAPED_UNICODE);
@@ -210,7 +210,7 @@
         }
 
         public function getIndicadores(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $strPrograma = strClean($_POST['programa']);
                 $request = $this->model->selectIndicadores($strPrograma);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);

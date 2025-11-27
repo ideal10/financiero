@@ -247,7 +247,7 @@
                         "comando"=>"PPFP",
                         "orden"=>6,
                         "estado"=>1,
-                        "ruta"=>"contra-expedirpaabuscar",
+                        "ruta"=>"plan-buscarexpedirbppim",
                     ],
                 ]
             ],
