@@ -80,4 +80,5 @@
         </tbody>
     </table>
 </div>
+<?php getComponent("paginacion")?>
 <?php footerAdmin($data); ?>
