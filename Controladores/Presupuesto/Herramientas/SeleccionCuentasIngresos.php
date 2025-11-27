@@ -33,6 +33,22 @@ class SeleccionCuentasIngresos extends Controllers{
         }
     }
 
+    public function excelBuscar() {
+        if(!empty($_SESSION)){
+            $data['titulo_pagina'] = "CATALOGO CUENTAS DE INGRESOS";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] ="catalogo_cuentas_ingresos_entidad";
+            $data['data'] = [
+                "data_cuentas" => $_POST['data_cuentas']
+            ];
+            
+            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     /* --------------------------
                 METODOS
     --------------------------- */
