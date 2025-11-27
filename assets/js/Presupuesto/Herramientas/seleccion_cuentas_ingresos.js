@@ -22,6 +22,8 @@ const app = ({
             isModalCreaCuentas: false,
             arrCuentasAuxiliares: [],
             rubro: '',
+            arrCuentasSeleccionadas: [],
+            isModalCuentasSeleccionadas: false,
         }
     },
     mounted() {
@@ -132,6 +134,39 @@ const app = ({
                     vue.errores = objData.errores;
                 }
             }
+        },
+
+        cambioSeleccionCuenta: async function(dataCuenta) {
+            let formData = new FormData();
+            formData.append("rubro", dataCuenta.rubro);
+            formData.append("nombre", dataCuenta.nombre);
+            formData.append("nivel", dataCuenta.nivel);
+            formData.append("check_cuenta", dataCuenta.checkCuenta == true ? "S" : "N");
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/updateCuentaSeleccionada",{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if(objData.status) {
+                
+            } else {
+                Swal.fire("Error",objData.msg,"error");
+                vue.errores = objData.errores;
+            }
+        },
+
+        cuentasSeleccionadas: async function() {
+            if (this.codigoDependencia == "") {
+                Swal.fire("Campos incompletos","El campo dependencia es obligatorio","info");
+                return false;
+            }
+
+            let formData = new FormData();
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasSeleccionadas",{method:"POST",body:formData});
+            const objData = await response.json();
+            let cuentasMayores = objData.cuentas_mayores;
+            let cuentasCaptura = objData.cuentas_captura;
+
+            this.arrCuentasSeleccionadas = ordenarArbol(cuentasMayores, cuentasCaptura);
+            this.isModalCuentasSeleccionadas = true;
         },
 
         /* --------------------------

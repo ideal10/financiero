@@ -15,9 +15,10 @@ class SeleccionCuentasIngresos extends Controllers{
     public function buscar(){
         if(!empty($_SESSION)){
             $data['botones'] = [
-                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
+                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"]
             ];
             $data['titulo_pagina'] = "Catalogo de cuentas de ingresos para uso de la entidad";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -86,11 +87,45 @@ class SeleccionCuentasIngresos extends Controllers{
 
             $this->model->eliminaAuxiliaresDeRubro($rubro, $codigoDependencia);
 
-            $request = $this->model->insertCuentasAuxiliares($rubro, $codigoDependencia, $arrCuentasAuxiliares);
+            if (count($arrCuentasAuxiliares) > 0) {
+                $this->model->insertCuentasAuxiliares($rubro, $codigoDependencia, $arrCuentasAuxiliares);
+            }
 
             $arrResponse = ["status" => true, "msg" => "Cuentas auxiliares guardadas con éxito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    public function updateCuentaSeleccionada() {
+        if (!empty($_SESSION)) {
+            $checkCuenta = $_POST['check_cuenta'];
+            $rubro = $_POST['rubro'];
+            $nombre = $_POST['nombre'];
+            $nivel = $_POST['nivel'];
+            
+            if ($checkCuenta == "S") {
+                $requestId = $this->model->insertCuentaSeleccionada($rubro, $nombre, $nivel);
+                if ($requestId < 0) {
+                    error("Error al seleccionar cuenta");
+                }
+            } else {
+                $this->model->deleteCuentaSeleccionada($rubro);
+            }
+
+            $arrResponse = ["status" => true];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function getCuentasSeleccionadas() {
+        if (!empty($_SESSION)) {
+            $cuentasCaptura = $this->model->getAllCuentasSeleccionadas();
+            $cuentasMayores = $this->model->getAllCuentasMayores();
+
+            $arrResponse = array("cuentas_captura" => $cuentasCaptura, "cuentas_mayores" => $cuentasMayores);
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
     }
 }

@@ -9,7 +9,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
     }
 
     public function getCuentasIngresos(string $codigoDependencia, string $filtroBusqueda) {
-        if(!empty($filtroBusqueda)) $filtro = " AND (CONCAT(id, ' ', nombre, ' ', id_cc) LIKE '%$filtroBusqueda%')";
+        if(!empty($filtroBusqueda)) $filtro = " AND (CONCAT(codigo, ' ', nombre) LIKE '%$filtroBusqueda%')";
 
         $sql = "
             SELECT 
@@ -31,7 +31,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 $filtro
             ORDER BY 
                 rubro ASC
-        ";
+        ";      
         $row = $this->select_all($sql);
         
         foreach ($row as $key => $cuenta) {
@@ -63,7 +63,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         $sql = "
             SELECT
                 CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
-                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN nombre ELSE CONCAT(nombre, ' - ', nombre_auxiliar) END AS nombre 
+                nombre_auxiliar AS nombre
             FROM
                 cuentasingresosccpet
             WHERE
@@ -147,5 +147,71 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 AND dependencia = '$codigoDependencia'
         ";
         $this->delete($sql);
+    }
+
+    public function insertCuentaSeleccionada(string $rubro, string $nombre, int $nivel) {
+        $sql = "
+            INSERT INTO cuentasingresosccpetseleccionadas (
+                codigo,
+                nombre,
+                tipo,
+                nivel,
+                user
+            ) VALUES (
+                ?, ?, ?, ?, ?
+            )
+        ";  
+        $requestId = $this->insert($sql, [
+            "$rubro",
+            "$nombre",
+            "C",
+            "$nivel",
+            "$_SESSION[usuario]"
+        ]);
+
+        return $requestId;
+    }
+
+    public function deleteCuentaSeleccionada(string $rubro) {
+        $sql = " 
+            DELETE FROM
+                cuentasingresosccpetseleccionadas
+            WHERE
+                codigo = '$rubro'
+        ";
+        $this->delete($sql);
+    }
+
+    public function getAllCuentasSeleccionadas() {
+        $sqlCuentasSeleccionadas = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasingresosccpetseleccionadas
+            ORDER BY
+                codigo ASC
+        ";
+        $rowCuentasSeleccionadas = $this->select_all($sqlCuentasSeleccionadas);
+        return $rowCuentasSeleccionadas;
+    }
+
+    public function getAllCuentasMayores() {
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasingresosccpet
+            WHERE
+                version = $this->versionCatalogoIngresos
+                AND tipo = 'A'
+        ";
+        $row = $this->select_all($sql);
+        return $row;
     }
 }

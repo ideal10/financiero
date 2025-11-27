@@ -36,14 +36,14 @@
                 <td class="text-left">{{ item.nombre }}</td>
                 <td>
                     <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C' && item.codigo_auxiliar == null">
-                        <boton btn="nuevo" @click="getCuentasAuxiliares(item.rubro)">Agregar</boton>
+                        <boton btn="editar" @click="getCuentasAuxiliares(item.rubro)">Editar</boton>
                     </div>
                 </td>
 
                 <td>
                     <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C'">
                         <label :for="'labelCheckName'+index" class="form-switch">
-                            <input type="checkbox" :id="'labelCheckName'+index" v-model="item.checkCuenta">
+                            <input type="checkbox" :id="'labelCheckName'+index" v-model="item.checkCuenta" @change="cambioSeleccionCuenta(item)"> 
                             <span></span>
                         </label>
                     </div>
@@ -51,6 +51,37 @@
             </tr>
         </tbody>
     </table>
+</div>
+
+<div v-show="isModalCuentasSeleccionadas" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Catalogo de ingresos para la entidad</h5>
+                <button type="button" @click="isModalCuentasSeleccionadas=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(item,index) in arrCuentasSeleccionadas" :key="index" :class="item.tipo == 'A' ? 'fw-bold' : ''">
+                                <td>{{item.codigo}}</td>
+                                <td>{{item.nombre}}</td>
+                                <td>{{item.tipo}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div v-show="isModalCreaCuentas" class="modal">
@@ -83,7 +114,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(item,index) in arrCuentasAuxiliares" :key="index" @dblclick="selectItem('tercero', item)">
+                            <tr v-for="(item,index) in arrCuentasAuxiliares" :key="index">
                                 <td>{{item.rubro}}</td>
                                 <td>
                                     <div class="form-control">
@@ -109,5 +140,7 @@
         </div>
     </div>
 </div>
+
+
 
 <?php footerAdmin($data);?>
