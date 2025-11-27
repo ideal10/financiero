@@ -1,13 +1,14 @@
 <?php
     class BancoProyectosModel extends Mysql{
         private $intConsecutivo;
+        private $arrRubros;
 
         function __construct(){
             parent::__construct();
         }
 
-        public function insertDatos($arrData){
-            $arrRubros = $arrData['rubros'];
+        public function insertDatos($arrData,$intConsecutivo =""){
+            $this->arrRubros = $arrData['rubros'];
             $intPlan = intval($arrData['plan']);
             $strSector = strClean($arrData['sector']);
             $strPrograma = strClean($arrData['programa']);
@@ -20,52 +21,83 @@
             $strObjeto = strClean($arrData['objeto']);
             $strFecha = strClean($arrData['fecha_registro']);
 
-            foreach ($arrRubros as $rubro) {
-                $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,indicador,bpin,fuente,
-                seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro,valor) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
+            $request = $this->select_all($sql);
+            if(empty($request)){
+                $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,bpin,
+                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
                 $data = [
                     $intPlan,
                     $strSector,
                     $strPrograma,
                     $strSubprograma,
-                    $rubro['indicador'],
                     $strBpin,
-                    $rubro['codigo'],
                     $strSeccion,
                     $strDependencia,
                     $strObjeto,
                     $strEstadoProyecto,
                     $strEstado,
                     $strFecha,
-                    $rubro['valor'],
                 ];
                 $request = $this->insert($sql,$data);
+                $this->intConsecutivo = $request;
+                $this->insertDatosDet();
+            }else{
+                $request = "existe";
             }
 
             return $request;
         }
 
+        public function insertDatosDet(){
+            $this->delete("DELETE FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $this->intConsecutivo");
+            foreach ($this->arrRubros as $rubro) {
+                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor) VALUES(?,?,?,?)";
+                $data = [
+                    $this->intConsecutivo,
+                    $rubro['indicador'],
+                    $rubro['codigo'],
+                    $rubro['valor'],
+                ];
+                $request = $this->insert($sql,$data);
+            }
+        }
+
         public function updateDatos($id,$arrData){
             $this->intConsecutivo = $id;
-            $sql = "SELECT * FROM plan_indicativo_cab WHERE pdt_id = {$arrData['plan']} AND id != $this->intConsecutivo AND estado = 'S'";
-            $request = $this->select_all($sql);
+            $this->arrRubros = $arrData['rubros'];
+            $intPlan = intval($arrData['plan']);
+            $strSector = strClean($arrData['sector']);
+            $strPrograma = strClean($arrData['programa']);
+            $strSubprograma = strClean($arrData['subprograma']);
+            $strEstado = strClean($arrData['estado']);
+            $strSeccion = strClean($arrData['seccion']);
+            $strDependencia = strClean($arrData['dependencia']);
+            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
+            $strBpin = strClean($arrData['bpin']);
+            $strObjeto = strClean($arrData['objeto']);
+            $strFecha = strClean($arrData['fecha_actualizacion']);
 
+            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
+            $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE plan_indicativo_cab SET  pdt_id=?,sector=?,programa=?,estado=? WHERE id = $this->intConsecutivo";
-                $arrIndicadores = $arrData['indicadores'];
-                $arrLineas = $arrData['lineas'];
-    
-                $request = $this->update($sql,[
-                    $arrData['plan'],
-                    $arrIndicadores[0]['sector'],
-                    $arrIndicadores[0]['programa'],
-                    $arrData['estado']
-                ]);
-    
-                if($request > 0){
-                    $this->insertLineas($arrLineas);
-                    $this->insertIndicadores($arrIndicadores);
-                }
+                $sql = "UPDATE plan_banco_proyectos SET pdt_id=?,sector=?,programa=?,subprograma=?,bpin=?,
+                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=? WHERE id = $this->intConsecutivo";
+                $data = [
+                    $intPlan,
+                    $strSector,
+                    $strPrograma,
+                    $strSubprograma,
+                    $strBpin,
+                    $strSeccion,
+                    $strDependencia,
+                    $strObjeto,
+                    $strEstadoProyecto,
+                    $strEstado,
+                    $strFecha,
+                ];
+                $request = $this->update($sql,$data);
+                $this->insertDatosDet();
             }else{
                 $request = "existe";
             }
@@ -74,7 +106,7 @@
 
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strSubprograma,$strNombre){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strSubprograma,$strBpin){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -84,33 +116,41 @@
 
             $sql = "SELECT 
             cab.id,
+            cab.bpin,
             cab.sector,
+            cab.objeto,
             cab.programa,
-            concat(cab.programa,pro.codigo_subprograma) as subprograma,  
+            cab.subprograma,  
             pdt.nombre_pdt as nombre_plan,
             pro.nombre as nombre_programa,
             pro.nombre_subprograma,
             se.nombre as nombre_sector,
-            cab.estado
-            FROM plan_indicativo_cab cab 
+            cab.estado,
+            cab.estado_proyecto,
+            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
+            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
+            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
+            FROM plan_banco_proyectos cab 
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-            AND (concat(cab.programa,pro.codigo_subprograma) LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
-            AND pdt.nombre_pdt LIKE '$strNombre%'
+            AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+            AND cab.bpin LIKE '$strBpin%'
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
-            FROM plan_indicativo_cab cab 
+            FROM plan_banco_proyectos cab 
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-            AND (concat(cab.programa,pro.codigo_subprograma) LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
-            AND pdt.nombre_pdt LIKE '$strNombre%'";
+            AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+            AND cab.bpin LIKE '$strBpin%'";
 
             $request = $this->select_all($sql);
 
@@ -157,7 +197,9 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.bpin,
+            $sql = "SELECT 
+            cab.id,
+            cab.bpin,
             cab.seccion,
             cab.dependencia,
             cab.estado_proyecto,
@@ -175,8 +217,7 @@
             FROM plan_banco_proyectos cab
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cab.id = $this->intConsecutivo
-            GROUP BY cab.bpin";
+            WHERE cab.id = $this->intConsecutivo";
 
             $request = $this->select($sql);
             if(!empty($request)){
@@ -188,10 +229,10 @@
                 $arrIndicadores = $this->selectIndicadores($strPrograma);
                 $arrRubros = [];
                 foreach ($arrIndicadores as &$indicador) {
-                    $sql = "SELECT cab.fuente as codigo,f.nombre,cab.valor 
-                    FROM plan_banco_proyectos cab
-                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = cab.fuente
-                    WHERE cab.bpin = '$strBpin' AND f.version = $version AND cab.pdt_id = $intPlan";
+                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
+                    FROM plan_banco_proyectos_det det
+                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                    WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version";
 
                     $arrFuentes = $this->select_all($sql);
                     $total = 0;
@@ -201,6 +242,7 @@
                         array_push($arrRubros,[
                             "codigo"=>$fuente['codigo'],
                             "nombre"=>$fuente['nombre'],
+                            "indicador"=>$indicador['codigo'],
                             "codigo_indicador"=>$indicador['codigo'],
                             "nombre_indicador"=>$indicador['nombre'],
                             "valor"=>$fuente['valor'],
@@ -241,71 +283,6 @@
             }
             unset($indicador);
             return $request;
-        }
-
-        public function selectPlanes(){
-            $sql = "SELECT cab.*,
-            CONCAT(cab.programa,pro.codigo_subprograma) as subprograma,
-            CONCAT(p.nombre_pdt,' ',PG.vigencia_inicial, ' - ', PG.vigencia_final) as nombre,
-            pg.vigencia_inicial,
-            pg.vigencia_final,
-            pro.nombre as nombre_programa,
-            pro.nombre_subprograma,
-            sec.nombre as nombre_sector
-            FROM plan_indicativo_cab cab
-            INNER JOIN ccpetsectores sec ON cab.sector = sec.codigo
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            INNER JOIN plan_pdt p ON cab.pdt_id = p.id 
-            INNER JOIN para_periodos_gobierno pg ON p.periodo_gobierno_id = pg.id 
-            WHERE cab.estado = 'S'";
-            $request = $this->select_all($sql);
-            if(!empty($request)){
-                foreach ($request as &$e) {
-                    $id = $e['id'];
-                    $sql = "SELECT li.linea_id, pe.nombre 
-                    FROM plan_indicativo_det_lineas li
-                    INNER JOIN plan_eje_estrategico pe ON li.linea_id = pe.id 
-                    WHERE plan_id = $id";
-
-                    $arrLineas = $this->select_all($sql);
-
-                    $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE plan_id = $id";
-                    $arrIndicadores = $this->select_all($sql);
-
-                    foreach ($arrIndicadores as &$indicador) {
-                        $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
-                        $metas = $this->select_all($sql);
-
-                        foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
-                        $indicador['metas'] = $metas;
-                        $indicador['sector'] = $e['sector'];
-                        $indicador['programa'] = $e['programa'];
-                        $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>"$0"];
-                        $indicador['bpin'] ="";
-                        $indicador['rubro'] ="";
-
-                        if($indicador['tipo']=="Indicador"){
-                            $indicador['producto'] = substr($indicador['codigo'],0,7);
-                        }
-                    }
-                    $e['lineas']=$arrLineas;
-                    $e['indicadores']=$arrIndicadores;
-                }
-
-            }
-            return $request;
-        }
-
-        public function selectConsecutivos(){
-            $sql = "SELECT id FROM plan_banco_proyectos GROUP BY bpin ORDER BY id asc";
-            $request = $this->select_all($sql);
-            return $request;
-        }
-
-        public function selectConsecutivo(){
-            $sql = "SELECT id FROM plan_banco_proyectos GROUP BY bpin ORDER BY id DESC";
-            $request = $this->select($sql);
-            return $request['id'];
         }
     }
 ?>

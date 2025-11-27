@@ -20,7 +20,7 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label mb-0" for="">Fecha de registro:</label>
         <input  type="date" :value="strFechaRegistro" disabled>
     </div>
     <div class="form-control">
@@ -136,7 +136,7 @@
                                 <td class="text-center w-25">
                                     <div class="form-control">
                                         <div class="d-flex align-items-center">
-                                            <input type="text" v-model="fuente.valor" placeholder="Digite valor" class="text-right">
+                                            <input type="text" v-model="fuente.valor" @keyup="changeValor(fuente)" placeholder="Digite valor" class="text-right">
                                             <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
                                         </div>
                                     </div>

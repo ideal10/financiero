@@ -124,7 +124,7 @@
                                 <td class="text-center w-25">
                                     <div class="form-control">
                                         <div class="d-flex align-items-center">
-                                            <input type="text" v-model="fuente.valor" placeholder="Digite valor" class="text-right">
+                                            <input type="text" v-model="fuente.valor" @keyup="changeValor(fuente)" placeholder="Digite valor" class="text-right">
                                             <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
                                         </div>
                                     </div>

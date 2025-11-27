@@ -33,7 +33,7 @@
         public function ver($params){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/buscar"],
                     "ventana" => ["mostrar"=>true],
@@ -66,7 +66,7 @@
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
                 $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
-                $this->view->getView($this,"Planeacion/Procesos/PlanIndicativo/banco-proyectos-buscar",$data,true);
+                $this->view->getView($this,"Planeacion/Procesos/BancoProyectos/banco-proyectos-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -119,13 +119,13 @@
                         if($request > 0){
                             if($opcion == 1){
                                 //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$this->model->selectConsecutivo());
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
                                 //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Ya existe un plan indicativo con el plan de desarrollo territorial seleccionado, intente con otro.");
+                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya existe, por favor cámbielo.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
@@ -150,13 +150,12 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>$this->model->selectConsecutivos(),
+                            "consecutivos"=>getConsecutivos("plan_banco_proyectos","id"),
                             "secciones"=>getUnidadesPresupuestales(),
                             "dependencias"=>$arrDependencias
                         );
                     }else{
-                        $arrConsecutivos = $this->model->selectConsecutivos();
-                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]['id']);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_banco_proyectos ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -173,15 +172,18 @@
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
                 $intSector = intval($_POST['sector']);
-
                 if($strTipoBusqueda == "fuentes"){
                     $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }if($strTipoBusqueda == "sectores"){
+                }else if($strTipoBusqueda == "sectores"){
                     $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipoBusqueda == "programas"){
                     $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$intSector,$strBuscar);
+                }else{
+                    $strBuscarSector = strClean($_POST['buscar_sector']);
+                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
+                    $strBuscarSubprograma = strClean($_POST['buscar_subprograma']);
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscarSubprograma,$strBuscar);
                 }
-
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -97,6 +97,7 @@ const app = {
                         "bpin":vueObj.strBpin,
                         "objeto":vueObj.strObjeto,
                         "fecha_registro":vueObj.strFechaRegistro,
+                        "fecha_actualizacion":vueObj.strFechaActualizacion,
                         "seccion":vueObj.intSeccion,
                         "dependencia":vueObj.intDependencia,
                         "estado_proyecto":vueObj.strEstadoProyecto,
@@ -158,30 +159,14 @@ const app = {
             }
         },
 
-        changePlan:function(){
-            const vue = this; 
-            this.objPlan={};
-            if(this.intPlan != ""){
-                this.objPlan = this.arrPlanes.filter(function(e){return vue.intPlan == e.id;})[0];
-                this.arrIndicadores = this.objPlan.indicadores;
-                this.changeValor();
-            }
-        },
+        changeValor:function(data){
+            let total =0;
+            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+            let indicador = this.arrIndicadores[index];
+            let fuentes = indicador.fuentes;
 
-        changeValor:function(){
-            for (let i = 0; i < this.arrIndicadores.length; i++) {
-                const e = this.arrIndicadores[i];
-                let valor = this.setValue(e.fuente.valor_formato);
-                e.fuente.valor = valor;
-                e.fuente.valor_formato = this.formatMoney(valor);
-                e.bpin = this.strBpin;
-
-                let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
-                rubro+='-'+e.codigo+'-'+e.bpin+"-"+e.fuente.codigo;
-                e.rubro = rubro;
-
-                this.arrIndicadores[i] = e;
-            }
+            fuentes.forEach(e => { total+= parseFloat(e.valor); });
+            this.arrIndicadores[index].valor_total = total;
         },
 
         setValue:function(valor){
@@ -224,13 +209,15 @@ const app = {
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("codigo",this.strCodigo);
-            formData.append("seccion",this.strSeccion);
             formData.append("vigencia",this.intVigencia);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
             formData.append("sector",this.objSector.codigo);
+            formData.append("buscar_sector",this.strSector);
+            formData.append("buscar_programa",this.strPrograma);
+            formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData});
@@ -276,7 +263,7 @@ const app = {
                 this.objSector = {
                     codigo:data.sector,
                     nombre:data.nombre_sector,
-                    plan:data.plan
+                    pdt_id:data.plan
                 };
                 this.objPrograma = {
                     codigo:data.programa,
@@ -317,7 +304,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+id
+            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id
         },
 
         nextItem:function(type){
