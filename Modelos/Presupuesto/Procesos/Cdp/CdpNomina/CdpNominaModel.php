@@ -977,9 +977,13 @@
 				case 'G':
 				case 'F':
 					$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpetinicialgastosfun AS ccp_g_i WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_g_i.fuente AND ccp_g_i.cuenta = '$cuentaPresu' AND ccp_g_i.valor > 0 GROUP BY ccp_f.codigo_fuente";
+					$cuentaAd = "AND ccp_ad.cuenta LIKE '%$cuentaPresu%'";
+					$cuentaCred = "AND ccp_cred.cuenta LIKE '%$cuentaPresu%'";
 					break;
 				case 'I':
 					$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' AND (cpp_g_i_d.valorcsf > 0 OR cpp_g_i_d.valorssf > 0) AND cpp_g_i_d.indicador_producto = '$programatico' AND ccp_g_i.id = cpp_g_i_d.codproyecto GROUP BY ccp_f.codigo_fuente";
+					$cuentaAd = '';
+					$cuentaCred = '';
 					break;
 			}
 			$data = $this->select_all($sql);
@@ -992,7 +996,7 @@
 				}
 			}
 
-			$sqlrAd = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_adiciones AS ccp_ad WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_ad.fuente AND ccp_ad.cuenta LIKE '%$cuentaPresu%' AND ccp_ad.bpim LIKE '%$proyecto%' AND ccp_ad.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
+			$sqlrAd = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_adiciones AS ccp_ad WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_ad.fuente $cuentaAd AND ccp_ad.bpim LIKE '%$proyecto%' AND ccp_ad.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
 			$data = $this->select_all($sqlrAd);
 			if (is_array($data)) {
 				foreach ($data as $fila) {
@@ -1003,7 +1007,7 @@
 				}
 			}
 		
-			$sqlrCred = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_traslados AS ccp_cred WHERE ccp_f.version = '$maxFuente' AND ccp_cred.tipo = 'C' AND ccp_f.codigo_fuente = ccp_cred.fuente AND ccp_cred.cuenta LIKE '%$cuentaPresu%' AND ccp_cred.bpim LIKE '%$proyecto' AND ccp_cred.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
+			$sqlrCred = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_traslados AS ccp_cred WHERE ccp_f.version = '$maxFuente' AND ccp_cred.tipo = 'C' AND ccp_f.codigo_fuente = ccp_cred.fuente $cuentaCred AND ccp_cred.bpim LIKE '%$proyecto' AND ccp_cred.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
 			$data = $this->select_all($sqlrCred);
 			if (is_array($data)) {
 				foreach ($data as $fila) {
