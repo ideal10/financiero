@@ -197,12 +197,14 @@
 										<td class="text-right">{{formatNum(data.credito)}}</td>
 										<td class="text-center">{{data.periodo_format}}</td>
 										<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('D', data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas"/></td>
-										<td class="d-flex justify-center">
-											<div class="d-flex align-items-center" v-if="data.is_show">
-												<label :for="'labelCheckName'+index" class="form-switch">
-													<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
-													<span></span>
-												</label>
+										<td >
+											<div class="d-flex justify-center">
+												<div class="d-flex align-items-center" v-if="data.is_show">
+													<label :for="'labelCheckName'+index" class="form-switch">
+														<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
+														<span></span>
+													</label>
+												</div>
 											</div>
 										</td>
 									</tr>

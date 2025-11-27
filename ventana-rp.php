@@ -143,8 +143,14 @@
 						$rsaldo = mysqli_query($linkbd,$fsaldo);
 						$rowsal = mysqli_fetch_array($rsaldo);
 						$saldoRP = round($rowsal[0],2);*/
-						if($saldoRP!=0)
-						{
+
+						$sqlBusq2 = "SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '$row[0]' AND vigencia = '".$_POST['vigenciatem']."'";
+						$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
+						$rowBusq2 = mysqli_fetch_row($resBusq2);
+
+						$encontroSI = ($rowBusq2 && $rowBusq2[0] == 'SI');
+
+						if($saldoRP != 0 && !$encontroSI) {
 							$con2=$con+ $_POST['numpos'];
 							echo "
 							<tr class='$iter' onClick=\"javascript:posrp('$row[0]')\">

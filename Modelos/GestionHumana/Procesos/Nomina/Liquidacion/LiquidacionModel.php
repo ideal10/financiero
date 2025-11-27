@@ -438,7 +438,9 @@
                             $det = $arrDetalle[$i];
                             $det['descuentos'] = [];
                             if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                                $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                                if($det['id']!=""){
+                                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                                }
                             }
                             $sector ="FUNCIONAMIENTO";
                             if($det['indicador_producto'] != ""){

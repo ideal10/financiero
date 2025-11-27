@@ -39,6 +39,7 @@
 					$arrComprobantes = $this->selectComprobantes($strFechaInicial,$strFechaFinal,$strCuenta);
 					$arrConciliado = $this->selectConciliado($strFechaInicial,$strFechaFinal,$strCuenta);
 					$arrConciliadoFecha = $this->selectConciliacionFecha($strCuenta,$strFechaInicial,$strFechaFinal);
+					//dep($arrConciliadoFecha);exit;
 
 					//Convierto los los valores de los arreglos en llaves para una búsqueda óptima
 					$arrConcilioActual = array_flip(array_column($arrConciliado['periodo_actual'],"id_comp"));
@@ -100,6 +101,7 @@
 							array_push($arrFilterData,$e);
 						}
 					}
+
 					$saldoExtracto = round($arrConciliacion['saldo_extracto'],2);
 					$intSaldoInicial = round($intSaldoInicial,2);
 					$intSaldoFinal = round($intSaldoFinal,2);

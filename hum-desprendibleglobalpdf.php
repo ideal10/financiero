@@ -5,8 +5,17 @@
 	require 'funcionesnomima.inc';
 	sesion();
 	date_default_timezone_set("America/Bogota");
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
 	class MYPDF extends TCPDF {
 		public function Header() {
+			global $logo1;
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
@@ -15,7 +24,7 @@
 				$nit = $row[0];
 				$rs = $row[1];
 			}
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1, 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 1,'' );
