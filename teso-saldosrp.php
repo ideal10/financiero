@@ -1,5 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
 session_start();
@@ -62,11 +63,11 @@ $linkbd -> set_charset("utf8");
                         <tr>
                             <td  class="saludo1">Fecha Inicial:</td>
                             <td>
-                                <input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+                                <input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" onchange="" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
                             </td>
                             <td class="saludo1">Fecha Final: </td>
                             <td>
-                                <input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)">   
+                                <input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onchange="" onKeyDown="mascara(this,'/',patron,true)">   
                                 <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a> 
                             </td>
                             <td>
@@ -94,32 +95,14 @@ $linkbd -> set_charset("utf8");
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha2);
 						$fechaf2 = $fecha2[3]."-".$fecha2[2]."-".$fecha2[1];
 
-                        $sqlr = "SELECT SUM(det.valcredito), cab.numerotipo, cab.fecha, cab.estado FROM comprobante_cab AS cab, comprobante_det AS det WHERE cab.tipo_comp = det.tipo_comp AND cab.numerotipo = det.numerotipo AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND cab.tipo_comp = '5' AND det.cuenta LIKE '240719%' GROUP BY det.numerotipo";
-
-                        $sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.fecha, p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
-                        from ccpetrp p1, ccpetcdp cd1, ccpetrp_detalle pd1 
-                        where p1.idcdp=cd1.consvigencia
-                        and pd1.vigencia = p1.vigencia 
+                        $sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.fecha, p1.detalle ,p1.estado,p1.idcdp,p1.valor,p1.saldo, p1.tercero 
+                        from ccpetrp p1, ccpetrp_detalle pd1 
+                        where pd1.vigencia = p1.vigencia 
                         and pd1.consvigencia = p1.consvigencia 
-                        and cd1.tipo_mov='201' 
                         and p1.tipo_mov='201'
                         and p1.vigencia=$_POST[vigencia] 
-                        and cd1.vigencia=$_POST[vigencia]
                         and fx_ccpet_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fechaf2')>0
-                        union all
-                        select distinct(p.vigencia) vigencia,p.consvigencia, p.fecha, p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 
-                        from ccpetrp p , ccpetcdp cd, pptocuentas p2, ccpetrp_detalle pd 
-                        where p.idcdp=cd.consvigencia
-                        and cd.tipo_mov='201' 
-                        and p.tipo_mov='201' 
-                        and pd.vigencia = p.vigencia 
-                        and pd.consvigencia = p.consvigencia 
-                        and pd.vigencia  = p2.vigencia 
-                        and pd.cuenta    = p2.cuenta 
-                        and p2.regalias ='S'
-                        and fx_ccpet_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fechaf2')>0
-                        and p2.vigenciarg like '%$_POST[vigencia]'";
-                        //echo $sqlr;
+                        ";
                         //$sqlr = "SELECT SUM(ppto.valor), teso.id_recibos, teso.fecha, teso.estado FROM pptorecibocajappto AS ppto, tesoreciboscaja AS teso WHERE teso.id_recibos = ppto.idrecibo AND teso.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ppto.cuenta LIKE '1.1.01.01.014%' GROUP BY ppto.idrecibo";
 	                    //echo $sqlr;
                         $resp = mysqli_query($linkbd, $sqlr);
