@@ -1919,6 +1919,7 @@
         }
         return true;
     }
+
     function array_any(array $arr, callable $callback){
         foreach ($arr as $e) {
             if($callback($e)){
@@ -1927,6 +1928,7 @@
         }
         return false;
     }
+    
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
         if($ruta != ""){
@@ -1935,4 +1937,24 @@
 
         return $_SESSION['permisos'][$permiso];
     }
+
+    function getSectoresBancoProyectos(){
+        $con = new Mysql();
+        $sql = "SELECT 
+        cab.bpin,
+        cab.sector as codigo,
+        pro.nombre
+        FROM plan_banco_proyectos cab 
+        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        ORDER BY cab.sector";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
+    function getProgramasBancoProyectos(){
+        
+    }
+
 ?>
