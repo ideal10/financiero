@@ -17,8 +17,9 @@ class SeleccionCuentasGastos extends Controllers{
             $data['botones'] = [
                 "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"]
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-gastos/buscar"],
+                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
+                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
             ];
             $data['titulo_pagina'] = "Catalogo de cuentas de gastos para uso de la entidad";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -26,7 +27,7 @@ class SeleccionCuentasGastos extends Controllers{
             $data['modulo'] = "presu";
             $data['vue'] = true;
             $data['js'] = "/Presupuesto/Herramientas/seleccion_cuentas_gastos.js";
-            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-buscar",$data,true);
+            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasGastos/seleccion-cuentas-gastos-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -37,12 +38,12 @@ class SeleccionCuentasGastos extends Controllers{
         if(!empty($_SESSION)){
             $data['titulo_pagina'] = "CATALOGO CUENTAS DE GASTOS";
             $data['modulo'] = "PRESUPUESTO";
-            $data['nombre_archivo'] ="catalogo_cuentas_ingresos_entidad";
+            $data['nombre_archivo'] ="catalogo_cuentas_gastos_entidad";
             $data['data'] = [
                 "data_cuentas" => $_POST['data_cuentas']
             ];
             
-            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar",$data,true);
+            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-gastos-excel-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -65,7 +66,7 @@ class SeleccionCuentasGastos extends Controllers{
             $filtro = strClean($_POST['filtro_busqueda']);
             $codigoDependencia = $_POST['codigo_dependencia'];
            
-            $request = $this->model->getCuentasIngresos($codigoDependencia, $filtro);
+            $request = $this->model->getCuentasGastos($codigoDependencia, $filtro);
 
             $arrResponse = array("cuentas" => $request);
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

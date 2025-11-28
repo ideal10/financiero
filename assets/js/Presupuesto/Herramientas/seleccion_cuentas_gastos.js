@@ -47,13 +47,13 @@ const app = ({
         getInitialDataSearch: async function() {
             this.isLoading = true;
             let formData = new FormData();
-            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getDataInitial",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/getDataInitial",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrDependencias = objData.dependencias;
             this.isLoading = false;
         },
 
-        getCuentasIngresos: async function() {
+        getCuentasGastos: async function() {
             if (this.codigoDependencia == "") {
                 Swal.fire("Campos incompletos","El campo dependencia es obligatorio","info");
                 return false;
@@ -63,7 +63,7 @@ const app = ({
             let formData = new FormData();
             formData.append("filtro_busqueda", this.filtroBusqueda);
             formData.append("codigo_dependencia", this.codigoDependencia);
-            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getDataCuentas",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/getDataCuentas",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrCuentas = objData.cuentas;
             this.isLoading = false;
@@ -81,7 +81,7 @@ const app = ({
             let formData = new FormData();
             formData.append("rubro", this.rubro);
             formData.append("codigo_dependencia", this.codigoDependencia);
-            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasAuxiliares",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/getCuentasAuxiliares",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrCuentasAuxiliares = objData.cuentas_auxiliares;
             this.isLoading = false;
@@ -120,14 +120,14 @@ const app = ({
                 formData.append("rubro", this.rubro);
                 formData.append("codigo_dependencia", this.codigoDependencia);
                 formData.append("cuentas_auxiliares", JSON.stringify(this.arrCuentasAuxiliares));
-                const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/saveCuentasAuxiliares",{method:"POST",body:formData});
+                const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/saveCuentasAuxiliares",{method:"POST",body:formData});
                 const objData = await response.json();
                 if(objData.status) {
                     vue.errores = [];
                     Swal.fire("Guardado",objData.msg,"success");
                     vue.isModalCreaCuentas = false;
                     setTimeout(function(){
-                        vue.getCuentasIngresos();
+                        vue.getCuentasGastos();
                     },1500);
                 } else {
                     Swal.fire("Error",objData.msg,"error");
@@ -142,7 +142,7 @@ const app = ({
             formData.append("nombre", dataCuenta.nombre);
             formData.append("nivel", dataCuenta.nivel);
             formData.append("check_cuenta", dataCuenta.checkCuenta == true ? "S" : "N");
-            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/updateCuentaSeleccionada",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/updateCuentaSeleccionada",{method:"POST",body:formData});
             const objData = await response.json();
 
             if(objData.status) {
@@ -160,7 +160,7 @@ const app = ({
             }
 
             let formData = new FormData();
-            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasSeleccionadas",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/getCuentasSeleccionadas",{method:"POST",body:formData});
             const objData = await response.json();
             let cuentasMayores = objData.cuentas_mayores;
             let cuentasCaptura = objData.cuentas_captura;
@@ -175,7 +175,7 @@ const app = ({
             form.method ="post";
             form.target="_blank";
             if(type=="excel"){
-                urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/excelBuscar"
+                urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/excelBuscar"
             }else if(type=="pdf"){
                 // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
             }

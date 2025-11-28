@@ -56,6 +56,7 @@
                             <li onClick="location.href='ccpet-catalogoCompIngresoBuscar.php'" style="cursor:pointer;">Clasificador complementario de ingresos.</li>
                             <li onClick="location.href='ccpet-catalogoSuperavitBuscar.php'" style="cursor:pointer;">Clasificador de superavit.</li>
 							<li onClick="location.href='presupuesto/herramientas/seleccion-cuentas-ingresos/buscar'" style="cursor:pointer;">Cuentas de ingresos</li>
+							<li onClick="location.href='presupuesto/herramientas/seleccion-cuentas-gastos/buscar'" style="cursor:pointer;">Cuentas de gastos</li>
 						</ol>
 					</td>
 				</table>

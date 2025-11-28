@@ -18,7 +18,8 @@ class SeleccionCuentasIngresos extends Controllers{
                 "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"]
+                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
+                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
             ];
             $data['titulo_pagina'] = "Catalogo de cuentas de ingresos para uso de la entidad";
             $data['nombre_tipo_pagina'] = "Buscar";

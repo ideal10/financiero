@@ -16,7 +16,7 @@
 
         <div class="form-control justify-between text-center w-15">
             <label class="form-label m-0" for=""></label>
-                <button type="button" class="btn btn-primary" @click="getCuentasIngresos()">Buscar cuentas</button>
+                <button type="button" class="btn btn-primary" @click="getCuentasGastos()">Buscar cuentas</button>
             </div>
         </div>  
     </div>

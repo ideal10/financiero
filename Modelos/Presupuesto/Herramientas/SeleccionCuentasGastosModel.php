@@ -1,14 +1,14 @@
 <?php
 
 class SeleccionCuentasGastosModel extends Mysql {
-    private $versionCatalogoIngresos;
+    private $versionCatalogoGastos;
 
     function __construct(){
         parent::__construct();
-        $this->versionCatalogoIngresos = ultimaVersionCatalogoIngresos();
+        $this->versionCatalogoGastos = ultimaVersionCatalogoGastos();
     }
 
-    public function getCuentasIngresos(string $codigoDependencia, string $filtroBusqueda) {
+    public function getCuentasGastos(string $codigoDependencia, string $filtroBusqueda) {
         if(!empty($filtroBusqueda)) $filtro = " AND (CONCAT(codigo, ' ', nombre) LIKE '%$filtroBusqueda%')";
 
         $sql = "
@@ -21,9 +21,9 @@ class SeleccionCuentasGastosModel extends Mysql {
                 nombre_auxiliar,
                 dependencia
             FROM 
-                cuentasingresosccpet
+                cuentasccpet
             WHERE 
-                version = $this->versionCatalogoIngresos
+                version = $this->versionCatalogoGastos
                 AND (
                     codigo_auxiliar IS NULL 
                     OR dependencia = '$codigoDependencia'
@@ -52,7 +52,7 @@ class SeleccionCuentasGastosModel extends Mysql {
             SELECT
                 COUNT(*) AS total_row
             FROM
-                cuentasingresosccpetseleccionadas
+                cuentasgastosccpetseleccionadas
             WHERE
                 codigo = '$rubro'
         ";
@@ -65,7 +65,7 @@ class SeleccionCuentasGastosModel extends Mysql {
                 CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
                 nombre_auxiliar AS nombre
             FROM
-                cuentasingresosccpet
+                cuentasccpet
             WHERE
                 codigo = '$rubro'
                 AND codigo_auxiliar != ''
@@ -86,10 +86,10 @@ class SeleccionCuentasGastosModel extends Mysql {
                 municipio,
                 departamento
             FROM
-                cuentasingresosccpet
+                cuentasccpet
             WHERE
                 codigo = '$rubro'
-                AND version = $this->versionCatalogoIngresos
+                AND version = $this->versionCatalogoGastos
         ";
         $rowDatosRubro = $this->select($sqLDatosRubro);
 
@@ -99,7 +99,7 @@ class SeleccionCuentasGastosModel extends Mysql {
 
             $sql = "
                 INSERT INTO
-                    cuentasingresosccpet (
+                    cuentasccpet (
                         codigo,
                         nombre,
                         padre,
@@ -140,7 +140,7 @@ class SeleccionCuentasGastosModel extends Mysql {
     public function eliminaAuxiliaresDeRubro(string $rubro, string $codigoDependencia) {
         $sql = "
             DELETE FROM
-                cuentasingresosccpet
+                cuentasccpet
             WHERE
                 codigo = '$rubro'
                 AND codigo_auxiliar <> ''
@@ -151,7 +151,7 @@ class SeleccionCuentasGastosModel extends Mysql {
 
     public function insertCuentaSeleccionada(string $rubro, string $nombre, int $nivel) {
         $sql = "
-            INSERT INTO cuentasingresosccpetseleccionadas (
+            INSERT INTO cuentasgastosccpetseleccionadas (
                 codigo,
                 nombre,
                 tipo,
@@ -175,7 +175,7 @@ class SeleccionCuentasGastosModel extends Mysql {
     public function deleteCuentaSeleccionada(string $rubro) {
         $sql = " 
             DELETE FROM
-                cuentasingresosccpetseleccionadas
+                cuentasgastosccpetseleccionadas
             WHERE
                 codigo = '$rubro'
         ";
@@ -190,7 +190,7 @@ class SeleccionCuentasGastosModel extends Mysql {
                 tipo,
                 nivel
             FROM
-                cuentasingresosccpetseleccionadas
+                cuentasgastosccpetseleccionadas
             ORDER BY
                 codigo ASC
         ";
@@ -206,9 +206,9 @@ class SeleccionCuentasGastosModel extends Mysql {
                 tipo,
                 nivel
             FROM
-                cuentasingresosccpet
+                cuentasccpet
             WHERE
-                version = $this->versionCatalogoIngresos
+                version = $this->versionCatalogoGastos
                 AND tipo = 'A'
         ";
         $row = $this->select_all($sql);

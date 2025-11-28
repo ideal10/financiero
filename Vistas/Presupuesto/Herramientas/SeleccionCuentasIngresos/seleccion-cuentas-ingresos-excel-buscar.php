@@ -6,7 +6,7 @@
     $strFileName = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
-    $dataCuentas = json_decode($data['data']['data_cuentas'], true);
+    $arrCuentas = json_decode($data['data']['data_cuentas'], true);
 
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getActiveSheet()->getStyle('A:C')->applyFromArray(
@@ -31,9 +31,9 @@
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo);
     $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A3', 'Rubro')
+        ->setCellValue('A3', 'Código usuario')
         ->setCellValue('B3', 'Nombre')
-        ->setCellValue('C3', 'Tipo');
+        ->setCellValue('C3', 'Ruta');
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -74,7 +74,7 @@
     $objPHPExcel->getActiveSheet()->getStyle("A3:C3")->getFont()->setBold(true);
 
     $row = 4;
-    foreach ($dataCuentas as $item) {   
+    foreach ($arrCuentas as $item) {
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue ("A$row", $item['codigo'])
         ->setCellValue ("B$row", $item['nombre'])
@@ -83,6 +83,7 @@
         $row++;
     }
 
+    
     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
