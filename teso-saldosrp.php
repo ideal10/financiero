@@ -121,6 +121,7 @@ $linkbd -> set_charset("utf8");
                             <tr>
                                 <td class='titulos2'>No rp</td>
                                 <td class='titulos2'>fecha</td>
+                                <td class='titulos2'>Tercero</td>
                                 <td class='titulos2'>Detalle</td>
                                 <td class='titulos2'>Saldo</td>
                             </tr>";	
@@ -133,6 +134,7 @@ $linkbd -> set_charset("utf8");
                                     echo "<tr>
                                     <td class='$iter'>".$row[1]."</td>
                                     <td class='$iter'>".$row[2]."</td>
+                                    <td class='$iter'>".$row[8]." - ".buscatercero($row[8])."</td></td>
                                     <td class='$iter'>".$row[3]."</td>
                                     <td class='$iter'>$ ".number_format($row[7],2)."</td>
                                     </tr>";	
