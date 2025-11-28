@@ -51,6 +51,29 @@
                 "nombre"=>"Procesos",
                 "estado"=>1,
                 "orden"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Menu Nomina",
+                        "comando"=>"NPA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"gestion-humana/procesos/nomina/menu",
+                    ],
+                    [
+                        "nombre"=>"Menu Nomina hasta 2024",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"hum-menunomina_old",
+                    ],
+                    [
+                        "nombre"=>"Contratos laborales",
+                        "comando"=>"NPB",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"gestion-humana/procesos/contratos/menu",
+                    ],
+                ],
             ],
             [
                 "nombre"=>"Informes",
