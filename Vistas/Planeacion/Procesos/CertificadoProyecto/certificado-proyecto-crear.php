@@ -63,6 +63,8 @@
                 <th>BPIN</th>
                 <th>Fuente</th>
                 <th>Rubro</th>
+                <th>Definitivo</th>
+                <th>Saldo por disponer</th>
             </tr>
         </thead>
         <tbody>
@@ -74,6 +76,8 @@
                 <td>{{objProyecto.bpin}}</td>
                 <td>{{data.codigo+" - "+data.nombre}}</td>
                 <td>{{data.rubro+"-"+data.codigo_indicador+"-"+objProyecto.bpin+"-"+data.codigo+"-"+objProyecto.dependencia}}</td>
+                <td></td>
+                <td></td>
             </tr>
         </tbody>
     </table>

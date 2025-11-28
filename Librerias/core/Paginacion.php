@@ -1034,6 +1034,11 @@
         $request = $con->select_all($sql);
 
         foreach ($request as &$data) {
+            /* $sql = "SELECT linea_id 
+            FROM plan_indicativo_cab cab
+            INNER JOIN plan_indicativo_det_lineas li ON li.plan_id =  cab.id
+            WHERE plan_id = $this->intConsecutivo";
+            $lineas = $this->select_all($sql); */
             
             $version = getVersionFuentesCcpet();
             $strBpin = $data['bpin'];
