@@ -857,7 +857,6 @@
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
             LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-            WHERE cab.estado != 'TERMINADO'
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
