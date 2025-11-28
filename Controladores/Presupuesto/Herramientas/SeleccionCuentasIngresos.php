@@ -18,7 +18,8 @@ class SeleccionCuentasIngresos extends Controllers{
                 "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"]
+                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
+                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
             ];
             $data['titulo_pagina'] = "Catalogo de cuentas de ingresos para uso de la entidad";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -27,6 +28,22 @@ class SeleccionCuentasIngresos extends Controllers{
             $data['vue'] = true;
             $data['js'] = "/Presupuesto/Herramientas/seleccion_cuentas_ingresos.js";
             $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function excelBuscar() {
+        if(!empty($_SESSION)){
+            $data['titulo_pagina'] = "CATALOGO CUENTAS DE INGRESOS";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] ="catalogo_cuentas_ingresos_entidad";
+            $data['data'] = [
+                "data_cuentas" => $_POST['data_cuentas']
+            ];
+            
+            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();

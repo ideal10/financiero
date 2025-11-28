@@ -33,3 +33,14 @@ function ultimaVersionCatalogoIngresos() {
     ";
     return $con->select($sql)['ultima_version'];
 }
+
+function ultimaVersionCatalogoGastos() {
+    $con = new Mysql();
+    $sql = "
+        SELECT 
+            MAX(version) AS ultima_version
+        FROM 
+            cuentasccpet
+    ";
+    return $con->select($sql)['ultima_version'];
+}

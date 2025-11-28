@@ -15,6 +15,9 @@
 
     //Selecciona cuentas ingresos
     $router->setRoute("presupuesto/herramientas/seleccion-cuentas-ingresos/buscar/","Presupuesto/Herramientas/SeleccionCuentasIngresos/buscar");
+
+    //Seleccion cuentas gastos
+    $router->setRoute("presupuesto/herramientas/seleccion-cuentas-gastos/buscar/","Presupuesto/Herramientas/SeleccionCuentasGastos/buscar");
     
     /* Reportes */
 

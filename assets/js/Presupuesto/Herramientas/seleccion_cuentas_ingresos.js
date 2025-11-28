@@ -169,6 +169,31 @@ const app = ({
             this.isModalCuentasSeleccionadas = true;
         },
 
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/excelBuscar"
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data_cuentas",JSON.stringify(this.arrCuentasSeleccionadas));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
         /* --------------------------
             MÉTODOS PARA VER
         --------------------------- */

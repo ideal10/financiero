@@ -58,6 +58,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Catalogo de ingresos para la entidad</h5>
+                <boton btn="excel" @click="exportData('excel')">Exportar Excel</boton>
                 <button type="button" @click="isModalCuentasSeleccionadas=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
@@ -65,7 +66,7 @@
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>Código</th>
+                                <th>Rubro</th>
                                 <th>Nombre</th>
                                 <th>Tipo</th>
                             </tr>
