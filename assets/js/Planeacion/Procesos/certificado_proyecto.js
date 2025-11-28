@@ -14,7 +14,7 @@ const app = {
             isLoading:false,
 
             //Modales
-            isModalCertificadoProyecto:false,
+            isModalBancoProyectos:false,
 
             //Paginación
             intPagina:1,
@@ -51,12 +51,9 @@ const app = {
             arrConsecutivos:[],
             arrPlanes:[],
             arrIndicadores:[],
-            arrSecciones:[],
-            arrDependencias:[],
-            objPlan:{},
-            objSector:{codigo:"",nombre:"",plan:""},
-            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-            intIndex:"",
+            arrSectores:[],
+            arrProgramas:[],
+            objProyecto:{},
             arrRubros:[],
             
         };
@@ -68,7 +65,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            //this.getData();
+            this.getData();
         }
     },
     methods: {
@@ -133,8 +130,20 @@ const app = {
         getData:async function(){
             const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatosIniciales");
             const objData = await response.json();
-            this.arrPlanes = objData.planes;
-            this.arrSecciones = objData.secciones;
+            this.arrSectores = objData.sectores;
+        },
+
+        changeSector:async function(){
+            this.arrProgramas = [];
+            if(this.strSector != ""){
+                const formData = new FormData();
+                formData.append("sector",this.strSector);
+                this.isLoading = true;
+                const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getProgramas",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrProgramas = objData;
+            }
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -154,7 +163,6 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("sector",this.objSector.codigo);
             formData.append("buscar_sector",this.strSector);
             formData.append("buscar_programa",this.strPrograma);
 
@@ -216,29 +224,9 @@ const app = {
         },
 
         selectItem:async function ({...data},type=""){
-            if(type =="sectores"){
-                this.objSector = data;
-                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-                this.objProducto = {codigo:"",nombre:""},
-                this.objIndicador = {codigo:"",nombre:""},
-                this.isModalSectores = false;
-                this.arrRubros = [];
-                this.arrIndicadores = [];
-            }else if(type =="programas"){
-                this.objPrograma = data;
-                this.isModalProgramas = false;
-                const formData = new FormData();
-                formData.append("programa",this.objPrograma.codigo);
-                const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getIndicadores",{method:"POST",body:formData});
-                const objData = await response.json();
-                this.arrIndicadores = objData;
-                this.arrRubros = [];
-                
-            }else if(type=="fuente"){
-                this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
-                this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
-                this.isModalFuente = false;
-                //this.changeValor();
+            if(type =="banco_proyectos"){
+                this.objProyecto = data;
+                this.isModalBancoProyectos = false;
             }
         },
 
@@ -270,13 +258,7 @@ const app = {
         },
     },
     computed:{
-        totalValor:function(){
-            let total = 0;
-            this.arrIndicadores.forEach(e => {
-                total+=parseFloat(e.fuente.valor);
-            });
-            return total;
-        },
+        
     }
 };
 Vue.createApp(app).mount("#myapp");

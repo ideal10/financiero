@@ -2,20 +2,24 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar programas</h5>
+                <h5 class="modal-title">Buscar proyectos BPIN</h5>
                 <button type="button" @click="isModalBancoProyectos=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">
-                    <div class="form-control w-25">
+                    <div class="form-control">
                         <label class="form-label" for="">Sector:</label>
-                        <select v-model="strSector">
-
+                        <select v-model="strSector" @change="strPrograma='';getSearch(1,'banco_proyectos');changeSector();">
+                            <option value="">Seleccione</option>
+                            <option :value="data.codigo" v-for="(data,index) in arrSectores" :key="index">{{data.codigo+"-"+data.nombre}}</option>
                         </select>
                     </div>
-                    <div class="form-control w-25">
+                    <div class="form-control">
                         <label class="form-label" for="">Programa:</label>
-                        <select></select>
+                        <select v-model="strPrograma" @change="getSearch(1,'banco_proyectos')">
+                            <option value="">Seleccione</option>
+                            <option :value="data.codigo" v-for="(data,index) in arrProgramas" :key="index">{{data.codigo+"-"+data.nombre}}</option>
+                        </select>
                     </div>
                     <div class="form-control justify-between">
                         <label class="form-label" for="">BPIN:</label>
@@ -59,8 +63,8 @@
                                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
                                 <td>{{data.programa+"-"+data.nombre_programa}}</td>
                                 <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
-                                <td>{{data.fecha_registro}}</td>
-                                <td>{{data.fecha_actualizacion}}</td>
+                                <td class="text-center">{{data.fecha_registro}}</td>
+                                <td class="text-center">{{data.fecha_actualizacion}}</td>
                                 <td class="text-center">{{data.estado_proyecto}}</td>
                             </tr>
                         </tbody>

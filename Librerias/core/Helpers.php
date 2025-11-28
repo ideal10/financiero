@@ -1941,20 +1941,54 @@
     function getSectoresBancoProyectos(){
         $con = new Mysql();
         $sql = "SELECT 
-        cab.bpin,
         cab.sector as codigo,
+        se.nombre
+        FROM plan_banco_proyectos cab 
+        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        GROUP BY cab.sector ORDER BY cab.sector";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
+    function getProgramasBancoProyectos($sector){
+        $con = new Mysql();
+        $sql = "SELECT 
+        cab.programa as codigo,
         pro.nombre
         FROM plan_banco_proyectos cab 
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        ORDER BY cab.sector";
+        WHERE cab.sector = '$sector' GROUP BY cab.sector ORDER BY cab.sector";
         $request = $con->select_all($sql);
         return $request;
     }
+    
+    function getIndicadores(string $programa){
+        $con = new Mysql();
+        $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
+        $request = $con->select_all($sql);
 
-    function getProgramasBancoProyectos(){
-        
+        foreach ($request as &$indicador) {
+            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
+            $metas = $con->select_all($sql);
+
+            foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+            $indicador['metas'] = $metas;
+            $indicador['sector'] = $e['sector'];
+            $indicador['programa'] = $e['programa'];
+            $indicador['fuentes'] = [];
+            $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+            $indicador['valor_total'] = 0;
+
+            if($indicador['tipo']=="Indicador"){
+                $indicador['producto'] = substr($indicador['codigo'],0,7);
+            }
+        }
+        unset($indicador);
+        return $request;
     }
 
 ?>

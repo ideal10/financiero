@@ -175,7 +175,7 @@
                 if($strTipoBusqueda == "banco_proyectos"){
                     $strBuscarSector = strClean($_POST['buscar_sector']);
                     $strBuscarPrograma = strClean($_POST['buscar_programa']);
-                    $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
+                    $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strBuscarSector,$strBuscarPrograma,$strBuscar);
                 }else{
                     
                 }
@@ -195,21 +195,12 @@
             die();
         }
 
-        public function getDependencias(){
+        public function getProgramas(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
-                $intVigencia = intval($_POST['vigencia']);
-                $strSeccion = strClean($_POST['seccion']);
-                echo json_encode(getSeccionesPresupuestales($strSeccion,$intVigencia),JSON_UNESCAPED_UNICODE);
+                $strSector = strClean($_POST['sector']);
+                echo json_encode(getProgramasBancoProyectos($strSector),JSON_UNESCAPED_UNICODE);
             }
             die();
-        }
-
-        public function getIndicadores(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
-                $strPrograma = strClean($_POST['programa']);
-                $request = $this->model->selectIndicadores($strPrograma);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
-            }
         }
     }
 ?>
