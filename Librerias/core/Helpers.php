@@ -1550,6 +1550,7 @@
 		fclose($f);
 	}
     function updateExcel(){
+        $base = baseDatos()['base'];
         $con = new Mysql();
         $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
         $inputFileType = PHPExcel_IOFactory::identify($archivo);
@@ -1575,11 +1576,17 @@
                 //******Crear campos en la tabla si no existen
                 case "1":{
                     if($nomtabla != '' && $nomcampo != ''){
-                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
-                        $request = $con->select($sql);
-                        if($instruccion != '' && empty($request)){
-                            $sql = $instruccion;
-                            $con->select($sql);
+                        $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
+                        WHERE table_schema = '$base' 
+                        AND table_name = '$nomtabla'";
+                        $request = $con->select($sql)['total'];
+                        if($request > 0){
+                            $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                            $request = $con->select($sql);
+                            if($instruccion != '' && empty($request)){
+                                $sql = $instruccion;
+                                $con->select($sql);
+                            }
                         }
                     }
                 }break;
@@ -1601,20 +1608,26 @@
                 //******modificar nombre campo o Crear campo en la tabla si no existen
                 case "3":{
                     if($nomtabla != '' && $nomcampo != ''){
-                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
-                        $request = $con->select($sql);
-                        if ( !empty($request) ){
-                            if($instruccion != '' && empty($request)){
-                                $sql = $instruccion;
-                                $con->select($sql);
-                            }
-                        }else{
-                            if($nomcampo2 != ''){
-                                $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
-                                $request = $con->select($sql);
-                                if($instruccion2 != ''){
-                                    $sql = $instruccion2;
+                        $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
+                        WHERE table_schema = '$base' 
+                        AND table_name = '$nomtabla'";
+                        $request = $con->select($sql)['total'];
+                        if($request > 0){
+                            $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                            $request = $con->select($sql);
+                            if ( !empty($request) ){
+                                if($instruccion != '' && empty($request)){
+                                    $sql = $instruccion;
                                     $con->select($sql);
+                                }
+                            }else{
+                                if($nomcampo2 != ''){
+                                    $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
+                                    $request = $con->select($sql);
+                                    if($instruccion2 != ''){
+                                        $sql = $instruccion2;
+                                        $con->select($sql);
+                                    }
                                 }
                             }
                         }
@@ -1681,21 +1694,21 @@
                 //******modificar el archivo del vinculo en opciones
                 case "8":{
                     if($nomtabla != '' && $nomcampo != ''){
-                        $sql= "UPDATE opciones SET ruta_opcion = '$instruccion' WHERE nom_opcion = '$nomtabla' AND modulo = '$nomcampo'";
-                        $con->select($sql);
+                        $sql= "UPDATE opciones SET ruta_opcion = ? WHERE nom_opcion = '$nomtabla' AND modulo = '$nomcampo'";
+                        $con->update($sql,[$instruccion]);
                     }
                 }break;
                 //******modificar el archivo del vinculo en opciones buscando nombre de Link
                 case "9":{
                     if($nomtabla != '' && $nomcampo != ''){
-                        $sql= "UPDATE opciones SET ruta_opcion = '$nomcampo' WHERE ruta_opcion = '$nomtabla' ";
-                        $con->select($sql);;
+                        $sql= "UPDATE opciones SET ruta_opcion = ? WHERE ruta_opcion = '$nomtabla' ";
+                        $con->update($sql,[$nomcampo]);
                     }
                 }break;
                 case "10":{
                     if($nomtabla != '' && $instruccion != '' && empty($request)){
                         $sql= "DELETE FROM $nomtabla WHERE $instruccion";
-                        $con->select($sql);
+                        $con->delete($sql);
                     }
                 }break;
             }
@@ -1972,13 +1985,14 @@
         $request = $con->select_all($sql);
 
         foreach ($request as &$indicador) {
-            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
+            $intIdPlan = $indicador['plan_id'];
+            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
             $metas = $con->select_all($sql);
 
             foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
             $indicador['metas'] = $metas;
-            $indicador['sector'] = $e['sector'];
-            $indicador['programa'] = $e['programa'];
+            $indicador['sector'] = $meta['sector'];
+            $indicador['programa'] = $meta['programa'];
             $indicador['fuentes'] = [];
             $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
             $indicador['valor_total'] = 0;
