@@ -1,7 +1,7 @@
 <?php 
-	ini_set('max_execution_time',3600);
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+    
+	ini_set('max_execution_time',3600);echo "hola";
+	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"validaciones.inc";
 	require"funciones.inc"; //guardar
@@ -76,36 +76,31 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(20);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('No rp'),utf8_encode('Fecha'),utf8_encode('Detalle'),utf8_encode('Saldo')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
     $_POST['vigencia'] = $fecha[3];
 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
-	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	 */
+
+    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'], $fecha);
+    $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+    $_POST['vigencia'] = $fecha[3];
+
+    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'], $fecha2);
+    $fechaf2 = $fecha2[3]."-".$fecha2[2]."-".$fecha2[1];
+
+
 	$cont=4;
 	
-    $sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.fecha, p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
-    from ccpetrp p1, ccpetcdp cd1, ccpetrp_detalle pd1 
-    where p1.idcdp=cd1.consvigencia
-    and pd1.vigencia = p1.vigencia 
+    $sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.fecha, p1.detalle ,p1.estado,p1.idcdp,p1.valor,p1.saldo, p1.tercero 
+    from ccpetrp p1, ccpetrp_detalle pd1 
+    where pd1.vigencia = p1.vigencia 
     and pd1.consvigencia = p1.consvigencia 
-    and cd1.tipo_mov='201' 
     and p1.tipo_mov='201'
     and p1.vigencia=$_POST[vigencia] 
-    and cd1.vigencia=$_POST[vigencia]
     and fx_ccpet_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fechaf2')>0
-    union all
-    select distinct(p.vigencia) vigencia,p.consvigencia, p.fecha, p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 
-    from ccpetrp p , ccpetcdp cd, pptocuentas p2, ccpetrp_detalle pd 
-    where p.idcdp=cd.consvigencia
-    and cd.tipo_mov='201' 
-    and p.tipo_mov='201' 
-    and pd.vigencia = p.vigencia 
-    and pd.consvigencia = p.consvigencia 
-    and pd.vigencia  = p2.vigencia 
-    and pd.cuenta    = p2.cuenta 
-    and p2.regalias ='S'
-    and fx_ccpet_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fechaf2')>0
-    and p2.vigenciarg like '%$_POST[vigencia]'";
+    ";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
 	while ($row = mysqli_fetch_row($resp)) 

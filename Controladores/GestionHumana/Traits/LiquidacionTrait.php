@@ -224,7 +224,6 @@
             return $totalUvt;
         }
         public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
-            
             $intDias = $det['dias'];
             $intSalario = 0;
             $intBaseIBC = 0;

@@ -1,53 +1,5 @@
 <?php
 	require_once BASE_URL.'/Librerias/core/Conexion.php';
-	/**
-	 * Ejemplos para usar esta clase
-	 *
-	 * Para insertar datos:
-	 *
-	 * $obj = new Mysql();
-	 * $sql = "INSERT INTO tabla(nombre,apellido) VALUES(?,?);
-	 * $arrData = array("Fulano","Mengano");
-	 * $request = $obj->insert($sql,$arrData); Devuelve el id de la fila insertada
-	 *
-	 * $sql = "SELECT * FROM TABLA";
-	 * $obj->select_all($sql) Para llamar varias filas
-	 *
-	 * $sql = "SELECT * FROM TABLA WHERE id = 1;
-	 * $obj->select($sql) Para llamar una fila
-	 *
-	 * Para actualizar datos y devolvera 1 si se actualizó correctamente:
-	 *
-	 * $sql = "UPDATE tabla SET nombre = ?,apellido=?;
-	 * $arrData = array("Mengano","Méndez");
-	 * $request = $obj->update($sql,$arrData);
-	 *
-	 * Para eliminar datos:
-	 *
-	 * $sql = "DELETE FROM tabla WHERE nombre = 'Mengano';
-	 * $request = $obj->delete($sql); // devuelve 'ok'
-	 *
-	 * Para truncar una tabla:
-	 * $sql "TRUNCATE TABLE nombre_tabla";
-	 * $request = $obj->truncate($sql); //devuelve true
-	 *
-	 * Para seleccionar registros con parametros para evitar inyección de código
-	 * $sql = "SELECT campos FROM nombre_tabla WHERE cuenta = :cuenta AND fecha = :fechaf";
-	 * params = array(
-	 * 	':cuenta' => $cuenta,
-	 * 	':fechaf' => $fechaf
-	 * );
-	 * $request = $this->select_all_conParametros($sql, $params);
-	 *
-	 * para eliminar un registros con parametros para evitar inyección de código
-	 * public function delete_conParametros(string $query, $params = []) {
-	 * 	$this->strquery = $query;
-	 *	$result = $this->conexion->prepare($this->strquery);
-	 * 	$del = $result->execute($params);
-	 * 	return $del;
-	 * }
-	 * $this->delete_conParametros($sql, $params);
-	 */
 	class Mysql extends Conexion
 	{
 		private $conexion;
@@ -59,6 +11,21 @@
 			$this->conexion = new Conexion($base,$user);
 			$this->conexion = $this->conexion->conect();
 		}
+
+		/**
+		 * Genera un mensaje de error detallado cuando la cantidad de columnas (placeholders)
+		 * no coincide con la cantidad de valores enviados a la consulta preparada.
+		 *
+		 * @param Exception $e Excepción original capturada durante la ejecución de la consulta.
+		 *
+		 * @throws Exception Lanza una excepción con un mensaje enriquecido que incluye:
+		 *   - Número total de columnas encontradas en la consulta (`?` placeholders)
+		 *   - Número total de valores enviados
+		 *   - Diferencia entre columnas y valores
+		 *   - Consulta SQL reconstruida (con los valores interpolados)
+		 *
+		 * @return void
+		 */
         private function getColumnsError(Exception $e){
             $chars = str_split($this->strquery);
             $arrColumns = array_filter($chars,function($e){return $e=="?";});
@@ -77,7 +44,18 @@
             $chars = implode($chars);
             throw new Exception($e->getMessage().": columns = $totalColumns, sent values = $totalValues, difference = $totalDifference, failed query = $chars");
         }
-		//Insertar un registro
+		
+		/**
+		 * Ejecuta una consulta SQL de tipo INSERT usando una sentencia preparada,
+		 * vinculando los valores proporcionados y retornando el ID insertado
+		 * o, si no existe autoincremento, la cantidad de filas afectadas.
+		 *
+		 * @param string $query   Consulta SQL con placeholders "?".
+		 * @param array  $values  Valores que reemplazarán los placeholders en la consulta.
+		 *
+		 * @return int            ID insertado o número de filas afectadas.
+		 * @throws Exception      Lanza excepción enriquecida desde getColumnsError() cuando la consulta falla.
+		 */
 		public function insert(string $query, array $values)
 		{
 			$this->strquery = $query;
@@ -96,33 +74,51 @@
             }
 
 		}
-		//Busca un registro
-		public function select(string $query){	
-			$data = [];
-			try {
-				$this->strquery = $query;
-				$result = $this->conexion->prepare($this->strquery);
-				$result->execute();
-				$data = $result->fetch(PDO::FETCH_ASSOC);
-			} catch (\Throwable $th) {
-				//throw $th;
-			}
+	
+		/**
+		 * Ejecuta una consulta SQL de tipo SELECT y retorna la primera fila
+		 * del resultado como un arreglo asociativo.
+		 *
+		 * @param string $query  Consulta SQL completa sin parámetros.
+		 * @return array|null    Retorna el primer registro como arreglo asociativo, o null si no existen filas.
+		 */
+		public function select(string $query)
+		{
+			$this->strquery = $query;
+			$result = $this->conexion->prepare($this->strquery);
+			$result->execute();
+			$data = $result->fetch(PDO::FETCH_ASSOC);
 			return $data;
 		}
-		//Devuelve todos los registros
-		public function select_all(string $query){
-			$data = [];
-			try {
-				$this->strquery = $query;
-				$result = $this->conexion->prepare($this->strquery);
-				$result->execute();
-				$data = $result->fetchall(PDO::FETCH_ASSOC);
-			} catch (\Throwable $th) {
-				//throw $th;
-			}
+		
+		/**
+		 * Ejecuta una consulta SQL de tipo SELECT y retorna todas las filas
+		 * del resultado como un arreglo de arreglos asociativos.
+		 *
+		 * @param string $query  Consulta SQL completa sin parámetros.
+		 * @return array Arreglo de todas las filas obtenidas. Cada fila es un arreglo asociativo con nombre de columna como índice.
+		 */
+		public function select_all(string $query)
+		{
+			$this->strquery = $query;
+			$result = $this->conexion->prepare($this->strquery);
+			$result->execute();
+			$data = $result->fetchall(PDO::FETCH_ASSOC);
 			return $data;
 		}
-		//Actualiza registros
+		
+		/**
+		 * Ejecuta una consulta SQL de tipo UPDATE usando una sentencia preparada,
+		 * vinculando los valores proporcionados y retornando true o false según
+		 * el resultado de la ejecución.
+		 *
+		 * @param string $query   Consulta SQL con placeholders "?".
+		 * @param array  $values  Valores que reemplazarán los placeholders.
+		 *
+		 * @return bool           true en caso de ejecución exitosa, false en fallos controlados por PDO.
+		 *
+		 * @throws Exception      Lanza una excepción enriquecida desde getColumnsError() cuando ocurre un error en la consulta.
+		 */
 		public function update(string $query, array $values)
 		{
 			$this->strquery = $query;
@@ -135,7 +131,16 @@
                 $this->getColumnsError($e);
             }
 		}
-		//Eliminar un registros
+		
+		/**
+		 * Ejecuta una consulta SQL de tipo DELETE usando una sentencia preparada
+		 * y retorna un valor booleano indicando si la ejecución fue exitosa.
+		 *
+		 * @param string $query  Consulta SQL completa sin parámetros.
+		 *
+		 * @return bool          true si la sentencia se ejecutó con éxito, 
+		 * 						 false si ocurrió un error sin excepción.
+		 */
 		public function delete(string $query)
 		{
 			$this->strquery = $query;
@@ -144,7 +149,15 @@
 			return $del;
 		}
 
-		//Truncar una tabla
+		/**
+		 * Ejecuta una sentencia SQL de tipo TRUNCATE utilizando una consulta
+		 * preparada y retorna un valor booleano indicando si la ejecución fue exitosa.
+		 *
+		 * @param string $query  Sentencia TRUNCATE TABLE, por ejemplo: "TRUNCATE TABLE nombre_tabla;"
+		 *
+		 * @return bool          true si la tabla fue truncada exitosamente, 
+		 * 						 false si ocurrió un error sin excepción.
+		 */
 		public function truncate(string $query) {
 			$this->strquery = $query;
 			$truncate = $this->conexion->prepare($this->strquery);
@@ -171,6 +184,89 @@
 			$result = $this->conexion->prepare($this->strquery);
 			$del = $result->execute($params);
 			return $del;
+		}
+
+		/**
+		 * Inicia una transacción de base de datos utilizando la conexión PDO.
+		 *
+		 * @return bool  true si la transacción se inició exitosamente, 
+		 * 				 false si ya existía una transacción activa o si ocurrió un error.
+		 */
+		public function beginTransaction()
+		{
+			return $this->conexion->beginTransaction();
+		}
+
+		/**
+		 * Confirma una transacción activa en la base de datos.
+		 * 
+		 * Si no hay una transacción activa, PDO retornará false.
+		 *
+		 * @return bool  true si la transacción se confirmó con éxito, 
+		 * 				 false si no existe una transacción activa o ocurrió un error.
+		 */
+		public function commit()
+		{
+			return $this->conexion->commit();
+		}
+
+		/**
+		 * Revierte una transacción activa, deshaciendo todos los cambios
+		 * realizados desde el último beginTransaction().
+		 * 
+		 * Si no hay una transacción activa, PDO retornará false.
+		 *
+		 * @return bool  true si la transacción fue revertida correctamente, 
+		 * 				 false si no existe una transacción activa o ocurrió un error.
+		 */
+		public function rollBack()
+		{
+			return $this->conexion->rollBack();
+		}
+
+		/**
+		 * Ejecuta una operación dentro de una transacción de base de datos.
+		 *
+		 * Este método:
+		 *  - Inicia una transacción llamando a beginTransaction().
+		 *  - Ejecuta el callback proporcionado, pasándole la instancia actual
+		 *    del objeto como parámetro para permitir llamadas a métodos como
+		 *    insert(), update(), delete(), etc.
+		 *  - Si el callback se ejecuta sin errores, confirma la transacción con commit().
+		 *  - Si ocurre cualquier excepción dentro del callback:
+		 *        - revierte la transacción con rollBack(),
+		 *        - vuelve a lanzar una excepción con un mensaje descriptivo.
+		 *
+		 * Es útil para ejecutar varias sentencias SQL que deben funcionar como
+		 * una unidad atómica.
+		 *
+		 * Ejemplo de uso:
+		 *   $db->transaction(function($db) {
+		 *       $db->insert(...);
+		 *       $db->update(...);
+		 *   });
+		 *
+		 * @param callable $callback  Función que contiene las operaciones a ejecutar
+		 *                            dentro de la transacción. Recibe la instancia
+		 *                            actual como argumento.
+		 *
+		 * @return mixed              Retorna el valor que devuelva el callback.
+		 *
+		 * @throws Exception          Si ocurre un error dentro del callback, la
+		 *                            transacción se revierte y se lanza una nueva
+		 *                            excepción con un mensaje descriptivo.
+		 */
+		public function transaction(callable $callback)
+		{
+			try {
+				$this->beginTransaction();
+				$result = $callback($this);
+				$this->commit();
+				return $result;
+			} catch (Exception $e) {
+				$this->rollBack();
+				throw new Exception("Error en transacción: " . $e->getMessage());
+			}
 		}
 	}
 ?>

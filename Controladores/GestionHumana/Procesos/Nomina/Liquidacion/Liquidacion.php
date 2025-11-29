@@ -564,6 +564,7 @@
                             $arrNovedades = $this->model->selectNovedad($cab['novedad_id'],$intRetroactivo);
                             $arrNovedades = $this->getCalcNovedadesT($arrNovedades,$intRetroactivo,$intTipo);
                             $arrData = $this->getDataT($arrNovedades);
+                            
                             array_push($arrPlanillas,[
                                 "liquidacion"=>$arrData['liquidacion'],
                                 "neto"=>$arrData['neto'],
