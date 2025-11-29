@@ -226,7 +226,7 @@
                 $intPlan = $request['plan'];
                 $strPrograma = $request['programa'];
                 $strSubprograma = $request['subprograma'];
-                $arrIndicadores = $this->selectIndicadores($strPrograma);
+                $arrIndicadores = getIndicadores($strPrograma);
                 $arrRubros = [];
                 foreach ($arrIndicadores as &$indicador) {
                     $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
@@ -258,30 +258,6 @@
                 $request['rubros']= $arrRubros;
                 unset($indicador);
             }
-            return $request;
-        }
-
-        public function selectIndicadores(string $programa){
-            $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
-            $request = $this->select_all($sql);
-
-            foreach ($request as &$indicador) {
-                $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
-                $metas = $this->select_all($sql);
-
-                foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
-                $indicador['metas'] = $metas;
-                $indicador['sector'] = $e['sector'];
-                $indicador['programa'] = $e['programa'];
-                $indicador['fuentes'] = [];
-                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
-                $indicador['valor_total'] = 0;
-
-                if($indicador['tipo']=="Indicador"){
-                    $indicador['producto'] = substr($indicador['codigo'],0,7);
-                }
-            }
-            unset($indicador);
             return $request;
         }
     }

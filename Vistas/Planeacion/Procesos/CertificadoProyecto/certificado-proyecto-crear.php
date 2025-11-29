@@ -17,10 +17,10 @@
         <label class="form-label mb-0" for="">Plan de desarrollo:</label>
         <input  type="text" disabled :value="objProyecto.nombre_plan">
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Línea estratégica:</label>
-        <input  type="text" disabled>
-    </div>
+</div>
+<div class="form-control">
+    <label class="form-label mb-0" for="">Líneas estratégicas:</label>
+    <input  type="text" disabled :value="objProyecto.lineas_nombre">
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Objeto <span class="text-danger fw-bolder">*</span>:</label>

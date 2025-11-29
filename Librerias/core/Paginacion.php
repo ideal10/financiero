@@ -1014,9 +1014,7 @@
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        WHERE cab.id LIKE '$intCodigo%' AND cab.sector LIKE '$strSector%'
-        AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-        AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
         AND cab.bpin LIKE '$strBpin%'
         ORDER BY cab.id DESC $limit";
 
@@ -1026,28 +1024,30 @@
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        WHERE cab.id LIKE '$intCodigo%' AND cab.sector LIKE '$strSector%'
-        AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-        AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
+        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
         AND cab.bpin LIKE '$strBpin%'";
 
         $request = $con->select_all($sql);
 
         foreach ($request as &$data) {
-            /* $sql = "SELECT linea_id 
-            FROM plan_indicativo_cab cab
-            INNER JOIN plan_indicativo_det_lineas li ON li.plan_id =  cab.id
-            WHERE plan_id = $this->intConsecutivo";
-            $lineas = $this->select_all($sql); */
+            
             
             $version = getVersionFuentesCcpet();
             $strBpin = $data['bpin'];
             $intId = $data['id'];
             $intPlan = $data['plan'];
+            $strSector = $data['sector'];
             $strPrograma = $data['programa'];
             $strSubprograma = $data['subprograma'];
             $arrIndicadores = getIndicadores($strPrograma);
             $arrRubros = [];
+
+            $sql = "SELECT pe.id,pe.nombre 
+            FROM plan_indicativo_cab cab
+            INNER JOIN plan_indicativo_det_lineas li ON li.plan_id =  cab.id
+            INNER JOIN plan_eje_estrategico pe ON cab.pdt_id = pe.pdt_id AND li.linea_id = pe.id 
+            WHERE cab.pdt_id = $intPlan AND cab.programa = '$strPrograma' AND cab.sector = '$strSector'";
+            $arrLineas = $con->select_all($sql); 
 
             foreach ($arrIndicadores as &$indicador) {
                 
@@ -1078,6 +1078,8 @@
             
             $data['indicadores'] = $arrIndicadores;
             $data['rubros']= $arrRubros;
+            $data['lineas'] = $arrLineas;
+            $data['lineas_nombre'] = implode(",",array_column($arrLineas,"nombre"));
             unset($indicador);
         }
         unset($data);

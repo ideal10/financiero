@@ -212,7 +212,7 @@
         public function getIndicadores(){
             if(checkPermiso("r")){
                 $strPrograma = strClean($_POST['programa']);
-                $request = $this->model->selectIndicadores($strPrograma);
+                $request = getIndicadores($strPrograma);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
