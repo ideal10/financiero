@@ -94,6 +94,19 @@
                             <input type="text" :value="data.meta.unidad" disabled>
                         </div>
                         <div class="form-control">
+                            <label class="form-label">Tipo linea base:</label>
+                            <select v-model="data.meta.tipo_linea">
+                                <option value="">Seleccione</option>
+                                <option value="incremento">Incremento</option>
+                                <option value="reduccion">Reducción</option>
+                                <option value="mantenimiento">Mantenimiento</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Linea base:</label>
+                            <input type="text" v-model="data.meta.linea_base">
+                        </div>
+                        <div class="form-control">
                             <label class="form-label">Cantidad - cuatrenio:</label>
                             <div class="d-flex">
                                 <input type="number" v-model="data.meta.cantidad" class="text-center">
@@ -116,6 +129,14 @@
                             <div class="d-flex gap-1">
                                 <p class="fw-bold m-0">Unidad de medida:</p>
                                 <p class="m-0">{{meta.unidad}}</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold m-0">Tipo linea base:</p>
+                                <p class="m-0">{{meta.tipo_linea}}</p>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <p class="fw-bold m-0">Linea base:</p>
+                                <p class="m-0">{{meta.linea_base}}</p>
                             </div>
                             <div class="d-flex gap-1">
                                 <p class="fw-bold m-0">Cantidad - cuatrenio:</p>

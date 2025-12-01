@@ -301,6 +301,8 @@ const app = {
                     tipo:tipo,
                     indicador:codigo,
                     codigo:"",
+                    tipo_linea:"",
+                    linea_base:0,
                     nombre:nombre,
                     cantidad:0,
                     unidad:unidad,

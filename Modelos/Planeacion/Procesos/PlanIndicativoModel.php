@@ -132,6 +132,8 @@
                         "tipo"=>$indicador['tipo'],
                         "indicador"=>$indicador['codigo'],
                         "codigo"=>"",
+                        "linea_base"=>0,
+                        "tipo_linea"=>"",
                         "nombre"=>$indicador['nombre'],
                         "cantidad"=>0,
                         "unidad"=>$indicador['unidad'],
