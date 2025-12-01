@@ -3,6 +3,7 @@
         function __construct(){
             parent::__construct();
         }
+
         public function selectInicial($con,$intVigenciaInicial,$intVigenciaFinal,$strDependencia, $strVigencia, $strFuente, $strSituacion, $strArea ,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT det.cuenta, 
@@ -52,6 +53,7 @@
             }
             return $request;
         }
+
         public function selectAdicion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT det.cuenta, 
@@ -85,6 +87,7 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectReduccion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT det.cuenta, 
@@ -119,6 +122,7 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectTraslado($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo,$tipo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT det.cuenta, 
@@ -153,6 +157,7 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectDisponibilidad($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo,$tipo){
             if($tipo=="201"){
                 $tipo = " AND cab.tipo_mov='201' AND det.tipo_mov='201'";
@@ -190,6 +195,7 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectCompromisos($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo,$tipo){
             if($tipo=="201"){
                 $tipo = " AND cab.tipo_mov='201' AND det.tipo_mov='201'";
@@ -229,6 +235,7 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectNominaNueva($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT DISTINCT 
@@ -261,7 +268,7 @@
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea AND det.bpim != '' 
                 GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
-            $request = $this->select_all($sql);
+            $request = $con->select_all($sql);
             foreach ($request as &$data) {
                 if($modo=="funcionamiento"){
                     $sql = "SELECT DISTINCT 
@@ -284,12 +291,13 @@
                     AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]'
                     GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
                 }
-                $arrRev = $this->select($sql);
+                $arrRev = $con->select($sql);
                 $valor = empty($arrRev) ? 0 : $arrRev['valor'];
                 $data['valor'] -=$valor; 
             }
             return $request;
         }
+
         public function selectOrdenPago($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT DISTINCT 
@@ -322,9 +330,10 @@
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea
                 GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
-            $request = $this->select_all($sql);
+            $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectEgresoOrden($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strArea,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT DISTINCT 
@@ -359,9 +368,10 @@
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea 
                 GROUP BY det.bpim, det.indicador_producto,det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
-            $request = $this->select_all($sql);
+            $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectEgresoNomina($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion,$strTipo,$modo){
             if($modo=="funcionamiento"){
                 $sql = "SELECT DISTINCT 
@@ -397,9 +407,10 @@
                 GROUP BY det.bpin,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
                 ORDER BY det.cuentap ASC";
             }
-            $request = $this->select_all($sql);
+            $request = $con->select_all($sql);
             return $request;
         }
+
         public function selectCuentas($con,$arrFiltros,$modo){
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $strFechaFinal = $arrFiltros['fecha_final'];
@@ -513,6 +524,7 @@
             }
             return $arrBloqueCuentas;
         }
+
         public function selectSeccionesPresupuestales(){
             $arrBases = getBases();
             $arrDependencias = [];
@@ -527,6 +539,7 @@
             }
             return $arrDependencias;
         }
+        
         public function selectClasificadores($modo="cab",$clasificadores=[]){
             $rubros = [];
             if($modo=="cab"){
