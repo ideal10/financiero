@@ -6170,7 +6170,7 @@
 		return $row[0];
 	}
 
-	function getPermisos(){
+	function getPermisosLegacy(){
 		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
@@ -6383,8 +6383,8 @@
         return $arrModulos;
     }
 
-	function checkPermiso($permiso,$ruta=""){
-		getPermisos();
+	function checkPermisoLegacy($permiso,$ruta=""){
+		getPermisosLegacy();
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
         }
