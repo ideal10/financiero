@@ -184,7 +184,7 @@
                         "comando"=>"",
                         "orden"=>1,
                         "estado"=>0,
-                        "ruta"=>"plan-expedirbppim.php",
+                        "ruta"=>"plan-expedirbppim",
                     ],
                     [
                         "nombre"=>"Menú de plan estrategico",
@@ -705,14 +705,14 @@
                                 "comando"=>"PPCR",
                                 "estado"=>1,
                                 "orden"=>3,
-                                "ruta"=>"ccp-registroContratoCrear.php",
+                                "ruta"=>"ccp-registroContratoCrear",
                             ],
                             [
                                 "nombre"=>"Registro Presupuestal (RP)",
                                 "comando"=>"PPDR",
                                 "estado"=>1,
                                 "orden"=>4,
-                                "ruta"=>"ccp-rpbasico.php",
+                                "ruta"=>"ccp-rpbasico",
                             ]
                         ],
                     ],
