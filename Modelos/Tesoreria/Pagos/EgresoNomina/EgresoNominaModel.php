@@ -512,7 +512,7 @@
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
                     $det['descuentos'] = [];
-                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                    if(strpos($det['descripcion'], "VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['descripcion'], "INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                         $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     }
                     $arrDetalle[$i] = $det;
@@ -549,7 +549,7 @@
             WHERE id_nom = $this->intConsecutivo AND tipo_pago = '$strTipoPago' AND contrato_id = $intContrato AND tipo_descuento = 'DE' AND estado = 'S'";
             $request = $this->select_all($sql);
             foreach ($request as &$data) {
-               $data['detalle'] = $this->selectCuentaDescuento($data['tipo_retencion']);
+                $data['detalle'] = $this->selectCuentaDescuento($data['tipo_retencion']);
             }
             return $request;
         }
