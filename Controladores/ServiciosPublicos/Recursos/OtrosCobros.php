@@ -59,7 +59,7 @@ class OtrosCobros extends Controllers{
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/crear"],
                 "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
-                "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/usuarios/buscar"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
             ];
             $data['titulo_pagina'] = "Otros cobros";
@@ -78,23 +78,22 @@ class OtrosCobros extends Controllers{
 
     public function excelBuscar() {
         if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "USUARIOS";
+            $data['titulo_pagina'] = "OTROS COBROS";
             $data['modulo'] = "SERVICIOS PUBLICOS";
-            $data['nombre_archivo'] ="listado_usuarios";
+            $data['nombre_archivo'] ="listado_otros_cobros";
             $data['data'] = [
-                "data_usuarios" => $_POST['data_usuarios']
+                "data_otros_cobros" => $_POST['data_otros_cobros']
             ];
             
-            $this->view->getView($this,"ServiciosPublicos/Procesos/Usuarios/usuarios-excel-buscar",$data,true);
+            $this->view->getView($this,"ServiciosPublicos/Recursos/OtrosCobros/otros-cobros-excel-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
         }
     }
 
-    /* --------------------------
-                METODOS
-    --------------------------- */
+    /* METODOS CREAR */
+
     public function getDataCrear() {
         $arrResponse = array(
             "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
@@ -127,78 +126,11 @@ class OtrosCobros extends Controllers{
         $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
         insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Crear",$requestId);
 
-        $arrResponse = ["status" => true, "msg" => "Datos de usuario guardados con éxito", "id" => $requestId];
+        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro guardado con éxito", "id" => $requestId];
         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 
-    public function getDataVer() {
-        $clienteId = $_POST['clienteId'];
-        $arrResponse = array(
-            "data_cliente" => $this->model->getDataCliente($clienteId),
-            "estratos" => selectAllEstratos(),
-            "clases" => selectAllClasesUso(),
-            "barrios" => selectAllBarrios(),
-            "rutas" => selectAllRutas(),
-            "servicios" => $this->model->getDataAsignacionServicios($clienteId),
-            "consecutivos" => getConsecutivos("srvclientes", "id")
-        );
-
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-    }
-
-    public function update() {
-        $clienteId = intval($_POST['cliente_id']);
-        $data = json_decode($_POST['data'], true);
-        $dataServicios = json_decode($_POST['data_servicios'], true);
-
-        $errores = validator()->validate([
-            "codigo_usuario"=>"required|string; codigo de usuario",
-            "tipo_predial"=>"required|numeric; tipo predial",
-            "codigo_catastral"=>"string|; codigo catastral",
-            "fecha_creacion"=>"required; fecha de creacion",
-            "estado_servicio"=>"required|; estado de servicio",
-            "estrato"=>"required|numeric; estrato",
-            "barrio"=>"required|numeric; barrio",
-            "ruta"=>"required|numeric; ruta",
-            "hogar_comunitario"=>"numeric|min:0; hogar comunitario",
-            "tercero"=>"required|numeric; tercero",
-            "direccion"=>"required|string; direccion"
-
-        ],$data)->getErrors();
-
-        if (!empty($errores)) {
-            error("Por favor, revise los campos", $errores);
-        }
-
-        foreach ($dataServicios as $servicio) {
-            $erroresServicios = validator()->validate([
-                "clase_uso"=>"required|; Clase de uso",
-                "estado_medidor"=>"required|; Estado medidor",
-            ],$servicio)->getErrors();
-        }
-
-        if (!empty($erroresServicios)) {
-            error("Por favor, revise los campos", $erroresServicios);
-        }
-
-        if ($this->model->updateCliente($clienteId, $data) <= 0) {
-            error("Error al actualizar usuario");
-        }
-
-        if ($this->model->updateDireccion($clienteId, $data['direccion']) <= 0) {
-            error("Error al actualizar la dirección");
-        }
-
-        if ($this->model->updateServiciosAsignados($clienteId, $dataServicios) == false) {
-            error("Error al actualizar los servicios asignados");
-        }
-        
-        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Usuarios');
-        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Editar",$clienteId);
-
-        $arrResponse = ["status" => true, "msg" => "Datos de usuario actualizados con éxito", "id" => $clienteId];
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
-    }
+    /* METODOS BUSCAR */
 
     public function getInitialDataSearch() {
         $arrResponse = array(
@@ -230,23 +162,61 @@ class OtrosCobros extends Controllers{
         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 
-    public function desactivaUsuario() {
-        $clienteId = $_POST['cliente_id'];
+    public function cambiaEstado() {
+        $otroCobroId = $_POST['id'];
+        $estado = $_POST['estado'] == 'A' ? 'I' : 'A';
 
-        /* Valida si tiene facturas generadas o si esta al día en sus pagos */
-        $dataFactura = $this->model->validaEstadoFacturaUsuario($clienteId);
-        if (!$dataFactura || $dataFactura == 'P') {
-            $request = $this->model->desactivaUsuario($clienteId);
-            if ($request > 0) {
-                $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Usuarios');
-                insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Anular",$clienteId);
-                $arrResponse = ["status" => true, "msg" => "Usuario desactivado con exito"];
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
-            } else {
-                error("Error en actualizar estado del usuario");
-            }
-        } else {
-            error("El usuario seleccionado no cumple con los requisitos para ser desactivado");
+        $requestUpdate = $this->model->updateEstadoOtroCobro($otroCobroId, $estado);
+        if ($requestUpdate < 0) {
+            error("Error al actualizar el estado");
         }
+
+        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
+        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Actualiza",$otroCobroId);
+
+        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
+        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
+    }
+
+    /* METODOS VER */
+    public function getDataVer() {
+        $otroCobroId = $_POST['id'];
+        $request = $this->model->getOtroCobroById($otroCobroId);
+        $arrResponse = array(
+            "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
+            "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
+            "servicios" => getServicios(),
+            "otro_cobro" => $request,
+            "consecutivos" => getConsecutivos('srv_otros_cobros', 'id')
+        );
+        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+    }
+
+    public function update() {
+        $data = json_decode($_POST['data'], true);
+        
+        $errores = validator()->validate([
+            "codigo"=>"required|numerico; codigo",
+            "nombre"=>"required|string; nombre o descripción",
+            "servicio">"required|;servicio",
+            "estado"=>"required|;estado",
+            "concepto_contable"=>"required|;concepto contable",
+            "cuenta_presupuestal"=>"required|string; cuenta presupuestal",
+            "fuente"=>"required|string;fuente presupuestal"
+        ],$data)->getErrors();
+
+        if (!empty($errores)) {
+            error("Por favor, revise los campos", $errores);
+        }
+
+        $request = $this->model->updateOtroCobro($data);
+        if ($request < 0) {
+            error("Error al actualizar otro cobro");
+        }
+        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
+        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Editar",$data['codigo']);
+
+        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
+        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 }

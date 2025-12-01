@@ -340,6 +340,7 @@
 					*/
 
 					insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
+					insertFuncionesAuditoria("srv_funciones",["Otros Cobros"]);
 				?>
 			</form>
 		</div>

@@ -48,7 +48,8 @@ const app = ({
             nombreCpc: '',
 
             /* Vista */
-
+            otroCobroId: '',
+            arrConsecutivos: [],
             /* Buscar */
             arrData: [],
             filtroBusqueda: '',
@@ -171,9 +172,9 @@ const app = ({
                     vue.errores = [];
                     Swal.fire("Guardado",objData.msg,"success");
                     
-                    // setTimeout(function(){
-                    //     vue.redireccionVer(objData.id);
-                    // },1500);
+                    setTimeout(function(){
+                        vue.redireccionVer(objData.id);
+                    },1500);
                 } else {
                     Swal.fire("Error",objData.msg,"error");
                     vue.errores = objData.errores;
@@ -211,46 +212,42 @@ const app = ({
         },
 
         async cambiaEstado(id, estado, key) {
-            const vue = this;
-            const result = await mostrarConfirmacion("anular", "anular");
-
             const formData = new FormData();
             formData.append("id", id);
             formData.append("estado", estado);
-            const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/desactivaUsuario",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/cambiaEstado",{method:"POST",body:formData});
             const objData = await response.json();
 
-            //     if(objData.status) {
-            //         Swal.fire("Actualizado",objData.msg,"success");
-            //         vue.arrDataSearch[key].estado = 'N';
-            //     } else {
-            //         Swal.fire("Error",objData.msg,"error");
-            //     }
+            if(objData.status) {
+                this.arrData[key].estado = estado == 'A' ? 'I' : 'A';
+            } else {
+                Swal.fire("Error",objData.msg,"error");
+            }
         },
 
         async exportData(type) {
-            // let urlExport ="";
-            // const form = document.createElement("form");
-            // form.method ="post";
-            // form.target="_blank";
-            // if(type=="excel"){
-            //     urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/excelBuscar"
-            // }else if(type=="pdf"){
-            //     // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
-            // }
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/ServiciosPublicos/Recursos/OtrosCobros/excelBuscar"
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
+            }
 
-            // form.action=urlExport;
-            // function addField(name,value){
-            //     const input = document.createElement("input");
-            //     input.type="hidden";
-            //     input.name=name;
-            //     input.value = value;
-            //     form.appendChild(input);
-            // }
-            // addField("data_usuarios",JSON.stringify(this.arrDataSearch));
-            // document.body.appendChild(form);
-            // form.submit();
-            // document.body.removeChild(form);
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data_otros_cobros",JSON.stringify(this.arrData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         redireccionVer(id) {
@@ -260,45 +257,71 @@ const app = ({
             MÉTODOS VER
         --------------------------- */
         async getDataVer() {
-            // if (this.$refs.intConsecutivo.value <= 0) {
-            //     return false;
-            // }
+            if (this.$refs.intConsecutivo.value <= 0) {
+                return false;
+            }
 
-            // this.isLoading = true;
-            // this.intClienteId = this.$refs.intConsecutivo.value;
-            // const formData = new FormData();
-            // formData.append("clienteId", this.intClienteId);
-            // const response = await fetch(base_url+"/ServiciosPublicos/Procesos/Usuarios/getDataVer",{method:"POST",body:formData});
-            // const objData = await response.json();
-            // this.isLoading = false;
+            this.isLoading = true;
+            this.otroCobroId = this.$refs.intConsecutivo.value;
+            const formData = new FormData();
+            formData.append("id", this.otroCobroId);
+            const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/getDataVer",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrConceptosContables = objData.conceptos_otros_cobros;
+            this.arrCuentas = this.arrCuentasCopy = objData.cuentas_presupuestales;
+            this.arrServicios = objData.servicios;
+            this.nombreCobro = objData.otro_cobro.nombre;
+            this.valorCobro = objData.otro_cobro.valor_cobro;
+            this.valorCobroFormato = formatNumber(objData.otro_cobro.valor_cobro);
+            this.codigoServicio = objData.otro_cobro.servicio_id;
+            this.checkEstado = objData.otro_cobro.estado == 'A' ? true : false;
+            this.codigoConceptoContable = objData.otro_cobro.concepto_contable;
+            this.cuentaPresupuestal = objData.otro_cobro.cuenta_presupuestal;
+            this.nombreCuenta = objData.otro_cobro.nombre_cuenta_presupuestal;
+            this.codigoFuente = objData.otro_cobro.fuente;
+            this.nombreFuente = objData.otro_cobro.nombre_fuente;
+            this.codigoCpc = objData.otro_cobro.cpc != '' ? objData.otro_cobro.cpc : '';
+            this.nombreCpc = objData.otro_cobro.cpc != ''? objData.otro_cobro.nombre_cpc : '';
+            this.clasificador = objData.otro_cobro.cpc != '' ? 3 : '';
+            this.arrConsecutivos = objData.consecutivos;
+            this.isLoading = false;
         },
 
         async update () {
-            // const vue = this;
-            // const result = await mostrarConfirmacion("actualizar", "actualizar");
+            const vue = this;
+            const result = await mostrarConfirmacion("actualizar", "actualizar");
 
-            // if (result.isConfirmed) {
-            //     const formData = new FormData();
-            //     const data = {
-            //     };
+            if (result.isConfirmed) {
+                const formData = new FormData();
+                const data = {
+                    codigo: parseInt(this.otroCobroId),
+                    nombre: this.nombreCobro,
+                    valor_cobro: parseFloat(this.valorCobro),
+                    servicio: this.codigoServicio,
+                    estado: this.checkEstado == true ? "A" : "I",
+                    concepto_contable: this.codigoConceptoContable,
+                    cuenta_presupuestal: this.cuentaPresupuestal,
+                    fuente: this.codigoFuente,
+                    cpc: this.codigoCpc,
+                };
 
-            //     formData.append("data", JSON.stringify(data));
+                formData.append("data", JSON.stringify(data));
 
-            //     const response = await fetch(base_url+"/ServiciosPublicos/Procesos/Usuarios/update",{method:"POST",body:formData});
-            //     const objData = await response.json();
+                const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/update",{method:"POST",body:formData});
+                const objData = await response.json();
 
-            //     if(objData.status) {
-            //         vue.errores = [];
-            //         Swal.fire("Actualizado",objData.msg,"success");
-            //     } else {
-            //         Swal.fire("Error",objData.msg,"error");
-            //         vue.errores = objData.errores;
-            //     }
-            // }
+                if(objData.status) {
+                    vue.errores = [];
+                    Swal.fire("Actualizado",objData.msg,"success");
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                    vue.errores = objData.errores;
+                }
+            }
         },
 
         nextItem:function(type){
-            let id = this.intClienteId;
+            let id = this.otroCobroId;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && this.arrConsecutivos[++index]){
                 id = this.arrConsecutivos[index++].id;
