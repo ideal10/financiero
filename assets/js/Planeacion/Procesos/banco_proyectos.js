@@ -43,23 +43,30 @@ const app = {
             strFechaRegistro:new Date().toISOString().split("T")[0],
             strFechaActualizacion:"",
             strEstadoProyecto:"",
-            intConsecutivo:"",
             strEstado:"S",
+            strTipoEstado:"",
+            intConsecutivo:"",
             intPlan:"",
             intLinea:"",
             intDependencia:"",
             intSeccion:"",
+            intIndex:"",
+            isInscrito:false,
             errores:[],
             arrConsecutivos:[],
             arrPlanes:[],
             arrIndicadores:[],
             arrSecciones:[],
             arrDependencias:[],
-            objPlan:{},
+            arrRubros:[],
             objSector:{codigo:"",nombre:"",plan:""},
             objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-            intIndex:"",
-            arrRubros:[],
+            arrOpcionesEstado:[
+                {nombre:"Viabilizado",valor:"viabilizado"},
+                {nombre:"Priorizado",valor:"priorizado"},
+                {nombre:"Desactualizado",valor:"desactualizado"},
+                {nombre:"No viabilizado",valor:"no viabilizado"}
+            ],
             
         };
     },
@@ -159,14 +166,8 @@ const app = {
             }
         },
 
-        changeValor:function(data){
-            let total =0;
-            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-            let indicador = this.arrIndicadores[index];
-            let fuentes = indicador.fuentes;
-
-            fuentes.forEach(e => { total+= parseFloat(e.valor); });
-            this.arrIndicadores[index].valor_total = total;
+        changeEstadoProyecto:function(valor){
+            this.strEstadoProyecto = valor;
         },
 
         setValue:function(valor){
@@ -299,7 +300,6 @@ const app = {
                 this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
                 this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
                 this.isModalFuente = false;
-                //this.changeValor();
             }
         },
 
@@ -319,54 +319,79 @@ const app = {
         },
 
         addItem:function(type="",data={}){
-            let total = 0;
-            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
-            let indicador = this.arrIndicadores[index];
-            let fuente = indicador.fuente;
-            let fuentes = indicador.fuentes;
+            if(type=="fuente"){
+                let total = 0;
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let indicador = this.arrIndicadores[index];
+                let fuente = indicador.fuente;
+                let fuentes = indicador.fuentes;
+    
+                if(fuente.codigo == ""){
+                    Swal.fire("Atención!","Debe seleccionar una fuente","warning");
+                    return false;
+                }
+    
+                let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
+                if(flag){
+                    Swal.fire(
+                        "Atención!",
+                        `La fuente con el código ${fuente.codigo} para el ${indicador.tipo} ${indicador.codigo}, ya está agregada, intente con otra.`
+                        ,"warning"
+                    );
+                    return false;
+                }
+    
+                if(fuente.valor <= 0 ){
+                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                    return false;
+                }
+    
+                fuente['indicador'] = indicador.codigo;
+                fuentes.push(JSON.parse(JSON.stringify(fuente)));
+                fuentes.forEach(e => { total+= parseFloat(e.valor); });
+    
+                this.arrIndicadores[index].fuentes = fuentes;
+                this.arrIndicadores[index].valor_total = total;
+                this.setRubros();
+            }else{
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let indicador = this.arrIndicadores[index];
+                let actividad = indicador.actividad;
+                let actividades = indicador.actividades;
 
-            if(fuente.codigo == ""){
-                Swal.fire("Atención!","Debe seleccionar una fuente","warning");
-                return false;
+                if(actividad == ""){
+                    Swal.fire("Atención!","Debe describir la actividad","warning");
+                    return false;
+                }
+                const objActividad = {descripcion:actividad,indicador:indicador.codigo};
+                actividades.push(JSON.parse(JSON.stringify(objActividad)));
+                this.arrIndicadores[index].actividades = actividades;
             }
-
-            let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
-            if(flag){
-                Swal.fire(
-                    "Atención!",
-                    `La fuente con el código ${fuente.codigo} para el ${indicador.tipo} ${indicador.codigo}, ya está agregada, intente con otra.`
-                    ,"warning"
-                );
-                return false;
-            }
-
-            if(fuente.valor <= 0 ){
-                Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
-                return false;
-            }
-
-            fuente['indicador'] = indicador.codigo;
-            fuentes.push(JSON.parse(JSON.stringify(fuente)));
-            fuentes.forEach(e => { total+= parseFloat(e.valor); });
-
-            this.arrIndicadores[index].fuentes = fuentes;
-            this.arrIndicadores[index].valor_total = total;
-            this.setRubros();
         },
 
         delItem:function(type="",data){
-            let total =0;
-            let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
-            let indicador = this.arrIndicadores[index];
-            let fuentes = indicador.fuentes;
-            let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
-
-            fuentes.splice(indexFuente,1);
-            fuentes.forEach(e => { total+= parseFloat(e.valor); });
-
-            this.arrIndicadores[index].fuentes = fuentes;
-            this.arrIndicadores[index].valor_total = total;
-            this.setRubros();
+            if(type=="fuente"){
+                let total =0;
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                let indicador = this.arrIndicadores[index];
+                let fuentes = indicador.fuentes;
+                let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
+    
+                fuentes.splice(indexFuente,1);
+                fuentes.forEach(e => { total+= parseFloat(e.valor); });
+    
+                this.arrIndicadores[index].fuentes = fuentes;
+                this.arrIndicadores[index].valor_total = total;
+                this.setRubros();
+            }else{
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                let indicador = this.arrIndicadores[index];
+                let actividades = indicador.actividades;
+                let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
+    
+                actividades.splice(indexActividad,1);
+                this.arrIndicadores[index].actividades = actividades;
+            }
         },
 
         formatMoney:function(valor){
@@ -392,8 +417,6 @@ const app = {
 
             return resultado.join(separador);
         }
-
-
     },
     computed:{
         totalValor:function(){

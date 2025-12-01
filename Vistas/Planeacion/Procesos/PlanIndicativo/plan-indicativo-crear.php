@@ -131,7 +131,7 @@
                                 <p class="m-0">{{meta.unidad}}</p>
                             </div>
                             <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Tipo linea base:</p>
+                                <p class="fw-bold m-0">Tipo de meta:</p>
                                 <p class="m-0">{{meta.tipo_linea}}</p>
                             </div>
                             <div class="d-flex gap-1">

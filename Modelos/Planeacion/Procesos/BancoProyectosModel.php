@@ -233,10 +233,13 @@
                     FROM plan_banco_proyectos_det det
                     INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                     WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
-
                     $arrFuentes = $this->select_all($sql);
-                    $total = 0;
+
+                    $sql = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
+                    WHERE banco_proyecto_id = '$this->intConsecutivo' AND indicador = '{$indicador['codigo']}'";
+                    $arrActividades = $this->select_all($sql);
                     
+                    $total = 0;
                     foreach ($arrFuentes as $fuente) { 
                         $total+=$fuente['valor']; 
                         array_push($arrRubros,[
@@ -251,6 +254,8 @@
                     }
                     
                     $indicador['fuentes'] = $arrFuentes;
+                    $indicador['actividad'] = "";
+                    $indicador['actividades'] = $arrActividades;
                     $indicador['valor_total'] = $total;
                 }
                 

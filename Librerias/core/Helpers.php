@@ -1995,6 +1995,8 @@
             $indicador['programa'] = $meta['programa'];
             $indicador['fuentes'] = [];
             $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+            $indicador['actividades'] = [];
+            $indicador['actividad'] = "";
             $indicador['valor_total'] = 0;
 
             if($indicador['tipo']=="Indicador"){

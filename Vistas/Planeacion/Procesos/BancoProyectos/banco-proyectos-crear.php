@@ -5,50 +5,11 @@
     getModal("modalProgramas");
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-<div class="mt-2 d-flex">
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="text" v-model="strBpin">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="date" v-model="strFechaRegistro" @change="changeSeccion()">
-    </div>
-    <div class="form-control">
-        <label class="form-label m-0" for="labelSelectName3">Estado del proyecto <span class="text-danger fw-bolder">*</span>:</label>
-        <select id="labelSelectName3" v-model="strEstadoProyecto">
-            <option value="" selected>Seleccione</option>
-            <option value="inscrito">Inscrito</option>
-            <option value="viabilizado">Viabilizado</option>
-            <option value="priorizado">Priorizado</option>
-            <option value="no viabilizado">No viabilizado</option>
-        </select>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.estado_proyecto" :key="index">{{data}}</li></ul>
-    </div>
-    <div class="form-control">
-        <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
-        <select v-model="intSeccion" @change="changeSeccion()">
-            <option value="" selected>Seleccione</option>
-            <option v-for="(data,index) in arrSecciones" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-        </select>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
-    </div>
-    <div class="form-control">
-        <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
-        <select v-model="intDependencia">
-            <option value="" selected>Seleccione</option>
-            <option v-for="(data,index) in arrDependencias" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-        </select>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.dependencia" :key="index">{{data}}</li></ul>
-    </div>
-</div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Objeto del proyecto <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Nombre del proyecto <span class="text-danger fw-bolder">*</span>:</label>
     <textarea rows="2" v-model="strObjeto"></textarea>
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
 </div>
-
 <div class="form-control">
     <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
     <div class="d-flex">
@@ -64,13 +25,6 @@
         <input type="text" :value="objPrograma.nombre" disabled>
     </div>
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.programa" :key="index">{{data}}</li></ul>
-</div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Subprograma <span class="text-danger fw-bolder">*</span>:</label>
-    <div class="d-flex">
-        <input type="text" class="w-25" disabled :value="objPrograma.codigo_subprograma">
-        <input type="text" disabled :value="objPrograma.nombre_subprograma">
-    </div>
 </div>
 
 <!-- Detalle de proyecto -->
@@ -139,10 +93,86 @@
                         </tfoot>
                     </table>
                 </li>
+                <li class="dropdown-item exclude">
+                    <div class="exclude d-flex">
+                        <div class="form-control">
+                            <label class="form-label">Actividad:</label>
+                            <div class="d-flex">
+                                <input type="text" v-model="data.actividad" class="text-right">
+                                <app-button color="primary" @click="addItem('actividad',data)">Agregar</app-button>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="table fw-normal exclude">
+                        <thead>
+                            <tr class="text-center">
+                                <th class="bg-blue-water">Actividades</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="dropdown-item exclude" v-for="(actividad,k) in data.actividades" :key="k">
+                                <td class="text-center">
+                                    <div class="form-control">
+                                        <div class="d-flex align-items-center">
+                                            <input type="text" v-model="actividad.descripcion">
+                                            <app-button btn="eliminar" @click="delItem('actividad',actividad)"></app-button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
             </ul>
         </div>
     </div>
-
+    <div class="mt-2 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
+            <input  type="text" v-model="strBpin">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha de registro <span class="text-danger fw-bolder">*</span>:</label>
+            <input  type="date" v-model="strFechaRegistro" @change="changeSeccion()">
+        </div>
+        <div class="form-control">
+            <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="intSeccion" @change="changeSeccion()">
+                <option value="" selected>Seleccione</option>
+                <option v-for="(data,index) in arrSecciones" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="intDependencia">
+                <option value="" selected>Seleccione</option>
+                <option v-for="(data,index) in arrDependencias" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.dependencia" :key="index">{{data}}</li></ul>
+        </div>
+    </div>
+    <div class="d-flex justify-between mb-3 mt-3">
+        <div class="form-control">
+            <div class="d-flex align-items-center ">
+                <label for="labelCheckName1" class="me-2">Inscrito: </label>
+                <label for="labelCheckName1" class="form-switch">
+                    <input type="checkbox" id="labelCheckName1" v-model="isInscrito">
+                    <span></span>
+                </label>
+            </div>
+        </div>
+        <div class="form-control" v-for="(data,index) in arrOpcionesEstado" :key="index">
+            <div class="d-flex align-items-center ">
+                <label :for="'labelCheckEstadoProyecto'+index" class="me-2">{{data.nombre}}: </label>
+                <label :for="'labelCheckEstadoProyecto'+index" class="form-switch">
+                    <input type="checkbox" :id="'labelCheckEstadoProyecto'+index" :checked="data.valor == strEstadoProyecto" @change="changeEstadoProyecto(data.valor)">
+                    <span></span>
+                </label>
+            </div>
+        </div>
+    </div>
     <!-- Estructura presupuestal -->
     <div class="mt-2">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rubros" :key="index">{{data}}</li></ul>
@@ -173,5 +203,7 @@
         </table>
     </div>
 </div>
+
+
 
 <?php footerAdmin($data); ?>
