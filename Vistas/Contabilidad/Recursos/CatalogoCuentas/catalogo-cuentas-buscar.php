@@ -80,13 +80,13 @@
                     <td class="justify-center">
                         <div class="d-flex justify-center">
                             <div v-if="item.estado == 'S' && (item.tipo == 'Auxiliar' || item.tipo == 'AUXILIAR')">
-                                <button class="me-3 btn btn-danger btn-sm" @click="changeStatus(item,0, index)">
+                                <button class="me-3 btn btn-danger btn-sm" @click="changeStatus(item, '0', index)">
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z"/></svg>
                                 </button>
                             </div>
 
                             <div v-if="(item.tipo == 'Auxiliar' || item.tipo == 'AUXILIAR')">
-                                <button class="me-3 btn btn-danger btn-sm" @click="changeStatus(item,1)">
+                                <button class="me-3 btn btn-danger btn-sm" @click="changeStatus(item, '1', index)">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
                                 </button>
                             </div>

@@ -120,9 +120,17 @@ var app = new Vue({
         },
 
         async changeStatus(data, tipo, index) {
-            let title = msg = "";
-            tipo == 0 ? msg = "desactivar cuenta contable" : msg = "eliminar cuenta contable";
-            tipo == 0 ? title = "desactivar" : title = "eliminar";
+            let title = ""; 
+            let msg = "";
+
+            if (tipo == '0') {
+                title = "desactivar";
+                msg = "desactivar cuenta contable";
+            } else if (tipo == '1') {
+                title = "eliminar";
+                msg = "eliminar  cuenta contable";
+            }
+
             let cuenta = data.cuenta;
             const result = await mostrarConfirmacion(msg, title);
     
