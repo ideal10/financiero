@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	if(!checkPermiso("r","cont-nivelcuentas.php")){
+	if(!checkPermisoLegacy("r","cont-nivelcuentas.php")){
 		header("location: index2");
 		die();
 	}
@@ -114,8 +114,8 @@
         </table>
 		<?php
 			$data['botones'] = [
-				"nuevo" => ["mostrar"=>checkPermiso("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
-				"guardar" => ["mostrar"=>checkPermiso("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
 				"ventana" => ["mostrar"=>true],
 				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/cont-nivelcuentas.php"],
 			];
@@ -209,7 +209,7 @@
     			<table class="inicio" style="width:30%" >
 					<tr>
 						<td height="25" colspan="3" class="titulos"  >Niveles Cuentas NICSP 
-						<?php if(checkPermiso("w","cont-nivelcuentas.php")){?> 
+						<?php if(checkPermisoLegacy("w","cont-nivelcuentas.php")){?> 
 						<input name="Agregari" type="button" value=" + " onClick="agregardetallei()" >
 						<?php }?> 
 						<input type="hidden" value="0" name="agregadeti" ></td><td class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
