@@ -94,7 +94,7 @@
                             <input type="text" :value="data.meta.unidad" disabled>
                         </div>
                         <div class="form-control">
-                            <label class="form-label">Tipo linea base:</label>
+                            <label class="form-label">Tipo de meta:</label>
                             <select v-model="data.meta.tipo_linea">
                                 <option value="">Seleccione</option>
                                 <option value="incremento">Incremento</option>

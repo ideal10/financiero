@@ -91,7 +91,7 @@
                 $this->insert($sql,[ $data['codigo'], $data['nombre'], $data['tipo'],  $this->intConsecutivo, $data['unidad']]);
 
                 foreach ($metas as $meta) {
-                    $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id) VALUES(?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id,tipo_linea,linea_base) VALUES(?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[ 
                         $meta['codigo'], 
                         $meta['nombre'], 
@@ -99,7 +99,9 @@
                         $meta['unidad'],  
                         json_encode($meta['cuatrenio'],JSON_UNESCAPED_UNICODE),
                         $data['codigo'],
-                        $this->intConsecutivo
+                        $this->intConsecutivo,
+                        $meta['tipo_linea'],
+                        $meta['linea_base'],
                     ]);
                 }
             }
