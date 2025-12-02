@@ -278,19 +278,17 @@ const app = {
         },
 
         addItem:function(type="",data={}){
-            const vueObj = this;
             if(type==""){
-                let tipo = "Producto";
-                let nombre = this.objProducto.nombre;
-                let codigo = this.objProducto.codigo;
-                let unidad = this.objProducto.unidad_medida;
-
-                if(this.objIndicador.codigo != ""){
-                    tipo = "Indicador";
-                    nombre = this.objIndicador.nombre;
-                    codigo = this.objIndicador.codigo;
-                    unidad = this.objIndicador.unidad_medida;
+                
+                if(this.objIndicador.codigo == ""){
+                    Swal.fire("Atención",`Debe seleccionar el indicador.`,"warning");
+                    return false;
                 }
+
+                let tipo = "Indicador";
+                let nombre = this.objIndicador.nombre;
+                let codigo = this.objIndicador.codigo;
+                let unidad = this.objIndicador.unidad_medida;
 
                 let flag = this.arrIndicadores.filter(function(e){return e.codigo == codigo}).length > 0;
                 if(flag){

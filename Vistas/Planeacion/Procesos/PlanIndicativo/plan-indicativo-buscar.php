@@ -16,10 +16,6 @@
         <label class="form-label">Programa:</label>
         <input type="text" v-model="strPrograma">
     </div>
-    <div class="form-control">
-        <label class="form-label">Subprograma:</label>
-        <input type="text" v-model="strSubprograma">
-    </div>
     <div class="form-control w-25">
         <label class="form-label" for="">Por página:</label>
         <select v-model="selectPorPagina">
@@ -47,24 +43,18 @@
                 <th>Líneas estratégicas</th>
                 <th>Sector</th>
                 <th>Programa</th>
-                <th>Subprograma</th>
                 <th>Indicadores</th>
                 <th>Estado</th>
                 <th>Opciones</th>
             </tr>
         </thead>
         <tbody>
-            <?php if(checkPermiso("r")){?> 
             <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)"> 
-            <?php }else{?>
-            <tr v-for="(data,index) in arrData" :key="index"> 
-            <?php }?>
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.nombre_plan}}</td>
                 <td>{{data.lineas}}</td>
                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
                 <td>{{data.programa+"-"+data.nombre_programa}}</td>
-                <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
                 <td>{{data.indicadores}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']" class="badge">
@@ -73,7 +63,7 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <?php if(checkPermiso("r")){?> <app-button btn="editar" @click="view(data.id)"></app-button> <?php }?>
+                        <app-button btn="editar" @click="view(data.id)"></app-button>
                    </div> 
                 </td>
             </tr>

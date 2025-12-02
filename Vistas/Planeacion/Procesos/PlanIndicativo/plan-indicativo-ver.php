@@ -58,10 +58,6 @@
             <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
             <input type="input" class="bg-warning cursor-pointer" readonly :value="objPrograma.codigo" @dblclick="isModalProgramas=true;getSearch(1,'programas');">
         </div>
-        <div class="form-control">
-            <label class="form-label mb-0" for="">Subprograma <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="input" class="cursor-pointer" disabled :value="objPrograma.codigo_subprograma">
-        </div>
     </div>
     <div class="w-50 d-flex">
         <div class="form-control">
@@ -69,7 +65,7 @@
             <input type="input" class="bg-warning cursor-pointer" readonly :value="objProducto.codigo" @dblclick="isModalProductos=true;getSearch(1,'productos');">
         </div>
         <div class="form-control">
-            <label class="form-label mb-0" for="">Indicador producto:</label>
+            <label class="form-label mb-0" for="">Indicador producto <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="input" class="bg-warning cursor-pointer" readonly :value="objIndicador.codigo" @dblclick="isModalIndicadores=true;getSearch(1,'indicadores');">
                 <app-button color="primary" @click="addItem()">Agregar</app-button>
