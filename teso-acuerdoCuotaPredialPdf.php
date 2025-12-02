@@ -39,7 +39,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"ACUERDO DE PAGO PREDIAL",'T',0,'C');
+            $this->Cell(164,12,"CUOTA DE ACUERDO DE PAGO DE PREDIAL",'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);
@@ -111,6 +111,11 @@
         $arrDetalle = $arrData['detalle'];
         $arrPredio = $arrData['predio'];
         $arrCuotas = $arrData['cuotas'];
+        $cuota = $_POST['cuota'];
+        $idx = array_search($cuota, array_column($arrCuotas, 'cuota'));
+        $valorCuota = $arrCuotas[$idx]['valor_pago'];
+        $fechaPago = $arrCuotas[$idx]['fecha'];
+
         define("CONSECUTIVO",$arrCabecera['idacuerdo']);
         define("FECHA",$arrCabecera['fecha']);
 
@@ -133,10 +138,130 @@
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();
-        $pdf->SetFont('Helvetica','B',9);
-        $pdf->MultiCell(190,4,'EL SUSCRITO SECRETARIO DE HACIENDA','','C');
-        $pdf->Cell(190,4,'ACUERDA:',0,1,'C');
-        $pdf->SetFont('Helvetica','',9);
-        $pdf ->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,8,"INFORMACIÓN DE ACUERDO DE PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetTextColor(0,0,0);
+        $pdf->SetFont('Helvetica','',8);
+        $pdf->MultiCell(30,5,"NÚMERO DE ACUERDO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$arrCabecera['idacuerdo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"FECHA DE ACUERDO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,5,$arrCabecera['fecha'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"TOTAL CUOTAS:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,5,$arrCabecera['cuotas'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,5,"TOTAL ACUERDO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$ " . number_format($arrCabecera['valor_pago'], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,8,"INFORMACIÓN PREDIAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetTextColor(0,0,0);
+        $pdf->SetFont('Helvetica','',8);
+        
+        $pdf->MultiCell(50,5,"CÓDIGO CATASTRAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,$arrPredio['codigo_catastro'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+        $pdf->MultiCell(50,5,"DIRECCIÓN:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,$arrPredio['direccion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+        $pdf->SetFont('Helvetica','',8);
+        $pdf->MultiCell(50,5,"NOMBRE DE PROPIETARIO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,$arrPredio['nombre_propietario'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+        $pdf->MultiCell(50,5,"NRO DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,$arrPredio['documento'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+
+        $pdf->SetFont('Helvetica','',8);
+        $pdf->MultiCell(50,5,"DESCRIPCIÓN:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,"PAGO DE LA CUOTA NÚMERO $cuota DEL ACUERDO DE PAGO","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+        
+        $pdf->MultiCell(50,5,"VALOR DE CUOTA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,"$ " . number_format($valorCuota, 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        
+        $pdf->MultiCell(50,5,"PAGUE HASTA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,$fechaPago,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->ln();
+
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
+        $res = mysqli_query($linkbd, $sqlr)->fetch_assoc();
+        $fecdi = explode('-', $_POST['fecha']);
+        $codini = $res['codini'];
+        $cod01 = $res['codigo'];//codigo GS1 Asignado
+        $cod02 = date("Y"); //codigo tipo recaudo
+        $cod03 = str_pad($_POST['idcomp'], 4, "0", STR_PAD_LEFT);//Numero Liquidacion
+        //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
+        $cod04 = "";
+        $cod05 = "";//codigo cuenta bancaria
+        $cod06 = str_pad($_POST['totalc'], 10, "0", STR_PAD_LEFT);//total a pagar
+        $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite
+        $codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
+        $codtot = chr(241) . $codini . $cod01 . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+        
+        
+        $pdf->ln();
+        $pdf->MultiCell(180,5,"COPIA CONTRIBUYENTE","",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->Line(10, 110, 200, 110);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        
+        
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetTextColor(0,0,0);
+        $pdf->SetFont('Helvetica','',8);
+        $pdf->MultiCell(60,8,"PÁGUESE HASTA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,$fechaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(60,8,"VALOR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,"$ " . number_format($valorCuota, 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->ln();
+        
+        $pdf->write1DBarcode($codtot, 'C128', 50, '', 160, 16, 0.25, $style, 'N');
+        $pdf->ln();
+        $pdf->Cell(170, 2, $codtotn, 0, 1, 'C', FALSE);
+        
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+
+        $pdf->MultiCell(180,5,"COPIA BANCO","",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->Line(10, 180, 200, 180);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetTextColor(0,0,0);
+        $pdf->SetFont('Helvetica','',8);
+        $pdf->MultiCell(60,8,"PÁGUESE HASTA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,$fechaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(60,8,"VALOR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,"$ " . number_format($valorCuota, 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->ln();
+        $pdf->write1DBarcode($codtot, 'C128', 50, '', 160, 16, 0.25, $style, 'N');
+        $pdf->ln();
+        $pdf->Cell(170, 2, $codtotn, 0, 1, 'C', FALSE);
+
+        $pdf->Output('acuerdo_predial_'.CONSECUTIVO.'.pdf', 'I');
     }
 ?>
