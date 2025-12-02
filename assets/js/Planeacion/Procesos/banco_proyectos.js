@@ -111,6 +111,7 @@ const app = {
                         "estado":vueObj.strEstado,
                         "rubros":vueObj.arrRubros,
                         "indicadores":vueObj.arrIndicadores,
+                        "inscrito":vueObj.isInscrito == true ? 1 : 0,
                     }
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
@@ -247,6 +248,9 @@ const app = {
             if(objData.status){
                 const data = objData.data;
                 this.intConsecutivo = codigo;
+                this.isInscrito = data.inscrito == 1 ? true : false;
+                this.intSeccion = data.seccion; 
+                this.intDependencia = data.dependencia;
                 this.strBpin = data.bpin;
                 this.strObjeto = data.objeto;
                 this.strFechaRegistro = data.fecha_registro;
@@ -255,8 +259,6 @@ const app = {
                 this.strEstado = data.estado;
                 this.arrSecciones = objData.secciones;
                 this.arrDependencias = objData.dependencias;
-                this.intSeccion = data.seccion; 
-                this.intDependencia = data.dependencia;
                 this.arrIndicadores = data.indicadores;
                 this.arrRubros = data.rubros;
                 this.arrConsecutivos = objData.consecutivos;

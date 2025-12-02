@@ -114,7 +114,7 @@
                                 <td class="text-center">
                                     <div class="form-control">
                                         <div class="d-flex align-items-center">
-                                            <input type="text" v-model="actividad.descripcion">
+                                            <input type="text" class="text-right" v-model="actividad.descripcion">
                                             <app-button btn="eliminar" @click="delItem('actividad',actividad)"></app-button>
                                         </div>
                                     </div>

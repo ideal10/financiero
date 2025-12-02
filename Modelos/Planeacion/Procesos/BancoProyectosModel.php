@@ -1,31 +1,32 @@
 <?php
     class BancoProyectosModel extends Mysql{
         private $intConsecutivo;
-        private $arrRubros;
+        private $arrData;
 
         function __construct(){
             parent::__construct();
         }
 
-        public function insertDatos($arrData,$intConsecutivo =""){
-            $this->arrRubros = $arrData['rubros'];
-            $intPlan = intval($arrData['plan']);
-            $strSector = strClean($arrData['sector']);
-            $strPrograma = strClean($arrData['programa']);
-            $strSubprograma = strClean($arrData['subprograma']);
-            $strEstado = strClean($arrData['estado']);
-            $strSeccion = strClean($arrData['seccion']);
-            $strDependencia = strClean($arrData['dependencia']);
-            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
-            $strBpin = strClean($arrData['bpin']);
-            $strObjeto = strClean($arrData['objeto']);
-            $strFecha = strClean($arrData['fecha_registro']);
+        public function insertDatos($arrData){
+            $this->arrData = $arrData;
+            $intPlan = intval($this->arrData['plan']);
+            $strSector = strClean($this->arrData['sector']);
+            $strPrograma = strClean($this->arrData['programa']);
+            $strSubprograma = strClean($this->arrData['subprograma']);
+            $strEstado = strClean($this->arrData['estado']);
+            $strSeccion = strClean($this->arrData['seccion']);
+            $strDependencia = strClean($this->arrData['dependencia']);
+            $strEstadoProyecto = strClean($this->arrData['estado_proyecto']);
+            $strBpin = strClean($this->arrData['bpin']);
+            $strObjeto = strClean($this->arrData['objeto']);
+            $strFecha = strClean($this->arrData['fecha_registro']);
+            $intInscrito = intval($this->arrData['inscrito']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,bpin,
-                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro,inscrito) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
                 $data = [
                     $intPlan,
                     $strSector,
@@ -38,6 +39,7 @@
                     $strEstadoProyecto,
                     $strEstado,
                     $strFecha,
+                    $intInscrito
                 ];
                 $request = $this->insert($sql,$data);
                 $this->intConsecutivo = $request;
@@ -51,7 +53,9 @@
 
         public function insertDatosDet(){
             $this->delete("DELETE FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $this->intConsecutivo");
-            foreach ($this->arrRubros as $rubro) {
+            $this->delete("DELETE FROM plan_banco_proyectos_det_actividades WHERE banco_proyecto_id = $this->intConsecutivo");
+
+            foreach ($this->arrData['rubros'] as $rubro) {
                 $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor) VALUES(?,?,?,?)";
                 $data = [
                     $this->intConsecutivo,
@@ -59,30 +63,45 @@
                     $rubro['codigo'],
                     $rubro['valor'],
                 ];
-                $request = $this->insert($sql,$data);
+                $this->insert($sql,$data);
             }
+
+            foreach ($this->arrData['indicadores'] as $indicador) {
+                $actividades = $indicador['actividades'];
+                foreach ($actividades as $actividad) {
+                    $sql = "INSERT INTO plan_banco_proyectos_det_actividades(banco_proyecto_id,indicador,descripcion) VALUES(?,?,?)";
+                    $data = [
+                        $this->intConsecutivo,
+                        $actividad['indicador'],
+                        $actividad['descripcion'],
+                    ];
+                    $this->insert($sql,$data);
+                }
+            }
+
         }
 
         public function updateDatos($id,$arrData){
             $this->intConsecutivo = $id;
-            $this->arrRubros = $arrData['rubros'];
-            $intPlan = intval($arrData['plan']);
-            $strSector = strClean($arrData['sector']);
-            $strPrograma = strClean($arrData['programa']);
-            $strSubprograma = strClean($arrData['subprograma']);
-            $strEstado = strClean($arrData['estado']);
-            $strSeccion = strClean($arrData['seccion']);
-            $strDependencia = strClean($arrData['dependencia']);
-            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
-            $strBpin = strClean($arrData['bpin']);
-            $strObjeto = strClean($arrData['objeto']);
-            $strFecha = strClean($arrData['fecha_actualizacion']);
+            $this->arrData = $arrData;
+            $intPlan = intval($this->arrData['plan']);
+            $strSector = strClean($this->arrData['sector']);
+            $strPrograma = strClean($this->arrData['programa']);
+            $strSubprograma = strClean($this->arrData['subprograma']);
+            $strEstado = strClean($this->arrData['estado']);
+            $strSeccion = strClean($this->arrData['seccion']);
+            $strDependencia = strClean($this->arrData['dependencia']);
+            $strEstadoProyecto = strClean($this->arrData['estado_proyecto']);
+            $strBpin = strClean($this->arrData['bpin']);
+            $strObjeto = strClean($this->arrData['objeto']);
+            $strFecha = strClean($this->arrData['fecha_registro']);
+            $intInscrito = intval($this->arrData['inscrito']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "UPDATE plan_banco_proyectos SET pdt_id=?,sector=?,programa=?,subprograma=?,bpin=?,
-                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=? WHERE id = $this->intConsecutivo";
+                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=?,inscrito=? WHERE id = $this->intConsecutivo";
                 $data = [
                     $intPlan,
                     $strSector,
@@ -95,6 +114,7 @@
                     $strEstadoProyecto,
                     $strEstado,
                     $strFecha,
+                    $intInscrito,
                 ];
                 $request = $this->update($sql,$data);
                 $this->insertDatosDet();
@@ -211,6 +231,7 @@
             cab.sector,
             cab.programa,
             cab.subprograma,
+            cab.inscrito,
             pro.nombre as nombre_programa,
             pro.nombre_subprograma,
             se.nombre as nombre_sector
