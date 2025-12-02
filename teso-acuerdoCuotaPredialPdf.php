@@ -204,16 +204,16 @@
 	    $linkbd -> set_charset("utf8");
         $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
         $res = mysqli_query($linkbd, $sqlr)->fetch_assoc();
-        $fecdi = explode('-', $_POST['fecha']);
+        $fecdi = explode('/', $arrCabecera['fecha']);
         $codini = $res['codini'];
         $cod01 = $res['codigo'];//codigo GS1 Asignado
         $cod02 = date("Y"); //codigo tipo recaudo
-        $cod03 = str_pad($_POST['idcomp'], 4, "0", STR_PAD_LEFT);//Numero Liquidacion
+        $cod03 = str_pad($arrCabecera['idacuerdo'], 4, "0", STR_PAD_LEFT);//Numero Liquidacion
         //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
         $cod04 = "";
         $cod05 = "";//codigo cuenta bancaria
-        $cod06 = str_pad($_POST['totalc'], 10, "0", STR_PAD_LEFT);//total a pagar
-        $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite
+        $cod06 = str_pad($valorCuota, 10, "0", STR_PAD_LEFT);//total a pagar
+        $cod07 = "$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite
         $codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
         $codtot = chr(241) . $codini . $cod01 . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
         
