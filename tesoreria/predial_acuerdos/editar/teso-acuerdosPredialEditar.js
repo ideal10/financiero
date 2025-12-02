@@ -123,11 +123,11 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
-        generaPdfCuota: function() {
+        generaPdfCuota: function(cuota) {
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action="teso-acuerdosPredialPdf.php";
+            form.action="teso-acuerdoCuotaPredialPdf.php";
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -136,6 +136,7 @@ var app = new Vue({
                 input.value = value;
                 form.appendChild(input);
             }
+            addField("cuota",cuota);
             addField("data",JSON.stringify(this.objPrintData));
             document.body.appendChild(form);
             form.submit();
