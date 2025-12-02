@@ -3,8 +3,8 @@ class SeccionesPresupuestales extends Controllers{
     public function __construct(){
         session_start();
         parent::__construct();
-        if(empty($_SESSION)){
-            header("location: ".URL);
+        if(!isset($_SESSION['login'])){
+            header('Location: '.URL);
             die();
         }
     }
@@ -13,7 +13,7 @@ class SeccionesPresupuestales extends Controllers{
                 VISTAS
     --------------------------- */
     public function crear(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("w")){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
@@ -34,9 +34,9 @@ class SeccionesPresupuestales extends Controllers{
     }
 
     public function buscar(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("r")){
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
             ];
@@ -54,10 +54,10 @@ class SeccionesPresupuestales extends Controllers{
     }
 
     public function ver($params){
-        if(!empty($_SESSION)){
+        if(checkPermiso("r")){
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
-                "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/crear"],
+                "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"update()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/secciones-presupuestales/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/para-principal"],
             ];
@@ -79,7 +79,7 @@ class SeccionesPresupuestales extends Controllers{
                 METODOS
     --------------------------- */
     public function save() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("w")){
             $data = json_decode($_POST['data'], true);
     
             $errores = validator()->validate([
@@ -111,7 +111,7 @@ class SeccionesPresupuestales extends Controllers{
     }
 
     public function getDataSearch() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("r")){
             $filtro = strClean($_POST['filtro_busqueda']);
             $limitePagina = $_POST['limite_pagina'];
             $paginaActual = $_POST['pagina_actual'];
@@ -133,7 +133,7 @@ class SeccionesPresupuestales extends Controllers{
     }
 
     public function getDataVer() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("r")){
             $id = $_POST['id'];
 
             $requestSeccion = $this->model->getSeccionPresupuestalById($id);
@@ -145,7 +145,7 @@ class SeccionesPresupuestales extends Controllers{
     }
 
     public function update() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("u  ")){
             $data = json_decode($_POST['data'], true);
     
             $errores = validator()->validate([

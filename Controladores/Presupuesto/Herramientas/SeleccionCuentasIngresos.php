@@ -3,7 +3,7 @@ class SeleccionCuentasIngresos extends Controllers{
     public function __construct(){
         session_start();
         parent::__construct();
-        if(empty($_SESSION)){
+        if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();
         }
@@ -13,9 +13,8 @@ class SeleccionCuentasIngresos extends Controllers{
                 VISTAS
     --------------------------- */
     public function buscar(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $data['botones'] = [
-                "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
@@ -35,7 +34,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function excelBuscar() {
-        if(!empty($_SESSION)){
+        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $data['titulo_pagina'] = "CATALOGO CUENTAS DE INGRESOS";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] ="catalogo_cuentas_ingresos_entidad";
@@ -54,7 +53,7 @@ class SeleccionCuentasIngresos extends Controllers{
                 METODOS
     --------------------------- */
     public function getDataInitial() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $arrResponse = array("dependencias" => getAllDependencias());
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -62,7 +61,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function getDataCuentas() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $filtro = strClean($_POST['filtro_busqueda']);
             $codigoDependencia = $_POST['codigo_dependencia'];
            
@@ -75,7 +74,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function getCuentasAuxiliares() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $rubro = $_POST['rubro'];
             $codigoDependencia = $_POST['codigo_dependencia'];
             
@@ -87,7 +86,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function saveCuentasAuxiliares() {
-        if(!empty($_SESSION)) {
+        if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $rubro = $_POST['rubro'];
             $codigoDependencia = $_POST['codigo_dependencia'];
             $arrCuentasAuxiliares = json_decode($_POST['cuentas_auxiliares'], true);
@@ -115,7 +114,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function updateCuentaSeleccionada() {
-        if (!empty($_SESSION)) {
+        if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $checkCuenta = $_POST['check_cuenta'];
             $rubro = $_POST['rubro'];
             $nombre = $_POST['nombre'];
@@ -137,7 +136,7 @@ class SeleccionCuentasIngresos extends Controllers{
     }
 
     public function getCuentasSeleccionadas() {
-        if (!empty($_SESSION)) {
+        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $cuentasCaptura = $this->model->getAllCuentasSeleccionadas();
             $cuentasMayores = $this->model->getAllCuentasMayores();
 
