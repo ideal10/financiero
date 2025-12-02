@@ -1,109 +1,75 @@
 <?php
     class CertificadoProyectoModel extends Mysql{
         private $intConsecutivo;
-        private $arrRubros;
+        private $arrData;
 
         function __construct(){
             parent::__construct();
         }
 
-        public function insertDatos($arrData,$intConsecutivo =""){
-            $this->arrRubros = $arrData['rubros'];
-            $intPlan = intval($arrData['plan']);
-            $strSector = strClean($arrData['sector']);
-            $strPrograma = strClean($arrData['programa']);
-            $strSubprograma = strClean($arrData['subprograma']);
-            $strEstado = strClean($arrData['estado']);
-            $strSeccion = strClean($arrData['seccion']);
-            $strDependencia = strClean($arrData['dependencia']);
-            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
-            $strBpin = strClean($arrData['bpin']);
-            $strObjeto = strClean($arrData['objeto']);
-            $strFecha = strClean($arrData['fecha_registro']);
+        public function insertDatos($arrData){
+            $this->arrData = $arrData;
+            $strBpin = strClean($this->arrData['bpin']);
+            $strFecha = strClean($this->arrData['fecha']);
+            $strDescripcion = strClean($this->arrData['objeto']);
+            $intValor = $this->arrData['valor'];
+            $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
+            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codproyecto = '$strBpin' AND vigencia = $intVigencia";
             $request = $this->select_all($sql);
             if(empty($request)){
-                $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,bpin,
-                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,fecha,
+                    val_actividad,apor_convenio,apor_municipio,descripcion) VALUES(?,?,?,?,?,?,?,?,?)";
                 $data = [
-                    $intPlan,
-                    $strSector,
-                    $strPrograma,
-                    $strSubprograma,
                     $strBpin,
-                    $strSeccion,
-                    $strDependencia,
-                    $strObjeto,
-                    $strEstadoProyecto,
-                    $strEstado,
+                    $strBpin,
+                    $intVigencia,
+                    "CE",
                     $strFecha,
+                    $intValor,
+                    0,
+                    $intValor,
+                    $strDescripcion,
                 ];
                 $request = $this->insert($sql,$data);
                 $this->intConsecutivo = $request;
-                $this->insertDatosDet();
             }else{
                 $request = "existe";
             }
-
             return $request;
-        }
-
-        public function insertDatosDet(){
-            $this->delete("DELETE FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $this->intConsecutivo");
-            foreach ($this->arrRubros as $rubro) {
-                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor) VALUES(?,?,?,?)";
-                $data = [
-                    $this->intConsecutivo,
-                    $rubro['indicador'],
-                    $rubro['codigo'],
-                    $rubro['valor'],
-                ];
-                $request = $this->insert($sql,$data);
-            }
         }
 
         public function updateDatos($id,$arrData){
+            $this->arrData = $arrData;
             $this->intConsecutivo = $id;
-            $this->arrRubros = $arrData['rubros'];
-            $intPlan = intval($arrData['plan']);
-            $strSector = strClean($arrData['sector']);
-            $strPrograma = strClean($arrData['programa']);
-            $strSubprograma = strClean($arrData['subprograma']);
-            $strEstado = strClean($arrData['estado']);
-            $strSeccion = strClean($arrData['seccion']);
-            $strDependencia = strClean($arrData['dependencia']);
-            $strEstadoProyecto = strClean($arrData['estado_proyecto']);
-            $strBpin = strClean($arrData['bpin']);
-            $strObjeto = strClean($arrData['objeto']);
-            $strFecha = strClean($arrData['fecha_actualizacion']);
+            $strBpin = strClean($this->arrData['bpin']);
+            $strFecha = strClean($this->arrData['fecha']);
+            $strDescripcion = strClean($this->arrData['objeto']);
+            $intValor = $this->arrData['valor'];
+            $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
+            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codproyecto = '$strBpin' AND vigencia = $intVigencia AND codigo != $this->intConsecutivo";
+            dep($sql);exit;
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE plan_banco_proyectos SET pdt_id=?,sector=?,programa=?,subprograma=?,bpin=?,
-                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=? WHERE id = $this->intConsecutivo";
+                $sql = "UPDATE contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,fecha=?,
+                    val_actividad=?,apor_convenio=?,apor_municipio=?,descripcion=? WHERE codigo = $this->intConsecutivo";
                 $data = [
-                    $intPlan,
-                    $strSector,
-                    $strPrograma,
-                    $strSubprograma,
                     $strBpin,
-                    $strSeccion,
-                    $strDependencia,
-                    $strObjeto,
-                    $strEstadoProyecto,
-                    $strEstado,
+                    $strBpin,
+                    $intVigencia,
+                    "CE",
                     $strFecha,
+                    $intValor,
+                    0,
+                    $intValor,
+                    $strDescripcion,
                 ];
                 $request = $this->update($sql,$data);
-                $this->insertDatosDet();
             }else{
                 $request = "existe";
             }
-
             return $request;
-
         }
         
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strSubprograma,$strBpin){
@@ -197,91 +163,15 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT 
-            cab.id,
-            cab.bpin,
-            cab.seccion,
-            cab.dependencia,
-            cab.estado_proyecto,
-            cab.estado,
-            cab.fecha_registro,
-            cab.fecha_actualizacion,
-            cab.objeto,
-            cab.pdt_id as plan,
-            cab.sector,
-            cab.programa,
-            cab.subprograma,
-            pro.nombre as nombre_programa,
-            pro.nombre_subprograma,
-            se.nombre as nombre_sector
-            FROM plan_banco_proyectos cab
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cab.id = $this->intConsecutivo";
-
+            $sql = "SELECT codigo as id_certificado,codproyecto as bpin,fecha, val_actividad as valor FROM contrasolicitudproyecto WHERE codigo = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $version = getVersionFuentesCcpet();
-                $strBpin = $request['bpin'];
-                $intPlan = $request['plan'];
-                $strPrograma = $request['programa'];
-                $strSubprograma = $request['subprograma'];
-                $arrIndicadores = $this->selectIndicadores($strPrograma);
-                $arrRubros = [];
-                foreach ($arrIndicadores as &$indicador) {
-                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
-                    FROM plan_banco_proyectos_det det
-                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version";
-
-                    $arrFuentes = $this->select_all($sql);
-                    $total = 0;
-                    
-                    foreach ($arrFuentes as $fuente) { 
-                        $total+=$fuente['valor']; 
-                        array_push($arrRubros,[
-                            "codigo"=>$fuente['codigo'],
-                            "nombre"=>$fuente['nombre'],
-                            "indicador"=>$indicador['codigo'],
-                            "codigo_indicador"=>$indicador['codigo'],
-                            "nombre_indicador"=>$indicador['nombre'],
-                            "valor"=>$fuente['valor'],
-                            "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],".")
-                        ]);
-                    }
-                    
-                    $indicador['fuentes'] = $arrFuentes;
-                    $indicador['valor_total'] = $total;
-                }
-                
-                $request['indicadores'] = $arrIndicadores;
-                $request['rubros']= $arrRubros;
-                unset($indicador);
+                $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$request['bpin'])['data'][0];
+                $arrProyecto['fecha'] = $request['fecha'];
+                $arrProyecto['valor'] = $request['valor'];
+                $arrProyecto['id_certificado'] = $request['id_certificado'];
+                $request = $arrProyecto;
             }
-            return $request;
-        }
-
-        public function selectIndicadores(string $programa){
-            $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
-            $request = $this->select_all($sql);
-
-            foreach ($request as &$indicador) {
-                $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $id";
-                $metas = $this->select_all($sql);
-
-                foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
-                $indicador['metas'] = $metas;
-                $indicador['sector'] = $e['sector'];
-                $indicador['programa'] = $e['programa'];
-                $indicador['fuentes'] = [];
-                $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
-                $indicador['valor_total'] = 0;
-
-                if($indicador['tipo']=="Indicador"){
-                    $indicador['producto'] = substr($indicador['codigo'],0,7);
-                }
-            }
-            unset($indicador);
             return $request;
         }
     }

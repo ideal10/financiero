@@ -1007,6 +1007,7 @@
         cab.estado_proyecto,
         cab.dependencia,
         DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
+        DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
         DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
         CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
         FROM plan_banco_proyectos cab 
@@ -1030,17 +1031,26 @@
         $request = $con->select_all($sql);
 
         foreach ($request as &$data) {
-            
-            
+            $totalFuentes = 0;
             $version = getVersionFuentesCcpet();
             $strBpin = $data['bpin'];
+            $intVigencia = $data['vigencia'];
             $intId = $data['id'];
             $intPlan = $data['plan'];
             $strSector = $data['sector'];
             $strPrograma = $data['programa'];
             $strSubprograma = $data['subprograma'];
+            $strDependencia = $data['dependencia'];
             $arrIndicadores = getIndicadores($strPrograma);
             $arrRubros = [];
+
+            $arrEstadoPtto = getPttoEstadoRubro([
+                "tipo_presupuesto" => 3,
+                "bpin" => $strBpin,
+                "dependencia" => $strDependencia,
+                "vigencia" => $intVigencia,
+                "medio_pago"=>"CSF"
+            ]);
 
             $sql = "SELECT pe.id,pe.nombre 
             FROM plan_indicativo_cab cab
@@ -1067,6 +1077,8 @@
                         "indicador"=>$indicador['codigo'],
                         "codigo_indicador"=>$indicador['codigo'],
                         "nombre_indicador"=>$indicador['nombre'],
+                        "codigo_producto"=>$indicador['producto']['codigo'],
+                        "nombre_producto"=>$indicador['producto']['nombre'],
                         "valor"=>$fuente['valor'],
                         "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],".")
                     ]);
@@ -1079,6 +1091,7 @@
             $data['indicadores'] = $arrIndicadores;
             $data['rubros']= $arrRubros;
             $data['lineas'] = $arrLineas;
+            $data['estado_ptto'] = $arrEstadoPtto;
             $data['lineas_nombre'] = implode(",",array_column($arrLineas,"nombre"));
             unset($indicador);
         }

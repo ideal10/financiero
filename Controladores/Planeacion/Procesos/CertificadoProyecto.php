@@ -77,27 +77,16 @@
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
+                    $saldo = $arrData['estado_ptto']['saldo']+1;
+
                     $arrValid = [
-                        "sector"=>$arrData['sector'],
-                        "programa"=>$arrData['programa'],
                         "bpin"=>$arrData['bpin'],
-                        "seccion"=>$arrData['seccion'],
-                        "dependencia"=>$arrData['dependencia'],
-                        "estado_proyecto"=>$arrData['estado_proyecto'],
-                        "objeto"=>$arrData['objeto'],
-                        "rubros"=>$arrData['rubros'],
+                        "valor"=>$arrData['valor'],
                     ];
 
-                    $totalRubros = count($arrData['indicadores']);
                     $errores = validator()->validate([
-                        "sector"=>"required",
-                        "programa"=>"required",
-                        "bpin"=>"required|min:13",
-                        "seccion"=>"required",
-                        "dependencia"=>"required",
-                        "objeto"=>"required",
-                        "estado_proyecto"=>"required;estado del proyecto",
-                        "rubros"=>"array|min:$totalRubros;estructura presupuestal no puede estar sin fuentes y"
+                        "bpin"=>"required",
+                        "valor"=>"required|greater:0|less:$saldo;"
                     ],$arrValid)->getErrors();
 
                     if(empty($errores)){
@@ -125,7 +114,7 @@
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya existe, por favor cámbielo.");
+                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra certificado.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
@@ -144,18 +133,13 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $intVigencia = explode("-",$request['fecha_actualizacion'])[0];
-                        $arrDependencias = getSeccionesPresupuestales($request['seccion'],$intVigencia);
-
                         $arrResponse = array(
-                            "status"=>true,
+                            "status"=>true, 
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("plan_banco_proyectos","id"),
-                            "secciones"=>getUnidadesPresupuestales(),
-                            "dependencias"=>$arrDependencias
+                            "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_banco_proyectos ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
