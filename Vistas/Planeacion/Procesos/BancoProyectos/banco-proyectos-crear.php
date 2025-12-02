@@ -184,6 +184,7 @@
                     <th>Programa</th>
                     <th>Subprograma</th>
                     <th>Producto</th>
+                    <th>Indicador</th>
                     <th>BPIN</th>
                     <th>Fuente</th>
                     <th>Rubro</th>
@@ -194,6 +195,7 @@
                     <td>{{objSector.codigo+" - "+objSector.nombre}}</td>
                     <td>{{objPrograma.codigo+" - "+objPrograma.nombre}}</td>
                     <td>{{objPrograma.codigo_subprograma+" - "+objPrograma.nombre_subprograma}}</td>
+                    <td>{{data.codigo_producto+" - "+data.nombre_producto}}</td>
                     <td>{{data.codigo_indicador+" - "+data.nombre_indicador}}</td>
                     <td>{{strBpin}}</td>
                     <td>{{data.codigo+" - "+data.nombre}}</td>

@@ -2003,9 +2003,12 @@
             $indicador['actividad'] = "";
             $indicador['valor_total'] = 0;
 
-            if($indicador['tipo']=="Indicador"){
-                $indicador['producto'] = substr($indicador['codigo'],0,7);
-            }
+            $strCodigoProducto = substr($indicador['codigo'],0,7);
+            $producto = [
+                "codigo" =>$strCodigoProducto,
+                "nombre"=>getPaginacionProductos(1,1,$programa,$strCodigoProducto)['data'][0]['nombre']
+            ];
+            $indicador['producto'] = $producto;
         }
         unset($indicador);
         return $request;

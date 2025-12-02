@@ -1054,7 +1054,7 @@
                 $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
                 FROM plan_banco_proyectos_det det
                 INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                WHERE det.banco_proyecto_id = '$intId' AND f.version = $version";
+                WHERE det.banco_proyecto_id = '$intId' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
 
                 $arrFuentes = $con->select_all($sql);
                 $total = 0;

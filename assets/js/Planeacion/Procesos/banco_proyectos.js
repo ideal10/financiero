@@ -194,6 +194,8 @@ const app = {
                     fuente.nombre_indicador = e.nombre;
                     let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
                     fuente.rubro = rubro;
+                    fuente.codigo_producto = e.producto.codigo;
+                    fuente.nombre_producto = e.producto.nombre;
                     vue.arrRubros.push(fuente);
                 });
             }

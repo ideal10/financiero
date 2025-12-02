@@ -244,8 +244,6 @@
             $request = $this->select($sql);
             if(!empty($request)){
                 $version = getVersionFuentesCcpet();
-                $strBpin = $request['bpin'];
-                $intPlan = $request['plan'];
                 $strPrograma = $request['programa'];
                 $strSubprograma = $request['subprograma'];
                 $arrIndicadores = getIndicadores($strPrograma);
@@ -260,6 +258,10 @@
                     $sql = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
                     WHERE banco_proyecto_id = '$this->intConsecutivo' AND indicador = '{$indicador['codigo']}'";
                     $arrActividades = $this->select_all($sql);
+
+                    $strCodigoProducto = substr($indicador['codigo'],0,7);
+                    $strNombreProducto = getPaginacionProductos(1,1,$strPrograma,$strCodigoProducto)['data'][0]['nombre'];
+                    $indicador['producto'] = $producto;
                     
                     $total = 0;
                     foreach ($arrFuentes as $fuente) { 
@@ -270,6 +272,8 @@
                             "indicador"=>$indicador['codigo'],
                             "codigo_indicador"=>$indicador['codigo'],
                             "nombre_indicador"=>$indicador['nombre'],
+                            "codigo_producto"=>$strCodigoProducto,
+                            "nombre_producto"=>$strNombreProducto,
                             "valor"=>$fuente['valor'],
                             "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],".")
                         ]);
