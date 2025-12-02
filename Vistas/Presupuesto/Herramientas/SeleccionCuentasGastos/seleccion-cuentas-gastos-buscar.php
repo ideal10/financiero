@@ -35,18 +35,22 @@
                 <td class="text-left">{{ item.rubro }}</td>
                 <td class="text-left">{{ item.nombre }}</td>
                 <td>
-                    <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C' && item.codigo_auxiliar == null">
-                        <boton btn="editar" @click="getCuentasAuxiliares(item.rubro)">Editar</boton>
-                    </div>
+                    <?php if (checkPermiso("w")) { ?>
+                        <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C' && item.codigo_auxiliar == null">
+                            <boton btn="editar" @click="getCuentasAuxiliares(item.rubro)">Editar</boton>
+                        </div>
+                    <?php } ?>
                 </td>
 
                 <td>
-                    <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C'">
-                        <label :for="'labelCheckName'+index" class="form-switch">
-                            <input type="checkbox" :id="'labelCheckName'+index" v-model="item.checkCuenta" @change="cambioSeleccionCuenta(item)"> 
-                            <span></span>
-                        </label>
-                    </div>
+                    <?php if (checkPermiso("w")) { ?>
+                        <div class="d-flex align-items-center" style="justify-content: center;" v-if="item.tipo == 'C'">
+                            <label :for="'labelCheckName'+index" class="form-switch">
+                                <input type="checkbox" :id="'labelCheckName'+index" v-model="item.checkCuenta" @change="cambioSeleccionCuenta(item)"> 
+                                <span></span>
+                            </label>
+                        </div>
+                    <?php } ?>
                 </td>
             </tr>
         </tbody>
