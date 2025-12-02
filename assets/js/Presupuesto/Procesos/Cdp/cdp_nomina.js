@@ -364,6 +364,11 @@ var app = new Vue({
 				Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
 				return false;
 			}
+			const haySaldosInsuficientes = this.arrData.some(item => item.saldo < item.valor);
+			if (haySaldosInsuficientes) {
+				Swal.fire("Atención!","No hay saldo en algunas cuentas","warning");
+				return false;
+			}
 			const payload = {
 				fecha: this.fecha,
 				vigencia: this.vigencia,
