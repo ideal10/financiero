@@ -140,6 +140,7 @@
             cab.sector,
             cab.objeto,
             cab.programa,
+            cab.inscrito,
             cab.subprograma,  
             pdt.nombre_pdt as nombre_plan,
             pro.nombre as nombre_programa,

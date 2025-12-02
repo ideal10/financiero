@@ -16,7 +16,7 @@
     </div>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Objeto del proyecto <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Nombre del proyecto <span class="text-danger fw-bolder">*</span>:</label>
     <textarea rows="2" v-model="strObjeto"></textarea>
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
 </div>
