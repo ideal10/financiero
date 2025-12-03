@@ -34,21 +34,21 @@
         <label class="form-label mb-0" for="">Saldo por disponer:</label>
         <input  type="text" class="text-right" :value="objProyecto.estado_ptto ? formatMoney(objProyecto.estado_ptto.saldo) : 0" disabled>
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Plan de desarrollo:</label>
-        <input  type="text" disabled :value="objProyecto.nombre_plan">
-    </div>
+</div>
+<div class="form-control">
+    <label class="form-label mb-0" for="">Plan de desarrollo:</label>
+    <input  type="text" disabled :value="objProyecto.nombre_plan">
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Líneas estratégicas:</label>
     <input  type="text" disabled :value="objProyecto.lineas_nombre">
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Nombre de proyecto <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Nombre de proyecto:</label>
     <textarea rows="2" disabled :value="objProyecto.objeto"></textarea>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Sector:</label>
     <div class="d-flex">
         <input type="text" class="w-25" disabled :value="objProyecto.sector">
         <input type="text" disabled :value="objProyecto.nombre_sector">
@@ -56,7 +56,7 @@
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.sector" :key="index">{{data}}</li></ul>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Programa:</label>
     <div class="d-flex">
         <input type="text" class="w-25" disabled :value="objProyecto.programa">
         <input type="text" disabled :value="objProyecto.nombre_programa">

@@ -38,6 +38,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/ver/$params"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/certificado-proyecto/pdf/'.$params."','',''); mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Certificado de proyecto";
@@ -51,6 +52,26 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function pdf($params){
+           if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+                $intId = intval($params);
+                $request = $this->model->selectDatos($intId);
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "CERTIFICADO DE PROYECTO BPIN";
+                    $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
+                    $data['nombre_archivo'] ="certificado_proyecto_bpin_".rand()*1000;
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
         }
 
         public function buscar(){
@@ -151,17 +172,16 @@
             if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
-                $intCodigo = strClean($_POST['codigo']);
+                $intConsecutivo = strClean($_POST['consecutivo']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
+                $strBuscarSector = strClean($_POST['buscar_sector']);
+                $strBuscarPrograma = strClean($_POST['buscar_programa']);
 
-                $intSector = intval($_POST['sector']);
                 if($strTipoBusqueda == "banco_proyectos"){
-                    $strBuscarSector = strClean($_POST['buscar_sector']);
-                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
                     $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strBuscarSector,$strBuscarPrograma,$strBuscar);
                 }else{
-                    
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intConsecutivo,$strBuscarSector,$strBuscarPrograma,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

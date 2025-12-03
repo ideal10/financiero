@@ -108,8 +108,7 @@ const app = {
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
-            formData.append("codigo",this.strCodigo);
-            formData.append("vigencia",this.intVigencia);
+            formData.append("consecutivo",this.intConsecutivo);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -132,8 +131,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 this.objProyecto = objData.data;
                 this.objProyecto['consecutivo'] = this.objProyecto.id_certificado;

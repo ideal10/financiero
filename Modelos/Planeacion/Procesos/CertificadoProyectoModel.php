@@ -15,27 +15,20 @@
             $intValor = $this->arrData['valor'];
             $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codproyecto = '$strBpin' AND vigencia = $intVigencia";
-            $request = $this->select_all($sql);
-            if(empty($request)){
-                $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,fecha,
-                    val_actividad,apor_convenio,apor_municipio,descripcion) VALUES(?,?,?,?,?,?,?,?,?)";
-                $data = [
-                    $strBpin,
-                    $strBpin,
-                    $intVigencia,
-                    "CE",
-                    $strFecha,
-                    $intValor,
-                    0,
-                    $intValor,
-                    $strDescripcion,
-                ];
-                $request = $this->insert($sql,$data);
-                $this->intConsecutivo = $request;
-            }else{
-                $request = "existe";
-            }
+            $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,fecha,
+                val_actividad,apor_convenio,apor_municipio,descripcion) VALUES(?,?,?,?,?,?,?,?,?)";
+            $data = [
+                $strBpin,
+                $strBpin,
+                $intVigencia,
+                "CE",
+                $strFecha,
+                $intValor,
+                0,
+                $intValor,
+                $strDescripcion,
+            ];
+            $request = $this->insert($sql,$data);
             return $request;
         }
 
@@ -48,10 +41,9 @@
             $intValor = $this->arrData['valor'];
             $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codproyecto = '$strBpin' AND vigencia = $intVigencia AND codigo != $this->intConsecutivo";
-            dep($sql);exit;
+            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codigo = $this->intConsecutivo";
             $request = $this->select($sql);
-            if(empty($request)){
+            if(!empty($request)){
                 $sql = "UPDATE contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,fecha=?,
                     val_actividad=?,apor_convenio=?,apor_municipio=?,descripcion=? WHERE codigo = $this->intConsecutivo";
                 $data = [
@@ -66,13 +58,11 @@
                     $strDescripcion,
                 ];
                 $request = $this->update($sql,$data);
-            }else{
-                $request = "existe";
             }
             return $request;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strSubprograma,$strBpin){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector,$strPrograma,$strBpin){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -81,42 +71,41 @@
             }
 
             $sql = "SELECT 
-            cab.id,
+            cer.codigo as id,
             cab.bpin,
             cab.sector,
             cab.objeto,
             cab.programa,
             cab.subprograma,  
+            cer.val_actividad as valor,
             pdt.nombre_pdt as nombre_plan,
             pro.nombre as nombre_programa,
-            pro.nombre_subprograma,
             se.nombre as nombre_sector,
             cab.estado,
             cab.estado_proyecto,
-            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
-            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
+            DATE_FORMAT(cer.fecha,'%d/%m/%Y') as fecha,
             CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
-            FROM plan_banco_proyectos cab 
+            FROM contrasolicitudproyecto cer
+            INNER JOIN plan_banco_proyectos cab ON cab.bpin = cer.codproyecto
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
-            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-            AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
-            AND cab.bpin LIKE '$strBpin%'
-            ORDER BY cab.id DESC $limit";
+            WHERE cer.codigo LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
+            AND cer.codproyecto LIKE '$strBpin%'
+            ORDER BY cer.codigo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
-            FROM plan_banco_proyectos cab 
+            FROM contrasolicitudproyecto cer
+            INNER JOIN plan_banco_proyectos cab ON cab.bpin = cer.codproyecto
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
-            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
-            AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
-            AND cab.bpin LIKE '$strBpin%'";
+            WHERE cer.codigo LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
+            AND cer.codproyecto LIKE '$strBpin%'";
 
             $request = $this->select_all($sql);
 

@@ -1006,6 +1006,7 @@
         cab.pdt_id as plan,
         cab.estado_proyecto,
         cab.dependencia,
+        cab.inscrito,
         DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
         DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
         DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
