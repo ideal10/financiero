@@ -3,3 +3,4 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	header("location: $url/auth/login");
+	//
