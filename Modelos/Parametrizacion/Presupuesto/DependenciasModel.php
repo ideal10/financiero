@@ -130,7 +130,7 @@
         }
         
         public function selectAesgpriet(){
-            $sql = "SELECT entidad as codigo, nombre FROM aesgpriet ORDER BY nombre";
+            $sql = "SELECT entidad as codigo, nombre_entidad as nombre FROM aesgpriet ORDER BY nombre";
             $request = $this->select_all($sql);
             return $request;
         }
