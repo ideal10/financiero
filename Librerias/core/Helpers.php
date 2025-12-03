@@ -2014,4 +2014,18 @@
         return $request;
     }
 
+    function getColores(){
+        return [
+            "primary"=>["hex"=>"004aad","rgb"=>implode(",",[0, 74, 173])],
+            "secondary"=>["hex"=>"99ddff","rgb"=>"153, 221, 255"],
+            "danger"=>["hex"=>"dc3545","rgb"=>"220, 53, 69"],
+            "success"=>["hex"=>"198754","rgb"=>"25, 135, 84"],
+            "warning"=>["hex"=>"f8ba00","rgb"=>"248, 186, 0"],
+            "blue_light"=>["hex"=>"dbeafe","rgb"=>"219, 234, 254"],
+            "blue_water"=>["hex"=>"d1f0ff","rgb"=>"209, 240, 255"],
+            "black"=>["hex"=>"000","rgb"=>implode(",",[0, 0, 0])],
+            "white"=>["hex"=>"fff","rgb"=>implode(",",[255, 255, 255])],
+        ];
+    }
+
 ?>
