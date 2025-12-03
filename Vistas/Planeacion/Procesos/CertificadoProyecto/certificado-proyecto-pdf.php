@@ -193,8 +193,8 @@
         $pdf->ln();
 
         $pdf->SetFont('Helvetica','B',9);
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(255, 255, 255);
+        $pdf->SetTextColor(0,0,0);
         $pdf->MultiCell(180,4,"Estructura del proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('Helvetica','',9);
