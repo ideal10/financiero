@@ -1240,8 +1240,10 @@ table.table.table-base{
     overflow: hidden;
 }
 .overflow-y{
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow-y: auto !important;
+}
+.overflow-x{
+    overflow-x: auto !important;
 }
 .relative{
     position: relative;
