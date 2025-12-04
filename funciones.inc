@@ -6373,7 +6373,7 @@
                 $modulo['url_temp'] = $url."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
                 $arrUrlPermisos[$modulo['url_temp']] = $modulo;
-
+				$arrUrlPermisos[$modulo['full_ruta']] = $modulo;
                 
             }
 

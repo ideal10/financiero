@@ -990,7 +990,7 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
-        }else if($_SESSION['modulo']){
+        }else if(isset($_SESSION['modulo'])){
             $arrModulo = $_SESSION['modulo'];
         }
         
@@ -1919,7 +1919,7 @@
                 $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
                 $arrUrlPermisos[$modulo['url_temp']] = $modulo;
-
+                $arrUrlPermisos[$modulo['full_ruta']] = $modulo;
                 
             }
 
