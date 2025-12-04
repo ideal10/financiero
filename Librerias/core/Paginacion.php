@@ -1010,12 +1010,15 @@
         DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
         DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
         DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
-        CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
+        CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
+        pg.vigencia_inicial,
+        ar.nombrearea as responsable
         FROM plan_banco_proyectos cab 
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
         WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
         AND cab.bpin LIKE '$strBpin%'
         ORDER BY cab.id DESC $limit";
@@ -1032,6 +1035,9 @@
         $request = $con->select_all($sql);
 
         foreach ($request as &$data) {
+            $arrPeriodos = [];
+            for ($i=$data['vigencia_inicial']; $i < $data['vigencia_inicial']+4; $i++) {  array_push($arrPeriodos,$i); }
+
             $totalFuentes = 0;
             $version = getVersionFuentesCcpet();
             $strBpin = $data['bpin'];
@@ -1062,12 +1068,22 @@
 
             foreach ($arrIndicadores as &$indicador) {
                 
-                $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
+                $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
                 FROM plan_banco_proyectos_det det
                 INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                 WHERE det.banco_proyecto_id = '$intId' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
 
-                $arrFuentes = $con->select_all($sql);
+                $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
+                WHERE banco_proyecto_id = '$intId' AND indicador = '{$indicador['codigo']}'";
+
+                $arrActividades = $con->select_all($sqlActividades);
+                $strActividades ="";
+
+                if(!empty($arrActividades)){
+                    $strActividades = implode(",",array_column($arrActividades,"descripcion"));
+                }
+                
+                $arrFuentes = $con->select_all($sqlFuentes);
                 $total = 0;
                 
                 foreach ($arrFuentes as $fuente) { 
@@ -1081,12 +1097,15 @@
                         "codigo_producto"=>$indicador['producto']['codigo'],
                         "nombre_producto"=>$indicador['producto']['nombre'],
                         "valor"=>$fuente['valor'],
-                        "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],".")
+                        "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],"."),
+                        "actividades"=>$strActividades
                     ]);
                 }
                 
                 $indicador['fuentes'] = $arrFuentes;
+                $indicador['actividades'] = $arrActividades;
                 $indicador['valor_total'] = $total;
+                $totalFuentes +=$total;
             }
             
             $data['indicadores'] = $arrIndicadores;
@@ -1094,6 +1113,8 @@
             $data['lineas'] = $arrLineas;
             $data['estado_ptto'] = $arrEstadoPtto;
             $data['lineas_nombre'] = implode(",",array_column($arrLineas,"nombre"));
+            $data['valor_proyecto'] = $totalFuentes;
+            $data['periodos'] = $arrPeriodos;
             unset($indicador);
         }
         unset($data);

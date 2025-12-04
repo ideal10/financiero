@@ -14,72 +14,94 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
-        <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="text" class="text-right" @keyup="setValue" :value="valorProyecto">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li></ul>
+        <label class="form-label mb-0" for="">Plan de desarrollo:</label>
+        <input  type="text" disabled :value="objProyecto.nombre_plan+' - '+objProyecto.periodo">
     </div>
     <div class="form-control">
-        <label class="form-label mb-0" for="">Definitivo:</label>
-        <input  type="text" class="text-right" :value="objProyecto.estado_ptto ? formatMoney(objProyecto.estado_ptto.definitivo) : 0" disabled>
+        <label class="form-label mb-0" for="">Líneas estratégicas:</label>
+        <input  type="text" disabled :value="objProyecto.lineas_nombre">
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Saldo por disponer:</label>
-        <input  type="text" class="text-right" :value="objProyecto.estado_ptto ? formatMoney(objProyecto.estado_ptto.saldo) : 0" disabled>
-    </div>
-</div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Plan de desarrollo:</label>
-    <input  type="text" disabled :value="objProyecto.nombre_plan">
-</div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Líneas estratégicas:</label>
-    <input  type="text" disabled :value="objProyecto.lineas_nombre">
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Nombre de proyecto:</label>
     <textarea rows="2" disabled :value="objProyecto.objeto"></textarea>
 </div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Sector:</label>
-    <div class="d-flex">
-        <input type="text" class="w-25" disabled :value="objProyecto.sector">
-        <input type="text" disabled :value="objProyecto.nombre_sector">
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Sector:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" disabled :value="objProyecto.sector">
+            <input type="text" disabled :value="objProyecto.nombre_sector">
+        </div>
     </div>
-    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.sector" :key="index">{{data}}</li></ul>
-</div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Programa:</label>
-    <div class="d-flex">
-        <input type="text" class="w-25" disabled :value="objProyecto.programa">
-        <input type="text" disabled :value="objProyecto.nombre_programa">
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Programa:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" disabled :value="objProyecto.programa">
+            <input type="text" disabled :value="objProyecto.nombre_programa">
+        </div>
     </div>
-    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.programa" :key="index">{{data}}</li></ul>
 </div>
 
 <!-- Estructura presupuestal -->
-<div class="mt-2">
-    <h2 class="titulos m-0">Indicadores</h2>
-    <table class="table fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>BPIN</th>
-                <th>Sector</th>
-                <th>Programa</th>
-                <th>Subprograma</th>
-                <th>Producto</th>
-                <th>Indicador</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="(data,index) in objProyecto.indicadores" :key="index">
-                <td>{{objProyecto.bpin}}</td>
-                <td>{{objProyecto.sector+" - "+objProyecto.nombre_sector}}</td>
-                <td>{{objProyecto.programa+" - "+objProyecto.nombre_programa}}</td>
-                <td>{{objProyecto.subprograma+" - "+objProyecto.nombre_subprograma}}</td>
-                <td>{{data.producto.codigo+" - "+data.producto.nombre}}</td>
-                <td>{{data.codigo+" - "+data.nombre}}</td>
-            </tr>
-        </tbody>
-    </table>
+<div v-if="objProyecto.bpin" class="mt-2">
+    <div class="mt-2">
+        <h2 class="titulos m-0">Indicadores</h2>
+        <table class="table fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Código producto</th>
+                    <th>Nombre producto</th>
+                    <th>Código indicador</th>
+                    <th>Nombre indicador</th>
+                    <th>Código fuente</th>
+                    <th>Nombre fuente</th>
+                    <th>Actividad</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(data,index) in objProyecto.rubros" :key="index">
+                    <td>{{formatCodigo(data.codigo_producto,[2,2,3])}}</td>
+                    <td>{{data.nombre_producto}}</td>
+                    <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])}}</td>
+                    <td>{{data.nombre_indicador}}</td>
+                    <td>{{data.codigo}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td>{{data.actividades}}</td>
+                    <td class="text-right">{{formatMoney(data.valor)}}</td>
+                </tr>
+                <tr>
+                    <td colspan="7" class="fw-bold text-right">Total</td>
+                    <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
+                </tr>
+                <tr></tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Vigencia</td>
+                    <td class="bg-gray" v-for="(data,index) in objProyecto.periodos">{{data}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Código BPIN</td>
+                    <td class="bg-gray">{{objProyecto.bpin}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Fecha de registro</td>
+                    <td class="bg-gray">{{objProyecto.fecha_registro}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Fecha de actualización</td>
+                    <td class="bg-gray">{{objProyecto.fecha_registro}}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Estado del proyecto</td>
+                    <td class="bg-gray"></td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="fw-bold bg-blue-light">Responsable</td>
+                    <td class="bg-gray">{{objProyecto.responsable}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 <?php footerAdmin($data); ?>

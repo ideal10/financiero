@@ -199,6 +199,18 @@ const app = {
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
+        formatCodigo:function(codigo, patron, separador = ".") {
+            let posicion = 0;
+            let resultado = [];
+
+            for (let longitud of patron) {
+                resultado.push(codigo.substr(posicion, longitud));
+                posicion += longitud;
+            }
+
+            return resultado.join(separador);
+        }
     },
     computed:{
         valorProyecto:function() {
