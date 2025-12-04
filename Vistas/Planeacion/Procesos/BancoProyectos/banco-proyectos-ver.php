@@ -148,6 +148,14 @@
             <input  type="date" :value="strFechaRegistro" disabled>
         </div>
         <div class="form-control">
+            <label class="form-label">Responsable <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="intResponsable">
+                <option value="" selected>Seleccione</option>
+                <option v-for="(data,index) in arrAreas" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.responsable" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
             <label class="form-label mb-0" for="">Fecha de actualizacion <span class="text-danger fw-bolder">*</span>:</label>
             <input  type="date" v-model="strFechaActualizacion"  @change="changeSeccion()">
         </div>

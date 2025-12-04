@@ -86,6 +86,7 @@
                         "estado_proyecto"=>$arrData['estado_proyecto'],
                         "objeto"=>$arrData['objeto'],
                         "rubros"=>$arrData['rubros'],
+                        "responsable"=>$arrData['responsable'],
                     ];
 
                     $totalRubros = count($arrData['indicadores']);
@@ -97,7 +98,8 @@
                         "dependencia"=>"required",
                         "objeto"=>"required",
                         "estado_proyecto"=>"required;estado del proyecto",
-                        "rubros"=>"array|min:$totalRubros;estructura presupuestal no puede estar sin fuentes y"
+                        "rubros"=>"array|min:$totalRubros;estructura presupuestal no puede estar sin fuentes y",
+                        "responsable"=>"required;responsable",
                     ],$arrValid)->getErrors();
 
                     if(empty($errores)){
@@ -152,7 +154,8 @@
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("plan_banco_proyectos","id"),
                             "secciones"=>getUnidadesPresupuestales(),
-                            "dependencias"=>$arrDependencias
+                            "dependencias"=>$arrDependencias,
+                            "areas"=>getAreasPlaneacion(),
                         );
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_banco_proyectos ","id")-1);
@@ -178,6 +181,8 @@
                     $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipoBusqueda == "programas"){
                     $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$intSector,$strBuscar);
+                }else if($strTipoBusqueda == "terceros"){
+                    $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else{
                     $strBuscarSector = strClean($_POST['buscar_sector']);
                     $strBuscarPrograma = strClean($_POST['buscar_programa']);
@@ -192,7 +197,8 @@
         public function getDatosIniciales(){
             if(checkPermiso("r")){
                 $arrResponse = array(
-                    "secciones"=>getUnidadesPresupuestales()
+                    "secciones"=>getUnidadesPresupuestales(),
+                    "areas"=>getAreasPlaneacion(),
                 );
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

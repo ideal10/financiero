@@ -17,6 +17,7 @@ const app = {
             isModalFuente:false,
             isModalSectores:false,
             isModalProgramas:false,
+            isModalTercero:false,
 
             //Paginación
             intPagina:1,
@@ -51,14 +52,15 @@ const app = {
             intDependencia:"",
             intSeccion:"",
             intIndex:"",
+            intResponsable:"",
             isInscrito:false,
             errores:[],
             arrConsecutivos:[],
-            arrPlanes:[],
             arrIndicadores:[],
             arrSecciones:[],
             arrDependencias:[],
             arrRubros:[],
+            arrAreas:[],
             objSector:{codigo:"",nombre:"",plan:""},
             objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
             arrOpcionesEstado:[
@@ -112,6 +114,7 @@ const app = {
                         "rubros":vueObj.arrRubros,
                         "indicadores":vueObj.arrIndicadores,
                         "inscrito":vueObj.isInscrito == true ? 1 : 0,
+                        "responsable":vueObj.intResponsable,
                     }
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
@@ -143,8 +146,8 @@ const app = {
         getData:async function(){
             const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
             const objData = await response.json();
-            this.arrPlanes = objData.planes;
             this.arrSecciones = objData.secciones;
+            this.arrAreas = objData.areas;
         },
 
         changeSeccion:async function(){
@@ -255,6 +258,7 @@ const app = {
                 this.isInscrito = data.inscrito == 1 ? true : false;
                 this.intSeccion = data.seccion; 
                 this.intDependencia = data.dependencia;
+                this.intResponsable = data.responsable;
                 this.strBpin = data.bpin;
                 this.strObjeto = data.objeto;
                 this.strFechaRegistro = data.fecha_registro;
@@ -266,6 +270,7 @@ const app = {
                 this.arrIndicadores = data.indicadores;
                 this.arrRubros = data.rubros;
                 this.arrConsecutivos = objData.consecutivos;
+                this.arrAreas = objData.areas;
 
                 this.objSector = {
                     codigo:data.sector,

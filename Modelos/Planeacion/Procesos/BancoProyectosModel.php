@@ -21,12 +21,13 @@
             $strObjeto = strClean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_registro']);
             $intInscrito = intval($this->arrData['inscrito']);
+            $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,bpin,
-                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro,inscrito) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                    seccion,dependencia,objeto,estado_proyecto,estado,fecha_registro,inscrito,responsable) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 $data = [
                     $intPlan,
                     $strSector,
@@ -39,7 +40,8 @@
                     $strEstadoProyecto,
                     $strEstado,
                     $strFecha,
-                    $intInscrito
+                    $intInscrito,
+                    $intResponsable
                 ];
                 $request = $this->insert($sql,$data);
                 $this->intConsecutivo = $request;
@@ -96,12 +98,13 @@
             $strObjeto = strClean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_registro']);
             $intInscrito = intval($this->arrData['inscrito']);
+            $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "UPDATE plan_banco_proyectos SET pdt_id=?,sector=?,programa=?,subprograma=?,bpin=?,
-                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=?,inscrito=? WHERE id = $this->intConsecutivo";
+                    seccion=?,dependencia=?,objeto=?,estado_proyecto=?,estado=?,fecha_actualizacion=?,inscrito=?, responsable=? WHERE id = $this->intConsecutivo";
                 $data = [
                     $intPlan,
                     $strSector,
@@ -115,6 +118,7 @@
                     $strEstado,
                     $strFecha,
                     $intInscrito,
+                    $intResponsable
                 ];
                 $request = $this->update($sql,$data);
                 $this->insertDatosDet();
@@ -148,6 +152,7 @@
             se.nombre as nombre_sector,
             cab.estado,
             cab.estado_proyecto,
+            ar.nombrearea as responsable,
             DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
             DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
             CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
@@ -156,6 +161,7 @@
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
             WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
             AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
@@ -233,6 +239,7 @@
             cab.programa,
             cab.subprograma,
             cab.inscrito,
+            cab.responsable,
             pro.nombre as nombre_programa,
             pro.nombre_subprograma,
             se.nombre as nombre_sector
