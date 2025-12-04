@@ -417,7 +417,7 @@
 																$res = mysqli_query($linkbd, $sqlr);
 																while ($row =mysqli_fetch_row($res))
 																{
-																	echo "<option value='R-$row[0]' ";
+																	echo "<option value='R-$row[1]' ";
 																	$i=$row[0];
 
 																	if('R-'.$i==$_POST['retencion'])
