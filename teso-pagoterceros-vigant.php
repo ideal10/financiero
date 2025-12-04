@@ -418,7 +418,7 @@
 																while ($row =mysqli_fetch_row($res))
 																{
 																	echo "<option value='R-$row[1]' ";
-																	$i=$row[0];
+																	$i=$row[1];
 
 																	if('R-'.$i==$_POST['retencion'])
 																	{
