@@ -109,7 +109,12 @@
 
         public function selectDatos($intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.*,concat(cab.programa,pro.codigo_subprograma) as subprograma FROM plan_indicativo_cab cab
+            $sql = "SELECT cab.*,
+            concat(cab.programa,pro.codigo_subprograma) as subprograma,
+            pg.vigencia_inicial
+            FROM plan_indicativo_cab cab
+            INNER JOIN plan_pdt pdt ON pdt.id = cab.pdt_id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
@@ -117,7 +122,12 @@
                 $sql = "SELECT linea_id FROM plan_indicativo_det_lineas WHERE plan_id = $this->intConsecutivo";
                 $lineas = $this->select_all($sql);
                 $arrLineas = [];
+                $arrCuatrenio = [];
                 foreach ($lineas as $linea) { $arrLineas[] = $linea['linea_id'];}
+
+                for ($i=$request['vigencia_inicial']; $i < $request['vigencia_inicial']+4 ; $i++) {  
+                    array_push($arrCuatrenio, [ "periodo"=>$i, "cantidad"=>0, "observaciones"=>"" ] ); 
+                }
 
                 $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE plan_id = $this->intConsecutivo";
                 $arrIndicadores = $this->select_all($sql);
@@ -125,8 +135,8 @@
                 foreach ($arrIndicadores as &$indicador) {
                     $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $this->intConsecutivo";
                     $metas = $this->select_all($sql);
-
                     foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+
                     $indicador['metas'] = $metas;
                     $indicador['sector'] = $request['sector'];
                     $indicador['programa'] = $request['programa'];
@@ -139,6 +149,7 @@
                         "nombre"=>$indicador['nombre'],
                         "cantidad"=>0,
                         "unidad"=>$indicador['unidad'],
+                        "cuatrenio"=>$arrCuatrenio
                     ];
                 }
                 $request['lineas']=$arrLineas;

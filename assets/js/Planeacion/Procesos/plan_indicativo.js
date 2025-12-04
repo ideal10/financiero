@@ -136,13 +136,7 @@ const app = {
             this.arrLineas = objData;
             let vigenciaInicial = parseInt(this.arrPlanes.filter(function(e){return e.id == obj.intPlanDesarrollo;})[0].vigencia_inicial);
             
-            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { 
-                this.arrCuatrenio.push({
-                    "periodo":i,
-                    "cantidad":0,
-                    "observaciones":""
-                }); 
-            }
+            for (let i = vigenciaInicial; i < vigenciaInicial+4; i++) { this.arrCuatrenio.push({ "periodo":i, "cantidad":0, "observaciones":"" });}
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -237,6 +231,7 @@ const app = {
                 this.objPrograma.codigo = data.programa;
                 this.objPrograma.codigo_subprograma = data.subprograma;
                 this.arrIndicadores = data.indicadores;
+                this.arrCuatrenio = data.cuatrenio;
             }else{
                 window.location.href=base_url+'/planeacion/procesos/plan-indicativo/ver/'+objData.consecutivo;
             }
