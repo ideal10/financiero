@@ -1,4 +1,5 @@
 <?php
+
     $nuevoEvento = isset($data['botones']['nuevo']['evento']) ?  $data['botones']['nuevo']['evento'] : "onclick";
     $nuevoFuncion = isset($data['botones']['nuevo']['funcion']) ?  $data['botones']['nuevo']['funcion'] : "window.location.href='".$data['botones']['nuevo']['url']."'";
 
@@ -18,7 +19,10 @@
     $reflejarEvento = isset($data['botones']['reflejar']['evento']) ?  $data['botones']['reflejar']['evento'] : "@click";
     $reflejarFuncion = isset($data['botones']['reflejar']['funcion']) ?  $data['botones']['reflejar']['funcion'] : "window.location.href='".$data['botones']['reflejar']['url']."'";
     
-    $nuevaVentana = isset($_SESSION['modulo']['full_ruta']) ? $_SESSION['modulo']['full_ruta'] : URL."/principal/inicio";
+    $nuevaVentana = isset($_SESSION['permisos']) ? $_SESSION['permisos']['ruta_modulo'] : URL."/principal/inicio";
+    if(isset($data['botones']['ventana']['url'])){
+        $nuevaVentana = $data['botones']['ventana']['url'];
+    }
 
     $nuevo = $nuevoEvento."=".'"'.$nuevoFuncion.'"';
     $guardar = $guardarEvento."=".'"'.$guardarFuncion.'"';

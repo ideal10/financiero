@@ -1831,6 +1831,7 @@
                             }
 
                             $opcion['url'] = URL."/".$opcion['ruta'];
+                            $opcion['ruta_modulo'] = $modulo['full_ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                             $arrUrlPermisos[$opcion['url']] = $opcion;
                             array_push($arrSesionOpciones,$opcion);
@@ -1869,6 +1870,7 @@
                         }
 
                         $opcion['url'] = URL."/".$opcion['ruta'];
+                        $opcion['ruta_modulo'] = $modulo['full_ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);

@@ -36,7 +36,7 @@
                 $_SESSION['modulo'] = $arrModulo;
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/inicio/modulo/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
                 ];
                 $data['js'] = "modulo.js";
                 $this->view->getView($this,"modulo",$data);
