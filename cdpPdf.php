@@ -221,7 +221,7 @@
     $row_vigencias_futuras = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_futuras), MYSQLI_ASSOC);
 
     $idAuxvigencias_futuras = $row_vigencias_futuras[0]['id'];
-    $sql_vigencias_fututas_det = "SELECT sector, fuente, proyecto, valor FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = $idAuxvigencias_futuras";
+    $sql_vigencias_fututas_det = "SELECT sector, fuente, proyecto, valor, vigencia FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = $idAuxvigencias_futuras";
     $row_vigencias_fututas_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_fututas_det), MYSQLI_ASSOC);
     $vigenciasFuturasDet = $row_vigencias_fututas_det;
     $valorVigenciasFuturas = 0;
@@ -629,9 +629,9 @@
 
         $pdf->MultiCell(20,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(21,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','',8);
@@ -643,7 +643,7 @@
             $pdf->MultiCell(21,10,$vigFut["sector"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,10,$vigFut["fuente"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,10,$vigFut["proyecto"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,"$".number_format($vigFut["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,"$".number_format($vigFut["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
 
