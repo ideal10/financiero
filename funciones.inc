@@ -2268,7 +2268,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$co = 0;
-		$sqlr = "select * from tesoretenciones where id='$cuenta' and estado='S'";
+		$sqlr = "select * from tesoretenciones where codigo='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){
 			$valor = $r[0];

@@ -374,7 +374,7 @@
 						$sqlr = "select * from tesopagotercerosvigant_det where id_pago='$_GET[idpago]'";
 						$res = mysqli_query($linkbd_v7, $sqlr);		
 						$consec=0;
-						echo $sqlr."<br>";
+						//echo $sqlr."<br>";
 						$_POST['mddescuentos']=array();
 						$_POST['mtdescuentos']=array();		
 						$_POST['mddesvalores']=array();
@@ -384,7 +384,7 @@
 						$_POST['mdctas']=array();		
 						while($r=mysqli_fetch_row($res))
 		 				{
-                            echo $r[1]."-".$r[2]."-".$r[3]."-".$r[4]."<br>";
+                            //echo $r[1]."-".$r[2]."-".$r[3]."-".$r[4]."<br>";
 							$_POST['dtdescuentos'][]=$r[2];
 							// $_POST[dndescuentos][]=$r[2].'-'.$r[1];
 							$_POST['dfvalores'][]=number_format($r[3],2);
@@ -397,7 +397,7 @@
 							}
 							if($r[2]=='R')		   
 							{
-                                echo $r[2]."-".buscaretencioncod($r[1])."-".buscaretencion($r[1]);
+                                //echo $r[2]."-".buscaretencioncod($r[1])."-".buscaretencion($r[1]);
 								$_POST['dndescuentos'][]=$r[2].'-'.buscaretencioncod($r[1]).'-'.buscaretencion($r[1]);
 								$resi=buscaretencion($r[1]);
 			 				}		  
