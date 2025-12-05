@@ -276,22 +276,24 @@
 						//$numero_cuenta = "Error Cuenta";
 						continue;
 					}
-					$sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-					VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-					$data = [
-						$numero_cuenta,
-						$concepto['cuenta'],
-						(isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
-						$det['centro_costo'] ?? null,
-						$det['detalle'] ?? '',
-						(isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
-						(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
-						1,
-						$this->intVigencia,
-						4,
-						$this->strLiquidacion,
-					];
-					$this->insert($sql,$data);
+					if (!($det['valor_neto'] <= 0 && $det['tipo_pago'] == '01')) {
+						$sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+						VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+						$data = [
+							$numero_cuenta,
+							$concepto['cuenta'],
+							(isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
+							$det['centro_costo'] ?? null,
+							$det['detalle'] ?? '',
+							(isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
+							(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
+							1,
+							$this->intVigencia,
+							4,
+							$this->strLiquidacion,
+						];
+						$this->insert($sql,$data);
+					}	
 				}
 			}
 		}
@@ -588,7 +590,10 @@
 							"tipo"=>$det['ptto_salario'],
 							"cod_pago"=>$tipo,
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector']
+							"sector"=>$det['sector'],
+							"tipo_pago" => $det['tipo_pago'],
+							"valor_neto" => $det['valor_neto']
+
 						];
 						array_push($arrCuentas,$data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
