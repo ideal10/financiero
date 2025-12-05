@@ -398,8 +398,8 @@
 							if($r[2]=='R')		   
 							{
                                 //echo $r[2]."-".buscaretencioncod($r[1])."-".buscaretencion($r[1]);
-								$_POST['dndescuentos'][]=$r[2].'-'.buscaretencioncod($r[1]).'-'.buscaretencion($r[1]);
-								$resi=buscaretencion($r[1]);
+								$_POST['dndescuentos'][]=$r[2].'-'.buscaretencioncod($r[1]).'-'.buscaretencionNew($r[1]);
+								$resi=buscaretencionNew($r[1]);
 			 				}		  
 		   
 		   					$_POST['ddescuentos'][]=$r[2].'-'.$r[1];
