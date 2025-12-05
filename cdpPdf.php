@@ -217,10 +217,11 @@
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
     }
 
-    $sql_vigencias_futuras = "SELECT id, num_acuerdo, objeto FROM ccpetcdp_vigencias_futuras WHERE estado = 'S' AND vigencia = '$vigencia' AND consvigencia = $codigoCdp";
+    $sql_vigencias_futuras = "SELECT id, num_acuerdo, objeto FROM ccpetcdp_vigencias_futuras WHERE vigencia = '$vigencia' AND consvigencia = $codigoCdp";
     $row_vigencias_futuras = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_futuras), MYSQLI_ASSOC);
 
-    $sql_vigencias_fututas_det = "SELECT sector, fuente, proyecto, valor FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futuras = $row_vigencias_futuras[0][id]";
+    $idAuxvigencias_futuras = $row_vigencias_futuras[0]['id'];
+    $sql_vigencias_fututas_det = "SELECT sector, fuente, proyecto, valor FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = $idAuxvigencias_futuras";
     $row_vigencias_fututas_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_fututas_det), MYSQLI_ASSOC);
     $vigenciasFuturasDet = $row_vigencias_fututas_det;
     $valorVigenciasFuturas = 0;
@@ -640,8 +641,8 @@
             $pdf->SetFont('helvetica','',8);
             $pdf->MultiCell(20,10,$vigFut["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,$vigFut["sector"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,$vigFut["fuente"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,$vigFut["proyecto"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,$vigFut["fuente"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,$vigFut["proyecto"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(21,10,"$".number_format($vigFut["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
