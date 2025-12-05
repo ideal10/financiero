@@ -272,6 +272,19 @@
                         "estado"=>1,
                         "ruta"=>"plan-buscarexpedirbppim",
                     ],
+                ],
+
+                "nombre"=>"Reportes",
+                "estado"=>1,
+                "orden"=>3,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informe SGP",
+                        "comando"=>"PPRA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/informe-sgp/buscar",
+                    ],
                 ]
             ],
         ],
