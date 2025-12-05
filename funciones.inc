@@ -6265,6 +6265,7 @@
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                             $request = mysqli_query($linkbd,$sql)->fetch_assoc();
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+							$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
 
                             if(empty($request)){
                                 $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
@@ -6282,7 +6283,7 @@
                                 $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                                 $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                             }
-
+							
                             $opcion['url'] = $url."/".$opcion['ruta'];
 							$opcion['ruta_modulo'] = $modulo['full_ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
@@ -6305,7 +6306,7 @@
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = mysqli_query($linkbd,$sql)->fetch_assoc();
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
-
+						$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
                         if(empty($request)){
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
                             $request = mysqli_query($linkbd,$sql)->fetch_assoc();
@@ -6322,7 +6323,6 @@
                             $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                             $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
-
                         $opcion['url'] = $url."/".$opcion['ruta'];
 						$opcion['ruta_modulo'] = $modulo['full_ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;

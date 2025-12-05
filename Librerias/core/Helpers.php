@@ -1811,6 +1811,7 @@
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                             $request = $con->select($sql);
+                            $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 
                             if(empty($request)){
@@ -1829,7 +1830,7 @@
                                 $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                                 $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                             }
-
+                            
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $opcion['ruta_modulo'] = $modulo['full_ruta'];
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
@@ -1850,6 +1851,7 @@
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = $con->select($sql);
+                        $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 
                         if(empty($request)){
@@ -1868,7 +1870,6 @@
                             $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                             $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
-
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $opcion['ruta_modulo'] = $modulo['full_ruta'];
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
@@ -1878,7 +1879,6 @@
                     
                     unset($opcion);
 
-                    
                     $nivel['secciones']['data'] = $arrSecciones;
                     $nivel['secciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
                     $nivel['secciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
