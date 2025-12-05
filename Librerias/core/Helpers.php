@@ -2018,15 +2018,15 @@
 
     function getColores(){
         return [
-            "primary"=>["hex"=>"004aad","rgb"=>implode(",",[0, 74, 173])],
-            "secondary"=>["hex"=>"99ddff","rgb"=>"153, 221, 255"],
-            "danger"=>["hex"=>"dc3545","rgb"=>"220, 53, 69"],
-            "success"=>["hex"=>"198754","rgb"=>"25, 135, 84"],
-            "warning"=>["hex"=>"f8ba00","rgb"=>"248, 186, 0"],
-            "blue_light"=>["hex"=>"dbeafe","rgb"=>"219, 234, 254"],
-            "blue_water"=>["hex"=>"d1f0ff","rgb"=>"209, 240, 255"],
-            "black"=>["hex"=>"000","rgb"=>implode(",",[0, 0, 0])],
-            "white"=>["hex"=>"fff","rgb"=>implode(",",[255, 255, 255])],
+            "primary"=>["hex"=>"004aad","rgb"=>["r"=>0, "g"=>74, "b"=>173]],
+            "secondary"=>["hex"=>"99ddff","rgb"=>["r"=>153,"g"=> 221,"b"=> 255]],
+            "danger"=>["hex"=>"dc3545","rgb"=>["r"=>220,"g"=> 53,"b"=> 69]],
+            "success"=>["hex"=>"198754","rgb"=>["r"=>25, "g"=>135, "b"=>84]],
+            "warning"=>["hex"=>"f8ba00","rgb"=>["r"=>248, "g"=>186, "b"=>0]],
+            "blue_light"=>["hex"=>"dbeafe","rgb"=>["r"=>219, "g"=>234, "b"=>254]],
+            "blue_water"=>["hex"=>"d1f0ff","rgb"=>["r"=>209, "g"=>240, "b"=>255]],
+            "black"=>["hex"=>"000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
+            "white"=>["hex"=>"fff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
         ];
     }
 
