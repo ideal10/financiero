@@ -396,6 +396,7 @@
 							}
 							if($r[2]=='R')		   
 							{
+                                echo $r[2]."-".buscaretencioncod($r[1])."-".buscaretencion($r[1]);
 								$_POST['dndescuentos'][]=$r[2].'-'.buscaretencioncod($r[1]).'-'.buscaretencion($r[1]);
 								$resi=buscaretencion($r[1]);
 			 				}		  
@@ -803,7 +804,6 @@
 								}
 							}
 							//**********
-                            echo $_POST['dndescuentos'][$x]." - ".$tm;
 		 					echo "<tr>
 								<td class='saludo2'>
 									<input name='dtdescuentos[]' value='".$_POST['dtdescuentos'][$x]."' type='hidden'>
