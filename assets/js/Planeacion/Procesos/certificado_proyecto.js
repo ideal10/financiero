@@ -40,6 +40,12 @@ const app = {
             arrConsecutivos:[],
             objProyecto:{},
             strFecha:new Date().toISOString().split("T")[0],
+            arrOpcionesEstado:[
+                {nombre:"Viabilizado",valor:"viabilizado"},
+                {nombre:"Priorizado",valor:"priorizado"},
+                {nombre:"Desactualizado",valor:"desactualizado"},
+                {nombre:"No viabilizado",valor:"no viabilizado"}
+            ],
             
         };
     },

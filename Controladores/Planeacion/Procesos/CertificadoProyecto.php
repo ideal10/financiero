@@ -105,10 +105,7 @@
                         "valor"=>$arrData['valor'],
                     ];
 
-                    $errores = validator()->validate([
-                        "bpin"=>"required",
-                        "valor"=>"required|greater:0|less:$saldo;"
-                    ],$arrValid)->getErrors();
+                    $errores = validator()->validate([ "bpin"=>"required"],$arrValid)->getErrors();
 
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);

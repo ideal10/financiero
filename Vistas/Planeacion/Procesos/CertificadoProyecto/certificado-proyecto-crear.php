@@ -4,22 +4,64 @@
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="mt-2 d-flex">
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="date" v-model="strFecha">
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <input  type="date" v-model="strFecha">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="text" class="bg-warning cursor-pointer" :value="objProyecto.bpin" readonly @dblclick="isModalBancoProyectos=true;getSearch(1,'banco_proyectos');">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
+        </div>
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
-        <input type="text" class="bg-warning cursor-pointer" :value="objProyecto.bpin" readonly @dblclick="isModalBancoProyectos=true;getSearch(1,'banco_proyectos');">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha registro:</label>
+            <input  type="text" disabled :value="objProyecto.fecha_registro">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha de actualizacion:</label>
+            <input  type="text" disabled :value="objProyecto.fecha_actualizacion">
+        </div>
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Plan de desarrollo:</label>
-        <input  type="text" disabled :value="objProyecto.nombre_plan+' - '+objProyecto.periodo">
+</div>
+<div class="d-flex">
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Plan de desarrollo:</label>
+            <input  type="text" disabled :value="objProyecto.nombre_plan ? objProyecto.nombre_plan+' - '+objProyecto.periodo : ''">
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Líneas estratégicas:</label>
+            <input  type="text" disabled :value="objProyecto.lineas_nombre">
+        </div>
     </div>
+    <div class="w-50">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Responsable:</label>
+            <input  type="text" disabled :value="objProyecto.responsable">
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-between mb-3 mt-3">
     <div class="form-control">
-        <label class="form-label mb-0" for="">Líneas estratégicas:</label>
-        <input  type="text" disabled :value="objProyecto.lineas_nombre">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckName1" class="me-2">Inscrito: </label>
+            <label for="labelCheckName1" class="form-switch">
+                <input type="checkbox" id="labelCheckName1" :checked="objProyecto.inscrito" disabled>
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control" v-for="(data,index) in arrOpcionesEstado" :key="index">
+        <div class="d-flex align-items-center ">
+            <label :for="'labelCheckEstadoProyecto'+index" class="me-2">{{data.nombre}}: </label>
+            <label :for="'labelCheckEstadoProyecto'+index" class="form-switch">
+                <input type="checkbox" :id="'labelCheckEstadoProyecto'+index" :checked="data.valor == objProyecto.estado_proyecto" disabled>
+                <span></span>
+            </label>
+        </div>
     </div>
 </div>
 <div class="form-control">
@@ -72,33 +114,8 @@
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="7" class="fw-bold text-right">Total</td>
+                    <td colspan="7" class="fw-bold text-right">Total a certificar</td>
                     <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
-                </tr>
-                <tr></tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Vigencia</td>
-                    <td class="bg-gray" v-for="(data,index) in objProyecto.periodos">{{data}}</td>
-                </tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Código BPIN</td>
-                    <td class="bg-gray">{{objProyecto.bpin}}</td>
-                </tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Fecha de registro</td>
-                    <td class="bg-gray">{{objProyecto.fecha_registro}}</td>
-                </tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Fecha de actualización</td>
-                    <td class="bg-gray">{{objProyecto.fecha_registro}}</td>
-                </tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Estado del proyecto</td>
-                    <td class="bg-gray"></td>
-                </tr>
-                <tr>
-                    <td colspan="3" class="fw-bold bg-blue-light">Responsable</td>
-                    <td class="bg-gray">{{objProyecto.responsable}}</td>
                 </tr>
             </tbody>
         </table>

@@ -12,7 +12,7 @@
             $strBpin = strClean($this->arrData['bpin']);
             $strFecha = strClean($this->arrData['fecha']);
             $strDescripcion = strClean($this->arrData['objeto']);
-            $intValor = $this->arrData['valor'];
+            $intValor = $this->arrData['valor_proyecto'];
             $intVigencia = explode("-",$strFecha)[0];
 
             $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,fecha,
@@ -38,7 +38,7 @@
             $strBpin = strClean($this->arrData['bpin']);
             $strFecha = strClean($this->arrData['fecha']);
             $strDescripcion = strClean($this->arrData['objeto']);
-            $intValor = $this->arrData['valor'];
+            $intValor = $this->arrData['valor_proyecto'];
             $intVigencia = explode("-",$strFecha)[0];
 
             $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codigo = $this->intConsecutivo";
