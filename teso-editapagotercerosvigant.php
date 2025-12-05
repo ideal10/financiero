@@ -374,7 +374,7 @@
 						$sqlr = "select * from tesopagotercerosvigant_det where id_pago='$_GET[idpago]'";
 						$res = mysqli_query($linkbd_v7, $sqlr);		
 						$consec=0;
-						//echo $sqlr;
+						echo $sqlr;
 						$_POST['mddescuentos']=array();
 						$_POST['mtdescuentos']=array();		
 						$_POST['mddesvalores']=array();
