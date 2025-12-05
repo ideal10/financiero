@@ -374,7 +374,7 @@
 						$sqlr = "select * from tesopagotercerosvigant_det where id_pago='$_GET[idpago]'";
 						$res = mysqli_query($linkbd_v7, $sqlr);		
 						$consec=0;
-						echo $sqlr;
+						//echo $sqlr;
 						$_POST['mddescuentos']=array();
 						$_POST['mtdescuentos']=array();		
 						$_POST['mddesvalores']=array();
@@ -760,9 +760,9 @@
 							$tm=strlen($_POST['dndescuentos'][$x]);
 							if(substr($_POST['dndescuentos'][$x],0,1)=='R')
 							{
-								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.codigo  order by tesoretenciones_det.vigencia asc";
+								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.codigo='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.codigo  order by tesoretenciones_det.vigencia asc";
 								$res2=mysqli_query($linkbd_v7, $sqlr);	
-								// echo $sqlr;
+								 echo $sqlr;
 								//$row2 =mysql_fetch_row($res2);
 								while($row2=mysqli_fetch_row($res2))
 								{
