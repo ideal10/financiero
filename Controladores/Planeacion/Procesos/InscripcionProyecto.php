@@ -1,5 +1,5 @@
 <?php
-    class CertificadoProyecto extends Controllers{
+    class InscripcionProyecto extends Controllers{
         public function __construct(){
             session_start();
             parent::__construct();
@@ -13,17 +13,17 @@
             if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Certificado de proyecto";
+                $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
-                $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-crear",$data,true);
+                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -33,21 +33,21 @@
         public function ver($params){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/ver/$params"],
-                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/certificado-proyecto/pdf/'.$params."','',''); mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/ver/$params"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/inscripcion-proyecto/pdf/'.$params."','',''); mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Certificado de proyecto";
+                $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['consecutivo'] = $params;
-                $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-ver",$data,true);
+                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -59,11 +59,11 @@
                 $intId = intval($params);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
-                    $data['titulo_pagina'] = "CERTIFICADO DE PROYECTO BPIN";
+                    $data['titulo_pagina'] = "INSCRIPCIÓN DE PROYECTO BPIN";
                     $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                    $data['nombre_archivo'] ="certificado_proyecto_bpin_".rand()*1000;
+                    $data['nombre_archivo'] ="inscripcion_proyecto_bpin_".rand()*1000;
                     $data['data'] = $request;
-                    $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-pdf",$data,true);
+                    $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-pdf",$data,true);
                 }else{
                     header("location: ".URL);
                     die();
@@ -77,17 +77,17 @@
         public function buscar(){
             if(checkPermiso("r")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Certificado de proyecto";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
-                $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-buscar",$data,true);
+                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -132,7 +132,7 @@
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra certificado.");
+                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }

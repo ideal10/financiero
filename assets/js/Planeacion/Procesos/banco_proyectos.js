@@ -67,7 +67,8 @@ const app = {
                 {nombre:"Viabilizado",valor:"viabilizado"},
                 {nombre:"Priorizado",valor:"priorizado"},
                 {nombre:"Desactualizado",valor:"desactualizado"},
-                {nombre:"No viabilizado",valor:"no viabilizado"}
+                {nombre:"No viabilizado",valor:"no viabilizado"},
+                {nombre:"Actualizado",valor:"actualizado"}
             ],
             
         };

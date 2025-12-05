@@ -1,5 +1,5 @@
 <?php
-    class CertificadoProyectoModel extends Mysql{
+    class InscripcionProyectoModel extends Mysql{
         private $intConsecutivo;
         private $arrData;
 
@@ -9,55 +9,43 @@
 
         public function insertDatos($arrData){
             $this->arrData = $arrData;
-            $strBpin = strClean($this->arrData['bpin']);
+            $intBpin = intval($this->arrData['id']);
             $strFecha = strClean($this->arrData['fecha']);
-            $strDescripcion = strClean($this->arrData['objeto']);
             $intValor = $this->arrData['valor_proyecto'];
-            $intVigencia = explode("-",$strFecha)[0];
+            $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
 
-            $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,fecha,
-                val_actividad,apor_convenio,apor_municipio,descripcion) VALUES(?,?,?,?,?,?,?,?,?)";
-            $data = [
-                $strBpin,
-                $strBpin,
-                $intVigencia,
-                "CE",
-                $strFecha,
-                $intValor,
-                0,
-                $intValor,
-                $strDescripcion,
-            ];
-            $request = $this->insert($sql,$data);
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND vigencia = $intVigencia";
+            $request = $this->select_all($sql);
+
+            if(empty($request)){
+                $sql = "INSERT INTO plan_inscripcion_proyectos(banco_proyecto_id,vigencia,fecha,valor) VALUES(?,?,?,?)";
+                $data = [ $intBpin, $intVigencia, $strFecha, $intValor];
+                $request = $this->insert($sql,$data);
+            }else{
+                $request = "existe";
+            }
+
             return $request;
         }
 
         public function updateDatos($id,$arrData){
             $this->arrData = $arrData;
             $this->intConsecutivo = $id;
-            $strBpin = strClean($this->arrData['bpin']);
-            $strFecha = strClean($this->arrData['fecha']);
-            $strDescripcion = strClean($this->arrData['objeto']);
-            $intValor = $this->arrData['valor_proyecto'];
-            $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM contrasolicitudproyecto  WHERE codigo = $this->intConsecutivo";
-            $request = $this->select($sql);
-            if(!empty($request)){
-                $sql = "UPDATE contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,fecha=?,
-                    val_actividad=?,apor_convenio=?,apor_municipio=?,descripcion=? WHERE codigo = $this->intConsecutivo";
-                $data = [
-                    $strBpin,
-                    $strBpin,
-                    $intVigencia,
-                    "CE",
-                    $strFecha,
-                    $intValor,
-                    0,
-                    $intValor,
-                    $strDescripcion,
-                ];
+            $intBpin = intval($this->arrData['id']);
+            $strFecha = strClean($this->arrData['fecha']);
+            $intValor = $this->arrData['valor_proyecto'];
+            $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
+
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE id != $id AND banco_proyecto_id = $intBpin AND vigencia = $intVigencia";
+            $request = $this->select_all($sql);
+
+            if(empty($request)){
+                $sql = "UPDATE plan_inscripcion_proyectos SET banco_proyecto_id=?,vigencia=?,fecha=?,valor=? WHERE id = $this->intConsecutivo";
+                $data = [ $intBpin, $intVigencia, $strFecha, $intValor];
                 $request = $this->update($sql,$data);
+            }else{
+                $request = "existe";
             }
             return $request;
         }
@@ -71,13 +59,13 @@
             }
 
             $sql = "SELECT 
-            cer.codigo as id,
+            cer.id,
             cab.bpin,
             cab.sector,
             cab.objeto,
             cab.programa,
             cab.subprograma,  
-            cer.val_actividad as valor,
+            cer.valor,
             pdt.nombre_pdt as nombre_plan,
             pro.nombre as nombre_programa,
             se.nombre as nombre_sector,
@@ -85,27 +73,27 @@
             cab.estado_proyecto,
             DATE_FORMAT(cer.fecha,'%d/%m/%Y') as fecha,
             CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
-            FROM contrasolicitudproyecto cer
-            INNER JOIN plan_banco_proyectos cab ON cab.bpin = cer.codproyecto
+            FROM plan_inscripcion_proyectos cer
+            INNER JOIN plan_banco_proyectos cab ON cab.id = cer.banco_proyecto_id
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cer.codigo LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            WHERE cer.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
-            AND cer.codproyecto LIKE '$strBpin%'
-            ORDER BY cer.codigo DESC $limit";
+            AND cab.bpin LIKE '$strBpin%'
+            ORDER BY cer.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
-            FROM contrasolicitudproyecto cer
-            INNER JOIN plan_banco_proyectos cab ON cab.bpin = cer.codproyecto
+            FROM plan_inscripcion_proyectos cer
+            INNER JOIN plan_banco_proyectos cab ON cab.id = cer.banco_proyecto_id
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cer.codigo LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
+            WHERE cer.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
-            AND cer.codproyecto LIKE '$strBpin%'";
+            AND cab.bpin LIKE '$strBpin%'";
 
             $request = $this->select_all($sql);
 
@@ -152,7 +140,7 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT codigo as id_certificado,codproyecto as bpin,fecha, val_actividad as valor FROM contrasolicitudproyecto WHERE codigo = $this->intConsecutivo";
+            $sql = "SELECT id as id_certificado,fecha,valor FROM plan_inscripcion_proyectos WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$request['bpin'])['data'][0];

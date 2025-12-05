@@ -10,7 +10,7 @@
 
             public function Header(){
                 $arrData = explode(",",$this->getHeaderData()['string']);
-                $this->intConsecutivo = "";
+                $this->intConsecutivo = $arrData[0];
                 $this->strFecha = $arrData[1];
                 $this->strEstado = $arrData[2];
                 $this->strTitulo = $arrData[3];
@@ -47,7 +47,7 @@
                 $this->Cell(30,7," FECHA: ".$this->strFecha,"L",0,'L');
                 $this->SetY(17);
                 $this->SetX(167);
-                $this->Cell(35,6,"","L",0,'L');
+                $this->Cell(35,6," CONSECUTIVO: ".$this->intConsecutivo,"L",0,'L');
 
                 //**********************************************************
                 $this->SetFont('times','B',10);
@@ -113,11 +113,12 @@
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
-        $strFecha = date_format(date_create("now"),"d/m/Y");
+        $strFecha = $arrData['fecha'];
         $strRazon = configBasica()['razonsocial'];
+        $intConsecutivo = $arrData['id_certificado'];
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
-        $pdf->setHeaderData("",0,"","'',$strFecha,'',$strTitulo,$strModulo");
+        $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,'',$strTitulo,$strModulo");
         $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -156,18 +157,19 @@
         $arrRubros = $arrData['rubros'];
         
         $arrEstadosProyecto = [
-            "viabilizado"=>"$strInscrito Viabilizado (x) Priorizado () Desactualizado () No viabilizado ()",
-            "priorizado"=>"$strInscrito Viabilizado () Priorizado (x) Desactualizado () No viabilizado ()",
-            "desactualizado"=>"$strInscrito Viabilizado () Priorizado () Desactualizado (x) No viabilizado ()",
-            "no viabilizado"=>"$strInscrito Viabilizado () Priorizado () Desactualizado () No viabilizado (x)",
+            "viabilizado"=>"$strInscrito Viabilizado (x) Priorizado () Desactualizado () Actualizado () No viabilizado ()",
+            "priorizado"=>"$strInscrito Viabilizado () Priorizado (x) Desactualizado () Actualizado () No viabilizado ()",
+            "desactualizado"=>"$strInscrito Viabilizado () Priorizado () Desactualizado (x) Actualizado () No viabilizado ()",
+            "actualizado"=>"$strInscrito Viabilizado () Priorizado () Desactualizado () Actualizado (x) No viabilizado ()",
+            "no viabilizado"=>"$strInscrito Viabilizado () Priorizado () Desactualizado () Actualizado () No viabilizado (x)",
         ];
         
         
         $responsable = "El (La) suscrito(a) ____________________________________________________, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
-        $proyecto.= "presentado por la dependencia – Secretaria de gobierno se encuentra debidamente registrado y activo en el Banco de Programas y Proyectos del municipio, ";
+        $proyecto.= "presentado por la secretaria de gobierno el cual se encuentra debidamente registrado en el banco de programas y proyectos del municipio, ";
         $proyecto.="cumpliendo los requisitos de identificación, diagnóstico, formulación y estructura exigidos por la normativa vigente.";
-        $estadoProyecto = "El proyecto se encuentra en el estado: ".$arrEstadosProyecto[$strEstadoProyecto];
+        $estadoProyecto = "Estado actual del proyecto: ".$arrEstadosProyecto[$strEstadoProyecto];
         $fechaProyecto = "Fecha de registro del BPIN: $strFechaRegistro Fecha de última actualización: $strFechaActualizacion";
         $valor="Por un valor de $strValor";
 
@@ -250,7 +252,7 @@
             $lineasActividades = $pdf->getNumLines($actividades,40);
 
             $height = max($lineasProducto,$lineasIndicador,$lineasFuente,$lineasActividades)*4;
-            $pdf->SetFont('Helvetica','',9);
+            $pdf->SetFont('Helvetica','',8);
             $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_producto'],[2,2,3]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$nombreProducto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_producto'],[2,2,3,2]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -262,9 +264,43 @@
             if($pdf->GetY() > 230){
                 $pdf->addPage();
             }
-            $pdf->ln();
-            
+            $pdf->ln(); 
         }
+
+        $arrMeses = getMeses();
+        $arrFecha = explode("-",date_format(date_create("now"),"Y-m-d"));
+        $dia = $arrFecha[2];
+        $mes = $arrMeses[$arrFecha[1]];
+        $vigencia = $arrFecha[0];
+        $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
+        
+        if($pdf->GetY() > 220){
+            $pdf->addPage();
+        }
+
+        $pdf->setY(230);
+        $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln(); 
+        $pdf->ln();
+        
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->cell(85,4,'Firma','LRTB',0,'C',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->cell(85,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(85,4,'Nombre:','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(85,4,'Cargo:','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(85,4,"Responsable: $strResponsable",'LRTB',0,'L',1);
 
         $pdf->ln();
         $pdf->ln();

@@ -12,11 +12,11 @@
     $router->setRoute("planeacion/procesos/banco-proyectos/ver/", "Planeacion/Procesos/BancoProyectos/ver");
     $router->setRoute("planeacion/procesos/banco-proyectos/crear/", "Planeacion/Procesos/BancoProyectos/crear");
 
-    //Certificado de proyecto
-    $router->setRoute("planeacion/procesos/certificado-proyecto/buscar/", "Planeacion/Procesos/CertificadoProyecto/buscar");
-    $router->setRoute("planeacion/procesos/certificado-proyecto/ver/", "Planeacion/Procesos/CertificadoProyecto/ver");
-    $router->setRoute("planeacion/procesos/certificado-proyecto/crear/", "Planeacion/Procesos/CertificadoProyecto/crear");
-    $router->setRoute("planeacion/procesos/certificado-proyecto/pdf/", "Planeacion/Procesos/CertificadoProyecto/pdf");
+    //Inscripción de proyecto
+    $router->setRoute("planeacion/procesos/inscripcion-proyecto/buscar/", "Planeacion/Procesos/InscripcionProyecto/buscar");
+    $router->setRoute("planeacion/procesos/inscripcion-proyecto/ver/", "Planeacion/Procesos/InscripcionProyecto/ver");
+    $router->setRoute("planeacion/procesos/inscripcion-proyecto/crear/", "Planeacion/Procesos/InscripcionProyecto/crear");
+    $router->setRoute("planeacion/procesos/inscripcion-proyecto/pdf/", "Planeacion/Procesos/InscripcionProyecto/pdf");
 
     
     /* Reportes */

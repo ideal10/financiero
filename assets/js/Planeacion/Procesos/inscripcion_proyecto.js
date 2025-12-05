@@ -44,7 +44,8 @@ const app = {
                 {nombre:"Viabilizado",valor:"viabilizado"},
                 {nombre:"Priorizado",valor:"priorizado"},
                 {nombre:"Desactualizado",valor:"desactualizado"},
-                {nombre:"No viabilizado",valor:"no viabilizado"}
+                {nombre:"No viabilizado",valor:"no viabilizado"},
+                {nombre:"Actualizado",valor:"actualizado"}
             ],
             
         };
@@ -80,7 +81,7 @@ const app = {
                     formData.append("data",JSON.stringify(vueObj.objProyecto));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
 
@@ -88,7 +89,7 @@ const app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.id;
+                                window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
                             },1500);
                         }
                     }else{
@@ -123,7 +124,7 @@ const app = {
             formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -138,16 +139,17 @@ const app = {
             let formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
                 this.objProyecto = objData.data;
                 this.objProyecto['consecutivo'] = this.objProyecto.id_certificado;
+                this.strFecha = this.objProyecto.fecha;
                 this.intConsecutivo = this.objProyecto.id_certificado;
                 this.arrConsecutivos =  objData.consecutivos;
             }else{
-                window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.consecutivo;
             }
         },
 
@@ -168,7 +170,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id
+            window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+id
         },
 
         nextItem:function(type){
@@ -179,7 +181,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id;
+            window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+id;
         },
 
         setValue:function(event){
