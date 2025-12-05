@@ -3020,6 +3020,7 @@
             Perfil: '.ucwords((strtolower($_SESSION["perfil"]))).'
         </p>';
 
+        $htmlSuperAdmin='';
 		if($_SESSION["id"]==1){
             $htmlSuperAdmin.='
                 <div class="dropdown-container">
