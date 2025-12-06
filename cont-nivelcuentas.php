@@ -1,14 +1,16 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-
 	require "comun.inc";
 	require "funciones.inc";
+	if(!checkPermisoLegacy("r","cont-nivelcuentas.php")){
+		header("location: index2");
+		die();
+	}
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-
-	session_start();
+	
     date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -108,18 +110,17 @@
         <span id="todastablas2"></span>
         <table>
             <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("cont");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
-					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a href="#" class="mgbt"><img src="imagenes/buscad.png" title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-                </td>
-			</tr>
+            <tr> <?php menu_desplegable("cont");?> </tr>
         </table>
+		<?php
+			$data['botones'] = [
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/cont-nivelcuentas.php"],
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
    		<form action="" method="post" enctype="multipart/form-data" name="form2">
 			<?php
 
@@ -207,7 +208,11 @@
 				<div class="content" style="overflow-x:hidden;">
     			<table class="inicio" style="width:30%" >
 					<tr>
-						<td height="25" colspan="3" class="titulos"  >Niveles Cuentas NICSP <input name="Agregari" type="button" value=" + " onClick="agregardetallei()" ><input type="hidden" value="0" name="agregadeti" ></td><td class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
+						<td height="25" colspan="3" class="titulos"  >Niveles Cuentas NICSP 
+						<?php if(checkPermisoLegacy("w","cont-nivelcuentas.php")){?> 
+						<input name="Agregari" type="button" value=" + " onClick="agregardetallei()" >
+						<?php }?> 
+						<input type="hidden" value="0" name="agregadeti" ></td><td class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
 					</tr>
 					<tr>
 						<td width="76" class="titulos2" >Nivel </td>

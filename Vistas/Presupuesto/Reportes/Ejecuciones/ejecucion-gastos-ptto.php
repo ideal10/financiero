@@ -1,4 +1,4 @@
-<?php headerAdmin($data); getModal("modalCuentasGastosCcpet");?>
+<?php headerAdmin($data); getModal("modalRubrosGastos");?>
 <div v-show="isModalExcel" class="modal">
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
@@ -66,11 +66,11 @@
             <div class="w-50 d-flex">
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Rubro inicial:</label>
-                    <input type="input" v-model="strCuentaInicial" class="bg-warning cursor-pointer" @dblclick="modalCuentasGastosPtto = true;getCuentasCcpet();selectTipoRango=1">
+                    <input type="input" v-model="strCuentaInicial" class="bg-warning cursor-pointer" @dblclick="modalRubrosGastos = true;getCuentasCcpet();selectTipoRango=1">
                 </div>
                 <div class="form-control">
                     <label class="form-label mb-0" for="">Rubro final:</label>
-                    <input type="input" v-model="strCuentaFinal" class="bg-warning cursor-pointer" @dblclick="modalCuentasGastosPtto = true;getCuentasCcpet();selectTipoRango=2">
+                    <input type="input" v-model="strCuentaFinal" class="bg-warning cursor-pointer" @dblclick="modalRubrosGastos = true;getCuentasCcpet();selectTipoRango=2">
                 </div>
                 <multiselect tag="fuentes"  title="Fuentes"  format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
                     :options="arrFuentes"  v-model="selectFuentes">

@@ -6,10 +6,10 @@
             $this->strUrl = $url;
             $this->loadRoutes();
         }
-        public function setRoute($name,$route){
+        public function setRoute($name,$route,$params=true){
             $name = $this->normalizeRoute($name);
             $arrRoute = $this->validRoute($route);
-            $arrParams = $this->getParams($name,$this->strUrl);
+            $arrParams = $params ? $this->getParams($name,$this->strUrl) : [];
             $this->arrRoutes[$name] = [
                 "name"=>$name,
                 "controller"=>$arrRoute['controller'],
@@ -39,6 +39,22 @@
                     $controller = new $controller(); //Creo la instancia del controlador
                     $controller->load($controllerFile);
                     if(method_exists($controller, $method)){//Valido si existe el método
+                        getPermisos();
+                        if(isset($_SESSION['opciones_permisos'])){
+                            $arrPermits = $_SESSION['opciones_permisos'];
+                            $arrKeysOptions = array_keys($arrPermits);
+                            $route = str_split($route);
+                            $totalChars = count($route);
+                            $route[$totalChars-1] = str_replace("/","",$route[$totalChars-1]);
+                            $route = implode("",$route);
+                            
+                            foreach ($arrKeysOptions as $option) {
+                                $arrOption = str_split($option);
+                                $arrOption[$totalChars-1] = str_replace("/","",$arrOption[$totalChars-1]);
+                                $option = implode("",$arrOption);
+                                if($this->validEqualRoute($route,$option,$arrPermits)){break;}
+                            }
+                        }
                         $controller->{$method}($params);//Utilizo el método
                     }else{
                         if(file_exists($method.".php")){
@@ -57,9 +73,11 @@
                     }
                 }
             }else{
-                 getError(4);
+                header("location: ".URL."/principal/inicio");
+                die();
             }
         }
+
         private function loadRoutes(){
             $arrRoutes = glob(BASE_URL."/Rutas/*.php");
             foreach ($arrRoutes as $route) {
@@ -68,6 +86,7 @@
                 require_once BASE_URL."/Rutas/".$file;
             }
         }
+
         private function normalizeRoute($name){
             $arrName = explode("/",$name);
             foreach ($arrName as &$data) {
@@ -76,16 +95,25 @@
             unset($data);
             return implode("/",$arrName);
         }
+
         private function getRoute(){
             $strUrlNormalized = $this->normalizeRoute($this->strUrl);
             $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
+            //$arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
             $arrUrl = explode("/",$strUrlNormalized);
+            $totalUrl = count($arrUrl);
             $strName = "";
             $arrRouteContent = [];
+
             foreach ($arrUrl as $name) {
+                if($totalUrl == 1){
+                    $strName ="$name/";
+                }
+
                 $content = $this->arrRoutes[$strName];
                 $params = !empty($content['params']) ? implode("/",explode(",",$content['params']))."/" : "";
                 $route = $content['name'].$params;
+
                 if($route == $strUrlNormalized){
                     $arrRouteContent = $content;
                     break;
@@ -94,22 +122,27 @@
                     $strName = str_replace(".php","",$strName);
                 }
             } 
+
             if(empty($arrRouteContent)){
                 $arrUrl = explode("/",$this->strUrl);
                 $controllerFile = "Controladores/";
                 $controller = "";
                 $method="";
                 $params="";
+
                 for ($i=0; $i < count($arrUrl); $i++) {
                     $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
+
                     if(file_exists($controllerFile.$cont)){
                         $controller = $cont;
                         $method = isset($arrUrl[$i+1]) ? $arrUrl[$i+1] : $cont;
                         $method = str_replace(".php","",$method);
+
                         if(isset($arrUrl[$i+2])){
                             $params = implode(",",array_slice($arrUrl,$i+2));
                             $params = str_replace(".php","",$params);
                         }
+                        
                         $controllerFile = $controllerFile.$controller;
                         $routeName = strtolower(str_replace(".php","",$controller))."/".$method;
                         $routeName.= $params!= "" ? "/".str_replace(",","/",$params):"";
@@ -129,6 +162,7 @@
             }
             return $arrRouteContent;
         }
+
         private function getParams($name,$url){
             $url = str_replace(".php","",$url);
             $arrName = explode("/",$name);
@@ -138,6 +172,32 @@
             $arrParams = implode(",",$arrParams);
             return $arrParams;
         }
+
+        private function validEqualRoute($route,$option,$arrPermits){
+            $flag = false;
+            if($route == $option){
+                $_SESSION['permisos'] = $arrPermits[$option];
+                $flag = true;
+            }else{
+                $arrOption = explode("/",$option);
+                unset($arrOption[count($arrOption)-1]);
+                $strOption = implode("/",$arrOption);
+    
+                $arrRoute = explode("/",$route);
+                unset($arrRoute[count($arrRoute)-1]);
+                $strRoute = implode("/",$arrRoute);
+
+                if($strRoute == $strOption){
+                    $arrPermit = array_values(array_filter($arrPermits,function($e) use($strRoute){
+                        return strpos($e['ruta'],$strRoute) !== false;
+                    }))[0] ;
+                    $_SESSION['permisos'] = $arrPermit;
+                    $flag = true;
+                }
+            }
+            return $flag;
+        }
+
         private function validRoute($route){
             $arrUrl = explode("/",$route);
             $controllerFile = "Controladores/";

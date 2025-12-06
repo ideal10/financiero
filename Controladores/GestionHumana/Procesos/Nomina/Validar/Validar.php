@@ -5,13 +5,14 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
@@ -29,14 +30,16 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $request = $this->model->selectLiquidaciones();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectLiquidacion($intId);
                 if(!empty($request)){
@@ -227,7 +230,8 @@
             }
             die();
         }
-        public function validData($intVigencia,$intMes, $arrLiquidacion){
+
+        private function validData($intVigencia,$intMes, $arrLiquidacion){
             $totalLiquidacion = count($arrLiquidacion);
             $arrFormato = $this->model->selectFormato($intVigencia,$intMes);
             $arrTerceros = array_values(array_unique(array_column($arrFormato,"documento")));

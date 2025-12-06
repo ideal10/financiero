@@ -19,7 +19,9 @@
     require_once BASE_URL."/Librerias/core/Mysql.php";
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
-    require_once BASE_URL."/Librerias/core/Validator.php";
+    require_once BASE_URL."/Librerias/core/HelperPresupuesto.php";
+    require_once BASE_URL."/Librerias/services/Validator.php";
+    require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
 
     $codigo_dominio = $_SESSION['codigo_dominio'];
@@ -33,34 +35,6 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    $flagSession = !empty($_SESSION);
-    if($flagSession){
-        if($_POST['shortcut']){
-            $request = validRoutePermits($_POST['shortcut'],$_SESSION['idusuario']);
-            if(!empty($request)){
-                $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
-            }else{
-                $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
-            }
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        if($_POST['action'] =="valid"){
-            $arrMainRoutes = getRouteModules();
-            $arrOptionsRoutes = getRouteOptions();
-            $currentUrl = explode("/",$_SERVER['HTTP_REFERER']);
-            $currentPage = $currentUrl[count($currentUrl)-1];
-            if(!in_array($currentPage,$arrMainRoutes) && in_array($currentPage,$arrOptionsRoutes)){
-                $request = validRoutePermits($currentPage,$_SESSION['idusuario'],true);
-                if(!empty($request)){
-                    $arrResponse = array("login"=>$flagSession,"status"=>true,"route"=>$request);
-                }else{
-                    $arrResponse = array("login"=>$flagSession,"status"=>false,"msg"=>"Ruta no encontrada");
-                }
-            }
-        }
-    }else{
-        echo json_encode(array("login"=>$flagSession,"status"=>false,"msg"=>"no ha iniciado sesion"),JSON_UNESCAPED_UNICODE);
-    }
     
     function baseDatos(){
         $zxy = funcion_empalme();
@@ -75,13 +49,14 @@
         print_r($array);
         print"</pre>";
     }
-    function uploadFile(array $data, string $name){
+    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"){
         $url_temp = $data['tmp_name'];
-        $destino = BASE_URL.'/informacion/proyectos/temp/'.$name;
-        move_uploaded_file($url_temp, $destino);
+        $ruta = BASE_URL.$ruta.$nombre;
+        move_uploaded_file($url_temp, $ruta);
     }
-    function deleteFile(string $name){
-        unlink(BASE_URL.'/informacion/proyectos/temp/'.$name);
+    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"){
+        $ruta = BASE_URL.$ruta.$nombre;
+        if(file_exists($ruta)){ unlink($ruta); }
     }
     function getRealIP(){
         if (isset($_SERVER["HTTP_CLIENT_IP"])){
@@ -683,9 +658,13 @@
         }
         return $request;
     }
-    function getSeccionesPresupuestales(){
+    function getSeccionesPresupuestales($intUnidad="",$intVigencia=""){
+        $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
+        $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
+
         $con = new Mysql();
-        $sql = "SELECT id_seccion_presupuestal as codigo, nombre FROM pptoseccion_presupuestal WHERE estado='S'";
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
+        FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -796,61 +775,7 @@
         $con = new Mysql();
         $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasccpet WHERE version = $version";
         $request = $con->select_all($sql);
-        usort($request, function($a, $b) {
-            return version_compare($a['codigo'], $b['codigo']);
-        });
         return $request;
-    }
-    function getCuentasGastosInversion(){
-        $con = new Mysql();
-        $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
-        $arrSectores = $con->select_all($sql);
-
-        $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
-        $arrProgramas = $con->select_all($sql);
-
-        $sql = "SELECT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
-        $arrProductos = $con->select_all($sql);
-
-        $sql = "SELECT cod_producto,codigo_indicador as codigo, indicador_producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY codigo_indicador";
-        $arrProgramatico = $con->select_all($sql);
-
-        $arrCuentas = [];
-        foreach ($arrSectores as $sector) {
-            $arrCuentas[]= ["codigo"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
-            $totalSector = strlen($sector['codigo']);
-            $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
-            foreach ($programas as $programa) {
-                $codPrograma = formatCodigo($programa['codigo'],[2,2]);
-                $codSubprograma = formatCodigo($programa['codigo'].$programa['codigo_subprograma'],[2,2,4]);
-                $arrCuentas[] = ["codigo"=>$programa['codigo'],"cuenta"=>$codPrograma,"nombre"=>$programa['nombre'],"tipo_inversion"=>"programa","tipo"=>"A"];
-                $arrCuentas[] = ["codigo"=>$programa['codigo'].$programa['codigo_subprograma'],"cuenta"=>$codSubprograma,"nombre"=>$programa['nombre_subprograma'],"tipo_inversion"=>"subprograma","tipo"=>"A"];
-
-                $totalPrograma = strlen($programa['codigo']);
-                $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
-                foreach ($productos as $producto) {
-                    $codProducto = formatCodigo($producto['codigo'],[2,2,3]);
-                    $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
-                    $totalProducto = strlen($producto['codigo']);
-                    $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
-                    foreach ($programaticos as $programatico) {
-                        $codProgramatico = formatCodigo($programatico['codigo'],[2,2,3,3]);
-                        $arrCuentas[] = [
-                            "codigo"=>$programatico['codigo'],
-                            "nombre"=>$programatico['nombre'],
-                            "cuenta"=>$codProgramatico,
-                            "tipo_inversion"=>"programatico",
-                            "sector"=>$sector['codigo'],
-                            "programa"=>$programa['codigo'],
-                            "subprograma"=>$programa['codigo'].$programa['codigo_subprograma'],
-                            "producto"=>$producto['codigo'],
-                            "tipo"=>"A",
-                        ];
-                    }
-                }
-            }
-        }
-        return $arrCuentas;
     }
     function getVersionIngresosCcpet(){
         $con = new Mysql();
@@ -1050,849 +975,86 @@
         }
         return $request;
     }
-    function menuOpciones($modulo){
-        $arrModulo = [
-            "plan"=>["link"=>"linksetpl","modulo"=>9],
-            "adm"=>["link"=>"linksetad","modulo"=>0],
-            "acti"=>["link"=>"linksetac","modulo"=>6],
-            "cont"=>["link"=>"linksetco","modulo"=>1],
-            "teso"=>["link"=>"linksette","modulo"=>4],
-            "contra"=>["link"=>"linksetct","modulo"=>8],
-            "presu"=>["link"=>"linksetpr","modulo"=>3],
-            "serv"=>["link"=>"linksetser","modulo"=>10],
-            "hum"=>["link"=>"linksethu","modulo"=>2],
-            "trans"=>["link"=>"linksettrans","modulo"=>14],
-            "meci"=>["link"=>"linkset","modulo"=>7],
-            "inve"=>["link"=>"linksetin","modulo"=>5],
-            "ccpet"=>["link"=>"linksetccp","modulo"=>11],
-            "info"=>["link"=>"linksetinfo","modulo"=>12],
-            "para"=>["link"=>"linksetpara","modulo"=>13],
-            "ayuda"=>["link"=>"linksetayuda","modulo"=>""]
-        ];
-        $arrModuloSel = $arrModulo[$modulo];
-        $_SESSION[$arrModuloSel['link']] = [];
-        $con = new Mysql();
-        $sql="SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
-		FROM rol_priv AS T1
-		INNER JOIN opciones AS T2
-		ON T2.id_opcion = T1.id_opcion
-		WHERE T1.id_rol=$_SESSION[nivel] AND T2.modulo=$arrModuloSel[modulo]
-		GROUP BY T2.nom_opcion,T2.ruta_opcion,T2.niv_opcion,T2.comando
-		ORDER BY T2.orden";
-		$request = $con->select_all($sql);
-        $total = count($request);
-        for($i=0; $i < $total; $i++){
-            $data = $request[$i];
-            $intNivel = $data['niv_opcion'];
-            $strNombre = $data['nom_opcion'];
-            $strRuta = $data['ruta_opcion'];
-            $strComando = $data['comando'];
-            $strUrl = URL."/".$strRuta;
-            $_SESSION[$arrModuloSel['link']][$intNivel].='<li> <a href="'.$strUrl.'" style="cursor:pointer;">'.$strNombre.' <span style="float:right">'.$strComando.'</span></a></li>';
+    function menuOpciones($modulo=""){
+        $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
+        <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
+
+        $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $arrModulo = [];
+
+        if($_SESSION['url_permisos'][$url]){
+            $arrModulo = $_SESSION['url_permisos'][$url];
+            if(!isset($arrModulo['niveles'])){
+                $idModulo = $arrModulo['modulo'];
+                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                    return $e['id'] == $idModulo;
+                }))[0];
+            }
+        }else if(isset($_SESSION['modulo'])){
+            $arrModulo = $_SESSION['modulo'];
         }
-        $htmlNav =  '<td colspan="3"> <nav class="d-flex pt-1 pb-1 pe-3 ps-3 justify-between bg-blue-light">
-        <div class="d-flex"><button type="button" onClick="location.href=\''.URL.'/principal.php\'" class="btn btn-dropdown">Inicio</button>';
-		switch ($modulo){
-			case "plan":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpl'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpl'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpl'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpl'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "adm":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Sistema</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetad'][0].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Parametros</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetad'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetad'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetad'][3].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "acti":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetac'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetac'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetac'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetac'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "cont":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetco'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetco'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetco'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetco'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "teso":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.@$_SESSION['linksette'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Ingresos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Pago</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Traslados</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Predial</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][7].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Industria y comercio</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][8].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][5].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksette'][6].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "contra":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetct'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetct'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetct'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetct'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "presu":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpr'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Proceso</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpr'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Proceso gastos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpr'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpr'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpr'][5].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "serv":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetser'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetser'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetser'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetser'][4].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">PQRs</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetser'][5].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "hum":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksethu'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksethu'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksethu'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksethu'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-            case "trans":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Registro automotor</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Transporte público</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Trámites</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Infracciones</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][5].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][6].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksettrans'][7].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "meci":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linkset'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Procesos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linkset'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linkset'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linkset'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "inve":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetin'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Movimientos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetin'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetin'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetin'][4].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "ccpet":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Recursos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Proceso</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Modificaciones</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][6].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Proceso gasto</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Reportes</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Herramientas</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetccp'][5].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "info":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Contabilidad</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Contratación</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Gestión Humana</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Presupuesto</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Tesoreria</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][5].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Activos Fijos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][6].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Almacen</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetinfo'][7].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "para":{
-                $htmlNav.= '
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Contabilidad</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][1].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Contratación</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][2].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Nomina</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][3].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Presupuesto</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][4].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Tesoreria</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][5].'</ul>
-						</div>
-					</div>
-                    <div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Activos</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][6].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Almacen</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][7].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Planeación</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][8].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">MIPG</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][9].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">Predial</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][10].'</ul>
-						</div>
-					</div>
-					<div class="dropdown-container">
-						<button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
-							<span class="group-hover:text-white">ICA</span>
-							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368"><path d="M480-360 280-560h400L480-360Z"/></svg>
-						</button>
-						<div class="dropdown-content d-none">
-							<ul>'.$_SESSION['linksetpara'][11].'</ul>
-						</div>
-					</div>
-				';
-			}break;
-			case "ayuda":{
-                $htmlNav.= '
-					<button type="button" onClick="location.href=\' \'" class="btn btn-dropdown">Manuales</button>
-                    <button type="button" onClick="location.href=\' \'" class="btn btn-dropdown">Procesos</button>
-				';
-			}break;
-		}
+        
+        foreach ($arrModulo['niveles']['data'] as $nivel) {
+            $htmlOpciones ="";
+            if($nivel['r']){
+                foreach ($nivel['opciones']['data'] as $opcion) {
+                    if($opcion['r']){
+                        $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
+                        $htmlOpciones.='
+                            <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                        ';
+                    }
+                }
+    
+                foreach ($nivel['secciones']['data'] as $seccion) {
+                    if($seccion['r']){
+                        $htmlSeccionOpciones ="";
+                        foreach ($seccion['opciones']['data'] as $opcion) {
+                            if($opcion['r']){
+                                $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
+                                $htmlSeccionOpciones.='
+                                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                                ';
+                            }
+                        }
+                        $htmlOpciones .= '
+                            <div class="dropdown-container">
+                                <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                                    <span>' . htmlspecialchars($seccion['nombre']) . '</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                        <path d="M480-360 280-560h400L480-360Z"/>
+                                    </svg>
+                                </button>
+                                <div class="dropdown-content-submenu d-none w-100">
+                                    <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
+                                </div>
+                            </div>
+                        ';
+                    }
+    
+                }
+    
+                $htmlNav .= '
+                    <div class="dropdown-container d-flex">
+                        <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
+                            <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                <path d="M480-360 280-560h400L480-360Z"/>
+                            </svg>
+                        </button>
+                        <div class="dropdown-content d-none">
+                            <ul>'.$htmlOpciones.'</ul>
+                        </div>
+                    </div>
+                ';
+            }
+            
+        }
+
         $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
-		</div>
+        </div>
         <div class="d-flex">
-            <div class="form-control m-0">
+            <div class="form-control m-0 p-0">
                 <div class="d-flex">
                     <input type="search" placeholder="Digite atajo" onkeypress="shortcut(event)" id="strShortcut" class="h-100">
                     <button type="button" class="btn btn-dropdown" onclick="shortcut(event)">
@@ -1903,7 +1065,7 @@
         </div>
         </nav></td>
         ';
-		echo $htmlNav;
+        echo $htmlNav;
 	}
     function infoPerfil(){
 		$hora=time();
@@ -1913,37 +1075,64 @@
 		$ttentidad=$row['razonsocial'];
         $infoUser = '
         <p class="text-white fw-normal m-0">
-            Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).' |
-            Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'
+            '.ucwords((strtolower($_SESSION['usuario']))).' |
+            '.ucwords((strtolower($_SESSION["perfil"]))).'
         </p>';
+
+        if($_SESSION["id"]==1){
+            $htmlSuperAdmin.='
+                <div class="dropdown-container">
+                    <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                        <span class="text-nowrap">Navegación</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                            <path d="M480-360 280-560h400L480-360Z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-content-submenu d-none w-100">
+                        <ul class="border-none">
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/modulos/buscar'".'">Módulos</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/menu/buscar'".'">Menú</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/seccion/buscar'".'">Secciones</li>
+                            <li class="dropdown-item" onclick="location.href='."'".URL."/administracion/sistema/opcion/buscar'".'">Opciones</li>
+                        </ul>
+                    </div>
+                </div>
+            ';
+        }
+
         $htmlBtn = '
-            <button type="button" onclick="showDropdown(this)" class="btn btn-white d-flex justify-between align-items-center">
-                <span class="group-hover:text-white">Perfil</span>
-                <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
-            </button>
+            <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
+                <img class="img-contain border-rounded" src="'.media()."/img/".$_SESSION['info']['foto'].'" height="40">
+            </div>
             <div class="d-none dropdown-content border border-radius bg-white">
                 <ul>
-                    <li>Usuario: '.substr(ucwords((strtolower($_SESSION['usuario']))),0,14).'</li>
-                    <li>Perfil: '.substr(ucwords((strtolower($_SESSION["perfil"]))),0,14).'</li>
-                    <li>Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
-                    <li>Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
+                    <li class="dropdown-item" >Fecha ingreso: '.' '.$fec=date("d/m/Y").'</li>
+                    <li class="dropdown-item" >Hora ingreso: '.' '.date ( "h:i:s" , $hora ).'</li>
                     <hr>
-                    <li class="d-flex align-items-center">
-                        <a href="index2.php"> Cerrar sesion</a>
+                    '.$htmlSuperAdmin.'
+                    <li class="dropdown-item d-flex align-items-center">
+                        <a href="'.URL.'/administracion/sistema/usuarios/perfil">Mi perfil</a>
+                        <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
+                    </li>
+                    <li class="dropdown-item d-flex align-items-center">
+                        <a href="'.URL.'/auth/logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>
+                    
                 </ul>
             </div>
         ';
+        
         if(empty($_SESSION)){
 
             $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
             $htmlBtn = '
-            <button type="button" onclick="window.location.href='."'index2.php'".'" class="btn btn-white d-flex justify-between align-items-center">
+            <button type="button" onclick="window.location.href='.URL."'/auth/login'".'" class="btn btn-white d-flex justify-between align-items-center">
                 <span class="group-hover:text-white">Iniciar sesion</span>
             </button>
         ';
         }
+
         $html = '
             <td class="header-content">
                 <div class="me-3 ms-3">
@@ -2077,6 +1266,57 @@
             $arrInversion = getCuentasGastosInversion();
             foreach ($arrInversion as $data) {
                 array_push($arrCuentas,$data);
+            }
+        }
+        return $arrCuentas;
+    }
+    function getCuentasGastosInversion(){
+        $con = new Mysql();
+        $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
+        $arrSectores = $con->select_all($sql);
+
+        $sql = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
+        $arrProgramas = $con->select_all($sql);
+
+        $sql = "SELECT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
+        $arrProductos = $con->select_all($sql);
+
+        $sql = "SELECT cod_producto,codigo_indicador as codigo, indicador_producto as nombre FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY codigo_indicador";
+        $arrProgramatico = $con->select_all($sql);
+
+        $arrCuentas = [];
+        foreach ($arrSectores as $sector) {
+            $arrCuentas[]= ["codigo"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
+            $totalSector = strlen($sector['codigo']);
+            $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
+            foreach ($programas as $programa) {
+                $codPrograma = formatCodigo($programa['codigo'],[2,2]);
+                $codSubprograma = formatCodigo($programa['codigo'].$programa['codigo_subprograma'],[2,2,4]);
+                $arrCuentas[] = ["codigo"=>$programa['codigo'],"cuenta"=>$codPrograma,"nombre"=>$programa['nombre'],"tipo_inversion"=>"programa","tipo"=>"A"];
+                $arrCuentas[] = ["codigo"=>$programa['codigo'].$programa['codigo_subprograma'],"cuenta"=>$codSubprograma,"nombre"=>$programa['nombre_subprograma'],"tipo_inversion"=>"subprograma","tipo"=>"A"];
+
+                $totalPrograma = strlen($programa['codigo']);
+                $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
+                foreach ($productos as $producto) {
+                    $codProducto = formatCodigo($producto['codigo'],[2,2,3]);
+                    $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
+                    $totalProducto = strlen($producto['codigo']);
+                    $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
+                    foreach ($programaticos as $programatico) {
+                        $codProgramatico = formatCodigo($programatico['codigo'],[2,2,3,3]);
+                        $arrCuentas[] = [
+                            "codigo"=>$programatico['codigo'],
+                            "nombre"=>$programatico['nombre'],
+                            "cuenta"=>$codProgramatico,
+                            "tipo_inversion"=>"programatico",
+                            "sector"=>$sector['codigo'],
+                            "programa"=>$programa['codigo'],
+                            "subprograma"=>$programa['codigo'].$programa['codigo_subprograma'],
+                            "producto"=>$producto['codigo'],
+                            "tipo"=>"A",
+                        ];
+                    }
+                }
             }
         }
         return $arrCuentas;
@@ -2282,4 +1522,512 @@
 		
 		return $logFile;
 	}
+    function getUnidadesPresupuestales(){
+        $con = new Mysql();
+        $sql = "SELECT id_cc as codigo, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function getVigenciasGasto(){
+        $con = new Mysql();
+        $sql = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    function setLog($usuario,$modulo,$tipo,$accion,$origen){
+		$hora=str_pad(date("H:i:s"),10," ");
+		$usuario=strtoupper(str_pad($usuario,15," "));
+		$accion=strtoupper(str_pad($accion,50," "));
+		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
+		$pre="log";
+		$directory = BASE_URL."/logs";
+		$date=date("ymd");
+		$fileName=str_replace (' ','',"$pre$usuario$date");
+		if(!file_exists($directory)) mkdir($directory, 0700);
+
+		$f = fopen("$directory/$fileName.TXT","a");
+		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
+		fclose($f);
+	}
+    function updateExcel(){
+        try{
+
+            $base = baseDatos()['base'];
+            $con = new Mysql();
+            $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
+            $inputFileType = PHPExcel_IOFactory::identify($archivo);
+            $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+            $objPHPExcel = $objReader->load($archivo);
+            $sheet = $objPHPExcel->getSheet(0);
+            $highestRow = $sheet->getHighestRow();
+            $highestColumn = $sheet->getHighestColumn();
+            $archivo = '.env';
+            $contenido = file_get_contents($archivo);
+            $contenido = explode("\n",$contenido);
+            //actualizar tablas
+            $num = 0;
+            for ($row = 1; $row <= $highestRow; $row++){
+                $num++;
+                $tipo = $sheet->getCell("A".$row)->getValue();
+                $nomtabla = $sheet->getCell("B".$row)->getValue();
+                $nomcampo = $sheet->getCell("C".$row)->getValue();
+                $instruccion = $sheet->getCell("D".$row)->getValue();
+                $nomcampo2 = $sheet->getCell("E".$row)->getValue();
+                $instruccion2 = $sheet->getCell("F".$row)->getValue();
+                switch ($tipo){
+                    //******Crear campos en la tabla si no existen
+                    case "1":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
+                            WHERE table_schema = '$base' 
+                            AND table_name = '$nomtabla'";
+                            $request = $con->select($sql)['total'];
+                            if($request > 0){
+                                $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                                $request = $con->select($sql);
+                                if($instruccion != '' && empty($request)){
+                                    $sql = $instruccion;
+                                    $con->select($sql);
+                                }
+                            }
+                        }
+                    }break;
+                    //******Crear la tabla si no existen
+                    case "2":{
+                        if($nomtabla != ''){
+                            $sql = "SHOW TABLES LIKE '$nomtabla'";
+                            $request = $con->select($sql);
+                            if($instruccion != '' && empty($request)){
+                                $partestablas = explode('<->', $instruccion); ///dividir
+                                $numpartes = count($partestablas);
+                                for($x=0;$x<$numpartes;$x++){
+                                    $sql = $partestablas[$x];
+                                    $con->select($sql);
+                                }
+                            }
+                        }
+                    }break;
+                    //******modificar nombre campo o Crear campo en la tabla si no existen
+                    case "3":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
+                            WHERE table_schema = '$base' 
+                            AND table_name = '$nomtabla'";
+                            $request = $con->select($sql)['total'];
+                            if($request > 0){
+                                $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                                $request = $con->select($sql);
+                                if ( !empty($request) ){
+                                    if($instruccion != '' && empty($request)){
+                                        $sql = $instruccion;
+                                        $con->select($sql);
+                                    }
+                                }else{
+                                    if($nomcampo2 != ''){
+                                        $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
+                                        $request = $con->select($sql);
+                                        if($instruccion2 != ''){
+                                            $sql = $instruccion2;
+                                            $con->select($sql);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }break;
+                    //******modificar el tipo de campo en una tabla
+                    case "4":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+                            $request = $con->select($sql);
+                            if ( !empty($request)){
+                                if($request['COLUMN_TYPE'] != $nomcampo2){
+                                    $sql = $instruccion;
+                                    $con->select($sql);
+                                }
+                            }
+                        }
+                    }break;
+                    //******guardar en informacion en una tabla si no existe
+                    case "5":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql = "SELECT 1 FROM $nomtabla where $nomcampo";
+                            $request = $con->select($sql);
+                            if($instruccion != '' && empty($request)){
+                                $sql = $instruccion;
+                                $con->select($sql);
+                            }
+                        }
+                    }break;
+                    //******Crear funcion MySQL si no existen
+                    case "6":{
+                        if($nomtabla != ''){
+                            $sql = "SHOW CREATE FUNCTION $nomtabla";
+                            $request = $con->select($sql);
+                            if($instruccion != '' && empty($request)){
+                                //$sqlrat=$instruccion;
+                                //mysqli_query($linkbd,$sqlrat);
+                                $dbname = $datin[0];
+                                $dbhost = $datin[1];
+                                $dbuser = $datin[2];
+                                $dbpass = $datin[3];
+                                $backupFile1 = "funcionesmysql/$instruccion";
+                                $mysqldumppath1 = '"../../mysql/bin/mysql.exe"';
+                                //$command1 = "$mysqldumppath1 -h $dbhost -u$dbuser -p$dbpass $dbname < $backupFile1";
+                                //system($command1);
+                            }
+                        }
+                    }break;
+                    //******Crear campos en la tabla si no existen y rellenar campos si es necesario
+                    case "7":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+                            $request = $con->select($sql);
+                            if($instruccion != '' && empty($request)){
+                                $partestablas= explode('<->', $instruccion); ///dividir
+                                $numpartes=count($partestablas);
+                                for($x=0;$x<$numpartes;$x++){
+                                    $sql=$partestablas[$x];
+                                    $con->select($sql);
+                                }
+                            }
+                        }
+                    }break;
+                    //******modificar el archivo del vinculo en opciones
+                    case "8":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql= "UPDATE opciones SET ruta_opcion = ? WHERE nom_opcion = '$nomtabla' AND modulo = '$nomcampo'";
+                            $con->update($sql,[$instruccion]);
+                        }
+                    }break;
+                    //******modificar el archivo del vinculo en opciones buscando nombre de Link
+                    case "9":{
+                        if($nomtabla != '' && $nomcampo != ''){
+                            $sql= "UPDATE opciones SET ruta_opcion = ? WHERE ruta_opcion = '$nomtabla' ";
+                            $con->update($sql,[$nomcampo]);
+                        }
+                    }break;
+                    case "10":{
+                        if($nomtabla != '' && $instruccion != '' && empty($request)){
+                            $sql= "DELETE FROM $nomtabla WHERE $instruccion";
+                            $con->delete($sql);
+                        }
+                    }break;
+                }
+            }
+        }catch(Exception $e){
+            echo $e->getMessage();
+        }
+        
+    }
+    function getPermisos(){
+        if(isset($_SESSION['info'])){
+            $intConsecutivo = $_SESSION['info']['id_rol'];
+            $idUsuario = $_SESSION['id'];
+            $con = new Mysql();
+            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
+            $arrModulos = $con->select_all($sql);
+            $arrSesionOpciones = [];
+            $arrOpcionesPermisos = [];
+            $arrUrlPermisos=[];
+
+            foreach ($arrModulos as &$modulo) {
+                $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
+                $modulo['ruta'] = str_replace(" ","-",strtolower(replaceChar($modulo['nombre'])));
+                $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
+                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                $request = $con->select($sql);
+                
+                if(empty($request)){
+                    $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
+                    $request = $con->select($sql);
+                }
+
+                if(!empty($request)){
+                    $modulo["r"] = boolval($request["r"]);
+                    $modulo["w"] = boolval($request["w"]);
+                    $modulo["u"] = boolval($request["u"]);
+                    $modulo["d"] = boolval($request["d"]);
+                }
+                
+                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
+                $arrNiveles = $con->select_all($sql);
+
+                foreach ($arrNiveles as &$nivel) {
+                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
+                    $request = $con->select($sql);
+                    $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
+
+                    if(empty($request)){
+                        $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
+                        $request = $con->select($sql);
+                    }
+
+                    if(!empty($request)){
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                    }else{
+                        $nivel["r"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["w"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["u"] = $_SESSION["id"]==1 ? true : false;
+                        $nivel["d"] = $_SESSION["id"]==1 ? true : false;
+                    }
+
+                    $sql = "SELECT id_opcion as id, nom_opcion as nombre 
+                    FROM opciones 
+                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
+                    
+                    $arrSecciones = $con->select_all($sql);
+
+                    foreach ($arrSecciones as &$seccion) {
+                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
+                        $request = $con->select($sql);
+                        $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
+
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
+                            $request = $con->select($sql);
+                        }
+
+                        if(!empty($request)){
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                        }else{
+                            $seccion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $seccion["d"] = $_SESSION["id"]==1 ? true : false;
+                        }
+
+                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
+                        FROM opciones 
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
+                        $arrOpciones = $con->select_all($sql);
+
+                        foreach ($arrOpciones as &$opcion) {
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                            $request = $con->select($sql);
+                            $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
+                            $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                            if(empty($request)){
+                                $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                                $request = $con->select($sql);
+                            }
+
+                            if(!empty($request)){
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                            }else{
+                                $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                                $opcion["d"] = $_SESSION["id"]==1 ? true : false;
+                            }
+                            
+                            $opcion['url'] = URL."/".$opcion['ruta'];
+                            $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                            $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                            $arrUrlPermisos[$opcion['url']] = $opcion;
+                            array_push($arrSesionOpciones,$opcion);
+                        }
+
+                        unset($opcion);
+                        $seccion['opciones']['data'] = $arrOpciones;
+                    }
+                    
+                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
+                    FROM opciones 
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
+                    AND orden_sub_menu = 0 AND tipo = 1 
+                    ORDER BY orden";
+                    $arrOpciones = $con->select_all($sql);
+                    foreach ($arrOpciones as &$opcion) {
+                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
+                        $request = $con->select($sql);
+                        $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
+                        $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+
+                        if(empty($request)){
+                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
+                            $request = $con->select($sql);
+                        }
+                        
+                        if(!empty($request)){
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
+                        }else{
+                            $opcion["r"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["w"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["u"] = $_SESSION["id"]==1 ? true : false;
+                            $opcion["d"] = $_SESSION["id"]==1 ? true : false;
+                        }
+                        $opcion['url'] = URL."/".$opcion['ruta'];
+                        $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                        $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
+                        $arrUrlPermisos[$opcion['url']] = $opcion;
+                        array_push($arrSesionOpciones,$opcion);
+                    }
+                    
+                    unset($opcion);
+
+                    $nivel['secciones']['data'] = $arrSecciones;
+                    $nivel['secciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                    $nivel['secciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                    $nivel['secciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                    $nivel['secciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+    
+                    $nivel['opciones']['data'] = $arrOpciones;
+                    $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                    $nivel['opciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                    $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                    $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    
+                    if(empty($arrOpciones)){
+                        $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any($arrSecciones,function($e){return $e['d'];});
+                    }else{
+                        $nivel["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                        $nivel["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                        $nivel["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                        $nivel["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    }
+
+                }
+                $modulo['niveles']['data'] = $arrNiveles;
+                $modulo['niveles']["r"]=array_any($arrNiveles,function($e){return $e['r'];});
+                $modulo['niveles']["w"]=array_any($arrNiveles,function($e){return $e['w'];});
+                $modulo['niveles']["u"]=array_any($arrNiveles,function($e){return $e['u'];});
+                $modulo['niveles']["d"]=array_any($arrNiveles,function($e){return $e['d'];});
+                $modulo["r"] = $modulo['niveles']["r"];
+                $modulo["w"] = $modulo['niveles']["w"];
+                $modulo["u"] = $modulo['niveles']["u"];
+                $modulo["d"] = $modulo['niveles']["d"];
+                
+                $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
+                $modulo['url'] = URL."/modulo/".$modulo['ruta'];
+                $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
+                $arrUrlPermisos[$modulo['url']] = $modulo;
+                $arrUrlPermisos[$modulo['url_temp']] = $modulo;
+                $arrUrlPermisos[$modulo['full_ruta']] = $modulo;
+                
+            }
+
+            $_SESSION['navegacion'] = $arrModulos;
+            $_SESSION['opciones'] = $arrSesionOpciones;
+            $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
+            $_SESSION['url_permisos'] = $arrUrlPermisos;
+        }
+        return $arrModulos;
+    }
+    function array_every(array $arr, callable $callback){
+        foreach ($arr as $e) {
+            if(!$callback($e)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function array_any(array $arr, callable $callback){
+        foreach ($arr as $e) {
+            if($callback($e)){
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    function checkPermiso($permiso,$ruta=""){
+        getPermisos();
+        if($ruta != ""){
+            $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
+        }
+
+        return $_SESSION['permisos'][$permiso];
+    }
+
+    function getSectoresBancoProyectos(){
+        $con = new Mysql();
+        $sql = "SELECT 
+        cab.sector as codigo,
+        se.nombre
+        FROM plan_banco_proyectos cab 
+        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        GROUP BY cab.sector ORDER BY cab.sector";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
+    function getProgramasBancoProyectos($sector){
+        $con = new Mysql();
+        $sql = "SELECT 
+        cab.programa as codigo,
+        pro.nombre
+        FROM plan_banco_proyectos cab 
+        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        WHERE cab.sector = '$sector' GROUP BY cab.sector ORDER BY cab.sector";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+    
+    function getIndicadores(string $programa){
+        $con = new Mysql();
+        $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
+        $request = $con->select_all($sql);
+
+        foreach ($request as &$indicador) {
+            $intIdPlan = $indicador['plan_id'];
+            $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
+            $metas = $con->select_all($sql);
+
+            foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+            $indicador['metas'] = $metas;
+            $indicador['sector'] = $meta['sector'];
+            $indicador['programa'] = $meta['programa'];
+            $indicador['fuentes'] = [];
+            $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+            $indicador['actividades'] = [];
+            $indicador['actividad'] = "";
+            $indicador['valor_total'] = 0;
+
+            $strCodigoProducto = substr($indicador['codigo'],0,7);
+            $producto = [
+                "codigo" =>$strCodigoProducto,
+                "nombre"=>getPaginacionProductos(1,1,$programa,$strCodigoProducto)['data'][0]['nombre']
+            ];
+            $indicador['producto'] = $producto;
+        }
+        unset($indicador);
+        return $request;
+    }
+
+    function getColores(){
+        return [
+            "primary"=>["hex"=>"004aad","rgb"=>["r"=>0, "g"=>74, "b"=>173]],
+            "secondary"=>["hex"=>"99ddff","rgb"=>["r"=>153,"g"=> 221,"b"=> 255]],
+            "danger"=>["hex"=>"dc3545","rgb"=>["r"=>220,"g"=> 53,"b"=> 69]],
+            "success"=>["hex"=>"198754","rgb"=>["r"=>25, "g"=>135, "b"=>84]],
+            "warning"=>["hex"=>"f8ba00","rgb"=>["r"=>248, "g"=>186, "b"=>0]],
+            "blue_light"=>["hex"=>"dbeafe","rgb"=>["r"=>219, "g"=>234, "b"=>254]],
+            "blue_water"=>["hex"=>"d1f0ff","rgb"=>["r"=>209, "g"=>240, "b"=>255]],
+            "black"=>["hex"=>"000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
+            "white"=>["hex"=>"fff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
+        ];
+    }
+
 ?>

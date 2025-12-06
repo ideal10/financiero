@@ -1,0 +1,217 @@
+<?php
+
+class SeleccionCuentasGastosModel extends Mysql {
+    private $versionCatalogoGastos;
+
+    function __construct(){
+        parent::__construct();
+        $this->versionCatalogoGastos = ultimaVersionCatalogoGastos();
+    }
+
+    public function getCuentasGastos(string $codigoDependencia, string $filtroBusqueda) {
+        if(!empty($filtroBusqueda)) $filtro = " AND (CONCAT(codigo, ' ', nombre) LIKE '%$filtroBusqueda%')";
+
+        $sql = "
+            SELECT 
+                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
+                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN nombre ELSE CONCAT(nombre, ' - ', nombre_auxiliar) END AS nombre, 
+                tipo, 
+                nivel, 
+                codigo_auxiliar, 
+                nombre_auxiliar,
+                dependencia
+            FROM 
+                cuentasccpet
+            WHERE 
+                version = $this->versionCatalogoGastos
+                AND (
+                    codigo_auxiliar IS NULL 
+                    OR dependencia = '$codigoDependencia'
+                )
+                $filtro
+            ORDER BY 
+                rubro ASC
+        ";      
+        $row = $this->select_all($sql);
+        
+        foreach ($row as $key => $cuenta) {
+            $requestExisteCuentaSeleccionada = $this->getExisteCuentaSeleccionada($cuenta['rubro']);
+            
+            if ($requestExisteCuentaSeleccionada == 0) {
+                $row[$key]['checkCuenta'] = false;
+            } else {
+                $row[$key]['checkCuenta'] = true;
+            }
+        }
+
+        return $row;
+    }
+
+    public function getExisteCuentaSeleccionada(string $rubro) {
+        $sql = "
+            SELECT
+                COUNT(*) AS total_row
+            FROM
+                cuentasgastosccpetseleccionadas
+            WHERE
+                codigo = '$rubro'
+        ";
+        return $this->select($sql)['total_row'];
+    }
+
+    public function getCuentasIngresosAuxiliaresByRubro(string $rubro, string $codigoDependencia) {
+        $sql = "
+            SELECT
+                CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
+                nombre_auxiliar AS nombre
+            FROM
+                cuentasccpet
+            WHERE
+                codigo = '$rubro'
+                AND codigo_auxiliar != ''
+                AND dependencia = '$codigoDependencia'
+        ";
+        $row = $this->select_all($sql);
+        return $row;
+    }
+
+    public function insertCuentasAuxiliares(string $rubro, string $codigoDependencia, array $arrCuentasAuxiliares) {
+        $sqLDatosRubro = "
+            SELECT
+                nombre,
+                padre,
+                nivel,
+                version,
+                tipo,
+                municipio,
+                departamento
+            FROM
+                cuentasccpet
+            WHERE
+                codigo = '$rubro'
+                AND version = $this->versionCatalogoGastos
+        ";
+        $rowDatosRubro = $this->select($sqLDatosRubro);
+
+        foreach ($arrCuentasAuxiliares as $key => $cuenta) {
+            $partesRubro = explode("-", $cuenta['rubro']);
+            $codigoAuxiliar = $partesRubro[1] ?? '';
+
+            $sql = "
+                INSERT INTO
+                    cuentasccpet (
+                        codigo,
+                        nombre,
+                        padre,
+                        nivel,
+                        version,
+                        tipo,
+                        municipio,
+                        departamento,
+                        codigo_auxiliar,
+                        nombre_auxiliar,
+                        dependencia,
+                        utilizadas
+                    )
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                )
+            ";
+
+            $request = $this->insert($sql, [
+                "$rubro",
+                "$rowDatosRubro[nombre]",
+                "$rowDatosRubro[padre]",
+                "$rowDatosRubro[nivel]",
+                "$rowDatosRubro[version]",
+                "$rowDatosRubro[tipo]",
+                "$rowDatosRubro[municipio]",
+                "$rowDatosRubro[departamento]",
+                "$codigoAuxiliar",
+                "$cuenta[nombre]",
+                "$codigoDependencia",
+                "S"
+            ]);
+        }
+
+        return $request;
+    }
+
+    public function eliminaAuxiliaresDeRubro(string $rubro, string $codigoDependencia) {
+        $sql = "
+            DELETE FROM
+                cuentasccpet
+            WHERE
+                codigo = '$rubro'
+                AND codigo_auxiliar <> ''
+                AND dependencia = '$codigoDependencia'
+        ";
+        $this->delete($sql);
+    }
+
+    public function insertCuentaSeleccionada(string $rubro, string $nombre, int $nivel) {
+        $sql = "
+            INSERT INTO cuentasgastosccpetseleccionadas (
+                codigo,
+                nombre,
+                tipo,
+                nivel,
+                user
+            ) VALUES (
+                ?, ?, ?, ?, ?
+            )
+        ";  
+        $requestId = $this->insert($sql, [
+            "$rubro",
+            "$nombre",
+            "C",
+            "$nivel",
+            "$_SESSION[usuario]"
+        ]);
+
+        return $requestId;
+    }
+
+    public function deleteCuentaSeleccionada(string $rubro) {
+        $sql = " 
+            DELETE FROM
+                cuentasgastosccpetseleccionadas
+            WHERE
+                codigo = '$rubro'
+        ";
+        $this->delete($sql);
+    }
+
+    public function getAllCuentasSeleccionadas() {
+        $sqlCuentasSeleccionadas = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasgastosccpetseleccionadas
+            ORDER BY
+                codigo ASC
+        ";
+        $rowCuentasSeleccionadas = $this->select_all($sqlCuentasSeleccionadas);
+        return $rowCuentasSeleccionadas;
+    }
+
+    public function getAllCuentasMayores() {
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasccpet
+            WHERE
+                version = $this->versionCatalogoGastos
+                AND tipo = 'A'
+        ";
+        $row = $this->select_all($sql);
+        return $row;
+    }
+}
