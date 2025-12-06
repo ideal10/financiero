@@ -81,7 +81,7 @@
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Certificado de proyecto";
+                $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";

@@ -228,6 +228,13 @@
                         "estado"=>0,
                         "ruta"=>"plan-listadoPlanCompras",
                     ],
+                    [
+                        "nombre"=>"Certificacion de banco de programas y proyectos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
 
                     //Nuevas opciones
                     [
