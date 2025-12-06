@@ -21,7 +21,6 @@
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/HelperPresupuesto.php";
     require_once BASE_URL."/Librerias/services/Validator.php";
-    require_once BASE_URL."/zxy.inc.php";
     require_once BASE_URL."/conversor.php";
 
     $codigo_dominio = $_SESSION['codigo_dominio'];
