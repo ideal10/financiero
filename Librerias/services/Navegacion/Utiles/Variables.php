@@ -266,11 +266,11 @@
                         "ruta"=>"planeacion/procesos/banco-proyectos/buscar",
                     ],
                     [
-                        "nombre"=>"Certificacion de banco de programas y proyectos",
+                        "nombre"=>"Inscripcion de proyectos",
                         "comando"=>"PPFP",
                         "orden"=>6,
                         "estado"=>1,
-                        "ruta"=>"plan-buscarexpedirbppim",
+                        "ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
                     ],
                 ],
             ],

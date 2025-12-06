@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -55,7 +55,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+           if(checkPermiso("r")){
                 $intId = intval($params);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
@@ -95,7 +95,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $saldo = $arrData['estado_ptto']['saldo']+1;
@@ -112,12 +112,12 @@
                         $opcion="";
 
                         if($intConsecutivo == 0){
-                            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
+                            if(checkPermiso("w")){
                                 $opcion = 1;
                                 $request = $this->model->insertDatos($arrData);
                             }
                         }else{
-                            if(checkPermiso("u","planeacion/procesos/plan-indicativo/buscar")){
+                            if(checkPermiso("u")){
                                 $opcion = 2;
                                 $request = $this->model->updateDatos($intConsecutivo,$arrData);
                             }
@@ -146,7 +146,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -186,7 +186,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $arrResponse = array(
                     "sectores"=>getSectoresBancoProyectos(),
                 );
@@ -197,7 +197,7 @@
         }
 
         public function getProgramas(){
-            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
+            if(checkPermiso("r")){
                 $strSector = strClean($_POST['sector']);
                 echo json_encode(getProgramasBancoProyectos($strSector),JSON_UNESCAPED_UNICODE);
             }
