@@ -18,6 +18,10 @@
     $router->setRoute("planeacion/procesos/inscripcion-proyecto/crear/", "Planeacion/Procesos/InscripcionProyecto/crear");
     $router->setRoute("planeacion/procesos/inscripcion-proyecto/pdf/", "Planeacion/Procesos/InscripcionProyecto/pdf");
 
+    //Solicitud de proyecto
+    $router->setRoute("planeacion/procesos/solicitud-proyecto/buscar/", "Planeacion/Procesos/SolicitudProyecto/buscar");
+    $router->setRoute("planeacion/procesos/solicitud-proyecto/ver/", "Planeacion/Procesos/SolicitudProyecto/ver");
+    $router->setRoute("planeacion/procesos/solicitud-proyecto/crear/", "Planeacion/Procesos/SolicitudProyecto/crear");
     
     /* Reportes */
 
