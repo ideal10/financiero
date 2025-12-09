@@ -1500,7 +1500,8 @@
     ], 'facturacion'); ; */
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
-		$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 		
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
