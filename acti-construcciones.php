@@ -4,9 +4,12 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
-	$linkbd = conectar_v7();	
-	$linkbd -> set_charset("utf8"); 
+	if(!checkPermisoLegacy("r","acti-construcciones.php")){
+		header("location: index2");
+		die();
+	}
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -42,7 +45,7 @@
 					despliegamodalm('visible','2','Falta informacion para Crear la Orden');
 				}
 	 		}
-			
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -67,17 +70,17 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 						case "5":
-							document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;	
+							document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;
 					}
 				}
 			}
-			
+
 			function funcionmensaje(){
 				document.location.href = "acti-construcciones.php";
 			}
-			
+
 			function respuestaconsulta(pregunta, variable)
 			{
 				switch(pregunta)
@@ -88,14 +91,14 @@
 						break;
 				}
 			}
-			
+
 			function validar(){document.form2.submit();}
 			function validar2(formulario)
 			{
 				document.form2.action="acti-construcciones.php";
 				document.form2.submit();
 			}
-			
+
         </script>
 
 		<script type="text/javascript">
@@ -110,8 +113,8 @@
 				document.form2.submit();
 			}
 		}
-		
-			
+
+
 		function atrasc(scrtop, numpag, limreg, filtro, prev){
 			var minimo=document.getElementById('minimo').value;
 			var actual=document.getElementById('codigo').value;
@@ -123,7 +126,7 @@
 				document.form2.submit();
 			}
 		}
-			
+
 		function iratras(){
 			location.href="acti-gestiondelosactivos.php";
 		}
@@ -153,7 +156,7 @@
 						document.form2.submit();
 					}
 					else {
-						if(v=='CEC') {	
+						if(v=='CEC') {
 							document.getElementById('ventana2').src="acti-cuentasContrucciones.php?fecha="+fecha;
 						}
 					}
@@ -165,7 +168,7 @@
 			else {
 				alert("Debe ingresar primero una fecha");
 			}
-			
+
 		}
 
 		</script>
@@ -175,23 +178,23 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("acti");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta">
-	  				<a href='acti-construcciones.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-	  				<a href='acti-buscaconstrucciones.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-	  				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
-  					<a onclick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-  				</td>
-           	</tr>
 		</table>
+        <?php
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"location.href='acti-construcciones.php'"],
+                "guardar" => ["mostrar"=>checkPermisoLegacy("w","acti-construcciones.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+                "buscar" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"location.href='acti-buscaconstrucciones.php'"],
+                "ventana" => ["mostrar"=>true],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/acti-construccion.php"],
+                "atras" => ["mostrar"=>true,"url"=>"acti-gestiondelosactivos" ],
+            ];
+            getTemplateLegacy('navButtons',$data);
+        ?>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -233,7 +236,7 @@
 					</td>
 					<td class="saludo1" style="width:8%;">Fecha:</td>
 					<td style="width:13%;">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onchange="">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" align="absmiddle" border="0"></a>        
+						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onchange="">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" align="absmiddle" border="0"></a>
 						<input type="hidden" name="chacuerdo" value="1">
 					</td>
 
@@ -242,7 +245,7 @@
 						<input type="text" name="nombreCuenta" id="nombreCuenta" value="<?php echo $_POST['nombreCuenta'] ?>" ondblclick="despliegamodal2('visible', 'CEC')" style="width: 50%;" class="colordobleclik" readonly>
 						<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'] ?>">
 					</td>
-                </tr>  
+                </tr>
 				<tr><td colspan="1" class="saludo1">Descripcion Orden</td><td style="width:90%;" colspan="6">
 				<textarea name="descripcab" id="descripcab" style="width:50%;" rows="5" placeholder="Descripcion Orden*"><?php echo $_POST['descripcab']; ?></textarea>
 			</td> </tr>
@@ -252,11 +255,11 @@
 	</div>
 	<?php
 	if($_POST['oculto']=="2")
-	{	
+	{
 		$fec = $_POST['fecha'];
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
 		$fecha = "$fech[3]-$fech[2]-$fech[1]";
-		
+
 		$sqlr="INSERT INTO acti_construccion (orden, fecha, descripcion, cuenta, estado) VALUES ('$_POST[codigo]', '$fecha', '$_POST[descripcab]', '$_POST[cuenta]', 'S')";
 		if (!mysqli_query($linkbd, $sqlr)){
 			echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
@@ -269,7 +272,7 @@
 
 <div id="bgventanamodal2">
             <div id="ventanamodal2">
-                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
                 </IFRAME>
             </div>
    	 	</div>

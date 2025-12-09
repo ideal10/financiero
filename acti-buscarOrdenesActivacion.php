@@ -5,7 +5,10 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 
-	session_start();
+	if(!checkPermisoLegacy("r","acti-buscarOrdenesActivacion.php")){
+		header("location: index2");
+		die();
+	}
     date_default_timezone_set("America/Bogota");
 
 ?>
@@ -17,7 +20,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Activos fijos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-        
+
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -49,26 +52,20 @@
 					<table>
 						<tr><?php menu_desplegable("acti");?></tr>
 					</table>
-
-                    <div class="bg-white group-btn p-1" id="newNavStyle">
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-ordenActivacion'">
-                            <span>Nuevo</span>
-                            <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal','',''); mypop.focus();">
-                            <span>Nueva ventana</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='acti-gestiondelosactivos'">
-                            <span>Atrás</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
-                        </button>
-                    </div>
+                <?php
+                    $data['botones'] = [
+                        "nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"@click","funcion"=>"location.href='acti-ordenActivacion'"],
+                        "buscar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"window.location.reload()"],
+                        "ventana" => ["mostrar"=>true],
+                        "atras" => ["mostrar"=>true,"url"=>"acti-ordenActivacion"],
+                    ];
+                    getTemplateLegacy('navButtons',$data);
+                ?>
 				</nav>
 
                 <article>
                     <table class="inicio">
-                        <tr>    
+                        <tr>
                             <td class="titulos" colspan="10" >Ordenes de activación creadas:</td>
                             <td class="cerrar" style="width:7%" onClick="location.href='acti-principal.php'">Cerrar</td>
                         </tr>
@@ -101,7 +98,7 @@
                     </table>
 
                     <div class='subpantalla' style='height:54vh; width:100%; margin-top:0px;'>
-                        <table class=''>        
+                        <table class=''>
                             <thead>
                                 <tr>
                                     <th class="titulosnew00" width="5%">Código orden</th>
@@ -136,13 +133,13 @@
                         </table>
                     </div>
                 </article>
-            </form>		
+            </form>
 
             <div id="cargando" v-if="loading" class="loading">
                 <span>Cargando...</span>
             </div>
 
-        </section>	
+        </section>
 
         <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>

@@ -1,8 +1,12 @@
+
 <?php //V 1001 17/12/2016 ?>
 <?php
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+    if(!checkPermisoLegacy("r","acti-gestiondelosactivos.php")){
+        header("location: index2");
+        die();
+    }
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -35,17 +39,14 @@
             </script><?php cuadro_titulos();?>
         </tr>
         <tr><?php menu_desplegable("acti");?></tr>
-        <tr>
-            <td colspan="3" class="cinta">
-                <a class="mgbt"><img src="imagenes/add2.png"/></a>
-                <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-                <a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-            </td>
-        </tr>
     </table>
+    <?php
+        $data['botones'] = [
+            "ventana" => ["mostrar"=>true],
+            "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/acti-gestiondelosactivos.php"],
+        ];
+        getTemplateLegacy('navButtons',$data);
+    ?>
     <form name="form2" method="post" action="">
         <table class="inicio">
             <tr>

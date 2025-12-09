@@ -3,9 +3,9 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();	
-	$linkbd -> set_charset("utf8"); 
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -36,7 +36,7 @@
 					despliegamodalm('visible','2','Falta informacion para Crear la Orden');
 				}
 	 		}
-			
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -61,17 +61,17 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 						case "5":
-							document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;	
+							document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;
 					}
 				}
 			}
-			
+
 			function funcionmensaje(){
 				document.location.href = "acti-montajes.php";
 			}
-			
+
 			function respuestaconsulta(pregunta, variable)
 			{
 				switch(pregunta)
@@ -82,14 +82,14 @@
 						break;
 				}
 			}
-			
+
 			function validar(){document.form2.submit();}
 			function validar2(formulario)
 			{
 				document.form2.action="acti-montajes.php";
 				document.form2.submit();
 			}
-			
+
         </script>
 
 		<script type="text/javascript">
@@ -104,8 +104,8 @@
 				document.form2.submit();
 			}
 		}
-		
-			
+
+
 		function atrasc(scrtop, numpag, limreg, filtro, prev){
 			var minimo=document.getElementById('minimo').value;
 			var actual=document.getElementById('codigo').value;
@@ -116,8 +116,8 @@
 				document.form2.action="teso-editaingresos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				document.form2.submit();
 			}
-		}			
-			
+		}
+
 		function iratras(){
 			location.href="acti-gestiondelosactivos.php";
 		}
@@ -135,7 +135,7 @@
 						document.form2.submit();
 					}
 					else {
-						if(v=='CEC') {	
+						if(v=='CEC') {
 							document.getElementById('ventana2').src="acti-cuentasMontajes.php?fecha="+fecha;
 						}
 					}
@@ -147,7 +147,7 @@
 			else {
 				alert("Debe ingresar primero una fecha");
 			}
-			
+
 		}
 		</script>
 
@@ -156,7 +156,7 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
     		<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
@@ -172,7 +172,7 @@
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
                 </IFRAME>
             </div>
         </div>
@@ -185,7 +185,7 @@
                 <tr>
                     <td class="saludo1" style="width:8%;">.: Orden:</td>
                     <td style="width:13%;">
-                    <?php 
+                    <?php
                     	$sqlr="SELECT * FROM acti_montajes ORDER BY orden DESC";
 						$res=mysqli_query($linkbd,$sqlr);
 						if(mysqli_num_rows($res)!=0){
@@ -204,7 +204,7 @@
 					</td>
 					<td class="saludo1" style="width:8%;">Fecha:</td>
 					<td style="width:13%;">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        
+						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 						<input type="hidden" name="chacuerdo" value="1">
 					</td>
 
@@ -213,18 +213,18 @@
 						<input type="text" name="nombreCuenta" id="nombreCuenta" value="<?php echo $_POST['nombreCuenta'] ?>" ondblclick="despliegamodal2('visible', 'CEC')" style="width: 50%;" class="colordobleclik" readonly>
 						<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'] ?>">
 					</td>
-                </tr>  
+                </tr>
             </table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="valfocus" id="valfocus" value="<?php echo $_POST['valfocus']; ?>"/>
 
 	<table class="inicio" style='margin-top: 5px;'>
-		<tr><td colspan="4" class="titulos2">Crear Detalle Orden</td></tr>	
+		<tr><td colspan="4" class="titulos2">Crear Detalle Orden</td></tr>
 		<tr>
 			<td class="saludo1" style="width:10%">Descripci&oacute;n:</td>
 			<td style="width:90%;" colspan="5">
 				<textarea name="descrip" id="descrip" style="width:95%;" rows="5"><?php echo $_POST['descrip']; ?></textarea>
-			</td>    
+			</td>
 		</tr>
 		<tr>
 			<td class="saludo1" style="width:10%">Clase:</td>
@@ -234,7 +234,7 @@
 					<?php
 					$sqlr="SELECT * from actipo where niveluno='0' and estado='S'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
 						echo "<option value=$row[0] ";
 						$i=$row[0];
@@ -242,11 +242,11 @@
 						{
 							echo "SELECTED";
 						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
+						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";
 					}
 					?>
 				</select>
-			</td>    
+			</td>
 			<td class="saludo1">Grupo:</td>
 			<td>
 				<select id="grupo" name="grupo" onChange="document.form2.submit()" style="width:90%">
@@ -254,7 +254,7 @@
 					<?php
 					$sqlr="SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row=mysqli_fetch_row($resp)) 
+					while ($row=mysqli_fetch_row($resp))
 					{
 						echo "<option value=$row[0] ";
 						$i=$row[0];
@@ -262,7 +262,7 @@
 						{
 							echo "SELECTED";
 						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
+						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";
 					}
 					?>
 				</select>
@@ -277,7 +277,7 @@
 					<?php
 					$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp))
 					{
 						echo "<option value=$row[0] ";
 						$i=$row[0];
@@ -285,11 +285,11 @@
 						{
 							echo "SELECTED";
 						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
+						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";
 					}
 					?>
 				</select>
-			</td> 
+			</td>
 			<td class="saludo1" style="width:10%">Disposici&oacute;n de los Activos:</td>
 			<td style="width:40%">
 				<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
@@ -302,8 +302,8 @@
 					 	if($i==$_POST['dispactivos']){
 							echo "SELECTED";
 						}
-						echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-					}	 	
+						echo ">".$row[0]." - ".$row[1]."</option>";
+					}
 				?>
 	   			</select>
 			</td>
@@ -316,7 +316,7 @@
 					<?php
 					$sqlr="Select * from actiubicacion where estado='S'";
 		 			$resp = mysqli_query($linkbd, $sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
+				    while ($row =mysqli_fetch_row($resp))
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
@@ -324,7 +324,7 @@
 			 			{
 							echo "SELECTED";
 						}
-						echo ">".$row[0].' - '.$row[1]."</option>";	  
+						echo ">".$row[0].' - '.$row[1]."</option>";
 					}
 					?>
 				</select>
@@ -333,7 +333,7 @@
            	<td style='width:40%'>
 				<input name="supervisor" id="supervisor" type="text"  value="<?php echo $_POST['supervisor']?>" onKeyUp="return tabular(event,this) " style="width:90%;" onBlur="validar2()">
           	</td>
-		</tr>		
+		</tr>
 	</table>
 
 	<div class="subpantallac" style="height:49.5%; width:99.6%;">
@@ -351,7 +351,7 @@
 	</div>
 	<?php
 	if($_POST['oculto']=="2")
-	{	
+	{
 		$fec = $_POST['fecha'];
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
 		$fecha = "$fech[3]-$fech[2]-$fech[1]";
@@ -367,7 +367,7 @@
 	?>
 			<div id="bgventanamodal2">
 				<div id="ventanamodal2">
-					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 					</IFRAME>
 				</div>
 			</div>

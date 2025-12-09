@@ -3,7 +3,10 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if(!checkPermisoLegacy("r","acti-ordenActivacion.php")){
+		header("location: index2");
+		die();
+	}
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -50,29 +53,16 @@
 					<table>
 						<tr><?php menu_desplegable("acti");?></tr>
 					</table>
-
-                    <div class="bg-white group-btn p-1" id="newNavStyle">
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
-                            <span>Nuevo</span>
-                            <svg viewBox="0 -960 960 960" ><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="guardar()">
-                            <span>Guardar</span>
-                            <svg viewBox="0 -960 960 960" ><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='acti-buscarOrdenesActivacion'">
-                            <span>Buscar</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal.php','',''); mypop.focus();">
-                            <span>Nueva ventana</span>
-                            <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
-                        </button>
-                        <button type="button" class="btn btn-success d-flex justify-between align-items-center" @click="window.location.href='acti-gestiondelosactivos'">
-                            <span>Atrás</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"/></svg>
-                        </button>
-                    </div>
+                <?php
+                    $data['botones'] = [
+                        "nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"@click","funcion"=>"window.location.reload()"],
+                        "guardar" => ["mostrar"=>checkPermisoLegacy("w","acti-ordenActivacion.php"),"evento"=>"@click","funcion"=>"guardar()"],
+                        "buscar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"location.href='acti-buscarOrdenesActivacion'"],
+                        "ventana" => ["mostrar"=>true],
+                        "atras" => ["mostrar"=>true,"url"=>"acti-gestiondelosactivos" ],
+                    ];
+                    getTemplateLegacy('navButtons',$data);
+                ?>
 				</nav>
 
 				<article>
@@ -93,7 +83,7 @@
                     <div class="bg-white" v-if="movimiento == 1">
                         <h2 class="titulos m-0">Orden de activación</h2>
                         <!-- <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios</p> -->
-                        
+
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Orden<span class="text-danger fw-bolder">*</span></label>
@@ -119,7 +109,7 @@
                                 <label class="form-label m-0" for="">Documento<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center colordobleclik" v-model="documento" @dblclick="buscarDocumentos" readonly>
                             </div>
-                            
+
                             <div class="form-control" v-show="origen <= 4">
                                 <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
                                 <input type="text" class="text-center" v-model="formatonumero(valor)" readonly>
@@ -301,22 +291,22 @@
                                     <label class="form-label m-0" for="">Foto activo</label>
                                     <input type="file" id="foto" accept="image/jpeg,image/png,image/x-eps,application/pdf" @change="obtenerFoto()">
                                 </div>
-    
+
                                 <div class="form-control w-50">
                                     <label class="form-label m-0" for="">Ficha tecnica</label>
                                     <input type="file" id="ficha" accept="image/jpeg,image/png,image/x-eps,application/pdf" @change="obtenerFicha()">
                                 </div>
-    
+
                                 <div class="form-control w-25">
                                     <label class="form-label m-0" for="">Responsable<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" v-model="cedula" @dblclick="despliegaModalResponsable" @change="buscarCedula(cedula)" class="colordobleclik">
                                 </div>
-    
+
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Nombre responsable<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" v-model="responsable" style="width: 100%;" readonly>
                                 </div>
-                                
+
                                 <div class="form-control justify-between w-25">
                                     <label for=""></label>
                                     <button type="button" class="btn btn-primary" @click="agregarActivo()">Agregar activo</button>
@@ -338,7 +328,7 @@
                                             <th>Dependencia</th>
                                             <th>Ubicación</th>
                                             <th>CC</th>
-                                            <th>Disposición</th>        
+                                            <th>Disposición</th>
                                             <th>Valor</th>
                                             <th>Referencia</th>
                                             <th>Modelo</th>
@@ -390,10 +380,10 @@
                                         </tr>
                                     </tfoot>
                                 </table>
-                            </div> 
+                            </div>
                         </div>
                     </div>
-                
+
                     <div v-show="movimiento == 3">
                         <div class="bg-white">
                             <h2 class="titulos m-0">Reversar orden de activación</h2>
@@ -749,6 +739,6 @@
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>

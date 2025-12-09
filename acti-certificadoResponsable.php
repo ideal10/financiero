@@ -3,7 +3,10 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+    if(!checkPermisoLegacy("r","acti-certificadoResponsable.php")){
+        header("location: index2");
+        die();
+    }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -28,9 +31,9 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -68,17 +71,15 @@
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("acti");?></tr>
-						<tr>
-							<td colspan="3" class="cinta">
-								<img src="imagenes/add2.png" class="mgbt1" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
-								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<a @click='pdf()'><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
-								<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onclick="location.href='acti-menuCertificados'" class='mgbt'>
-							</td>
-						</tr>
 					</table>
+                    <?php
+                        $data['botones'] = [
+                            "ventana" => ["mostrar"=>true],
+                            "pdf" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"pdf()"],
+                            "atras" => ["mostrar"=>true,"url"=>"acti-gestiondelosactivos"],
+                        ];
+                        getTemplateLegacy('navButtons',$data);
+                    ?>
 				</nav>
 
 				<article>
@@ -145,7 +146,7 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div> 
+                    </div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
@@ -188,16 +189,16 @@
 								</div>
 							</div>
 						</transition>
-					</div>  
+					</div>
 				</article>
 			</section>
 		</form>
-        
+
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="activos_fijos/certificadoResponsable/acti-certificadoResponsable.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        
+
 	</body>
 </html>
