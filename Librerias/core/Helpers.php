@@ -989,8 +989,20 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
-        }else if(isset($_SESSION['modulo'])){
-            $arrModulo = $_SESSION['modulo'];
+        }else{
+            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
+            foreach ($arrOpcionesPermisos as $permiso) {
+                $rutaCoincidencia = explode("/",$permiso['url'])[4];
+                $urlCoincidencia = explode("/",$url)[4];
+                
+                if($rutaCoincidencia == $urlCoincidencia){
+                    $idModulo = $permiso['modulo'];
+                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                        return $e['id'] == $idModulo;
+                    }))[0];
+                    break;
+                }
+            }
         }
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
