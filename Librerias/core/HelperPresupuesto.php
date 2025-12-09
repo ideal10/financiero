@@ -23,6 +23,38 @@ function getAllDependencias() {
     return $row;
 }
 
+function getVigenciasDeGasto() {
+    $con = new Mysql();
+    $sql = "
+        SELECT
+            codigo,
+            nombre
+        FROM
+            ccpet_vigenciadelgasto
+        ORDER BY
+            id ASC
+
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
+function getVigencias($bloqueado) {
+    $con = new Mysql();
+    $sql = "
+        SELECT
+            anio
+        FROM
+            admbloqueoanio
+        WHERE
+            bloqueado = $bloqueado
+        ORDER BY 
+            anio ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
 function ultimaVersionCatalogoIngresos() {
     $con = new Mysql();
     $sql = "

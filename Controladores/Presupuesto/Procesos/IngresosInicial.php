@@ -1,5 +1,5 @@
 <?php
-class PresupuestoIngresosInicial extends Controllers{
+class IngresosInicial extends Controllers{
     public function __construct(){
         session_start();
         parent::__construct();
@@ -9,25 +9,22 @@ class PresupuestoIngresosInicial extends Controllers{
         }
     }
 
-    /* --------------------------
-                VISTAS
-    --------------------------- */
+    /* Vistas */
     public function buscar(){
-        if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
+        if(checkPermiso("w", "ccp-capturapresupuestoinicial")){
             $data['botones'] = [
-                "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-gastos/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
-                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-inicial/buscar"],
+                "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
+                "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
-            $data['titulo_pagina'] = "Catalogo de cuentas de gastos para uso de la entidad";
+            $data['titulo_pagina'] = "Captura de presupuesto inicial de ingresos";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "presu";
             $data['vue'] = true;
-            $data['js'] = "/Presupuesto/Herramientas/seleccion_cuentas_gastos.js";
-            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasGastos/seleccion-cuentas-gastos-buscar",$data,true);
+            $data['js'] = "/Presupuesto/Procesos/ingresos_inicial.js";
+            $this->view->getView($this,"Presupuesto/Procesos/IngresosInicial/ingresos-inicial",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -35,7 +32,7 @@ class PresupuestoIngresosInicial extends Controllers{
     }
 
     public function excelBuscar() {
-        if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
             $data['titulo_pagina'] = "CATALOGO CUENTAS DE GASTOS";
             $data['modulo'] = "PRESUPUESTO";
             $data['nombre_archivo'] ="catalogo_cuentas_gastos_entidad";
@@ -50,5 +47,15 @@ class PresupuestoIngresosInicial extends Controllers{
         }
     }
 
-    
+    public function getDataInitial() {
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+            $arrResponse = array(
+                "dependencias" => getAllDependencias(),
+                "vigencias_gasto" => getVigenciasDeGasto(),
+                "vigencias" => getVigencias("N"),   
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
 }
