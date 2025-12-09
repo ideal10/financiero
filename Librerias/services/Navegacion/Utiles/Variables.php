@@ -654,6 +654,16 @@
                 "estado"=>1,
                 "orden"=>5,
                 "opciones" => [
+                    //Desactiva
+                    [
+                        "nombre"=>"Menu de PQR",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activa
                     [
                         "nombre"=>"Menu PQR",
                         "comando"=>"",
