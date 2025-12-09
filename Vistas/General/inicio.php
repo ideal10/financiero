@@ -33,7 +33,21 @@
                         </div>
                     </div>
                 </a>
-            <?php  } }$indiceModulo++;}?>
+            <?php  }else{ ?>
+                <div class="card position-relative m-3">
+                    <img class="img-cover img-disabled" src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
+                    <div class="card-body text-center">
+                        <div class="card-description disabled">
+                            <div>
+                                <h2><?=$modulo['nombre']?></h2>
+                            </div>
+                            <div class="card-cta">
+                                <p class="mb-4"><?=$modulo['descripcion']?></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php  } } $indiceModulo++;}?>
         </div>
         <?php }?>
     </div>

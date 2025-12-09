@@ -478,6 +478,9 @@ table.table.table-base{
 .img-fill{
     object-fit: fill;
 }
+.img-disabled{
+    opacity: 0.5 !important;
+}
 .img-cover{
     object-fit: cover;
 }
@@ -557,13 +560,14 @@ table.table.table-base{
     flex-direction: column;
     justify-content: space-between;
     padding: 0.5rem;
-    
-    /* display: none; */
 }
 .card-description p{
     max-height:48px ;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+.card-description.disabled{
+    opacity: 0.5;
 }
 .card-cta{
     display: flex;
