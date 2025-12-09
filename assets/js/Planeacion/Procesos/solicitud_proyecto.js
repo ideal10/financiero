@@ -10,7 +10,9 @@ const app = {
             isLoading:false,
 
             //Modales
-            isModalBancoProyectos:false,
+            isModalSectores:false,
+            isModalProgramas:false,
+            isModalProductos:false,
 
             //Paginación
             intPagina:1,
@@ -31,11 +33,19 @@ const app = {
 
             //Variables
             intConsecutivo:"",
+            intValor:0,
+            intSolicita:"",
             strEstado:"S",
+            strObjeto:"",
             errores:[],
             arrConsecutivos:[],
-            objProyecto:{},
+            arrDetalle:[],
+            arrAreas:[],
+            objSector:{codigo:"",nombre:"",plan:""},
+            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+            objProducto:{codigo:"",nombre:""},
             strFecha:new Date().toISOString().split("T")[0],
+            strFechaVencimiento:"",
             
         };
     },
@@ -46,7 +56,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            
+            this.getData();
         }
     },
     methods: {
@@ -64,22 +74,30 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
+                    const obj = {
+                        consecutivo:vueObj.intConsecutivo,
+                        fecha_solicitud:vueObj.strFecha,
+                        fecha_vencimiento: vueObj.strFechaVencimiento,
+                        solicita:vueObj.intSolicita,
+                        objeto:vueObj.strObjeto,
+                        detalle:vueObj.arrDetalle,
+                        total:vueObj.totalValor,
+                    }
+
                     const formData = new FormData();
-                    vueObj.objProyecto['fecha'] = vueObj.strFecha;
-                    vueObj.objProyecto['consecutivo'] = vueObj.intConsecutivo;
-                    formData.append("data",JSON.stringify(vueObj.objProyecto));
+                    formData.append("data",JSON.stringify(obj));
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
+                           /*  setTimeout(function(){
                                 window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
-                            },1500);
+                            },1500); */
                         }
                     }else{
                         if(objData.errores){
@@ -94,26 +112,23 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
-                this.isModalProgramas = false;
-                Swal.fire("Atención!","Debe seleccionar un sector","warning");
-                return false;
-            }
-            
-            this.strTipoBusqueda = tipoBusqueda;
+
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
-            formData.append("consecutivo",this.intConsecutivo);
+            formData.append("codigo",this.strCodigo);
+            formData.append("vigencia",this.intVigencia);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("sector",this.objSector.codigo);
+            formData.append("programa",this.objPrograma.codigo);
             formData.append("buscar_sector",this.strSector);
             formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -121,6 +136,12 @@ const app = {
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
+        },
+
+        getData:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatosIniciales");
+            const objData = await response.json();
+            this.arrAreas = objData.areas;
         },
 
         getEdit:async function(){
@@ -149,13 +170,60 @@ const app = {
             }
         },
 
-        selectItem:async function ({...data},type=""){
-            if(type =="banco_proyectos"){
-                this.objProyecto = data;
-                this.objProyecto['valor'] = 0;
-                this.objProyecto['valor_formato'] = this.formatMoney(0);
-                this.isModalBancoProyectos = false;
+        selectItem:function ({...data},type=""){
+            if(type =="sectores"){
+                this.objSector = data;
+                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+                this.objProducto = {codigo:"",nombre:""},
+                this.isModalSectores = false;
+            }else if(type =="programas"){
+                this.objPrograma = data;
+                this.objProducto = {codigo:"",nombre:""},
+                this.isModalProgramas = false;
+            }else if(type =="productos"){
+                this.objProducto = data;
+                this.isModalProductos = false;
             }
+        },
+
+        addItem:function(){
+            const vue = this;
+            if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
+                Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle");
+                return false;
+            }
+
+            if(this.intValor <= 0 || this.intValor == "" ){
+                Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                return false;
+            }
+
+            let validarDetalle = this.arrDetalle.filter(function(e){
+                return e.codigo_sector == vue.objSector.codigo && e.codigo_programa == vue.objPrograma.codigo && e.codigo_producto == vue.objProducto.codigo;
+            });
+
+            if(validarDetalle.length > 0){
+                Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
+                return false;
+            }
+
+            let obj = {
+                "codigo_sector":this.objSector.codigo,
+                "codigo_programa":this.objPrograma.codigo,
+                "codigo_producto":this.objProducto.codigo,
+                "nombre_sector":this.objSector.nombre,
+                "nombre_programa":this.objPrograma.nombre,
+                "nombre_producto":this.objProducto.nombre,
+                "valor":this.intValor,
+            }
+            this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
+        },
+
+        delItem:function(data){
+            let index = this.arrDetalle.findIndex(function(e){
+                return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
+            });
+            this.arrDetalle.splice(index,1);
         },
 
         view:function(id){
@@ -201,9 +269,17 @@ const app = {
         fechaVencimiento:function() {
             const fecha = new Date(this.strFecha);
             const diasVencimiento = 120;
-            fecha.setDate(fecha.getDate() + this.diasASumar);
-            this.fechaVencimiento = fecha.toISOString().split("T")[0];
+            fecha.setDate(fecha.getDate() + diasVencimiento);
+            const format = fecha.toISOString().split("T")[0];
+            this.strFechaVencimiento = format;
             return format;
+        },
+        totalValor:function(){
+            let total = 0;
+            this.arrDetalle.forEach(e => {
+                total+=parseFloat(e.valor);
+            });
+            return total;
         },
     }
 };

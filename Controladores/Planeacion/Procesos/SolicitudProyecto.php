@@ -10,20 +10,20 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Inscripción de proyecto";
+                $data['titulo_pagina'] = "Solicitud de proyecto";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
-                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-crear",$data,true);
+                $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-crear",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -31,23 +31,23 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/ver/$params"],
-                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/inscripcion-proyecto/pdf/'.$params."','',''); mypop.focus();"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/ver/$params"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/solicitud-proyecto/pdf/'.$params."','',''); mypop.focus();"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Inscripción de proyecto";
+                $data['titulo_pagina'] = "Solicitud de proyecto";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['consecutivo'] = $params;
-                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-ver",$data,true);
+                $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-ver",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -55,7 +55,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r")){
+           if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $intId = intval($params);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
@@ -63,7 +63,7 @@
                     $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
                     $data['nombre_archivo'] ="inscripcion_proyecto_bpin_".rand()*1000;
                     $data['data'] = $request;
-                    $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-pdf",$data,true);
+                    $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-pdf",$data,true);
                 }else{
                     header("location: ".URL);
                     die();
@@ -77,17 +77,17 @@
         public function buscar(){
             if(checkPermiso("r")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
-                $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
-                $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-buscar",$data,true);
+                $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
+                $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -95,17 +95,22 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
-                    $saldo = $arrData['estado_ptto']['saldo']+1;
-
                     $arrValid = [
-                        "bpin"=>$arrData['bpin'],
-                        "valor"=>$arrData['valor'],
+                        "detalle"=>$arrData['detalle'],
+                        "fecha_solicitud"=>$arrData['fecha_solicitud'],
+                        "solicitante"=>$arrData['solicitante'],
+                        "objeto"=>$arrData['objeto'],
                     ];
 
-                    $errores = validator()->validate([ "bpin"=>"required"],$arrValid)->getErrors();
+                    $errores = validator()->validate([ 
+                        "detalle"=>"required|min:1",
+                        "fecha_solicitud"=>"required;fecha solicitud",
+                        "solicitante"=>"required",
+                        "objeto"=>"required"
+                    ], $arrValid)->getErrors();
 
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
@@ -146,7 +151,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -166,19 +171,20 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
-                $intConsecutivo = strClean($_POST['consecutivo']);
+                $intCodigo = strClean($_POST['codigo']);
+                $strSector = strClean($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-                $strBuscarSector = strClean($_POST['buscar_sector']);
-                $strBuscarPrograma = strClean($_POST['buscar_programa']);
-
-                if($strTipoBusqueda == "banco_proyectos"){
-                    $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strBuscarSector,$strBuscarPrograma,$strBuscar);
-                }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intConsecutivo,$strBuscarSector,$strBuscarPrograma,$strBuscar);
+                if($strTipoBusqueda == "sectores"){
+                    $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "programas"){
+                    $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$strSector,$strBuscar);
+                }else if($strTipoBusqueda == "productos"){
+                    $request = getPaginacionProductosPlanIndicativo($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -188,7 +194,7 @@
         public function getDatosIniciales(){
             if(checkPermiso("r")){
                 $arrResponse = array(
-                    "sectores"=>getSectoresBancoProyectos(),
+                    "areas"=>getAreasPlaneacion(),
                 );
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
