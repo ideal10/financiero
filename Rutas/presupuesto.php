@@ -7,9 +7,14 @@
     $router->setRoute("presupuesto/modificaciones/adicion/ver/","Presupuesto/Modificaciones/Adicion/ver");
     
     /* Procesos */
+
+    //Cdp nomina
     $router->setRoute("presupuesto/procesos/cdp/nomina/crear/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/crear");
     $router->setRoute("presupuesto/procesos/cdp/nomina/buscar/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/buscar");
     $router->setRoute("presupuesto/procesos/cdp/nomina/ver/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/ver");
+
+    //Captura presupuesto inicial
+    $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial/buscar/","Presupuesto/Procesos/IngresosInicial/buscar");
 
     /* Herramientas */
 
