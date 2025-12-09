@@ -488,7 +488,7 @@
                         "ruta"=>"servicios-publicos/procesos/usuarios/buscar",
                     ],
                     [
-                        "nombre"=>"Usuarios",
+                        "nombre"=>"Orden de ruta",
                         "comando"=>"",
                         "orden"=>2,
                         "estado"=>1,
