@@ -98,7 +98,7 @@
             AND det.cuenta = '$cuenta' AND det.fuente = '$fuente' AND det.bpim = '$bpim'
             AND det.indicador_producto = '$indicador_producto'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $requestRev= $this->select($sqlReversado)['valor'];
@@ -117,7 +117,7 @@
             AND cab.tipo_mov = '201' AND det.tipo_mov = '201' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 
@@ -128,7 +128,7 @@
             AND cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%' AND det.cuenta = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-            AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+            AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
             $saldo = $this->select($sql)['valor'];
@@ -147,7 +147,7 @@
                 WHERE cab.vigencia = '$vigencia' AND cab.id_rp = '{$value['idrp']}' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
                 AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-                AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+                AND det.seccion_presupuestal = '$seccion_presupuestal'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
                 ";
@@ -160,7 +160,7 @@
                 AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-                AND det.seccion_presupuestal = '$seccion_presupuestal' AND COALESCE(det.area, '') LIKE '$area'
+                AND det.seccion_presupuestal = '$seccion_presupuestal'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'
                 ";
@@ -181,7 +181,7 @@
                 WHERE cab.vigencia = '$vigencia'  AND orden.id_rp = '{$value['idrp']}' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
                 AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
-                AND det.seccion_presupuestal = '$seccion_presupuestal' AND det.area = '$area'
+                AND det.seccion_presupuestal = '$seccion_presupuestal'
                 AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 

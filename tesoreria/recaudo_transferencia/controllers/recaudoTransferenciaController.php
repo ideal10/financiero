@@ -77,7 +77,7 @@
                             if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
                                 $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                             }else{
-                                $strFechaRev = strClean($_POST['fecha']);
+                                $strFechaRev = strClean($_POST['fecha_rev']);
                                 $strConceptoRev = strtoupper(strClean($_POST['concepto_rev']));
                                 $intId = floatval($_POST['id_rev']);
                                 $request = $this->selectIngreso($intId);

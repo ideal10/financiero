@@ -58,6 +58,7 @@
                     $arrRecibos = $this->selectRecibos($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSuperavit = $this->selectSuperavit($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrSinRecibo = $this->selectSinRecibo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
+                    $arrBienesYServicios = $this->selectBienesYServicios($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrNotasBancarias = $this->selectNotasBancarias($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrTransferencias = $this->selectTransferencias($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
                     $arrCumariboSp = $this->selectCumariboSp($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal);
@@ -68,7 +69,7 @@
                     $arrCumariboSpAntiguo = $this->selectCumariboSpAntiguo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
                     $arrRecaudoFacturaAcuerdo = $this->selectRecaudoFacturaAcuerdo($strCuenta,$strSeccion,$intVigencia,$strPago,$strFuente,$strFechaInicial,$strFechaFinal,$intCpc);
 
-                    $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']
+                    $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']+$arrBienesYServicios['total']
                     +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total']
                     +$arrRecaudoFacturaAcuerdo['total'];
 
@@ -90,6 +91,8 @@
                     array_push($arrData,$arrSuperavit['data']);
                     //Sin recibos
                     array_push($arrData,$arrSinRecibo['data']);
+                    //Bienes y servicios
+                    array_push($arrData,$arrBienesYServicios['data']);
                     //Notas bancarias
                     array_push($arrData,$arrNotasBancarias['data']);
                     //Transferencias
@@ -584,6 +587,57 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$requestObj['concepto']
+                    ));
+                    $total+=$e['valor'];
+                }
+            }
+            return array("data"=>$arrData,"total"=>$total);
+        }
+
+        public function selectBienesYServicios($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
+            $arrData = [];
+            $vigenciaIni = explode("-",$strFechaInicial)[0];
+            $vigenciaFin = explode("-",$strFechaFinal)[0];
+
+            $vigGasto = " AND psrc.vigencia_gasto = '$vigGasto'";
+            $secPresupuestal = " AND psrc.seccion_presupuestal = '$secPresupuestal'";
+            $medioPago = " AND psrc.medio_pago = '$medioPago'";
+            $fuente = " AND psrc.fuente = '$fuente'";
+
+            $sql="SELECT psrc.idrecibo, tsrc.fecha, psrc.valor, tsrc.id_recaudo, tsrc.tercero, tsrc.concepto
+            FROM pptobienesyservicios psrc,tesobienesservicios tsrc
+            WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recaudo=psrc.idrecibo
+            AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
+            $secPresupuestal $vigGasto $fuente";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = 0;
+            if(!empty($request)){
+                foreach ($request as $e) {
+                    /* $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc(); */
+
+                    $sql="SELECT cedulanit as documento,
+                    CASE WHEN razonsocial IS NULL OR razonsocial = ''
+                    THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+                    ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
+                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    
+                    //dep($requestObj);
+                    $estado = "";
+                    $url = "teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
+                    $reflejar = "#";
+                    
+                    array_push($arrData,array(
+                        "reflejar"=>$reflejar,
+                        "url"=>$url,
+                        "tipo"=>"D",
+                        "comprobante"=>"Bienes y Servicios",
+                        "consecutivo"=>$e['idrecibo'],
+                        "fecha"=>$e['fecha'],
+                        "estado"=>$estado,
+                        "valor"=>$e['valor'],
+                        "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
                 }

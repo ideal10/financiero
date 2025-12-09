@@ -87,3 +87,23 @@ function filterArray(array, searchTerm, searchFields = [], caseSensitive = false
         });
     });
 }
+
+/**
+ * Funcion para ordenar un arbol con las rubros mayores y auxiliares de funcionamiento, servicios a la deuda o ingresos
+ * @param {array} accountsMayor - Cuentas mayores o agregadoras.
+ * @param {array} rubrosJoin - cuentas auxiliares utilizadas.
+ * @returns retora un array ordenado
+ */
+function ordenarArbol(accountsMayor, rubrosJoin){
+    
+    const filterAccounts = accountsMayor.map((element) => {
+        let largeAccount = element.codigo.length;
+        let a = (rubrosJoin.find((e) => e.codigo.substring(0, largeAccount) == element.codigo));
+        return a != undefined ? element : ''
+    });
+
+    const shortenAccount = filterAccounts.filter((element) => element != '');
+    const completeAccounts = rubrosJoin.concat(shortenAccount);
+
+    return completeAccounts.sort((a, b) => a.codigo.localeCompare(b.codigo));
+}

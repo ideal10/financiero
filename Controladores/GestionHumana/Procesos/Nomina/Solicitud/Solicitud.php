@@ -3,15 +3,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -27,8 +28,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
@@ -47,12 +49,13 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
-                    "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/solicitud/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/solicitud/ver/$intId"],
@@ -71,8 +74,9 @@
                 die();
             }
         }
+
         public function pdf(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['titulo_pagina'] = "FORMATO SOLICITUD CERTIFICADO DISPONIBILIDAD PRESUPUESTAL NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="solicitud_nomina_".rand()*1000;
@@ -83,16 +87,18 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = array(
                     "liquidaciones"=>$this->model->selectLiquidaciones()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function getLiquidacion(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['id']);
                 $arrLiquidacion = $this->model->selectLiquidacion($intId);
                 if(!empty($arrLiquidacion)){
@@ -122,7 +128,7 @@
                                 $det['ptto_salario'] = "IN";
                                 $det['cod_pago'] = $det['inversion'];
                             }else if($det['ptto_salario'] == "G"){
-                                $det['ptto_salario'] = "GP";
+                                $det['ptto_salario'] = "CP";
                                 $det['cod_pago'] = $det['comercial'];
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
@@ -131,7 +137,7 @@
                                 $det['ptto_para'] = "IN";
                                 $det['cod_pago'] = $det['inversion'];
                             }else if($det['ptto_para'] == "G"){
-                                $det['ptto_para'] = "GP";
+                                $det['ptto_para'] = "CP";
                                 $det['cod_pago'] = $det['comercial'];
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
@@ -140,7 +146,7 @@
                                 $det['ptto_pago'] = "IN";
                                 $det['cod_pago'] = $det['inversion'];
                             }else if($det['ptto_pago'] == "G"){
-                                $det['ptto_pago'] = "GP";
+                                $det['ptto_pago'] = "CP";
                                 $det['cod_pago'] = $det['comercial'];
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
@@ -233,8 +239,9 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($_POST['fecha'] || empty($_POST['liquidacion']))){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
@@ -246,12 +253,16 @@
                     $strFecha = $_POST['fecha'];
                     $opcion="";
                     if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->model->insertData($strFecha,$strDescripcion,$intLiquidacion,$intTotal);
-                        $intConsecutivo = $request;
+                        if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
+                            $opcion = 1;
+                            $request = $this->model->insertData($strFecha,$strDescripcion,$intLiquidacion,$intTotal);
+                            $intConsecutivo = $request;
+                        }
                     }else{
-                        $opcion = 2;
-                        $request = $this->model->updateData($intConsecutivo,$strFecha);
+                        if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){
+                            $opcion = 2;
+                            $request = $this->model->updateData($intConsecutivo,$strFecha);
+                        }
                     }
                     if($request > 0){
                         if($opcion == 1){
@@ -272,8 +283,9 @@
             }
             die();
         }
+        
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
@@ -285,8 +297,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
@@ -300,8 +313,9 @@
             }
             die();
         }
+
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $request = $this->model->updateStatus($id);
                 if($request == 1){

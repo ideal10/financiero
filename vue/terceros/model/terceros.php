@@ -73,7 +73,7 @@
                 $bancos = json_decode($_POST['bancos'], true);
                 $consecutivo = searchConsec("terceros", "id_tercero");
         
-                if ($tipoDocumento == 31) {
+                if ($persona == 1) {
                     $sql_tercero = "INSERT INTO terceros (id_tercero, razonsocial, direccion, telefono, celular, email, web, tipodoc, cedulanit, codver, depto, mnpio, persona, regimen, contribuyente, proveedor, empleado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
                     $values_tercero = [

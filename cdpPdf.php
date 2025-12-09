@@ -216,7 +216,23 @@
         $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia'";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
     }
-    $valorTotal = $row_sum_det["valor_total"];
+
+    $sql_vigencias_futuras = "SELECT id, num_acuerdo, objeto FROM ccpetcdp_vigencias_futuras WHERE vigencia = '$vigencia' AND consvigencia = $codigoCdp";
+    $row_vigencias_futuras = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_futuras), MYSQLI_ASSOC);
+
+    $idAuxvigencias_futuras = $row_vigencias_futuras[0]['id'];
+    $sql_vigencias_fututas_det = "SELECT sector, fuente, proyecto, valor, vigencia FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = $idAuxvigencias_futuras";
+    $row_vigencias_fututas_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_vigencias_fututas_det), MYSQLI_ASSOC);
+    $vigenciasFuturasDet = $row_vigencias_fututas_det;
+    $valorVigenciasFuturas = 0;
+
+    if(!empty($vigenciasFuturasDet)){
+        foreach($vigenciasFuturasDet as $vigFut){
+            $valorVigenciasFuturas += $vigFut['valor'];
+        }
+    }
+
+    $valorTotal = $row_sum_det["valor_total"] + $valorVigenciasFuturas;
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
     if ($tipoPresupuesto == 1) {
         $fun = "X";
@@ -292,6 +308,7 @@
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
     }
     $cuentasFun = $row_cuentas_fun;
+
 
     $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
     $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
@@ -598,6 +615,45 @@
         }
     }
 
+    if(!empty($row_vigencias_futuras)){
+        $pdf->SetFont('helvetica','B',8);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"VIGENCIAS FUTURAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $altura_minima = 10;
+        $altura = max($altura_texto, $altura_minima);
+
+        $pdf->MultiCell(30, $altura, "ACUERDO:", "LRBT", 'LRBT', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell($ancho_celda, $altura, $row_vigencias_futuras[0]["num_acuerdo"] . " - " . $row_vigencias_futuras[0]["objeto"], "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->ln();
+
+        $pdf->MultiCell(20,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(21,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $pdf->SetFillColor(255,255,255);
+        $pdf->SetFont('helvetica','',8);
+        $fill = true;
+
+        foreach ($vigenciasFuturasDet as $vigFut) {
+            $pdf->SetFont('helvetica','',8);
+            $pdf->MultiCell(20,10,$vigFut["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(21,10,$vigFut["sector"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,$vigFut["fuente"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,$vigFut["proyecto"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,10,"$".number_format($vigFut["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+            $fill = !$fill;
+
+            $getY = $pdf->getY();
+            if ($getY > 190) {
+                $pdf->AddPage();
+            }
+        }
+    }
+
     $pdf->ln(5);
     foreach ($data as $d) {
         if ($d["codIndicador"] == "") {
@@ -673,7 +729,7 @@
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 200) {
             $pdf->AddPage();
         }
     }

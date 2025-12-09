@@ -135,6 +135,51 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+            function despliegamodalm(_valor,_tip,mensa,pregunta){
+                document.getElementById("bgventanamodalm").style.visibility=_valor;
+                if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+                else
+                {
+                    switch(_tip)
+                    {
+                        case "1":
+                            document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+                        case "2":
+                            document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+                        case "3":
+                            document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+                        case "4":
+                            document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
+                    }
+                }
+            }
+
+            function respuestaconsulta(estado,pregunta){
+                if(estado=="S")
+                {
+                    switch(pregunta)
+                    {
+                        case "1":	document.form2.oculto.value=2;
+                                    document.form2.submit();
+                                    break;
+                        case "2":	var fechast=document.form2.fecha.value.split('/');
+                                    document.form2.vigencia.value=document.form2.vigesistem.value=fechast[2];
+                                    break;
+                    }
+                }
+                else
+                {
+                    switch(pregunta)
+                    {
+                        case "1":	break;
+                        case "2":	var fechast=document.form2.fecha.value.split('/');
+                                    document.form2.vigesistem.value=fechast[2];
+                                    break;
+                    }
+                }
+                document.form2.submit();
+            }
 		</script>
 		<?php
 			if(isset($_GET['fini']) && isset($_GET['ffin'])){
@@ -179,6 +224,12 @@
 				</td>
 			</tr>	
 		</table>
+        <div id="bgventanamodalm" class="bgventanamodalm">
+            <div id="ventanamodalm" class="ventanamodalm">
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
+                </IFRAME>
+            </div>
+        </div>
 		<?php
 			if($_GET['numpag']!=""){
 				$oculto=$_POST['oculto'];
@@ -231,95 +282,102 @@
 						$row = mysqli_fetch_row($resp);
 						
 						//********Comprobante contable en 000000000000
-						$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-						mysqli_query($linkbd,$sqlr);
-						
-						//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-						if($row[10]=='1'){
-							$sql="SELECT FIND_IN_SET($_POST[var1],recibo),idacuerdo FROM tesoacuerdopredial ";
-							$result=mysqli_query($linkbd,$sql);
-							$val=0;
-							$compro=0;
+                        
+                        $bloq=bloqueos($_SESSION['cedulausu'],$row[2]);
+                        if($bloq>=1){
+                            
+                            $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
+                            mysqli_query($linkbd,$sqlr);
+                            $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
+                            mysqli_query($linkbd,$sqlr);
+                            
+                            //********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
+                            if($row[10]=='1'){
+                                $sql="SELECT FIND_IN_SET($_POST[var1],recibo),idacuerdo FROM tesoacuerdopredial ";
+                                $result=mysqli_query($linkbd,$sql);
+                                $val=0;
+                                $compro=0;
 
-							while($fila = mysqli_fetch_row($result)){
-								if($fila[0]!=0){
-									$val=$fila[0];
-									$compro=$fila[1];
-									break;
-								}
-							}
-
-							if($val>0){
-								$valrem=",$_POST[var1]";
-								$sql="UPDATE tesoacuerdopredial SET cuota_pagada=cuota_pagada-1, abono=abono-(valor_pago/cuotas) WHERE idacuerdo = '$compro' ";
-								mysqli_query($linkbd,$sql);
-							}else{
-								$sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
-								mysqli_query($linkbd,$sqlr);
-								//**** AVALUOS ****
-								$sqlr="select * from tesoliquidapredial  where idpredial=$row[4]";
-								$res=mysqli_query($linkbd,$sqlr);
-								$rf=mysqli_fetch_row($res);
-								$codcat=$rf[1];
-								$sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
-								$res=mysqli_query($linkbd,$sqlr);
-
-                                $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-                                $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
-                                $stmt->bind_param('s', $codcat);
-                                if (! $stmt->execute()) {
-                                    echo($tenant_db->error);
+                                while($fila = mysqli_fetch_row($result)){
+                                    if($fila[0]!=0){
+                                        $val=$fila[0];
+                                        $compro=$fila[1];
+                                        break;
+                                    }
                                 }
-                                $result = $stmt->get_result();
-                                $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
 
-								//$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
+                                if($val>0){
+                                    $valrem=",$_POST[var1]";
+                                    $sql="UPDATE tesoacuerdopredial SET cuota_pagada=cuota_pagada-1, abono=abono-(valor_pago/cuotas) WHERE idacuerdo = '$compro' ";
+                                    mysqli_query($linkbd,$sql);
+                                }else{
+                                    $sqlr="update tesoliquidapredial set estado='S' where idpredial=$row[4]";
+                                    mysqli_query($linkbd,$sqlr);
+                                    //**** AVALUOS ****
+                                    $sqlr="select * from tesoliquidapredial  where idpredial=$row[4]";
+                                    $res=mysqli_query($linkbd,$sqlr);
+                                    $rf=mysqli_fetch_row($res);
+                                    $codcat=$rf[1];
+                                    $sqlr="select * from tesoliquidapredial_det  where idpredial=$row[4]";
+                                    $res=mysqli_query($linkbd,$sqlr);
 
-								while($rf=mysqli_fetch_row($res))
-								{
-									$sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-									mysqli_query($linkbd,$sqlr);
+                                    $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
-									// Anular Pago Financiero AMS
-									if ($predio_id != null) {
-                                        
+                                    $stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
+                                    $stmt->bind_param('s', $codcat);
+                                    if (! $stmt->execute()) {
+                                        echo($tenant_db->error);
+                                    }
+                                    $result = $stmt->get_result();
+                                    $predio_id = $result->fetch_array(MYSQLI_NUM)[0];
 
-                                        $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
-                                        $stmt->bind_param('ii', $predio_id, $rf[1]);
-                                        if (! $stmt->execute()) {
-                                            echo($tenant_db->error);
+                                    //$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
+
+                                    while($rf=mysqli_fetch_row($res))
+                                    {
+                                        $sqlr="update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
+                                        mysqli_query($linkbd,$sqlr);
+
+                                        // Anular Pago Financiero AMS
+                                        if ($predio_id != null) {
+                                            
+
+                                            $stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
+                                            $stmt->bind_param('ii', $predio_id, $rf[1]);
+                                            if (! $stmt->execute()) {
+                                                echo($tenant_db->error);
+                                            }
+
+                                            /* mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'"); */
+                                            $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', false) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
+                                            $stmt->bind_param('ii', $row[4], $row[4]);
+                                            if (! $stmt->execute()) {
+                                                echo($tenant_db->error);
+                                            }
+
+                                            /* mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]); */
                                         }
+                                    }
+                                }
+                            }
 
-										/* mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'"); */
-                                        $stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', false) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
-                                        $stmt->bind_param('ii', $row[4], $row[4]);
-                                        if (! $stmt->execute()) {
-                                            echo($tenant_db->error);
-                                        }
+                            if($row[10]=='2'){ 
+                                $sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
+                                mysqli_query($linkbd,$sqlr);		 
+                            }
 
-										/* mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]); */
-									}
-								}
-							}
-						}
+                            if($row[10]=='3'){
+                                $sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
+                                mysqli_query($linkbd,$sqlr);
+                            } 
 
-						if($row[10]=='2'){ 
-							$sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-							mysqli_query($linkbd,$sqlr);		 
-						}
-
-						if($row[10]=='3'){
-							$sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-							mysqli_query($linkbd,$sqlr);
-						} 
-
-						//******** RECIBO DE CAJA ANULAR 'N'	 
-						$sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-						mysqli_query($linkbd,$sqlr);
-						//******** Disminuir En 1 cuota predial
+                            //******** RECIBO DE CAJA ANULAR 'N'	 
+                            $sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
+                            mysqli_query($linkbd,$sqlr);
+                            //******** Disminuir En 1 cuota predial
+                        }else{
+                            echo"<script>despliegamodalm('visible','2','No Tiene los Permisos para Modificar este Documento');</script>";
+                        }
 					}
 					$oculto=$_POST['oculto'];
 					$crit1=" ";

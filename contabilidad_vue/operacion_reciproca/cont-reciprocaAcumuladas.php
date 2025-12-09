@@ -28,6 +28,7 @@
             }
             die();
         }
+
         public function getBalance($vigencia=null,$periodo=null){
             if(!empty($_SESSION)){
                 $strVigencia = $vigencia != null ? $vigencia : $_POST['vigencia'];
@@ -59,7 +60,9 @@
             }
             die();
         }
+
         public function orderData($data,$nivel){
+            //dep($data);exit;
             $arrComp = array_column($data,"comprobante");
             $arrChip = [2,3,4,9];
             $arrNoCorriente = [3,4,5,6,7,8,9];
@@ -71,20 +74,26 @@
             $totalData = count($data);
             $totalSaldo = 0;
             for ($i=0; $i < $totalComp ; $i++) {
-                for ($j=0; $j < $totalData; $j++) {
-                    $arrInfo = $data[$j];
-                    if($arrComp[$i] == $data[$j]['comprobante']){
-                        $comprobante = $arrComp[$i];
+                $comprobante = $arrComp[$i];
+                $det = array_filter($data,function($e)use($comprobante){
+                    $nivelComp = strlen($comprobante);
+                    return substr($e['comprobante'],0,$nivelComp) == $comprobante;
+                });
+                if(strlen($comprobante) == $nivel){
+                    foreach ($det as $arrInfo) {
                         $saldo = round($arrInfo['saldo'],2);
                         $saldoAbs = abs($saldo);
                         $arrInfo['saldo_chip'] = $saldo;
                         $arrInfo['tipo'] = 0;
+        
                         if(in_array(substr($comprobante,0,1),$arrChip) && $arrInfo['reciproca']==0){
                             $arrInfo['saldo_chip'] = $saldo * -1;
                         }
+        
                         if(in_array(substr($comprobante,0,1),$arrNoCorriente) || in_array(substr($comprobante,0,2),$arrNoCorriente2)){
                             $arrInfo['tipo'] = 1;
                         }
+        
                         if(strlen($comprobante) >=$nivel){
                             $totalSaldo+=$saldo;
                         }
@@ -93,7 +102,6 @@
                         $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
-                        break;
                     }
                 }
             }
@@ -101,34 +109,36 @@
             $arrData = array_values(array_filter($arrData,function($e){return $e['saldo'] > 0;}));
             return array("data"=>$arrData,"total"=>$totalSaldo);
         }
+
         public function setNiveles($arrData,$arrNiveles,$intNivel){
-            $arrNewData = [];
             $totalData = count($arrData);
+            $arrNewData = [];
             for ($i=0; $i < $intNivel ; $i++) {
+                $comprobante = $intNivel;
                 for ($j=0; $j < $totalData; $j++) {
                     $data = $arrData[$j];
+                    
                     $data['nombre'] = "";
-                    $data['comprobante'] = (string)$data['comprobante'];
+                    $data['comprobante'] = (string) $data['comprobante'];
                     if(strlen($data['comprobante']) < $intNivel){
                         $data['tercero']="";
-                    }
+                    }   
                     if(strlen($data['comprobante']>=$arrNiveles[$i-1]['posiciones'])){
                         $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-2]['posiciones']);
                         if($strComprobante!=""){
-                            $totalDataTemp = count($arrNewData);
-                            $flag = false;
-                            for ($k=0; $k < $totalDataTemp; $k++) {
-                                if($strComprobante == $arrNewData[$k]['comprobante']){
-                                    $arrNewData[$k]['saldo']+=$data['saldo'];
-                                    $arrNewData[$k]['debito']+=$data['debito'];
-                                    $arrNewData[$k]['credito']+=$data['credito'];
-                                    $flag = true;
-                                    break;
-                                }
-                            }
-                            if(!$flag){
+                            if(strlen($strComprobante) < $intNivel){
                                 $data['comprobante'] = $strComprobante;
                                 array_push($arrNewData,$data);
+                            }
+
+                            $newData = array_filter($arrData,function($e) use($strComprobante,$data){
+                                return $e['comprobante'] == $strComprobante && $data['tercero'] == $e['tercero'];
+                            });
+
+                            if(!empty($newData)){
+                                foreach ($newData as $nData) {
+                                    array_push($arrNewData,$nData);
+                                }
                             }
                         }
                     }
@@ -136,6 +146,7 @@
             }
             return $arrNewData;
         }
+
         public function selectMovimientosPeriodos($intNivel,$strFechaInicial,$strFechaFinal,$arrReciprocas){
             $arrCriterios = $this->selectCriterios();
             $strCriterioCostos ="";
@@ -242,24 +253,28 @@
             }
             return $arrData;
         }
+
         public function selectPeriodos(){
             $sql = "SELECT * FROM chip_periodos WHERE estado='S' ORDER BY id";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
+
         public function selectBases(){
             $sql = "SELECT base, usuario FROM redglobal";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
+
         public function selectNiveles(){
             $sql = "SELECT * FROM nivelesctas  WHERE estado='S' ORDER BY id_nivel";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
+
         public function selectReciprocas(){
             $sql = "SELECT DISTINCT cuenta, tercero, sum(valor) as valor FROM cuentasreciprocas
-            WHERE estado ='S' GROUP BY cuenta ORDER BY cuenta";
+            WHERE estado ='S' GROUP BY cuenta,tercero ORDER BY cuenta";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
@@ -267,6 +282,7 @@
             for ($i=0; $i < count($arrData['con_valor']); $i++) { $arrData['con_valor'][$i]['reciproca'] = 1;}
             return $arrData;
         }
+
         public function selectCriterios(){
             $arrCriterio = [];
             $strCriterio ="";
@@ -278,6 +294,7 @@
             }
             return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
         }
+
         public function selectCodigoEntidad(){
             $sql="SELECT *FROM configbasica WHERE estado='S'";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codcontaduria'];

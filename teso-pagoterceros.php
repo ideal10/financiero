@@ -185,7 +185,7 @@
   				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-pagoterceros.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a class="mgbt" onClick="location.href='teso-pagoTerceros-buscar.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a class="mgbt" onClick="location.href='teso-pagoterceros-buscar.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -774,7 +774,7 @@
 										$crit ='';
 										if($_POST['dntipoRet'][$x] == 'C')
 										{
-											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+											$crit = "AND DET.destino='".$_POST['dntipoRetencion'][$x]."' AND DET.conceptoingreso!= '-1'";
 										}
 
                                         $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[4]."' AND valor > 0";
@@ -788,7 +788,7 @@
                                             continue;
                                         }
 
-										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$sqlr="select *from tesoretenciones_det AS DET, tesoretenciones AS CAB where CAB.id='$row[0]' AND DET.codigo=CAB.codigo $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
 										for($xx = 0; $xx<count($rowRete); $xx++)
@@ -885,7 +885,7 @@
 										$crit ='';
 										if($_POST['dntipoRet'][$x] == 'C')
 										{
-											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+											$crit = "AND DET.destino='".$_POST['dntipoRetencion'][$x]."' AND DET.conceptoingreso!= '-1'";
 										}
 
                                         $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
@@ -899,7 +899,7 @@
                                             continue;
                                         }
 
-										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$sqlr="select *from tesoretenciones_det AS DET, tesoretenciones AS CAB where CAB.id='$row[0]' AND DET.codigo=CAB.codigo $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
 										for($xx = 0; $xx<count($rowRete); $xx++)
@@ -1001,7 +1001,7 @@
                                     {
                                         $crit = "AND tesoretenciones_det.destino='".$_POST['dntipoRetencion'][$x]."'";
                                     }
-                                    $sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit ORDER BY porcentaje DESC";
+                                    $sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.codigo=tesoretenciones_det.codigo $crit ORDER BY porcentaje DESC";
                                     $rowRete = view($sqlr);
                                     $valorProcentaje = 0;
                                     $idRetencion = '';

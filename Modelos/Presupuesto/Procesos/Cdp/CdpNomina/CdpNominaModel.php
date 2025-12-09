@@ -8,7 +8,7 @@
 		private $intVigencia;
 		private $medioPago;
 
-		function __construct(){
+		/* function __construct(){
 			parent::__construct();
 			$this->cedula = $_SESSION["cedulausu"];
 			$this->intVigencia = date_create(date_format("now"),"Y");
@@ -18,6 +18,18 @@
 			$this->medioPago = "CSF";
 			$this->intVigenciaPago = 1;
 			$this->intVigencia = date_format(date_create("now"),"Y");
+		} */
+
+		function __construct(){
+			parent::__construct();
+			$this->cedula = $_SESSION["cedulausu"];
+			$this->intVigencia = date("Y");
+			$this->vigencia = getVigenciaUsuario($this->cedula);
+			$this->versionGastos = getVersionGastosCcpet();
+			$this->versionFuentes = getVersionFuentesCcpet();
+			$this->medioPago = "CSF";
+			$this->intVigenciaPago = 1;
+			$this->intVigencia = date("Y");
 		}
 
 		public function get_tiposDeMovimiento() {
@@ -29,6 +41,7 @@
 			$data = [];
 			$sql = "SELECT consecutivo AS idSolicitud, id_nom AS idNomina, DATE_FORMAT(fecha,'%d/%m/%Y') as sFecha, descripcion AS sDescrip, consecutivo AS sConsec, vigencia AS sVigen
 			FROM ccpet_solicitudnomina_cdp_cab
+			WHERE estado = 'S'
 			ORDER BY id DESC";
 			$vSolic = $this->select_all($sql);
 			foreach ($vSolic as &$solic) {
@@ -55,7 +68,7 @@
 			$data = [];
 			$maxVersion = $this->versionGastos;
 			$id = 0;
-			$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE netopagar > 0 AND id_nom = ?";
+			$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE netopagar > 0 AND id_nom = ? AND detalle <> 'VACACIONES - SUELDO PERSONAL DE NOMINA'";
 			$arrData = array($nomina);
 			$this->update($sql,$arrData);
 			$sql = "SELECT cedulanit, 
@@ -135,7 +148,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = (($liq["stotaldev"]*$porcentaje)/100)*100;
+							$valor = round((($liq["stotaldev"] * $porcentaje) / 100) * 100, 2);
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -235,7 +248,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = (($liq["ssaludemp"]*$porcentaje)/100)*100;
+							$valor = round((($liq["ssaludemp"] * $porcentaje) / 100) * 100, 2);
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -243,7 +256,7 @@
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -268,7 +281,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["ssaludemp"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -322,7 +335,7 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$valor = (($liq["spensionemp"]*$porcentaje)/100)*100;
+							$valor = round((($liq["spensionemp"] * $porcentaje) / 100) * 100, 2);
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
 								"id" => $id,
@@ -330,7 +343,7 @@
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -355,7 +368,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["spensionemp"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -410,14 +423,14 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = (($liq["sarp"]*$porcentaje)/100)*100;
+							$valor = round((($liq["sarp"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -442,7 +455,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["sarp"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -496,15 +509,15 @@
 						foreach ($arrFormasPago as $pago) {
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
-							$saldoParametros['dependencia'] = $pago['seccion']; 
-							$valor = (($liq["scajacf"]*$porcentaje)/100)*100;
+							$saldoParametros['dependencia'] = $pago['seccion'];
+							$valor = round((($liq["scajacf"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -529,7 +542,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["scajacf"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -584,14 +597,14 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = (($liq["sicbf"]*$porcentaje)/100)*100;
+							$valor = round((($liq["sicbf"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -616,7 +629,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["sicbf"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -671,14 +684,14 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = (($liq["ssena"]*$porcentaje)/100)*100;
+							$valor = round((($liq["ssena"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -703,7 +716,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["ssena"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -758,14 +771,14 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = (($liq["sinstecnicos"]*$porcentaje)/100)*100;
+							$valor = round((($liq["sinstecnicos"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -790,7 +803,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["sinstecnicos"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -845,14 +858,14 @@
 							$nombre_seccionP = $this->nombre_seccionPresupuestal($pago["seccion"]);
 							$porcentaje = $pago['porcentaje']/100;
 							$saldoParametros['dependencia'] = $pago['seccion'];
-							$valor = (($liq["sesap"]*$porcentaje)/100)*100;
+							$valor = round((($liq["sesap"] * $porcentaje) / 100) * 100, 2);
 							$dataArray = array(
 								"id" => $id,
 								"idAux" => $id,
 								"documento" => $liq["cedulanit"],
 								"codFuncionario" => $liq["idfuncionario"],
 								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
+								"tipoPago" => $tpago,
 								"valor" => $valor,
 								"seccionPresu" => $pago["seccion"],
 								"nombreSeccionP" => $nombre_seccionP,
@@ -877,7 +890,7 @@
 							"documento" => $liq["cedulanit"],
 							"codFuncionario" => $liq["idfuncionario"],
 							"nomFuncionario" => $nombre_funcionario,
-							"tipoPago" => $liq["tipopago"],
+							"tipoPago" => $tpago,
 							"valor" => $liq["sesap"],
 							"seccionPresu" => $liq["seccion_presupuestal"],
 							"nombreSeccionP" => $nombre_seccionP,
@@ -898,11 +911,13 @@
 			}
 			return $data;
 		}
+
 		private function cuenta_presupuestal($concepto, $tipo){
 			$sql = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$concepto' AND tipo = '$tipo' AND estado = 'S'";
 			$data = $this->select($sql);
 			return $data['cuenta_p'];
 		}
+
 		private function nombre_cuentaPresupuestal($cuenta, $maxVersion){
 			
 			$sql="SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = '$maxVersion'";
@@ -962,9 +977,13 @@
 				case 'G':
 				case 'F':
 					$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpetinicialgastosfun AS ccp_g_i WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_g_i.fuente AND ccp_g_i.cuenta = '$cuentaPresu' AND ccp_g_i.valor > 0 GROUP BY ccp_f.codigo_fuente";
+					$cuentaAd = "AND ccp_ad.cuenta LIKE '%$cuentaPresu%'";
+					$cuentaCred = "AND ccp_cred.cuenta LIKE '%$cuentaPresu%'";
 					break;
 				case 'I':
 					$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' AND (cpp_g_i_d.valorcsf > 0 OR cpp_g_i_d.valorssf > 0) AND cpp_g_i_d.indicador_producto = '$programatico' AND ccp_g_i.id = cpp_g_i_d.codproyecto GROUP BY ccp_f.codigo_fuente";
+					$cuentaAd = '';
+					$cuentaCred = '';
 					break;
 			}
 			$data = $this->select_all($sql);
@@ -977,7 +996,7 @@
 				}
 			}
 
-			$sqlrAd = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_adiciones AS ccp_ad WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_ad.fuente AND ccp_ad.cuenta LIKE '%$cuentaPresu%' AND ccp_ad.bpim LIKE '%$proyecto%' AND ccp_ad.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
+			$sqlrAd = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_adiciones AS ccp_ad WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = ccp_ad.fuente $cuentaAd AND ccp_ad.bpim LIKE '%$proyecto%' AND ccp_ad.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
 			$data = $this->select_all($sqlrAd);
 			if (is_array($data)) {
 				foreach ($data as $fila) {
@@ -988,7 +1007,7 @@
 				}
 			}
 		
-			$sqlrCred = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_traslados AS ccp_cred WHERE ccp_f.version = '$maxFuente' AND ccp_cred.tipo = 'C' AND ccp_f.codigo_fuente = ccp_cred.fuente AND ccp_cred.cuenta LIKE '%$cuentaPresu%' AND ccp_cred.bpim LIKE '%$proyecto' AND ccp_cred.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
+			$sqlrCred = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_traslados AS ccp_cred WHERE ccp_f.version = '$maxFuente' AND ccp_cred.tipo = 'C' AND ccp_f.codigo_fuente = ccp_cred.fuente $cuentaCred AND ccp_cred.bpim LIKE '%$proyecto' AND ccp_cred.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
 			$data = $this->select_all($sqlrCred);
 			if (is_array($data)) {
 				foreach ($data as $fila) {

@@ -9,9 +9,9 @@
 	$linkbd -> set_charset("utf8");
 
 	session_start();
-    date_default_timezone_set("America/Bogota");
-    $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
-    $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
+	date_default_timezone_set("America/Bogota");
+	$_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
+	$_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -23,7 +23,7 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -31,119 +31,115 @@
 				$('#cargando').hide();
 			});
 
-			function reflejar(linkref,consecutivo)
-			{
-				if(linkref!='#')
-				{
+			function reflejar(linkref,consecutivo){
+				if(linkref!='#'){
 					window.open(""+linkref+"?consecutivo="+consecutivo);
 				}
 
 			}
-			function direccionaComprobante(idCat,tipo_compro,num_compro)
-			{
+			function direccionaComprobante(idCat,tipo_compro,num_compro){
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
 		</script>
-   	</head>
+	</head>
 
-   	<body>
-   		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<table>
-	   		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
-	    	<tr><?php menu_desplegable("cont");?></tr>
-    		<tr>
-  				<td colspan="3" class="cinta">
-	  				<a class="mgbt"><img src="imagenes/add2.png" title="Nuevo" /></a>
-	  				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-	  				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<a class="mgbt"><img src="imagenes/add2.png" title="Nuevo" /></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-	  				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-	  				<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-  				</td>
+					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+					<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>
 		</table>
 
 		<form name="form2" method="post" action="cont-compincompleto.php">
-  			<table  align="center" class="inicio" >
-      			<tr>
-        			<td class="titulos" colspan="8" >.: Comprobantes Incompletos</td>
-        			<td  class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-       				<td class="saludo1" style="width:2cm;">Mes Inicial:</td>
-        			<td style="width:10%;">
+			<table  align="center" class="inicio" >
+				<tr>
+					<td class="titulos" colspan="8" >.: Comprobantes Incompletos</td>
+					<td  class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:2cm;">Mes Inicial:</td>
+					<td style="width:10%;">
 						<input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" readonly/>
 
 					</td>
-        			<td class="saludo1" style="width:2cm;">Mes Final: </td>
-        			<td style="width:10%;">
+					<td class="saludo1" style="width:2cm;">Mes Final: </td>
+					<td style="width:10%;">
 						<input type="text" name="fecha2" value="<?php echo $_POST['fecha2']?>" onchange=""  maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" readonly/>
 
 					</td>
-		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
-          			<td style="width:25%;">
-                    	<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-		 					<option value="">Seleccion Tipo Comprobante</option>
-		   					<?php
-  		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
-		 						$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if($row[3]==$_POST['tipocomprobante'])
-			 						{
+					<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
+					<td style="width:25%;">
+						<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
+							<option value="">Seleccion Tipo Comprobante</option>
+							<?php
+								$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
+								$resp = mysqli_query($linkbd, $sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[3]==$_POST['tipocomprobante']){
 										$_POST['ntipocomp']=$row[1];
-				 						echo "<option value='$row[3]' SELECTED> $row[1]</option>";
+										echo "<option value='$row[3]' SELECTED> $row[1]</option>";
+									} else {
+										echo "<option value='$row[3]'>$row[3]) $row[1]</option>";
 									}
-									else {echo "<option value='$row[3]'>$row[3]) $row[1]</option>";}
-			     				}
-		  					?>
-		  				</select>
-                 	</td>
+								}
+							?>
+						</select>
+					</td>
 					<td>
 						<em class='botonflechaverde' onClick="document.form2.submit()" style='float:rigth;'>Buscar</em>
 					</td>
 				</tr>
- 			</table>
+			</table>
 
- 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<div class="subpantalla" style="height:64%; width:99.6%; overflow-x:hidden;">
 				<?php
-  					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
- 				 	if($_POST['oculto'])
-  					{
-  						$crit1="";
+					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+					if($_POST['oculto'])
+					{
+						$crit1 = "";
 
 						if($_POST['tipocomprobante']!=""){
-							$crit1="AND cab.tipo_comp='$_POST[tipocomprobante]'";
+							$crit1 = "AND cab.tipo_comp='$_POST[tipocomprobante]'";
 						}
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
-						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$fechaf1 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
-						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-						$oculto=$_POST['oculto'];
-						$sqlr="SELECT cab.tipo_comp,
-							cab.numerotipo,
-							cab.fecha,
-							cab.concepto,
-							cab.total_debito,
-							cab.total_credito
-							FROM comprobante_cab cab
-							WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
-							 $crit1
-							AND cab.estado='1'
-							ORDER BY cab.tipo_comp";
-						$fechaf=$_POST['fecha'];
-						$fechaf2=$_POST['fecha2'];
-  						echo "
+						$oculto = $_POST['oculto'];
+						$sqlr = "SELECT tipo_comp,
+							numerotipo,
+							fecha,
+							concepto,
+							total_debito,
+							total_credito
+							FROM comprobante_cab
+							WHERE fecha BETWEEN '$fechaf1' AND '$fechaf2'
+								$crit1
+							AND estado='1'
+							ORDER BY tipo_comp";
+						$fechaf = $_POST['fecha'];
+						$fechaf2 = $_POST['fecha2'];
+						echo "
 						<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>.: Comprobantes Incompletos</td></tr>";
-						$nc=buscacuenta($_POST['cuenta']);
+						$nc = buscacuenta($_POST['cuenta']);
 						echo "
 							<tr>
 								<td class='titulos2' style='width: 15%;'>TIPO COMPROBANTE</td>
@@ -156,20 +152,20 @@
 								<td class='titulos2'>CREDITO Det</td>
 								<td class='titulos2' style='width: 5%;'>REFLEJAR</td>
 							</tr>";
-						$co="zebra1";
-						$co2="zebra2";
-						$res=mysqli_query($linkbd, $sqlr);
+						$co = "zebra1";
+						$co2 = "zebra2";
+						$res = mysqli_query($linkbd, $sqlr);
 						$total_debito_det = 0;
 						$total_credito_det = 0;
 						$total_debito_cab = 0;
 						$total_credito_cab = 0;
-						while($row=mysqli_fetch_row($res)){
-							$sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
+						while($row = mysqli_fetch_row($res)){
+							$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
 
-							$res2=mysqli_query($linkbd, $sqlr1);
-							$row2=mysqli_fetch_row($res2);
+							$res2 = mysqli_query($linkbd, $sqlr1);
+							$row2 = mysqli_fetch_row($res2);
 
-							$sqlr3="SELECT SUM(det.valdebito),
+							$sqlr3 = "SELECT SUM(det.valdebito),
 								SUM(det.valcredito)
 								FROM comprobante_det det
 								WHERE det.tipo_comp='$row[0]'
@@ -183,8 +179,7 @@
 								if (($row[4]<$row3[0] || $row[5]<$row3[1]) && $row[4]!=0) {
 									$enRojo="color: red;";
 								}
-								switch($row[0])
-								{
+								switch($row[0]){
 									case '5':
 										$linkreflejar="cont-recibocaja-reflejar.php";
 										break;
@@ -233,9 +228,11 @@
 									default:
 										$linkreflejar="#";
 								}
+								if($row[0] == '4'){
+									
+								}
 								echo "
-								<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[1])' style=\"cursor: hand\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
+								<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[1])' style='text-transform:uppercase;'>
 									<td style='width: 15%;'>$row2[1]</td>
 									<td style='width: 3%;' align='center'>$row[1]</td>
 									<td style='width: 6%;' align='center'>$row[2]</td>

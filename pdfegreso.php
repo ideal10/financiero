@@ -5,17 +5,26 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
 	class MYPDF extends TCPDF{
 		public function Header(){
+			global $logo1;
             if ($_POST['estado']=='REVERSADO'){
                 $this->Image('imagenes/reversado02.png',200,10,50,15);
             }
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 277, 25, 1,''); //Borde del encabezado
@@ -64,10 +73,10 @@
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){
-				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
-				$telefonos=$row[1];
-				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
-				$coemail=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[2]));
+				$direcc = $row[0];
+				$telefonos = $row[1];
+				$dirweb = $row[3];
+				$coemail = $row[2];
 			}
 			if($direcc!=''){
 				$vardirec="Dirección: $direcc, ";

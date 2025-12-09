@@ -1,0 +1,22 @@
+<?php
+    $router->setRoute("principal/inicio/","General/Inicio/inicio",false);
+    $router->setRoute("auth/login/","Auth/Login/login",false);
+    $router->setRoute("auth/logout/","Auth/Logout",false);
+
+    //Modulos
+    $router->setRoute("principal/modulo/","General/Inicio/modulo");
+    $router->setRoute("cont-principal/","General/Inicio/modulo");
+    $router->setRoute("contra-principal/","General/Inicio/modulo");
+    $router->setRoute("hum-principal/","General/Inicio/modulo");
+    $router->setRoute("plan-principal/","General/Inicio/modulo");
+    $router->setRoute("ccp-principal/","General/Inicio/modulo");
+    $router->setRoute("meci-principal/","General/Inicio/modulo");
+    $router->setRoute("teso-principal/","General/Inicio/modulo");
+    $router->setRoute("acti-principal/","General/Inicio");
+    $router->setRoute("inve-principal/","General/Inicio/modulo");
+    $router->setRoute("para-principal/","General/Inicio/modulo");
+    $router->setRoute("adm-principal/","General/Inicio/modulo");
+    $router->setRoute("info-principal/","General/Inicio/modulo");
+    $router->setRoute("serv-principal/","General/Inicio/modulo");
+    $router->setRoute("trans-principal/","General/Inicio/modulo");
+?>

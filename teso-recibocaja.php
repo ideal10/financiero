@@ -650,7 +650,7 @@ require __DIR__ . '/vendor/autoload.php';
                 </table>
             </div>
             <?php
-                $sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id DESC LIMIT 1";
+                $sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id ASC LIMIT 1";
                 $respSec = mysqli_query($linkbd, $sqlrSec);
                 $rowSec = mysqli_fetch_row($respSec);
                 $seccion_presupuestal = str_pad($rowSec[0], 2, "0", STR_PAD_LEFT);
@@ -868,9 +868,9 @@ require __DIR__ . '/vendor/autoload.php';
                                                         if($valorcred>0)
                                                         {
                                                             if($_POST['cobro_ambiental'] == 'S'){
-                                                                $vi=$valorcred-$row[8];
+                                                                $vi=round($row[4],0)-$row[8];
                                                             }else{
-                                                                $vi=$valorcred;
+                                                                $vi=round($row[4],0);
                                                             }
 
                                                             /* if($rowi[11] != '' && $rowi[11] != null){

@@ -417,8 +417,8 @@
 																$res = mysqli_query($linkbd, $sqlr);
 																while ($row =mysqli_fetch_row($res))
 																{
-																	echo "<option value='R-$row[0]' ";
-																	$i=$row[0];
+																	echo "<option value='R-$row[1]' ";
+																	$i=$row[1];
 
 																	if('R-'.$i==$_POST['retencion'])
 																	{
@@ -804,7 +804,7 @@
                                     for($x = 0; $x<$cantDescuentos; $x++)
                                     {
                                         $dd = $_POST['ddescuentosRet'][$x];
-                                        $sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."' ORDER BY porcentaje DESC";
+                                        $sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='".$dd."' ORDER BY porcentaje DESC";
 
                                         $resdes = mysqli_query($linkbd, $sqlr);
                                         $valordes = 0;

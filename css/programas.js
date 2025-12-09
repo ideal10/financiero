@@ -493,9 +493,9 @@ function puntitos2(donde,caracter,campo)
 //Creo una función que imprimira en la hoja el valor del porcentanje asi como el relleno de la barra de progreso
 
 //INICIO CARGA BARRA DE IMAGENES
-function barra_imagenes(modulo){
+function barra_imagenes(modulo=""){
 
-	var imgmodulo;
+	var imgmodulo="";
 	switch(modulo){
 		case "plan":	imgmodulo="Planeacion estrategica";break;
 		case "acti":	imgmodulo="Activos fijos";break;
@@ -518,14 +518,15 @@ function barra_imagenes(modulo){
     if(typeof base_url != "undefined"){
         url = base_url+"/assets/img/logo_ideal.jpeg";
     }
-    let title = `IDEAL 10 SAS - ${imgmodulo}`;
+	let title="IDEAL 10 SAS";
+	if(imgmodulo!=""){
+		title = `IDEAL 10 SAS - ${imgmodulo}`;
+	}
     document.querySelector("title").innerHTML = title;
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
-                <div class="border-rounded p-2 me-3 header-logo">
-                    <img  class="img-fluid img-contain" src="${url}" alt="" height="30">
-                </div>
+				<img  class="border-rounded p-2 me-3 header-logo" src="${url}" alt="" height="50">
                 <div>
                     <h2 class="text-white fw-bold m-0">${title}</h2>
                     <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
@@ -793,7 +794,6 @@ function comparar_dos_fechas(fechai, fechaf)
 }
 async function getNavInfo(){
     const vueFlag = typeof Vue !== 'undefined' ? true : false;
-    console.log(vueFlag);
     const arrNavInfo = [];
     const arrHtml = Array.from(document.querySelectorAll(".cinta img"));
     if(arrHtml.length>0){
@@ -959,41 +959,51 @@ function setNewButtons(btnType,link,event,flag=true){
     return {html:newButton,type:btnType};
 }
 function setNewStyleFile(){
-    const link = document.createElement("link");
-    link.setAttribute("href","css/style.css?v="+Math.random());
-    link.setAttribute("rel","stylesheet");
-    document.head.appendChild(link);
+	const links = ["style","normalize"] 
+	links.forEach(e => {
+		const link = document.createElement("link");
+		link.setAttribute("href",`css/${e}.css?v=`+Math.random());
+		link.setAttribute("rel","stylesheet");
+		document.head.appendChild(link);
+	});
 }
 
 function showDropdown(element){
     let maxOptionsDropdown = 10;
     const nextElement = element.nextElementSibling;
     if(nextElement.classList.contains("d-none")){
+
         nextElement.classList.remove("d-none");
         const contentList = nextElement.children[0];
         const contentListChildren = Array.from(contentList.children)
         const listLength = contentListChildren.length;
 
-        if(listLength>maxOptionsDropdown){
+        if(listLength>maxOptionsDropdown && !contentList.classList.contains("no-column")){
             let columns = Math.ceil(listLength/maxOptionsDropdown);
             contentList.style.columnCount = columns;
         }
+
         const windowWidth = window.innerWidth;
         const dropContentBounding = nextElement.getBoundingClientRect();
-        if(dropContentBounding.right > windowWidth){
+
+        if(dropContentBounding.right > windowWidth && !contentList.classList.contains("no-column")){
             nextElement.style.right = '25%';
         }
-        if(dropContentBounding.left > windowWidth){
+
+        if(dropContentBounding.left > windowWidth && !contentList.classList.contains("no-column")){
             nextElement.style.left = '25%';
         }
+
         contentListChildren.forEach(e => {
             if( e.children[0].children.length > 0 ){
                 const currentSpan = e.children[0].children[0];
-                const span = currentSpan.innerHTML;
-                currentSpan.remove();
-                const link = e.innerHTML;
-                e.innerHTML=link+span;
-                e.classList.add("d-flex","justify-between");
+				if(e.children[0].nodeName != "BUTTON" && !e.children[0].classList.contains("exclude")){
+					const span = currentSpan.innerHTML;
+					currentSpan.remove();
+					const link = e.innerHTML;
+					e.innerHTML=link+span;
+					e.classList.add("d-flex","justify-between");
+				}
             }
         });
 
@@ -1063,53 +1073,65 @@ function getCheckMultipleSelect(element,flag){
         selectHeader.innerHTML = "Seleccione";
     }
 }
+
 async function shortcut(event){
     if(event.pointerType == "mouse" || event.keyCode == 13){
+		let url = getUrl();
         const shortcut = document.querySelector("#strShortcut").value;
         const formData = new FormData();
         formData.append("shortcut",shortcut);
-        const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
+        const response = await fetch(url+"/General/Inicio/atajo",{method:"POST",body:formData});
         const objData = await response.json();
         if(objData.login){
             if(objData.status){
-                let url=objData.route;
-                if(typeof base_url != "undefined"){
-                    url = base_url+"/"+objData.route;
-                }
-                window.location.href=url;
-            }
+                window.location.href=objData.route;
+            }else{
+				alert(objData.msg);
+			}
         }else{
-            window.location.href="index2.php";
+            window.location.href=url;
         }
     }
 }
-async function validCurrentPage(){
-    const formData = new FormData();
-    formData.append("action","valid");
-    const response = await fetch("Librerias/core/Helpers.php",{method:"POST",body:formData});
-    const objData = await response.json();
-    if(objData.login){
-        if(!objData.status){
-            window.location.href="principal.php";
-        }
-    }else{
-        window.location.href="index2.php";
-    }
+
+async function validRutaPermiso(){
+	const response = await fetch(getUrl()+"/General/Inicio/validarPermisos");
+    const flag = await response.json();
+	if(!flag){
+		window.location.href=getUrl()+"/principal/inicio";
+	}
 }
+
+function getUrl(){
+	const protocol = window.location.protocol; // "http:" or "https:"
+	const host = window.location.host;         // e.g., "example.com:8080"
+	const path = window.location.pathname;     // e.g., "/folder/script.js"
+	const dir = path.substring(0, path.lastIndexOf('/'));
+	let url = `${protocol}//${host}${dir}`;
+	//if(typeof base_url !== "undefined"){ url = base_url; }
+	return url;
+}
+
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");
-    dropdowns.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
+    dropdowns.forEach(e => {if(!e.contains(event.target)){
+		if(!e.children[1].classList.contains("no-hide")){
+			e.children[1].classList.add("d-none")
+		}
+	}});
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
 	const vueFlag = typeof Vue !== 'undefined' ? true : false;
     if(!vueFlag){
-		document.querySelector(".cinta").style.display = "none";
+		if(document.querySelector(".cinta")){
+			document.querySelector(".cinta").style.display = "none";
+		}
     }
 	//setDefaultCheckMultipleSelect();
+	//validRutaPermiso();
     setNewStyleFile();
     getNavInfo();
-    validCurrentPage();
 });
 

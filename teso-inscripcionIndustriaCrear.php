@@ -144,12 +144,12 @@ date_default_timezone_set("America/Bogota");
                                     <div class="d-flex justify-between w-50">
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Matrícula mercantil <span
-                                                    class="text-danger fw-bolder">*</span>:</label>
+                                                    class="text-danger fw-bolder"></span>:</label>
                                             <input type="text" v-model="txtMatricula">
                                         </div>
                                         <div class="form-control">
                                             <label class="form-label" for="">.: Fecha matrícula mercantil <span
-                                                    class="text-danger fw-bolder">*</span>:</label>
+                                                    class="text-danger fw-bolder"></span>:</label>
                                             <input type="text" id="fechaMatricula" name="fechaMatricula"
                                                 onKeyUp="return tabular(event,this)" id="fechaMatricula"
                                                 title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaMatricula');"
@@ -184,8 +184,8 @@ date_default_timezone_set("America/Bogota");
                                                     class="text-danger fw-bolder">*</span>:</label>
                                             <select disabled readonly v-model="objTerceroPrin.tipo">
                                                 <option disabled selected>Seleccione</option>
-                                                <option value="1">Natural</option>
-                                                <option value="2">Jurídica</option>
+                                                <option value="1">Jurídica</option>
+                                                <option value="2">Natural</option>
                                             </select>
                                         </div>
                                         <div class="form-control">

@@ -149,19 +149,23 @@
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->MultiCell(190,4,"Salarios","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
-
-                $pdf->SetFillColor(153,221,255);
-                $pdf->SetTextColor(0,0,0);
-                $pdf->SetFont('helvetica','B',9);
-                $pdf->MultiCell(190,4,$arrConfig['nit']." - ".$arrConfig['razonsocial'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->ln();
-
-                $pdf->MultiCell(45,4,"CC/NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(100,4,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(45,4,"Valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->ln();
                 $fill = false;
                 foreach ($arrSalarios as $data) {
+                    if($data['tipo']=="cab"){
+                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetTextColor(0,0,0);
+                        $pdf->SetFont('helvetica','B',9);
+                        $pdf->MultiCell(190,4,$arrConfig['nit']." - ".$arrConfig['razonsocial']." - ".$data['tipo_dato'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+
+                        $pdf->MultiCell(45,4,"CC/NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(100,4,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,"Valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+                        if($pdf->GetY()>$limiteSalto){
+                            $pdf->AddPage();
+                        }
+                    }
                     if($data['tipo']=="det"){
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',9);
@@ -399,6 +403,9 @@
             $pdf->MultiCell(145,4,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(45,4,formatNum($arrSalarioNeto['total_neto']+$arrSeguridadNeto['total_neto']+$arrParafiscalesNeto['total_neto']+$arrDescuentosNeto['total_neto']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
+            if($pdf->getY() > 200){
+                $pdf->AddPage();
+            }
             $arrAlcalde = firmaCargo(1);
             $pdf->setY(240);
             $pdf->setX(60);

@@ -563,7 +563,7 @@
 			$frecuencu_bar = 1;
 			$val_cft = 6206.31;
 			$val_cvna = 268976.88;
-			$val_trn = 0.04834;
+			$val_trn = 0.049476;
 			$val_tra = 0;
 			$val_tfa = 0;
 			$val_cva = 253952.88;
@@ -893,7 +893,9 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco agrario cuenta corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,$codtotn,'RL',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'BANCO AGRARARIO CUENTA CORRIENTE 345120000525','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtot, 'C128',50,260,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(235+$yy);
 			$pdf->SetX(160+$xx);

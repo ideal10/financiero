@@ -2380,7 +2380,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								for ($x = 0; $x < $cantDescuentos; $x++) {
 									$dd = $_POST['ddescuentos'][$x];
 
-									$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
+									$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
 
 									$resdes = mysqli_query($linkbd_V7, $sqlr);
 									$valordes = 0;

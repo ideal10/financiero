@@ -19,8 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<style>
-			.example1
-			{
+			.example1{
 				font-size: 3em;
 				color: limegreen;
 				position: absolute;
@@ -29,11 +28,10 @@
 				margin: 0;
 				line-height: 50px;
 				text-align: center;
-				transform:translateX(100%);/* Starting position */
-				animation: example1 15s linear infinite;/* Apply animation to this element */
+				transform:translateX(100%);
+				animation: example1 15s linear infinite;
 			}
-			@keyframes example1 /* Move it (define the animation) */
-			{
+			@keyframes example1 {
 				0% {transform: translateX(100%);}
 				100% {transform: translateX(-100%);}
 			}
@@ -69,17 +67,18 @@
 					<td colspan="4" style='height:28px;'>
 						<select name="selecob" id="selecob" style='text-transform:uppercase; width:100%; height:22px;'>
 							<option value="">....</option>
-							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular Salud y Pension (ingresar No Nomina)</option>
-							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
-							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Cuentas Nomina (ingresar No Nomina)</option>
-							<option value='4' <?php if(@$_POST['selecob']=='4'){echo "SELECTED";}?>>4: Recalcular Presupuesto (ingresar No Nomina)</option>
-							<option value='5' <?php if(@$_POST['selecob']=='5'){echo "SELECTED";}?>>5: Recalcular Descuentos Nomina (ingresar No Nomina)</option>
-							<option value='7' <?php if(@$_POST['selecob']=='7'){echo "SELECTED";}?>>7: Agregar cod usuario y tipo a descuentos nomina (ingresar No Nomina inicio y fin)</option>
-							<option value='8' <?php if(@$_POST['selecob']=='8'){echo "SELECTED";}?>>8: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
-							<option value='9' <?php if(@$_POST['selecob']=='9'){echo "SELECTED";}?>>9: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
-							<option value='10' <?php if(@$_POST['selecob']=='10'){echo "SELECTED";}?>>10: Borrar Politicas Publicas en nomina</option>
-							<option value='11' <?php if(@$_POST['selecob']=='11'){echo "SELECTED";}?>>11: Recalcular CDP y RP</option>
-							<option value='12' <?php if(@$_POST['selecob']=='12'){echo "SELECTED";}?>>12: Ingresar CC en  descuentos y retenciones</option>
+							<option value='1' <?php if($_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular Salud y Pension (ingresar No Nomina)</option>
+							<option value='2' <?php if($_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
+							<option value='3' <?php if($_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Cuentas Nomina (ingresar No Nomina)</option>
+							<option value='4' <?php if($_POST['selecob']=='4'){echo "SELECTED";}?>>4: Recalcular Presupuesto (ingresar No Nomina)</option>
+							<option value='5' <?php if($_POST['selecob']=='5'){echo "SELECTED";}?>>5: Recalcular Descuentos Nomina (ingresar No Nomina)</option>
+							<option value='7' <?php if($_POST['selecob']=='7'){echo "SELECTED";}?>>7: Agregar cod usuario y tipo a descuentos nomina (ingresar No Nomina inicio y fin)</option>
+							<option value='8' <?php if($_POST['selecob']=='8'){echo "SELECTED";}?>>8: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
+							<option value='9' <?php if($_POST['selecob']=='9'){echo "SELECTED";}?>>9: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
+							<option value='10' <?php if($_POST['selecob']=='10'){echo "SELECTED";}?>>10: Borrar Politicas Publicas en nomina</option>
+							<option value='11' <?php if($_POST['selecob']=='11'){echo "SELECTED";}?>>11: Recalcular CDP y RP</option>
+							<option value='12' <?php if($_POST['selecob']=='12'){echo "SELECTED";}?>>12: Ingresar CC en  descuentos y retenciones</option>
+							<option value='12' <?php if($_POST['selecob']=='13'){echo "SELECTED";}?>>13:Recalcular presupuesto Liquidacion con cdp</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -88,10 +87,8 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%;overflow-x:hidden" id="divdet">
 			<?php
-				if($_POST['oculto'] == 2)
-				{
-					switch ($_POST['selecob'])
-					{						
+				if($_POST['oculto'] == 2){
+					switch ($_POST['selecob']){						
 						case '1':{ //Recalcular salud y pension nomina
 							if($_POST['varini'] != ''){
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
@@ -908,7 +905,24 @@
 								$sql1 = "SELECT T1.codfun, GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE  T1.item = 'NUMCC' AND T1.estado = 'S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '40449881' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='DOCTERCERO')) GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC LIMIT 1";
 
 							}
-						}
+						}break;
+						/* case '13':{ // Recalcular presupuesto liquidacion con cdp
+							if($_POST['varini'] != ''){
+								$numNom = $_POST['varini'];
+								$sql = "SELECT cdp, rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '$numNom'";
+								$res = mysqli_query($linkbd,$sql);
+								while ($row = mysqli_fetch_row($res)){
+									if($row[0] != 0 ){
+										$sqld = "DELETE FROM humnom_presupuestal WHERE id_nom = '$numNom'";
+										mysqli_query($linkbd,$sqld);
+										$sqlh = "SELECT * FROM ccpetcdp_proyecto_aux 
+										WHERE vigencia = '$row[2]' AND consvigencia = '$row[0]'
+										GROUP BY cuentaPresu, proyecto, programatico, fuente";
+
+									}
+								}
+							}
+						} */
 					}
 				}
 			?> 

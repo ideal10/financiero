@@ -136,7 +136,7 @@
                 $this->insert($sql,$dato);
             }
         }
-        public function updateLiquidacionDet(int $intConsecutivo,array $arrData){
+        public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
             foreach ($arrData as $data) {
@@ -150,33 +150,34 @@
                     valor_salud_empleado,valor_pension_empleado,valor_fondo)
                     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
+                        
                         $this->intConsecutivo,
                         $data['documento'],
                         $data['salario'],
                         $data['dias'],
                         $data['total'],
                         $data['valor_ibc'],
-                        $data['valor_salud_empleado'],
-                        $data['valor_salud_empresa'],
-                        $data['valor_pension_empleado'] ,
-                        $data['valor_pension_empresa'],
-                        $data['valor_fondo'],
-                        $data['valor_retencion'],
-                        $data['valor_descuento'],
-                        $data['valor_total_descuentos'],
+                        $intTipo == 1 ? $data['valor_salud_empleado'] : 0,
+                        $intTipo == 2 ? $data['valor_salud_empresa'] : 0,
+                        $intTipo == 1 ? $data['valor_pension_empleado'] : 0,
+                        $intTipo == 2 ? $data['valor_pension_empresa'] : 0,
+                        $intTipo == 1 ? $data['valor_fondo'] : 0,
+                        $intTipo == 1 ? $data['valor_retencion'] : 0,
+                        $intTipo == 1 ? $data['valor_descuento'] : 0,
+                        $intTipo == 1 ? $data['valor_total_descuentos'] : 0,
                         $data['valor_neto'],
                         "S",
-                        $data['valor_aporte_ccf'] ,
-                        $data['valor_aporte_sena'] ,
-                        $data['valor_aporte_icbf'],
-                        $data['valor_aporte_inst'],
-                        $data['valor_aporte_esap'],
+                        $intTipo == 2 ? $data['valor_aporte_ccf'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_sena'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_icbf'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_inst'] : 0,
+                        $intTipo == 2 ? $data['valor_aporte_esap'] : 0,
                         $data['tipo_fondo'],
-                        $data['valor_ibc_para'],
-                        $data['valor_ibc_arl'] ,
-                        $data['valor_arl'],
-                        $data['valor_total_salud'],
-                        $data['valor_total_pension'],
+                        $intTipo == 2 ? $data['valor_ibc_para'] : 0,
+                        $intTipo == 2 ? $data['valor_ibc_arl'] : 0,
+                        $intTipo == 2 ? $data['valor_arl'] : 0,
+                        $intTipo == 2 ? $data['valor_total_salud'] : 0,
+                        $intTipo == 2 ? $data['valor_total_pension'] : 0,
                         $data['tipo_pago'],
                         $data['id'],
                         $data['nombre'],
@@ -195,8 +196,8 @@
                         $data['tercero_fondo'],
                         $data['seccion'],
                         $data['tipo_contrato'],
-                        $data['valor_empleado'],
-                        $data['resultado'],
+                        $intTipo == 2 ? $data['valor_empleado'] : 0,
+                        $intTipo == 2 ? $data['resultado'] : 0,
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['fondo_empleado'],
@@ -256,13 +257,14 @@
             FROM humnomina cab
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND cab.cc = '01'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo 
+            AND ((cab.cc = '-1') OR (cab.cc = '01' AND cab.tipo = $intTipo))
             ORDER BY cab.id_nom DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM humnomina cab
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND cab.cc = '01'
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND (cab.cc = '01' OR cab.cc = '-1')
             ORDER BY cab.id_nom DESC $limit";
 
             $request = $this->select_all($sql);
@@ -436,7 +438,9 @@
                             $det = $arrDetalle[$i];
                             $det['descuentos'] = [];
                             if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                                $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                                if($det['id']!=""){
+                                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                                }
                             }
                             $sector ="FUNCIONAMIENTO";
                             if($det['indicador_producto'] != ""){
@@ -546,7 +550,7 @@
                 $mes = $arrComun['mes'];
                 $vigencia = $arrComun['vigencia'];
                 //Horas extras
-                $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = '$this->intConsecutivo' AND contrato_id = '$idFuncionario'";
+                /* $sqlExtra = "SELECT * FROM hum_novedadextras WHERE cab_id = '$this->intConsecutivo' AND contrato_id = '$idFuncionario'";
                 $arrExtra = $this->select($sqlExtra);
                 if(!empty($arrExtra)){
                     $totalHoras = $arrExtra['ord_diurna']+$arrExtra['ord_nocturna']+$arrExtra['rec_dom_diurna']+
@@ -559,7 +563,7 @@
                     $arrExtra['dias'] = $totalDias;
                     $arrExtra['contrato_id'] = $idFuncionario;
                     array_push($arrNovedades,$arrExtra);
-                }
+                } */
                 //Vacaciones
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
@@ -853,7 +857,6 @@
             LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
             LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
-            WHERE cab.estado != 'TERMINADO'
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){

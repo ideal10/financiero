@@ -224,7 +224,6 @@
             return $totalUvt;
         }
         public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
-            
             $intDias = $det['dias'];
             $intSalario = 0;
             $intBaseIBC = 0;
@@ -273,10 +272,14 @@
             if($det['pse'] == "S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
+            }else{
+                $intBaseIBC = 0;
             }
             if($det['psr']=="S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
+            }else{
+                $intBaseIBC = 0;
             }
             //Calculo de pensión y fondo solidario
             if($det['ppe'] == "S"){
@@ -288,16 +291,22 @@
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
+            }else{
+                $intBaseIBC = 0;
             }
             if($det['ppr'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
                 $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
+            }else{
+                $intBaseIBC = 0;
             }
             //ARL
             if($det['parl'] =="S"){
                 $intBaseArl = $det['total'];
                 $intArl = $intBaseArl*$det['arl'];
+            }else{
+                $intBaseArl = 0;
             }
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
@@ -307,16 +316,20 @@
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
                 if($det['pitec'] =="S"){$intAporteInst = $intBasePara*$det['aporte_inst'];}
                 if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
+            }else{
+                $intBasePara = 0;
             }
             //Calculo de seguridad social y para fiscales cuando hay novedades como vacaciones e incapacidades
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
                     $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
-                    $intSaludEmpleado = 0;
+                    if($det['novedad'] == 2){
+                        $intSaludEmpleado = 0;
+                        $intPensionEmpleado = 0;
+                    }
                     $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                     $intSaludEmpresa = $intTotalSalud;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
-                    $intPensionEmpleado = 0;
                     $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                     $intPensionEmpresa = $intTotalPension;
 
@@ -342,18 +355,18 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
-            $intSaludEmpleado = round($intSaludEmpleado/100)*100;
-            $intPensionEmpleado = round($intPensionEmpleado/100)*100;
-            $intFondoSolidario = round($intFondoSolidario/100)*100;
+            $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
+            $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
+            $intFondoSolidario = ceil($intFondoSolidario/100)*100;
 
-            $intSaludEmpresa = round($intSaludEmpresa/100)*100;
-            $intPensionEmpresa = round($intPensionEmpresa/100)*100;
-            $intArl = round($intArl/100)*100;
-            $intAporteCcf = round($intAporteCcf/100)*100;
-            $intAporteSena = round($intAporteSena/100)*100;
-            $intAporteIcbf = round($intAporteIcbf/100)*100;
-            $intAporteInst = round($intAporteInst/100)*100;
-            $intAporteEsap = round($intAporteEsap/100)*100;
+            $intSaludEmpresa = ceil($intSaludEmpresa/100)*100;
+            $intPensionEmpresa = ceil($intPensionEmpresa/100)*100;
+            $intArl = ceil($intArl/100)*100;
+            $intAporteCcf = ceil($intAporteCcf/100)*100;
+            $intAporteSena = ceil($intAporteSena/100)*100;
+            $intAporteIcbf = ceil($intAporteIcbf/100)*100;
+            $intAporteInst = ceil($intAporteInst/100)*100;
+            $intAporteEsap = ceil($intAporteEsap/100)*100;
             return [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),

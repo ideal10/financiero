@@ -1,0 +1,443 @@
+import Button from "../../Components/button.js";
+import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../Components/multiselect/multiselect.js";
+const app = {
+    components:{
+        "app-button":Button,
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption,
+    },
+    data() {
+        return {
+            vue:"",
+            //Otros
+            isLoading:false,
+
+            //Modales
+            isModalFuente:false,
+            isModalSectores:false,
+            isModalProgramas:false,
+            isModalTercero:false,
+
+            //Paginación
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            intTotalResultados:0,
+            selectPorPagina:25,
+            arrBotones:[],
+            arrData:[],
+
+            //Filtros
+            strBuscar:"",
+            strCodigo:"",
+            strSector:"",
+            strPrograma:"",
+            strSubprograma:"",
+
+            //Variables
+            strNombre:"",
+            strEntidad:"",
+            strBpin:"",
+            strObjeto:"",
+            strFechaRegistro:new Date().toISOString().split("T")[0],
+            strFechaActualizacion:"",
+            strEstadoProyecto:"",
+            strEstado:"S",
+            strTipoEstado:"",
+            intConsecutivo:"",
+            intPlan:"",
+            intLinea:"",
+            intDependencia:"",
+            intSeccion:"",
+            intIndex:"",
+            intResponsable:"",
+            isInscrito:false,
+            errores:[],
+            arrConsecutivos:[],
+            arrIndicadores:[],
+            arrSecciones:[],
+            arrDependencias:[],
+            arrRubros:[],
+            arrAreas:[],
+            objSector:{codigo:"",nombre:"",plan:""},
+            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+            arrOpcionesEstado:[
+                {nombre:"Viabilizado",valor:"viabilizado"},
+                {nombre:"Priorizado",valor:"priorizado"},
+                {nombre:"Desactualizado",valor:"desactualizado"},
+                {nombre:"No viabilizado",valor:"no viabilizado"},
+                {nombre:"Actualizado",valor:"actualizado"}
+            ],
+            
+        };
+    },
+    mounted(){
+        const intPageVal = this.$refs.pageType.value;
+        if(intPageVal == 2){
+            this.getEdit();
+        }else if(intPageVal == 3){
+            this.getSearch();
+        }else{
+            this.getData();
+        }
+    },
+    methods: {
+
+        save:async function(){
+            const vueObj = this;
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    let obj = {
+                        "consecutivo":vueObj.intConsecutivo,
+                        "plan":vueObj.objSector.pdt_id,
+                        "sector":vueObj.objSector.codigo,
+                        "programa":vueObj.objPrograma.codigo,
+                        "subprograma":vueObj.objPrograma.codigo_subprograma,
+                        "bpin":vueObj.strBpin,
+                        "objeto":vueObj.strObjeto,
+                        "fecha_registro":vueObj.strFechaRegistro,
+                        "fecha_actualizacion":vueObj.strFechaActualizacion,
+                        "seccion":vueObj.intSeccion,
+                        "dependencia":vueObj.intDependencia,
+                        "estado_proyecto":vueObj.strEstadoProyecto,
+                        "estado":vueObj.strEstado,
+                        "rubros":vueObj.arrRubros,
+                        "indicadores":vueObj.arrIndicadores,
+                        "inscrito":vueObj.isInscrito == true ? 1 : 0,
+                        "responsable":vueObj.intResponsable,
+                    }
+                    const formData = new FormData();
+                    formData.append("data",JSON.stringify(obj));
+
+                    vueObj.isLoading = true;
+                    const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/guardar",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    vueObj.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id && vueObj.intConsecutivo == 0){
+                            setTimeout(function(){
+                                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        if(objData.errores){
+                            vueObj.errores = objData.errores;
+                        }else{
+                            vueObj.errores =[];
+                        }
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+
+        getData:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatosIniciales");
+            const objData = await response.json();
+            this.arrSecciones = objData.secciones;
+            this.arrAreas = objData.areas;
+        },
+
+        changeSeccion:async function(){
+            this.arrDependencias = [];
+            if(this.intSeccion != ""){
+                const formData = new FormData();
+                let vigencia = this.strFechaRegistro.split("-")[0];
+
+                if(this.intConsecutivo != ""){
+                    vigencia = this.strFechaActualizacion.split("-")[0];
+                }
+
+                formData.append("seccion",this.intSeccion);
+                formData.append("vigencia",vigencia);
+                
+                
+                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDependencias",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.arrDependencias = objData;
+            }
+        },
+
+        changeEstadoProyecto:function(valor){
+            this.strEstadoProyecto = valor;
+        },
+
+        setValue:function(valor){
+            const numericValue = valor.replace(/[^0-9,]/g, "");
+            const parts = numericValue.split(",");
+            if (parts.length > 2) {
+                valor = parts[0] + "," + parts[1];
+            } else {
+                valor = numericValue;
+            }
+            return valor;
+        },
+
+        setRubros:function(){
+            this.arrRubros = [];
+            const vue = this;
+            for (let i = 0; i < this.arrIndicadores.length; i++) {
+                const e = this.arrIndicadores[i];
+                const fuentes = e.fuentes;
+
+                fuentes.forEach(fuente => {
+                    fuente.codigo_indicador = e.codigo;
+                    fuente.nombre_indicador = e.nombre;
+                    let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
+                    fuente.rubro = rubro;
+                    fuente.codigo_producto = e.producto.codigo;
+                    fuente.nombre_producto = e.producto.nombre;
+                    vue.arrRubros.push(fuente);
+                });
+            }
+        },
+
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+
+            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
+                this.isModalProgramas = false;
+                Swal.fire("Atención!","Debe seleccionar un sector","warning");
+                return false;
+            }
+
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
+            const formData = new FormData();
+            formData.append("codigo",this.strCodigo);
+            formData.append("vigencia",this.intVigencia);
+            formData.append("buscar",strBuscar);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("sector",this.objSector.codigo);
+            formData.append("buscar_sector",this.strSector);
+            formData.append("buscar_programa",this.strPrograma);
+            formData.append("buscar_subprograma",this.strSubprograma);
+
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
+        getEdit:async function(){
+            const codigo = this.$refs.intConsecutivo.value;
+            let formData = new FormData();
+            formData.append("codigo",codigo);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getDatos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            if(objData.status){
+                const data = objData.data;
+                this.intConsecutivo = codigo;
+                this.isInscrito = data.inscrito == 1 ? true : false;
+                this.intSeccion = data.seccion; 
+                this.intDependencia = data.dependencia;
+                this.intResponsable = data.responsable;
+                this.strBpin = data.bpin;
+                this.strObjeto = data.objeto;
+                this.strFechaRegistro = data.fecha_registro;
+                this.strFechaActualizacion = data.fecha_actualizacion;
+                this.strEstadoProyecto = data.estado_proyecto;
+                this.strEstado = data.estado;
+                this.arrSecciones = objData.secciones;
+                this.arrDependencias = objData.dependencias;
+                this.arrIndicadores = data.indicadores;
+                this.arrRubros = data.rubros;
+                this.arrConsecutivos = objData.consecutivos;
+                this.arrAreas = objData.areas;
+
+                this.objSector = {
+                    codigo:data.sector,
+                    nombre:data.nombre_sector,
+                    pdt_id:data.plan
+                };
+                this.objPrograma = {
+                    codigo:data.programa,
+                    nombre:data.nombre_programa,
+                    codigo_subprograma:data.subprograma,
+                    nombre_subprograma:data.nombre_subprograma
+                };
+            }else{
+                window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+objData.consecutivo;
+            }
+        },
+
+        selectItem:async function ({...data},type=""){
+            if(type =="sectores"){
+                this.objSector = data;
+                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
+                this.objProducto = {codigo:"",nombre:""},
+                this.objIndicador = {codigo:"",nombre:""},
+                this.isModalSectores = false;
+                this.arrRubros = [];
+                this.arrIndicadores = [];
+            }else if(type =="programas"){
+                this.objPrograma = data;
+                this.isModalProgramas = false;
+                const formData = new FormData();
+                formData.append("programa",this.objPrograma.codigo);
+                const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.arrIndicadores = objData;
+                this.arrRubros = [];
+                
+            }else if(type=="fuente"){
+                this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
+                this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
+                this.isModalFuente = false;
+            }
+        },
+
+        view:function(id){
+            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id
+        },
+
+        nextItem:function(type){
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+'/planeacion/procesos/banco-proyectos/ver/'+id;
+        },
+
+        addItem:function(type="",data={}){
+            if(type=="fuente"){
+                let total = 0;
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let indicador = this.arrIndicadores[index];
+                let fuente = indicador.fuente;
+                let fuentes = indicador.fuentes;
+    
+                if(fuente.codigo == ""){
+                    Swal.fire("Atención!","Debe seleccionar una fuente","warning");
+                    return false;
+                }
+    
+                let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
+                if(flag){
+                    Swal.fire(
+                        "Atención!",
+                        `La fuente con el código ${fuente.codigo} para el ${indicador.tipo} ${indicador.codigo}, ya está agregada, intente con otra.`
+                        ,"warning"
+                    );
+                    return false;
+                }
+    
+                if(fuente.valor <= 0 ){
+                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                    return false;
+                }
+    
+                fuente['indicador'] = indicador.codigo;
+                fuentes.push(JSON.parse(JSON.stringify(fuente)));
+                fuentes.forEach(e => { total+= parseFloat(e.valor); });
+    
+                this.arrIndicadores[index].fuentes = fuentes;
+                this.arrIndicadores[index].valor_total = total;
+                this.setRubros();
+            }else{
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let indicador = this.arrIndicadores[index];
+                let actividad = indicador.actividad;
+                let actividades = indicador.actividades;
+
+                if(actividad == ""){
+                    Swal.fire("Atención!","Debe describir la actividad","warning");
+                    return false;
+                }
+                const objActividad = {descripcion:actividad,indicador:indicador.codigo};
+                actividades.push(JSON.parse(JSON.stringify(objActividad)));
+                this.arrIndicadores[index].actividades = actividades;
+            }
+        },
+
+        delItem:function(type="",data){
+            if(type=="fuente"){
+                let total =0;
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                let indicador = this.arrIndicadores[index];
+                let fuentes = indicador.fuentes;
+                let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
+    
+                fuentes.splice(indexFuente,1);
+                fuentes.forEach(e => { total+= parseFloat(e.valor); });
+    
+                this.arrIndicadores[index].fuentes = fuentes;
+                this.arrIndicadores[index].valor_total = total;
+                this.setRubros();
+            }else{
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                let indicador = this.arrIndicadores[index];
+                let actividades = indicador.actividades;
+                let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
+    
+                actividades.splice(indexActividad,1);
+                this.arrIndicadores[index].actividades = actividades;
+            }
+        },
+
+        formatMoney:function(valor){
+            valor = new String(valor);
+            // Separar la parte entera y decimal
+            const [integerPart, decimalPart] = valor.split(",");
+
+            // Formatear la parte entera
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return decimalPart !== undefined
+            ? `$${formattedInteger},${decimalPart}`
+            : `$${formattedInteger}`;
+        },
+
+        formatCodigo:function(codigo, patron, separador = ".") {
+            let posicion = 0;
+            let resultado = [];
+
+            for (let longitud of patron) {
+                resultado.push(codigo.substr(posicion, longitud));
+                posicion += longitud;
+            }
+
+            return resultado.join(separador);
+        }
+    },
+    computed:{
+        totalValor:function(){
+            let total = 0;
+            this.arrIndicadores.forEach(e => {
+                total+=parseFloat(e.fuente.valor);
+            });
+            return total;
+        },
+    }
+};
+Vue.createApp(app).mount("#myapp");

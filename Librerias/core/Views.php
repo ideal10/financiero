@@ -11,6 +11,7 @@
             if(!file_exists($view)){
                 getError(1);
             }
+            ob_end_clean();
 			require_once $view;
         }
 		function setViewFile($viewFile){

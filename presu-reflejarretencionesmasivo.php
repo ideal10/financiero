@@ -163,7 +163,7 @@
 					$linkbd -> set_charset("utf8");
 
 					$totalRetenciones = 0;
-					$sqlrRetenciones = "SELECT TB1.id_retencion, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0) AND TB1.valor > 0";
+					$sqlrRetenciones = "SELECT TB2.codigo, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0) AND TB1.valor > 0";
 					$resRetenciones=mysqli_query($linkbd, $sqlrRetenciones);
 
 					while ($rowRetenciones = mysqli_fetch_row($resRetenciones))
@@ -276,11 +276,11 @@
 				{
 					$elimina = "DELETE FROM pptoretencionpago WHERE idrecibo='".$_POST['recaudocc'][$n]."'";
 					mysqli_query($linkbd, $elimina);
-					$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
+					$sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['recaudocc1'][$n]."' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
 					$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
 					while ($rowRetencion = mysqli_fetch_row($resRetencion))
 					{
-						$sqlr="SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion AND tesoretenciones_det.codigo='".$rowRetencion[0]."'";
+						$sqlr="SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='".$rowRetencion[8]."'";
 						$resdes = mysqli_query($linkbd, $sqlr);
 						$valordes = 0;
 						while($rowdes = mysqli_fetch_assoc($resdes))
@@ -295,10 +295,10 @@
 							}
 							if($rowdes['cuentapres']!="")
 							{
-								$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
+								/* $sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
 								$respFuente = mysqli_query($linkbd, $sqlrFuente);
-								$rowFuente = mysqli_fetch_row($respFuente);
-								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowFuente[0]."', '" . $rowdes['seccion'] . "', 'CSF', '1')";
+								$rowFuente = mysqli_fetch_row($respFuente); */
+								$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto, productoservicio) values ('".$rowdes['cuentapres']."', '".$_POST['recaudocc'][$n]."', $valordes,'".$_POST['vigenciaComp'][$n]."', 'egreso', '".$rowdes['fuente']."', '" . $rowdes['seccion'] . "', 'CSF', '1', '".$rowdes['cuenta_clasificadora']."')";
 								mysqli_query($linkbd, $sql); 	
 							}
 						}

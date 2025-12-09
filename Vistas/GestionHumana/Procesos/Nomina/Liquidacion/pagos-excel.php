@@ -562,12 +562,14 @@
     }
     function orderNomina($data){
         $arrDescuentos = [];
+
         foreach ($data as $det) {
             $descuentos = $det['descuentos'];
             foreach ($descuentos as $desc) {
                 array_push($arrDescuentos,$desc);
             }
         }
+
         $arrFilasNomina = array_values(array_unique(array_column($data,"documento")));
         $arrColumnasNomina = array_values(array_unique(array_column($data,"tipo_pago")));
         $arrColumnasNominaDesc = array_values(array_unique(array_column($arrDescuentos,"tipo_retencion")));
@@ -580,10 +582,12 @@
         $totalColumnasDescuentos = count($arrColumnasNominaDesc);
         $arrData = [];
         for ($i=0; $i < $totalFilas ; $i++) {
+
             $fila = $arrFilasNomina[$i];
             $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){
                 return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false;
             }))[0];
+
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
                 "documento"=>$arrFilaEmpleado['documento'],
@@ -594,6 +598,7 @@
                 "dias"=>$arrFilaEmpleado['dias'],
                 "sueldo"=>$arrFilaEmpleado['total'],
             ];
+
             $arrFilaEmpleado['columnas'] = [];
             $arrFilaEmpleado['columnas_descuentos'] = [];
             $intTotalSalud = 0;
@@ -604,13 +609,16 @@
             $intTotalDevengado = 0;
             //Pagos
             for ($j=0; $j < $totalColumnas; $j++) {
+
                 $columna = $arrColumnasNomina[$j];
                 $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] == $columna && $e['valor_neto'] != 0;}))[0];
                 $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0;}));
+                
                 array_push($arrFilaEmpleado['columnas'],array(
                     "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
                     "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['total'] : 0,
                 ));
+
                 if(!empty($arrColumnaValor)){
                     $intTotalSalud +=$arrColumnaValor[0]['valor_salud_empleado'];
                     $intTotalPension +=$arrColumnaValor[0]['valor_pension_empleado'];
@@ -621,16 +629,30 @@
             }
             //Descuentos
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
+
                 $columna = $arrColumnasNominaDesc[$j];
                 $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] == $columna;}))[0];
                 $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] == $columna && $fila == $e['tercero'];}));
-                array_push($arrFilaEmpleado['columnas_descuentos'],array(
-                    "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
-                    "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['valor'] : 0,
-                ));
-                if(!empty($arrColumnaValor)){
+                
+                //Se valida cuando hay varios valores del mismo descuento
+                if(count($arrColumnaValor) > 0){
+                    $valorDescuento = 0;
+
+                    foreach($arrColumnaValor as $descuento){ $valorDescuento+=$descuento['valor']; }
+
+                    array_push($arrFilaEmpleado['columnas_descuentos'],array(
+                        "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
+                        "valor"=>$valorDescuento,
+                    ));
+                    $intTotalDescuentos +=$valorDescuento;
+                }else{
+                    array_push($arrFilaEmpleado['columnas_descuentos'],array(
+                        "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
+                        "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['valor'] : 0,
+                    ));
                     $intTotalDescuentos +=$arrColumnaValor[0]['valor'];
                 }
+
             }
             $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos+$intTotalFsp+$intTotalRetencion;
             $arrFilaEmpleado['salud'] = $intTotalSalud;

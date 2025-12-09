@@ -41,6 +41,7 @@
             $arrConfig = configBasica();
             $arrCab = $this->model->selectLiquidacion($intId);
             $arrDescuentos = $this->model->selectDescuentos($intId);
+            $tipoLiquidacion = $arrCab['tipo'];
             $arrDet = $arrCab['detalle'];
             $arrTempDet = [];
             $arrParafiscales = [];
@@ -52,15 +53,18 @@
                     $flag = true;
                     for ($i=0; $i < $total ; $i++) {
                         $temp = $arrTempDet[$i];
-                        if($det['documento'] == $temp['documento']){
+                        if($det['documento'] == $temp['documento'] && $det['tipo_pago'] == $temp['tipo_pago']){
                             $temp['valor_neto'] =$det['valor_neto'] + $temp['valor_neto'];
                             $temp['valor_salud_empleado']+=$det['valor_salud_empleado'];
-                            $temp['valor_pension_empleado']+=$det['valor_pension_empleado'];
+                            $temp['valor_pension_empleado']+=$det['valor_pension_empleado']+$det['valor_fondo'];
+                            $temp['valor_salud_empresa']+=$det['valor_salud_empresa'];
+                            $temp['valor_pension_empresa']+=$det['valor_pension_empresa'];
                             $temp['valor_aporte_sena']+=$det['valor_aporte_sena'];
                             $temp['valor_aporte_ccf']+=$det['valor_aporte_ccf'];
                             $temp['valor_aporte_icbf']+=$det['valor_aporte_icbf'];
                             $temp['valor_aporte_inst']+=$det['valor_aporte_inst'];
                             $temp['valor_aporte_esap']+=$det['valor_aporte_esap'];
+                            $temp['valor_arl']+=$det['valor_arl'];
                             $arrTempDet[$i] = $temp;
                             $flag = false;
                             break;
@@ -76,33 +80,51 @@
             $arrDet = $arrTempDet;
             foreach ($arrDet as $det) {
                 //Salario neto
-                if($det['valor_neto'] > 0){
-                    $det['tipo'] = "salario";
-                    array_push($arrSalarios,$det);
-                }
-
-                //Seguridad social
-                //Salud empleado
-                if($det['valor_salud_empleado'] > 0){
-                    $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
-                    $det['documento_entidad'] = $det['tercero_eps'];
-                    $det['tipo'] = "seguridad";
-                    $det['valor_neto'] = $det['valor_salud_empleado'];
-                    array_push($arrSeguridadSocial,$det);
-                }
-
-                //Pension empleado
-                if($det['valor_pension_empleado'] > 0){
-                    $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
-                    $det['documento_entidad'] = $det['tercero_afp'];
-                    $det['tipo'] = "seguridad";
-                    $det['valor_neto'] = $det['valor_pension_empleado'];
-                    array_push($arrSeguridadSocial,$det);
+                if($tipoLiquidacion== 1){
+                    if($det['valor_neto'] > 0){
+                        $det['tipo'] = "salario";
+                        array_push($arrSalarios,$det);
+                    }
+                    //Salud empleado
+                    if($det['valor_salud_empleado'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
+                        $det['documento_entidad'] = $det['tercero_eps'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_salud_empleado'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+    
+                    //Pension empleado
+                    if($det['valor_pension_empleado'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
+                        $det['documento_entidad'] = $det['tercero_afp'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_pension_empleado']+$det['valor_fondo'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+                }else{
+                    //Salud empresa
+                    if($det['valor_salud_empresa'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_eps'] != "" ? getNombreTercero($det['tercero_eps']):"";
+                        $det['documento_entidad'] = $det['tercero_eps'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_salud_empresa'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
+    
+                    //Pension empresa
+                    if($det['valor_pension_empresa'] > 0){
+                        $det['nombre_entidad'] = $det['tercero_afp'] != "" ? getNombreTercero($det['tercero_afp']) : "";
+                        $det['documento_entidad'] = $det['tercero_afp'];
+                        $det['tipo'] = "seguridad";
+                        $det['valor_neto'] = $det['valor_pension_empresa'];
+                        array_push($arrSeguridadSocial,$det);
+                    }
                 }
                  //ARL
                 if($det['valor_arl']){
-                    $det['nombre_entidad'] = $arrConfig['arl_nombre'];
-                    $det['documento_entidad'] = $arrConfig['arl_doc'];
+                    $det['nombre_entidad'] = $det['tercero_arl'] != "" ? getNombreTercero($det['tercero_arl']):"";
+                    $det['documento_entidad'] = $det['tercero_arl'];
                     $det['tipo'] = "seguridad";
                     $det['valor_neto'] = $det['valor_arl'];
                     array_push($arrSeguridadSocial,$det);
@@ -151,34 +173,63 @@
                     array_push($arrParafiscales,$det);
                 }
             }
+            $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrParafiscales = $this->orderData($arrParafiscales,'documento_entidad',"parafiscal");
             $arrSeguridadSocial = $this->orderData($arrSeguridadSocial,'documento_entidad',"seguridad");
-            $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrDescuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
             return ["salarios"=>$arrSalarios,"seguridad"=>$arrSeguridadSocial,"parafiscales"=>$arrParafiscales,"descuentos"=>$arrDescuentos];
         }
         public function orderData($arrData,$columna,$tipo){
             $arrNewData = [];
             $arrTercero = array_unique(array_column($arrData,$columna));
+            $arrTipoPagos = array_unique(array_column($arrData,"tipo_pago"));
+            sort($arrTipoPagos);
             $totalNeto = 0;
-            foreach ($arrTercero as $tercero) {
-                $total = 0;
-                $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
-                array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
-                foreach ($arrDet as $det) {
-                    $total +=$det['valor_neto'];
-                    $det['tipo'] = "det";
-                    array_push($arrNewData,$det);
+            if($tipo == "salario"){
+                foreach ($arrTipoPagos as $tipo_pago) {
+                    $total = 0;
+                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo_pago){return $e["tipo_pago"] == $tipo_pago;}));
+                    if(!empty($arrDet)){
+                        array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']));
+                    }
+                    foreach ($arrDet as $det) {
+                        $total +=$det['valor_neto'];
+                        $det['tipo'] = "det";
+                        array_push($arrNewData,$det);
+                    }
+                    $totalNeto+=$total;
+                    if($total > 0){
+                        array_push($arrNewData,array(
+                            "tipo"=>"total",
+                            "tercero"=>$tercero,
+                            "total_neto"=> $total,
+                            "tipo_dato"=>$tipo,
+                            "nombre"=>$arrDet[0]['nombre'])
+                        );
+                    }
                 }
-                $totalNeto+=$total;
-                if($total > 0){
-                    array_push($arrNewData,array(
-                        "tipo"=>"total",
-                        "tercero"=>$tercero,
-                        "total_neto"=> $total,
-                        "tipo_dato"=>$tipo,
-                        "nombre"=>$arrDet[0]['nombre'])
-                    );
+            }else{
+                foreach ($arrTercero as $tercero) {
+                    $total = 0;
+                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
+                    if(!empty($arrDet)){
+                        array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
+                    }
+                    foreach ($arrDet as $det) {
+                        $total +=$det['valor_neto'];
+                        $det['tipo'] = "det";
+                        array_push($arrNewData,$det);
+                    }
+                    $totalNeto+=$total;
+                    if($total > 0){
+                        array_push($arrNewData,array(
+                            "tipo"=>"total",
+                            "tercero"=>$tercero,
+                            "total_neto"=> $total,
+                            "tipo_dato"=>$tipo,
+                            "nombre"=>$arrDet[0]['nombre'])
+                        );
+                    }
                 }
             }
             if($totalNeto > 0){array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));}

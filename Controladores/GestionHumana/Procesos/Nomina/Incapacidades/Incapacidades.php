@@ -3,15 +3,16 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -27,8 +28,9 @@
                 die();
             }
         }
+
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
@@ -47,12 +49,13 @@
                 die();
             }
         }
+
         public function ver($params){
-            if(!empty($_SESSION)){
+             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/incapacidades/ver/$intId"],
@@ -70,8 +73,9 @@
                 die();
             }
         }
+
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrResponse = [
                     "meses"=>$this->model->selectMeses(),
                     "contratos"=>$this->model->selectContratos(),
@@ -82,8 +86,9 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 $arrContrato = json_decode($_POST['contrato'],true);
                 if( empty($_POST['fecha_final'])  || empty($arrData)|| empty($arrContrato)){
@@ -112,44 +117,48 @@
                     $strMeses = ucwords(strtolower($strMeses));
                     $opcion="";
                     if($intConsecutivo == 0){
-                        $opcion = 1;
-                        $request = $this->model->insertData(
-                            $strFecha,
-                            $strFechaInicial,
-                            $strFechaFinal,
-                            $strCheckArl,
-                            $strCheckEps,
-                            $strCheckPara,
-                            $strMeses,
-                            $totalValor,
-                            $totalVacaciones,
-                            $arrContrato,
-                            $strCodEps,
-                            $strCodEpsAnt,
-                            $intVigencia,
-                            $strTipo
-                        );
-                        $id = $request;
+                        if(checkPermiso("w")){
+                            $opcion = 1;
+                            $request = $this->model->insertData(
+                                $strFecha,
+                                $strFechaInicial,
+                                $strFechaFinal,
+                                $strCheckArl,
+                                $strCheckEps,
+                                $strCheckPara,
+                                $strMeses,
+                                $totalValor,
+                                $totalVacaciones,
+                                $arrContrato,
+                                $strCodEps,
+                                $strCodEpsAnt,
+                                $intVigencia,
+                                $strTipo
+                            );
+                            $id = $request;
+                        }
                     }else{
-                        $opcion = 2;
-                        $id = $intConsecutivo;
-                        $request = $this->model->updateData(
-                            $intConsecutivo,
-                            $strFecha,
-                            $strFechaInicial,
-                            $strFechaFinal,
-                            $strCheckArl,
-                            $strCheckEps,
-                            $strCheckPara,
-                            $strMeses,
-                            $totalValor,
-                            $totalVacaciones,
-                            $arrContrato,
-                            $strCodEps,
-                            $strCodEpsAnt,
-                            $intVigencia,
-                            $strTipo
-                        );
+                        if(checkPermiso("u")){
+                            $opcion = 2;
+                            $id = $intConsecutivo;
+                            $request = $this->model->updateData(
+                                $intConsecutivo,
+                                $strFecha,
+                                $strFechaInicial,
+                                $strFechaFinal,
+                                $strCheckArl,
+                                $strCheckEps,
+                                $strCheckPara,
+                                $strMeses,
+                                $totalValor,
+                                $totalVacaciones,
+                                $arrContrato,
+                                $strCodEps,
+                                $strCodEpsAnt,
+                                $intVigencia,
+                                $strTipo
+                            );
+                        }
                     }
                     if($request > 0){
                         $this->model->insertDet($id,$arrData,$arrContrato,$strTipo);
@@ -170,8 +179,9 @@
             }
             die();
         }
+
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
@@ -200,8 +210,9 @@
             }
             die();
         }
+
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -214,7 +225,7 @@
             die();
         }
         public function changeData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id,$estado);
