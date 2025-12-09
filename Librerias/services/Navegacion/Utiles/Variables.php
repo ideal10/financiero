@@ -437,6 +437,13 @@
                         "ruta"=>"",
                     ],
                     [
+                        "nombre"=>"Orden de rutas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
                         "nombre"=>"Asigna novedades",
                         "comando"=>"",
                         "orden"=>1,
