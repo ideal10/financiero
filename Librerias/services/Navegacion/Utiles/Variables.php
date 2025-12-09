@@ -183,7 +183,7 @@
                         "nombre"=>"Expedir Certificado BPIM",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>0,
+                        "estado"=>1,
                         "ruta"=>"plan-expedirbppim",
                     ],
                     [
@@ -218,7 +218,7 @@
                         "nombre"=>"Expedir certificado PAA",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>0,
+                        "estado"=>1,
                         "ruta"=>"contra-expedirpaa",
                     ],
                     [
@@ -437,6 +437,13 @@
                         "ruta"=>"",
                     ],
                     [
+                        "nombre"=>"Orden de rutas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
                         "nombre"=>"Asigna novedades",
                         "comando"=>"",
                         "orden"=>1,
@@ -488,7 +495,7 @@
                         "ruta"=>"servicios-publicos/procesos/usuarios/buscar",
                     ],
                     [
-                        "nombre"=>"Usuarios",
+                        "nombre"=>"Orden de ruta",
                         "comando"=>"",
                         "orden"=>2,
                         "estado"=>1,
@@ -647,6 +654,16 @@
                 "estado"=>1,
                 "orden"=>5,
                 "opciones" => [
+                    //Desactiva
+                    [
+                        "nombre"=>"Menu de PQR",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activa
                     [
                         "nombre"=>"Menu PQR",
                         "comando"=>"",

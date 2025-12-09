@@ -132,4 +132,88 @@ class OtrosCobrosModel extends Mysql {
 
         return array("data"=>$row,"total"=>$totalPages);
     }
+
+    public function updateEstadoOtroCobro(int $id, string $estado) {
+        $sql = "
+            UPDATE
+                srv_otros_cobros
+            SET
+                estado = ?
+            WHERE
+                id = $id
+        ";
+
+        $requestRow = $this->update($sql, ["$estado"]);
+        return $requestRow;
+    }
+
+    public function getOtroCobroById(int $id) {
+        $sql = "
+            SELECT
+                otro_cobro.nombre,
+                otro_cobro.valor_cobro,
+                otro_cobro.servicio_id,
+                otro_cobro.estado,
+                otro_cobro.concepto_contable,
+                otro_cobro.cuenta_presupuestal,
+                cuenta_ingresos.nombre AS nombre_cuenta_presupuestal,
+                otro_cobro.fuente,
+                fuente.nombre AS nombre_fuente,
+                otro_cobro.cpc,
+                cpc.titulo AS nombre_cpc
+            FROM
+                srv_otros_cobros AS otro_cobro
+            JOIN
+                cuentasingresosccpetseleccionadas AS cuenta_ingresos ON otro_cobro.cuenta_presupuestal = cuenta_ingresos.codigo
+            JOIN
+                ccpet_fuentes_cuipo AS fuente ON otro_cobro.fuente = fuente.codigo_fuente
+            LEFT JOIN
+                ccpetservicios AS cpc ON otro_cobro.cpc = cpc.grupo
+            WHERE
+                otro_cobro.id = $id
+        ";
+        $row = $this->select($sql);
+        return $row;
+    }
+
+    public function updateOtroCobro(array $params) {
+        $this->id = $params['codigo'];
+        $this->nombreCobro = $params['nombre'];
+        $this->valorCobro = $params['valor_cobro'];
+        $this->codigoServicio = $params['servicio'];
+        $this->conceptoContable = $params['concepto_contable'];
+        $this->cuentaPresupuestal = $params['cuenta_presupuestal'];
+        $this->fuentePresupuestal = $params['fuente'];
+        $this->cpc = $params['cpc'];
+        $this->estado = $params['estado'];
+
+        $sql = "
+            UPDATE
+                srv_otros_cobros
+            SET
+                nombre = ?,
+                valor_cobro = ?,
+                servicio_id = ?,
+                concepto_contable = ?,
+                cuenta_presupuestal = ?,
+                fuente = ?,
+                cpc = ?,
+                estado = ?
+            WHERE
+                id = $this->id
+        ";
+
+        $request = $this->update($sql, [
+            $this->nombreCobro,
+            $this->valorCobro,
+            $this->codigoServicio,
+            $this->conceptoContable,
+            $this->cuentaPresupuestal,
+            $this->fuentePresupuestal,
+            $this->cpc,
+            $this->estado
+        ]);
+
+        return $request;
+    }
 }
