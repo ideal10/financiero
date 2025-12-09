@@ -274,7 +274,7 @@
         $vigencia = $arrFecha[0];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
         
-        if($pdf->GetY() > 220){
+        if($pdf->GetY() > 230){
             $pdf->addPage();
         }
 

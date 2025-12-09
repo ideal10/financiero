@@ -122,72 +122,80 @@
                         </div>
                     </div>
                 </li>
-                <div class="ps-2 dropdown-container" v-for="(meta,j) in data.metas" :key="j">
-                    <button type="button" onclick="showDropdown(this)" class="bg-blue-water dropdown-item d-flex align-items-center justify-between w-100 exclude">
-                        <div class="d-flex gap-2">
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0 ">Codigo:</p>
-                                <p class="m-0">{{meta.codigo}}</p>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Nombre:</p>
-                                <p class="m-0">{{meta.nombre}}</p>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Unidad de medida:</p>
-                                <p class="m-0">{{meta.unidad}}</p>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Tipo de meta:</p>
-                                <p class="m-0">{{meta.tipo_linea}}</p>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Linea base:</p>
-                                <p class="m-0">{{meta.linea_base}}</p>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <p class="fw-bold m-0">Cantidad - cuatrenio:</p>
-                                <p class="m-0">{{meta.cantidad}}</p>
-                            </div>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                                <path d="M480-360 280-560h400L480-360Z"/>
-                            </svg>
-                            <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
-                        </div>
-                    </button>
-                    <div class="dropdown-content-submenu w-100 no-hide">
-                        <ul class="border-none p-0 no-column">
-                            <li class="dropdown-item exclude">
-                                <table class="table fw-normal exclude">
-                                    <thead>
-                                        <tr class="text-center">
-                                            <th>Periodo</th>
-                                            <th>Cantidad</th>
-                                            <th>Observaciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="dropdown-item exclude" v-for="(cuatrenio,k) in meta.cuatrenio" :key="k">
-                                            <td class="text-center">{{cuatrenio.periodo}}</td>
-                                            <td class="text-center w-25">
-                                                <div class="form-control">
-                                                    <input type="text" v-model="cuatrenio.cantidad" placeholder="Digite cantidad" class="text-center">
-                                                </div>
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="form-control">
-                                                    <input type="text" v-model="cuatrenio.observaciones" placeholder="Observaciones">
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                <li class="dropdown-item exclude" v-for="(meta,index) in data.metas" :key="index">
+                    <table class="table fw-normal exclude">
+                        <thead>
+                            <tr>
+                                <td>Código de meta</td>
+                                <td>
+                                    <div class="form-control">
+                                        <input type="text" v-model="meta.codigo">
+                                    </div>
+                                </td>
+                                <td>Nombre de meta</td>
+                                <td>
+                                    <div class="form-control">
+                                        <input type="text" v-model="meta.nombre">
+                                    </div>
+                                </td>
+                                <td>Unidad de medida</td>
+                                <td>
+                                    <div class="form-control">
+                                        <input type="text" v-model="meta.unidad">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tipo de meta</td>
+                                <td>
+                                    <div class="form-control">
+                                        <select v-model="meta.tipo_linea">
+                                            <option value="">Seleccione</option>
+                                            <option value="incremento">Incremento</option>
+                                            <option value="reduccion">Reducción</option>
+                                            <option value="mantenimiento">Mantenimiento</option>
+                                        </select>
+                                    </div>
+                                </td>
+                                <td>Linea base</td>
+                                <td>
+                                    <div class="form-control">
+                                        <input type="text" v-model="meta.linea_base">
+                                    </div>
+                                </td>
+                                <td>Cantidad - cuatrenio</td>
+                                <td>
+                                    <div class="form-control">
+                                        <div class="d-flex">
+                                            <input type="text" v-model="meta.cantidad">
+                                            <app-button btn="eliminar" @click="delItem('meta',meta)"></app-button>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="text-center">
+                                <th colspan="2">Periodo</th>
+                                <th colspan="2">Cantidad</th>
+                                <th colspan="2">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="dropdown-item exclude" v-for="(cuatrenio,k) in meta.cuatrenio" :key="k">
+                                <td colspan="2" class="text-center">{{cuatrenio.periodo}}</td>
+                                <td colspan="2" class="text-center w-25">
+                                    <div class="form-control">
+                                        <input type="text" v-model="cuatrenio.cantidad" placeholder="Digite cantidad" class="text-center">
+                                    </div>
+                                </td>
+                                <td colspan="2" class="text-center">
+                                    <div class="form-control">
+                                        <input type="text" v-model="cuatrenio.observaciones" placeholder="Observaciones">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
             </ul>
         </div>
     </div>

@@ -335,6 +335,12 @@ const app = {
                     Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
                     return false;
                 }
+
+                if(meta.codigo == "" || meta.nombre==""){
+                    Swal.fire("Atención!","Complete los campos correspondientes para agregar una meta.","warning");
+                    return false;
+                }
+
                 metas.push(JSON.parse(JSON.stringify(meta)));
                 this.arrIndicadores[index].metas = metas;
             }
