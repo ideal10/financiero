@@ -3,9 +3,9 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	$linkbd=conectar_v7();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]); 
-	header("Cache-control: private"); 
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
 	session_start();
 ?>
@@ -20,7 +20,7 @@
 			{
 				document.form2.action="acti-reportecontraloriacsv.php";
 				document.form2.target="_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -35,7 +35,7 @@
 					case "3":
 						document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 					case "4":
-						document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 				}
 			}
 			function funcionmensaje()
@@ -49,23 +49,21 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a href="acti-reportecontraloria.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"/></a>
-                    <a onClick="csv();" class="mgbt"><img src="imagenes/csv.png" title="Cvs"/></a>
-				</td>
-		 	</tr>
 		</table>
+        <?php
+            $data['botones'] = [
+                "buscar" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"window.location.reload()"],
+                "ventana" => ["mostrar"=>true],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/acti-reportecontraloria.php"],
+                "excel" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"csv();"],
+            ];
+            getTemplateLegacy('navButtons',$data);
+        ?>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
 				</IFRAME>
 			</div>
 		</div>
@@ -73,7 +71,7 @@
  			<?php
 	  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				if(!$_POST['oculto']){$_POST['oculto']=1;}
-				$vact=$vigusu;  
+				$vact=$vigusu;
 				$sqlr="select *from configbasica where estado='S'";
 				$res=mysqli_query($linkbd,$sqlr);
 				while($row=mysqli_fetch_row($res))
@@ -82,14 +80,14 @@
   					$_POST['entidad']=$row[1];
 					$_POST['codent']=$row[8];
  				}
-	 		?> 
+	 		?>
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
-   		  	<table class="inicio ancho" align="center"> 
+   		  	<table class="inicio ancho" align="center">
 				<tr>
 					<td class="titulos" width="100%">Reporte para Contraloria</td>
 					<td class="boton02" onclick="location.href='acti-principal.php'">Cerrar</td>
-				</tr>  
-			</table>   
+				</tr>
+			</table>
 			<div class="subpantallap" style="height:62.2%;width:99.6%; overflow-x:hidden;">
 				<table class='inicio' >
 					<tr>
@@ -122,14 +120,14 @@
 							<td class='centrartext'>".$rowDebito[0]."</td>
 							<td>".$row[2]."</td>
 							<td style='text-align:right;'>".number_format($row[15],2,',','.')."</td>
-							</tr>";	
-				
+							</tr>";
+
 							$con+=1;
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
 							$sumavalor+=$row[15];
-						}		
+						}
 						echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>".number_format($sumavalor,2,',','.')."</td></tr>";
 
 					?>

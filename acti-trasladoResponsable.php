@@ -30,16 +30,16 @@
             function pdf(){
 				document.form2.action = "acti-certificadoResponsablePDF.php";
 				document.form2.target = "_BLANK";
-				document.form2.submit(); 
+				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
         </script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+			input[type=number]::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
 			}
 			input[type=number]{
 				text-align:right;
@@ -77,16 +77,15 @@
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("acti");?></tr>
-						<tr>
-							<td colspan="3" class="cinta">
-								<img src="imagenes/add2.png" class="mgbt1" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
-								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<a href="acti-gestiondelosactivos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
-							</td>
-						</tr>
 					</table>
+                    <?php
+                        $data['botones'] = [
+                            "ventana" => ["mostrar"=>true],
+                            "atras" => ["mostrar"=>true,"url"=>"acti-gestiondelosactivos"],
+
+                        ];
+                        getTemplateLegacy('navButtons',$data);
+                    ?>
 				</nav>
 
 				<article>
@@ -136,7 +135,7 @@
                                     <textarea name="motivo" v-model="motivo" style="width:100%"></textarea>
                                 </td>
 								<td></td>
-								
+
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="generaYguarda">Generar PDF</em></td>
                             </tr>
                         </table>
@@ -162,7 +161,7 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div> 
+                    </div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
@@ -205,7 +204,7 @@
 								</div>
 							</div>
 						</transition>
-					</div>  
+					</div>
 
 					<div v-show="showModalActivos">
 						<transition name="modal">
@@ -244,17 +243,17 @@
 								</div>
 							</div>
 						</transition>
-					</div>  
+					</div>
 
 				</article>
 			</section>
 		</form>
-        
+
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script type="module" src="activos_fijos/cambioResponsable/acti-trasladoResponsable.js"></script>
-        
+
 	</body>
 </html>

@@ -3,7 +3,10 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+    if(!checkPermisoLegacy("r","acti-fichaTecnicaActivo.php")){
+        header("location: index2");
+        die();
+    }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -27,7 +30,7 @@
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
-            
+
         </script>
 		<style>
 			input[type=file]::file-selector-button {
@@ -85,15 +88,13 @@
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("acti");?></tr>
-						<tr>
-							<td colspan="3" class="cinta">
-								<img src="imagenes/add2.png" v-on:click="location.href=''" class="mgbt1" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar" v-on:click="" class="mgbt1">
-								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-							</td>
-						</tr>
 					</table>
+                    <?php
+                        $data['botones'] = [
+                            "ventana" => ["mostrar"=>true],
+                        ];
+                        getTemplateLegacy('navButtons',$data);
+                    ?>
 				</nav>
 
 				<article>
@@ -109,16 +110,16 @@
 								<td>
 									<input type="text" v-model="placa" @change="traeDatosFormulario" style="text-align:center;">
 								</td>
-                                
+
 								<td class="textonew01" style="width:3.5cm;">.: Nombre:</td>
 								<td colspan="3">
 									<input type="text" v-model="nombre" style="width: 98%" readonly>
 								</td>
 
 								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="250" height="250"> </td>
-							</tr> 
-                            
-                            <tr> 
+							</tr>
+
+                            <tr>
 								<td class="textonew01" style="width:3.5cm;">.: Fecha de compra:</td>
 								<td>
 									<input type="text" v-model="fechaCompra" style="text-align:center;" readonly>
@@ -159,7 +160,7 @@
 								<td>
 									<input type="text" v-model="referencia" readonly>
 								</td>
-                                
+
 								<td class="textonew01" style="width:3.5cm;">.: Modelo:</td>
 								<td>
 									<input type="text" v-model="modelo" readonly>
@@ -177,7 +178,7 @@
 									<input type="text" v-model="estadoActivo" style="width: 100%" readonly>
 								</td>
 							</tr>
-                            
+
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
 								<td colspan="3">
@@ -239,7 +240,7 @@
 
                             <tr>
                                 <td class="textonew01">.: Foto:</td>
-								<td>							
+								<td>
                                     <input type="file" id="foto" @change="obtenerImagen">
 								</td>
                             </tr>
@@ -258,6 +259,6 @@
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="activos_fijos/fichaTecnica/acti-fichaTecnicaActivo.js?"></script>
-        
+
 	</body>
 </html>
