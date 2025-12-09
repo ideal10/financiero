@@ -183,7 +183,7 @@
                         "nombre"=>"Expedir Certificado BPIM",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>0,
+                        "estado"=>1,
                         "ruta"=>"plan-expedirbppim",
                     ],
                     [
@@ -218,7 +218,7 @@
                         "nombre"=>"Expedir certificado PAA",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>0,
+                        "estado"=>1,
                         "ruta"=>"contra-expedirpaa",
                     ],
                     [
