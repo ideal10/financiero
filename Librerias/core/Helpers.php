@@ -23,7 +23,7 @@
     require_once BASE_URL."/Librerias/services/Validator.php";
     require_once BASE_URL."/conversor.php";
 
-    function obtenerCodigoDominio($dominio) {
+    /* function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
 		
@@ -47,8 +47,8 @@
 	} else {
 		$dominio_actual = $_SERVER['HTTP_HOST'];
 		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
-	}
-
+	} */
+    $codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
         require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
 	} else {
@@ -1013,20 +1013,8 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
-        }else{
-            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
-            foreach ($arrOpcionesPermisos as $permiso) {
-                $rutaCoincidencia = explode("/",$permiso['url'])[4];
-                $urlCoincidencia = explode("/",$url)[4];
-                
-                if($rutaCoincidencia == $urlCoincidencia){
-                    $idModulo = $permiso['modulo'];
-                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                        return $e['id'] == $idModulo;
-                    }))[0];
-                    break;
-                }
-            }
+        }else if(isset($_SESSION['modulo'])){
+            $arrModulo = $_SESSION['modulo'];
         }
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
