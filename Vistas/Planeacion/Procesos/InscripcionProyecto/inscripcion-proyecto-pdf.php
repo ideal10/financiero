@@ -175,7 +175,7 @@
 
 
         $pdf->SetFont('Helvetica','B',9);
-        $pdf->MultiCell(190,5,"Certificado","",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,5,"Inscripción de proyecto","",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFont('Helvetica','',9);

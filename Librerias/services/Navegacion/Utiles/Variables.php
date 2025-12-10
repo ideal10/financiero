@@ -280,6 +280,22 @@
                         "ruta"=>"contra-expedirpaa",
                     ],
                 ],
+                "secciones"=>[
+                    [
+                        "nombre"=>"Ciclo de proyecto",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "opciones"=>[
+                            [
+                                "nombre"=>"Solicitud de proyecto",
+                                "comando"=>"PSAC",
+                                "orden"=>1,
+                                "estado"=>1,
+                                "ruta"=>"planeacion/procesos/solicitud-proyecto/buscar",
+                            ],
+                        ]
+                    ]
+                ]
             ],
         ],
     ];

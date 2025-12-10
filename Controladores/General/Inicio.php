@@ -11,6 +11,7 @@
 
         public function inicio(){
             if(isset($_SESSION['login'])){
+                unset($_SESSION['modulo']);
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];

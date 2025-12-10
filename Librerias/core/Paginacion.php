@@ -886,6 +886,42 @@
         return $arrResponse;
     }
 
+    function getPaginacionProductosPlanIndicativo(string $intPaginas,string $intPaginaNow,string $strPrograma,string $strBuscar){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+        $con = new Mysql();
+        $sql = "SELECT pro.cod_producto as codigo, pro.producto as nombre,pro.descripcion,pro.unidad_medida, cab.pdt_id 
+        FROM ccpetproductos pro
+        INNER JOIN plan_indicativo_det_indicadores det ON SUBSTR(det.codigo,1,7) = pro.cod_producto
+        INNER JOIN plan_indicativo_cab cab ON cab.id = det.plan_id 
+        WHERE SUBSTR(pro.cod_producto,1,4) LIKE '$strPrograma%' AND (pro.cod_producto LIKE '$strBuscar%' OR pro.producto LIKE '$strBuscar%') 
+        GROUP BY pro.cod_producto $limit";
+
+        $sqlTotal = "SELECT count(*) as total
+        FROM ccpetproductos pro
+        INNER JOIN plan_indicativo_det_indicadores det ON SUBSTR(det.codigo,1,7) = pro.cod_producto
+        INNER JOIN plan_indicativo_cab cab ON cab.id = det.plan_id 
+        WHERE SUBSTR(cod_producto,1,4) LIKE '$strPrograma%' AND (cod_producto LIKE '$strBuscar%' OR producto LIKE '$strBuscar%') 
+        GROUP BY cod_producto";
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
     function getPaginacionProgramas(string $intPaginas,string $intPaginaNow,int $intSector,string $strBuscar){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
