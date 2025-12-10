@@ -53,6 +53,12 @@ const app = ({
             this.isLoading = false;
         },
 
+        cambioSeleccion: function() {
+            this.isLoading = true;
+            this.arrCuentas = [];
+            this.isLoading = false;
+        },
+
         getCuentasGastos: async function() {
             if (this.codigoDependencia == "") {
                 Swal.fire("Campos incompletos","El campo dependencia es obligatorio","info");
@@ -137,7 +143,13 @@ const app = ({
         },
 
         cambioSeleccionCuenta: async function(dataCuenta) {
+            if (this.codigoDependencia == "") {
+                Swal.fire("Campos incompletos","El campo dependencia es obligatorio","info");
+                return false;
+            }
+
             let formData = new FormData();
+            formData.append("codigo_dependencia", this.codigoDependencia);
             formData.append("rubro", dataCuenta.rubro);
             formData.append("nombre", dataCuenta.nombre);
             formData.append("nivel", dataCuenta.nivel);
@@ -160,6 +172,7 @@ const app = ({
             }
 
             let formData = new FormData();
+            formData.append("codigo_dependencia", this.codigoDependencia);
             const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/getCuentasSeleccionadas",{method:"POST",body:formData});
             const objData = await response.json();
             let cuentasMayores = objData.cuentas_mayores;
