@@ -154,10 +154,10 @@
                         $arrResponse = array(
                             "status"=>true, 
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
+                            "consecutivos"=>getConsecutivos("plan_inscripcion_proyectos","id"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_inscripcion_proyectos ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
