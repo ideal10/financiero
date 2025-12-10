@@ -35,7 +35,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         $row = $this->select_all($sql);
         
         foreach ($row as $key => $cuenta) {
-            $requestExisteCuentaSeleccionada = $this->getExisteCuentaSeleccionada($cuenta['rubro']);
+            $requestExisteCuentaSeleccionada = $this->getExisteCuentaSeleccionada($cuenta['rubro'], $codigoDependencia);
             
             if ($requestExisteCuentaSeleccionada == 0) {
                 $row[$key]['checkCuenta'] = false;
@@ -47,7 +47,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
         return $row;
     }
 
-    public function getExisteCuentaSeleccionada(string $rubro) {
+    public function getExisteCuentaSeleccionada(string $rubro, string $codigoDependencia) {
         $sql = "
             SELECT
                 COUNT(*) AS total_row
@@ -55,6 +55,7 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 cuentasingresosccpetseleccionadas
             WHERE
                 codigo = '$rubro'
+                AND dependencia = '$codigoDependencia'
         ";
         return $this->select($sql)['total_row'];
     }
@@ -149,16 +150,17 @@ class SeleccionCuentasIngresosModel extends Mysql {
         $this->delete($sql);
     }
 
-    public function insertCuentaSeleccionada(string $rubro, string $nombre, int $nivel) {
+    public function insertCuentaSeleccionada(string $rubro, string $nombre, int $nivel, string $codigoDependencia) {
         $sql = "
             INSERT INTO cuentasingresosccpetseleccionadas (
                 codigo,
                 nombre,
                 tipo,
                 nivel,
-                user
+                user,
+                dependencia
             ) VALUES (
-                ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?
             )
         ";  
         $requestId = $this->insert($sql, [
@@ -166,23 +168,25 @@ class SeleccionCuentasIngresosModel extends Mysql {
             "$nombre",
             "C",
             "$nivel",
-            "$_SESSION[usuario]"
+            "$_SESSION[usuario]",
+            "$codigoDependencia"
         ]);
 
         return $requestId;
     }
 
-    public function deleteCuentaSeleccionada(string $rubro) {
+    public function deleteCuentaSeleccionada(string $rubro, string $codigoDependencia) {
         $sql = " 
             DELETE FROM
                 cuentasingresosccpetseleccionadas
             WHERE
                 codigo = '$rubro'
+                AND dependencia = '$codigoDependencia'
         ";
         $this->delete($sql);
     }
 
-    public function getAllCuentasSeleccionadas() {
+    public function getAllCuentasSeleccionadas(string $codigoDependencia) {
         $sqlCuentasSeleccionadas = "
             SELECT
                 codigo,
@@ -191,6 +195,8 @@ class SeleccionCuentasIngresosModel extends Mysql {
                 nivel
             FROM
                 cuentasingresosccpetseleccionadas
+            WHERE
+                dependencia = '$codigoDependencia'
             ORDER BY
                 codigo ASC
         ";
