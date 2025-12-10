@@ -76,6 +76,7 @@ const app = {
                 if(result.isConfirmed){
                     const obj = {
                         consecutivo:vueObj.intConsecutivo,
+                        pdt:vueObj.objSector.pdt_id,
                         fecha_solicitud:vueObj.strFecha,
                         fecha_vencimiento: vueObj.strFechaVencimiento,
                         solicita:vueObj.intSolicita,
@@ -95,9 +96,9 @@ const app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                           /*  setTimeout(function(){
-                                window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.id;
-                            },1500); */
+                            setTimeout(function(){
+                                window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.id;
+                            },1500);
                         }
                     }else{
                         if(objData.errores){
@@ -117,7 +118,6 @@ const app = {
             this.intPagina = intPagina;
             const formData = new FormData();
             formData.append("codigo",this.strCodigo);
-            formData.append("vigencia",this.intVigencia);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -149,17 +149,23 @@ const app = {
             let formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
-                this.objProyecto = objData.data;
-                this.objProyecto['consecutivo'] = this.objProyecto.id_certificado;
-                this.strFecha = this.objProyecto.fecha;
-                this.intConsecutivo = this.objProyecto.id_certificado;
+                const data = objData.data;
                 this.arrConsecutivos =  objData.consecutivos;
+                this.arrDetalle = data.detalle;
+                this.arrAreas = objData.areas;
+                this.intConsecutivo = data.id;
+                this.intSolicita = data.solicita;
+                this.strFecha = data.fecha_solicitud;
+                this.strFechaVencimiento = data.fecha_vencimiento;
+                this.strObjeto = data.objeto;
+                this.objSector.pdt_id = data.pdt_id;
+                
             }else{
-                window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.consecutivo;
             }
         },
 
@@ -227,7 +233,37 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+id
+            window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+id
+        },
+
+        changeStatus:function(id){
+            const vueObject = this;
+            Swal.fire({
+                title:"¿Estás seguro de anular?",
+                text:"Tendrás que volverlo a hacer...",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",id);
+                    const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/changeEstado",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        vueObject.getSearch();
+                        Swal.fire(objData.msg,"","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    vueObject.getSearch();
+                }
+            });
+
         },
 
         nextItem:function(type){
@@ -238,7 +274,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+id;
+            window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+id;
         },
 
         formatMoney:function(valor){

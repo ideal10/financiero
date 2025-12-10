@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w","planeacion/procesos/banco-proyectos/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
@@ -31,14 +31,13 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/ver/$params"],
-                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/solicitud-proyecto/pdf/'.$params."','',''); mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Solicitud de proyecto";
@@ -54,26 +53,6 @@
             }
         }
 
-        public function pdf($params){
-           if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
-                $intId = intval($params);
-                $request = $this->model->selectDatos($intId);
-                if(!empty($request)){
-                    $data['titulo_pagina'] = "INSCRIPCIÓN DE PROYECTO BPIN";
-                    $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                    $data['nombre_archivo'] ="inscripcion_proyecto_bpin_".rand()*1000;
-                    $data['data'] = $request;
-                    $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-pdf",$data,true);
-                }else{
-                    header("location: ".URL);
-                    die();
-                }
-            }else{
-                header("location: ".URL);
-                die();
-            } 
-        }
-
         public function buscar(){
             if(checkPermiso("r")){
                 $data['botones'] = [
@@ -81,7 +60,7 @@
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Inscripción de proyecto";
+                $data['titulo_pagina'] = "Solicitudes de proyecto";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
@@ -95,13 +74,13 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
                         "detalle"=>$arrData['detalle'],
                         "fecha_solicitud"=>$arrData['fecha_solicitud'],
-                        "solicitante"=>$arrData['solicitante'],
+                        "solicitante"=>$arrData['solicita'],
                         "objeto"=>$arrData['objeto'],
                     ];
 
@@ -151,7 +130,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -159,10 +138,11 @@
                         $arrResponse = array(
                             "status"=>true, 
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
+                            "consecutivos"=>getConsecutivos("plan_solicitud_proyectos_cab","id"),
+                            "areas"=>getAreasPlaneacion(),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_solicitud_proyectos_cab ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -171,7 +151,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
+            if(checkPermiso("r")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -185,6 +165,8 @@
                     $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$strSector,$strBuscar);
                 }else if($strTipoBusqueda == "productos"){
                     $request = getPaginacionProductosPlanIndicativo($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
+                }else{
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -202,10 +184,21 @@
             die();
         }
 
-        public function getProgramas(){
-            if(checkPermiso("r")){
-                $strSector = strClean($_POST['sector']);
-                echo json_encode(getProgramasBancoProyectos($strSector),JSON_UNESCAPED_UNICODE);
+        public function changeEstado(){
+            if(checkPermiso("d")){
+                $intId = intval($_POST['id']);
+                $request = $this->model->selectDatos($intId);
+                if(!empty($request)){
+                    $request = $this->model->deleteDatos($intId);
+                    if($request == 1){
+                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
