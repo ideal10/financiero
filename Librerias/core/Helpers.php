@@ -1662,7 +1662,7 @@
                     //******modificar el tipo de campo en una tabla
                     case "4":{
                         if($nomtabla != '' && $nomcampo != ''){
-                            $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+                            $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$base' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
                             $request = $con->select($sql);
                             if ( !empty($request)){
                                 if($request['COLUMN_TYPE'] != $nomcampo2){
