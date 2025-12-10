@@ -23,7 +23,31 @@
     require_once BASE_URL."/Librerias/services/Validator.php";
     require_once BASE_URL."/conversor.php";
 
-    $codigo_dominio = $_SESSION['codigo_dominio'];
+    function obtenerCodigoDominio($dominio) {
+		$archivo = 'inizxy.txt';
+		$codigo = null;
+		
+		if (file_exists($archivo)) {
+			$lineas = file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+			
+			foreach ($lineas as $linea) {
+				$partes = explode('<->', $linea);
+				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
+					$codigo = trim($partes[1]);
+					break;
+				}
+			}
+		}
+		$_SESSION['codigo_dominio'] = $codigo;
+		return $codigo;
+	}
+
+	if($_SESSION['codigo_dominio']){
+		$codigo_dominio = $_SESSION['codigo_dominio'];
+	} else {
+		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
+	}
 
 	if ($codigo_dominio) {
         require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";

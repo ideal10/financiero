@@ -26,7 +26,7 @@ function sesion()
 	$_SESSION["tiempo"]=time();*/
 	/*//pregunta si se ha inicado por la principal
 	if (!isset($_SESSION["usuario"]))
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEÑA  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
+		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEï¿½A  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
 }
 function conectar_bd()
 {
