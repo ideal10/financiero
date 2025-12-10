@@ -1537,7 +1537,12 @@
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
 		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        if ($_SERVER['HTTP_HOST'] == 'localhost') {
+            $baseDir = 'C:/xampp/htdocs/';
+        } else {
+            $baseDir = dirname(__FILE__) . '/';
+        }
+        $logFile = $baseDir . 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 		
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
