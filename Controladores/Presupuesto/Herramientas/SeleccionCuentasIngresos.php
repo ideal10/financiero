@@ -15,7 +15,7 @@ class SeleccionCuentasIngresos extends Controllers{
     public function buscar(){
         if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $data['botones'] = [
-                "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]

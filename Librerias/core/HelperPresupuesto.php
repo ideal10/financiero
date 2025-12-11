@@ -43,11 +43,11 @@ function getVigencias($bloqueado) {
     $con = new Mysql();
     $sql = "
         SELECT
-            anio
+            anio AS vigencia
         FROM
             admbloqueoanio
         WHERE
-            bloqueado = $bloqueado
+            bloqueado = '$bloqueado'
         ORDER BY 
             anio ASC
     ";
@@ -75,6 +75,81 @@ function ultimaVersionCatalogoGastos() {
             cuentasccpet
     ";
     return $con->select($sql)['ultima_version'];
+}
+
+function getCuentasAuxiliaresSeleccionadas(string $catalogo, string $codigoDependencia){
+    $con = new Mysql();
+    if ($catalogo == 'Ingresos') {
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasingresosccpetseleccionadas
+            WHERE
+                dependencia = '$codigoDependencia'
+            ORDER BY
+                codigo ASC
+        ";
+        $row = $con->select_all($sql);
+    } else if ($catalogo == 'Gastos') {
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasgastosccpetseleccionadas
+            WHERE
+                dependencia = '$codigoDependencia'
+            ORDER BY
+                codigo ASC
+        ";
+        $row = $con->select_all($sql);
+    }
+
+    return $row;
+}
+
+function getCuentasMayores(string $catalogo) {
+    $con = new Mysql();
+    
+    if ($catalogo == 'Ingresos') {
+        $versionCatalogoIngresos = ultimaVersionCatalogoIngresos();
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasingresosccpet
+            WHERE
+                version = $versionCatalogoIngresos
+                AND tipo = 'A'
+        ";
+        $row = $con->select_all($sql);
+    } else if ($catalogo == 'Gastos') {
+        $versionCatalogoGastos = ultimaVersionCatalogoGastos();
+        $sql = "
+            SELECT
+                codigo,
+                nombre,
+                tipo,
+                nivel
+            FROM
+                cuentasccpet
+            WHERE
+                version = $versionCatalogoGastos
+                AND tipo = 'A'
+        ";
+        $row = $con->select_all($sql);
+    }
+
+    return $row;
 }
 
 function getPttoEstadoRubro($parametros) {
