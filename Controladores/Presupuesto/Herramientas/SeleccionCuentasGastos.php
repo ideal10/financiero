@@ -15,8 +15,7 @@ class SeleccionCuentasGastos extends Controllers{
     public function buscar(){
         if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $data['botones'] = [
-                "guardar" => ["mostrar"=>false,"funcion"=>"save()"],
-                "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
+                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-gastos/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
