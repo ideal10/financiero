@@ -22,6 +22,11 @@
     $router->setRoute("planeacion/procesos/solicitud-proyecto/buscar/", "Planeacion/Procesos/SolicitudProyecto/buscar");
     $router->setRoute("planeacion/procesos/solicitud-proyecto/ver/", "Planeacion/Procesos/SolicitudProyecto/ver");
     $router->setRoute("planeacion/procesos/solicitud-proyecto/crear/", "Planeacion/Procesos/SolicitudProyecto/crear");
+
+    //Certificado de proyecto
+    $router->setRoute("planeacion/procesos/certificado-proyecto/buscar/", "Planeacion/Procesos/CertificadoProyecto/buscar");
+    $router->setRoute("planeacion/procesos/certificado-proyecto/ver/", "Planeacion/Procesos/CertificadoProyecto/ver");
+    $router->setRoute("planeacion/procesos/certificado-proyecto/crear/", "Planeacion/Procesos/CertificadoProyecto/crear");
     
     /* Reportes */
 
