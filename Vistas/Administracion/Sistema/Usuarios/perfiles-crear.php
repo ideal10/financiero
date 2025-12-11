@@ -26,7 +26,7 @@
             <span>Leer</span>
             <div class="mt-2 d-flex justify-center align-items-center">
                 <label for="labelCheckTodoR" class="form-switch">
-                    <input type="checkbox" @change="setPermisos('todo')" v-model="arrPermisos.r" id="labelCheckTodoR">
+                    <input type="checkbox" @change="setPermisos('todo',[],'r')" v-model="arrPermisos.r" id="labelCheckTodoR">
                     <span></span>
                 </label>
             </div>
@@ -35,7 +35,7 @@
             <span>Crear</span>
             <div class="mt-2 d-flex justify-center align-items-center">
                 <label for="labelCheckTodoW" class="form-switch">
-                    <input type="checkbox" @change="setPermisos('todo')" v-model="arrPermisos.w" id="labelCheckTodoW">
+                    <input type="checkbox" @change="setPermisos('todo',[],'w')" v-model="arrPermisos.w" id="labelCheckTodoW">
                     <span></span>
                 </label>
             </div>
@@ -44,7 +44,7 @@
             <span>Actualizar</span>
             <div class="mt-2 d-flex justify-center align-items-center">
                 <label for="labelCheckTodoU" class="form-switch">
-                    <input type="checkbox" @change="setPermisos('todo')" v-model="arrPermisos.u" id="labelCheckTodoU">
+                    <input type="checkbox" @change="setPermisos('todo',[],'u')" v-model="arrPermisos.u" id="labelCheckTodoU">
                     <span></span>
                 </label>
             </div>
@@ -53,7 +53,7 @@
             <span>Eliminar</span>
             <div class="mt-2 d-flex justify-center align-items-center">
                 <label for="labelCheckTodoD" class="form-switch">
-                    <input type="checkbox" @change="setPermisos('todo')" v-model="arrPermisos.d" id="labelCheckTodoD">
+                    <input type="checkbox" @change="setPermisos('todo',[],'d')" v-model="arrPermisos.d" id="labelCheckTodoD">
                     <span></span>
                 </label>
             </div>
@@ -67,28 +67,28 @@
             <div class="d-flex justify-center align-items-center">
                 <label :for="'labelCheckModuloR'+modulo.id+modulo.etiqueta" class="form-switch">
                     <input type="checkbox" :id="'labelCheckModuloR'+modulo.id+modulo.etiqueta"
-                    v-model="modulo.r" @change="setPermisos('modulo',modulo)">
+                    v-model="modulo.r" @change="setPermisos('modulo',modulo,'r')">
                     <span></span>
                 </label>
             </div>
             <div class="d-flex justify-center align-items-center">
                 <label :for="'labelCheckModuloW'+modulo.id+modulo.etiqueta" class="form-switch">
                     <input type="checkbox" :id="'labelCheckModuloW'+modulo.id+modulo.etiqueta"
-                    v-model="modulo.w" @change="setPermisos('modulo',modulo)">
+                    v-model="modulo.w" @change="setPermisos('modulo',modulo,'w')">
                     <span></span>
                 </label>
             </div>
             <div class="d-flex justify-center align-items-center">
                 <label :for="'labelCheckModuloU'+modulo.id+modulo.etiqueta" class="form-switch">
                     <input type="checkbox" :id="'labelCheckModuloU'+modulo.id+modulo.etiqueta"
-                    v-model="modulo.u" @change="setPermisos('modulo',modulo)">
+                    v-model="modulo.u" @change="setPermisos('modulo',modulo,'u')">
                     <span></span>
                 </label>
             </div>
             <div class="d-flex justify-center align-items-center">
                 <label :for="'labelCheckModuloD'+modulo.id+modulo.etiqueta" class="form-switch">
                     <input type="checkbox" :id="'labelCheckModuloD'+modulo.id+modulo.etiqueta"
-                    v-model="modulo.d" @change="setPermisos('modulo',modulo)">
+                    v-model="modulo.d" @change="setPermisos('modulo',modulo,'d')">
                     <span></span>
                 </label>
             </div>
@@ -104,28 +104,28 @@
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelTodoR'+modulo.id+modulo.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelTodoR'+modulo.id+modulo.etiqueta"
-                                v-model="modulo.niveles.r" @change="setPermisos('niveles',modulo.niveles)">
+                                v-model="modulo.niveles.r" @change="setPermisos('niveles',modulo.niveles,'r')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelTodoW'+modulo.id+modulo.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelTodoW'+modulo.id+modulo.etiqueta"
-                                v-model="modulo.niveles.w" @change="setPermisos('niveles',modulo.niveles)">
+                                v-model="modulo.niveles.w" @change="setPermisos('niveles',modulo.niveles,'w')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelTodoU'+modulo.id+modulo.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelTodoU'+modulo.id+modulo.etiqueta"
-                                v-model="modulo.niveles.u" @change="setPermisos('niveles',modulo.niveles)">
+                                v-model="modulo.niveles.u" @change="setPermisos('niveles',modulo.niveles,'u')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelTodoD'+modulo.id+modulo.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelTodoD'+modulo.id+modulo.etiqueta"
-                                v-model="modulo.niveles.d" @change="setPermisos('niveles',modulo.niveles)">
+                                v-model="modulo.niveles.d" @change="setPermisos('niveles',modulo.niveles,'d')">
                                 <span></span>
                             </label>
                         </div>
@@ -138,28 +138,28 @@
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelR'+nivel.id+modulo.etiqueta+nivel.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelR'+nivel.id+modulo.etiqueta+nivel.etiqueta"
-                                v-model="nivel.r" @change="setPermisos('nivel',nivel)">
+                                v-model="nivel.r" @change="setPermisos('nivel',nivel,'r')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelW'+nivel.id+modulo.etiqueta+nivel.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelW'+nivel.id+modulo.etiqueta+nivel.etiqueta"
-                                v-model="nivel.w" @change="setPermisos('nivel',nivel)">
+                                v-model="nivel.w" @change="setPermisos('nivel',nivel,'w')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelU'+nivel.id+modulo.etiqueta+nivel.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelU'+nivel.id+modulo.etiqueta+nivel.etiqueta"
-                                v-model="nivel.u" @change="setPermisos('nivel',nivel)">
+                                v-model="nivel.u" @change="setPermisos('nivel',nivel,'u')">
                                 <span></span>
                             </label>
                         </div>
                         <div class="d-flex justify-center align-items-center">
                             <label :for="'labelCheckNivelD'+nivel.id+modulo.etiqueta+nivel.etiqueta" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckNivelD'+nivel.id+modulo.etiqueta+nivel.etiqueta"
-                                v-model="nivel.d" @change="setPermisos('nivel',nivel)">
+                                v-model="nivel.d" @change="setPermisos('nivel',nivel,'d')">
                                 <span></span>
                             </label>
                         </div>
@@ -205,32 +205,32 @@
                             </li>
                             <div class="dropdown-container" v-for="(seccion,id) in nivel.secciones.data" :key="id">
                                 <button type="button" onclick="showDropdown(this)" class="dropdown-item d-flex justify-between w-100 exclude">
-                                    <span class="ps-4 text-left w-25">{{seccion.nombre}}</span>
+                                    <span class="ps-4 text-left w-25 fw-bold">{{seccion.nombre}}</span>
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckSeccionR'+seccion.id+nivel.etiqueta+seccion.etiqueta" class="form-switch">
                                             <input type="checkbox" :id="'labelCheckSeccionR'+seccion.id+nivel.etiqueta+seccion.etiqueta"
-                                            v-model="seccion.r" @change="setPermisos('seccion',seccion)">
+                                            v-model="seccion.r" @change="setPermisos('seccion',seccion,'r')">
                                             <span></span>
                                         </label>
                                     </div>
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckSeccionW'+seccion.id+nivel.etiqueta+seccion.etiqueta" class="form-switch">
                                             <input type="checkbox" :id="'labelCheckSeccionW'+seccion.id+nivel.etiqueta+seccion.etiqueta"
-                                            v-model="seccion.w" @change="setPermisos('seccion',seccion)">
+                                            v-model="seccion.w" @change="setPermisos('seccion',seccion,'w')">
                                             <span></span>
                                         </label>
                                     </div>
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckSeccionU'+seccion.id+nivel.etiqueta+seccion.etiqueta" class="form-switch">
                                             <input type="checkbox" :id="'labelCheckSeccionU'+seccion.id+nivel.etiqueta+seccion.etiqueta"
-                                            v-model="seccion.u" @change="setPermisos('seccion',seccion)">
+                                            v-model="seccion.u" @change="setPermisos('seccion',seccion,'u')">
                                             <span></span>
                                         </label>
                                     </div>
                                     <div class="d-flex justify-center align-items-center">
                                         <label :for="'labelCheckSeccionD'+seccion.id+nivel.etiqueta+seccion.etiqueta" class="form-switch">
                                             <input type="checkbox" :id="'labelCheckSeccionD'+seccion.id+nivel.etiqueta+seccion.etiqueta"
-                                            v-model="seccion.d" @change="setPermisos('seccion',seccion)">
+                                            v-model="seccion.d" @change="setPermisos('seccion',seccion,'d')">
                                             <span></span>
                                         </label>
                                     </div>
