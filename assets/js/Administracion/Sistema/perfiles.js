@@ -94,7 +94,7 @@ const app = {
         getData:async function(){
             const formData = new FormData();
             formData.append("codigo",this.intConsecutivo);
-            const response = await fetch(base_url+"/administracion/sistema/perfiles/getPermisos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getPermisos",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrPermisos = objData;
         },

@@ -240,7 +240,7 @@ const app = {
             const formData = new FormData();
             formData.append("codigo",this.intConsecutivo);
             this.isLoading = true;
-            const response = await fetch(base_url+"/administracion/sistema/Usuarios/getDatosIniciales",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/getDatosIniciales",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrPermisos = objData.permisos;
@@ -275,7 +275,7 @@ const app = {
             const formData = new FormData();
             formData.append("codigo",this.intPerfil);
             this.isLoading = true;
-            const response = await fetch(base_url+"/administracion/sistema/Usuarios/getPermisos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/getPermisos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrPermisos = objData;
