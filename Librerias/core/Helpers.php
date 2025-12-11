@@ -23,7 +23,7 @@
     require_once BASE_URL."/Librerias/services/Validator.php";
     require_once BASE_URL."/conversor.php";
 
-    /* function obtenerCodigoDominio($dominio) {
+    function obtenerCodigoDominioAux($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
 		
@@ -46,9 +46,9 @@
 		$codigo_dominio = $_SESSION['codigo_dominio'];
 	} else {
 		$dominio_actual = $_SERVER['HTTP_HOST'];
-		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
-	} */
-    $codigo_dominio = $_SESSION['codigo_dominio'];
+		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
+	} 
+    //$codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
         require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
 	} else {
@@ -1537,12 +1537,7 @@
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
 		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-        if ($_SERVER['HTTP_HOST'] == 'localhost') {
-            $baseDir = 'C:/xampp/htdocs/';
-        } else {
-            $baseDir = dirname(__FILE__) . '/';
-        }
-        $logFile = $baseDir . 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 		
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
