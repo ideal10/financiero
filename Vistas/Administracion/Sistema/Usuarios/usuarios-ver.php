@@ -154,7 +154,7 @@
                 <path d="M480-360 280-560h400L480-360Z"/>
             </svg>
         </button>
-        <div class="dropdown-content-submenu d-none w-100 no-hover">
+        <div class="dropdown-content-submenu d-none w-100 no-hover no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item d-flex justify-between gap-2 exclude bg-blue-water" v-show="modulo.niveles.data.length > 0">
                     <div class="d-flex justify-between align-items-center gap-2 w-100 exclude fw-bold">
@@ -225,7 +225,7 @@
                             <path d="M480-360 280-560h400L480-360Z"/>
                         </svg>
                     </button>
-                    <div class="dropdown-content-submenu d-none w-100 no-hover">
+                    <div class="dropdown-content-submenu d-none w-100 no-hover no-hide">
                         <ul class="border-none p-0 no-column">
                             <li class="dropdown-item d-flex justify-between gap-2 exclude" v-for="(opcion,id) in nivel.opciones.data" :key="id">
                                 <div class="d-flex justify-between gap-2 w-100 exclude ">
@@ -296,7 +296,7 @@
                                         <path d="M480-360 280-560h400L480-360Z"/>
                                     </svg>
                                 </button>
-                                <div class="dropdown-content-submenu d-none w-100 no-hover">
+                                <div class="dropdown-content-submenu d-none w-100 no-hover no-hide">
                                     <ul class="border-none p-0 no-column">
                                         <li class="dropdown-item d-flex justify-between gap-2 exclude" v-for="(opcion,id) in seccion.opciones.data" :key="id">
                                             <span class="ps-5 w-25">{{opcion.nombre}}</span>

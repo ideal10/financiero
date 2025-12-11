@@ -14,7 +14,6 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                 ];
@@ -38,7 +37,6 @@
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                 ];
@@ -60,7 +58,6 @@
             if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/perfiles/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/perfiles/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];

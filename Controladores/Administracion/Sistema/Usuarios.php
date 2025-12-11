@@ -14,7 +14,6 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                 ];
@@ -37,7 +36,6 @@
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                 ];
@@ -58,7 +56,6 @@
             if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -77,7 +74,6 @@
         public function perfil(){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/perfil"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/principal/inicio"],
             ];

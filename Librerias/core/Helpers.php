@@ -1013,8 +1013,20 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
-        }else if(isset($_SESSION['modulo'])){
-            $arrModulo = $_SESSION['modulo'];
+        }else{
+            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
+            foreach ($arrOpcionesPermisos as $permiso) {
+                $rutaCoincidencia = explode("/",$permiso['url'])[4];
+                $urlCoincidencia = explode("/",$url)[4];
+                
+                if($rutaCoincidencia == $urlCoincidencia){
+                    $idModulo = $permiso['modulo'];
+                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                        return $e['id'] == $idModulo;
+                    }))[0];
+                    break;
+                }
+            }
         }
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
@@ -1525,7 +1537,12 @@
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
 		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        if ($_SERVER['HTTP_HOST'] == 'localhost') {
+            $baseDir = 'C:/xampp/htdocs/';
+        } else {
+            $baseDir = dirname(__FILE__) . '/';
+        }
+        $logFile = $baseDir . 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 		
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
@@ -1864,6 +1881,10 @@
 
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
+                        $seccion["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                        $seccion["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                        $seccion["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                        $seccion["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     }
                     
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
@@ -1904,10 +1925,10 @@
                     unset($opcion);
 
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                    $nivel['secciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                    $nivel['secciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                    $nivel['secciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    $nivel['secciones']["r"]=array_any($arrSecciones,function($e){return $e['r'];});
+                    $nivel['secciones']["w"]=array_any($arrSecciones,function($e){return $e['w'];});
+                    $nivel['secciones']["u"]=array_any($arrSecciones,function($e){return $e['u'];});
+                    $nivel['secciones']["d"]=array_any($arrSecciones,function($e){return $e['d'];});
     
                     $nivel['opciones']['data'] = $arrOpciones;
                     $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
