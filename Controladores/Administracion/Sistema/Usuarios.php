@@ -21,7 +21,7 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-crear",$data,true);
             }else{
                 header("location: ".URL);
@@ -44,7 +44,7 @@
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -63,7 +63,7 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-buscar",$data,true);
             }else{
                 header("location: ".URL);
@@ -81,7 +81,7 @@
             $data['titulo_pagina'] = "Mi perfil";
             $data['tipo_pagina'] = 2;
             $data['vue'] = 1;
-            $data['js'] = "/Administracion/Sistema/perfil.js";
+            $data['js'] = "Administracion/Sistema/perfil.js";
             $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-perfil",$data,true);
         }
 

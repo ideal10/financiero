@@ -22,7 +22,7 @@
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/seccion.js";
+                $data['js'] = "Administracion/sistema/seccion.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-crear",$data,true);
             }else{
                 header("location: ".URL);
@@ -47,7 +47,7 @@
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/seccion.js";
+                $data['js'] = "Administracion/sistema/seccion.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -68,7 +68,7 @@
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/seccion.js";
+                $data['js'] = "Administracion/sistema/seccion.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/seccion-buscar",$data,true);
             }else{
                 header("location: ".URL);
