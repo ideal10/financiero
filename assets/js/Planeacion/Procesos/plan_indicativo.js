@@ -82,9 +82,6 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    if(!vueObj.validCuatrenioCantidad()){
-                        return false;
-                    }
 
                     let obj = {
                         "consecutivo":vueObj.intConsecutivo,
@@ -345,41 +342,7 @@ const app = {
                 this.arrIndicadores[index].metas = metas;
             }
         },
-        
-        validCuatrenio:function(cantidad,data){
-            let flag = true;
-            cantidad = parseFloat(cantidad);
-            let total = 0;
-            data.forEach(e => { total+= parseFloat(e.cantidad);});
-            if(total != cantidad){
-                flag = false;
-            }
-            return flag;
-        },
-
-        validCuatrenioCantidad(){
-            let flag = true;
-            for (let i = 0; i < this.arrIndicadores.length; i++) {
-                const indicador = this.arrIndicadores[i];
-                if(indicador.metas.length > 0){
-                    for (let j = 0; j < indicador.metas.length; j++) {
-                        const meta = indicador.metas[j];
-                        const cuatrenio = meta.cuatrenio;
-                        flag = this.validCuatrenio(meta.cantidad,cuatrenio);
-                        if(!flag){
-                            Swal.fire(
-                                "Atención",`La cantidad total de los periodos de la meta 
-                                ${meta.codigo+" - "+meta.nombre} del ${indicador.tipo}: ${indicador.codigo+" - "+indicador.nombre}, 
-                                debe ser igual a la cantidad del cuatrenio.`,
-                                "warning"
-                            );
-                            return flag;
-                        }
-                    }
-                }
-            }
-            return flag;
-        },
+    
 
         delItem:function(type="",data){
             if(type==""){
