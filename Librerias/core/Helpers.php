@@ -48,9 +48,14 @@
 		$dominio_actual = $_SERVER['HTTP_HOST'];
 		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
 	} 
-    //$codigo_dominio = $_SESSION['codigo_dominio'];
+
 	if ($codigo_dominio) {
-        require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        $rutaZxy = BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        if(file_exists($rutaZxy)){
+            require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        }else{
+            require_once BASE_URL."/zxy.inc.php";
+        }
 	} else {
 		require_once BASE_URL."/zxy.inc.php";
 	}
