@@ -11,6 +11,8 @@ var app = new Vue({
             selectTipo:"",
             selectArea:"",
             selectVigencia:"",
+            selectFiltroSaldo:"",
+            selectFiltroPagar:"",
             arrDependencias:[],
             arrAreas:[],
             arrTipos:[],
@@ -49,6 +51,8 @@ var app = new Vue({
             formData.append("dependencia",this.selectDependencia);
             formData.append("tipo",this.selectTipo);
             formData.append("vigencia",this.selectVigencia);
+            formData.append("filtro_saldo",this.selectFiltroSaldo);
+            formData.append("filtro_pagar",this.selectFiltroPagar);
             this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();

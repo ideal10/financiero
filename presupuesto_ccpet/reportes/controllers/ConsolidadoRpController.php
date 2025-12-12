@@ -24,6 +24,9 @@
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
                 $strVigencia = strClean($_POST['vigencia']);
+                $strFiltroSaldo = strClean($_POST['filtro_saldo']);
+                $strFiltroPagar = strClean($_POST['filtro_pagar']);
+
                 $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
                 $total = count($arrDatos);
@@ -32,9 +35,12 @@
                 $totalObligacion = 0;
                 $totalPago = 0;
                 $totalPagar = 0;
+
+                $arrReporte = [];
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDatos[$i];
-                    $arrDatos[$i]['valor_rp'] = $this->selectSaldoRp(
+
+                    $det['valor_rp'] = $this->selectSaldoRp(
                         $det['cdp'],
                         $det['vigencia'],
                         $det['cuenta'],
@@ -51,7 +57,8 @@
                         $det['documento'],
                         $det['rp'],
                     );
-                    $arrDatos[$i]['valor_obligacion'] = $this->selectSaldoObligacion(
+
+                    $det['valor_obligacion'] = $this->selectSaldoObligacion(
                         $strFechaInicial,
                         $strFechaFinal,
                         $det['vigencia'],
@@ -68,7 +75,8 @@
                         $det['detalle_sectorial'],
                         $det['documento'],
                     );
-                    $arrDatos[$i]['valor_egreso'] = $this->selectSaldoPagos(
+
+                    $det['valor_egreso'] = $this->selectSaldoPagos(
                         $strFechaInicial,
                         $strFechaFinal,
                         $det['vigencia'],
@@ -85,28 +93,38 @@
                         $det['detalle_sectorial'],
                         $det['documento'],
                     );
-                    $arrDatos[$i]['format_saldo'] = formatNum($arrDatos[$i]['valor_rp']-$arrDatos[$i]['valor_obligacion']);
-                    $arrDatos[$i]['format_pagar'] = formatNum($arrDatos[$i]['valor_obligacion']-$arrDatos[$i]['valor_egreso']);
-                    $arrDatos[$i]['format_rp'] = formatNum($arrDatos[$i]['valor_rp']);
-                    $arrDatos[$i]['format_obligacion'] = formatNum($arrDatos[$i]['valor_obligacion']);
-                    $arrDatos[$i]['format_egreso'] = formatNum($arrDatos[$i]['valor_egreso']);
-                    $arrDatos[$i]['descripcion'] = $det['nombre_cuenta'];
+
+                    $det['valor_pagar']= $det['valor_obligacion']-$det['valor_egreso'];
+                    $det['valor_saldo']= $det['valor_rp']-$det['valor_obligacion'];
+                    $det['descripcion'] = $det['nombre_cuenta'];
+
+                    $det['format_saldo'] = formatNum($det['valor_rp']-$det['valor_obligacion']);
+                    $det['format_pagar'] = formatNum($det['valor_obligacion']-$det['valor_egreso']);
+                    $det['format_rp'] = formatNum($det['valor_rp']);
+                    $det['format_obligacion'] = formatNum($det['valor_obligacion']);
+                    $det['format_egreso'] = formatNum($det['valor_egreso']);
+
                     if($det['bpin'] != ""){
-                        $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
-                        $arrDatos[$i]['descripcion'] = $det['nombre_proyecto'];
+                        $det['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
+                        $det['descripcion'] = $det['nombre_proyecto'];
                     }else if($det['bpin'] == "" && $det['productoservicio'] != ""){
-                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente'];
+                        $det['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente'];
                     }else{
-                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['fuente'];
+                        $det['rubro'] = $det['cuenta']."-".$det['fuente'];
                     }
-                    $totalSaldo += $arrDatos[$i]['valor_rp']-$arrDatos[$i]['valor_obligacion'];
-                    $totalRp += $arrDatos[$i]['valor_rp'];
-                    $totalObligacion += $arrDatos[$i]['valor_obligacion'];
-                    $totalPago += $arrDatos[$i]['valor_egreso'];
-                    $totalPagar += $arrDatos[$i]['valor_obligacion']-$arrDatos[$i]['valor_egreso'];
+
+                    if($this->filtroDatos($strFiltroSaldo,$strFiltroPagar,$det)){
+                        array_push($arrReporte,$det);
+                        $totalSaldo += $det['valor_saldo'];
+                        $totalRp += $det['valor_rp'];
+                        $totalObligacion += $det['valor_obligacion'];
+                        $totalPago += $det['valor_egreso'];
+                        $totalPagar += $det['valor_pagar'];
+                    }
+
                 }
                 $arrData = [
-                    "datos"=>$arrDatos,
+                    "datos"=>$arrReporte,
                     "totales"=>[
                         "total_saldo"=>$totalSaldo,
                         "total_rp"=>$totalRp,
@@ -123,6 +141,39 @@
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        private function filtroDatos($strFiltroSaldo,$strFiltroPagar,$det){
+            $flag = false;
+            if($strFiltroSaldo == 1 && $strFiltroPagar == "" && $det['valor_saldo'] > 0){
+                $flag = true;
+            }
+            if($strFiltroPagar == 1 && $strFiltroSaldo == "" && $det['valor_pagar'] > 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == 2 && $strFiltroPagar == "" && $det['valor_saldo'] == 0){
+                $flag = true;
+            }
+            if($strFiltroPagar == 2 && $strFiltroSaldo == "" && $det['valor_pagar'] == 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == 1 && $strFiltroPagar == 1 && $det['valor_saldo'] > 0 && $det['valor_pagar'] > 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == 1 && $strFiltroPagar == 2 && $det['valor_saldo'] > 0 && $det['valor_pagar'] == 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == 2 && $strFiltroPagar == 2 && $det['valor_saldo'] == 0 && $det['valor_pagar'] == 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == 2 && $strFiltroPagar == 1 && $det['valor_saldo'] == 0 && $det['valor_pagar'] > 0){
+                $flag = true;
+            }
+            if($strFiltroSaldo == "" && $strFiltroPagar == ""){
+                $flag = true;
+            }
+
+            return $flag;
         }
     }
 
