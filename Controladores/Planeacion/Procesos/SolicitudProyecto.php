@@ -81,6 +81,8 @@
                         "detalle"=>$arrData['detalle'],
                         "fecha_solicitud"=>$arrData['fecha_solicitud'],
                         "solicitante"=>$arrData['solicita'],
+                        "sector"=>$arrData['sector'],
+                        "programa"=>$arrData['programa'],
                         "objeto"=>$arrData['objeto'],
                     ];
 
@@ -88,7 +90,9 @@
                         "detalle"=>"required|min:1",
                         "fecha_solicitud"=>"required;fecha solicitud",
                         "solicitante"=>"required",
-                        "objeto"=>"required"
+                        "objeto"=>"required",
+                        "sector"=>"required",
+                        "programa"=>"required"
                     ], $arrValid)->getErrors();
 
                     if(empty($errores)){

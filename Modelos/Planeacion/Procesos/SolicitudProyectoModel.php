@@ -9,16 +9,16 @@
 
         public function insertDatos($arrData){
             $this->arrData = $arrData;
-            $intConsecutivo = intval($this->arrData['consecutivo']);
             $intPdt = intval($this->arrData['pdt']);
             $intValor = floatval($this->arrData['total']);
             $intSolicita = strClean($this->arrData['solicita']);
             $strObjeto = strclean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_solicitud']);
             $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
-
-            $sql = "INSERT INTO plan_solicitud_proyectos_cab(pdt_id,objeto,total,fecha_solicitud,fecha_vencimiento,solicita) VALUES(?,?,?,?,?,?)";
-            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
+            $strSector = strClean($this->arrData['sector']);
+            $strPrograma = strClean($this->arrData['programa']);
+            $sql = "INSERT INTO plan_solicitud_proyectos_cab(pdt_id,objeto,total,fecha_solicitud,fecha_vencimiento,solicita,sector,programa) VALUES(?,?,?,?,?,?,?,?)";
+            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita,$strSector,$strPrograma];
             $this->intConsecutivo = $this->insert($sql,$data);
             $this->insertDatosDet();
 
@@ -45,11 +45,13 @@
             $strObjeto = strclean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_solicitud']);
             $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
+            $strSector = strClean($this->arrData['sector']);
+            $strPrograma = strClean($this->arrData['programa']);
 
-            $sql = "UPDATE plan_solicitud_proyectos_cab SET pdt_id=?,objeto=?,total=?,fecha_solicitud=?,fecha_vencimiento=?,solicita=? 
+            $sql = "UPDATE plan_solicitud_proyectos_cab SET pdt_id=?,objeto=?,total=?,fecha_solicitud=?,fecha_vencimiento=?,solicita=?,sector=?,programa=? 
             WHERE id = $this->intConsecutivo";
 
-            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
+            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita,$strSector,$strPrograma];
             $request = $this->update($sql,$data);
             $this->insertDatosDet();
             return $request;

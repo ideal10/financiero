@@ -33,10 +33,12 @@
     <div class="form-control">
         <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" class="bg-warning cursor-pointer" readonly :value="objSector.codigo" @dblclick="isModalSectores=true;getSearch(1,'sectores');">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.sector" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" class="bg-warning cursor-pointer" readonly :value="objPrograma.codigo" @dblclick="isModalProgramas=true;getSearch(1,'programas');">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.programa" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Producto <span class="text-danger fw-bolder">*</span>:</label>
