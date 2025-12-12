@@ -27,6 +27,22 @@
     <label class="form-label mb-0" for="">Objeto:</label>
     <textarea rows="2" :value="objSolicitud.objeto" disabled></textarea>
 </div>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" disabled :value="objSolicitud.sector"> 
+            <input type="text" disabled :value="objSolicitud.nombre_sector"> 
+        </div>
+    </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" disabled :value="objSolicitud.programa"> 
+            <input type="text" disabled :value="objSolicitud.nombre_programa"> 
+        </div>
+    </div>
+</div>
 
 <!-- DETALLES  -->
 <div>
@@ -36,10 +52,6 @@
         <table class="table fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Cod. sector</th>
-                    <th>Sector</th>
-                    <th>Cod. programa</th>
-                    <th>Programa</th>
                     <th>Cod. producto</th>
                     <th>Producto</th>
                     <th>Cod. indicador</th>
@@ -49,14 +61,11 @@
                     <th>Cod. fuente</th>
                     <th>Fuente</th>
                     <th>Valor</th>
+                    <th>Saldo</th>
                 </tr>
             </thead>
             <tbody>
                 <tr class="dropdown-item exclude" v-for="(data,k) in objSolicitud.detalle" :key="k">
-                    <td class="text-center">{{data.codigo_sector}}</td>
-                    <td>{{data.nombre_sector}}</td>
-                    <td class="text-center">{{formatCodigo(data.codigo_programa,[2,2])}}</td>
-                    <td>{{data.nombre_programa}}</td>
                     <td class="text-center">{{formatCodigo(data.codigo_producto,[2,2,3])}}</td>
                     <td>{{data.nombre_producto}}</td>
                     <td>
@@ -78,6 +87,7 @@
                     </td>
                     <td>{{data.indicador.nombre_fuente}}</td>
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
+                    <td></td>
                 </tr>
                 <tr class="text-right fw-bold bg-blue-light">
                     <td colspan="12">Total:</td>

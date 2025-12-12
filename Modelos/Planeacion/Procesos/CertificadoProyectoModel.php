@@ -71,9 +71,15 @@
             cab.estado,
             ar.nombrearea as solicita,
             cab.total,
-            cab.pdt_id
+            se.nombre as nombre_sector,
+            pro.nombre as nombre_programa,
+            cab.pdt_id,
+            cab.sector,
+            cab.programa
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             WHERE (cab.id LIKE '$strSearch%' OR ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
             AND cab.estado = 'S'
             ORDER BY cab.id DESC $limit";
@@ -91,16 +97,10 @@
                 $pdt = $cab['pdt_id'];
                 $id = $cab['id'];
                 $sql = "SELECT 
-                det.sector as codigo_sector,
-                det.programa as codigo_programa,
                 det.producto as codigo_producto,
-                se.nombre as nombre_sector,
-                pro.nombre as nombre_programa,
                 ind.producto as nombre_producto,
                 det.valor
                 FROM plan_solicitud_proyectos_det det 
-                INNER JOIN ccpetsectores se ON det.sector = se.codigo
-                INNER JOIN ccpetprogramas pro ON det.programa = pro.codigo
                 INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
                 WHERE det.solicitud_id = $id GROUP BY det.producto";
 

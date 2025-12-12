@@ -55,7 +55,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            this.getData();
+            //this.getData();
         }
     },
     methods: {
@@ -238,11 +238,7 @@ const app = {
             }
 
             let obj = {
-                "codigo_sector":this.objSector.codigo,
-                "codigo_programa":this.objPrograma.codigo,
                 "codigo_producto":this.objProducto.codigo,
-                "nombre_sector":this.objSector.nombre,
-                "nombre_programa":this.objPrograma.nombre,
                 "nombre_producto":this.objProducto.nombre,
                 "valor":this.intValor,
             }
