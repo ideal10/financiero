@@ -1,4 +1,4 @@
-<?php  headerAdmin($data); ?>
+<?php headerAdmin($data); ?>
 
 <div class="login-body d-flex flex-wrap">
     <div class="bg-primary vh-100 w-40 position-relative overflow-hidden">
@@ -17,7 +17,7 @@
         <form class="login-form p-5 w-100">
             <div class="d-flex justify-center">
                 <div class="d-flex justify-center mb-4 bg-white p-4" style="height:150px;width:150px;">
-                    <img class="img-cover w-100" src="<?=URL?>/imagenes/escudo.jpg" alt="">
+                    <img class="img-cover w-100" src="<?=getRutaLogo()?>" alt="">
                 </div>
             </div>
             <h2 class="text-center fs-3">BIENVENIDO A <?=$data['razon_social']?>!</h2>

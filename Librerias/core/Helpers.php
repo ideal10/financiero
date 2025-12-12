@@ -2074,5 +2074,14 @@
             "white"=>["hex"=>"fff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
         ];
     }
+    
+    function getRutaLogo(){
+        $codigoDominio = $_SESSION['codigo_dominio'];
+        $ruta = URL."/imagenes/escudo.jpg";
+        if ($codigoDominio) {
+            $ruta = media()."/img/logos/escudo".$codigoDominio.".jpg";
+        }
+        return $ruta;
+    }
 
 ?>
