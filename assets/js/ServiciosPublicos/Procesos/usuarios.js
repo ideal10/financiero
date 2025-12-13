@@ -20,7 +20,6 @@ const app = ({
             errores:[],
             /* Crear */
             selectTab: 1,
-            txtFecha: '',
             txtCodigoUsuario: '',
             selectTipoPredial: '',
             txtCodigoCatastral: '',
