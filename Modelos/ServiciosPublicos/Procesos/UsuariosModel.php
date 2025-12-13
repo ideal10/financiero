@@ -90,6 +90,9 @@ class UsuariosModel extends Mysql {
                 hogar_comunitario,
                 estado_servicio
             ) 
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
         ";
 
         $values = [

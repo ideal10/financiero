@@ -31,6 +31,12 @@
             </div>
 
             <div class="form-control">
+                <label class="form-label m-0" for="">Fecha creación <span class="text-danger fw-bolder">*</span></label>
+                <input type="date" v-model="txtFecha" class="text-center">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha_creacion" :key="index">{{data}}</li></ul>
+            </div> 
+
+            <div class="form-control">
                 <label class="form-label m-0" for="">Estado servicio <span class="text-danger fw-bolder">*</span></label>
                 <select v-model="selectEstadoServicio">
                     <option value="">Seleccione</option>

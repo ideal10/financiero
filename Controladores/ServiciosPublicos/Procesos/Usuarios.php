@@ -1,5 +1,5 @@
 <?php
-class Usu extends Controllers{
+class Usuarios extends Controllers{
     public function __construct(){
         session_start();
         parent::__construct();

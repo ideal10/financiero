@@ -48,7 +48,7 @@
 
         <div class="form-control justify-between text-center w-15">
             <label class="form-label m-0" for=""></label>
-                <button type="button" class="btn btn-primary">Buscar</button>
+                <button type="button" class="btn btn-primary" @click="getDataBuscar()">Buscar</button>
             </div>
         </div>  
     </div>
