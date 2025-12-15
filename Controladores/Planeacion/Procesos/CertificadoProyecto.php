@@ -167,13 +167,28 @@
             die();
         }
 
-        public function getDatosIniciales(){
-            if(checkPermiso("r")){
-                $arrResponse = array(
-                    "areas"=>getAreasPlaneacion(),
-                );
+        public function getSaldosFuentes(){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
+                if($_POST){
+                    $arrFuentes = json_decode($_POST['fuentes'],true);
+                    $strSeccion = strClean($_POST['seccion']);
+                    $strDependencia = strClean($_POST['dependencia']);
+                    $strBpin = strClean($_POST['bpin']);
+                    $strIndicador = strClean($_POST['indicador']);
 
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    foreach ($arrFuentes as &$fuente) {
+                        $fuente['ptto'] = getPttoEstadoRubro([
+                            "tipo_presupuesto" => 3,
+                            "bpin" => $strBpin,
+                            "dependencia" => $strDependencia,
+                            "indicador"=>$strIndicador,
+                            "vigencia" => $this->model->getVigencia(),
+                            "medio_pago"=>"CSF"
+                        ]);
+                        
+                    }
+                    echo json_encode($arrFuentes,JSON_UNESCAPED_UNICODE);
+                }
             }
             die();
         }
