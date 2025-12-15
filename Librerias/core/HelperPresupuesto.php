@@ -152,6 +152,97 @@ function getCuentasMayores(string $catalogo) {
     return $row;
 }
 
+function getAllFuentesPresupuestales() {
+    $con = new Mysql();
+
+    $sql = "
+        SELECT
+            codigo_fuente AS codigo,
+            nombre
+        FROM
+            ccpet_fuentes_cuipo
+        ORDER BY
+            codigo_fuente ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
+function getParametrosCuipoByTipo($tipo) {
+    $con = new Mysql();
+
+    $sql = "
+        SELECT
+            codigo,
+            nombre
+        FROM
+            ccpparametroscuipo
+        WHERE
+            tipo = $tipo
+            AND estado = 'S'
+        ORDER BY
+            CAST(codigo AS UNSIGNED) ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
+function getAllPoliticasPublicas() {
+    $con = new Mysql();
+
+    $sql = "
+        SELECT
+            codigo,
+            nombre
+        FROM
+            ccpet_politicapublica
+        ORDER BY
+            codigo ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
+function getPaginacionTercerosCuin(string $campoBusqueda, int $limitePagina, int $paginaActual) {
+    $con = new Mysql();
+    $limit = $inicio = $filtroBusqueda = "";
+
+    if (!empty($campoBusqueda)) $filtroBusqueda = " WHERE CONCAT_WS(' ', nit, nombre) LIKE '%$campoBusqueda%'";
+
+    $inicio = ($paginaActual - 1) * $limitePagina;
+
+    if (!empty($limitePagina)) {
+        $limit = "LIMIT $inicio, $limitePagina";
+    }
+
+    $sql = "
+        SELECT
+            id_entidad,
+            nit,
+            nombre
+        FROM
+            ccpet_cuin
+        $filtroBusqueda
+        ORDER BY
+            id ASC
+        $limit
+    ";
+    $row = $con->select_all($sql);
+
+    $sqlTotal = "
+        SELECT
+            COUNT(*) AS total
+        FROM
+            ccpet_cuin
+        $filtroBusqueda
+    ";
+    $totalRegistros = $con->select($sqlTotal)["total"];
+    $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+    $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+    return array("data"=>$row,"total"=>$totalPages);
+}
+
 function getPttoEstadoRubro($parametros) {
     /* Parametros para esta función sera los siguientes:
     cuenta => cuentas ccpet

@@ -12,15 +12,52 @@ const app = ({
             intTotalBotones:1,
             selectPorPagina:25,
             errores:[],
+
+            /* Cabecera */
             arrDependencias: [],
             codigoDependencia: '',
-            situacionFondos: '',
+            situacionFondos: 'CSF',
             arrVigenciasGasto: [],
-            codigoVigenciaGasto: '',
+            codigoVigenciaGasto: '1',
             arrVigencias: [],
             vigencia: '',
+
+            /* Detalle */
             arrCatalogo: [],
             arrCuentas: [],
+
+            /* Modal fuentes */
+            arrFuentes: [],
+            arrFuentesCopy: [],
+            isModalFuentes: false,
+            searchFuente: '',
+
+            /* Modal atributos */
+            isModalAtributos: false,
+            valorPresupuesto: '0',
+            valorPresupuestoFormat: '0',
+            destinacionEspecifica: 'N',
+            tipoNorma: '',
+            arrTiposNormas: [],
+            numeroNorma: '',
+            fechaNorma: '',
+            detalleSectorial: '0',
+            arrDetallesSectorial: [],
+            codigoPoliticaPublica: '1',
+            arrPoliticasPublicas: [],
+
+            /* Modal terceros oficiales */
+            idEntidad: '',
+            documentoTercero: '',
+            nombreTercero: '',
+            arrTerceros: [],
+            isModalTerceros: '',
+            searchTercero: '',
+
+            /* Informacion de rubro */
+            informacionRubro: '',
+            codigoCuenta: '',
+            codigoFuente: '',
         }
     },
     mounted() {
@@ -43,12 +80,14 @@ const app = ({
             this.arrDependencias = objData.dependencias;
             this.arrVigenciasGasto = objData.vigencias_gasto;
             this.arrVigencias = objData.vigencias;
+            this.arrTiposNormas = objData.tipo_normas;
+            this.arrDetallesSectorial = objData.detalles_sectorial;
+            this.arrPoliticasPublicas = objData.politicas_publicas;
             this.isLoading = false;
         },
 
         cambioSeleccion: function() {
-            this.arrCuentas = [];
-            this.arrCatalogo = [];
+            this.arrCuentas = this.arrCatalogo = this.arrFuentes = this.arrFuentesCopy = [];
         },
 
         getCatalogoCuentas: async function() {
@@ -78,9 +117,128 @@ const app = ({
             const objData = await response.json();
             this.arrCuentas = objData.arr_cuentas;
         },
+
+        getFuentesPorRubro: async function(cuenta) {
+            if (this.codigoDependencia == "" || this.situacionFondos == "" || this.codigoVigenciaGasto == "" || this.vigencia == "") {
+                Swal.fire("Campos incompletos","Todos los campos con * son obligatorios","info");
+                return false;
+            }
+
+            this.isLoading = true;
+            let formData = new FormData();
+            formData.append("cuenta", cuenta);
+            formData.append("codigo_dependencia", this.codigoDependencia);
+            formData.append("situacion_fondo", this.situacionFondos);
+            formData.append("codigo_vigencia_gasto", this.codigoVigenciaGasto);
+            formData.append("vigencia", this.vigencia);
+            const response = await fetch(base_url+"/Presupuesto/Procesos/IngresosInicial/getValoresPorFuentes",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrFuentes = this.arrFuentesCopy = objData.arr_fuentes;
+            this.isLoading = false;
+            this.codigoCuenta = cuenta;
+            this.informacionRubro = 'Rubro: ' +  cuenta;
+            this.isModalFuentes = true;
+        },
+
+        async searchModal(type) {
+            if (type == 'fuentes') {
+                this.arrFuentes = filterArray(this.arrFuentesCopy, this.searchFuente);
+            }
+        },
+
+        async selectItem(type, data) {
+            if (type == 'tercero') {
+                this.idEntidad = data.id_entidad;
+                this.documentoTercero = data.nit;
+                this.nombreTercero = data.nombre;
+                this.isModalTerceros = false;
+                this.searchTercero = "";
+            }
+        },
+
+        async getAtributosPorRubroYFuente(item) {
+            this.codigoFuente = item.codigo;
+            this.informacionRubro = "Rubro: " + this.codigoCuenta + " - " + this.codigoFuente;
+            this.valorPresupuesto = item.valor_fuente;
+            this.valorPresupuestoFormat = formatNumber(item.valor_fuente);
+
+            let formData = new FormData();
+            formData.append("cuenta", this.codigoCuenta);
+            formData.append("fuente", this.codigoFuente);
+            formData.append("dependencia", this.codigoDependencia);
+            const response = await fetch(base_url+"/Presupuesto/Procesos/IngresosInicial/getAtributos",{method:"POST",body:formData});
+            const objData = await response.json();
+            if (objData.atributos != false) {
+                this.detalleSectorial = objData.atributos.detalle_sectorial == false ? "0" : objData.atributos.detalle_sectorial;
+                this.destinacionEspecifica = objData.atributos.destinacion_especifica;
+                this.tipoNorma = objData.atributos.tipo_norma == false ? "" : objData.atributos.tipo_norma; 
+                this.numeroNorma = objData.atributos.numero_norma;
+                this.fechaNorma = objData.atributos.fecha_norma;
+                this.codigoPoliticaPublica = objData.atributos.politica_publica == false ? '1' : objData.atributos.politica_publica;
+                this.idEntidad = objData.atributos.id_entidad;
+                this.documentoTercero = objData.atributos.documento_tercero == false ? "" : objData.atributos.documento_tercero;
+                this.nombreTercero = objData.atributos.nombre_tercero == false ? "" : objData.atributos.nombre_tercero;
+            }
+            this.isModalAtributos = true;
+        },
+
+        async getTercerosOficial(intPagina=1) {
+            this.isLoading = true;
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("search", this.searchTercero);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            const response = await fetch(base_url+"/Presupuesto/Procesos/IngresosInicial/getTercerosOficial",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrTerceros = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+            this.isModalTerceros = true;
+        },
+
+        guardar: async function() {
+            let formData = new FormData();
+            formData.append("dependencia", this.codigoDependencia);
+            formData.append("situacion_fondo", this.situacionFondos);
+            formData.append("vigencia_gasto", this.codigoVigenciaGasto);
+            formData.append("vigencia", this.vigencia);
+            formData.append("cuenta", this.codigoCuenta);
+            formData.append("fuente", this.codigoFuente);
+            formData.append("valor_presupuesto", this.valorPresupuesto);
+            formData.append("detalle_sectorial", this.detalleSectorial);
+            formData.append("destinacion_especifica", this.destinacionEspecifica);
+            formData.append("tipo_norma", this.tipoNorma);
+            formData.append("numero_norma", this.numeroNorma);
+            formData.append("fecha_norma", this.fechaNorma);
+            formData.append("politica_publica", this.codigoPoliticaPublica);
+            formData.append("id_entidad", this.idEntidad);
+
+            const response = await fetch(base_url+"/Presupuesto/Procesos/IngresosInicial/guardar",{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status) {
+                this.getValoresCuentas();
+                this.getFuentesPorRubro(this.codigoCuenta);
+                Swal.fire("Guardado",objData.msg,"success");
+                this.isModalAtributos = false;
+                this.informacionRubro = 'Rubro: ' +  this.codigoCuenta;;
+            } else {
+                Swal.fire("Error",objData.msg,"error");
+            }
+        },
         /* --------------------------
             MÉTODOS GENERALES
         --------------------------- */
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
         formatInputNumber(conFormato, sinFormato) {
             this[conFormato] = formatNumber(this[conFormato]);
             this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
