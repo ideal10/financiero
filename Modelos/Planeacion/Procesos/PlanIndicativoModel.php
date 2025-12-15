@@ -153,6 +153,7 @@
                     ];
                 }
                 $request['lineas']=$arrLineas;
+                $request['cuatrenio'] = $arrCuatrenio;
                 $request['indicadores']=$arrIndicadores;
             }
             return $request;

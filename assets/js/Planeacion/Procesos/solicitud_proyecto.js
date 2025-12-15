@@ -77,6 +77,8 @@ const app = {
                     const obj = {
                         consecutivo:vueObj.intConsecutivo,
                         pdt:vueObj.objSector.pdt_id,
+                        sector:vueObj.objSector.codigo,
+                        programa:vueObj.objPrograma.codigo,
                         fecha_solicitud:vueObj.strFecha,
                         fecha_vencimiento: vueObj.strFechaVencimiento,
                         solicita:vueObj.intSolicita,
@@ -113,6 +115,25 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+
+            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && this.arrDetalle.length > 0){
+                this.isModalProgramas = false;
+                this.isModalSectores = false;
+                Swal.fire("Atención!","Ya hay productos agregados, eliminelos para cambiar de sector o programa","warning");
+                return false;
+            }
+
+            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
+                this.isModalProgramas = false;
+                Swal.fire("Atención!","Debe seleccionar un sector","warning");
+                return false;
+            }
+
+            if(tipoBusqueda == "productos" && this.objPrograma.codigo == ""){
+                this.isModalProductos = false;
+                Swal.fire("Atención!","Debe seleccionar un programa","warning");
+                return false;
+            }
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -163,7 +184,8 @@ const app = {
                 this.strFechaVencimiento = data.fecha_vencimiento;
                 this.strObjeto = data.objeto;
                 this.objSector.pdt_id = data.pdt_id;
-                
+                this.objSector.codigo = data.sector;
+                this.objPrograma.codigo = data.programa;
             }else{
                 window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.consecutivo;
             }
@@ -195,7 +217,7 @@ const app = {
         addItem:function(){
             const vue = this;
             if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
-                Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle");
+                Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle","warning");
                 return false;
             }
 

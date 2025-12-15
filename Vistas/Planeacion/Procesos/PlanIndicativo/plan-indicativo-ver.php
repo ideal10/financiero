@@ -141,7 +141,7 @@
                                 <td>Unidad de medida</td>
                                 <td>
                                     <div class="form-control">
-                                        <input type="text" v-model="meta.unidad">
+                                        <input type="text" :value="meta.unidad" disabled>
                                     </div>
                                 </td>
                             </tr>

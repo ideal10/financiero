@@ -406,13 +406,20 @@ const app = {
             }
         },
 
+        changeValor:function(data){
+            let total = 0;
+            data.fuentes.forEach(e => { total+= parseFloat(e.valor); });
+            data.valor_total = total;
+            this.setRubros();
+        },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;

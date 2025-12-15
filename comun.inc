@@ -28,7 +28,11 @@
 	}
 
 	if ($codigo_dominio) {
-		require 'Librerias/core/bases/zxy'.$codigo_dominio.'.inc.php';
+		if(file_exists('Librerias/core/bases/zxy'.$codigo_dominio.'.inc.php')){
+			require 'Librerias/core/bases/zxy'.$codigo_dominio.'.inc.php';
+		}else{
+			require 'zxy.inc.php';
+		}
 	} else {
 		require 'zxy.inc.php';
 	}

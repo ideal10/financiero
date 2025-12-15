@@ -93,6 +93,22 @@
                                 <option v-for="(data,index) in arrTipos" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                             </select>
                         </div>
+                        <div class="form-control">
+                            <label class="form-label">Filtrar por saldo:</label>
+                            <select v-model="selectFiltroSaldo">
+                                <option value="">Todo</option>
+                                <option value="1">Con saldo</option>
+                                <option value="2">Sin saldo</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Filtrar por pagar:</label>
+                            <select v-model="selectFiltroPagar">
+                                <option value="">Todo</option>
+                                <option value="1">Con saldo</option>
+                                <option value="2">Sin saldo</option>
+                            </select>
+                        </div>
                         <div class="form-control justify-between">
                             <label class="form-label"></label>
                             <button type="button" class="btn btn-primary" @click="genData()">Generar</button>
