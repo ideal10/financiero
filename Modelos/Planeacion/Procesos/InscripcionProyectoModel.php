@@ -140,7 +140,10 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id as id_certificado,fecha,valor FROM plan_inscripcion_proyectos WHERE id = $this->intConsecutivo";
+            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin 
+            FROM plan_inscripcion_proyectos cab
+            INNER JOIN plan_banco_proyectos ban ON cab.banco_proyecto_id = ban.id
+            WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$request['bpin'])['data'][0];

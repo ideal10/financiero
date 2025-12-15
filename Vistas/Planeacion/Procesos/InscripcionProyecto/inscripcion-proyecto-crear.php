@@ -114,7 +114,7 @@
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="7" class="fw-bold text-right">Total a certificar</td>
+                    <td colspan="7" class="fw-bold text-right">Total a inscribir</td>
                     <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
                 </tr>
             </tbody>
