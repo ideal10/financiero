@@ -176,11 +176,9 @@
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
-                $intSector = intval($_POST['sector']);
+                $intSector = strClean($_POST['sector']);
                 $strPrograma = strClean($_POST['programa']);
                 $strProducto = strClean($_POST['producto']);
-
-                
 
                 if($strTipoBusqueda == "sectores"){
                     $request = getPaginacionSectores($intPaginas,$intPaginaNow,$strBuscar);

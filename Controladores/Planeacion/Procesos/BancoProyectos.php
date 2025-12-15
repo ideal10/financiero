@@ -173,8 +173,8 @@
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-
-                $intSector = intval($_POST['sector']);
+                $intSector = strClean($_POST['sector']);
+                
                 if($strTipoBusqueda == "fuentes"){
                     $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipoBusqueda == "sectores"){
