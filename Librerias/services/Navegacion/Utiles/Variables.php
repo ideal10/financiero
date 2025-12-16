@@ -293,6 +293,13 @@
                                 "estado"=>1,
                                 "ruta"=>"planeacion/procesos/solicitud-proyecto/buscar",
                             ],
+                            [
+                                "nombre"=>"Certificado de proyecto",
+                                "comando"=>"PSBC",
+                                "orden"=>2,
+                                "estado"=>1,
+                                "ruta"=>"planeacion/procesos/certificado-proyecto/crear",
+                            ],
                         ]
                     ]
                 ]

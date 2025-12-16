@@ -5,11 +5,11 @@ const app = {
     },
     data() {
         return {
-            vue:"",
             //Otros
             isLoading:false,
 
             //Modales
+            isModalProyectos:false,
             isModalSolicitudes:false,
             isModalIndicadores:false,
             isModalFuentes:false,
@@ -62,7 +62,7 @@ const app = {
 
         save:async function(){
             const vueObj = this;
-            Swal.fire({
+            /* Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
                 icon: 'warning',
@@ -108,7 +108,7 @@ const app = {
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
-            });
+            }); */
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -131,12 +131,6 @@ const app = {
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
-        },
-
-        getData:async function(){
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatosIniciales");
-            const objData = await response.json();
-            this.arrAreas = objData.areas;
         },
 
         getEdit:async function(){
@@ -171,12 +165,27 @@ const app = {
             }
         },
 
-        getDetalle:function(type,data){
+        getDetalle: async function(type,data){
+            const vue = this;
             if(type=="indicadores"){
-                this.arrIndicadores = data.indicadores;
+                this.arrIndicadores = data.indicadores.filter(function(e){return vue.objSolicitud.proyecto.bpin == e.bpin;});
                 this.isModalIndicadores = true;
             }else if(type=="fuentes"){
                 this.arrFuentes = data.indicador.fuentes;
+                
+                const formData = new FormData();
+                formData.append("fuentes",JSON.stringify(this.arrFuentes));
+                formData.append("bpin", data.indicador.bpin);
+                formData.append("indicador", data.indicador.codigo);
+                formData.append("seccion", data.indicador.seccion);
+                formData.append("dependencia", data.indicador.dependencia);
+
+                this.isLoading = true;
+                const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSaldosFuentes",{method:"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+
+                this.arrFuentes = objData;
                 this.isModalFuentes = true;
             }
         },
@@ -184,25 +193,29 @@ const app = {
         selectItem:function ({...data},type=""){
             if(type =="solicitudes_proyecto"){
                 this.objSolicitud = data;
+                this.arrProyectos = data.proyectos;
                 this.isModalSolicitudes = false;
+            }else if(type=="proyectos"){
+                this.objSolicitud.proyecto = data;
+                this.objSolicitud.detalle.forEach(det => { det.indicadores_seleccionados = []; });
+                this.isModalProyectos = false;
             }else if(type=="indicadores"){
-                this.arrProyectos = [];
+
                 const detalle = this.objSolicitud.detalle;
                 const index = detalle.findIndex(function(e){
                     return e.codigo_producto == data.codigo.substring(0,7);
                 });
+
                 detalle[index].indicador.codigo = data.codigo;
                 detalle[index].indicador.nombre = data.nombre;
                 detalle[index].indicador.unidad = data.unidad;
                 detalle[index].indicador.bpin = data.bpin;
                 detalle[index].indicador.fuentes = data.fuentes;
+                detalle[index].indicador.actividades = data.actividades;
+                detalle[index].indicador.metas = data.metas;
+                detalle[index].indicador.seccion = data.seccion;
+                detalle[index].indicador.dependencia = data.dependencia;
 
-                detalle.forEach(e => {
-                    if(e.indicador.codigo != ""){
-                        this.arrProyectos.push(e.indicador);
-                    }
-                });
-                
                 this.isModalIndicadores = false;
             }else if(type=="fuentes"){
                 const detalle = this.objSolicitud.detalle;
@@ -210,46 +223,85 @@ const app = {
                     return e.indicador.codigo == data.indicador;
                 });
 
-                detalle[index].indicador.codigo_fuente = data.codigo;
-                detalle[index].indicador.nombre_fuente = data.nombre;
+                detalle[index].fuente.codigo = data.codigo;
+                detalle[index].fuente.nombre = data.nombre;
+                detalle[index].fuente.valor_programado = data.valor;
+                detalle[index].fuente.ptto = data.ptto;
                 this.isModalFuentes = false;
             }
         },
 
-        addItem:function(){
-            const vue = this;
-            if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
-                Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle");
-                return false;
-            }
+        addItem:function(type="",data){
+            if(type=="indicadores"){
+                const arrIndicadores = data.indicadores_seleccionados;
+                const indicador = data.indicador;
 
-            if(this.intValor <= 0 || this.intValor == "" ){
-                Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
-                return false;
-            }
+                if(indicador.codigo == ""){
+                    Swal.fire("Atención!","Debe seleccionar un indicador","warning");
+                    return false;
+                }
 
-            let validarDetalle = this.arrDetalle.filter(function(e){
-                return e.codigo_sector == vue.objSector.codigo && e.codigo_programa == vue.objPrograma.codigo && e.codigo_producto == vue.objProducto.codigo;
-            });
+                if(arrIndicadores.filter(function(e){return e.codigo == indicador.codigo}).length > 0){
+                    Swal.fire("Atención!","Este indicador ya fue agregado, intente con otro.","warning");
+                    return false;
+                }
+                arrIndicadores.push(JSON.parse(JSON.stringify(indicador)));
+            }else if(type="fuentes"){
+                let total = 0;
+                const arrIndicadores = data.data.indicadores_seleccionados;
+                const fuente = JSON.parse(JSON.stringify(data.fuente));
+                const indicador = data.indicador;
+                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
+                const indicadorSeleccionado = arrIndicadores[index];
+                const arrFuentes = indicadorSeleccionado['fuentes_seleccionadas'] ? indicadorSeleccionado['fuentes_seleccionadas'] : [];
 
-            if(validarDetalle.length > 0){
-                Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
-                return false;
-            }
+                if(arrFuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0){
+                    Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
+                    return false;
+                }
 
-            let obj = {
-                "codigo_producto":this.objProducto.codigo,
-                "nombre_producto":this.objProducto.nombre,
-                "valor":this.intValor,
+                arrFuentes.push(fuente);
+                arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
+
+                indicadorSeleccionado['fuentes_seleccionadas'] = arrFuentes;
+                indicadorSeleccionado['total_fuentes'] = total;
             }
-            this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
         },
 
-        delItem:function(data){
-            let index = this.arrDetalle.findIndex(function(e){
-                return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
-            });
-            this.arrDetalle.splice(index,1);
+        delItem:function(type="",data){
+            if(type=="indicadores"){
+                const arrIndicadores = data.data.indicadores_seleccionados;
+                const indicador = data.indicador;
+                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
+                arrIndicadores.splice(index,1);
+
+            }else if(type="fuentes"){
+                let total = 0;
+                const arrIndicadores = data.data.indicadores_seleccionados;
+                const fuente = data.fuente;
+                const indicador = data.indicador;
+                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
+                const indicadorSeleccionado = arrIndicadores[index];
+                const arrFuentes = indicadorSeleccionado.fuentes_seleccionadas;
+                const indexFuente = arrFuentes.findIndex(function(e){ return e.codigo == fuente.codigo});
+
+                arrFuentes.splice(indexFuente,1);
+                arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
+                
+                indicadorSeleccionado.fuentes_seleccionadas = arrFuentes;
+                indicadorSeleccionado.total_fuentes = total;
+            }
+        },
+
+        changeValor:function(data){
+            let total = 0;
+            const arrIndicadores = data.data.indicadores_seleccionados;
+            const indicador = data.indicador;
+            const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
+            const indicadorSeleccionado = arrIndicadores[index];
+            const arrFuentes = indicadorSeleccionado.fuentes_seleccionadas;
+            arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
+            indicadorSeleccionado.total_fuentes = total;
         },
 
         view:function(id){
@@ -300,10 +352,10 @@ const app = {
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
