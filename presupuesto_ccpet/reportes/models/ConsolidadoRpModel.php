@@ -89,7 +89,12 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $request[$i];
                     $strPrograma = substr($det['indicador_producto'],0,4);
-                    $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
+                    try {
+                        $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
+                    } catch (Exception $e) {
+                        $det['nombre_proyecto'] = "";
+                    }
+                    
                     $det['programa'] = $strPrograma;
                     $det['nombre_fuente'] = $this->select("SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = $intVersionFuente AND codigo_fuente = '$det[fuente]'")['nombre'];
                     $det['nombre_detalle_sectorial'] = $this->select("SELECT concepto as nombre FROM ppto_codigos_sectoriales WHERE codigo = '$det[detalle_sectorial]'")['nombre'];
