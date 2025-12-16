@@ -18,7 +18,7 @@ class GastosInicial extends Controllers{
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
-            $data['titulo_pagina'] = "Captura de presupuesto inicial de gastos";
+            $data['titulo_pagina'] = "Captura inicial del presupuesto de gastos";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "presu";

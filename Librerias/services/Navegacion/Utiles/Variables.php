@@ -404,14 +404,14 @@
                         "comando"=>"",
                         "orden"=>7,
                         "estado"=>1,
-                        "ruta"=>"serv-buscarBarrios",
+                        "ruta"=>"servicios-publicos/recursos/rutas/buscar",
                     ],
                     [
                         "nombre"=>"Novedades",
                         "comando"=>"",
                         "orden"=>8,
                         "estado"=>1,
-                        "ruta"=>"servicios-publicos/recursos/rutas/buscar",
+                        "ruta"=>"servicios-publicos/recursos/tipo-novedades/buscar",
                     ],
                 ],
                 "secciones"=>[
