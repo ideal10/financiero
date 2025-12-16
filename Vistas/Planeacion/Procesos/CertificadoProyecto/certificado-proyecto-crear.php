@@ -46,11 +46,21 @@
 
 <!-- DETALLES  -->
 <div v-if="objSolicitud.id">
-    <div class="form-control mb-3">
-        <label class="form-label">Proyectos relacionados <span class="text-danger fw-bolder">*</span>:</label>
-        <div class="d-flex">
-            <input class="w-25 bg-warning cursor-pointer"   @dblclick="isModalProyectos=true"  readonly type="text" :value="objSolicitud.proyecto.bpin">
-            <input type="input" disabled :value="objSolicitud.proyecto.objeto">
+    <div class="d-flex mb-3">
+        <div class="form-control">
+            <label class="form-label">Proyectos relacionados <span class="text-danger fw-bolder">*</span>:</label>
+            <div class="d-flex">
+                <input class="w-25 bg-warning cursor-pointer"   @dblclick="isModalProyectos=true"  readonly type="text" :value="objSolicitud.proyecto.bpin">
+                <input type="input" disabled :value="objSolicitud.proyecto.objeto">
+            </div>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Total programado:</label>
+            <input disabled :value="formatMoney(objSolicitud.proyecto.total_programado ? objSolicitud.proyecto.total_programado : 0)">
+        </div>
+        <div class="form-control">
+            <label class="form-label">Saldo:</label>
+            <input disabled :value="formatMoney(objSolicitud.proyecto.saldo ? objSolicitud.proyecto.saldo : 0)">
         </div>
     </div>
     <div class="dropdown-container" v-for="(data,k) in objSolicitud.detalle" :key="k">
@@ -209,12 +219,16 @@
                             <tr>
                                 <th>BPIN</th>
                                 <th>Nombre</th>
+                                <th>Total programado</th>
+                                <th>Saldo</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrProyectos" :key="index" @dblclick="selectItem(data,'proyectos')">
                                 <td>{{data.bpin}}</td>
                                 <td>{{data.objeto}}</td>
+                                <td class="text-right">{{formatMoney(data.total_programado)}}</td>
+                                <td class="text-right">{{formatMoney(data.saldo)}}</td>
                             </tr>
                         </tbody>
                     </table>

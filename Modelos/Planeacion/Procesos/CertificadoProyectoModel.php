@@ -283,10 +283,23 @@
             $arrBpin = array_flip($arrBpin);
             foreach ($data as $e) {
                 if(!isset($arrBpin[$e['bpin']]) || empty($proyectos)){
+                    $arrEstadoPtto = getPttoEstadoRubro([
+                        "tipo_presupuesto" => 3,
+                        "bpin" => $e['bpin'],
+                        "dependencia" => $e['dependencia'],
+                        "vigencia" => $this->intVigencia,
+                        "medio_pago"=>"CSF"
+                    ]);
+
+                    $sql = "SELECT sum(valor) as total FROM plan_banco_proyectos_det WHERE banco_proyecto_id = {$e['id']}";
+                    $totalProgramado = $this->select($sql)['total'];
+
                     array_push($proyectos,[
                         "id"=>$e['id'],
                         "bpin"=>$e['bpin'],
                         "objeto"=>$e['objeto'],
+                        "saldo"=>$arrEstadoPtto['saldo'],
+                        "total_programado" =>$totalProgramado,
                     ]);
                     $arrBpin[$e['bpin']] = true;
                 }
