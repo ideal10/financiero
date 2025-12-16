@@ -167,8 +167,8 @@
                                         <tr class="dropdown-item exclude" v-for="(fuente,k) in indicador.fuentes_seleccionadas" :key="k">
                                             <td class="text-center">{{fuente.codigo}}</td>
                                             <td>{{fuente.nombre}}</td>
-                                            <td>{{fuente.valor}}</td>
-                                            <td></td>
+                                            <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
+                                            <td class="text-right">{{formatMoney(fuente.ptto.saldo)}}</td>
                                             <td class="text-center w-25">
                                                 <div class="form-control">
                                                     <div class="d-flex align-items-center">
@@ -325,12 +325,16 @@
                             <tr>
                                 <th>Código</th>
                                 <th>Nombre</th>
+                                <th>Valor programado</th>
+                                <th>Saldo</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrFuentes" :key="index" @dblclick="selectItem(data,'fuentes')">
                                 <td class="text-center">{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>
+                                <td class="text-right">{{formatMoney(data.valor)}}</td>
+                                <td class="text-right">{{formatMoney(data.ptto.saldo)}}</td>
                             </tr>
                         </tbody>
                     </table>

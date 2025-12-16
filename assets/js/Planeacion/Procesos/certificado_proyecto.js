@@ -62,7 +62,7 @@ const app = {
 
         save:async function(){
             const vueObj = this;
-            Swal.fire({
+            /* Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
                 icon: 'warning',
@@ -108,7 +108,7 @@ const app = {
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
-            });
+            }); */
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -172,16 +172,20 @@ const app = {
                 this.isModalIndicadores = true;
             }else if(type=="fuentes"){
                 this.arrFuentes = data.indicador.fuentes;
+                
                 const formData = new FormData();
                 formData.append("fuentes",JSON.stringify(this.arrFuentes));
                 formData.append("bpin", data.indicador.bpin);
                 formData.append("indicador", data.indicador.codigo);
                 formData.append("seccion", data.indicador.seccion);
                 formData.append("dependencia", data.indicador.dependencia);
+
+                this.isLoading = true;
                 const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSaldosFuentes",{method:"POST",body:formData});
                 const objData = await response.json();
-                console.log(objData);
+                this.isLoading = false;
 
+                this.arrFuentes = objData;
                 this.isModalFuentes = true;
             }
         },
@@ -221,6 +225,8 @@ const app = {
 
                 detalle[index].fuente.codigo = data.codigo;
                 detalle[index].fuente.nombre = data.nombre;
+                detalle[index].fuente.valor_programado = data.valor;
+                detalle[index].fuente.ptto = data.ptto;
                 this.isModalFuentes = false;
             }
         },

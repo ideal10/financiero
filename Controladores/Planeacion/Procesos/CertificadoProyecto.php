@@ -183,7 +183,8 @@
                             "dependencia" => $strDependencia,
                             "indicador"=>$strIndicador,
                             "vigencia" => $this->model->getVigencia(),
-                            "medio_pago"=>"CSF"
+                            "medio_pago"=>"CSF",
+                            "fuente"=>$fuente['codigo']
                         ]);
                         
                     }
