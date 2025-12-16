@@ -52,6 +52,11 @@
     $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/ver/", "ServiciosPublicos/Procesos/RecaudoAnticipo/ver");
     $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/buscar/", "ServiciosPublicos/Procesos/RecaudoAnticipo/buscar");
 
+    /* Recaudo anticipo doce */
+    $router->setRoute("servicios-publicos/procesos/recaudo-doce/crear/", "ServiciosPublicos/Procesos/RecaudoDoce/crear");
+    $router->setRoute("servicios-publicos/procesos/recaudo-doce/ver/", "ServiciosPublicos/Procesos/RecaudoDoce/ver");
+    $router->setRoute("servicios-publicos/procesos/recaudo-doce/buscar/", "ServiciosPublicos/Procesos/RecaudoDoce/buscar");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */
