@@ -4,11 +4,16 @@
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de certificado <span class="text-danger fw-bolder">*</span>:</label>
         <input  type="date" v-model="strFecha">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+            <li class="text-danger" v-for="(data,index) in objSolicitud.errores.fecha" :key="index">{{data}}</li>
+        </ul>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Solicitud de proyecto <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" class="bg-warning cursor-pointer text-center" readonly :value="objSolicitud.id" @dblclick="isModalSolicitudes=true;getSearch(1,'solicitudes_proyecto');">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+            <li class="text-danger" v-for="(data,index) in objSolicitud.errores.solicitud" :key="index">{{data}}</li>
+        </ul>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de solicitud:</label>
@@ -48,11 +53,14 @@
 <div v-if="objSolicitud.id">
     <div class="d-flex mb-3">
         <div class="form-control">
-            <label class="form-label">Proyectos relacionados <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label">Bpin <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input class="w-25 bg-warning cursor-pointer"   @dblclick="isModalProyectos=true"  readonly type="text" :value="objSolicitud.proyecto.bpin">
                 <input type="input" disabled :value="objSolicitud.proyecto.objeto">
             </div>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+                <li class="text-danger" v-for="(data,index) in objSolicitud.errores.bpin" :key="index">{{data}}</li>
+            </ul>
         </div>
         <div class="form-control">
             <label class="form-label">Total programado:</label>
@@ -67,7 +75,8 @@
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
             <div class="d-flex gap-4">
                 <span class="fw-bold">{{"Producto: "+formatCodigo(data.codigo_producto,[2,2,3])+" - "+data.nombre_producto}}</span>
-                <span class="fw-bold">{{"Valor: "+formatMoney(data.valor)}}</span>
+                <span class="fw-bold">{{"Valor a certificar: "+formatMoney(data.valor)}}</span>
+                <span class="fw-bold">{{"Valor actual: "+formatMoney(data.valor_total)}}</span>
             </div>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                 <path d="M480-360 280-560h400L480-360Z"/>
@@ -75,6 +84,11 @@
         </button>
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
+                <li class="dropdown-item exclude">
+                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="data.errores">
+                        <li class="text-danger" v-for="(data,index) in data.errores.valor_total" :key="index">{{data}}</li>
+                    </ul>
+                </li>
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">
                         <div class="form-control">
@@ -87,6 +101,9 @@
                                 <input type="input" disabled :value="data.indicador.nombre">
                                 <app-button color="primary" @click="addItem('indicadores',data)">Agregar</app-button>
                             </div>
+                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="data.errores">
+                                <li class="text-danger" v-for="(data,index) in data.errores.indicadores" :key="index">{{data}}</li>
+                            </ul>
                         </div>
                     </div>
                 </li>
@@ -125,6 +142,9 @@
                                             <td>
                                                 <div class="form-control">
                                                     <input  type="text" class="text-center" v-model="meta.cantidad">
+                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="meta.errores">
+                                                        <li class="text-danger" v-for="(data,index) in meta.errores.cantidad" :key="index">{{data}}</li>
+                                                    </ul>
                                                 </div>
                                             </td>
                                         </tr>
@@ -153,6 +173,14 @@
                                         </div>
                                     </div>
                                     <div class="form-control">
+                                        <label class="form-label">Valor programado:</label>
+                                        <input type="text" disabled :value="formatMoney(data.fuente.valor_programado ? data.fuente.valor_programado : 0)" class="text-right">
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label">Saldo:</label>
+                                        <input type="text" disabled :value="formatMoney(data.fuente.ptto ? data.fuente.ptto.saldo : 0)" class="text-right">
+                                    </div>
+                                    <div class="form-control">
                                         <label class="form-label">Valor:</label>
                                         <div class="d-flex">
                                             <input type="number" v-model="data.fuente.valor" class="text-right">
@@ -160,6 +188,9 @@
                                         </div>
                                     </div>
                                 </div>
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="indicador.errores">
+                                    <li class="text-danger" v-for="(data,index) in indicador.errores.fuentes" :key="index">{{data}}</li>
+                                </ul>
                                 <table class="table fw-normal exclude" v-if="indicador.fuentes_seleccionadas">
                                     <thead>
                                         <tr class="text-center">
@@ -179,12 +210,15 @@
                                             <td>{{fuente.nombre}}</td>
                                             <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
                                             <td class="text-right">{{formatMoney(fuente.ptto.saldo)}}</td>
-                                            <td class="text-center w-25">
+                                            <td class="w-25">
                                                 <div class="form-control">
                                                     <div class="d-flex align-items-center">
                                                         <input type="text" v-model="fuente.valor" @keyup="changeValor({data:data,indicador:indicador,fuente:fuente})" placeholder="Digite valor" class="text-right">
                                                         <app-button btn="eliminar" @click="delItem('fuente',{data:data,indicador:indicador,fuente:fuente})"></app-button>
                                                     </div>
+                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="fuente.errores">
+                                                        <li class="text-danger" v-for="(data,index) in fuente.errores.valor" :key="index">{{data}}</li>
+                                                    </ul>
                                                 </div>
                                             </td>
                                         </tr>
@@ -348,7 +382,7 @@
                                 <td class="text-center">{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td class="text-right">{{formatMoney(data.valor)}}</td>
-                                <td class="text-right">{{formatMoney(data.ptto.saldo)}}</td>
+                                <td class="text-right">{{formatMoney(data.ptto ? data.ptto.saldo : 0)}}</td>
                             </tr>
                         </tbody>
                     </table>

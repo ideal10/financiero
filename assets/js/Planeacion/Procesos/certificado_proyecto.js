@@ -62,7 +62,7 @@ const app = {
 
         save:async function(){
             const vueObj = this;
-            /* Swal.fire({
+            Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
                 icon: 'warning',
@@ -73,19 +73,9 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const obj = {
-                        consecutivo:vueObj.intConsecutivo,
-                        pdt:vueObj.objSector.pdt_id,
-                        fecha_solicitud:vueObj.strFecha,
-                        fecha_vencimiento: vueObj.strFechaVencimiento,
-                        solicita:vueObj.intSolicita,
-                        objeto:vueObj.strObjeto,
-                        detalle:vueObj.arrDetalle,
-                        total:vueObj.totalValor,
-                    }
-
+                    vueObj.objSolicitud.fecha_certificado = vueObj.strFecha
                     const formData = new FormData();
-                    formData.append("data",JSON.stringify(obj));
+                    formData.append("data",JSON.stringify(vueObj.objSolicitud));
 
                     vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/guardar",{method:"POST",body:formData});
@@ -95,20 +85,16 @@ const app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
+                            /* setTimeout(function(){
                                 window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.id;
-                            },1500);
+                            },1500); */
                         }
                     }else{
-                        if(objData.errores){
-                            vueObj.errores = objData.errores;
-                        }else{
-                            vueObj.errores =[];
-                        }
+                        vueObj.objSolicitud = objData.errores;
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
-            }); */
+            });
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -247,7 +233,6 @@ const app = {
                 }
                 arrIndicadores.push(JSON.parse(JSON.stringify(indicador)));
             }else if(type="fuentes"){
-                let total = 0;
                 const arrIndicadores = data.data.indicadores_seleccionados;
                 const fuente = JSON.parse(JSON.stringify(data.fuente));
                 const indicador = data.indicador;
@@ -260,11 +245,15 @@ const app = {
                     return false;
                 }
 
-                arrFuentes.push(fuente);
-                arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
+                if(fuente.valor > fuente.ptto.saldo){
+                    Swal.fire("Atención!","El valor de la fuente no puede superar el saldo.","warning");
+                    return false;
+                }
 
+                arrFuentes.push(fuente);
                 indicadorSeleccionado['fuentes_seleccionadas'] = arrFuentes;
-                indicadorSeleccionado['total_fuentes'] = total;
+                indicadorSeleccionado['total_fuentes'] = 0;
+                this.changeValor(data);
             }
         },
 
@@ -276,7 +265,6 @@ const app = {
                 arrIndicadores.splice(index,1);
 
             }else if(type="fuentes"){
-                let total = 0;
                 const arrIndicadores = data.data.indicadores_seleccionados;
                 const fuente = data.fuente;
                 const indicador = data.indicador;
@@ -286,22 +274,35 @@ const app = {
                 const indexFuente = arrFuentes.findIndex(function(e){ return e.codigo == fuente.codigo});
 
                 arrFuentes.splice(indexFuente,1);
-                arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
-                
                 indicadorSeleccionado.fuentes_seleccionadas = arrFuentes;
-                indicadorSeleccionado.total_fuentes = total;
+                this.changeValor(data);
             }
         },
 
         changeValor:function(data){
             let total = 0;
+            let totalProducto = 0;
             const arrIndicadores = data.data.indicadores_seleccionados;
             const indicador = data.indicador;
             const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
             const indicadorSeleccionado = arrIndicadores[index];
             const arrFuentes = indicadorSeleccionado.fuentes_seleccionadas;
-            arrFuentes.forEach(e => { total+= parseFloat(e.valor); });
+
+            for (let i = 0; i < arrFuentes.length; i++) {
+                const e = arrFuentes[i];
+                /* if( e.valor > e.ptto.saldo ){
+                    Swal.fire("Atención","El valor de la fuente no puede superar el saldo","warning");
+                    return false;
+                } */
+                total+= parseFloat(e.valor);
+                
+            }
+
             indicadorSeleccionado.total_fuentes = total;
+            arrIndicadores.forEach(e => {
+                totalProducto +=parseFloat(e.total_fuentes);
+            });
+            data.data.valor_total = totalProducto;
         },
 
         view:function(id){
@@ -373,14 +374,5 @@ const app = {
             return resultado.join(separador);
         }
     },
-    computed:{
-        totalValor:function(){
-            let total = 0;
-            this.objSolicitud.detalle.forEach(e => {
-                total+=parseFloat(e.valor);
-            });
-            return total;
-        },
-    }
 };
 Vue.createApp(app).mount("#myapp");

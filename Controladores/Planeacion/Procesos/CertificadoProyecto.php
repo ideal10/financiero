@@ -76,23 +76,92 @@
         public function guardar(){
             if(checkPermiso("r")){
                 if($_POST){
-                    $arrData = json_decode($_POST['data'],true);
-                    $arrValid = [
-                        "detalle"=>$arrData['detalle'],
-                        "fecha_solicitud"=>$arrData['fecha_solicitud'],
-                        "solicitante"=>$arrData['solicita'],
-                        "objeto"=>$arrData['objeto'],
-                    ];
+                    $arrErrores = [];
+                    $arrSolicitud = json_decode($_POST['data'],true);
+                    $arrDetalle = $arrSolicitud['detalle'];
+                    $arrProyecto = $arrSolicitud['proyecto'];
+                    $strFecha = $arrData['fecha']; 
 
+                    $arrValid = [ "solicitud" =>$arrSolicitud['id'], "bpin" =>$arrProyecto['bpin'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
                     $errores = validator()->validate([ 
-                        "detalle"=>"required|min:1",
-                        "fecha_solicitud"=>"required;fecha solicitud",
-                        "solicitante"=>"required",
-                        "objeto"=>"required"
+                        "solicitud"=>"required;solicitud de proyecto",
+                        "bpin"=>"required",
+                        "fecha"=>"required;fecha certificado"
                     ], $arrValid)->getErrors();
 
-                    if(empty($errores)){
-                        $intConsecutivo = intval($arrData['consecutivo']);
+                    $arrSolicitud['errores'] = $errores;
+
+                    if(!empty($errores)){
+                        array_push($errores);
+                    }
+
+                    foreach ($arrDetalle as &$det) {
+                        $codigoProducto = formatCodigo($det['codigo_producto'],[2,2,3]);
+                        $indicadores = $det['indicadores_seleccionados'];
+                        $valorTotal = $det['valor_total'];
+                        $valorCertificar = $det['valor'];
+                        $arrValid = [ "indicadores" =>$indicadores,"valor_total" => $valorTotal];
+
+                        $errores = validator()->validate([ 
+                            "indicadores"=>"required|array|min:1;indicadores",
+                            "valor_total"=>"equal:$valorCertificar;valor actual del producto $codigoProducto"
+                        ], $arrValid)->getErrors();
+                        if(!empty($errores)){
+                            array_push($arrErrores,$errores);
+                        }
+                        $det['errores'] = $errores;
+
+                        foreach ($indicadores as &$indicador) {
+                            $metas = $indicador['metas'];
+                            $fuentes = empty($indicador['fuentes_seleccionadas']) ? [] : $indicador['fuentes_seleccionadas'];
+                            $arrValid = [ "fuentes" =>$fuentes];
+
+                            $errores = validator()->validate([ 
+                                "fuentes"=>"required|array|min:1;fuente",
+                            ], $arrValid)->getErrors();
+                            if(!empty($errores)){
+                                array_push($arrErrores,$errores);
+                            }
+                            $indicador['errores'] = $errores;
+
+                            foreach ($metas as &$meta) {
+                                $cantidad = $meta['cantidad'];
+                                $cantidadProgramada = $meta['cantidad_programada']+1;
+
+                                $arrValid = [ "cantidad" =>$meta['cantidad']];
+                                $errores = validator()->validate([ 
+                                    "cantidad"=>"number|less:$cantidadProgramada|greater:0;cantidad",
+                                ], $arrValid)->getErrors();
+                                if(!empty($errores)){
+                                    array_push($arrErrores,$errores);
+                                }
+                                $meta['errores'] = $errores;
+                            }
+
+                            foreach ($fuentes as &$fuente) {
+                                $valorFuente = $fuente['valor'];
+                                $valorProgramado = $fuente['valor_programado'];
+                                $valorSaldo = $fuente['ptto']['saldo']+1;
+
+                                $arrValid = [ "valor" =>$valorFuente];
+                                $errores = validator()->validate([ 
+                                    "valor"=>"number|less:$valorSaldo|greater:0",
+                                ], $arrValid)->getErrors();
+                                if(!empty($errores)){
+                                    array_push($arrErrores,$errores);
+                                }
+                                $fuente['errores'] = $errores;
+                            }
+
+                            $indicador['metas'] = $metas;
+                            $indicador['fuentes_seleccionadas'] = $fuentes;
+                        }
+                        $det['indicadores_seleccionados'] = $indicadores;
+                    }
+
+                    $arrSolicitud['detalle'] = $arrDetalle;
+                    if(empty($arrErrores)){
+                        /* $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
 
                         if($intConsecutivo == 0){
@@ -109,19 +178,17 @@
 
                         if($request > 0){
                             if($opcion == 1){
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
                             $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
-                        }
+                        } */
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrSolicitud);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

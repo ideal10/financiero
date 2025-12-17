@@ -159,6 +159,7 @@
                         $indicador['metas'] = $arrMetas;
                     }
 
+                    $det['valor_total'] = 0;
                     $det['indicadores'] = $arrIndicadores;
                     $det['indicadores_seleccionados'] = [];
                     $det['indicador'] = ["codigo"=>"","nombre"=>"","unidad"=>"","cantidad"=>0,"codigo_fuente"=>"","nombre_fuente"=>"","bpin"=>"","fuentes"=>[]];
