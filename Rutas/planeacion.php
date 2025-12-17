@@ -30,6 +30,9 @@
     
     /* Reportes */
 
+    //POAI
+    $router->setRoute("planeacion/reportes/poai/buscar/", "Planeacion/Reportes/Poai/buscar");
+
     //Informe SGP
     $router->setRoute("planeacion/reportes/informe-sgp/buscar/", "Planeacion/Reportes/InformeSgp/buscar");
 ?>

@@ -65,7 +65,7 @@ class InformeSgpModel extends Mysql {
             WHERE
                 indicativo_cab.pdt_id = $this->pdtId
             ORDER BY
-                indicativo_cab.id ASC, indicativo_lineas.linea_id ASC            
+                indicativo_lineas.linea_id ASC, indicativo_cab.sector ASC, indicativo_cab.programa ASC            
         ";
         $rowLineas = $this->select_all($sqlLineas);
         $arrData = [];

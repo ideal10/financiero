@@ -302,8 +302,31 @@
                             ],
                         ]
                     ]
-                ]
+                ],
             ],
+
+            [
+                "nombre"=>"Reportes",
+                "estado"=>1,
+                "orden"=>3,
+                "opciones"=> [
+                    [
+                        "nombre"=>"POAI",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/poai/buscar",
+                    ],
+
+                    [
+                        "nombre"=>"Reporte SGP",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/informe-sgp/buscar",
+                    ],
+                ],
+            ]
         ],
     ];
 
