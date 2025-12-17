@@ -43,72 +43,80 @@
                 $valorFactura = $valorIntereses = 0;
                 $name = $documento = $codUsuario = "";
 
-                $sqlDataFactura = "SELECT id_cliente AS clienteId, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+                $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+                $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+
+                $sqlDataFactura = "SELECT id_cliente AS clienteId, estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
                 $rowDataFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataFactura));
 
-                if ($rowDataFactura["estado_pago"] == 'S') {
-
-                    $sqlAcuerdo = "SELECT * FROM srv_acuerdo_cab WHERE id_cliente = $rowDataFactura[clienteId] AND estado_acuerdo = 'Activo'";
-                    $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-                    $cantAcuerdo = mysqli_num_rows($resAcuerdo);
-
-                    if ($cantAcuerdo == 0) {
-                        
-                        $sqlCliente = "SELECT id_tercero AS terceroId, cod_usuario AS codUsuario FROM srvclientes WHERE id = $rowDataFactura[clienteId] AND estado = 'S'";
-                        $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
-                        
-                        $valorFactura = searchValueFacturaTotal($factura);
-                        $valorIntereses = searchValueIntereses($factura);
-                        $valorFacturaAcuerdo = searchValueFacturaSinAproximacion($factura);
-                        $documento = buscaDocumentoTerceroConId($rowCliente["terceroId"]);
-                        $name = buscaNombreTerceroConId($rowCliente["terceroId"]);
-                        $codUsuario = $rowCliente["codUsuario"];
-
-                        $dataUsuario["codUsuario"] = $codUsuario;
-                        $dataUsuario["documento"] = $documento;
-                        $dataUsuario["name"] = $name;
-                        $dataUsuario["valorFactura"] = $valorFactura;
-                        $dataUsuario["valorIntereses"] = $valorIntereses;
-                        $dataUsuario["valorFacturaAcuerdo"] = $valorFacturaAcuerdo;
-
-                        $out["dataUsuario"] = $dataUsuario;
-                        $out["error"] = false;
+                if ($rowCorte['numero_corte'] == $rowDataFactura['id_corte']) {
+                    if ($rowDataFactura["estado_pago"] == 'S') {
+    
+                        $sqlAcuerdo = "SELECT * FROM srv_acuerdo_cab WHERE id_cliente = $rowDataFactura[clienteId] AND estado_acuerdo = 'Activo'";
+                        $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
+                        $cantAcuerdo = mysqli_num_rows($resAcuerdo);
+    
+                        if ($cantAcuerdo == 0) {
+                            
+                            $sqlCliente = "SELECT id_tercero AS terceroId, cod_usuario AS codUsuario FROM srvclientes WHERE id = $rowDataFactura[clienteId] AND estado = 'S'";
+                            $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+                            
+                            $valorFactura = searchValueFacturaTotal($factura);
+                            $valorIntereses = searchValueIntereses($factura);
+                            $valorFacturaAcuerdo = searchValueFacturaSinAproximacion($factura);
+                            $documento = buscaDocumentoTerceroConId($rowCliente["terceroId"]);
+                            $name = buscaNombreTerceroConId($rowCliente["terceroId"]);
+                            $codUsuario = $rowCliente["codUsuario"];
+    
+                            $dataUsuario["codUsuario"] = $codUsuario;
+                            $dataUsuario["documento"] = $documento;
+                            $dataUsuario["name"] = $name;
+                            $dataUsuario["valorFactura"] = $valorFactura;
+                            $dataUsuario["valorIntereses"] = $valorIntereses;
+                            $dataUsuario["valorFacturaAcuerdo"] = $valorFacturaAcuerdo;
+    
+                            $out["dataUsuario"] = $dataUsuario;
+                            $out["error"] = false;
+                        }
+                        else {
+                            $msgError = "Usuario tiene acuerdo de pago activo";
+                            $out["error"] = true;
+                            $out["msgError"] = $msgError;
+                        }
                     }
                     else {
-                        $msgError = "Usuario tiene acuerdo de pago activo";
+                        switch ($rowDataFactura["estado_pago"]) {
+                            case 'V':
+                                $msgError = "Número de factura se encuentra vencida";
+                            break;
+    
+                            case 'A':
+                                $msgError = "Número de factura ya tiene un acuerdo de pago";
+                            break;
+    
+                            case 'R':
+                                $msgError = "Número de factura fue reversada";
+                            break;
+    
+                            case 'P':
+                                $msgError = "Número de factura ya tiene pago registrado";
+                            break;
+    
+                            case 'PC':
+                                $msgError = "Número de factura fue prescrita";
+                            break;
+                            
+                            default:
+                                $msgError = "Error, no es posible usar esta factura para acuerdo de pago";
+                            break;
+                        }
+    
                         $out["error"] = true;
                         $out["msgError"] = $msgError;
                     }
-                }
-                else {
-                    switch ($rowDataFactura["estado_pago"]) {
-                        case 'V':
-                            $msgError = "Número de factura se encuentra vencida";
-                        break;
-
-                        case 'A':
-                            $msgError = "Número de factura ya tiene un acuerdo de pago";
-                        break;
-
-                        case 'R':
-                            $msgError = "Número de factura fue reversada";
-                        break;
-
-                        case 'P':
-                            $msgError = "Número de factura ya tiene pago registrado";
-                        break;
-
-                        case 'PC':
-                            $msgError = "Número de factura fue prescrita";
-                        break;
-                        
-                        default:
-                            $msgError = "Error, no es posible usar esta factura para acuerdo de pago";
-                        break;
-                    }
-
+                } else {
                     $out["error"] = true;
-                    $out["msgError"] = $msgError;
+                    $out["msgError"] = "El periodo liquidado de la factura no se encuentra activo, la factura debe ser del ultimo periodo liquidado";
                 }
             }
         }
