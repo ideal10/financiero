@@ -14,7 +14,7 @@
             </div>
         </div>
         <div class="form-control">
-            <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label mb-0" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
             <input  type="date" v-model="strFecha">
         </div>
         <div class="form-control">
