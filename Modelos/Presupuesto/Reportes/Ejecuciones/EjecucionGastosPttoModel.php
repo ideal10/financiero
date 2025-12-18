@@ -310,7 +310,8 @@
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
-                AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND cab.estado != 'R' AND det.bpim = '' 
+                AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND cab.estado != 'R'
+                AND cab.estado != 'N' AND det.bpim = '' 
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $strTipo
                 GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuentap ASC";
@@ -326,7 +327,8 @@
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det, tesoordenpago AS cab 
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
-                AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND cab.estado != 'R' AND det.bpim != '' 
+                AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND cab.estado != 'R' 
+                AND cab.estado != 'N' AND det.bpim != '' 
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea
                 GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area";
             }
