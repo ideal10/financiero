@@ -355,7 +355,7 @@
 
         //cxp - obligacion
 
-        $sqlrCxp = "SELECT SUM(TB2.valor), TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB1.fecha, TB1.conceptorden, TB2.productoservicio, TB1.id_orden FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuentap LIKE '%$rubro%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.fuente LIKE '%$fuente%' AND TB1.tipo_mov='201' $critFechaEjecu GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB2.productoservicio, TB1.id_orden";
+        $sqlrCxp = "SELECT SUM(TB2.valor), TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB1.fecha, TB1.conceptorden, TB2.productoservicio, TB1.id_orden FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.estado != 'N' AND TB1.estado != 'R' AND TB1.id_orden = TB2.id_orden AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuentap LIKE '%$rubro%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.fuente LIKE '%$fuente%' AND TB1.tipo_mov='201' $critFechaEjecu GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB2.productoservicio, TB1.id_orden";
 
         $resCxp = mysqli_query($linkbd, $sqlrCxp);
         while($rowCxp = mysqli_fetch_row($resCxp)){
