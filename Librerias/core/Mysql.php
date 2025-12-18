@@ -62,6 +62,14 @@
 			$this->arrValues = $values;
             $insert = 0;
             try {
+				// Echo de la consulta con valores interpolados
+                // $consultaConValores = $this->strquery;
+                // foreach ($this->arrValues as $valor) {
+                //     $valorFormateado = is_string($valor) ? "'" . addslashes($valor) . "'" : $valor;
+                //     $consultaConValores = preg_replace('/\?/', $valorFormateado, $consultaConValores, 1);
+                // }
+                // echo "Consulta INSERT: " . $consultaConValores . "<br>";
+
                 $insert = $this->conexion->prepare($this->strquery);
                 $insert->execute($this->arrValues);
 				$id = $this->conexion->lastInsertId();
