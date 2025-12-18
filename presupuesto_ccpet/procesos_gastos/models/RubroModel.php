@@ -7,9 +7,10 @@
     error_reporting(E_ALL);*/
     class RubroModel extends Mysql{
         private $intVigencia;
-        function __construct(){
+
+        function __construct($vigencia=""){
             parent::__construct();
-            $this->intVigencia = date_create()->format('Y');
+            $this->intVigencia = $vigencia == "" ? date_create()->format('Y') : $vigencia;
         }
 
         public function selectBpim(){
@@ -83,16 +84,19 @@
             }
             return $request;
         }
+
         public function selectSectores(){
             $sql = "SELECT codigo, nombre FROM ccpetsectores";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectVigencias(){
             $sql = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectFuentes(){
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo

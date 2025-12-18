@@ -58,7 +58,7 @@
     }
 
     if($_POST){
-        $obj = new RubroController();
+        $obj = new RubroController(isset($_POST['vigencia']) ? $_POST['vigencia'] : "");
         if($_POST['action'] == "get"){
             $obj->initialData();
         }else if($_POST['action']=="save"){
