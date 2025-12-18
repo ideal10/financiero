@@ -123,7 +123,7 @@
             FROM tesoordenpago cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
             WHERE cab.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+            AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
@@ -141,6 +141,8 @@
             AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+
+            
             $requestNomina = $this->select_all($sqlNomina);
             $nomina = 0;
             foreach ($requestNomina as $nom) { $nomina+=$nom['valor'];}
