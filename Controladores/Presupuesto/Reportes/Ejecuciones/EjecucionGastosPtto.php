@@ -302,7 +302,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.ucfirst(strtolower($nombre)).'</td>
+                                <td class="text-start">'.$nombre.'</td>
                                 <td>'.$fuente.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial']).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion']).'</td>
@@ -440,7 +440,7 @@
                 "fecha_final_formato"=>date_format(date_create($strFechaFinal),"d/m/Y"),
                 "vigencia_inicial"=>$intVigenciaInicial,
                 "vigencia_final"=>$intVigenciaFinal,
-                "medio_pago"=>$strPago,
+                "medio_pago"=>$strSituacion,
                 "dependencias"=>$arrDependencias,
                 "fuentes"=>$arrFuentes,
                 "vigencias"=>$arrVigencias,
@@ -594,6 +594,7 @@
             $arrCuentasFinal = [];
             $arrTemp = [];
             $total = count($arrCuentas);
+            
             //Se crea el arbol con las cuentas usadas
             for ($i=0; $i < $total; $i++) { 
                 $cuenta = $arrCuentas[$i];

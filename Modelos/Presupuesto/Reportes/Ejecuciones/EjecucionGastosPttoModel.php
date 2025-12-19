@@ -487,13 +487,13 @@
             $arrEgresosCuentas = [];
             $arrObligacionesCuentasAnterior = [];
             $arrEgresosCuentasAnterior = [];
-            $arrBloque = [$arrNominaNueva,$arrOrdenPagos,$arrNomina];
+            $arrBloque = [$arrNominaNueva,$arrOrdenPagos];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrObligacionesCuentas[] = $cuenta; } }
 
             $arrBloque = [$arrEgresos,$arrEgresosNomina];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrEgresosCuentas[] = $cuenta; } }
 
-            $arrBloque = [$arrNominaNuevaAnterior,$arrOrdenPagosAnterior,$arrNominaAnterior];
+            $arrBloque = [$arrNominaNuevaAnterior,$arrOrdenPagosAnterior];
             foreach ($arrBloque as $bloque) { foreach ($bloque as $cuenta) { $arrObligacionesCuentasAnterior[] = $cuenta; } }
 
             $arrBloque = [$arrEgresosAnterior,$arrEgresosNominaAnterior];
