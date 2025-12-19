@@ -497,7 +497,7 @@
         <script src="Librerias/vue/axios.min.js"></script>
 		<script src="xlsx/dist/xlsx.min.js"></script>
 		<script src="file-saver/dist/FileSaver.min.js"></script>
-		<script src="vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.js"></script>
+		<script src="vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.js?v=<?=date('d_m_Y_h_i_s')?>"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 

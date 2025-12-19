@@ -568,7 +568,6 @@ var app = new Vue({
 
 
                     if(resultArbol == undefined && Array.isArray(resultadoBusqueda) && resultadoBusqueda.length > 1 ){
-                        console.log(resultadoBusqueda);
                         var ramas = [];
                         ramas.push(resultadoBusqueda[1]);
                         ramas.push(resultadoBusqueda[2]);
