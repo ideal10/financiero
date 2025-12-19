@@ -3,13 +3,14 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
+
         public function reporte(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/ejecuciones/gastos"],
@@ -25,8 +26,9 @@
                 die();
             }
         }
+
         public function excel(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $entidad = configBasica();
                 $intTipo = intval($_POST['tipo']);
                 $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
@@ -44,8 +46,9 @@
                 die();
             }
         }
+
         public function getDatos(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 $arrData = [
                     "dependencias"=>$this->model->selectSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
@@ -58,16 +61,20 @@
             }
             die();
         }
+
         public function getCuentasCcpet(){
-            if($_POST){
-                $tipo = strClean($_POST['tipo']);
-                $request = getArbolCuentasGastos($tipo);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            if(checkPermiso("r")){
+                if($_POST){
+                    $tipo = strClean($_POST['tipo']);
+                    $request = getArbolCuentasGastos($tipo);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
             }
             die();
         }
+
         public function generar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrSecciones = json_decode($_POST['secciones'],true);
                     $arrFuentes = json_decode($_POST['fuentes'],true);
@@ -102,6 +109,7 @@
             }
             die();
         }
+
         public function getHtml($arrDatos){
             $colspan=19;
             $arrSecciones = $arrDatos['datos'];
@@ -396,6 +404,7 @@
             </table>';
             return $html;
         }
+
         public function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
             /*
              * Conexión a bases de datos
@@ -491,6 +500,7 @@
                 "inversion"=>$this->setCuentaGeneralDatos($arrGeneralBaseInversion,"general")
             ];
         }
+
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
             $flag=false;
             if($definitivo < 0){
@@ -506,6 +516,7 @@
             }
             return $flag;
         }
+
         public function filtrarCuentas($con,$arrFiltros){
             $arrTipos = $arrFiltros['tipos'];
             $arrCuentas = [];
@@ -530,6 +541,7 @@
             foreach ($arrCuentasInversion as $data) { $arrCuentas[] = $data; }
             return $arrCuentas;
         }
+
         public function filtrarFuncionamiento($con,$arrFiltros){
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
@@ -584,6 +596,7 @@
             }
             return $arrCuentasFinal;
         }
+
         public function filtrarInversion($con,$arrFiltros){
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrDatos = $this->model->selectCuentas($con,$arrFiltros,"inversion");
@@ -649,6 +662,7 @@
             }
             return $arrCuentasFinal;
         }
+
         public function filtrarCuentasValores($arrData,$cuenta,$tipo){
             $arrCuentas = array_filter($arrData,function($e)use($cuenta,$tipo){
                 if($tipo == "funcionamiento"){
@@ -662,6 +676,7 @@
             });
             return $arrCuentas;
         }
+
         public function setCuentaGeneralDatos($arrDetalle,$tipo){
             $cuenta = [];
             if($tipo=="funcionamiento"){
@@ -698,6 +713,7 @@
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
         }
+
         public function setCuentaMayorDatos($cuenta,$capturas){
             foreach ($capturas as $captura) {
                 $cuenta['inicial']+=$captura['inicial'];
@@ -726,6 +742,7 @@
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
         }
+
         public function setCuentaDatos($strCuentaInicial,$strCuentaFinal,$arrBloqueCuentas,$arrClasificadores,$tipo){
             $arrCuentasUsadas = [];
             $arrCuentas = [];
@@ -881,6 +898,7 @@
             
             return $arrCuentasUsadas;
         }
+
         public function setTotalyPorcentajes($cuenta){
             
             $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
@@ -945,6 +963,5 @@
             $cuenta['saldo_por_pagar'] = $saldoPorPagar;
             return $cuenta;
         }
-        
     }
 ?>

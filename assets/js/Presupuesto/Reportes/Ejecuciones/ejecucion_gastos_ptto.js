@@ -149,7 +149,7 @@ const app = {
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action = base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel";
+            form.action = base_url+"/presupuesto/reportes/ejecuciones/excel";
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";
