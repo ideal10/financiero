@@ -559,9 +559,16 @@ var app = new Vue({
 
                     var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
 
-                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+                    resultArbol = []; // o lo que aplique en tu lógica
+                    if (Array.isArray(resultadoBusqueda) && resultadoBusqueda.length > 1) {
+                        resultArbol = this.arbolFuncionamiento.find(function(cuentaArbol){ 
+                            return cuentaArbol[0] == resultadoBusqueda[1];
+                        });
+                    }
 
-                    if(resultArbol == undefined){
+
+                    if(resultArbol == undefined ){
+                        console.log(resultadoBusqueda);
                         var ramas = [];
                         ramas.push(resultadoBusqueda[1]);
                         ramas.push(resultadoBusqueda[2]);
