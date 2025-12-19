@@ -43,13 +43,13 @@
 
                     //----Cuerpo de Documento----
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->mergeCells('A1:J1')
-                    ->mergeCells('A2:J2')
-                    ->mergeCells('B3:J3')
-                    ->mergeCells('B4:J4')
-                    ->mergeCells('B5:J5')
-                    ->mergeCells('B6:J6')
-                    ->mergeCells('B7:J7')
+                    ->mergeCells('A1:K1')
+                    ->mergeCells('A2:K2')
+                    ->mergeCells('B3:K3')
+                    ->mergeCells('B4:K4')
+                    ->mergeCells('B5:K5')
+                    ->mergeCells('B6:K6')
+                    ->mergeCells('B7:K7')
                     ->setCellValue('A1', 'PRESUPUESTO - '.$strRazon)
                     ->setCellValue('A2', 'CONSOLIDADO DE DISPONIBILIDADES PRESUPUESTALES')
                     ->setCellValue('A3', 'FECHA')
@@ -111,7 +111,7 @@
                     -> getAlignment ()
                     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
                     $objPHPExcel-> getActiveSheet ()
-                    -> getStyle ('A4:j4')
+                    -> getStyle ('A4:K4')
                     -> getAlignment ()
                     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
                     $objPHPExcel-> getActiveSheet ()
@@ -127,6 +127,7 @@
                             )
                         ),
                     );
+                    $formato = "#,##0.00";
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue('A8', 'CDP')
                     ->setCellValue('B8', "Rubro")
@@ -136,24 +137,25 @@
                     ->setCellValue('F8', "Objeto")
                     ->setCellValue('G8', "Disponibilidad")
                     ->setCellValue('H8', "Comprometido")
-                    ->setCellValue('I8', "Obligaciones")
-                    ->setCellValue('J8', "Pagos");
+                    ->setCellValue('I8', "Saldo disponible")
+                    ->setCellValue('J8', "Obligaciones")
+                    ->setCellValue('K8', "Pagos");
                     $objPHPExcel-> getActiveSheet ()
-                        -> getStyle ("A8:J8")
+                        -> getStyle ("A8:K8")
                         -> getFill ()
                         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('99ddff');
 
-                    $objPHPExcel->getActiveSheet()->getStyle("A8:J8")->getFont()->setBold(true);
-                    $objPHPExcel->getActiveSheet()->getStyle('A1:J1')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A3:J3')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A4:J4')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A5:J5')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A6:J6')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A7:J7')->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle('A8:J8')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A8:K8")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle('A1:K1')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A2:K2')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A3:K3')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A4:K4')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A5:K5')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A6:K6')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A7:K7')->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle('A8:K8')->applyFromArray($borders);
 
                     $objPHPExcel->getActiveSheet()->getStyle("A1")->getFont()->getColor()->setRGB("ffffff");
                     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->getColor()->setRGB("ffffff");
@@ -179,9 +181,11 @@
                         ->setCellValueExplicit ("F$row", $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         ->setCellValueExplicit ("G$row", $data['valor_cdp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
                         ->setCellValueExplicit ("H$row", $data['valor_rp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                        ->setCellValueExplicit ("I$row", $data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                        ->setCellValueExplicit ("J$row", $data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-                        $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
+                        ->setCellValueExplicit ("I$row", $data['valor_saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                        ->setCellValueExplicit ("J$row", $data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+                        ->setCellValueExplicit ("K$row", $data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                        $objPHPExcel->getActiveSheet()->getStyle("G$row:K$row")->getNumberFormat()->setFormatCode($formato);
                         $row++;
                     }
 
@@ -190,8 +194,10 @@
                     ->setCellValue("A$row","Total:")
                     ->setCellValue("G$row",$arrTotal['total_cdp'])
                     ->setCellValue("H$row",$arrTotal['total_rp'])
-                    ->setCellValue("I$row",$arrTotal['total_obligacion'])
-                    ->setCellValue("J$row",$arrTotal['total_egreso']);
+                    ->setCellValue("I$row",$arrTotal['total_saldo'])
+                    ->setCellValue("J$row",$arrTotal['total_obligacion'])
+                    ->setCellValue("K$row",$arrTotal['total_egreso']);
+                    $objPHPExcel->getActiveSheet()->getStyle("G$row:K$row")->getNumberFormat()->setFormatCode($formato);
 
                     $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:J$row")
@@ -199,8 +205,8 @@
                         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('99ddff');
-                    $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
-                    $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->getFont()->setBold(true);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+                    $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->getFont()->setBold(true);
 
                     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
@@ -211,6 +217,8 @@
                     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
                     $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+                    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+                    $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
 
                     //----Guardar documento----
                     header('Content-Type: application/vnd.ms-excel');
