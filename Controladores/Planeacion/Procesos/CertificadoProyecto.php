@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("w","planeacion/procesos/solicitud-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -45,7 +45,7 @@
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['consecutivo'] = $params;
-                $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
+                $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
                 $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -60,12 +60,12 @@
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
                 ];
-                $data['titulo_pagina'] = "Solicitudes de proyecto";
+                $data['titulo_pagina'] = "Certificado de proyecto";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['modulo'] = "para";
                 $data['vue'] = 1;
-                $data['js'] = "/Planeacion/Procesos/solicitud_proyecto.js";
+                $data['js'] = "/Planeacion/Procesos/certificado_proyecto.js";
                 $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-buscar",$data,true);
             }else{
                 header("location: ".URL);
@@ -80,7 +80,7 @@
                     $arrSolicitud = json_decode($_POST['data'],true);
                     $arrDetalle = $arrSolicitud['detalle'];
                     $arrProyecto = $arrSolicitud['proyecto'];
-                    $strFecha = $arrData['fecha']; 
+                    $intConsecutivo = intval($arrSolicitud['consecutivo']); 
 
                     $arrValid = [ "solicitud" =>$arrSolicitud['id'], "bpin" =>$arrProyecto['bpin'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
                     $errores = validator()->validate([ 
@@ -128,7 +128,7 @@
                                 $cantidad = $meta['cantidad'];
                                 $cantidadProgramada = $meta['cantidad_programada']+1;
 
-                                $arrValid = [ "cantidad" =>$meta['cantidad']];
+                                $arrValid = [ "cantidad" =>$cantidad];
                                 $errores = validator()->validate([ 
                                     "cantidad"=>"number|less:$cantidadProgramada|greater:0;cantidad",
                                 ], $arrValid)->getErrors();
@@ -140,7 +140,6 @@
 
                             foreach ($fuentes as &$fuente) {
                                 $valorFuente = $fuente['valor'];
-                                $valorProgramado = $fuente['valor_programado'];
                                 $valorSaldo = $fuente['ptto']['saldo']+1;
 
                                 $arrValid = [ "valor" =>$valorFuente];
@@ -161,18 +160,17 @@
 
                     $arrSolicitud['detalle'] = $arrDetalle;
                     if(empty($arrErrores)){
-                        /* $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
 
                         if($intConsecutivo == 0){
                             if(checkPermiso("w")){
                                 $opcion = 1;
-                                $request = $this->model->insertDatos($arrData);
+                                $request = $this->model->insertDatos($arrSolicitud);
                             }
                         }else{
                             if(checkPermiso("u")){
                                 $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo,$arrData);
+                                $request = $this->model->updateDatos($intConsecutivo,$arrSolicitud);
                             }
                         }
 
@@ -183,10 +181,10 @@
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito.");
+                            $arrResponse = array("status"=>false,"msg"=>"La solicitud de proyecto ya tiene certificado, anule el certificado o intente con otra.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
-                        } */
+                        }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrSolicitud);
                     }
@@ -205,11 +203,11 @@
                         $arrResponse = array(
                             "status"=>true, 
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("plan_solicitud_proyectos_cab","id"),
+                            "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
                             "areas"=>getAreasPlaneacion(),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_solicitud_proyectos_cab ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -224,8 +222,8 @@
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-                if($strTipoBusqueda == "solicitudes_proyecto"){
-                    $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$strBuscar);
+                if($strTipoBusqueda == "solicitudes_proyecto"){ 
+                    $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
                     $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }

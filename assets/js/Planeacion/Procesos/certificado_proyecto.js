@@ -74,6 +74,8 @@ const app = {
             }).then(async function(result){
                 if(result.isConfirmed){
                     vueObj.objSolicitud.fecha_certificado = vueObj.strFecha
+                    vueObj.objSolicitud.consecutivo = vueObj.intConsecutivo;
+
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(vueObj.objSolicitud));
 
@@ -85,12 +87,14 @@ const app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                            /* setTimeout(function(){
+                            setTimeout(function(){
                                 window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.id;
-                            },1500); */
+                            },1500);
                         }
                     }else{
-                        vueObj.objSolicitud = objData.errores;
+                        if(objData.errores){
+                            vueObj.objSolicitud = objData.errores;
+                        }
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
@@ -123,10 +127,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            this.isLoading = true;
+            //this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
-            this.isLoading = false;
+            /* this.isLoading = false;
             if(objData.status){
                 const data = objData.data;
                 this.arrConsecutivos =  objData.consecutivos;
@@ -141,7 +145,7 @@ const app = {
                 
             }else{
                 window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.consecutivo;
-            }
+            } */
         },
 
         getBotones:function(){
@@ -154,7 +158,17 @@ const app = {
         getDetalle: async function(type,data){
             const vue = this;
             if(type=="indicadores"){
+                const valorProducto = parseFloat(data.valor);
+                const totalProgramado = parseFloat(vue.objSolicitud.proyecto.total_programado);
                 this.arrIndicadores = data.indicadores.filter(function(e){return vue.objSolicitud.proyecto.bpin == e.bpin;});
+                this.arrIndicadores.forEach(function(e){
+                    const metas = e.metas;
+                    metas.forEach(meta => {
+                        let cantidad = parseFloat(meta.cantidad);
+                        let porcentaje = cantidad == 0 ? 0 : valorProducto/totalProgramado;
+                        meta.cantidad = Math.round(cantidad*porcentaje);
+                    });
+                });
                 this.isModalIndicadores = true;
             }else if(type=="fuentes"){
                 this.arrFuentes = data.indicador.fuentes;
@@ -192,6 +206,7 @@ const app = {
                     return e.codigo_producto == data.codigo.substring(0,7);
                 });
 
+                console.log(data);
                 detalle[index].indicador.codigo = data.codigo;
                 detalle[index].indicador.nombre = data.nombre;
                 detalle[index].indicador.unidad = data.unidad;

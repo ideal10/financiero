@@ -281,11 +281,15 @@
             </div>
             <div class="modal-body">
                 <div class="d-flex">
-                    <div class="form-control justify-between">
-                        <div></div>
-                        <input type="search" placeholder="Buscar por nombre o codigo" v-model="strBuscar" @keyup="getSearch(1,'solicitudes_proyecto')" >
+                    <div class="form-control">
+                         <label class="form-label" for="">Código:</label>
+                         <input type="text" v-model="strCodigo"  v-model="strBuscar" @keyup="getSearch(1,'solicitudes_proyecto')" >
                     </div>
-                    <div class="form-control w-25">
+                    <div class="form-control">
+                        <label class="form-label" for="">Buscar:</label>
+                        <input type="search" v-model="strBuscar" placeholder="Buscar por responsable u objeto" @keyup="getSearch(1,'solicitudes_proyecto')" >
+                    </div>
+                    <div class="form-control">
                         <label class="form-label" for="">Por página:</label>
                         <select v-model="selectPorPagina"  @change="getSearch(1,'solicitudes_proyecto')">
                             <option value="25">25</option>

@@ -11,30 +11,81 @@
 
         public function insertDatos($arrData){
             $this->arrData = $arrData;
-            $intConsecutivo = intval($this->arrData['consecutivo']);
-            $intPdt = intval($this->arrData['pdt']);
-            $intValor = floatval($this->arrData['total']);
-            $intSolicita = strClean($this->arrData['solicita']);
-            $strObjeto = strclean($this->arrData['objeto']);
-            $strFecha = strClean($this->arrData['fecha_solicitud']);
-            $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
+            $intIdSolicitud = $this->arrData['id'];
+            $intPdt = $this->arrData['pdt_id'];
+            $intValor = $this->arrData['total'];
+            $strObservaciones = $this->arrData['objeto'];
+            $strObjeto = $this->arrData['proyecto']['objeto'];
+            $strBpin = $this->arrData['proyecto']['bpin'];
+            $intVigencia = $this->arrData['proyecto']['vigencia'];
+            $strFecha = $this->arrData['fecha_certificado'];
 
-            $sql = "INSERT INTO plan_solicitud_proyectos_cab(pdt_id,objeto,total,fecha_solicitud,fecha_vencimiento,solicita) VALUES(?,?,?,?,?,?)";
-            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
-            $this->intConsecutivo = $this->insert($sql,$data);
-            $this->insertDatosDet();
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE'";
+            $request = $this->select($sql);
+            $return = "";
+            if(empty($request)){
+                $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,
+                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id )
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                $data = [ 
+                    $strBpin, 
+                    $strBpin, 
+                    $intVigencia, 
+                    "CE", 
+                    $strFecha,
+                    $intValor,
+                    $intValor,
+                    $strObservaciones,
+                    $strObjeto,
+                    $intIdSolicitud,
+                    $intPdt
+                ];
+                $this->intConsecutivo = $this->insert($sql,$data);
+                $this->insertDatosDet();
+                $return =  $this->intConsecutivo;
+            }else{
+                $return = "existe";
+            }
 
-            return $this->intConsecutivo;
+            return $return;
         }
 
         private function insertDatosDet(){
             $arrDetalle = $this->arrData['detalle'];
-            $this->delete("DELETE FROM plan_solicitud_proyectos_det WHERE solicitud_id = $this->intConsecutivo");
+            $this->delete("DELETE FROM plan_certificado_indicadores WHERE cab_id = $this->intConsecutivo");
+            $this->delete("DELETE FROM plan_certificado_metas WHERE cab_id = $this->intConsecutivo");
 
             foreach ($arrDetalle as $det) {
-                $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,valor) VALUES(?,?,?,?,?)";
-                $data = [$this->intConsecutivo,$det['codigo_sector'],$det['codigo_programa'],$det['codigo_producto'],$det['valor']];
-                $this->insert($sql,$data);
+                $indicadores = $det['indicadores_seleccionados'];
+                foreach ($indicadores as $indicador) {
+                    $fuentes = $indicador['fuentes_seleccionadas'];
+                    $metas = $indicador['metas'];
+
+                    foreach ($fuentes as $fuente) {
+                        $sql = "INSERT INTO plan_certificado_indicadores(cab_id,producto,indicador,fuente,valor) VALUES(?,?,?,?,?)";
+                        $data = [
+                            $this->intConsecutivo,
+                            $det['codigo_producto'],
+                            $indicador['codigo'],
+                            $fuente['codigo'],
+                            $fuente['valor']
+                        ];
+                        $this->insert($sql,$data);
+                    }
+
+                    foreach ($metas as $meta) {
+                        $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad) VALUES(?,?,?,?,?,?)";
+                        $data = [
+                            $this->intConsecutivo,
+                            $meta['codigo'],
+                            $det['codigo_producto'],
+                            $indicador['codigo'],
+                            $meta['periodo'],
+                            $meta['cantidad']
+                        ];
+                        $this->insert($sql,$data);
+                    }
+                }
             }
         }
 
@@ -57,12 +108,20 @@
             return $request;
         }
 
-        public function selectSolicitudes($intPaginas,$intPaginaNow,$strSearch){
+        public function selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$intPdt=""){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            if($intCodigo != ""){
+                $intCodigo =" AND cab.id = '$intCodigo'";
+            }
+
+            if($intPdt != ""){
+                $intPdt =" AND cab.pdt_id = '$intPdt'";
             }
 
             $sql = "SELECT 
@@ -82,15 +141,15 @@
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            WHERE (cab.id LIKE '$strSearch%' OR ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            AND cab.estado = 'S'
+            WHERE (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S' $intCodigo $intPdt 
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE (cab.id LIKE '$strSearch%' OR ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            AND cab.estado = 'S'
+            WHERE (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S' $intCodigo $intPdt
             ORDER BY cab.id DESC";
 
             $request = $this->select_all($sql);
@@ -123,7 +182,8 @@
                     cab.bpin,
                     cab.objeto,
                     cab.seccion,
-                    cab.dependencia
+                    cab.dependencia,
+                    DATE_FORMAT(ins.fecha,'%Y') as vigencia
                     FROM plan_banco_proyectos_det det
                     INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
                     INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
@@ -152,7 +212,7 @@
                         WHERE det.banco_proyecto_id = '$idProyecto' AND det.indicador = '{$indicador['codigo']}'";
 
                         $arrMetas = $this->select_all($sqlMetas);
-                        $arrMetas = $this->getMetasVigentes($arrMetas);
+                        $arrMetas = $this->getMetasVigentes($arrMetas,$indicador['vigencia']);
                         
                         $indicador['fuentes'] = $this->select_all($sqlFuentes);
                         $indicador['actividades'] = $this->select_all($sqlActividades);
@@ -229,9 +289,14 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM plan_solicitud_proyectos_cab WHERE id = $this->intConsecutivo";
+            $sql = "SELECT solicitud_id, pdt_id,codigo as id, codproyecto as bpin,vigencia
+            FROM contrasolicitudproyecto 
+            WHERE codigo = $this->intConsecutivo";
+
             $request = $this->select($sql);
             if(!empty($request)){
+                $arrSolicitud = $this->selectSolicitudes(1,1,$request['solicitud_id'],"",$request['pdt_id'])['data'][0];
+                dep($arrSolicitud);exit;
                 $sql = "SELECT 
                 det.sector as codigo_sector,
                 det.programa as codigo_programa,
@@ -258,12 +323,12 @@
             return $request;
         }
 
-        private function getMetasVigentes($data){
+        private function getMetasVigentes($data,$vigencia){
             $arrMetas = [];
             foreach ($data as $e) {
                 $cuatrenio = json_decode($e['cuatrenio'],true);
                 foreach ($cuatrenio as $periodo) {
-                    if($periodo['periodo'] == $this->intVigencia){
+                    if($periodo['periodo'] == $vigencia){
                         array_push($arrMetas,[
                             "codigo"=>$e['codigo'],
                             "nombre"=>$e['nombre'],
@@ -288,7 +353,7 @@
                         "tipo_presupuesto" => 3,
                         "bpin" => $e['bpin'],
                         "dependencia" => $e['dependencia'],
-                        "vigencia" => $this->intVigencia,
+                        "vigencia" => $e['vigencia'],
                         "medio_pago"=>"CSF"
                     ]);
 
@@ -300,6 +365,7 @@
                         "bpin"=>$e['bpin'],
                         "objeto"=>$e['objeto'],
                         "saldo"=>$arrEstadoPtto['saldo'],
+                        "vigencia" => $e['vigencia'],
                         "total_programado" =>$totalProgramado,
                     ]);
                     $arrBpin[$e['bpin']] = true;
