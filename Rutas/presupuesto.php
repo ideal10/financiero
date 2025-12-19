@@ -31,4 +31,5 @@
 
     //Ejecuciones presupuestales
     $router->setRoute("presupuesto/reportes/ejecuciones/gastos/","Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/reporte");
+    $router->setRoute("presupuesto/reportes/ejecuciones/excel/","Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel");
 ?>
