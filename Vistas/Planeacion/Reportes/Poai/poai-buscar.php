@@ -34,54 +34,43 @@
                     <th>SubPrograma</th>
                     <th>Producto</th>
                     <th>Descripción</th>
-                    <th>Medido a traves</th>
                     <th>Indicador producto</th>
                     <th>Unidad medida</th>
                     <th>BPIN</th>
                     <th>Nombre proyecto</th>
                     <th>Meta</th>
                     <th>Linea base</th>
-                    <th>Programación meta</th>
+                    <th>Meta cuatrenio</th>
+                    <th>Meta para {{ vigencia }}</th>
                     <th>Dependencia responsable</th>
-                    <th>Recursos propios</th>
-                    <th>SGP Educación</th>
-                    <th>SGP Salud</th>
-                    <th>SGP Deporte</th>
-                    <th>SGP Cultura</th>
-                    <th>SGP Libre inversión</th>
-                    <th>SGP Libre destinación</th>
-                    <th>SGP Alimentación escolar</th>
-                    <th>SGP Municipios rio Magdalena</th>
-                    <th>SGP APSB</th>
-                    <th>Credito</th>
-                    <th>Transferencias de capital - Cofinanciacion departamento</th>
-                    <th>Transferencias de capital - Cofinanciacion nacion</th>
-                    <th>SGR</th>
-                    <th>Otros</th>
+                    <th style="width: 250px; min-width: 250px;">Fuentes</th>
+                    <th style="width: 250px; min-width: 250px;">Valor fuente</th>
                     <th>Total</th>    
                 </tr>
             </thead>
             <tbody>
                 <tr v-for="(item,index) in arrDatosInforme" :key="index">
-                    <!-- <td>{{ item.nombre_linea_estrategica }}</td>
-                    <td class="text-center">{{ item.sector }}</td>
-                    <td>{{ item.nombre_sector }}</td>
-                    <td class="text-center">{{ item.programa }}</td>
-                    <td>{{ item.nombre_programa }}</td>
-                    <td class="text-center">{{ item.codigo_meta }}</td>
-                    <td>{{ item.nombre_meta }}</td>
-                    <td class="text-center">{{ item.bpin_proyecto }}</td>
-                    <td>{{ item.nombre_proyecto }}</td>
-                    <td>{{ item.nombre_programa }}</td>
-                    <td>{{ item.nombre_producto }}</td>
-                    <td class="text-center">{{ item.indicador_producto }}</td>
-                    <td>{{ item.nombre_indicador_producto }}</td>
-                    <td class="text-center">{{ item.unidad_medida }}</td>
-                    <td class="text-center">{{ item.linea_base }}</td>
-                    <td class="text-center">{{ item.meta }}</td>
-                    <td></td>
-                    <td></td>
-                    <td></td> -->
+                    <td>{{item.linea_id}} - {{item.nombre_linea_estrategica}}</td>
+                    <td>{{item.sector}} - {{item.nombre_sector}}</td>
+                    <td>{{item.programa}} - {{item.nombre_programa}}</td>
+                    <td>{{item.sub_programa}} - {{item.nombre_sub_programa}}</td>
+                    <td>{{item.producto}} - {{item.nombre_producto}}</td>
+                    <td>{{item.descripcion}}</td>
+                    <td>{{item.indicador_producto}} - {{item.nombre_indicador_producto}}</td>
+                    <td class="text-center">{{item.unidad_medida}}</td>
+                    <td>{{item.bpin_proyecto}}</td>
+                    <td>{{item.nombre_proyecto}}</td>
+                    <td>{{item.codigo_meta}} - {{item.nombre_meta}}</td>
+                    <td class="text-center">{{item.linea_base}}</td>
+                    <td class="text-center">{{item.meta}}</td>
+                    <td class="text-center">{{item.programacion_meta_vigencia}}</td>
+                    <td>{{item.responsable}}</td>
+                    <td class="text-center">
+                        <div v-for="(fuente, index) in item.fuentes" :key="fuente.codigo">
+                            {{ fuente.codigo }}: {{ $formatNumber(fuente.valor_fuente) }}
+                            <br v-if="index < item.fuentes.length - 1"> <!-- Salto de línea solo si no es la última fuente -->
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>

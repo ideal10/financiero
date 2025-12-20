@@ -58,7 +58,7 @@ const app = ({
                 return false;
             }
 
-            this.isLoading = true;
+            // this.isLoading = true;
             let formData = new FormData();
             formData.append("pdt_id", this.pdtId);
             formData.append("vigencia", this.vigencia);
