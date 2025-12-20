@@ -24,7 +24,7 @@
         <input  type="text" :value="objSolicitud.fecha_vencimiento" disabled>
     </div>
     <div class="form-control">
-        <label class="form-label mb-0" for="">Total:</label>
+        <label class="form-label mb-0" for="">Total a certificar:</label>
         <input  type="text" class="text-right" :value="formatMoney(objSolicitud.total)" disabled>
     </div>
 </div>
@@ -130,7 +130,7 @@
                                             <th class="bg-blue-light">Nombre</th>
                                             <th class="bg-blue-light">Observaciones</th>
                                             <th class="bg-blue-light">Cantidad programada</th>
-                                            <th class="bg-blue-light">Cantidad</th>
+                                            <th class="bg-blue-light">Cantidad a certificar</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -201,7 +201,7 @@
                                             <th class="bg-blue-water" >Nombre</th>
                                             <th class="bg-blue-water" >Valor programado</th>
                                             <th class="bg-blue-water">Saldo presupuestal</th>
-                                            <th class="bg-blue-water" >Valor</th>
+                                            <th class="bg-blue-water" >Valor a certificar</th>
                                         </tr>
                                     </thead>
                                     <tbody>

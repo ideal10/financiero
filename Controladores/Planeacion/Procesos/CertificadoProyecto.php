@@ -204,7 +204,6 @@
                             "status"=>true, 
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
-                            "areas"=>getAreasPlaneacion(),
                         );
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);

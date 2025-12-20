@@ -127,25 +127,19 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            //this.isLoading = true;
+            this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
-            /* this.isLoading = false;
+            this.isLoading = false;
             if(objData.status){
                 const data = objData.data;
                 this.arrConsecutivos =  objData.consecutivos;
-                this.arrDetalle = data.detalle;
-                this.arrAreas = objData.areas;
-                this.intConsecutivo = data.id;
-                this.intSolicita = data.solicita;
-                this.strFecha = data.fecha_solicitud;
-                this.strFechaVencimiento = data.fecha_vencimiento;
-                this.strObjeto = data.objeto;
-                this.objSector.pdt_id = data.pdt_id;
+                this.objSolicitud = data.solicitud;
+                this.strFecha = data.fecha;
                 
             }else{
                 window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.consecutivo;
-            } */
+            }
         },
 
         getBotones:function(){
