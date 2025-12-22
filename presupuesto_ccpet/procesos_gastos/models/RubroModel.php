@@ -10,7 +10,7 @@
 
         function __construct($vigencia=""){
             parent::__construct();
-            $this->intVigencia = $vigencia == "" ? date_create()->format('Y') : $vigencia;
+            $this->intVigencia = $vigencia == "" ? $this->selectVigenciaActual() : $vigencia;
         }
 
         public function selectBpim(){
@@ -119,6 +119,11 @@
                 }
             }
             return $return;
+        }
+
+        private function selectVigenciaActual(){
+            $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+            return $this->select($sql)['anio'];
         }
     }
 ?>
