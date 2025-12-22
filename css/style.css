@@ -260,8 +260,8 @@ table thead{
     border: 3px solid var(--color-white) !important;
 }
 .table.table-hover tbody tr:hover td{
-    background-color: var(--color-primary);
-    color: var(--color-white);
+    background-color: var(--color-blue-light);
+    color: var(--color-black);
     cursor: pointer;
 }
 
