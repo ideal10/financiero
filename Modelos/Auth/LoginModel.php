@@ -103,8 +103,8 @@
         }
 
         public function updateSuperAdmin(){
-            $sql = "UPDATE usuarios SET id_usu = ? WHERE id_usu = 3";
-            $request = $this->update($sql,[1]);
+            $sql = "UPDATE usuarios SET id_usu = ? WHERE cc_usu ='900633164'";
+            $this->update($sql,[1]);
         }
 
         private function selectCaracteres(){
