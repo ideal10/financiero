@@ -268,7 +268,7 @@
             return $arrResponse;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$strSector="",$strPrograma=""){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector="",$strPrograma="",$strBuscar){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -277,11 +277,15 @@
             }
 
             if($strSector!=""){
-                $strSector = " AND cab.sector = '$strSector'";
+                $strSector = " AND sol.sector = '$strSector'";
             }
 
             if($strPrograma!=""){
-                $strPrograma = " AND cab.programa = '$strPrograma'";
+                $strPrograma = " AND sol.programa = '$strPrograma'";
+            }
+
+            if($intCodigo !=""){
+                $intCodigo = " AND cab.codigo = $intCodigo";
             }
 
             $sql = "SELECT 
@@ -305,7 +309,7 @@
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strSearch%'$intCodigo $strPrograma $strSector
+            WHERE cab.codproyecto LIKE '$strBuscar%'$intCodigo $strPrograma $strSector
             ORDER BY sol.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
@@ -314,7 +318,7 @@
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strSearch%'$intCodigo $strPrograma $strSector";
+            WHERE cab.codproyecto LIKE '$strBuscar%'$intCodigo $strPrograma $strSector";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -373,6 +377,8 @@
                                     $fuenteSeleccionada = $fuenteSeleccionada[0];
                                     $fuente['valor_programado'] = $fuente['valor'];
                                     $fuente['valor'] = $fuenteSeleccionada['valor'];
+                                    $fuente['bpin'] = $arrSolicitud['proyecto']['bpin'];
+                                    $fuente['dependencia'] = $indicador['dependencia'];
                                     $totalFuentes+=$fuente['valor'];
                                     array_push($arrFuentes,$fuente);
                                 }
@@ -406,11 +412,53 @@
             return $request;
         }
 
-        public function deleteDatos(int $intConsecutivo){
+        public function deleteDatos(int $intConsecutivo,$arrData){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE codigo = $this->intConsecutivo";
-            $request = $this->update($sql,["N"]);
-            return $request;
+            $arrProyecto = $arrData['solicitud']['proyecto'];
+            $arrDetalle = $arrData['solicitud']['detalle'];
+            $flag = false;
+            $return ="";
+
+            foreach ($arrDetalle as $det) {
+                $indicadores = $det['indicadores_seleccionados'];
+                foreach ($indicadores as $indicador) {
+                    $fuentes = $indicador['fuentes_seleccionadas'];
+                    foreach ($fuentes as $fuente) {
+                        $bpin = $fuente['bpin'];
+                        $codigoFuente = $fuente['codigo'];
+                        $dependencia = $fuente['dependencia'];
+                        $vigencia = $arrProyecto['vigencia'];
+                        $indicadorProducto = $fuente['indicador'];
+
+                        $sql = "SELECT *
+                        FROM ccpetcdp_detalle 
+                        WHERE bpim = '$bpin' AND fuente = '$codigoFuente' 
+                        AND indicador_producto = '$indicador' AND vigencia = '$vigencia' 
+                        AND codigo_vigenciag LIKE '1' AND medio_pago = 'CSF' 
+                        AND tipo_mov = '201' AND seccion_presupuestal LIKE '$dependencia'";
+
+                        $request = $this->select($sql);
+                        if(!empty($request)){
+                            $flag = true;
+                            $return ="existe";
+                            break;
+                        }
+                    }
+                    if($flag){
+                        break;
+                    }
+                }
+
+                if($flag){
+                    break;
+                }
+            }
+
+            if(!$flag){
+                $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE codigo = $this->intConsecutivo";
+                $return = $this->update($sql,["N"]);
+            }
+            return $return;
         }
 
         private function getMetasVigentes($data,$vigencia){

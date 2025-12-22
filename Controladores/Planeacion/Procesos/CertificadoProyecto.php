@@ -267,9 +267,14 @@
                 $intId = intval($_POST['id']);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
-                    $request = $this->model->deleteDatos($intId);
+                    $request = $this->model->deleteDatos($intId,$request);
                     if($request == 1){
                         $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                    }else if($request =="existe"){
+                        $arrResponse = array(
+                            "status"=>false,
+                            "msg"=>"El BPIN certificado ya tiene certificados de disponibilidad presupuestal, por favor anularlos antes de anular el certificado."
+                        );
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
                     }

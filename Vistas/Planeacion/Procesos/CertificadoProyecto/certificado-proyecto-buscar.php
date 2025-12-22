@@ -39,8 +39,8 @@
         <thead>
             <tr class="text-center">
                 <th>Código</th>
-                <th>Fecha certificado</th>
                 <th>Solicitud</th>
+                <th>Fecha certificado</th>
                 <th>Objeto</th>
                 <th>BPIN</th>
                 <th>Vigencia</th>
@@ -54,8 +54,8 @@
         <tbody>
             <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)"> 
                 <td class="text-center">{{data.id}}</td>
-                <td class="text-center">{{data.fecha}}</td>
                 <td class="text-center">{{data.solicitud}}</td>
+                <td class="text-center">{{data.fecha}}</td>
                 <td>{{data.objeto}}</td>
                 <td>{{data.bpin+"-"+data.nombre_proyecto}}</td>
                 <td class="text-center">{{data.vigencia}}</td>
