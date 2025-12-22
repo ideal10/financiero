@@ -263,7 +263,12 @@
 				}
 				//Pagos
 				if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
-					$arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$det['sector'])[0];
+						if($det['tipo'] == 'F'){
+						$numero_sector = '';
+					}else {
+						$numero_sector = $det['sector'];
+					}
+					$arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$numero_sector)[0];
 					$arrDebito = $arrCredito = $arrConcepto;
 					$arrCredito['cuenta'] = $arrDebito['asociado_a'];
 					$arrCredito['debito'] = "N";
