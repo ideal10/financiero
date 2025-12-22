@@ -103,6 +103,7 @@
                     $this->intEstado
                 ];
                 $request = $this->insert($sql,$arrData);
+                $this->insertVigenciaUsuario();
             }else{
                 $request = "existe";
             }
@@ -219,6 +220,23 @@
                 }
             }
             return $request;
+        }
+
+        private function insertVigenciaUsuario(){
+            $fechaVigente = date_format(date_create("now"),"Y-m-d");
+            $arrFecha = explode("-",$fechaVigente);
+            $vigencia = $arrFecha[0];
+
+            $sql = "INSERT INTO dominios(valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) VALUES (?,?,?,?,?,?)";
+            $data = [
+                $this->strDocumento,
+                $fechaVigente,
+                $this->strUsuario,
+                "PERMISO_MODIFICA_DOC",
+                $vigencia,
+                "usuarios del sistema"
+            ];
+            $this->insert($sql,$data);
         }
 
         public function selectPermisos($intConsecutivo=0,$intPerfil=0){
