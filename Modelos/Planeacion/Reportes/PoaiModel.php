@@ -52,8 +52,7 @@ class PoaiModel extends Mysql {
             WHERE
                 indicativo_cab.pdt_id = $this->pdtId
             ORDER BY
-                indicativo_lineas.linea_id ASC, indicativo_cab.sector ASC, indicativo_cab.programa ASC     
-            LIMIT 1       
+                indicativo_lineas.linea_id ASC, indicativo_cab.sector ASC, indicativo_cab.programa ASC  
         ";
         $rowLineas = $this->select_all($sqlLineas);
         $arrData = [];
@@ -79,25 +78,6 @@ class PoaiModel extends Mysql {
             $rowMetas = $this->select_all($sqlMetas);
             
             foreach ($rowMetas as $key => $meta) {
-                // $arrValoresFuentesPpi = [
-                //     1 => 0,
-                //     2 => 0,
-                //     3 => 0,
-                //     4 => 0,
-                //     5 => 0,
-                //     6 => 0,
-                //     7 => 0,
-                //     8 => 0,
-                //     9 => 0,
-                //     10 => 0,
-                //     11 => 0,
-                //     12 => 0,
-                //     13 => 0,
-                //     14 => 0,
-                //     15 => 0,
-                // ];
-
-
                 $arrCuatrenio = json_decode($meta['cuatrenio'], true);
                 
                 $arrMetaVigencia = array_values(
@@ -130,7 +110,7 @@ class PoaiModel extends Mysql {
 
                 $sqlBancoProyectos = "
                     SELECT
-                        banco_proyecto.
+                        banco_proyecto.id,
                         banco_proyecto.bpin,
                         banco_proyecto.objeto,
                         banco_proyecto.responsable
@@ -146,29 +126,53 @@ class PoaiModel extends Mysql {
                 ";
                 $rowBancoProyectos = $this->select($sqlBancoProyectos);
 
-                $sqlResponsable = "
-                    SELECT
-                        nombrearea
-                    FROM
-                        planacareas
-                    WHERE
-                        codarea = $rowBancoProyectos[responsable]
-                ";
-                $rowResponsable = $this->select($sqlResponsable);
+                if ($rowBancoProyectos != false) {
+                    $sqlResponsable = "
+                        SELECT
+                            nombrearea
+                        FROM
+                            planacareas
+                        WHERE
+                            codarea = $rowBancoProyectos[responsable]
+                    ";
+                    $rowResponsable = $this->select($sqlResponsable);
 
-                $bpinProyecto = $rowBancoProyectos['bpin'] != '' ? $rowBancoProyectos['bpin'] : "";
-                $nombreProyecto = $rowBancoProyectos['objeto'] != '' ? $rowBancoProyectos['objeto'] : "";
-                $responsable = $rowResponsable['nombrearea'] != '' ? $rowResponsable['nombrearea'] : "";
+                    $bpinProyecto = $rowBancoProyectos['bpin'] != '' ? $rowBancoProyectos['bpin'] : "";
+                    $nombreProyecto = $rowBancoProyectos['objeto'] != '' ? $rowBancoProyectos['objeto'] : "";
+                    $responsable = $rowResponsable['nombrearea'] != '' ? $rowResponsable['nombrearea'] : "";
 
-                $sqlFuentes = "
-                    SELECT
-                        fuente,
-                        valor
-                    FROM
-                        plan_banco_proyectos_det
-                    WHERE
-
-                ";
+                    $sqlFuentes = "
+                        SELECT
+                            bpd.fuente AS codigo_fuente,
+                            fuente.nombre AS nombre_fuente,
+                            bpd.valor AS valor_fuente
+                        FROM
+                            plan_banco_proyectos_det AS bpd
+                        LEFT JOIN
+                            ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
+                        WHERE
+                            bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                            AND bpd.indicador = $meta[indicador]
+                        ORDER BY
+                            bpd.fuente ASC
+                    ";
+                    $rowFuentes = $this->select_all($sqlFuentes);    
+                } else {
+                    $bpinProyecto = $nombreProyecto = $responsable = "";
+                    $rowFuentes = [];
+                }
+                
+                // Sumar el valor de 'valor_fuente' en $rowFuentes
+                $total_fuentes = 0;
+                if (!empty($rowFuentes)) {
+                    foreach ($rowFuentes as $fuente) {
+                        $valor = $fuente['valor_fuente'] ?? 0;
+                        // Normalizar a número (eliminar comas si las hay) y sumar
+                        $valor = is_string($valor) ? str_replace(',', '', $valor) : $valor;
+                        $total_fuentes += (float) $valor;
+                    }
+                }
+                
 
                 $arrTemp = [
                     "plan_indicativo_id" => $linea['plan_indicativo_id'],
@@ -195,19 +199,8 @@ class PoaiModel extends Mysql {
                     "linea_base" => $meta['linea_base'],
                     "programacion_meta_vigencia" => $programacionMetaVigencia,
                     "responsable" => $responsable,
-                    "fuentes" => [
-                        [
-                            "codigo" => "1.12.123",
-                            "nombre_fuente" => "prueba fuente 01",
-                            "valor_fuente" => 1000
-                        ],
-
-                        [
-                            "codigo" => "1.22.321",
-                            "nombre_fuente" => "prueba fuente 02",
-                            "valor_fuente" => 3000
-                        ]
-                    ]
+                    "fuentes" => $rowFuentes,
+                    "total_fuentes" => $total_fuentes
                 ];
 
                 array_push($arrData, $arrTemp);

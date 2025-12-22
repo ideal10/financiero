@@ -1,7 +1,7 @@
 <?php headerAdmin($data);?>
 <div>
-    <div class="d-flex w-75">
-        <div class="form-control w-25">
+    <div class="d-flex">
+        <div class="form-control">
             <label class="form-label m-0" for="">Plan desarrollo territorial <span class="text-danger fw-bolder">*</span></label>
             <select v-model="pdtId" @change="getVigenciasPdt">
                 <option value="">Seleccione</option>
@@ -9,7 +9,7 @@
             </select>
         </div>
 
-        <div class="form-control w-15">
+        <div class="form-control">
             <label class="form-label m-0" for="">Vigencia <span class="text-danger fw-bolder">*</span></label>
             <select v-model="vigencia">
                 <option value="">Seleccione</option>
@@ -17,7 +17,7 @@
             </select>
         </div>
 
-        <div class="form-control justify-between text-center w-15">
+        <div class="form-control justify-between text-center">
             <label class="form-label m-0" for=""></label>
                 <button type="button" class="btn btn-primary" @click="getInformeSgp">Generar informe</button>
             </div>
@@ -67,9 +67,20 @@
                     <td>{{item.responsable}}</td>
                     <td class="text-center">
                         <div v-for="(fuente, index) in item.fuentes" :key="fuente.codigo">
-                            {{ fuente.codigo }}: {{ $formatNumber(fuente.valor_fuente) }}
+                            {{ fuente.codigo_fuente }} - {{ fuente.nombre_fuente }}
                             <br v-if="index < item.fuentes.length - 1"> <!-- Salto de línea solo si no es la última fuente -->
                         </div>
+                    </td>
+
+                    <td class="text-center">
+                        <div v-for="(fuente, index) in item.fuentes" :key="fuente.codigo">
+                            {{ fuente.codigo_fuente }} - {{ $formatNumber(fuente.valor_fuente) }}
+                            <br v-if="index < item.fuentes.length - 1"> <!-- Salto de línea solo si no es la última fuente -->
+                        </div>
+                    </td>
+
+                    <td class="text-right">
+                        {{ $formatNumber(item.total_fuentes) }}
                     </td>
                 </tr>
             </tbody>
