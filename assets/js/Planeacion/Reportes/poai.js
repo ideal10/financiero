@@ -58,7 +58,7 @@ const app = ({
                 return false;
             }
 
-            // this.isLoading = true;
+            this.isLoading = true;
             let formData = new FormData();
             formData.append("pdt_id", this.pdtId);
             formData.append("vigencia", this.vigencia);
@@ -74,7 +74,7 @@ const app = ({
             form.method ="post";
             form.target="_blank";
             if(type=="excel"){
-                urlExport = base_url+"/Presupuesto/Herramientas/SeleccionCuentasGastos/excelBuscar"
+                urlExport = base_url+"/Planeacion/Reportes/Poai/excelBuscar"
             }else if(type=="pdf"){
                 // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
             }
@@ -87,7 +87,8 @@ const app = ({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("data_cuentas",JSON.stringify(this.arrCuentasSeleccionadas));
+            addField("data",JSON.stringify(this.arrDatosInforme));
+            addField("vigencia", this.vigencia);
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

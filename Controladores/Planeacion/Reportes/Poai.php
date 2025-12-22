@@ -17,7 +17,7 @@ class Poai extends Controllers{
             $data['botones'] = [
                 "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/reportes/poai/buscar"],
-                "excel" => ["mostrar"=>false,"funcion"=>""],
+                "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
             ];
             $data['titulo_pagina'] = "POAI";
             $data['nombre_tipo_pagina'] = "";
@@ -34,14 +34,14 @@ class Poai extends Controllers{
 
     public function excelBuscar() {
         if(checkPermiso("r")){
-            $data['titulo_pagina'] = "CATALOGO CUENTAS DE GASTOS";
-            $data['modulo'] = "PRESUPUESTO";
-            $data['nombre_archivo'] ="catalogo_cuentas_gastos_entidad";
+            $data['titulo_pagina'] = "INFORME POAI $_POST[vigencia]";
+            $data['modulo'] = "PLANEACIÓN";
+            $data['nombre_archivo'] ="poai_$_POST[vigencia]_";
             $data['data'] = [
-                "data_cuentas" => $_POST['data_cuentas']
+                "data_poai" => $_POST['data']
             ];
             
-            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-gastos-excel-buscar",$data,true);
+            $this->view->getView($this,"Planeacion/Reportes/Poai/poai-excel",$data,true);
         }else{
             header("location: ".URL);
             die();
