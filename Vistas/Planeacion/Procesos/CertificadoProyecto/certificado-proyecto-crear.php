@@ -30,7 +30,7 @@
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Objeto:</label>
-    <textarea rows="2" :value="objSolicitud.objeto" disabled></textarea>
+    <textarea rows="2" v-model="objSolicitud.objeto"></textarea>
 </div>
 <div class="d-flex">
     <div class="form-control">

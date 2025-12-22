@@ -2,6 +2,18 @@
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="form-control">
+        <label class="form-label" for="">Consecutivo:</label>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+            <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+        </div>
+    </div>
+    <div class="form-control w-25">
+        <label class="form-label">Estado:</label>
+        <span :class="[strEstado == 'CE' ? 'badge-success' : 'badge-danger']"class="badge">{{ strEstado == 'CE' ? 'Activo' : 'Anulado'}}</span>
+    </div>
+    <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de certificado <span class="text-danger fw-bolder">*</span>:</label>
         <input  type="date" v-model="strFecha">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
@@ -27,7 +39,7 @@
 </div>
 <div class="form-control">
     <label class="form-label mb-0" for="">Objeto:</label>
-    <textarea rows="2" :value="objSolicitud.objeto" disabled></textarea>
+    <textarea rows="2" v-model="objSolicitud.objeto"></textarea>
 </div>
 <div class="d-flex">
     <div class="form-control">

@@ -54,8 +54,6 @@ const app = {
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
-        }else{
-            //this.getData();
         }
     },
     methods: {
@@ -111,6 +109,8 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
+            formData.append("buscar_sector",this.strSector);
+            formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getBuscar",{method:"POST",body:formData});
@@ -135,7 +135,9 @@ const app = {
                 const data = objData.data;
                 this.arrConsecutivos =  objData.consecutivos;
                 this.objSolicitud = data.solicitud;
+                this.intConsecutivo = data.consecutivo;
                 this.strFecha = data.fecha;
+                this.strEstado = data.estado;
                 
             }else{
                 window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+objData.consecutivo;

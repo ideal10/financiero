@@ -82,86 +82,88 @@
                     $arrProyecto = $arrSolicitud['proyecto'];
                     $intConsecutivo = intval($arrSolicitud['consecutivo']); 
 
-                    $arrValid = [ "solicitud" =>$arrSolicitud['id'], "bpin" =>$arrProyecto['bpin'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
-                    $errores = validator()->validate([ 
-                        "solicitud"=>"required;solicitud de proyecto",
-                        "bpin"=>"required",
-                        "fecha"=>"required;fecha certificado"
-                    ], $arrValid)->getErrors();
-
-                    $arrSolicitud['errores'] = $errores;
-
-                    if(!empty($errores)){
-                        array_push($errores);
-                    }
-
-                    foreach ($arrDetalle as &$det) {
-                        $codigoProducto = formatCodigo($det['codigo_producto'],[2,2,3]);
-                        $indicadores = $det['indicadores_seleccionados'];
-                        $valorTotal = $det['valor_total'];
-                        $valorCertificar = $det['valor'];
-                        $arrValid = [ "indicadores" =>$indicadores,"valor_total" => $valorTotal];
-
+                    if($intConsecutivo == 0){
+                        $arrValid = [ "solicitud" =>$arrSolicitud['id'], "bpin" =>$arrProyecto['bpin'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
                         $errores = validator()->validate([ 
-                            "indicadores"=>"required|array|min:1;indicadores",
-                            "valor_total"=>"equal:$valorCertificar;valor actual del producto $codigoProducto"
+                            "solicitud"=>"required;solicitud de proyecto",
+                            "bpin"=>"required",
+                            "fecha"=>"required;fecha certificado"
                         ], $arrValid)->getErrors();
+    
+                        $arrSolicitud['errores'] = $errores;
+    
                         if(!empty($errores)){
-                            array_push($arrErrores,$errores);
+                            array_push($errores);
                         }
-                        $det['errores'] = $errores;
-
-                        foreach ($indicadores as &$indicador) {
-                            $metas = $indicador['metas'];
-                            $fuentes = empty($indicador['fuentes_seleccionadas']) ? [] : $indicador['fuentes_seleccionadas'];
-                            $arrValid = [ "fuentes" =>$fuentes];
-
+    
+                        foreach ($arrDetalle as &$det) {
+                            $codigoProducto = formatCodigo($det['codigo_producto'],[2,2,3]);
+                            $indicadores = $det['indicadores_seleccionados'];
+                            $valorTotal = $det['valor_total'];
+                            $valorCertificar = $det['valor'];
+                            $arrValid = [ "indicadores" =>$indicadores,"valor_total" => $valorTotal];
+    
                             $errores = validator()->validate([ 
-                                "fuentes"=>"required|array|min:1;fuente",
+                                "indicadores"=>"required|array|min:1;indicadores",
+                                "valor_total"=>"equal:$valorCertificar;valor actual del producto $codigoProducto"
                             ], $arrValid)->getErrors();
                             if(!empty($errores)){
                                 array_push($arrErrores,$errores);
                             }
-                            $indicador['errores'] = $errores;
-
-                            foreach ($metas as &$meta) {
-                                $cantidad = $meta['cantidad'];
-                                $cantidadProgramada = $meta['cantidad_programada']+1;
-
-                                $arrValid = [ "cantidad" =>$cantidad];
+                            $det['errores'] = $errores;
+    
+                            foreach ($indicadores as &$indicador) {
+                                $metas = $indicador['metas'];
+                                $fuentes = empty($indicador['fuentes_seleccionadas']) ? [] : $indicador['fuentes_seleccionadas'];
+                                $arrValid = [ "fuentes" =>$fuentes];
+    
                                 $errores = validator()->validate([ 
-                                    "cantidad"=>"number|less:$cantidadProgramada|greater:0;cantidad",
+                                    "fuentes"=>"required|array|min:1;fuente",
                                 ], $arrValid)->getErrors();
                                 if(!empty($errores)){
                                     array_push($arrErrores,$errores);
                                 }
-                                $meta['errores'] = $errores;
-                            }
-
-                            foreach ($fuentes as &$fuente) {
-                                $valorFuente = $fuente['valor'];
-                                $valorSaldo = $fuente['ptto']['saldo']+1;
-
-                                $arrValid = [ "valor" =>$valorFuente];
-                                $errores = validator()->validate([ 
-                                    "valor"=>"number|less:$valorSaldo|greater:0",
-                                ], $arrValid)->getErrors();
-                                if(!empty($errores)){
-                                    array_push($arrErrores,$errores);
+                                $indicador['errores'] = $errores;
+    
+                                foreach ($metas as &$meta) {
+                                    $cantidad = $meta['cantidad'];
+                                    $cantidadProgramada = $meta['cantidad_programada']+1;
+    
+                                    $arrValid = [ "cantidad" =>$cantidad];
+                                    $errores = validator()->validate([ 
+                                        "cantidad"=>"number|less:$cantidadProgramada|greater:0;cantidad",
+                                    ], $arrValid)->getErrors();
+                                    if(!empty($errores)){
+                                        array_push($arrErrores,$errores);
+                                    }
+                                    $meta['errores'] = $errores;
                                 }
-                                $fuente['errores'] = $errores;
+    
+                                foreach ($fuentes as &$fuente) {
+                                    $valorFuente = $fuente['valor'];
+                                    $valorSaldo = $fuente['ptto']['saldo']+1;
+    
+                                    $arrValid = [ "valor" =>$valorFuente];
+                                    $errores = validator()->validate([ 
+                                        "valor"=>"number|less:$valorSaldo|greater:0",
+                                    ], $arrValid)->getErrors();
+                                    if(!empty($errores)){
+                                        array_push($arrErrores,$errores);
+                                    }
+                                    $fuente['errores'] = $errores;
+                                }
+    
+                                $indicador['metas'] = $metas;
+                                $indicador['fuentes_seleccionadas'] = $fuentes;
                             }
-
-                            $indicador['metas'] = $metas;
-                            $indicador['fuentes_seleccionadas'] = $fuentes;
+                            $det['indicadores_seleccionados'] = $indicadores;
                         }
-                        $det['indicadores_seleccionados'] = $indicadores;
+    
+                        $arrSolicitud['detalle'] = $arrDetalle;
                     }
 
-                    $arrSolicitud['detalle'] = $arrDetalle;
                     if(empty($arrErrores)){
                         $opcion="";
-
                         if($intConsecutivo == 0){
                             if(checkPermiso("w")){
                                 $opcion = 1;
@@ -224,7 +226,9 @@
                 if($strTipoBusqueda == "solicitudes_proyecto"){ 
                     $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                    $strBuscarSector = strClean($_POST['buscar_sector']);
+                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

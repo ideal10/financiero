@@ -90,25 +90,40 @@
         }
 
         public function updateDatos($id,$arrData){
-            /* $this->arrData = $arrData;
-            $this->intConsecutivo = $id;
-            $intPdt = intval($this->arrData['pdt']);
-            $intValor = floatval($this->arrData['total']);
-            $intSolicita = strClean($this->arrData['solicita']);
-            $strObjeto = strclean($this->arrData['objeto']);
-            $strFecha = strClean($this->arrData['fecha_solicitud']);
-            $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
+            $this->arrData = $arrData;
+            $intIdSolicitud = $this->arrData['id'];
+            $intPdt = $this->arrData['pdt_id'];
+            $intValor = $this->arrData['total'];
+            $strObservaciones = $this->arrData['objeto'];
+            $strObjeto = $this->arrData['proyecto']['objeto'];
+            $strBpin = $this->arrData['proyecto']['bpin'];
+            $intVigencia = $this->arrData['proyecto']['vigencia'];
+            $strFecha = $this->arrData['fecha_certificado'];
 
-            $sql = "UPDATE plan_solicitud_proyectos_cab SET pdt_id=?,objeto=?,total=?,fecha_solicitud=?,fecha_vencimiento=?,solicita=? 
-            WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE codigo != $id AND estado = 'CE'";
 
-            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
+            $request = $this->select($sql);
+            $sql = "UPDATE  contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,
+            fecha=?,val_actividad=?,apor_municipio=?,observaciones=?,descripcion=?,solicitud_id=?,pdt_id=?
+            WHERE codigo = $id";
+            $data = [ 
+                $strBpin, 
+                $strBpin, 
+                $intVigencia, 
+                "CE", 
+                $strFecha,
+                $intValor,
+                $intValor,
+                $strObservaciones,
+                $strObjeto,
+                $intIdSolicitud,
+                $intPdt
+            ];
             $request = $this->update($sql,$data);
-            $this->insertDatosDet();
-            return $request; */
+            return $request;
         }
 
-        public function selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$intPdt=""){
+        public function selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$intPdt="",$strSector="",$strPrograma=""){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -122,6 +137,14 @@
 
             if($intPdt != ""){
                 $intPdt =" AND cab.pdt_id = '$intPdt'";
+            }
+
+            if($strSector!=""){
+                $strSector = " AND cab.sector = '$strSector'";
+            }
+
+            if($strPrograma!=""){
+                $strPrograma = " AND cab.programa = '$strPrograma'";
             }
 
             $sql = "SELECT 
@@ -142,7 +165,7 @@
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             WHERE (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            AND cab.estado = 'S' $intCodigo $intPdt 
+            AND cab.estado = 'S' $intCodigo $intPdt $strPrograma $strSector
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
@@ -245,7 +268,7 @@
             return $arrResponse;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSearch){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$strSector="",$strPrograma=""){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -253,24 +276,45 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
+            if($strSector!=""){
+                $strSector = " AND cab.sector = '$strSector'";
+            }
+
+            if($strPrograma!=""){
+                $strPrograma = " AND cab.programa = '$strPrograma'";
+            }
+
             $sql = "SELECT 
-            cab.id,
-            cab.objeto,
-            DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud,
-            DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento,
+            cab.codigo as id,
+            cab.observaciones as objeto,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.estado,
-            ar.nombrearea as solicita,
-            cab.total
-            FROM plan_solicitud_proyectos_cab cab
-            LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            ORDER BY cab.id DESC $limit";
+            cab.codproyecto as bpin,
+            cab.descripcion as nombre_proyecto,
+            cab.vigencia,
+            ar.nombrearea as responsable,
+            sol.total,
+            se.nombre as nombre_sector,
+            pro.nombre as nombre_programa,
+            sol.pdt_id,
+            sol.id as solicitud,
+            sol.sector,
+            sol.programa
+            FROM contrasolicitudproyecto cab
+            INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
+            LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
+            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
+            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
+            WHERE cab.codproyecto LIKE '$strSearch%'$intCodigo $strPrograma $strSector
+            ORDER BY sol.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
-            FROM plan_solicitud_proyectos_cab cab
-            LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            ORDER BY cab.id DESC";
+            FROM contrasolicitudproyecto cab
+            INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
+            LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
+            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
+            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
+            WHERE cab.codproyecto LIKE '$strSearch%'$intCodigo $strPrograma $strSector";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -289,7 +333,7 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT fecha,solicitud_id, pdt_id,codigo as id, codproyecto as bpin,vigencia
+            $sql = "SELECT fecha,solicitud_id, pdt_id,codigo as consecutivo, codproyecto as bpin,vigencia,observaciones as objeto,estado
             FROM contrasolicitudproyecto 
             WHERE codigo = $this->intConsecutivo";
 
@@ -298,7 +342,7 @@
                 
                 $strBpin = $request['bpin'];
                 $intVigencia = $request['vigencia'];
-                $intId = $request['id'];
+                $intId = $request['consecutivo'];
                 $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
                 $arrColumnIndicadores = array_flip(array_column($arrIndicadoresSeleccionados,"indicador"));
                 $arrMetasVigentes = $this->select_all("SELECT * FROM plan_certificado_metas WHERE cab_id = $intId");
@@ -354,7 +398,9 @@
                     }
                     $producto['indicadores_seleccionados'] = $arrIndicadores;
                 }
+
                 $arrSolicitud['detalle'] = $arrDetalle;
+                $arrSolicitud['objeto'] = $request['objeto'];
                 $request['solicitud'] = $arrSolicitud;
             }
             return $request;
@@ -362,7 +408,7 @@
 
         public function deleteDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "UPDATE plan_solicitud_proyectos_cab SET estado=? WHERE id = $this->intConsecutivo";
+            $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE codigo = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
             return $request;
         }
