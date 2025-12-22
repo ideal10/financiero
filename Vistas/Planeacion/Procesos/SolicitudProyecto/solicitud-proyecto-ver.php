@@ -6,13 +6,19 @@
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
-    <div class="form-control w-50">
+    <div class="form-control">
         <label class="form-label" for="">Consecutivo:</label>
         <div class="d-flex">
             <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
             <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
             <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
         </div>
+    </div>
+    <div class="form-control w-25">
+        <label class="form-label">Estado:</label>
+        <span :class="[strEstado == 'S' ? 'badge-success' : strEstado == 'A' ? 'badge-warning' : 'badge-danger']"class="badge">
+            {{ strEstado == 'S' ? 'Activo' : strEstado == 'A' ? 'Aprobado' : 'Anulado'}}
+        </span>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de solicitud <span class="text-danger fw-bolder">*</span>:</label>
@@ -52,7 +58,7 @@
         <label class="form-label mb-0" for="">Producto <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" class="bg-warning cursor-pointer" readonly :value="objProducto.codigo" @dblclick="isModalProductos=true;getSearch(1,'productos');">
     </div>
-    <div class="form-control">
+    <div class="form-control" v-if="strEstado == 'S'">
         <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
             <input type="number" v-model="intValor" class="text-right">
@@ -79,7 +85,7 @@
                     <td>{{data.codigo_programa+"-"+data.nombre_programa}}</td>
                     <td>{{data.codigo_producto+"-"+data.nombre_producto}}</td>
                     <td>
-                        <div class="form-control">
+                        <div class="form-control" v-if="strEstado == 'S'">
                             <div class="d-flex">
                                 <input type="number" v-model="data.valor" class="text-right">
                                 <app-button btn="eliminar" @click="delItem(data)"></app-button>

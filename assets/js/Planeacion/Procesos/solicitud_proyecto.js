@@ -183,6 +183,7 @@ const app = {
                 this.strFecha = data.fecha_solicitud;
                 this.strFechaVencimiento = data.fecha_vencimiento;
                 this.strObjeto = data.objeto;
+                this.strEstado = data.estado;
                 this.objSector.pdt_id = data.pdt_id;
                 this.objSector.codigo = data.sector;
                 this.objPrograma.codigo = data.programa;
