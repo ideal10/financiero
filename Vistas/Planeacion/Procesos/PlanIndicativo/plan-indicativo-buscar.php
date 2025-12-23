@@ -54,7 +54,7 @@
                 <td>{{data.nombre_plan}}</td>
                 <td>{{data.lineas}}</td>
                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
-                <td>{{data.programa+"-"+data.nombre_programa}}</td>
+                <td>{{formatCodigo(data.programa,[2,2])+"-"+data.nombre_programa}}</td>
                 <td>{{data.indicadores}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'S' ? 'badge-success' : 'badge-danger']" class="badge">

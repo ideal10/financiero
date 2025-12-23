@@ -16,8 +16,8 @@
     </div>
     <div class="form-control w-25">
         <label class="form-label">Estado:</label>
-        <span :class="[strEstado == 'S' ? 'badge-success' : strEstado == 'A' ? 'badge-warning' : 'badge-danger']"class="badge">
-            {{ strEstado == 'S' ? 'Activo' : strEstado == 'A' ? 'Aprobado' : 'Anulado'}}
+        <span :class="[strEstado == 'S' ? 'badge-warning' : strEstado == 'A' ? 'badge-success' : 'badge-danger']"class="badge">
+            {{ strEstado == 'S' ? 'Pendiente' : strEstado == 'A' ? 'Aprobado' : 'Anulado'}}
         </span>
     </div>
     <div class="form-control">

@@ -33,7 +33,7 @@
     <!-- Asignación de valor y fuentes a indicadores -->
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
-            <span class="fw-bold">{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
+            <span class="fw-bold">{{data.tipo+": "+formatCodigo(data.codigo,[2,2,3,2])+" - "+data.nombre}}</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                 <path d="M480-360 280-560h400L480-360Z"/>
             </svg>
@@ -163,15 +163,6 @@
     </div>
     <div class="mb-3 mt-3">
         <div class="d-flex justify-between">
-            <div class="form-control">
-                <div class="d-flex align-items-center ">
-                    <label for="labelCheckName1" class="me-2">Inscrito: </label>
-                    <label for="labelCheckName1" class="form-switch">
-                        <input type="checkbox" id="labelCheckName1" v-model="isInscrito">
-                        <span></span>
-                    </label>
-                </div>
-            </div>
             <div class="form-control" v-for="(data,index) in arrOpcionesEstado" :key="index">
                 <div class="d-flex align-items-center ">
                     <label :for="'labelCheckEstadoProyecto'+index" class="me-2">{{data.nombre}}: </label>
@@ -205,13 +196,13 @@
             <tbody>
                 <tr v-for="(data,index) in arrRubros" :key="index">
                     <td>{{objSector.codigo+" - "+objSector.nombre}}</td>
-                    <td>{{objPrograma.codigo+" - "+objPrograma.nombre}}</td>
-                    <td>{{objPrograma.codigo_subprograma+" - "+objPrograma.nombre_subprograma}}</td>
-                    <td>{{data.codigo_producto+" - "+data.nombre_producto}}</td>
-                    <td>{{data.codigo_indicador+" - "+data.nombre_indicador}}</td>
+                    <td>{{formatCodigo(objPrograma.codigo,[2,2])+" - "+objPrograma.nombre}}</td>
+                    <td>{{formatCodigo(objPrograma.codigo_subprograma,[2,2,4])+" - "+objPrograma.nombre_subprograma}}</td>
+                    <td>{{formatCodigo(data.codigo_producto,[2,2,3])+" - "+data.nombre_producto}}</td>
+                    <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+" - "+data.nombre_indicador}}</td>
                     <td>{{strBpin}}</td>
                     <td>{{data.codigo+" - "+data.nombre}}</td>
-                    <td>{{data.rubro+"-"+data.codigo_indicador+"-"+strBpin+"-"+data.codigo+"-"+intDependencia}}</td>
+                    <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+"-"+strBpin+"-"+data.codigo+"-"+intDependencia}}</td>
                 </tr>
             </tbody>
         </table>

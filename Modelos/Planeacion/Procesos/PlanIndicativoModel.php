@@ -220,7 +220,7 @@
                     }else{
                         $nombre = getPaginacionProductos(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
                     }
-                    $arrIndicadores[] = $indicador['codigo']."-".$nombre;
+                    $arrIndicadores[] = formatCodigo($indicador['codigo'],[2,2,3,2])."-".$nombre;
 
                 }
                 $data['indicadores'] = implode(", ",$arrIndicadores);

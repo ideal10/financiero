@@ -363,6 +363,18 @@ const app = {
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
+        formatCodigo:function(codigo, patron, separador = ".") {
+            let posicion = 0;
+            let resultado = [];
+
+            for (let longitud of patron) {
+                resultado.push(codigo.substr(posicion, longitud));
+                posicion += longitud;
+            }
+
+            return resultado.join(separador);
+        }
+
     }
 };
 Vue.createApp(app).mount("#myapp");

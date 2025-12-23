@@ -203,5 +203,24 @@
             }
             die();
         }
+
+        public function changeEstado(){
+            if(checkPermiso("d")){
+                $intId = intval($_POST['id']);
+                $request = $this->model->selectDatos($intId);
+                if(!empty($request)){
+                    $request = $this->model->deleteDatos($intId);
+                    if($request == 1){
+                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 ?>

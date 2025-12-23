@@ -45,7 +45,9 @@
                 <th>Sector</th>
                 <th>Programa</th>
                 <th>Fecha</th>
+                <th>Vigencia</th>
                 <th>Valor</th>
+                <th>Estado</th>
                 <th>Opciones</th>
             </tr>
         </thead>
@@ -56,12 +58,19 @@
                 <td>{{data.bpin}}</td>
                 <td>{{data.objeto}}</td>
                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
-                <td>{{data.programa+"-"+data.nombre_programa}}</td>
+                <td>{{formatCodigo(data.programa,[2,2])+"-"+data.nombre_programa}}</td>
                 <td class="text-center">{{data.fecha}}</td>
+                <td class="text-center">{{data.vigencia}}</td>
                 <td class="text-right">{{formatMoney(data.valor)}}</td>
+                <td class="text-center">
+                    <span :class="[data.estado_inscripcion == 'S'  ? 'badge-success' : data.estado_inscripcion == 'A' ? 'badge-warning' : 'badge-danger']" class="badge">
+                        {{ data.estado_inscripcion == 'S' ? 'Activo' : data.estado_inscripcion == 'A' ? 'Con certificado' : 'Anulado' }}
+                    </span>
+                </td>
                 <td>
-                   <div class="d-flex justify-center gap-2">
+                   <div class="d-flex gap-2">
                         <app-button btn="editar" @click="view(data.id)"></app-button>
+                        <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado_inscripcion == 'S'" @click="changeStatus(data.id)"></app-button> <?php }?>
                    </div> 
                 </td>
             </tr>

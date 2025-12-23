@@ -76,7 +76,7 @@
 <div class="mt-3">
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
-            <span class="fw-bold">{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
+            <span class="fw-bold">{{data.tipo+": "+formatCodigo(data.codigo,[2,2,3,2])+" - "+data.nombre}}</span>
             <div class="d-flex gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>

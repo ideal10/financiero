@@ -49,8 +49,8 @@
                 <td>{{data.objeto}}</td>
                 <td class="text-right">{{formatMoney(data.total)}}</td>
                 <td class="text-center">
-                    <span :class="[data.estado == 'S'  ? 'badge-success' : data.estado == 'A' ? 'badge-warning' : 'badge-danger']" class="badge">
-                        {{ data.estado == 'S' ? 'Activo' : data.estado == 'A' ? 'Aprobado' : 'Anulado' }}
+                    <span :class="[data.estado == 'S'  ? 'badge-warning' : data.estado == 'A' ? 'badge-success' : 'badge-danger']" class="badge">
+                        {{ data.estado == 'S' ? 'Pendiente' : data.estado == 'A' ? 'Aprobado' : 'Anulado' }}
                     </span>
                 </td>
                 <td>

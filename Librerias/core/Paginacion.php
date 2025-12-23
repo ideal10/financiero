@@ -1020,7 +1020,7 @@
         return $arrResponse;
     }
 
-    function getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBpin){
+    function getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBpin,$intInscrito=0){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -1058,7 +1058,7 @@
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
         LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
         WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-        AND cab.bpin LIKE '$strBpin%'
+        AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = $intInscrito
         ORDER BY cab.id DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -1068,7 +1068,7 @@
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
         WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-        AND cab.bpin LIKE '$strBpin%'";
+        AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = $intInscrito";
 
         $request = $con->select_all($sql);
 

@@ -13,13 +13,19 @@
                 <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
             </div>
         </div>
+        <div class="form-control w-25">
+            <label class="form-label">Estado:</label>
+            <span :class="[strEstado == 'S' ? 'badge-success' : strEstado == 'A' ? 'badge-warning' : 'badge-danger']" class="badge">
+                {{ strEstado == 'S' ? 'Activo' : strEstado == 'A' ? 'Con certificados' : 'Anulado'}}
+            </span>
+        </div>
         <div class="form-control">
             <label class="form-label mb-0" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
             <input  type="date" v-model="strFecha">
         </div>
         <div class="form-control">
-            <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="bg-warning cursor-pointer" :value="objProyecto.bpin" readonly @dblclick="isModalBancoProyectos=true;getSearch(1,'banco_proyectos');">
+            <label class="form-label mb-0" for="">Código bpin:</label>
+            <input type="text" :value="objProyecto.bpin" disabled>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.bpin" :key="index">{{data}}</li></ul>
         </div>
     </div>
@@ -53,15 +59,6 @@
     </div>
 </div>
 <div class="d-flex justify-between mb-3 mt-3">
-    <div class="form-control">
-        <div class="d-flex align-items-center ">
-            <label for="labelCheckName1" class="me-2">Inscrito: </label>
-            <label for="labelCheckName1" class="form-switch">
-                <input type="checkbox" id="labelCheckName1" :checked="objProyecto.inscrito" disabled>
-                <span></span>
-            </label>
-        </div>
-    </div>
     <div class="form-control" v-for="(data,index) in arrOpcionesEstado" :key="index">
         <div class="d-flex align-items-center ">
             <label :for="'labelCheckEstadoProyecto'+index" class="me-2">{{data.nombre}}: </label>

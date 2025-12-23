@@ -14,13 +14,17 @@
             $intValor = $this->arrData['valor_proyecto'];
             $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
 
-            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND vigencia = $intVigencia";
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND vigencia = $intVigencia AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
                 $sql = "INSERT INTO plan_inscripcion_proyectos(banco_proyecto_id,vigencia,fecha,valor) VALUES(?,?,?,?)";
                 $data = [ $intBpin, $intVigencia, $strFecha, $intValor];
                 $request = $this->insert($sql,$data);
+                if($request > 0){
+                    $sql = "UPDATE plan_banco_proyectos SET inscrito=? WHERE id = $intBpin";
+                    $this->update($sql,[1]);
+                }
             }else{
                 $request = "existe";
             }
@@ -37,13 +41,17 @@
             $intValor = $this->arrData['valor_proyecto'];
             $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
 
-            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE id != $id AND banco_proyecto_id = $intBpin AND vigencia = $intVigencia";
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE id != $id AND banco_proyecto_id = $intBpin AND vigencia = $intVigencia AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
                 $sql = "UPDATE plan_inscripcion_proyectos SET banco_proyecto_id=?,vigencia=?,fecha=?,valor=? WHERE id = $this->intConsecutivo";
                 $data = [ $intBpin, $intVigencia, $strFecha, $intValor];
                 $request = $this->update($sql,$data);
+                if($request > 0){
+                    $sql = "UPDATE plan_banco_proyectos SET inscrito=? WHERE id = $intBpin";
+                    $this->update($sql,[1]);
+                }
             }else{
                 $request = "existe";
             }
@@ -70,7 +78,9 @@
             pro.nombre as nombre_programa,
             se.nombre as nombre_sector,
             cab.estado,
+            cer.estado as estado_inscripcion,
             cab.estado_proyecto,
+            cer.vigencia,
             DATE_FORMAT(cer.fecha,'%d/%m/%Y') as fecha,
             CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
             FROM plan_inscripcion_proyectos cer
@@ -98,30 +108,10 @@
             $request = $this->select_all($sql);
 
             foreach ($request as &$data) {
-                $sql = "SELECT li.nombre
-                FROM plan_indicativo_det_lineas cab 
-                INNER JOIN plan_eje_estrategico li ON cab.linea_id = li.id
-                WHERE cab.plan_id = {$data['id']}";
-                $lineas = $this->select_all($sql);
-
-                $sql = "SELECT * FROM plan_indicativo_det_indicadores cab WHERE plan_id = {$data['id']}";
-                $indicadores = $this->select_all($sql);
-
-                $arrLineas = [];
-                foreach ($lineas as $linea) { $arrLineas[] = $linea['nombre'];}
-                $data['lineas'] = implode(", ",$arrLineas);
-
-                $arrIndicadores = [];
-                foreach ($indicadores as $indicador) { 
-                    if($indicador['tipo'] == "Indicador"){
-                        $nombre = getPaginacionIndicadores(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
-                    }else{
-                        $nombre = getPaginacionProductos(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
-                    }
-                    $arrIndicadores[] = $indicador['codigo']."-".$nombre;
-
-                }
-                $data['indicadores'] = implode(", ",$arrIndicadores);
+                $bpin = $data['bpin'];
+                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE'";
+                $arrCertificado = $this->select($sql);
+                if(!empty($arrCertificado)){ $data['estado_inscripcion'] = "A"; }
             }
 
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -140,18 +130,33 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin 
+            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin,cab.estado 
             FROM plan_inscripcion_proyectos cab
             INNER JOIN plan_banco_proyectos ban ON cab.banco_proyecto_id = ban.id
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$request['bpin'])['data'][0];
+                $bpin = $request['bpin'];
+                
+
+                $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$bpin,1)['data'][0];
+                $arrProyecto['estado_inscripcion'] = $request['estado'];
                 $arrProyecto['fecha'] = $request['fecha'];
                 $arrProyecto['valor'] = $request['valor'];
                 $arrProyecto['id_certificado'] = $request['id_certificado'];
+
+                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE'";
+                $arrCertificado = $this->select($sql);
+                if(!empty($arrCertificado)){ $arrProyecto['estado_inscripcion'] = "A"; }
                 $request = $arrProyecto;
             }
+            return $request;
+        }
+
+        public function deleteDatos(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE plan_inscripcion_proyectos SET estado=? WHERE id = $this->intConsecutivo";
+            $request = $this->update($sql,["N"]);
             return $request;
         }
     }

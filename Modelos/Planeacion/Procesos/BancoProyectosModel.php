@@ -20,7 +20,7 @@
             $strBpin = strClean($this->arrData['bpin']);
             $strObjeto = strClean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_registro']);
-            $intInscrito = intval($this->arrData['inscrito']);
+            $intInscrito = 0;
             $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
@@ -97,7 +97,7 @@
             $strBpin = strClean($this->arrData['bpin']);
             $strObjeto = strClean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_registro']);
-            $intInscrito = intval($this->arrData['inscrito']);
+            $intInscrito = 0;
             $intResponsable = intval($this->arrData['responsable']);
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
