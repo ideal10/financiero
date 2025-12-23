@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w","planeacion/procesos/solicitud-proyecto/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
@@ -31,13 +31,14 @@
         }
 
         public function ver($params){
-            if(checkPermiso("w","planeacion/procesos/solicitud-proyecto/buscar")){
+            if(checkPermiso("w")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/ver/$params"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/certificado-proyecto/pdf/'.$params."','',''); mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Certificado de proyecto";
@@ -71,6 +72,26 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function pdf($params){
+           if(checkPermiso("r")){
+                $intId = intval($params);
+                $request = $this->model->selectDatos($intId);
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "CERTIFICADO DE PROYECTO BPIN";
+                    $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
+                    $data['nombre_archivo'] ="certificado_proyecto_bpin_".rand()*1000;
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Planeacion/Procesos/CertificadoProyecto/certificado-proyecto-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
         }
 
         public function guardar(){
@@ -236,7 +257,7 @@
         }
 
         public function getSaldosFuentes(){
-            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
+            if(checkPermiso("r")){
                 if($_POST){
                     $arrFuentes = json_decode($_POST['fuentes'],true);
                     $strSeccion = strClean($_POST['seccion']);

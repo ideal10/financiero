@@ -282,20 +282,36 @@
             pro.nombre as nombre_programa,
             cab.pdt_id,
             cab.sector,
-            cab.programa
+            cab.programa,
+            pdt.nombre_pdt as nombre_plan,
+            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             WHERE cab.id = $intSolicitud";
 
             $request = $this->select($sql);
-            $version = getVersionFuentesCcpet();
-
-            $pdt = $request['pdt_id'];
-            $id = $request['id'];
             $sector = $request['sector'];
             $programa = $request['programa'];
+            $pdt = $request['pdt_id'];
+            $id = $request['id'];
+
+
+            $sql = "SELECT li.nombre,li.id
+            FROM plan_indicativo_det_lineas cab 
+            INNER JOIN plan_indicativo_cab ind ON cab.plan_id = ind.id
+            INNER JOIN plan_eje_estrategico li ON cab.linea_id = li.id
+            WHERE ind.sector = '$sector' AND ind.programa = '$programa' AND ind.estado = 'S'";
+            $lineas = $this->select_all($sql);
+            $arrLineas = [];
+            foreach ($lineas as &$linea) {
+                array_push($arrLineas,$linea['id']."-".$linea['nombre']);
+            }
+
+            $request['lineas'] = implode(",",$arrLineas);
 
             $sql = "SELECT 
             det.producto as codigo_producto,
@@ -307,6 +323,7 @@
             INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
             WHERE det.solicitud_id = $id GROUP BY det.producto";
 
+            $version = getVersionFuentesCcpet();
             $arrDetalle = $this->select_all($sql);
             $arrProyectos = [];
             foreach ($arrDetalle as &$det) {
@@ -320,9 +337,11 @@
                 cab.objeto,
                 cab.seccion,
                 cab.dependencia,
+                ar.nombrearea as responsable,
                 DATE_FORMAT(ins.fecha,'%Y') as vigencia
                 FROM plan_banco_proyectos_det det
                 INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+                LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
                 INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
                 INNER JOIN ccpetproductos pro ON pro.codigo_indicador = det.indicador
                 WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' GROUP BY det.indicador,cab.bpin";
@@ -439,7 +458,15 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT fecha,solicitud_id, pdt_id,codigo as consecutivo, codproyecto as bpin,vigencia,observaciones as objeto,estado
+            $sql = "SELECT fecha,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato,
+            solicitud_id, 
+            pdt_id,codigo as consecutivo, 
+            codproyecto as bpin,
+            vigencia,
+            observaciones as objeto,
+            estado,
+            codigo
             FROM contrasolicitudproyecto 
             WHERE codigo = $this->intConsecutivo";
 
@@ -612,6 +639,7 @@
                         "saldo"=>$arrEstadoPtto['saldo'],
                         "vigencia" => $e['vigencia'],
                         "total_programado" =>$totalProgramado,
+                        "responsable"=>$e['responsable']
                     ]);
                     $arrBpin[$e['bpin']] = true;
                 }
