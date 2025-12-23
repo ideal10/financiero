@@ -113,7 +113,7 @@
                                         <th>Cuenta presupuestal</th>
                                         <th>Cuenta clasificadora</th>
                                         <th>Tipo</th>
-                                        <th>Destino</th>
+                                        <!-- <th>Destino</th> -->
                                         <th class="text-center">Estado</th>
                                         <th class="text-center">Opciones</th>
                                     </tr>
@@ -125,7 +125,7 @@
                                         <td>{{data.detalle.length > 0 ? data.detalle[0].cuentapres : ""}}</td>
                                         <td>{{data.detalle.length > 0 ? data.detalle[0].cuenta_clasificadora : ""}}</td>
                                         <td>{{data.tipo}}</td>
-                                        <td>{{data.destino}}</td>
+                                        <!-- <td>{{data.destino}}</td> -->
                                         <td class="text-center"><span :class="[data.estado =='S' || data.estado =='A'? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == "S" ? "Activo" : "Inactivo"}}</span></td>
                                         <td class="d-flex justify-center">
                                             <div class="d-flex align-items-center ">
