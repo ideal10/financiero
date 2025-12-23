@@ -8,7 +8,8 @@
 	{
 		public function Header()
 		{
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 			$nit=$row[0];$rs=$row[1];
@@ -45,15 +46,16 @@
 		}
 		public function Footer()
 		{
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
-				$coemail=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -73,7 +75,8 @@ EOD;
 			
 		}	
 	}
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
 	$pdf->SetMargins(10, 45, 10, true);
 	$pdf->SetHeaderMargin(45);
@@ -119,7 +122,7 @@ EOD;
 		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->SetFont('Times','',6.5);
 		$pdf->cell(5,5,$_POST['cont'][$con],0,0,'L',1); 
-		$pdf->cell(45,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['empleados'][$con]),0,0,'L',1);
+		$pdf->cell(45,5,$_POST['empleados'][$con],0,0,'L',1);
 		$pdf->cell(10,5,number_format($_POST['basico'][$con]),0,0,'R',1);
 		$pdf->cell(8,5,$_POST['dias'][$con],0,0,'C',1);
 		$pdf->cell(15,5,number_format($_POST['deveng'][$con]),0,0,'R',1);
@@ -193,20 +196,20 @@ EOD;
 				$pdf->Line(95,$v,175,$v);
 				$pdf->Line(180,$v,270,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(87,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(87,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(87,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(87,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(258,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(258,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(258,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(258,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(439,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x+2]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(439,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x+2]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(439,4,''.$_POST['ppto'][$x+2],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(439,4,''.$_POST['nomcargo'][$x+2],0,1,'C',false,0,0,false,'T','C');
 			}
 			else
 			{
 				$pdf->Line(50,$v,160,$v);
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3=$pdf->gety();
 		}
