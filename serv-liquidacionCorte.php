@@ -8,6 +8,11 @@
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+
+	if(!checkPermisoLegacy("r","serv-menuFacturacionNew")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -149,18 +154,17 @@
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="" class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a href="" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<img src='imagenes/iratras.png' title="Atrás" onclick="atras();" class='mgbt'>
-				</td>
-			</tr>
 		</table>
+
+		<?php
+			$data['botones'] = [
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/serv-liquidacionCorte"],
+				"atras" => ["mostrar"=>true, "url"=>URL_LEGACY."/serv-menuFacturacionNew"]
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
