@@ -2889,6 +2889,7 @@
 	}
 	// INICIO CARGA MENU DESPLEGABLE
 	function menu_desplegable($modulo){
+
 		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$urlPermisos =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
@@ -2903,9 +2904,22 @@
                     return $e['id'] == $idModulo;
                 }))[0];
             }
-        }else if($_SESSION['modulo']){
-            $arrModulo = $_SESSION['modulo'];
+        }else{
+            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
+            foreach ($arrOpcionesPermisos as $permiso) {
+                $rutaCoincidencia = explode("/",$permiso['url'])[4];
+                $urlCoincidencia = explode("/",$url)[4];
+                
+                if($rutaCoincidencia == $urlCoincidencia){
+                    $idModulo = $permiso['modulo'];
+                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                        return $e['id'] == $idModulo;
+                    }))[0];
+                    break;
+                }
+            }
         }
+
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             if($nivel['r']){
