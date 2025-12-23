@@ -217,6 +217,11 @@
 							$sqlrn="select fondopensionestipo from terceros_nomina where cedulanit='$rowt[1]' ";
 							$rown =mysqli_fetch_row(mysqli_query($linkbd,$sqlrn));
 							$tipofondopension=$rown[0];
+							if($rowt[9] == 0){
+								$totaldv = $pagosotros + $pagosubtrans + $pagosubali + $devenfun;
+							}else{
+								$totaldv = $rowt[9];
+							}
 							echo "
 							<tr  class='$iter' style='text-transform:uppercase'>
 								<td style='font-size:10px;'>$con</td>
@@ -230,7 +235,7 @@
 								<td style='text-align:right;font-size:10px;'>$".number_format($pagosubali,0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($pagosubtrans,0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($pagosotros,0)."</td>
-								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[9],0)."</td>
+								<td style='text-align:right;font-size:10px;'>$".number_format($totaldv,0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[10],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[12],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[14],0)."</td>
@@ -248,7 +253,7 @@
 								<input type='hidden' name='auxali[]' value='$pagosubali'/>
 								<input type='hidden' name='auxtrans[]' value='$pagosubtrans'/>
 								<input type='hidden' name='horas_ex[]' value='$pagosotros'/>
-								<input type='hidden' name='totaldev[]' value='".$rowt[9]."'/>
+								<input type='hidden' name='totaldev[]' value='".$totaldv."'/>
 								<input type='hidden' name='ibc[]' value='".$rowt[5]."'/>
 								<input type='hidden' name='salud[]' value='".$rowt[10]."'/>
 								<input type='hidden' name='pension[]' value='".$rowt[12]."'/>
