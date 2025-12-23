@@ -294,6 +294,7 @@ const app = {
                     indicador:codigo,
                     codigo:"",
                     tipo_linea:"",
+                    tendencia:"",
                     linea_base:0,
                     nombre:nombre,
                     cantidad:0,
@@ -343,7 +344,6 @@ const app = {
             }
         },
     
-
         delItem:function(type="",data){
             if(type==""){
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});

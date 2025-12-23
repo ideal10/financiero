@@ -101,6 +101,14 @@
                             <input type="text" :value="data.meta.unidad" disabled>
                         </div>
                         <div class="form-control">
+                            <label class="form-label">Tendencia de meta:</label>
+                            <select v-model="data.meta.tendencia">
+                                <option value="">Seleccione</option>
+                                <option value="no acumulada">No acumulada</option>
+                                <option value="acumulada">Acumulada</option>
+                            </select>
+                        </div>
+                        <div class="form-control">
                             <label class="form-label">Tipo de meta:</label>
                             <select v-model="data.meta.tipo_linea">
                                 <option value="">Seleccione</option>
@@ -144,6 +152,16 @@
                                         <input type="text" :value="meta.unidad" disabled>
                                     </div>
                                 </td>
+                                <td>Tendencia de meta</td>
+                                <td>
+                                    <div class="form-control">
+                                        <select v-model="meta.tendencia">
+                                            <option value="">Seleccione</option>
+                                            <option value="no acumulada">No acumulada</option>
+                                            <option value="acumulada">Acumulada</option>
+                                        </select>
+                                    </div>
+                                </td>
                             </tr>
                             <tr>
                                 <td>Tipo de meta</td>
@@ -164,7 +182,7 @@
                                     </div>
                                 </td>
                                 <td>Cantidad - cuatrenio</td>
-                                <td>
+                                <td colspan="3">
                                     <div class="form-control">
                                         <div class="d-flex">
                                             <input type="text" v-model="meta.cantidad">
@@ -176,7 +194,7 @@
                             <tr class="text-center">
                                 <th colspan="2">Periodo</th>
                                 <th colspan="2">Cantidad</th>
-                                <th colspan="2">Observaciones</th>
+                                <th colspan="4">Observaciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -187,7 +205,7 @@
                                         <input type="text" v-model="cuatrenio.cantidad" placeholder="Digite cantidad" class="text-center">
                                     </div>
                                 </td>
-                                <td colspan="2" class="text-center">
+                                <td colspan="4" class="text-center">
                                     <div class="form-control">
                                         <input type="text" v-model="cuatrenio.observaciones" placeholder="Observaciones">
                                     </div>
