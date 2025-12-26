@@ -61,11 +61,12 @@ date_default_timezone_set("America/Bogota");
                     <!-- <li onClick="location.href='ccp-crearpresupuestogastos.php'" style="cursor:pointer;">Gastos de funcionamiento</li>  -->
                     <li onClick="location.href='ccp-inicialgastosfun.php'" style="cursor:pointer;">Gastos de
                         funcionamiento y Servicio de la deuda</li>
-                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-gastos-gastos/buscar'" style="cursor:pointer;">Inicial de gastos</li>
+                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar'" style="cursor:pointer;">Inicial de gastos</li>
                     <!-- <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> -->
                     <li onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" style="cursor:pointer;">Asignar
                         Presupuesto de inversión
                     </li>
+                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar'" style="cursor:pointer;">Inicial de inversión</li>
                     <li onClick="location.href='cpp-diferenciaFuentes'" style="cursor:pointer;">
                         Diferencia entre fuentes de financiamiento
                     </li>
