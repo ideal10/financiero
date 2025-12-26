@@ -6380,7 +6380,7 @@
                     $nivel['opciones']["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
                     
-                    if(empty($arrOpciones)){
+                    if(!empty($arrSecciones)){
                         $nivel["r"]=array_any_funcion($arrSecciones,function($e){return $e['r'];});
                         $nivel["w"]=array_any_funcion($arrSecciones,function($e){return $e['w'];});
                         $nivel["u"]=array_any_funcion($arrSecciones,function($e){return $e['u'];});

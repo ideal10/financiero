@@ -1936,7 +1936,7 @@
                     $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     
-                    if(empty($arrOpciones)){
+                    if(!empty($arrSecciones)){
                         $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
                         $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
                         $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});
