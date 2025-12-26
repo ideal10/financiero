@@ -6,7 +6,7 @@
             $this->strUrl = $url;
             $this->loadRoutes();
         }
-        public function setRoute($name,$route,$params=true){
+        public function setRoute($name,$route,$params=true,$redirect=""){
             $name = $this->normalizeRoute($name);
             $arrRoute = $this->validRoute($route);
             $arrParams = $params ? $this->getParams($name,$this->strUrl) : [];
@@ -16,6 +16,7 @@
                 "method"=>$arrRoute['method'],
                 "params"=>$arrParams,
                 "file"=>$arrRoute['file'],
+                "redirect"=>$redirect,
             ];
 
         }
@@ -26,6 +27,11 @@
             //Se obtiene la ruta nombrada, en caso de no encontrarla, despacha la automática.
             $arrUrl = $this->getRoute();
             if(!empty($arrUrl)){
+                if($arrUrl['redirect'] != ""){
+                    header("location: ".URL."/{$arrUrl['redirect']}");
+                    die();
+                }
+
                 $controllerFile = $arrUrl['file'];
                 $controller = $arrUrl['controller'];
                 $method=$arrUrl['method'];
@@ -55,7 +61,7 @@
                                 if($this->validEqualRoute($route,$option,$arrPermits)){break;}
                             }
                         }
-                        $controller->{$method}($params);//Utilizo el método
+                        $controller->{$method}($params);
                     }else{
                         if(file_exists($method.".php")){
                             header("location: ".URL."/".$method);
@@ -104,7 +110,7 @@
             $totalUrl = count($arrUrl);
             $strName = "";
             $arrRouteContent = [];
-
+            
             foreach ($arrUrl as $name) {
                 if($totalUrl == 1){
                     $strName ="$name/";
