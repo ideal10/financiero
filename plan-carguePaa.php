@@ -4,7 +4,6 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
     if(empty($_SESSION)){
         header("location: index.php");
     }
@@ -12,6 +11,11 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+
+    if(!checkPermisoLegacy("w","plan-menuPlanAnualAdquisiciones.php")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang=es>
