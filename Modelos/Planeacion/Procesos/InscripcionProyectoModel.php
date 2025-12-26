@@ -12,7 +12,7 @@
             $intBpin = intval($this->arrData['id']);
             $strFecha = strClean($this->arrData['fecha']);
             $intValor = $this->arrData['valor_proyecto'];
-            $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
+            $intVigencia = explode("-",$strFecha)[0];
 
             $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND vigencia = $intVigencia AND estado = 'S'";
             $request = $this->select_all($sql);
@@ -39,7 +39,7 @@
             $intBpin = intval($this->arrData['id']);
             $strFecha = strClean($this->arrData['fecha']);
             $intValor = $this->arrData['valor_proyecto'];
-            $intVigencia = explode("/",$this->arrData['fecha_registro'])[2];
+            $intVigencia = explode("-",$strFecha)[0];
 
             $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE id != $id AND banco_proyecto_id = $intBpin AND vigencia = $intVigencia AND estado = 'S'";
             $request = $this->select_all($sql);
