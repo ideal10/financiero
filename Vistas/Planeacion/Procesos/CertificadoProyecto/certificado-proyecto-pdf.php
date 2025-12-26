@@ -361,11 +361,12 @@
                         $pdf->addPage();
                     }
                 }
+                
                 $pdf->SetFillColor($colores['blue_water']['rgb']['r'],$colores['blue_water']['rgb']['g'],$colores['blue_water']['rgb']['b']);
                 $pdf->MultiCell(160,4,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                 $pdf->MultiCell(30,4,formatNum($indicador['total_fuentes']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-
+                $pdf->ln();
                 if($pdf->GetY() > 230){
                     $pdf->addPage();
                 }
