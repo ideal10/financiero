@@ -229,6 +229,13 @@
                         "ruta"=>"plan-menuPlanAnualAdquisiciones",
                     ],
                     [
+                        "nombre"=>"Menu plan Anual de Adquisiciones",
+                        "comando"=>"",
+                        "orden"=>7,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanAnualAdquisiciones",
+                    ],
+                    [
                         "nombre"=>"Listado de plan anual de adquisiciones",
                         "comando"=>"",
                         "orden"=>8,
