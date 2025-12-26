@@ -379,7 +379,7 @@
                     $indicador['actividades'] = $this->select_all($sqlActividades);
                     $indicador['metas'] = $arrMetas;
                 }
-                
+
                 $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
                 WHERE solicitud_id = $id AND producto = '$producto'";
 
@@ -440,7 +440,7 @@
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
             WHERE cab.codproyecto LIKE '$strBuscar%'$intCodigo $strPrograma $strSector
-            ORDER BY sol.id DESC $limit";
+            ORDER BY cab.codigo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM contrasolicitudproyecto cab
