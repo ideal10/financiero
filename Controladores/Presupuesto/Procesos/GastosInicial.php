@@ -14,7 +14,7 @@ class GastosInicial extends Controllers{
         if(checkPermiso("w", "ccp-capturapresupuestoinicial")){
             $data['botones'] = [
                 "ventana" => ["mostrar"=>true],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-inicial/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-gastos-gastos/buscar"],
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
@@ -25,22 +25,6 @@ class GastosInicial extends Controllers{
             $data['vue'] = true;
             $data['js'] = "/Presupuesto/Procesos/gastos_inicial.js";
             $this->view->getView($this,"Presupuesto/Procesos/GastosInicial/gastos-inicial",$data,true);
-        }else{
-            header("location: ".URL);
-            die();
-        }
-    }
-
-    public function excelBuscar() {
-        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
-            $data['titulo_pagina'] = "CATALOGO CUENTAS DE GASTOS";
-            $data['modulo'] = "PRESUPUESTO";
-            $data['nombre_archivo'] ="catalogo_cuentas_gastos_entidad";
-            $data['data'] = [
-                "data_cuentas" => $_POST['data_cuentas']
-            ];
-            
-            $this->view->getView($this,"Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-gastos-excel-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
