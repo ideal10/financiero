@@ -133,15 +133,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("plan");?></tr>
+    		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 					<a href="contra-expedirpaa.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" border="0" /></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
+					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
 				</td>
 			</tr>
 		</table>

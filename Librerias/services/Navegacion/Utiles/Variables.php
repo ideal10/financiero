@@ -214,6 +214,27 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+                    [
+                        "nombre"=>"Menú de plan anual de adquisiciones",
+                        "comando"=>"",
+                        "orden"=>7,
+                        "estado"=>0,
+                        "ruta"=>"plan-menuPlanAnualAdquisiciones",
+                    ],
+                    [
+                        "nombre"=>"Listado de plan anual de adquisiciones",
+                        "comando"=>"",
+                        "orden"=>8,
+                        "estado"=>0,
+                        "ruta"=>"plan-listadoPlanCompras",
+                    ],
+                    [
+                        "nombre"=>"Expedir certificado PAA",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"contra-expedirpaa",
+                    ],
 
                     //Nuevas opciones
                     [
@@ -257,27 +278,6 @@
                         "orden"=>6,
                         "estado"=>1,
                         "ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
-                    ],
-                    [
-                        "nombre"=>"Menú de plan anual de adquisiciones",
-                        "comando"=>"",
-                        "orden"=>7,
-                        "estado"=>1,
-                        "ruta"=>"plan-menuPlanAnualAdquisiciones",
-                    ],
-                    [
-                        "nombre"=>"Listado de plan anual de adquisiciones",
-                        "comando"=>"",
-                        "orden"=>8,
-                        "estado"=>1,
-                        "ruta"=>"plan-listadoPlanCompras",
-                    ],
-                    [
-                        "nombre"=>"Expedir certificado PAA",
-                        "comando"=>"",
-                        "orden"=>9,
-                        "estado"=>1,
-                        "ruta"=>"contra-expedirpaa",
                     ],
                 ],
                 "secciones"=>[

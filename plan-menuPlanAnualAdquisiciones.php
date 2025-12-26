@@ -25,12 +25,12 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		
 		<table>
-    		<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
-    		<tr><?php menu_desplegable("plan");?></tr>
+    		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
+    		<tr><?php menu_desplegable("inve");?></tr>
      	</table>
 
         <div class="bg-white group-btn p-1" id="newNavStyle">
-			<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();">
+			<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();">
 				<span>Nueva ventana</span>
 				<svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
 			</button>
