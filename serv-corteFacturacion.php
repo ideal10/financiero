@@ -123,9 +123,10 @@
 
 		<?php
 			$data['botones'] = [
+				"buscar" => ["mostrar"=>true,"url"=>URL_LEGACY."/serv-verCortesFacturacion"],
 				"ventana" => ["mostrar"=>true],
 				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/serv-liquidacionCorte"],
-				"atras" => ["mostrar"=>true, "url"=>URL_LEGACY."/serv-menuFacturacionNew"]
+				"atras" => ["mostrar"=>true,"url"=>URL_LEGACY."/serv-menuFacturacionNew"]
 			];
 			getTemplateLegacy('navButtons',$data);
 		?>
