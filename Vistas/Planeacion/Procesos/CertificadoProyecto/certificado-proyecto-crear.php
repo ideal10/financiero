@@ -88,6 +88,18 @@
                     <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="data.errores">
                         <li class="text-danger" v-for="(data,index) in data.errores.valor_total" :key="index">{{data}}</li>
                     </ul>
+                    <table class="table fw-normal exclude">
+                        <thead>
+                            <tr>
+                                <th class="bg-blue-light">Actividades solicitadas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(actividad,act) in data.actividades" :key="act">
+                                <td >{{actividad.descripcion}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </li>
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">
@@ -152,7 +164,7 @@
                                             <td colspan="6" class="bg-white"></td>
                                         </tr>
                                         <tr v-if="indicador.actividades.length > 0">
-                                            <td colspan="6" class="bg-blue-light fw-bold">Actividades</td>
+                                            <td colspan="6" class="bg-blue-light fw-bold">Actividades programadas</td>
                                         </tr>
                                         <tr v-for="(actividad,act) in indicador.actividades" :key="act">
                                             <td colspan="6" class="bg-gray">{{actividad.descripcion}}</td>

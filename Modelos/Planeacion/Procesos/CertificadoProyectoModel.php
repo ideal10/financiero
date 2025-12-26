@@ -199,6 +199,7 @@
                 foreach ($arrDetalle as &$det) {
 
                     $producto = $det['codigo_producto'];
+
                     $sql = "SELECT det.indicador as codigo,
                     pro.indicador_producto as nombre,
                     pro.unidad_medida as unidad,
@@ -243,6 +244,10 @@
                         $indicador['metas'] = $arrMetas;
                     }
 
+                    $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
+                    WHERE solicitud_id = $id AND producto = '$producto'";
+
+                    $det['actividades'] = $this->select_all($sql);
                     $det['valor_total'] = 0;
                     $det['indicadores'] = $arrIndicadores;
                     $det['indicadores_seleccionados'] = [];
@@ -374,7 +379,11 @@
                     $indicador['actividades'] = $this->select_all($sqlActividades);
                     $indicador['metas'] = $arrMetas;
                 }
+                
+                $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
+                WHERE solicitud_id = $id AND producto = '$producto'";
 
+                $det['actividades'] = $this->select_all($sql);
                 $det['valor_total'] = 0;
                 $det['indicadores'] = $arrIndicadores;
                 $det['indicadores_seleccionados'] = [];

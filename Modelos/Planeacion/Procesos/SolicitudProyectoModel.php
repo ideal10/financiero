@@ -28,11 +28,23 @@
         private function insertDatosDet(){
             $arrDetalle = $this->arrData['detalle'];
             $this->delete("DELETE FROM plan_solicitud_proyectos_det WHERE solicitud_id = $this->intConsecutivo");
+            $this->delete("DELETE FROM plan_solicitud_proyectos_det_actividades WHERE solicitud_id = $this->intConsecutivo");
 
             foreach ($arrDetalle as $det) {
                 $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,valor) VALUES(?,?,?,?,?)";
                 $data = [$this->intConsecutivo,$det['codigo_sector'],$det['codigo_programa'],$det['codigo_producto'],$det['valor']];
                 $this->insert($sql,$data);
+
+                $actividades = $det['actividades'];
+                foreach ($actividades as $actividad) {
+                    $sql = "INSERT INTO plan_solicitud_proyectos_det_actividades(solicitud_id,producto,descripcion) VALUES(?,?,?)";
+                    $data = [
+                        $this->intConsecutivo,
+                        $actividad['producto'],
+                        $actividad['descripcion'],
+                    ];
+                    $this->insert($sql,$data);
+                }
             }
         }
 
@@ -118,7 +130,14 @@
                 INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
                 WHERE det.solicitud_id = $this->intConsecutivo GROUP BY det.producto";
 
-                $request['detalle'] = $this->select_all($sql);
+                $arrDet = $this->select_all($sql);
+                foreach ($arrDet as &$det) {
+                    $producto = $det['codigo_producto'];
+                    $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
+                    WHERE solicitud_id = $this->intConsecutivo AND producto = '$producto'";
+                    $det['actividades'] = $this->select_all($sql);
+                }
+                $request['detalle'] = $arrDet;
             }
             return $request;
         }

@@ -245,6 +245,8 @@
             $strNombreProducto = $producto['nombre_producto'];
             $strValorProducto = formatNum($producto['valor']);
             $indicadores = $producto['indicadores_seleccionados'];
+            $actividades = $producto['actividades'];
+
 
             $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
             $pdf->MultiCell(30,4,"Producto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -257,6 +259,21 @@
             $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
             $pdf->MultiCell(160,4,$strValorProducto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
+
+            $pdf->SetFillColor($colores['blue_water']['rgb']['r'],$colores['blue_water']['rgb']['g'],$colores['blue_water']['rgb']['b']);
+            $pdf->MultiCell(190,4,"Actividades solicitadas","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            foreach ($actividades as $actividad) {
+                $intAltura = 6;
+                $pdf->SetFont('Helvetica','',9);
+                $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+                $pdf->MultiCell(190,$intAltura,$actividad['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+                if($pdf->GetY() > 230){
+                    $pdf->addPage();
+                }
+            }
 
             foreach ($indicadores as $indicador) {
                 $strCodigoIndicador = formatCodigo($indicador['codigo'],[2,2,3,2]);
@@ -299,8 +316,8 @@
                     $pdf->MultiCell(38,$intAltura,$strCodigoMeta,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['observaciones'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(38,$intAltura,$meta['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['cantidad_programada'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(38,$intAltura,$meta['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     if($pdf->GetY() > 230){
                         $pdf->addPage();

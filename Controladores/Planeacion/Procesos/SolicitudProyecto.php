@@ -95,6 +95,7 @@
                         "programa"=>"required"
                     ], $arrValid)->getErrors();
 
+
                     if(empty($errores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";

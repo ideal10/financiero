@@ -34,6 +34,7 @@ const app = {
             //Variables
             intConsecutivo:"",
             intValor:0,
+            intTotal:0,
             intSolicita:"",
             strEstado:"S",
             strObjeto:"",
@@ -215,44 +216,71 @@ const app = {
             }
         },
 
-        addItem:function(){
-            const vue = this;
-            if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
-                Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle","warning");
-                return false;
-            }
+        addItem:function(type="producto",data={}){
+            if(type=="producto"){
 
-            if(this.intValor <= 0 || this.intValor == "" ){
-                Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
-                return false;
-            }
+                const vue = this;
+                if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
+                    Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle","warning");
+                    return false;
+                }
+    
+                if(this.intValor <= 0 || this.intValor == "" ){
+                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                    return false;
+                }
+    
+                let validarDetalle = this.arrDetalle.filter(function(e){
+                    return e.codigo_sector == vue.objSector.codigo && e.codigo_programa == vue.objPrograma.codigo && e.codigo_producto == vue.objProducto.codigo;
+                });
+    
+                if(validarDetalle.length > 0){
+                    Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
+                    return false;
+                }
+    
+                let obj = {
+                    "codigo_sector":this.objSector.codigo,
+                    "codigo_programa":this.objPrograma.codigo,
+                    "codigo_producto":this.objProducto.codigo,
+                    "nombre_sector":this.objSector.nombre,
+                    "nombre_programa":this.objPrograma.nombre,
+                    "nombre_producto":this.objProducto.nombre,
+                    "valor":this.intValor,
+                    "actividades":[]
+                }
+                this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
+            }else{
+                let index = this.arrDetalle.findIndex(function(e){return e.codigo_producto == data.codigo_producto;});
+                let producto = this.arrDetalle[index];
+                let actividad = producto.actividad;
+                let actividades = producto.actividades;
 
-            let validarDetalle = this.arrDetalle.filter(function(e){
-                return e.codigo_sector == vue.objSector.codigo && e.codigo_programa == vue.objPrograma.codigo && e.codigo_producto == vue.objProducto.codigo;
-            });
-
-            if(validarDetalle.length > 0){
-                Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
-                return false;
+                if(actividad == ""){
+                    Swal.fire("Atención!","Debe describir la actividad","warning");
+                    return false;
+                }
+                const objActividad = {descripcion:actividad,producto:producto.codigo_producto};
+                actividades.push(JSON.parse(JSON.stringify(objActividad)));
+                this.arrDetalle[index].actividades = actividades;
             }
-
-            let obj = {
-                "codigo_sector":this.objSector.codigo,
-                "codigo_programa":this.objPrograma.codigo,
-                "codigo_producto":this.objProducto.codigo,
-                "nombre_sector":this.objSector.nombre,
-                "nombre_programa":this.objPrograma.nombre,
-                "nombre_producto":this.objProducto.nombre,
-                "valor":this.intValor,
-            }
-            this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
         },
 
-        delItem:function(data){
-            let index = this.arrDetalle.findIndex(function(e){
-                return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
-            });
-            this.arrDetalle.splice(index,1);
+        delItem:function(type="producto",data){
+            if(type=="producto"){
+                let index = this.arrDetalle.findIndex(function(e){
+                    return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
+                });
+                this.arrDetalle.splice(index,1);
+            }else{
+                let index = this.arrDetalle.findIndex(function(e){return e.codigo == data.indicador;});
+                let producto = this.arrDetalle[index];
+                let actividades = producto.actividades;
+                let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
+    
+                actividades.splice(indexActividad,1);
+                this.arrDetalle[index].actividades = actividades;
+            }
         },
 
         view:function(id){

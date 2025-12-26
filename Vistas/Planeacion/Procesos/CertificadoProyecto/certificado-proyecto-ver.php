@@ -88,6 +88,20 @@
         </button>
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
+                <li class="dropdown-item exclude">
+                    <table class="table fw-normal exclude">
+                        <thead>
+                            <tr>
+                                <th class="bg-blue-light">Actividades solicitadas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(actividad,act) in data.actividades" :key="act">
+                                <td >{{actividad.descripcion}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
                 <li class="dropdown-item exclude" v-for="(indicador,ind) in data.indicadores_seleccionados" :key="ind">
                     <button type="button" onclick="showDropdown(this)" class=" bg-blue-water dropdown-item d-flex align-items-center justify-between w-100">
                         <span class="fw-bold">{{"Indicador: "+formatCodigo(indicador.codigo,[2,2,3,2])+" - "+indicador.nombre+" | Unidad de medida: "+indicador.unidad}}</span>
@@ -95,7 +109,6 @@
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
-                            <app-button btn="eliminar" @click="delItem('indicadores',{data:data,indicador:indicador})"></app-button>
                         </div>
                     </button>
                     <div class="dropdown-content-submenu w-100 no-hide">
@@ -126,7 +139,7 @@
                                             <td colspan="6" class="bg-white"></td>
                                         </tr>
                                         <tr v-if="indicador.actividades.length > 0">
-                                            <td colspan="6" class="bg-blue-light fw-bold">Actividades</td>
+                                            <td colspan="6" class="bg-blue-light fw-bold">Actividades programadas</td>
                                         </tr>
                                         <tr v-for="(actividad,act) in indicador.actividades" :key="act">
                                             <td colspan="6" class="bg-gray">{{actividad.descripcion}}</td>
