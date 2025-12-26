@@ -73,6 +73,7 @@
                     <span :class="[data.inscrito == '1' ? 'badge-success' : 'badge-danger']" class="badge">
                         {{ data.inscrito == 1 ? "Inscrito" : "No inscrito"}}
                     </span>    
+                </td>
                 <td class="text-center">{{data.estado_proyecto}}</td>
                 <td>
                    <div class="d-flex justify-center gap-2">

@@ -51,6 +51,7 @@
                                 <th>Subprograma</th>
                                 <th>Fecha de registro</th>
                                 <th>Fecha de actualizacion</th>
+                                <th>Inscrito</th>
                                 <th>Estado de proyecto</th>
                             </tr>
                         </thead>
@@ -65,6 +66,11 @@
                                 <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
                                 <td class="text-center">{{data.fecha_registro}}</td>
                                 <td class="text-center">{{data.fecha_actualizacion}}</td>
+                                <td class="text-center">
+                                    <span :class="[data.inscrito == '1' ? 'badge-success' : 'badge-danger']" class="badge">
+                                        {{ data.inscrito == 1 ? "Inscrito" : "No inscrito"}}
+                                    </span>    
+                                </td>
                                 <td class="text-center">{{data.estado_proyecto}}</td>
                             </tr>
                         </tbody>

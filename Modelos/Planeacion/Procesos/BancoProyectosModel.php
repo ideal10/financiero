@@ -97,8 +97,10 @@
             $strBpin = strClean($this->arrData['bpin']);
             $strObjeto = strClean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_registro']);
-            $intInscrito = 0;
             $intResponsable = intval($this->arrData['responsable']);
+
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $this->intConsecutivo AND estado = 'S'";
+            $intInscrito = empty($this->select($sql)) ? 0 : 1;
 
             $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
             $request = $this->select($sql);
