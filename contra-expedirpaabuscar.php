@@ -8,7 +8,7 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 
-	if(!checkPermisoLegacy("r","plan-menuPlanAnualAdquisiciones.php")){
+	if(!checkPermisoLegacy("r")){
 		header("location: index2");
 		die();
 	}
