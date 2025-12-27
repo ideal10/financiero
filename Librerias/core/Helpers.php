@@ -1874,6 +1874,7 @@
                             
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                            $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                             $arrUrlPermisos[$opcion['url']] = $opcion;
                             array_push($arrSesionOpciones,$opcion);
@@ -1917,6 +1918,7 @@
                         }
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                        $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);
@@ -1995,6 +1997,7 @@
     
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
+        $ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
         }

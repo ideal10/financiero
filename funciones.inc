@@ -6321,6 +6321,7 @@
 							
                             $opcion['url'] = $url."/".$opcion['ruta'];
 							$opcion['ruta_modulo'] = $modulo['full_ruta'];
+							$opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                             $arrUrlPermisos[$opcion['url']] = $opcion;
                             array_push($arrSesionOpciones,$opcion);
@@ -6360,6 +6361,7 @@
                         }
                         $opcion['url'] = $url."/".$opcion['ruta'];
 						$opcion['ruta_modulo'] = $modulo['full_ruta'];
+						$opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);
@@ -6422,6 +6424,7 @@
 
 	function checkPermisoLegacy($permiso,$ruta=""){
 		getPermisosLegacy();
+		$ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
         }
@@ -6489,6 +6492,12 @@
 
 	function getTemplateLegacy(string $name,$data=""){
         require_once BASE_URL_LEGACY."/Vistas/Templates/{$name}.php";
+    }
+
+	function depLegacy($array) {
+        print "<pre>";
+        print_r($array);
+        print"</pre>";
     }
 	
 ?>
