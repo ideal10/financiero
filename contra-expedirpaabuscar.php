@@ -8,7 +8,7 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 
-	if(!checkPermisoLegacy("r")){
+	if(!checkPermisoLegacy("r", "contra-expedirpaa")){
 		header("location: index2");
 		die();
 	}
