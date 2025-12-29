@@ -355,6 +355,22 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+
+                    [
+                        "nombre"=>"Menú de salidas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Solicitud de Compra",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
                     
                     //activa
                     [
