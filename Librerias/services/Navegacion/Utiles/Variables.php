@@ -181,6 +181,12 @@
                 "orden"=>2,
             ],
 
+            [
+                "nombre"=>"Reportes",
+                "estado"=>0,
+                "orden"=>5,
+            ],
+
 
             [
                 "nombre"=>"Recursos",
@@ -226,6 +232,32 @@
                 "estado"=>1,
                 "orden"=>2,
                 "opciones"=>[
+                    //desactiva
+                    [
+                        "nombre"=>"Entrada por servicio",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Menu registros no contables",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Certificar PAA",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    
+                    //activa
                     [
                         "nombre"=>"Gestión inventario",
                         "comando"=>"",
