@@ -193,6 +193,49 @@
                 "estado"=>1,
                 "orden"=>1,
                 "opciones" =>[
+                    //desactiva
+                    [
+                        "nombre"=>"Tipo de Movimiento",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Destino de Compra",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Parametros Almacen",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Origen Articulo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Codigo UNSPSC",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+
+                    //activa
                     [
                         "nombre"=>"Bodegas",
                         "comando"=>"",
