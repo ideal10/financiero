@@ -141,7 +141,7 @@ var app = new Vue({
 
         calcularSubTotal() {
             let valorUnitario = parseFloat(this.txtValorUnitario);
-            let cantidad = parseInt(this.intCantidad);
+            let cantidad = parseFloat(this.intCantidad);
 
             if(valorUnitario >= 0 && this.cantida >= 0) {
                 return false;
