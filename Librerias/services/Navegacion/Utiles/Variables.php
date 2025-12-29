@@ -437,6 +437,14 @@
                         "ruta"=>"inve-buscarInventarioExtracontable",
                     ],
 
+                    [
+                        "nombre"=>"Programación Contable",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
                     //Activas
                     [
                         "nombre"=>"Actos administrativos",
