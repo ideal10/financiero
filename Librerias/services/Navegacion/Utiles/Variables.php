@@ -172,7 +172,193 @@
         "nombre"=>"Almacén",
         "img" => "modulo_almacen.png",
         "descripcion" => "Controle entradas, salidas e inventario con exactitud, asegurando disponibilidad de bienes y una logística eficiente.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            //Desactiva sección
+            [
+                "nombre"=>"Procesos",
+                "estado"=>0,
+                "orden"=>2,
+            ],
+
+
+            [
+                "nombre"=>"Recursos",
+                "estado"=>1,
+                "orden"=>1,
+                "opciones" =>[
+                    [
+                        "nombre"=>"Bodegas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscabodegas",
+                    ],
+
+                    [
+                        "nombre"=>"Articulos",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscarArticulos",
+                    ],
+
+                    [
+                        "nombre"=>"Unidades de medida",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscaunidadmedida",
+                    ],
+
+                    [
+                        "nombre"=>"Terceros",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscaterceros",
+                    ],
+                ]
+            ],
+
+            [
+                "nombre"=>"Movimientos",
+                "estado"=>1,
+                "orden"=>2,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Gestión inventario",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-menuinventario",
+                    ],
+
+                    [
+                        "nombre"=>"Certificado de servicio",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscarEntradaServicio",
+                    ],
+
+                    [
+                        "nombre"=>"Registros no contables",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"inve-menu-registro-no-contable",
+                    ],
+
+                    [
+                        "nombre"=>"Menú de plan anual de adquisiciones",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"plan-menuPlanAnualAdquisiciones",
+                    ],
+
+                    [
+                        "nombre"=>"Expedir certificado PAA",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"contra-expedirpaa",
+                    ],
+                ],
+            ],
+
+            [
+                "nombre"=>"Herramientas",
+                "estado"=>1,
+                "orden"=>3,
+                "opciones"=> [
+                    //Desactiva
+                    [
+                        "nombre"=>"Menu de Actos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"inve-menuactos",
+                    ],
+
+                    [
+                        "nombre"=>"Inventario Extracontable",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"inve-buscarInventarioExtracontable",
+                    ],
+
+                    //Activas
+                    [
+                        "nombre"=>"Actos administrativos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-menuactos",
+                    ],
+
+                    [
+                        "nombre"=>"Inventario extracontable",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscarInventarioExtracontable",
+                    ],
+                ]
+            ],
+
+
+            [
+                "nombre"=>"Informes",
+                "estado"=>1,
+                "orden"=>4,
+                "opciones"=> [
+                    //Desactiva
+                    [
+                        "nombre"=>"Listado Reservas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activa
+                    [
+                        "nombre"=>"Kardex",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-gestionKardex",
+                    ],
+
+                    [
+                        "nombre"=>"Saldo inventario",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"inve-informeDisponibilidadInventario",
+                    ],
+
+                    [
+                        "nombre"=>"Informe movimientos",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"inve-informe-movimientos",
+                    ],
+
+                    [
+                        "nombre"=>"Kardex - registros no contables",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"inve-kardex-inventario-no-contable",
+                    ],
+                ]
+            ],
+        ],
     ];
 
     const MODULO_ACTIVOS_FIJOS = [
