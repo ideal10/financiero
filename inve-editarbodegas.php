@@ -1,8 +1,6 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
   	require "funciones.inc";
-  	session_start();
   	$linkbd=conectar_v7();  
   	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
@@ -13,6 +11,11 @@
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
 	titlepag();
+
+	if(!checkPermisoLegacy("u","inve-buscabodegas")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

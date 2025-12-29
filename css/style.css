@@ -1738,6 +1738,9 @@ table.table.table-base{
 .text-right{
     text-align: right!important;
 }
+.text-justify{
+    text-align: justify!important;
+}
 .text-blue{
     color:var(--color-blue) !important;
 }
