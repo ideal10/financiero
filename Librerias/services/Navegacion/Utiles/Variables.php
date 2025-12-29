@@ -301,6 +301,14 @@
                     ],
 
                     [
+                        "nombre"=>"Certificado PAA",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
                         "nombre"=>"Gestion de Inventario",
                         "comando"=>"",
                         "orden"=>1,
