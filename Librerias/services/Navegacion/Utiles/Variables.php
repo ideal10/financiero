@@ -347,6 +347,14 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+
+                    [
+                        "nombre"=>"Gestion de Reservas",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
                     
                     //activa
                     [
