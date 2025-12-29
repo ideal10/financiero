@@ -153,7 +153,80 @@
         "nombre"=>"Herramientas MIPG",
         "img" => "modulo_mipg.png",
         "descripcion" => "Implemente el Modelo Integrado de Planeación y Gestión con herramientas que facilitan el seguimiento, control y mejora continua de la gestión pública.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Recursos",
+                "estado"=>1,
+                "orden"=>1,
+            ],
+            [
+                "nombre"=>"Procesos",
+                "estado"=>1,
+                "orden"=>2,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Atención al Ciudadano",
+                        "comando"=>"EPA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-acradicacionbuscar",
+                    ],
+                    [
+                        "nombre"=>"Gestion Plan de Desarrollo",
+                        "comando"=>"EPB",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-plandesarrollobusca",
+                    ],
+                    [
+                        "nombre"=>"Asignar Tarea",
+                        "comando"=>"EPC",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-tareaasignar",
+                    ],
+                    [
+                        "nombre"=>"Agenda Spid",
+                        "comando"=>"EPD",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-agenda",
+                    ],
+                    [
+                        "nombre"=>"Tareas Spid",
+                        "comando"=>"EPE",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-tareasbuscar",
+                    ],
+                    [
+                        "nombre"=>"Publicaciones Spid",
+                        "comando"=>"EPF",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-informacionbuscar",
+                    ],
+                    [
+                        "nombre"=>"Gestión de Tareas Spid",
+                        "comando"=>"EPG",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"plan-actareasbusca",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Herramientas",
+                "estado"=>1,
+                "orden"=>3,
+            ],
+            [
+                "nombre"=>"Reportes",
+                "estado"=>1,
+                "orden"=>4,
+            ],
+        ]
     ];
 
     const MODULO_CONTRATACION = [
@@ -173,6 +246,10 @@
         "descripcion" => "Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.",
         "estado"=>1,
         "menu"=>[
+            [
+                "nombre"=>"Recursos",
+                "estado"=>0,
+            ],
             [
                 "nombre"=>"Procesos",
                 "estado"=>1,
@@ -249,49 +326,119 @@
                         "estado"=>0,
                         "ruta"=>"contra-expedirpaa",
                     ],
-
-                    //Nuevas opciones
                     [
                         "nombre"=>"Plan de desarrollo",
                         "comando"=>"PPAD",
                         "orden"=>1,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"plan-buscaPdt",
                     ],
                     [
                         "nombre"=>"Lineas estratégicas",
                         "comando"=>"PPBE",
                         "orden"=>2,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"plan-buscaEjeEstrategico",
                     ],
                     [
                         "nombre"=>"Plan plurianual de inversiones",
                         "comando"=>"PPCI",
                         "orden"=>3,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"",
                     ],
                     [
                         "nombre"=>"Plan indicativo",
                         "comando"=>"PPDI",
                         "orden"=>4,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"planeacion/procesos/plan-indicativo/buscar",
                     ],
                     [
                         "nombre"=>"Banco de proyectos",
                         "comando"=>"PPEP",
                         "orden"=>5,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"planeacion/procesos/banco-proyectos/buscar",
                     ],
+                    [
+                        "nombre"=>"Banco de proyectos",
+                        "comando"=>"PPEP",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"planeacion/procesos/banco-proyectos/buscar",
+                    ],
+                    [
+                        "nombre"=>"Atención al Ciudadano",
+                        "comando"=>"EPA",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-acradicacionbuscar",
+                    ],
+                    [
+                        "nombre"=>"Gestion Plan de Desarrollo",
+                        "comando"=>"EPB",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-plandesarrollobusca",
+                    ],
+                    [
+                        "nombre"=>"Asignar Tarea",
+                        "comando"=>"EPC",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-tareaasignar",
+                    ],
+                    [
+                        "nombre"=>"Agenda Spid",
+                        "comando"=>"EPD",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-agenda",
+                    ],
+                    [
+                        "nombre"=>"Tareas Spid",
+                        "comando"=>"EPE",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-tareasbuscar",
+                    ],
+                    [
+                        "nombre"=>"Publicaciones Spid",
+                        "comando"=>"EPF",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-informacionbuscar",
+                    ],
+                    [
+                        "nombre"=>"Gestión de Tareas Spid",
+                        "comando"=>"EPG",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"plan-actareasbusca",
+                    ],
+
+                    //Nuevas opciones
                     [
                         "nombre"=>"Inscripcion de proyectos",
                         "comando"=>"PPFP",
                         "orden"=>6,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
+                    ],
+                    [
+                        "nombre"=>"Radicación de Proyectos",
+                        "comando"=>"",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"plan-bancoproyctos",
+                    ],
+                    [
+                        "nombre"=>"Solicitud de certificado PAA",
+                        "comando"=>"",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"plan-solicitudCertificadoPAA",
                     ],
                 ],
                 "secciones"=>[
@@ -318,12 +465,89 @@
                     ]
                 ],
             ],
-
+            [
+                "nombre"=>"Herramientas",
+                "estado"=>0,
+                "orden"=>1,
+            ],
             [
                 "nombre"=>"Reportes",
                 "estado"=>1,
                 "orden"=>3,
                 "opciones"=> [
+                    //Desactivar opciones
+                    [
+                        "nombre"=>"Indicadores",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-infoindicadores",
+                    ],
+                    [
+                        "nombre"=>"Informe Contratos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-informegestioncontratos",
+                    ],
+                    [
+                        "nombre"=>"Historial Publicaciones",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-historialpubli",
+                    ],
+                    [
+                        "nombre"=>"Reporte Documentos Radicados",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-acreportesphp",
+                    ],
+                    [
+                        "nombre"=>"Saldos Rubros",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-saldoscuentas",
+                    ],
+                    [
+                        "nombre"=>"Tareas Dependencias",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"plan-tareasdependencias",
+                    ],
+                    [
+                        "nombre"=>"Ejecuciones presupuestales",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Saldo Bancario",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Agenda diaria",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Agenda diaria",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Nuevas opciones
                     [
                         "nombre"=>"POAI",
                         "comando"=>"",
@@ -1314,6 +1538,142 @@
                     ],
                 ]
             ],
+            [
+                "nombre"=>"Planeación",
+                "opciones"=>[
+                    //Desactivar
+                    [
+                        "nombre"=>"Plan plurianual de inversiones",
+                        "comando"=>"PPCI",
+                        "orden"=>6,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    //Activar
+                    [
+                        "nombre"=>"Periodos de gobierno",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"para-buscaPeriodoGobiernos",
+                    ],
+                    [
+                        "nombre"=>"Actualizar Indicadores de resultado",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"plan-cargueCatalogoIndicadores",
+                    ],
+                    [
+                        "nombre"=>"Fuentes DANE",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"plan-buscaFuentesPpi",
+                    ],
+                    [
+                        "nombre"=>"Plan de desarrollo",
+                        "comando"=>"PPAD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"plan-buscaPdt",
+                    ],
+                    [
+                        "nombre"=>"Lineas estratégicas",
+                        "comando"=>"PPBE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"plan-buscaEjeEstrategico",
+                    ],
+                    [
+                        "nombre"=>"Plan indicativo",
+                        "comando"=>"PPDI",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/procesos/plan-indicativo/buscar",
+                    ],
+                    [
+                        "nombre"=>"Banco de proyectos",
+                        "comando"=>"PPEP",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/procesos/banco-proyectos/buscar",
+                    ],
+                    [
+                        "nombre"=>"Inscripcion de proyectos",
+                        "comando"=>"PPFP",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
+                    ],
+                    /* 
+                    [
+                        "nombre"=>"Eventos Agenda",
+                        "comando"=>"EAA",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"plan-eventosbuscar",
+                    ],
+                    [
+                        "nombre"=>"Tipos de Radicación",
+                        "comando"=>"EAC",
+                        "orden"=>12,
+                        "estado"=>1,
+                        "ruta"=>"para-tiposRadicacionBuscar",
+                    ],
+                    [
+                        "nombre"=>"Tipos de Tareas",
+                        "comando"=>"EAH",
+                        "orden"=>16,
+                        "estado"=>1,
+                        "ruta"=>"plan-tipotareabuscar",
+                    ],
+                    [
+                        "nombre"=>"Adopcion Spid a Meci",
+                        "comando"=>"EAH",
+                        "orden"=>17,
+                        "estado"=>1,
+                        "ruta"=>"plan-tipotareabuscar",
+                    ],
+                    [
+                        "nombre"=>"Tipos de Tareas",
+                        "comando"=>"EAH",
+                        "orden"=>18,
+                        "estado"=>1,
+                        "ruta"=>"plan-tipotareabuscar",
+                    ], 
+                    [
+                        "nombre"=>"Prioridades Agenda",
+                        "comando"=>"EAB",
+                        "orden"=>11,
+                        "estado"=>0,
+                        "ruta"=>"plan-prioridadesbuscar",
+                    ],
+                    [
+                        "nombre"=>"Niveles PD",
+                        "comando"=>"EAD",
+                        "orden"=>13,
+                        "estado"=>0,
+                        "ruta"=>"plan-buscanivelespd",
+                    ],
+                    [
+                        "nombre"=>"Vigencia PD",
+                        "comando"=>"EAF",
+                        "orden"=>14,
+                        "estado"=>0,
+                        "ruta"=>"plan-buscavigencia",
+                    ],
+                    [
+                        "nombre"=>"Ingresar Terceros",
+                        "comando"=>"EAG",
+                        "orden"=>15,
+                        "estado"=>0,
+                        "ruta"=>"plan-actercerosbuscar",
+                    ],
+                    */
+                ]
+            ],
         ]
     ];
 
@@ -1335,8 +1695,8 @@
         MODULO_GESTION_HUMANA,
         MODULO_INFORMES,
         MODULO_MIPG,
-        MODULO_PARAMETRIZACION,
         MODULO_PLANEACION,
+        MODULO_PARAMETRIZACION,
         MODULO_PRESUPUESTO,
         MODULO_PRESUPUESTO_CCPET,
         MODULO_SERVICIOS,
