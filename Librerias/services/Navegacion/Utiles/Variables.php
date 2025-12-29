@@ -315,6 +315,38 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+
+                    [
+                        "nombre"=>"Inventario Fisico",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Plan Anual de Adquisiciones",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Gestion de Servicio",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
+                    [
+                        "nombre"=>"Orden de Compra",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
                     
                     //activa
                     [
