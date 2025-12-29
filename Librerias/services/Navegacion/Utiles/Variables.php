@@ -9,6 +9,8 @@
         "menu"=>[
             [
                 "nombre"=>"Sistema",
+                "orden"=>1,
+                "estado"=>1,
                 "opciones"=>[
                     [
                         "nombre"=>"Perfiles",
@@ -23,6 +25,27 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"administracion/sistema/usuarios/buscar",
+                    ],
+                    [
+                        "nombre"=>"Cambiar Contraseña",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"adm-cambiacontra",
+                    ],
+                    [
+                        "nombre"=>"Usuarios en el Sistema",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+                    [
+                        "nombre"=>"Editar Menu",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"adm-organizarMenus",
                     ],
                 ]
             ],
@@ -48,9 +71,14 @@
         "estado"=>1,
         "menu"=>[
             [
-                "nombre"=>"Procesos",
+                "nombre"=>"Recursos",
                 "estado"=>1,
                 "orden"=>1,
+            ],
+            [
+                "nombre"=>"Procesos",
+                "estado"=>1,
+                "orden"=>2,
                 "opciones"=>[
                     [
                         "nombre"=>"Menu Nomina",
@@ -76,9 +104,19 @@
                 ],
             ],
             [
+                "nombre"=>"Herramientas",
+                "estado"=>1,
+                "orden"=>3,
+            ],
+            [
+                "nombre"=>"Reportes",
+                "estado"=>1,
+                "orden"=>4,
+            ],
+            [
                 "nombre"=>"Informes",
                 "estado"=>1,
-                "orden"=>2,
+                "orden"=>5,
                 "opciones"=>[
                     [
                         "nombre"=>"Desprendible General Funcionario",
