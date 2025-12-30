@@ -23,6 +23,25 @@ function getAllDependencias() {
     return $row;
 }
 
+function getAllSeccionesPresupuestales() {
+    $con = new Mysql();
+
+    $sql = "
+        SELECT
+            id,
+            id_cc,
+            nombre
+        FROM
+            pptouniejecu
+        WHERE
+            estado = 'S'
+        ORDER BY
+            id ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
 function getVigenciasDeGasto() {
     $con = new Mysql();
     $sql = "

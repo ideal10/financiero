@@ -1626,7 +1626,7 @@
                             if($request > 0){
                                 $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
                                 $request = $con->select($sql);
-                                if($instruccion != '' && empty($request)){
+                                if($instruccion != '' && !empty($request)){
                                     $sql = $instruccion;
                                     $con->select($sql);
                                 }

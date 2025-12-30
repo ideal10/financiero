@@ -9,6 +9,7 @@
     --color-secondary:#99ddff;
     --color-danger:#dc3545;
     --color-success:#198754;
+    --color-green-cyan:#e1f6ec;
     --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
@@ -713,7 +714,7 @@ table.table.table-base{
 }
 /***********************LOADING**********************/
 .loading-container{
-    position: absolute;
+    position: fixed;
     z-index: 100000;
     width: 100vw;
     height: 100vh;
@@ -1603,6 +1604,9 @@ table.table.table-base{
 .bg-black{
     background-color: var(--color-black);
 }
+.bg-green-cyan{
+    background-color: var(--color-green-cyan) !important;
+}
 .bg{
     background-color: transparent !important;
 }
@@ -1764,6 +1768,9 @@ table.table.table-base{
 }
 .text-right{
     text-align: right!important;
+}
+.text-justify{
+    text-align: justify!important;
 }
 .text-blue{
     color:var(--color-blue) !important;
