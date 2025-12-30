@@ -1112,6 +1112,11 @@ function getUrl(){
 	return url;
 }
 
+function toggleWorkstation(element){
+	const htmlSidebar = element.parentElement.parentElement;
+	htmlSidebar.classList.toggle("toggle");
+}
+
 document.addEventListener("click",function(event){
     const dropdowns = document.querySelectorAll(".dropdown-container");
     const multiSelects = document.querySelectorAll(".select-wrapper");

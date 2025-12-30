@@ -164,6 +164,8 @@
                 }else{
                     $rentaExenta = ($uvt*790)/12;
                 }
+
+                
                 
                 if($dependiente == "S"){
                     $valorDependientesPorcentaje = 0.1*$constitutivos;
@@ -174,9 +176,12 @@
                 $minimo = min($limite,($rentaExenta+$deducciones));
                 $baseGravable = $total-$minimo;
                 $totalUvt = round($baseGravable/$uvt);
-                if($totalUvt > 95){
-                    $totalRetenido = round($baseGravable*$porcentajeFijo);
-                    sort($arrVariables);
+                
+                //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
+    
+                $totalRetenido = round($baseGravable*$porcentajeFijo);
+                sort($arrVariables);
+                if($totalRetenido > 0){
                     array_push($arrRetenciones,
                         array(
                             "id"=>$arrNovDet[0]['contrato_id'],
@@ -187,6 +192,7 @@
                             "salud"=>$arrTotales['total_salud_empleado'],
                             "pension"=>$arrTotales['total_pension_empleado'],
                             "fsp"=>$arrTotales['total_fondo'],
+                            "uvt"=>$totalUvt,
                             "total_no_constitutivo"=>$noConstitutivos,
                             "total_ingreso_neto"=>$subtotal,
                             "deducciones"=>$deducciones,

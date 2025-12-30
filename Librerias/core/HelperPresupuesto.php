@@ -390,3 +390,11 @@ function getPttoEstadoRubro($parametros) {
     ];
     return $arrData;
 }
+
+function getPttoCuentasIngresos(){
+    $version = getVersionIngresosCcpet();
+    $con = new Mysql();
+    $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasingresosccpet WHERE version = $version";
+    $request = $con->select_all($sql);
+    return $request;
+}

@@ -395,6 +395,33 @@ table.table.table-base{
 .modal-xl{
     width: 1140px;
 }
+/***********************WORKSTATION**********************/
+.workstation{
+    display: flex;
+    width: 100%;
+    height: 80%;
+    overflow-x: hidden;
+}
+.workstation-sidebar{
+    width: 350px;
+    transition: all 0.5s;
+}
+.workstation-filters{
+    width: 100%;
+}
+.workstation-display{
+    width: 100%;
+    transition: all 0.5s;
+    overflow-x: auto;
+}
+.workstation-sidebar.toggle{
+    margin-left: -290px;
+}
+.workstation-toggle{
+    display: flex;
+    justify-content: end;
+    padding: 0 5px;
+}
 /***********************PRINCIPAL**********************/
 .dropdown-container{
     position: relative;
