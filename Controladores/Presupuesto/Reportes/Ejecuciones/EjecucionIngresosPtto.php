@@ -30,15 +30,15 @@
             if(checkPermiso("r")){
                 $entidad = configBasica();
                 $intTipo = intval($_POST['tipo']);
-                $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
+                $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE INGRESOS";
                 $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
                 $data['objeto'] = $this;
                 if($intTipo == 1){
-                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
+                    $data['nombre_archivo'] ="reporte_ejecucion_ingresos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-ingresos-ptto-excel-general",$data);
                 }else{
-                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
+                    $data['nombre_archivo'] ="reporte_ejecucion_ingresos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-ingresos-ptto-excel-detallado",$data);
                 }
             }else{
                 header("location: ".URL);
@@ -107,7 +107,7 @@
             die();
         }
 
-        public function getHtml($arrDatos){
+        private function getHtml($arrDatos){
             $colspan=19;
             $arrSecciones = $arrDatos['datos'];
             $arrFuentes = getFuentesCcpet();
@@ -140,9 +140,9 @@
                         <td class="text-right">'.formatNum($seccion['resumen']['total_adicion']).'</td>
                         <td class="text-right">'.formatNum($seccion['resumen']['total_reduccion']).'</td>
                         <td class="text-right">'.formatNum($seccion['resumen']['definitivo']).'</td>
-                        <td class="text-right"></td>
-                        <td class="text-right"></td>
-                        <td class="text-right"></td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_recaudo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['saldo']).'</td>
+                        <td class="text-center">'.$seccion['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
@@ -156,21 +156,17 @@
                             <td class="text-right">'.formatNum($dependencia['resumen']['total_adicion']).'</td>
                             <td class="text-right">'.formatNum($dependencia['resumen']['total_reduccion']).'</td>
                             <td class="text-right">'.formatNum($dependencia['resumen']['definitivo']).'</td>
-                            <td class="text-right"></td>
-                            <td class="text-right"></td>
-                            <td class="text-right"></td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_recaudo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['saldo']).'</td>
+                            <td class="text-center">'.$dependencia['resumen']['porcentaje_ejecucion'].'</td>
                         </tr>
                     ';
                     $detalles = $dependencia['detalle'];
 
                     foreach ($detalles as $detalle) {
                         $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
-                        $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
-                        $sector ="";
-                        $programa="";
-                        $producto="";
                         $auxiliar ="";
 
                         if($detalle['tipo']=="C"){
@@ -179,8 +175,7 @@
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }
 
-                        $resaltar = "";
-                        if($resaltar){$resaltar = 'bg-warning';}
+                        if($this->validarPresupuesto($detalle['definitivo'])){$resaltar = 'bg-warning';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
@@ -190,9 +185,9 @@
                                 <td class="text-right">'.formatNum($detalle['total_adicion']).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion']).'</td>
                                 <td class="text-right">'.formatNum($detalle['definitivo']).'</td>
-                                <td class="text-right"></td>
-                                <td class="text-right"></td>
-                                <td class="text-right"></td>
+                                <td class="text-right">'.formatNum($detalle['total_recaudo']).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo']).'</td>
+                                <td class="text-center">'.$detalle['porcentaje_ejecucion'].'</td>
                             </tr>
                         ';
                     }
@@ -210,9 +205,9 @@
                         <td class="text-right">'.formatNum($arrDatos['resumen']['total_adicion']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['resumen']['total_reduccion']).'</td>
                         <td class="text-right">'.formatNum($arrDatos['resumen']['definitivo']).'</td>
-                        <td class="text-right"></td>
-                        <td class="text-right"></td>
-                        <td class="text-right"></td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_recaudo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['saldo']).'</td>
+                        <td class="text-center">'.$arrDatos['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
                 '.$htmlBody.'
                 </tbody>
@@ -220,7 +215,7 @@
             return $html;
         }
 
-        public function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
+        private function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
             /*
              * Conexión a bases de datos
              */
@@ -305,23 +300,15 @@
             return $arrData;
         }
 
-        public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
+        public function validarPresupuesto($definitivo){
             $flag=false;
             if($definitivo < 0){
-                $flag = true;
-            }else if($saldo < 0 ){
-                $flag = true;
-            }else if($compromiso > $disponibilidad){
-                $flag = true;
-            }else if($obligacion > $compromiso){
-                $flag = true;
-            }else if($egreso > $obligacion){
                 $flag = true;
             }
             return $flag;
         }
 
-        public function filtrarCuentas($con,$arrFiltros){
+        private function filtrarCuentas($con,$arrFiltros){
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
@@ -360,10 +347,14 @@
                         }));
 
                         if($flag){
-                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
+                            $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
+                            $auxiliar =URL."/ccp-auxiliarIngresosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
+                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&cpc=$cpc&fechaIni=$arrFiltros[fecha_inicial_formato]";
                             $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
-                            $usada['rubro'] = "$usada[cuenta]-$usada[seccion_presupuestal]-$usada[fuente]";
+                            $rubro = "$usada[cuenta]-$usada[seccion_presupuestal]-$usada[fuente]";
+                            $rubro.= $cpc != "" ? "-".$cpc : "";
+
+                            $usada['rubro'] = $rubro;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
@@ -378,7 +369,7 @@
             return $arrCuentasFinal;
         }
 
-        public function filtrarCuentasValores($arrData,$cuenta,$tipo){
+        private function filtrarCuentasValores($arrData,$cuenta,$tipo){
             $arrCuentas = array_filter($arrData,function($e)use($cuenta,$tipo){
                 return $e['cuenta'] == $cuenta['cuenta'] && $e['fuente'] == $cuenta['fuente'] && $e['seccion_presupuestal'] == $cuenta['seccion_presupuestal']
                 && $e['vigencia_gasto'] == $cuenta['vigencia_gasto'] && $e['medio_pago'] == $cuenta['medio_pago'];
@@ -387,7 +378,7 @@
             return $arrCuentas;
         }
 
-        public function setCuentaGeneralDatos($arrDetalle,$tipo){
+        private function setCuentaGeneralDatos($arrDetalle,$tipo){
             $cuenta = [];
             if($tipo=="funcionamiento"){
                 $arrGeneral = array_filter($arrDetalle,function($e){return $e['longitud'] == 1 && !isset($e['tipo_inversion']);});
@@ -398,29 +389,32 @@
                 $cuenta['inicial']+=$captura['inicial'];
                 $cuenta['adicion']+=$captura['adicion'];
                 $cuenta['reduccion']+=$captura['reduccion'];
-                
+                $cuenta['recaudo']+=$captura['recaudo'];
 
                 $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
                 $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
+                $cuenta['recaudo_anterior']+=$captura['recaudo_anterior'];
             }
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
         }
 
-        public function setCuentaMayorDatos($cuenta,$capturas){
+        private function setCuentaMayorDatos($cuenta,$capturas){
             foreach ($capturas as $captura) {
                 $cuenta['inicial']+=$captura['inicial'];
                 $cuenta['adicion']+=$captura['adicion'];
                 $cuenta['reduccion']+=$captura['reduccion'];
+                $cuenta['recaudo']+=$captura['recaudo'];
 
                 $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
                 $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
+                $cuenta['recaudo_anterior']+=$captura['recaudo_anterior'];
             }
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
         }
 
-        public function setCuentaDatos($strCuentaInicial,$strCuentaFinal,$arrBloqueCuentas,$arrClasificadores,$tipo){
+        private function setCuentaDatos($strCuentaInicial,$strCuentaFinal,$arrBloqueCuentas,$arrClasificadores,$tipo){
             $arrCuentasUsadas = [];
             $arrCuentas = [];
             foreach ($arrBloqueCuentas as $cuentas) { 
@@ -457,34 +451,39 @@
                     //Periodo actual
                     $adicion = 0;
                     $reduccion = 0;
+                    $recaudo = 0;
 
                     //Periodo actual
                     $adicionAnterior = 0;
                     $reduccionAnterior = 0;
+                    $recaudoAnterior = 0;
 
                     $arrInicial = $this->filtrarCuentasValores($arrBloqueCuentas['inicial'],$cuenta,$tipo);
                     $arrAdicion = $this->filtrarCuentasValores($arrBloqueCuentas['adicion'],$cuenta,$tipo);
                     $arrReduccion = $this->filtrarCuentasValores($arrBloqueCuentas['reduccion'],$cuenta,$tipo);
+                    $arrRecaudo = $this->filtrarCuentasValores($arrBloqueCuentas['recaudo'],$cuenta,$tipo);
 
+                    $arrRecaudoAnterior = $this->filtrarCuentasValores($arrBloqueCuentas['recaudo_anterior'],$cuenta,$tipo);
                     $arrAdicionAnterior = $this->filtrarCuentasValores($arrBloqueCuentas['adicion_anterior'],$cuenta,$tipo);
                     $arrReduccionAnterior = $this->filtrarCuentasValores($arrBloqueCuentas['reduccion_anterior'],$cuenta,$tipo);
 
-                    foreach ($arrInicial as $dato) {
-                        $inicial += round($dato['valor']);
-                    }
+                    foreach ($arrInicial as $dato) { $inicial += round($dato['valor']); }
                     foreach ($arrAdicion as $dato) {$adicion += round($dato['valor']);}
                     foreach ($arrReduccion as $dato) {$reduccion += round($dato['valor']);}
-                    
+                    foreach ($arrRecaudo as $dato) {$recaudo += round($dato['valor']);}
 
                     foreach ($arrAdicionAnterior as $dato) {$adicionAnterior += round($dato['valor']);}
                     foreach ($arrReduccionAnterior as $dato) {$reduccionAnterior += round($dato['valor']);}
+                    foreach ($arrRecaudoAnterior as $dato) {$recaudo += round($dato['valor']);}
                     
                     $cuenta['inicial'] = $inicial;
                     $cuenta['adicion'] = $adicion;
                     $cuenta['reduccion'] = $reduccion;
+                    $cuenta['recaudo'] = $recaudo;
 
                     $cuenta['adicion_anterior'] = $adicionAnterior;
                     $cuenta['reduccion_anterior'] = $reduccionAnterior;
+                    $cuenta['recaudo_anterior'] = $recaudoAnterior;
 
                     $cuenta = $this->setTotalyPorcentajes($cuenta);
                     if($cuenta['total']> 0){
@@ -496,18 +495,25 @@
             return $arrCuentasUsadas;
         }
 
-        public function setTotalyPorcentajes($cuenta){
+        private function setTotalyPorcentajes($cuenta){
+            $recaudo = $cuenta['recaudo'];
             $totalAdicion = $cuenta['adicion']+$cuenta['adicion_anterior'];
             $totalReduccion = $cuenta['reduccion']+$cuenta['reduccion_anterior'];
+            $totalRecaudo = $recaudo+$cuenta['recaudo_anterior'];
 
             $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion;
-            $porcentajeEjecucion =  "0%";
+            $saldo = $definitivo-$recaudo;
+            $porcentajeEjecucion =  $definitivo > 0 ? (round(($recaudo/$definitivo),2)*100)."%" : "0%";
             
-            $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['adicion_anterior']+$cuenta['reduccion_anterior'];
+            $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$recaudo+$cuenta['recaudo_anterior'];
 
             $cuenta['total'] = $total;
             $cuenta['total_adicion'] = $totalAdicion;
             $cuenta['total_reduccion'] = $totalReduccion;
+            $cuenta['total_recaudo'] = $totalRecaudo;
+
+            $cuenta['recaudo'] = $recaudo;
+            $cuenta['saldo'] = $saldo;
             $cuenta['definitivo'] = $definitivo;
             $cuenta['porcentaje_ejecucion'] = $porcentajeEjecucion;
             return $cuenta;

@@ -483,6 +483,17 @@
                 $strSituacion
             );
            
+            $arrRecaudoAnterior = $this->selectCuentasRecaudo(
+                $con,
+                $intVigenciaInicial,
+                $intVigenciaFinal,
+                $strFechaInicialAnterior,
+                $strFechaFinalAnterior,
+                $strDependencia,
+                $strVigencia,
+                $strFuente,
+                $strSituacion
+            );
 
             $arrAdicionAnterior = $this->selectAdicion(
                 $con,
@@ -514,6 +525,7 @@
                 "reduccion"=>$arrReduccion,
                 "reservas"=>$arrReservas,
                 "recaudo"=>$arrRecaudo,
+                "recaudo_anterior"=>$arrRecaudoAnterior,
                 "adicion_anterior"=>$arrAdicionAnterior,
                 "reduccion_anterior"=>$arrReduccionAnterior,
             ];
@@ -539,12 +551,12 @@
         public function selectClasificadores($modo="cab",$clasificadores=[]){
             $rubros = [];
             if($modo=="cab"){
-                $sql = "SELECT id,nombre FROM ccpet_clasificadorgastos_cab WHERE estado = 1";
+                $sql = "SELECT id,nombre FROM ccpet_clasificadoringresos_cab WHERE estado = 1";
                 $rubros = $this->select_all($sql);
             }else{
                 if(!empty($clasificadores)){
                     $clasificadores = implode(",",$clasificadores);
-                    $sql = "SELECT rubros FROM ccpet_clasificadorgastos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
+                    $sql = "SELECT rubros FROM ccpet_clasificadoringresos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
                     $request = $this->select_all($sql);
                     foreach ($request as $data) {
                         $rubros[] = $data['rubros'];

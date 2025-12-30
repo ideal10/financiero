@@ -136,7 +136,7 @@ const app = {
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action = base_url+"/presupuesto/reportes/ejecuciones/excel";
+            form.action = base_url+"/presupuesto/reportes/ejecuciones/ingresos-general-excel";
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";

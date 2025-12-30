@@ -37,4 +37,5 @@
     $router->setRoute("presupuesto/reportes/ejecuciones/excel/","Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel");
 
     $router->setRoute("presupuesto/reportes/ejecuciones/ingresos/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/reporte");
+    $router->setRoute("presupuesto/reportes/ejecuciones/ingresos-general-excel/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/excel");
 ?>

@@ -7,7 +7,7 @@
                 <button type="button" @click="isModalExcel=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
-                <div class="d-flex justify-center flex-column w-75 p-4">
+                <div class="d-flex justify-center flex-column p-4">
                     <app-button btn="excel" class="mb-2" @click="exportData(1)">Reporte general</app-button>
                     <app-button btn="excel" @click="exportData(2)">Reporte detallado</app-button>
                 </div>
@@ -89,6 +89,7 @@
     <div class="workstation-display" ref="tablaDatos">
         <table class="table fw-normal">
             <thead>
+                <tr class="text-center bg-blue-water"><th colspan="10">Ejecución presupuestal de ingresos</th></tr>
                 <tr class="text-center bg-blue-water">
                     <th>Rubro</th>
                     <th>Descripción</th>
