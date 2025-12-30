@@ -10,22 +10,35 @@ $isMenu = true;
 
 $titulo ="IDEAL 10 SAS";
 
+
+
 if(!isset($_SESSION['modulo'])){
-    $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
     $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-    foreach ($arrOpcionesPermisos as $permiso) {
-        $rutaCoincidencia = explode("/",$permiso['url'])[4];
-        $urlCoincidencia = explode("/",$url)[4];
-        
-        if($rutaCoincidencia == $urlCoincidencia){
-            $idModulo = $permiso['modulo'];
+    $arrModulo = [];
+    if($_SESSION['url_permisos'][$url]){
+        $arrModulo = $_SESSION['url_permisos'][$url];
+        if(!isset($arrModulo['niveles'])){
+            $idModulo = $arrModulo['modulo'];
             $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
                 return $e['id'] == $idModulo;
             }))[0];
-            $titulo.=" - ".$arrModulo['nombre'];
-            break;
+        }
+    }else{
+        $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
+        foreach ($arrOpcionesPermisos as $permiso) {
+            $rutaCoincidencia = explode("/",$permiso['url'])[4];
+            $urlCoincidencia = explode("/",$url)[4];
+            
+            if($rutaCoincidencia == $urlCoincidencia){
+                $idModulo = $permiso['modulo'];
+                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+                    return $e['id'] == $idModulo;
+                }))[0];
+                break;
+            }
         }
     }
+    $titulo.=" - ".$arrModulo['nombre'];
 }else{
     $titulo.=" - ".$_SESSION['modulo']['nombre'];
 }
