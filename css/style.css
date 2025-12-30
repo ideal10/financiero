@@ -400,11 +400,12 @@ table.table.table-base{
     display: flex;
     width: 100%;
     height: 80%;
-    overflow-x: hidden;
 }
 .workstation-sidebar{
+    display: flex;
     width: 350px;
     transition: all 0.5s;
+    overflow: auto;
 }
 .workstation-filters{
     width: 100%;
@@ -412,7 +413,7 @@ table.table.table-base{
 .workstation-display{
     width: 100%;
     transition: all 0.5s;
-    overflow-x: auto;
+    overflow: auto;
 }
 .workstation-sidebar.toggle{
     margin-left: -290px;

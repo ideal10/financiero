@@ -108,12 +108,13 @@
         }
 
         private function getHtml($arrDatos){
-            $colspan=19;
+            $colspan=10;
             $arrSecciones = $arrDatos['datos'];
             $arrFuentes = getFuentesCcpet();
             $html='
             <table class="table fw-normal">
                 <thead>
+                    <tr class="text-center bg-blue-water"><th colspan="10">Ejecución presupuestal de ingresos</th></tr>
                     <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>
@@ -122,7 +123,7 @@
                         <th>Adición</th>
                         <th>Reducción</th>
                         <th>Definitivo</th>
-                        <th>Total recaudos</th>
+                        <th>Recaudo</th>
                         <th>Saldo por recaudar</th>
                         <th>En ejecución %</th>
                     </tr>
@@ -130,7 +131,7 @@
             $htmlBody="";
             foreach ($arrSecciones as $seccion) {
                 $dependencias = $seccion['dependencias'];
-                $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
+                $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
                 $htmlBody.='
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
@@ -146,7 +147,7 @@
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
-                    $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
                     $htmlBody.='
                         <tr class="bg-blue-light">
                             <td class="text-start"></td>
@@ -196,7 +197,7 @@
 
             $html.='</thead>
                 <tbody>
-                    <tr class="bg-secondary" ><td colspan="'.$colspan.'">Total general</td></tr>
+                    <tr class="bg-blue-water" ><td colspan="'.$colspan.'">Total general</td></tr>
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total ingresos</td>

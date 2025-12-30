@@ -16,7 +16,7 @@
     </div>
 </div>
 <div class="workstation">
-    <div class="workstation-sidebar d-flex">
+    <div class="workstation-sidebar">
         <div class="workstation-filters">
             <div class="form-control">
                 <label class="form-label mb-0" for="">Fecha inicial:</label>
@@ -98,7 +98,7 @@
                     <th>Adición</th>
                     <th>Reducción</th>
                     <th>Definitivo</th>
-                    <th>Total recaudos</th>
+                    <th>Recaudo</th>
                     <th>Saldo por recaudar</th>
                     <th>En ejecución %</th>
                 </tr>
