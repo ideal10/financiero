@@ -1593,7 +1593,8 @@
                                 "comando"=>"PREA",
                                 "orden"=>1,
                                 "estado"=>1,
-                                "ruta"=>"ccp-ejecuPresuIngresos",
+                                //"ruta"=>"ccp-ejecuPresuIngresos",
+                                "ruta"=>"presupuesto/reportes/ejecuciones/ingresos"
                             ],
                             [
                                 "nombre"=>"Ejecución de gastos - general",
