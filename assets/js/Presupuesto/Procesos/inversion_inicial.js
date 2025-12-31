@@ -35,14 +35,10 @@ const app = ({
             arrVigenciasGasto: [],
             codigoPoliticaPublica: '1',
             arrPoliticasPublicas: [],
+            detalleSectorial: '0',
+            arrDetallesSectorial: [],
 
-            dependencia: '',
-            bpin: '',
-            fuente: '',
-            indicadorProducto: '',
-            nombreProyecto: '',
-            meta: '',
-            subprograma: '',
+            arrItem: [],
         }
     },
     mounted() {
@@ -68,6 +64,7 @@ const app = ({
             this.arrDependencias = objData.dependencias;
             this.arrPoliticasPublicas = objData.politicas_publicas;
             this.arrVigenciasGasto = objData.vigencias_gasto;
+            this.arrDetallesSectorial = objData.detalles_sectorial;
             this.isLoading = false;
         },
 
@@ -87,12 +84,22 @@ const app = ({
             const objData = await response.json();
             this.arrEstructuraPresupuestal = objData.estructura_presupuestal;
             this.armarRubro();
-            console.log(this.arrEstructuraPresupuestal);
             this.isLoading = false;
         },
 
         armarRubro: async function() {
-            this.arrEstructuraPresupuestal.forEach((element, index) => {
+            this.isLoading = true;
+            let formData = new FormData();
+            formData.append("vigencia", this.vigencia);
+            formData.append("check_indicador", this.checkIndicadorProducto);
+            formData.append("check_meta", this.checkMeta);
+            formData.append("estructura_presupuestal", JSON.stringify(this.arrEstructuraPresupuestal));
+            const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getAllValoresPresupuesto",{method:"POST",body:formData});
+            const objData = await response.json();
+
+            this.arrEstructuraPresupuestal = objData.estructura_presupuestal;
+
+            await this.arrEstructuraPresupuestal.forEach((element, index) => {
                 let sector = element.sector;
                 let programa = element.programa.substring(2, 4);
                 let subprograma = element.sub_programa;
@@ -116,29 +123,27 @@ const app = ({
 
                 element.rubro += "-" + fuente;
             });
+            
+            this.isLoading = false;
         },
 
         showAtributos: async function(item) {
             this.informacionRubro = item.rubro;
-            this.bpin = item.bpin_proyecto;
-            this.fuente = item.codigo_fuente;
-            this.indicadorProducto = item.indicador_producto;
-            this.nombreProyecto = item.nombre_proyecto;
-            this.meta = item.codigo_meta;
-            this.dependencia = item.dependencia;
-            this.subprograma = item.sub_programa;
+            this.arrItem = item;
             await this.getValorPresupuesto();
             this.isModalAtributos = true;
         },
 
         getValorPresupuesto: async function() {
-            this.isLoading = true;
+            this.isLoading = false;
             let formData = new FormData();
-            formData.append("bpin", this.bpin);
+            formData.append("bpin", this.arrItem['bpin_proyecto']);
             formData.append("vigencia", this.vigencia);
-            formData.append("fuente", this.fuente);
-            formData.append("indicador_producto", this.indicadorProducto);
+            formData.append("fuente", this.arrItem['codigo_fuente']);
+            formData.append("indicador_producto", this.checkIndicadorProducto == true ? this.arrItem['indicador_producto'] : this.arrItem['producto']);
             formData.append("medio_pago", this.situacionFondos);
+            formData.append("check_meta", this.checkMeta);
+            formData.append("meta", this.arrItem['codigo_meta']);
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getValorPresupuesto",{method:"POST",body:formData});
             const objData = await response.json();
             if (objData.data_presupuesto != false) {
@@ -147,9 +152,11 @@ const app = ({
                 this.codigoVigenciaGasto = objData.data_presupuesto.vigencia_gasto;
                 this.codigoPoliticaPublica = objData.data_presupuesto.politicas_publicas;
             } else {
-                this.valorPresupuesto = this.valorPresupuestoFormat = '0';
+                this.valorPresupuesto = this.arrItem['valor_fuente'];
+                this.valorPresupuestoFormat = formatNumber(this.arrItem['valor_fuente']);
                 this.codigoVigenciaGasto = "1";
                 this.codigoPoliticaPublica = '1';
+                this.detalleSectorial = '0';
             }
            
             this.isLoading = false;
@@ -157,20 +164,25 @@ const app = ({
 
         saveAtributos: async function() {
             let formData = new FormData();
-            formData.append("bpin", this.bpin);
-            formData.append("dependencia", this.dependencia);
             formData.append("vigencia", this.vigencia);
-            formData.append("nombre_proyecto", this.nombreProyecto);
-            formData.append("fuente", this.fuente);
             formData.append("medio_pago", this.situacionFondos);
             formData.append("valor", this.valorPresupuesto);
-            formData.append("indicador_producto", this.indicadorProducto);
-            formData.append("sub_programa", this.sub_programa);
-            formData.append("meta", this.meta);
+            formData.append("check_indicador", this.checkIndicadorProducto);
+            formData.append("check_meta", this.checkMeta);
+            formData.append("arr_item", JSON.stringify(this.arrItem));
             formData.append("politica_publica", this.codigoPoliticaPublica);
             formData.append("vigencia_gasto", this.codigoVigenciaGasto);
+            formData.append("detalle_sectorial", this.detalleSectorial);
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/saveAtributos",{method:"POST",body:formData});
             const objData = await response.json();
+
+            if(objData.status) {        
+                Swal.fire("Guardado",objData.msg,"success");
+                this.isModalAtributos = false;
+                this.armarRubro();
+            } else {
+                Swal.fire("Error",objData.msg,"error");
+            }
         },
         
         /* --------------------------

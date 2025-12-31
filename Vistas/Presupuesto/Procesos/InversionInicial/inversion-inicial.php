@@ -126,7 +126,9 @@
                             <option value="SSF">Sin situación de fondos</option>
                         </select>
                     </div>
+                </div>
 
+                <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label m-0" for="">Tipo de vigencia <span class="text-danger fw-bolder">*</span></label>
                         <select v-model="codigoVigenciaGasto">
@@ -138,6 +140,13 @@
                         <label class="form-label m-0" for="">Politica pública <span class="text-danger fw-bolder">*</span></label>
                         <select v-model="codigoPoliticaPublica">
                             <option v-for="item in arrPoliticasPublicas" :value="item.codigo">{{item.codigo}} - {{ item.nombre }}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-control">                                        
+                        <label class="form-label m-0" for="">Detalle sectorial <span class="text-danger fw-bolder">*</span></label>
+                        <select v-model="detalleSectorial">
+                            <option v-for="item in arrDetallesSectorial" :value="item.codigo">{{ item.codigo }} - {{ item.nombre }}</option>
                         </select>
                     </div>
                 </div>

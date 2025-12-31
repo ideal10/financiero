@@ -40,6 +40,7 @@ class InversionInicial extends Controllers{
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
+                "detalles_sectorial" => getParametrosCuipoByTipo(1),
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -61,6 +62,22 @@ class InversionInicial extends Controllers{
         }
     }
 
+    public function getAllValoresPresupuesto() {
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+            $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
+            $checkIndicador = isset($_POST['check_indicador']) ? $_POST['check_indicador'] : '';
+            $checkMeta = isset($_POST['check_meta']) ? $_POST['check_meta'] : '';
+            $estructuraPresupuestal = json_decode($_POST['estructura_presupuestal'], true);
+
+            $arrNewEstructuraPresupuestal = $this->model->getAllValoresPresupuestales($checkIndicador, $checkMeta, $estructuraPresupuestal, $vigencia);
+
+            $arrResponse = array(
+                "estructura_presupuestal" => $arrNewEstructuraPresupuestal
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+    }
+
     public function getValorPresupuesto() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $bpin = $_POST['bpin'];
@@ -68,8 +85,10 @@ class InversionInicial extends Controllers{
             $fuente = $_POST['fuente'];
             $indicadorProducto = $_POST['indicador_producto'];
             $medioPago = $_POST['medio_pago'];
+            $checkMeta = $_POST['check_meta'];
+            $meta = $_POST['meta'];
 
-            $dataPresupuesto = $this->model->getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago);
+            $dataPresupuesto = $this->model->getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta);
             $arrResponse = array(
                 "data_presupuesto" => $dataPresupuesto
             );
@@ -79,26 +98,52 @@ class InversionInicial extends Controllers{
 
     public function saveAtributos() {
         if(checkPermiso("w", "ccp-capturapresupuestoinicial")) {
-            $bpin = $_POST['bpin'];
-            $dependencia = $_POST['dependencia'];
             $vigencia = $_POST['vigencia'];
-            $nombreProyecto = $_POST['nombre_proyecto'];
-            $fuente = $_POST['fuente'];
             $medioPago = $_POST['medio_pago'];
             $valor = $_POST['valor'];
-            $indicadorProducto = $_POST['indicador_producto'];
-            $subPrograma = $_POST['sub_programa'];
-            $meta = $_POST['meta'];
+            $checkIndicador = $_POST['check_indicador'];
+            $checkMeta = $_POST['check_meta'];
             $politicaPublica = $_POST['politica_publica'];
             $vigenciaGasto = $_POST['vigencia_gasto'];
+            $detalleSectorial = $_POST['detalle_sectorial'];
+            $arrItem = json_decode($_POST['arr_item'], true);
 
-            $requestIdProyecto = $this->model->getCodProyecto($dependencia, $bpin, $vigencia);
-            
+            $requestIdProyecto = $this->model->getCodProyecto($arrItem['dependencia'], $arrItem['bpin_proyecto'], $vigencia);
             if ($requestIdProyecto == NULL) {
-                $requestIdProyecto = $this->model->insertCabProyecto($dependencia, $bpin, $nombreProyecto, $vigencia);
+                $requestIdProyecto = $this->model->insertCabProyecto($arrItem['dependencia'], $arrItem['bpin_proyecto'], $arrItem['nombre_proyecto'], $vigencia);
             }
 
+            $arrDet = [
+                "cod_proyecto" => $requestIdProyecto,
+                "fuente" =>  $arrItem['codigo_fuente'],
+                "medio_pago" => $medioPago,
+                "valor" => $valor,
+                "check_indicador" => $checkIndicador,
+                "check_meta" => $checkMeta,
+                "producto" => $arrItem['producto'],
+                "indicador_producto" => $arrItem['indicador_producto'],
+                "meta" => $arrItem['codigo_meta'],
+                "politica_publica" => $politicaPublica,
+                "vigencia_gasto" => $vigenciaGasto,
+                "detalle_sectorial" => $detalleSectorial
+            ];
+
+            $requestDetalle = $this->model->insertPresupuestoProyecto($arrDet);
+
+            if ($requestDetalle == 0) {
+                error("Error al guardar el valor");
+            }
+
+            $requestProducto = $this->model->existeProductoEnProyecto($requestIdProyecto, $arrItem['indicador_producto']);
             
+            if ($requestProducto == 0) {
+                $this->model->insertProductoEnProyecto($arrItem);
+            }
+
+            $arrResponse = array(
+                "status" => true
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
 }
