@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/solicitud-proyecto/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -54,7 +54,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/solicitud-proyecto/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -74,7 +74,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -135,7 +135,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -156,7 +156,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -179,7 +179,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $arrResponse = array(
                     "areas"=>getAreasPlaneacion(),
                 );
@@ -190,7 +190,7 @@
         }
 
         public function changeEstado(){
-            if(checkPermiso("d")){
+            if(checkPermiso("d","planeacion/procesos/solicitud-proyecto/buscar")){
                 $intId = intval($_POST['id']);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){

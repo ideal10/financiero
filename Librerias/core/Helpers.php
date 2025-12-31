@@ -1003,42 +1003,9 @@
         }
         return $request;
     }
-    function menuOpciones($modulo=""){
+    function menuOpciones($arrModulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-
-        $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-        $arrModulo = [];
-
-        if($_SESSION['url_permisos'][$url]){
-            $arrModulo = $_SESSION['url_permisos'][$url];
-            if(!isset($arrModulo['niveles'])){
-                $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                    return $e['id'] == $idModulo;
-                }))[0];
-            }
-        }else{
-            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
-            foreach ($arrOpcionesPermisos as $permiso) {
-                $arrRutaCoincidencia = explode("/",$permiso['url']);
-                $arrUrlCoincidencia = explode("/",$url);
-                
-                unset($arrRutaCoincidencia[count($arrRutaCoincidencia)-1]);
-                unset($arrUrlCoincidencia[count($arrUrlCoincidencia)-1]);
-
-                $rutaCoincidencia = implode("/",$arrRutaCoincidencia);
-                $urlCoincidencia = implode("/",$arrUrlCoincidencia);
-
-                if($rutaCoincidencia == $urlCoincidencia){
-                    $idModulo = $permiso['modulo'];
-                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                        return $e['id'] == $idModulo;
-                    }))[0];
-                    break;
-                }
-            }
-        }
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
@@ -2007,7 +1974,6 @@
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
         }
-
         return $_SESSION['permisos'][$permiso];
     }
 

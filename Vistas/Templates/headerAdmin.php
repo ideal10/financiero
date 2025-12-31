@@ -9,39 +9,13 @@ $isNav = true;
 $isMenu = true;
 
 $titulo ="IDEAL 10 SAS";
+$arrModulo = [];
+$idModulo = !isset($_SESSION['modulo']) ? $_SESSION['permisos']['modulo'] : $_SESSION['modulo']['id'];
+$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+    return $e['id'] == $idModulo;
+}))[0];
 
-
-
-if(!isset($_SESSION['modulo'])){
-    $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-    $arrModulo = [];
-    if($_SESSION['url_permisos'][$url]){
-        $arrModulo = $_SESSION['url_permisos'][$url];
-        if(!isset($arrModulo['niveles'])){
-            $idModulo = $arrModulo['modulo'];
-            $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                return $e['id'] == $idModulo;
-            }))[0];
-        }
-    }else{
-        $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
-        foreach ($arrOpcionesPermisos as $permiso) {
-            $rutaCoincidencia = explode("/",$permiso['url'])[4];
-            $urlCoincidencia = explode("/",$url)[4];
-            
-            if($rutaCoincidencia == $urlCoincidencia){
-                $idModulo = $permiso['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                    return $e['id'] == $idModulo;
-                }))[0];
-                break;
-            }
-        }
-    }
-    $titulo.=" - ".$arrModulo['nombre'];
-}else{
-    $titulo.=" - ".$_SESSION['modulo']['nombre'];
-}
+$titulo.=" - ".$arrModulo['nombre'];
 
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
@@ -94,7 +68,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
             <nav>
                  <?php if($isMenu){?>
                 <table class="w-100">
-                    <tr><?php menuOpciones($data['modulo']);?></tr>
+                    <tr><?php menuOpciones($arrModulo);?></tr>
                 </table>
                 <?php }?>
                 <?php getTemplate('navButtons',$data);?>

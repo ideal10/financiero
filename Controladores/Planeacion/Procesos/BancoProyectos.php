@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -54,7 +54,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -74,7 +74,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -141,7 +141,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -167,7 +167,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -195,7 +195,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $arrResponse = array(
                     "secciones"=>getUnidadesPresupuestales(),
                     "areas"=>getAreasPlaneacion(),
@@ -207,7 +207,7 @@
         }
 
         public function getDependencias(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $intVigencia = intval($_POST['vigencia']);
                 $strSeccion = strClean($_POST['seccion']);
                 echo json_encode(getSeccionesPresupuestales($strSeccion,$intVigencia),JSON_UNESCAPED_UNICODE);
@@ -216,7 +216,7 @@
         }
 
         public function getIndicadores(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $strPrograma = strClean($_POST['programa']);
                 $request = getIndicadores($strPrograma);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
