@@ -137,7 +137,7 @@ class InversionInicial extends Controllers{
             $requestProducto = $this->model->existeProductoEnProyecto($requestIdProyecto, $arrItem['indicador_producto']);
             
             if ($requestProducto == 0) {
-                $this->model->insertProductoEnProyecto($arrItem);
+                $this->model->insertProductoEnProyecto($requestIdProyecto, $arrItem);
             }
 
             $arrResponse = array(
