@@ -395,9 +395,10 @@ const app = {
                 let total =0;
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
                 let indicador = this.arrIndicadores[index];
-                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.codigo;});
+                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.meta;});
                 let meta = indicador.metas[indexMeta];
                 let fuentes = meta.fuentes;
+
 
                 let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
     
