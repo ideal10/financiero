@@ -196,14 +196,6 @@
             die();
         }
 
-        public function getProgramas(){
-            if(checkPermiso("r")){
-                $strSector = strClean($_POST['sector']);
-                echo json_encode(getProgramasBancoProyectos($strSector),JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
         public function changeEstado(){
             if(checkPermiso("d")){
                 $intId = intval($_POST['id']);

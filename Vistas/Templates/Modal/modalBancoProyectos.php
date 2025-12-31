@@ -9,7 +9,7 @@
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label" for="">Sector:</label>
-                        <select v-model="strSector" @change="strPrograma='';getSearch(1,'banco_proyectos');changeSector();">
+                        <select v-model="strSector" @change="strPrograma='';getSearch(1,'banco_proyectos');">
                             <option value="">Seleccione</option>
                             <option :value="data.codigo" v-for="(data,index) in arrSectores" :key="index">{{data.codigo+"-"+data.nombre}}</option>
                         </select>

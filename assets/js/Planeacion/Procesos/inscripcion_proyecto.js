@@ -38,6 +38,8 @@ const app = {
             strEstado:"S",
             errores:[],
             arrConsecutivos:[],
+            arrSectores:[],
+            arrProgramas:[],
             objProyecto:{},
             strFecha:new Date().toISOString().split("T")[0],
             arrOpcionesEstado:[
@@ -57,7 +59,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            
+            this.getData();
         }
     },
     methods: {
@@ -104,6 +106,12 @@ const app = {
             });
         },
 
+        getData:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getDatosIniciales");
+            const objData = await response.json();
+            this.arrSectores = objData.sectores;
+        },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
@@ -131,6 +139,7 @@ const app = {
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrProgramas = objData.programas;
             this.getBotones();
         },
 

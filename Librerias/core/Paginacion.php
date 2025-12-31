@@ -1171,8 +1171,13 @@
             $startPage = max(1, $totalPages - CANT_BTNS + 1);
         }
         $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
-
+        $arrResponse = array(
+            "data"=>$request,
+            "start_page"=>$startPage,
+            "limit_page"=>$limitPages,
+            "total_pages"=>$totalPages,
+            "programas"=>getProgramasBancoProyectos($strSector)
+        );
         return $arrResponse;
     }
 ?>
