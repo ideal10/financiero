@@ -87,6 +87,8 @@
                     <th>Nombre producto</th>
                     <th>Código indicador</th>
                     <th>Nombre indicador</th>
+                    <th>Código meta</th>
+                    <th>Nombre meta</th>
                     <th>Código fuente</th>
                     <th>Nombre fuente</th>
                     <th>Actividad</th>
@@ -99,13 +101,15 @@
                     <td>{{data.nombre_producto}}</td>
                     <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])}}</td>
                     <td>{{data.nombre_indicador}}</td>
+                    <td>{{data.codigo_meta}}</td>
+                    <td>{{data.nombre_meta}}</td>
                     <td>{{data.codigo}}</td>
                     <td>{{data.nombre}}</td>
                     <td>{{data.actividades}}</td>
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="7" class="fw-bold text-right">Total a inscribir</td>
+                    <td colspan="9" class="fw-bold text-right">Total a inscribir</td>
                     <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
                 </tr>
             </tbody>

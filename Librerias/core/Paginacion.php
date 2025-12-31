@@ -1105,12 +1105,7 @@
             $arrLineas = $con->select_all($sql); 
 
             foreach ($arrIndicadores as &$indicador) {
-                
-                $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
-                FROM plan_banco_proyectos_det det
-                INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                WHERE det.banco_proyecto_id = '$intId' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
-
+                $metas = $indicador['metas'];
                 $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
                 WHERE banco_proyecto_id = '$intId' AND indicador = '{$indicador['codigo']}'";
 
@@ -1120,30 +1115,39 @@
                 if(!empty($arrActividades)){
                     $strActividades = implode(",",array_column($arrActividades,"descripcion"));
                 }
-                
-                $arrFuentes = $con->select_all($sqlFuentes);
-                $total = 0;
-                
-                foreach ($arrFuentes as $fuente) { 
-                    $total+=$fuente['valor']; 
-                    array_push($arrRubros,[
-                        "codigo"=>$fuente['codigo'],
-                        "nombre"=>$fuente['nombre'],
-                        "indicador"=>$indicador['codigo'],
-                        "codigo_indicador"=>$indicador['codigo'],
-                        "nombre_indicador"=>$indicador['nombre'],
-                        "codigo_producto"=>$indicador['producto']['codigo'],
-                        "nombre_producto"=>$indicador['producto']['nombre'],
-                        "valor"=>$fuente['valor'],
-                        "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],"."),
-                        "actividades"=>$strActividades
-                    ]);
+
+                foreach ($metas as &$meta) {
+                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
+                    FROM plan_banco_proyectos_det det
+                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                    WHERE det.banco_proyecto_id = '$intId' AND f.version = $version 
+                    AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$meta['codigo']}'";
+                    $arrFuentes = $con->select_all($sql);
+                    $total = 0;
+                    
+                    foreach ($arrFuentes as $fuente) { 
+                        $total+=$fuente['valor']; 
+                        array_push($arrRubros,[
+                            "codigo"=>$fuente['codigo'],
+                            "nombre"=>$fuente['nombre'],
+                            "indicador"=>$indicador['codigo'],
+                            "codigo_meta"=>$meta['codigo'],
+                            "nombre_meta"=>$meta['nombre'],
+                            "codigo_indicador"=>$indicador['codigo'],
+                            "nombre_indicador"=>$indicador['nombre'],
+                            "codigo_producto"=>$indicador['producto']['codigo'],
+                            "nombre_producto"=>$indicador['producto']['nombre'],
+                            "valor"=>$fuente['valor'],
+                        ]);
+                    }
+                    $meta['fuentes'] = $arrFuentes;
+                    $meta['valor_total'] = $total;
+                    $totalFuentes +=$total;
                 }
                 
-                $indicador['fuentes'] = $arrFuentes;
+                $indicador['metas'] = $metas;
                 $indicador['actividades'] = $arrActividades;
-                $indicador['valor_total'] = $total;
-                $totalFuentes +=$total;
+                unset($meta);
             }
             
             $data['indicadores'] = $arrIndicadores;

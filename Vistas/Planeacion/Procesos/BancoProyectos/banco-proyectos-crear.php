@@ -40,59 +40,71 @@
         </button>
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
-                <li class="dropdown-item exclude">
-                    <div class="exclude d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Fuente:</label>
-                            <div class="d-flex">
-                                <input class="w-25 bg-warning cursor-pointer" 
-                                @dblclick="isModalFuente=true;getSearch(1,'fuentes');intIndex=i;" 
-                                readonly type="text"  
-                                v-model="data.fuente.codigo">
-                                <input type="input" disabled :value="data.fuente.nombre">
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Valor:</label>
-                            <div class="d-flex">
-                                <input type="number" v-model="data.fuente.valor" class="text-right">
-                                <app-button color="primary" @click="addItem('fuente',data)">Agregar</app-button>
-                            </div>
-                        </div>
-                    </div>
-                    <table class="table fw-normal exclude">
-                        <thead>
-                            <tr class="text-center">
-                                <th class="bg-blue-water" colspan="4">Fuentes</th>
-                            </tr>
-                            <tr class="text-center">
-                                <th class="bg-blue-water" >Código</th>
-                                <th class="bg-blue-water" >Nombre</th>
-                                <th class="bg-blue-water" >Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="dropdown-item exclude" v-for="(fuente,k) in data.fuentes" :key="k">
-                                <td class="text-center">{{fuente.codigo}}</td>
-                                <td>{{fuente.nombre}}</td>
-                                <td class="text-center w-25">
+                <div class="dropdown-container ms-2" v-for="(meta,j) in data.metas" :key="j">
+                    <button type="button" onclick="showDropdown(this)" class=" bg-gray dropdown-item d-flex align-items-center justify-between w-100 exclude">
+                        <span class="fw-bold">{{"Meta: "+meta.codigo+" - "+meta.nombre}}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                            <path d="M480-360 280-560h400L480-360Z"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-content-submenu d-none w-100 no-hover no-hide">
+                        <ul class="border-none p-0 no-column">
+                            <div class="dropdown-item exclude">
+                                <div class="exclude d-flex">
                                     <div class="form-control">
-                                        <div class="d-flex align-items-center">
-                                            <input type="text" v-model="fuente.valor" @keyup="changeValor(data)" placeholder="Digite valor" class="text-right">
-                                            <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
+                                        <label class="form-label">Fuente:</label>
+                                        <div class="d-flex">
+                                            <input class="w-25 bg-warning cursor-pointer" 
+                                            @dblclick="isModalFuente=true;getSearch(1,'fuentes');intIndex=i;intIndexMeta=j;" 
+                                            readonly type="text"  
+                                            v-model="meta.fuente.codigo">
+                                            <input type="input" disabled :value="meta.fuente.nombre">
                                         </div>
                                     </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2" class="text-right fw-bold">Total:</td>
-                                <td class="text-right fw-bold">{{formatMoney(data.valor_total)}}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </li>
+                                    <div class="form-control">
+                                        <label class="form-label">Valor:</label>
+                                        <div class="d-flex">
+                                            <input type="number" v-model="meta.fuente.valor" class="text-right">
+                                            <app-button color="primary" @click="addItem('fuente',meta)">Agregar</app-button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <table class="table fw-normal exclude">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th class="bg-blue-water" colspan="4">Fuentes</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th class="bg-blue-water" >Código</th>
+                                            <th class="bg-blue-water" >Nombre</th>
+                                            <th class="bg-blue-water" >Valor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(fuente,k) in meta.fuentes" :key="k">
+                                            <td class="text-center">{{fuente.codigo}}</td>
+                                            <td>{{fuente.nombre}}</td>
+                                            <td class="text-center w-25">
+                                                <div class="form-control">
+                                                    <div class="d-flex align-items-center">
+                                                        <input type="text" v-model="fuente.valor" @keyup="changeValor(meta)" placeholder="Digite valor" class="text-right">
+                                                        <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="2" class="text-right fw-bold">Total:</td>
+                                            <td class="text-right fw-bold">{{formatMoney(meta.valor_total)}}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </ul>
+                    </div>
+                </div>
                 <li class="dropdown-item exclude">
                     <div class="exclude d-flex">
                         <div class="form-control">
@@ -188,6 +200,7 @@
                     <th>Subprograma</th>
                     <th>Producto</th>
                     <th>Indicador</th>
+                    <th>Meta</th>
                     <th>BPIN</th>
                     <th>Fuente</th>
                     <th>Rubro</th>
@@ -200,9 +213,10 @@
                     <td>{{formatCodigo(objPrograma.codigo_subprograma,[2,2,4])+" - "+objPrograma.nombre_subprograma}}</td>
                     <td>{{formatCodigo(data.codigo_producto,[2,2,3])+" - "+data.nombre_producto}}</td>
                     <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+" - "+data.nombre_indicador}}</td>
+                    <td>{{data.codigo_meta+" - "+data.nombre_meta}}</td>
                     <td>{{strBpin}}</td>
                     <td>{{data.codigo+" - "+data.nombre}}</td>
-                    <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+"-"+strBpin+"-"+data.codigo+"-"+intDependencia}}</td>
+                    <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+"-"+strBpin+"-"+data.codigo_meta+"-"+data.codigo+"-"+intDependencia}}</td>
                 </tr>
             </tbody>
         </table>

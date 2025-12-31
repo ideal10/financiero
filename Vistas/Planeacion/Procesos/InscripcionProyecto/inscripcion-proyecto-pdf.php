@@ -227,14 +227,16 @@
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
         $pdf->SetTextColor(0,0,0);
 
-        $pdf->SetFont('Helvetica','',9);
+        $pdf->SetFont('Helvetica','',8);
         $pdf->MultiCell(20,4,"Cod. producto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Producto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Cod. indicador","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,4,"Indicador","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,4,"Indicador","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(10,4,"Cod. meta","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,4,"Meta","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Cod. fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,4,"Actividades","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,4,"Actividades","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -243,23 +245,27 @@
         foreach ($arrRubros as $rubro) {
             $nombreProducto = $rubro['nombre_producto'];
             $nombreIndicador = $rubro['nombre_indicador'];
+            $nombreMeta = $rubro['nombre_meta'];
             $nombreFuente = $rubro['nombre'];
             $actividades = $rubro['actividades'];
 
             $lineasProducto = $pdf->getNumLines($nombreProducto,20);
-            $lineasIndicador = $pdf->getNumLines($nombreIndicador,30);
+            $lineasIndicador = $pdf->getNumLines($nombreIndicador,20);
+            $lineasMeta = $pdf->getNumLines($nombreMeta,20);
             $lineasFuente = $pdf->getNumLines($nombreFuente,20);
-            $lineasActividades = $pdf->getNumLines($actividades,40);
+            $lineasActividades = $pdf->getNumLines($actividades,30);
 
             $height = max($lineasProducto,$lineasIndicador,$lineasFuente,$lineasActividades)*4;
-            $pdf->SetFont('Helvetica','',8);
+            $pdf->SetFont('Helvetica','',7);
             $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_producto'],[2,2,3]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$nombreProducto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_producto'],[2,2,3,2]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,$nombreIndicador,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$height,formatCodigo($rubro['codigo_indicador'],[2,2,3,2]),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$height,$nombreIndicador,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(10,$height,$rubro['codigo_meta'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$height,$nombreMeta,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$rubro['codigo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$nombreFuente,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(40,$height,$actividades,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$height,$actividades,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,formatNum($rubro['valor']),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             if($pdf->GetY() > 230){
                 $pdf->addPage();

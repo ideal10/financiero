@@ -58,12 +58,13 @@
             $this->delete("DELETE FROM plan_banco_proyectos_det_actividades WHERE banco_proyecto_id = $this->intConsecutivo");
 
             foreach ($this->arrData['rubros'] as $rubro) {
-                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor) VALUES(?,?,?,?)";
+                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor,meta) VALUES(?,?,?,?,?)";
                 $data = [
                     $this->intConsecutivo,
                     $rubro['indicador'],
                     $rubro['codigo'],
                     $rubro['valor'],
+                    $rubro['meta'],
                 ];
                 $this->insert($sql,$data);
             }
@@ -258,36 +259,41 @@
                 $arrIndicadores = getIndicadores($strPrograma);
                 $arrRubros = [];
                 foreach ($arrIndicadores as &$indicador) {
-                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
-                    FROM plan_banco_proyectos_det det
-                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
-                    $arrFuentes = $this->select_all($sql);
-
+                    $metas = $indicador['metas'];
                     $sql = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
                     WHERE banco_proyecto_id = '$this->intConsecutivo' AND indicador = '{$indicador['codigo']}'";
                     $arrActividades = $this->select_all($sql);
-                    
-                    $total = 0;
-                    foreach ($arrFuentes as $fuente) { 
-                        $total+=$fuente['valor']; 
-                        array_push($arrRubros,[
-                            "codigo"=>$fuente['codigo'],
-                            "nombre"=>$fuente['nombre'],
-                            "indicador"=>$indicador['codigo'],
-                            "codigo_indicador"=>$indicador['codigo'],
-                            "nombre_indicador"=>$indicador['nombre'],
-                            "codigo_producto"=>$indicador['producto']['codigo'],
-                            "nombre_producto"=>$indicador['producto']['nombre'],
-                            "valor"=>$fuente['valor'],
-                            "rubro"=>formatCodigo($strSubprograma,[2,2,3,3],".")
-                        ]);
+
+                    foreach ($metas as &$meta) {
+                        $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
+                        FROM plan_banco_proyectos_det det
+                        INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                        WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version 
+                        AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$meta['codigo']}'";
+                        $arrFuentes = $this->select_all($sql);
+                        $total = 0;
+                        foreach ($arrFuentes as $fuente) { 
+                            $total+=$fuente['valor']; 
+                            array_push($arrRubros,[
+                                "codigo"=>$fuente['codigo'],
+                                "nombre"=>$fuente['nombre'],
+                                "indicador"=>$indicador['codigo'],
+                                "codigo_meta"=>$meta['codigo'],
+                                "nombre_meta"=>$meta['nombre'],
+                                "codigo_indicador"=>$indicador['codigo'],
+                                "nombre_indicador"=>$indicador['nombre'],
+                                "codigo_producto"=>$indicador['producto']['codigo'],
+                                "nombre_producto"=>$indicador['producto']['nombre'],
+                                "valor"=>$fuente['valor'],
+                            ]);
+                        }
+                        $meta['fuentes'] = $arrFuentes;
+                        $meta['valor_total'] = $total;
                     }
                     
-                    $indicador['fuentes'] = $arrFuentes;
+                    $indicador['metas'] = $metas;
                     $indicador['actividad'] = "";
                     $indicador['actividades'] = $arrActividades;
-                    $indicador['valor_total'] = $total;
                 }
                 
                 $request['indicadores'] = $arrIndicadores;

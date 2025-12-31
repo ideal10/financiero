@@ -1626,7 +1626,7 @@
                             if($request > 0){
                                 $sql = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
                                 $request = $con->select($sql);
-                                if($instruccion != '' && !empty($request)){
+                                if($instruccion != '' && empty($request)){
                                     $sql = $instruccion;
                                     $con->select($sql);
                                 }
@@ -2043,7 +2043,13 @@
             $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
             $metas = $con->select_all($sql);
 
-            foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+            foreach ($metas as &$meta) { 
+                $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
+                $meta['fuentes'] = [];
+                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+                $meta['valor_total'] = 0;
+            }
+
             $indicador['metas'] = $metas;
             $indicador['sector'] = $meta['sector'];
             $indicador['programa'] = $meta['programa'];
