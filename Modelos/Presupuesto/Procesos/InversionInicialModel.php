@@ -12,9 +12,11 @@ class InversionInicialModel extends Mysql {
     private $fuente;
     private $valor;
     private $indicadorProducto;
+    private $producto;
     private $meta;
     private $politicaPublica;
     private $vigenciaGasto;
+    private $detalleSectorial;
 
     function __construct(){
         parent::__construct();
@@ -147,6 +149,7 @@ class InversionInicialModel extends Mysql {
                         WHERE
                             bpd.banco_proyecto_id = $rowBancoProyectos[id]
                             AND bpd.indicador = $meta[indicador]
+                            AND bpd.meta = '$meta[codigo]'
                         ORDER BY
                             bpd.fuente ASC
                     ";
@@ -165,6 +168,7 @@ class InversionInicialModel extends Mysql {
                                 AND cab.vigencia = '$this->vigencia'
                                 AND det.id_fuente = '$fuente[codigo_fuente]'
                                 AND det.indicador_producto = '$meta[indicador]'
+                                AND det.metas = '$meta[codigo]'
                                 AND cab.estado = 'S'
                         ";
                         $rowPresupuesto = $this->select($sqlPresupuesto);
@@ -203,8 +207,41 @@ class InversionInicialModel extends Mysql {
         return $arrData;
     }
 
-    public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago) {
+    public function getAllValoresPresupuestales($checkIndicadorProducto, $checkMeta, $arrEstructuraPresupuestal, $vigencia) {
+        $filtroBusquedaIndicador = $filtroBusquedaMeta = "";
+
+        foreach ($arrEstructuraPresupuestal as $key => $item) {
+            $filtroBusquedaIndicador = $checkIndicadorProducto == "true" ? " AND det.indicador_producto = '$item[indicador_producto]'" : " AND det.indicador_producto = '$item[producto]'";
+
+            $filtroBusquedaMeta = $checkMeta == "true" ? " AND det.metas = '$item[codigo_meta]'" : " AND det.metas = '0'";
+
+            $sqlPresupuesto = "
+                SELECT
+                    SUM(valorcsf + valorssf) AS valor_presupuesto
+                FROM
+                    ccpproyectospresupuesto AS cab
+                INNER JOIN 
+                    ccpproyectospresupuesto_presupuesto AS det ON cab.id = det.codproyecto
+                WHERE
+                    cab.codigo = '$item[bpin_proyecto]'
+                    AND cab.vigencia = '$vigencia'
+                    AND det.id_fuente = '$item[codigo_fuente]'
+                    $filtroBusquedaIndicador
+                    $filtroBusquedaMeta
+                    AND cab.estado = 'S'
+            ";
+            $rowPresupuesto = $this->select($sqlPresupuesto);
+
+            $arrEstructuraPresupuestal[$key]['valor_presupuesto'] = $rowPresupuesto['valor_presupuesto'];
+        }
+
+        return $arrEstructuraPresupuestal;
+    }
+
+    public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta) {
         $campoBusqueda = $medioPago == 'CSF' ? 'det.valorcsf' : 'det.valorssf';
+
+        $filtroMeta = $checkMeta == "true" ? " AND det.metas = '$meta'" : " AND det.metas = '0'";
 
         $sql = "
             SELECT
@@ -221,6 +258,7 @@ class InversionInicialModel extends Mysql {
                 AND det.id_fuente = '$fuente'
                 AND det.indicador_producto = '$indicadorProducto'
                 AND det.medio_pago = '$medioPago'
+                $filtroMeta
                 AND cab.estado = 'S'
         ";
         $row = $this->select($sql);
@@ -276,7 +314,107 @@ class InversionInicialModel extends Mysql {
         return $requestId;
     }
 
-    public function insertPresupuestoProyecto ($codProyecto, $fuente, $medioPago, $valor, $indicadorProducto, $meta, $politicaPublica, $vigenciaGasto) {
+    public function insertPresupuestoProyecto ($arrDet) {
+        $this->codProyecto = $arrDet['cod_proyecto'];
+        $this->fuente = $arrDet['fuente'];
+        $this->medioPago = $arrDet['medio_pago'];
+        $this->valor = $arrDet['valor'];
+        $this->producto = $arrDet['producto'];
+        $this->indicadorProducto = $arrDet['indicador_producto'];
+        $this->meta = $arrDet['meta'];
+        $this->politicaPublica = $arrDet['politica_publica'];
+        $this->vigenciaGasto = $arrDet['vigencia_gasto'];
+        $this->detalleSectorial = $arrDet['detalle_sectorial'];
 
+        $filtroMedioPago = $this->medioPago == 'CSF' ? "valorcsf" : "valorssf";
+
+       $sqlDelete = "
+            DELETE FROM ccpproyectospresupuesto_presupuesto 
+            WHERE codproyecto = $this->codProyecto 
+            AND id_fuente = '$this->fuente' 
+            AND medio_pago = '$this->medioPago'
+            AND (
+                (indicador_producto = $this->indicadorProducto AND metas = '$this->meta')
+                OR (indicador_producto = $this->indicadorProducto AND (metas = '0' OR metas = ''))
+                OR (indicador_producto = $this->producto AND metas = '$this->meta')
+                OR (indicador_producto = $this->producto AND (metas = '0' OR metas = ''))
+            )
+        ";
+        $this->delete($sqlDelete);
+
+        $sqlInsert = "
+            INSERT INTO ccpproyectospresupuesto_presupuesto (
+                codproyecto,
+                id_fuente,
+                medio_pago,
+                $filtroMedioPago,
+                estado,
+                indicador_producto,
+                metas,
+                politicas_publicas,
+                vigencia_gasto,
+                detalle_sectorial
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+        ";
+
+        $requestInsert = $this->insert($sqlInsert, [
+            $this->codProyecto,
+            $this->fuente,
+            $this->medioPago,
+            $this->valor,
+            "S",
+            $arrDet['check_indicador'] == true ? $this->indicadorProducto : $this->producto,
+            $arrDet['check_meta'] == true ? $this->meta : "",
+            $this->politicaPublica,
+            $this->vigenciaGasto,
+            $this->detalleSectorial
+        ]);
+
+        return $requestInsert;
+    }
+
+    public function existeProductoEnProyecto($codProyecto, $indicadorProducto) {
+        $sql = "
+            SELECT
+                COUNT(*) AS total
+            FROM
+                ccpproyectospresupuesto_productos
+            WHERE
+                codproyecto = $codProyecto
+                AND indicador = $indicadorProducto
+                AND estado = 'S'
+        ";
+        $row = $this->select($sql);
+        return $row['total'];
+    }
+
+    public function insertProductoEnProyecto($codProyecto, $arrProducto) {
+        $sql = "
+            INSERT INTO ccpproyectospresupuesto_productos (
+                codproyecto,
+                sector,
+                programa,
+                subprograma,
+                producto,
+                indicador,
+                estado
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?
+            )
+        ";
+
+        $request = $this->insert($sql, [
+            $codProyecto,
+            $arrProducto['sector'],
+            $arrProducto['programa'],
+            $arrProducto['sub_programa'],
+            $arrProducto['producto'],
+            $arrProducto['indicador_producto'],
+            "S"
+        ]);
+
+        return $request;
     }
 }
