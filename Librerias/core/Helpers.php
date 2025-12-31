@@ -1021,9 +1021,15 @@
         }else{
             $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
             foreach ($arrOpcionesPermisos as $permiso) {
-                $rutaCoincidencia = explode("/",$permiso['url'])[4];
-                $urlCoincidencia = explode("/",$url)[4];
+                $arrRutaCoincidencia = explode("/",$permiso['url']);
+                $arrUrlCoincidencia = explode("/",$url);
                 
+                unset($arrRutaCoincidencia[count($arrRutaCoincidencia)-1]);
+                unset($arrUrlCoincidencia[count($arrUrlCoincidencia)-1]);
+
+                $rutaCoincidencia = implode("/",$arrRutaCoincidencia);
+                $urlCoincidencia = implode("/",$arrUrlCoincidencia);
+
                 if($rutaCoincidencia == $urlCoincidencia){
                     $idModulo = $permiso['modulo'];
                     $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
