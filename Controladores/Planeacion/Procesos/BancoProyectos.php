@@ -98,7 +98,7 @@
                         "dependencia"=>"required",
                         "objeto"=>"required",
                         "estado_proyecto"=>"required;estado del proyecto",
-                        "rubros"=>"array|min:$totalRubros;estructura presupuestal no puede estar sin fuentes y",
+                        "rubros"=>"array|min:1;estructura presupuestal",
                         "responsable"=>"required;responsable",
                     ],$arrValid)->getErrors();
 

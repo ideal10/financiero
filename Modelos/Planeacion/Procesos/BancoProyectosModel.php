@@ -64,7 +64,7 @@
                     $rubro['indicador'],
                     $rubro['codigo'],
                     $rubro['valor'],
-                    $rubro['meta'],
+                    $rubro['codigo_meta'],
                 ];
                 $this->insert($sql,$data);
             }
