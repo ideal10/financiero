@@ -38,8 +38,11 @@
     </div>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Objeto:</label>
+    <label class="form-label mb-0" for="">Objeto <span class="text-danger fw-bolder">*</span>:</label>
     <textarea rows="2" v-model="objSolicitud.objeto"></textarea>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+        <li class="text-danger" v-for="(data,index) in objSolicitud.errores.objeto" :key="index">{{data}}</li>
+    </ul>
 </div>
 <div class="d-flex">
     <div class="form-control">
@@ -62,9 +65,9 @@
 <div v-if="objSolicitud.id">
     <div class="d-flex mb-3">
         <div class="form-control">
-            <label class="form-label">Bpin:</label>
+            <label class="form-label">Bpin <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input class="w-25"   disabled type="text" :value="objSolicitud.proyecto.bpin">
+                <input class="w-25"  disabled type="text" :value="objSolicitud.proyecto.bpin">
                 <input type="input" disabled :value="objSolicitud.proyecto.objeto">
             </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
@@ -75,12 +78,17 @@
             <label class="form-label">Total programado:</label>
             <input disabled :value="formatMoney(objSolicitud.proyecto.total_programado ? objSolicitud.proyecto.total_programado : 0)">
         </div>
+        <div class="form-control">
+            <label class="form-label">Saldo:</label>
+            <input disabled :value="formatMoney(objSolicitud.proyecto.saldo ? objSolicitud.proyecto.saldo : 0)">
+        </div>
     </div>
     <div class="dropdown-container" v-for="(data,k) in objSolicitud.detalle" :key="k">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
             <div class="d-flex gap-4">
                 <span class="fw-bold">{{"Producto: "+formatCodigo(data.codigo_producto,[2,2,3])+" - "+data.nombre_producto}}</span>
-                <span class="fw-bold">{{"Valor certificado: "+formatMoney(data.valor)}}</span>
+                <span class="fw-bold">{{"Valor a certificar: "+formatMoney(data.valor)}}</span>
+                <span class="fw-bold">{{"Valor actual: "+formatMoney(data.valor_total)}}</span>
             </div>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                 <path d="M480-360 280-560h400L480-360Z"/>
@@ -89,6 +97,9 @@
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
+                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="data.errores">
+                        <li class="text-danger" v-for="(data,index) in data.errores.valor_total" :key="index">{{data}}</li>
+                    </ul>
                     <table class="table fw-normal exclude">
                         <thead>
                             <tr>
@@ -115,26 +126,7 @@
                         <ul class="border-none p-0 no-column">
                             <li class="dropdown-item exclude">
                                 <table class="table fw-normal exclude">
-                                    <thead>
-                                        <tr>
-                                            <th class="bg-blue-light" colspan="6">Metas {{indicador.vigencia}} </th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-light">Código</th>
-                                            <th class="bg-blue-light">Nombre</th>
-                                            <th class="bg-blue-light">Observaciones</th>
-                                            <th class="bg-blue-light">Cantidad programada</th>
-                                            <th class="bg-blue-light">Cantidad certificada</th>
-                                        </tr>
-                                    </thead>
                                     <tbody>
-                                        <tr v-for="(meta,met) in indicador.metas" :key="met">
-                                            <td class="text-center">{{meta.codigo}}</td>
-                                            <td >{{meta.nombre}}</td>
-                                            <td >{{meta.observaciones}}</td>
-                                            <td class="text-center">{{meta.cantidad_programada}}</td>
-                                            <td class="text-center">{{meta.cantidad}}</td>
-                                        </tr>
                                         <tr>
                                             <td colspan="6" class="bg-white"></td>
                                         </tr>
@@ -147,34 +139,66 @@
                                     </tbody>
                                 </table>
                             </li>
-                            <li class="dropdown-item exclude">
-                                <table class="table fw-normal exclude" v-if="indicador.fuentes_seleccionadas">
-                                    <thead>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-water" colspan="4">Fuentes</th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-water" >Código</th>
-                                            <th class="bg-blue-water" >Nombre</th>
-                                            <th class="bg-blue-water" >Valor programado</th>
-                                            <th class="bg-blue-water" >Valor certificado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="dropdown-item exclude" v-for="(fuente,k) in indicador.fuentes_seleccionadas" :key="k">
-                                            <td class="text-center">{{fuente.codigo}}</td>
-                                            <td>{{fuente.nombre}}</td>
-                                            <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
-                                            <td class="text-right">{{formatMoney(fuente.valor)}}</td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="3" class="text-right fw-bold">Total:</td>
-                                            <td class="text-right fw-bold">{{formatMoney(indicador.total_fuentes ? indicador.total_fuentes : 0)}}</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                            <li class="dropdown-item exclude" v-for="(meta,met) in indicador.metas_seleccionadas" :key="met">
+                                <button type="button" onclick="showDropdown(this)" class=" bg-gray dropdown-item d-flex align-items-center justify-between w-100">
+                                    <span class="fw-bold text-left">{{"Meta: "+meta.codigo+" - "+meta.nombre}}</span>
+                                    <div class="d-flex gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                            <path d="M480-360 280-560h400L480-360Z"/>
+                                        </svg>
+                                    </div>
+                                </button>
+                                <div class="dropdown-content-submenu w-100 no-hide">
+                                    <ul class="border-none p-0 no-column">
+                                        <li class="dropdown-item exclude">
+                                            <div class="d-flex exclude">
+                                                <div class="form-control">
+                                                    <label class="form-label">Cantidad programada:</label>
+                                                    <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
+                                                </div>
+                                                <div class="form-control">
+                                                    <label class="form-label">Cantidad certificada:</label>
+                                                    <input type="text" class="text-center" disabled :value="meta.cantidad"> 
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li class="dropdown-item exclude">
+                                            <table class="table fw-normal exclude" v-if="meta.fuentes_seleccionadas">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th class="bg-blue-water" colspan="6">Fuentes</th>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th class="bg-blue-water" >Código</th>
+                                                        <th class="bg-blue-water" >Nombre</th>
+                                                        <th class="bg-blue-water" >Valor programado</th>
+                                                        <th class="bg-blue-water" >Valor a certificar</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="dropdown-item exclude" v-for="(fuente,k) in meta.fuentes_seleccionadas" :key="k">
+                                                        <td class="text-center">{{fuente.codigo}}</td>
+                                                        <td>{{fuente.nombre}}</td>
+                                                        <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
+                                                        <td class="w-25">
+                                                            <div class="form-control">
+                                                                <div class="d-flex align-items-center">
+                                                                    <input type="text" :value="fuente.valor" disabled @keyup="changeValor(meta)" placeholder="Digite valor" class="text-right">
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="3" class="text-right fw-bold">Total:</td>
+                                                        <td class="text-right fw-bold">{{formatMoney(meta.total_fuentes ? meta.total_fuentes : 0)}}</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </li>
+                                    </ul>
+                                </div>
                             </li>
                         </ul>
                     </div>

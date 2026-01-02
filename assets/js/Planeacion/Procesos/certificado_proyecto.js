@@ -341,7 +341,6 @@ const app = {
 
         changeValor:function(data){
             let total = 0;
-            let totalProducto = 0;
             const meta = data;
             const fuentes = meta.fuentes_seleccionadas;
             const detalle = this.objSolicitud.detalle;
@@ -355,11 +354,21 @@ const app = {
                 total+= parseFloat(e.valor);
             }
 
+            
+
             meta.total_fuentes = total;
-            /* arrIndicadores.forEach(e => {
-                totalProducto +=parseFloat(e.total_fuentes);
+
+            detalle.forEach(producto => {
+                const indicadores = producto.indicadores_seleccionados;
+                let total = 0;
+                indicadores.forEach(indicador => {
+                    const metas = indicador.metas_seleccionadas;
+                    metas.forEach(meta => {
+                        total += parseFloat(meta.total_fuentes);
+                    });
+                });
+                producto.valor_total = total;
             });
-            data.data.valor_total = totalProducto; */
         },
 
         view:function(id){

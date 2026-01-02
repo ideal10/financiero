@@ -29,8 +29,11 @@
     </div>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Objeto:</label>
+    <label class="form-label mb-0" for="">Objeto <span class="text-danger fw-bolder">*</span>:</label>
     <textarea rows="2" v-model="objSolicitud.objeto"></textarea>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+        <li class="text-danger" v-for="(data,index) in objSolicitud.errores.objeto" :key="index">{{data}}</li>
+    </ul>
 </div>
 <div class="d-flex">
     <div class="form-control">
@@ -173,24 +176,19 @@
                                 <div class="dropdown-content-submenu w-100 no-hide">
                                     <ul class="border-none p-0 no-column">
                                         <li class="dropdown-item exclude">
-                                            <table class="table fw-normal exclude">
-                                                <tbody>
-                                                    <tr>
-                                                        <td class="bg-white">Cantidad programada</td>
-                                                        <td class="bg-white">
-                                                            <div class="form-control">
-                                                                <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
-                                                            </div>
-                                                        </td>
-                                                        <td class="bg-white">Cantidad a certificar</td>
-                                                        <td class="bg-white">
-                                                            <div class="form-control">
-                                                                <input type="text" class="text-center" v-model="meta.cantidad"> 
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                            <div class="d-flex exclude">
+                                                <div class="form-control">
+                                                    <label class="form-label">Cantidad programada:</label>
+                                                    <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
+                                                </div>
+                                                <div class="form-control">
+                                                    <label class="form-label">Cantidad a certificar:</label>
+                                                    <input type="text" class="text-center" v-model="meta.cantidad"> 
+                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="meta.errores">
+                                                        <li class="text-danger" v-for="(data,index) in meta.errores.cantidad" :key="index">{{data}}</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
                                         </li>
                                         <li class="dropdown-item exclude">
                                             <div class="exclude d-flex">
@@ -220,9 +218,6 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="meta.errores">
-                                                <li class="text-danger" v-for="(data,index) in meta.errores.fuentes" :key="index">{{data}}</li>
-                                            </ul>
                                             <table class="table fw-normal exclude" v-if="meta.fuentes_seleccionadas">
                                                 <thead>
                                                     <tr class="text-center">

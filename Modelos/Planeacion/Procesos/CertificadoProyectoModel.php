@@ -58,21 +58,7 @@
             foreach ($arrDetalle as $det) {
                 $indicadores = $det['indicadores_seleccionados'];
                 foreach ($indicadores as $indicador) {
-                    $fuentes = $indicador['fuentes_seleccionadas'];
-                    $metas = $indicador['metas'];
-
-                    foreach ($fuentes as $fuente) {
-                        $sql = "INSERT INTO plan_certificado_indicadores(cab_id,producto,indicador,fuente,valor) VALUES(?,?,?,?,?)";
-                        $data = [
-                            $this->intConsecutivo,
-                            $det['codigo_producto'],
-                            $indicador['codigo'],
-                            $fuente['codigo'],
-                            $fuente['valor']
-                        ];
-                        $this->insert($sql,$data);
-                    }
-
+                    $metas = $indicador['metas_seleccionadas'];
                     foreach ($metas as $meta) {
                         $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad) VALUES(?,?,?,?,?,?)";
                         $data = [
@@ -83,7 +69,22 @@
                             $meta['periodo'],
                             $meta['cantidad']
                         ];
+
                         $this->insert($sql,$data);
+                        $fuentes = $meta['fuentes_seleccionadas'];
+                        foreach ($fuentes as $fuente) {
+                            $sql = "INSERT INTO plan_certificado_indicadores(cab_id,producto,indicador,fuente,valor,meta) VALUES(?,?,?,?,?,?)";
+                            $data = [
+                                $this->intConsecutivo,
+                                $det['codigo_producto'],
+                                $indicador['codigo'],
+                                $fuente['codigo'],
+                                $fuente['valor'],
+                                $meta['codigo']
+                            ];
+                            $this->insert($sql,$data);
+                        }
+                        
                     }
                 }
             }
@@ -357,21 +358,16 @@
                     WHERE cab.sector = '$sector' AND cab.programa = '$programa' AND cab.pdt_id = $pdt 
                     AND cab.estado = 'S' AND met.indicador='{$indicador['codigo']}'";
 
-                    $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
-                    FROM plan_banco_proyectos_det det
-                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    WHERE det.banco_proyecto_id = '$idProyecto' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
-
                     $sqlActividades = "SELECT det.descripcion 
                     FROM plan_banco_proyectos_det_actividades det
                     WHERE det.banco_proyecto_id = '$idProyecto' AND det.indicador = '{$indicador['codigo']}'";
 
                     $arrMetas = $this->select_all($sqlMetas);
-                    $arrMetas = $this->getMetasVigentes($arrMetas,$indicador['vigencia']);
+                    $arrMetas = $this->getMetasVigentes($arrMetas,$indicador,$idProyecto,$version);
                     
-                    $indicador['fuentes'] = $this->select_all($sqlFuentes);
                     $indicador['actividades'] = $this->select_all($sqlActividades);
                     $indicador['metas'] = $arrMetas;
+                    $indicador['metas_seleccionadas'] = [];
                 }
 
                 $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
@@ -481,6 +477,8 @@
                 $intId = $request['consecutivo'];
                 $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
                 $arrColumnIndicadores = array_flip(array_column($arrIndicadoresSeleccionados,"indicador"));
+                $arrColumnMetas = array_flip(array_column($arrIndicadoresSeleccionados,"meta"));
+
                 $arrMetasVigentes = $this->select_all("SELECT * FROM plan_certificado_metas WHERE cab_id = $intId");
 
                 $arrSolicitud = $this->selectSolicitud($request['solicitud_id']);
@@ -492,51 +490,52 @@
                 foreach ($arrDetalle as &$producto) {
                     $indicadores = $producto['indicadores'];
                     $arrIndicadores = [];
+
                     foreach ($indicadores as $indicador) {
-                        $fuentes = $indicador['fuentes'];
                         $metas = $indicador['metas'];
-                        
+                        $arrMetas = [];
                         if(isset($arrColumnIndicadores[$indicador['codigo']])){
-                            $arrFuentes = [];
-                            $arrMetas = [];
-                            $totalFuentes = 0;
-                            foreach ($fuentes as &$fuente) {
-                                $fuenteSeleccionada = array_values(array_filter($arrIndicadoresSeleccionados,function($e) use($indicador,$fuente){
-                                    return $fuente['codigo'] == $e['fuente'] && $indicador['codigo'] == $e['indicador'];
-                                }));
-    
-                                if(!empty($fuenteSeleccionada)){
-                                    $fuenteSeleccionada = $fuenteSeleccionada[0];
-                                    $fuente['valor_programado'] = $fuente['valor'];
-                                    $fuente['valor'] = $fuenteSeleccionada['valor'];
-                                    $fuente['bpin'] = $arrSolicitud['proyecto']['bpin'];
-                                    $fuente['dependencia'] = $indicador['dependencia'];
-                                    $totalFuentes+=$fuente['valor'];
-                                    array_push($arrFuentes,$fuente);
-                                }
-                            }
-
                             foreach ($metas as $meta) {
-                                $metaSeleccionada = array_values(array_filter($arrMetasVigentes,function($e) use($indicador,$meta){
-                                    return $meta['codigo']== $e['codigo']  && $meta['periodo'] == $e['periodo']
-                                    && $indicador['codigo'] == $e['indicador'];
-                                }));
+                                $fuentes = $meta['fuentes'];
+                                if(isset($arrColumnMetas[$meta['codigo']])){
+                                    $arrFuentes = [];
+                                    $totalFuentes = 0;
+                                    foreach ($fuentes as &$fuente) {
+                                        $fuenteSeleccionada = array_values(array_filter($arrIndicadoresSeleccionados,function($e) use($indicador,$fuente,$meta){
+                                            return $fuente['codigo'] == $e['fuente'] && $indicador['codigo'] == $e['indicador'] && $meta['codigo'] == $e['meta'];
+                                        }));
+            
+                                        if(!empty($fuenteSeleccionada)){
+                                            $fuenteSeleccionada = $fuenteSeleccionada[0];
+                                            $fuente['valor_programado'] = $fuente['valor'];
+                                            $fuente['valor'] = $fuenteSeleccionada['valor'];
+                                            $fuente['bpin'] = $arrSolicitud['proyecto']['bpin'];
+                                            $fuente['dependencia'] = $indicador['dependencia'];
+                                            $totalFuentes+=$fuente['valor'];
+                                            array_push($arrFuentes,$fuente);
+                                        }
+                                    }
     
-                                if(!empty($metaSeleccionada)){
-                                    $meta['cantidad'] = $metaSeleccionada[0]['cantidad'];
-                                    array_push($arrMetas,$meta);
+        
+                                    $metaSeleccionada = array_values(array_filter($arrMetasVigentes,function($e) use($indicador,$meta){
+                                        return $meta['codigo']== $e['codigo']  && $meta['periodo'] == $e['periodo']
+                                        && $indicador['codigo'] == $e['indicador'];
+                                    }));
+        
+                                    if(!empty($metaSeleccionada)){
+                                        $meta['cantidad'] = $metaSeleccionada[0]['cantidad'];
+                                        $meta['fuentes_seleccionadas'] = $arrFuentes;
+                                        $meta['total_fuentes'] = $totalFuentes;
+                                        array_push($arrMetas,$meta);
+                                    }
                                 }
                             }
-
-                            $indicador['metas'] = $arrMetas;
-                            $indicador['fuentes_seleccionadas'] = $arrFuentes;
-                            $indicador['total_fuentes'] = $totalFuentes;
+                            $indicador['metas_seleccionadas'] = $arrMetas;
                             array_push($arrIndicadores,$indicador);
                         }
                     }
                     $producto['indicadores_seleccionados'] = $arrIndicadores;
                 }
-
                 $arrSolicitud['detalle'] = $arrDetalle;
                 $arrSolicitud['objeto'] = $request['objeto'];
                 $request['solicitud'] = $arrSolicitud;

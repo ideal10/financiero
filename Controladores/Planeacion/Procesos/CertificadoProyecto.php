@@ -108,6 +108,7 @@
                         $errores = validator()->validate([ 
                             "solicitud"=>"required;solicitud de proyecto",
                             "bpin"=>"required",
+                            "objeto"=>"required",
                             "fecha"=>"required;fecha certificado"
                         ], $arrValid)->getErrors();
     
@@ -134,19 +135,22 @@
                             $det['errores'] = $errores;
     
                             foreach ($indicadores as &$indicador) {
-                                $metas = $indicador['metas'];
-                                $fuentes = empty($indicador['fuentes_seleccionadas']) ? [] : $indicador['fuentes_seleccionadas'];
-                                $arrValid = [ "fuentes" =>$fuentes];
-    
-                                $errores = validator()->validate([ 
-                                    "fuentes"=>"required|array|min:1;fuente",
-                                ], $arrValid)->getErrors();
-                                if(!empty($errores)){
-                                    array_push($arrErrores,$errores);
-                                }
-                                $indicador['errores'] = $errores;
-    
+                                $metas = $indicador['metas_seleccionadas'];
+                                
                                 foreach ($metas as &$meta) {
+                                    $fuentes = empty($meta['fuentes_seleccionadas']) ? [] : $meta['fuentes_seleccionadas'];
+                                    $arrValid = [ "fuentes" =>$fuentes];
+        
+                                    $errores = validator()->validate([ 
+                                        "fuentes"=>"required|array|min:1;fuente",
+                                    ], $arrValid)->getErrors();
+
+                                    if(!empty($errores)){
+                                        array_push($arrErrores,$errores);
+                                    }
+
+                                    $meta['errores'] = $errores;
+
                                     $cantidad = $meta['cantidad'];
                                     $cantidadProgramada = $meta['cantidad_programada']+1;
     
@@ -158,24 +162,25 @@
                                         array_push($arrErrores,$errores);
                                     }
                                     $meta['errores'] = $errores;
-                                }
-    
-                                foreach ($fuentes as &$fuente) {
-                                    $valorFuente = $fuente['valor'];
-                                    $valorSaldo = $fuente['ptto']['saldo']+1;
-    
-                                    $arrValid = [ "valor" =>$valorFuente];
-                                    $errores = validator()->validate([ 
-                                        "valor"=>"number|less:$valorSaldo|greater:0",
-                                    ], $arrValid)->getErrors();
-                                    if(!empty($errores)){
-                                        array_push($arrErrores,$errores);
+
+                                    foreach ($fuentes as &$fuente) {
+                                        $valorFuente = $fuente['valor'];
+                                        $valorSaldo = $fuente['ptto']['saldo']+1;
+        
+                                        $arrValid = [ "valor" =>$valorFuente];
+                                        $errores = validator()->validate([ 
+                                            "valor"=>"number|less:$valorSaldo|greater:0",
+                                        ], $arrValid)->getErrors();
+                                        if(!empty($errores)){
+                                            array_push($arrErrores,$errores);
+                                        }
+                                        $fuente['errores'] = $errores;
                                     }
-                                    $fuente['errores'] = $errores;
+        
+                                    $meta['fuentes_seleccionadas'] = $fuentes;
                                 }
+                                $indicador['metas_seleccionadas'] = $metas;
     
-                                $indicador['metas'] = $metas;
-                                $indicador['fuentes_seleccionadas'] = $fuentes;
                             }
                             $det['indicadores_seleccionados'] = $indicadores;
                         }
