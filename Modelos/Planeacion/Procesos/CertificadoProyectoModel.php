@@ -6,7 +6,6 @@
 
         function __construct(){
             parent::__construct();
-            $this->intVigencia = date_format(date_create("now"),"Y");
         }
 
         public function insertDatos($arrData){
@@ -227,21 +226,16 @@
                         WHERE cab.sector = '$sector' AND cab.programa = '$programa' AND cab.pdt_id = $pdt 
                         AND cab.estado = 'S' AND met.indicador='{$indicador['codigo']}'";
 
-                        $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador 
-                        FROM plan_banco_proyectos_det det
-                        INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        WHERE det.banco_proyecto_id = '$idProyecto' AND f.version = $version AND det.indicador = '{$indicador['codigo']}'";
-
                         $sqlActividades = "SELECT det.descripcion 
                         FROM plan_banco_proyectos_det_actividades det
                         WHERE det.banco_proyecto_id = '$idProyecto' AND det.indicador = '{$indicador['codigo']}'";
 
                         $arrMetas = $this->select_all($sqlMetas);
-                        $arrMetas = $this->getMetasVigentes($arrMetas,$indicador['vigencia']);
+                        $arrMetas = $this->getMetasVigentes($arrMetas,$indicador,$idProyecto,$version);
                         
-                        $indicador['fuentes'] = $this->select_all($sqlFuentes);
                         $indicador['actividades'] = $this->select_all($sqlActividades);
                         $indicador['metas'] = $arrMetas;
+                        $indicador['metas_seleccionadas'] = [];
                     }
 
                     $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
@@ -603,12 +597,20 @@
             return $return;
         }
 
-        private function getMetasVigentes($data,$vigencia){
+        private function getMetasVigentes($data,$indicador,$idProyecto,$version){
             $arrMetas = [];
+            $vigencia = $indicador['vigencia'];
+
             foreach ($data as $e) {
                 $cuatrenio = json_decode($e['cuatrenio'],true);
                 foreach ($cuatrenio as $periodo) {
                     if($periodo['periodo'] == $vigencia){
+                        $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
+                        FROM plan_banco_proyectos_det det
+                        INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                        WHERE det.banco_proyecto_id = '$idProyecto' AND f.version = $version 
+                        AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$e['codigo']}'";
+
                         array_push($arrMetas,[
                             "codigo"=>$e['codigo'],
                             "nombre"=>$e['nombre'],
@@ -617,6 +619,8 @@
                             "cantidad"=>$periodo['cantidad'],
                             "observaciones"=>$periodo['observaciones'],
                             "indicador"=>$e['indicador'],
+                            "fuentes"=> $this->select_all($sqlFuentes),
+                            "fuentes_seleccionadas"=>[]
                         ]);
                         break;
                     }
@@ -656,8 +660,5 @@
             return $proyectos;
         }
 
-        public function getVigencia(){
-            return $this->intVigencia;
-        }
     }
 ?>

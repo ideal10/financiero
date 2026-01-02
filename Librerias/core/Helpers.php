@@ -2067,4 +2067,10 @@
         return $ruta;
     }
 
+    function getVigenciaActual(){
+        $con = new Mysql();
+        $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+        return $con->select($sql)['anio'];
+    }
+
 ?>

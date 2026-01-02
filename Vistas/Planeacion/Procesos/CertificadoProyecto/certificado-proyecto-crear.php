@@ -133,33 +133,7 @@
                         <ul class="border-none p-0 no-column">
                             <li class="dropdown-item exclude">
                                 <table class="table fw-normal exclude">
-                                    <thead>
-                                        <tr>
-                                            <th class="bg-blue-light" colspan="6">Metas {{indicador.vigencia}} </th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-light">Código</th>
-                                            <th class="bg-blue-light">Nombre</th>
-                                            <th class="bg-blue-light">Observaciones</th>
-                                            <th class="bg-blue-light">Cantidad programada</th>
-                                            <th class="bg-blue-light">Cantidad a certificar</th>
-                                        </tr>
-                                    </thead>
                                     <tbody>
-                                        <tr v-for="(meta,met) in indicador.metas" :key="met">
-                                            <td class="text-center">{{meta.codigo}}</td>
-                                            <td >{{meta.nombre}}</td>
-                                            <td >{{meta.observaciones}}</td>
-                                            <td class="text-center">{{meta.cantidad_programada}}</td>
-                                            <td>
-                                                <div class="form-control">
-                                                    <input  type="text" class="text-center" v-model="meta.cantidad">
-                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="meta.errores">
-                                                        <li class="text-danger" v-for="(data,index) in meta.errores.cantidad" :key="index">{{data}}</li>
-                                                    </ul>
-                                                </div>
-                                            </td>
-                                        </tr>
                                         <tr>
                                             <td colspan="6" class="bg-white"></td>
                                         </tr>
@@ -171,77 +145,126 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                            </li>
-                            <li class="dropdown-item exclude">
-                                <div class="exclude d-flex">
-                                    <div class="form-control">
-                                        <label class="form-label">Fuente:</label>
-                                        <div class="d-flex">
-                                            <input class="w-25 bg-warning cursor-pointer" 
-                                            @dblclick="getDetalle('fuentes',data);" 
-                                            readonly type="text"  
-                                            :value="data.fuente.codigo">
-                                            <input type="input" disabled :value="data.fuente.nombre">
-                                        </div>
+                                <div class="form-control exclude">
+                                    <label class="form-label">Metas:</label>
+                                    <div class="d-flex">
+                                        <input class="w-25 bg-warning cursor-pointer" 
+                                        @dblclick="getDetalle('metas',data);" 
+                                        readonly type="text"  
+                                        :value="indicador.meta.codigo">
+                                        <input type="input" disabled :value="indicador.meta.nombre">
+                                        <app-button color="primary" @click="addItem('metas',indicador)">Agregar</app-button>
                                     </div>
-                                    <div class="form-control">
-                                        <label class="form-label">Valor programado:</label>
-                                        <input type="text" disabled :value="formatMoney(data.fuente.valor_programado ? data.fuente.valor_programado : 0)" class="text-right">
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label">Saldo:</label>
-                                        <input type="text" disabled :value="formatMoney(data.fuente.ptto ? data.fuente.ptto.saldo : 0)" class="text-right">
-                                    </div>
-                                    <div class="form-control">
-                                        <label class="form-label">Valor:</label>
-                                        <div class="d-flex">
-                                            <input type="number" v-model="data.fuente.valor" class="text-right">
-                                            <app-button color="primary" @click="addItem('fuente',{data:data,indicador:indicador,fuente:data.fuente})">Agregar</app-button>
-                                        </div>
-                                    </div>
+                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="data.errores">
+                                        <li class="text-danger" v-for="(data,index) in data.errores.metas" :key="index">{{data}}</li>
+                                    </ul>
                                 </div>
-                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="indicador.errores">
-                                    <li class="text-danger" v-for="(data,index) in indicador.errores.fuentes" :key="index">{{data}}</li>
-                                </ul>
-                                <table class="table fw-normal exclude" v-if="indicador.fuentes_seleccionadas">
-                                    <thead>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-water" colspan="6">Fuentes</th>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <th class="bg-blue-water" >Código</th>
-                                            <th class="bg-blue-water" >Nombre</th>
-                                            <th class="bg-blue-water" >Valor programado</th>
-                                            <th class="bg-blue-water">Saldo presupuestal</th>
-                                            <th class="bg-blue-water" >Valor a certificar</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="dropdown-item exclude" v-for="(fuente,k) in indicador.fuentes_seleccionadas" :key="k">
-                                            <td class="text-center">{{fuente.codigo}}</td>
-                                            <td>{{fuente.nombre}}</td>
-                                            <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
-                                            <td class="text-right">{{formatMoney(fuente.ptto.saldo)}}</td>
-                                            <td class="w-25">
+                            </li>
+                            <li class="dropdown-item exclude" v-for="(meta,met) in indicador.metas_seleccionadas" :key="met">
+                                <button type="button" onclick="showDropdown(this)" class=" bg-gray dropdown-item d-flex align-items-center justify-between w-100">
+                                    <span class="fw-bold text-left">{{"Meta: "+meta.codigo+" - "+meta.nombre}}</span>
+                                    <div class="d-flex gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                            <path d="M480-360 280-560h400L480-360Z"/>
+                                        </svg>
+                                        <app-button btn="eliminar" @click="delItem('metas',{indicador:indicador,meta:meta})"></app-button>
+                                    </div>
+                                </button>
+                                <div class="dropdown-content-submenu w-100 no-hide">
+                                    <ul class="border-none p-0 no-column">
+                                        <li class="dropdown-item exclude">
+                                            <table class="table fw-normal exclude">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="bg-white">Cantidad programada</td>
+                                                        <td class="bg-white">
+                                                            <div class="form-control">
+                                                                <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
+                                                            </div>
+                                                        </td>
+                                                        <td class="bg-white">Cantidad a certificar</td>
+                                                        <td class="bg-white">
+                                                            <div class="form-control">
+                                                                <input type="text" class="text-center" v-model="meta.cantidad"> 
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </li>
+                                        <li class="dropdown-item exclude">
+                                            <div class="exclude d-flex">
                                                 <div class="form-control">
-                                                    <div class="d-flex align-items-center">
-                                                        <input type="text" v-model="fuente.valor" @keyup="changeValor({data:data,indicador:indicador,fuente:fuente})" placeholder="Digite valor" class="text-right">
-                                                        <app-button btn="eliminar" @click="delItem('fuente',{data:data,indicador:indicador,fuente:fuente})"></app-button>
+                                                    <label class="form-label">Fuente:</label>
+                                                    <div class="d-flex">
+                                                        <input class="w-25 bg-warning cursor-pointer" 
+                                                        @dblclick="getDetalle('fuentes',meta);" 
+                                                        readonly type="text"  
+                                                        :value="meta.fuente.codigo">
+                                                        <input type="input" disabled :value="meta.fuente.nombre">
                                                     </div>
-                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="fuente.errores">
-                                                        <li class="text-danger" v-for="(data,index) in fuente.errores.valor" :key="index">{{data}}</li>
-                                                    </ul>
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="4" class="text-right fw-bold">Total:</td>
-                                            <td class="text-right fw-bold">{{formatMoney(indicador.total_fuentes ? indicador.total_fuentes : 0)}}</td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                                <div class="form-control">
+                                                    <label class="form-label">Valor programado:</label>
+                                                    <input type="text" disabled :value="formatMoney(meta.fuente.valor_programado ? meta.fuente.valor_programado : 0)" class="text-right">
+                                                </div>
+                                                <div class="form-control">
+                                                    <label class="form-label">Saldo:</label>
+                                                    <input type="text" disabled :value="formatMoney(meta.fuente.ptto ? meta.fuente.ptto.saldo : 0)" class="text-right">
+                                                </div>
+                                                <div class="form-control">
+                                                    <label class="form-label">Valor:</label>
+                                                    <div class="d-flex">
+                                                        <input type="number" v-model="meta.fuente.valor" class="text-right">
+                                                        <app-button color="primary" @click="addItem('fuente',meta)">Agregar</app-button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="meta.errores">
+                                                <li class="text-danger" v-for="(data,index) in meta.errores.fuentes" :key="index">{{data}}</li>
+                                            </ul>
+                                            <table class="table fw-normal exclude" v-if="meta.fuentes_seleccionadas">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th class="bg-blue-water" colspan="6">Fuentes</th>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th class="bg-blue-water" >Código</th>
+                                                        <th class="bg-blue-water" >Nombre</th>
+                                                        <th class="bg-blue-water" >Valor programado</th>
+                                                        <th class="bg-blue-water">Saldo presupuestal</th>
+                                                        <th class="bg-blue-water" >Valor a certificar</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="dropdown-item exclude" v-for="(fuente,k) in meta.fuentes_seleccionadas" :key="k">
+                                                        <td class="text-center">{{fuente.codigo}}</td>
+                                                        <td>{{fuente.nombre}}</td>
+                                                        <td class="text-right">{{formatMoney(fuente.valor_programado)}}</td>
+                                                        <td class="text-right">{{formatMoney(fuente.ptto.saldo)}}</td>
+                                                        <td class="w-25">
+                                                            <div class="form-control">
+                                                                <div class="d-flex align-items-center">
+                                                                    <input type="text" v-model="fuente.valor" @keyup="changeValor(meta)" placeholder="Digite valor" class="text-right">
+                                                                    <app-button btn="eliminar" @click="delItem('fuente',{meta:meta,fuente:fuente})"></app-button>
+                                                                </div>
+                                                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="fuente.errores">
+                                                                    <li class="text-danger" v-for="(data,index) in fuente.errores.valor" :key="index">{{data}}</li>
+                                                                </ul>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="4" class="text-right fw-bold">Total:</td>
+                                                        <td class="text-right fw-bold">{{formatMoney(meta.total_fuentes ? meta.total_fuentes : 0)}}</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </li>
+                                    </ul>
+                                </div>
                             </li>
                         </ul>
                     </div>
@@ -366,6 +389,39 @@
                                 <td class="text-center">{{formatCodigo(data.codigo,[2,2,3,2],'.')}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td class="text-center">{{data.unidad}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div v-show="isModalMetas" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Buscar metas</h5>
+                <button type="button" @click="isModalMetas=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Observaciones</th>
+                                <th>Cantidad programada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(data,index) in arrMetas" :key="index" @dblclick="selectItem(data,'metas')">
+                                <td class="text-center">{{data.codigo}}</td>
+                                <td>{{data.nombre}}</td>
+                                <td>{{data.observaciones}}</td>
+                                <td class="text-center">{{data.cantidad_programada}}</td>
                             </tr>
                         </tbody>
                     </table>

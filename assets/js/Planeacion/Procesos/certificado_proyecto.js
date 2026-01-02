@@ -12,6 +12,7 @@ const app = {
             isModalProyectos:false,
             isModalSolicitudes:false,
             isModalIndicadores:false,
+            isModalMetas:false,
             isModalFuentes:false,
 
             //Paginación
@@ -41,6 +42,7 @@ const app = {
             arrConsecutivos:[],
             arrDetalle:[],
             arrIndicadores:[],
+            arrMetas:[],
             arrFuentes:[],
             arrProyectos:[],
             objSolicitud:{codigo:"",fecha_solicitud:"",fecha_vencimiento:"",detalle:[],total:0},
@@ -157,24 +159,29 @@ const app = {
                 const valorProducto = parseFloat(data.valor);
                 const totalProgramado = parseFloat(vue.objSolicitud.proyecto.total_programado);
                 this.arrIndicadores = data.indicadores.filter(function(e){return vue.objSolicitud.proyecto.bpin == e.bpin;});
-                this.arrIndicadores.forEach(function(e){
+                /* this.arrIndicadores.forEach(function(e){
                     const metas = e.metas;
                     metas.forEach(meta => {
                         let cantidad = parseFloat(meta.cantidad);
                         let porcentaje = cantidad == 0 ? 0 : valorProducto/totalProgramado;
                         meta.cantidad = Math.round(cantidad*porcentaje);
                     });
-                });
+                }); */
                 this.isModalIndicadores = true;
+            }else if(type=="metas"){
+                this.arrMetas = data.indicador.metas;
+                this.isModalMetas = true;
+
             }else if(type=="fuentes"){
-                this.arrFuentes = data.indicador.fuentes;
+                this.arrFuentes = data.fuentes;
                 
                 const formData = new FormData();
                 formData.append("fuentes",JSON.stringify(this.arrFuentes));
-                formData.append("bpin", data.indicador.bpin);
-                formData.append("indicador", data.indicador.codigo);
-                formData.append("seccion", data.indicador.seccion);
-                formData.append("dependencia", data.indicador.dependencia);
+                formData.append("bpin", data.bpin);
+                formData.append("indicador", data.indicador);
+                formData.append("seccion", data.seccion);
+                formData.append("dependencia", data.dependencia);
+                formData.append("meta", data.codigo);
 
                 this.isLoading = true;
                 const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSaldosFuentes",{method:"POST",body:formData});
@@ -202,7 +209,6 @@ const app = {
                     return e.codigo_producto == data.codigo.substring(0,7);
                 });
 
-                console.log(data);
                 detalle[index].indicador.codigo = data.codigo;
                 detalle[index].indicador.nombre = data.nombre;
                 detalle[index].indicador.unidad = data.unidad;
@@ -210,20 +216,59 @@ const app = {
                 detalle[index].indicador.fuentes = data.fuentes;
                 detalle[index].indicador.actividades = data.actividades;
                 detalle[index].indicador.metas = data.metas;
+                detalle[index].indicador.metas_seleccionadas = [];
+                detalle[index].indicador.meta = {codigo:"",nombre:""};
                 detalle[index].indicador.seccion = data.seccion;
                 detalle[index].indicador.dependencia = data.dependencia;
 
                 this.isModalIndicadores = false;
+            }else if(type=="metas"){
+                const detalle = this.objSolicitud.detalle;
+                const index = detalle.findIndex(function(e){
+                    return e.indicador.codigo == data.indicador;
+                });
+                const producto = detalle[index];
+                const indexIndicador = producto.indicadores_seleccionados.findIndex(function(e){
+                    return e.codigo == data.indicador;
+                });
+
+                const indicador = producto.indicadores_seleccionados[indexIndicador];
+                const metas = indicador.metas;
+                const indexMeta = metas.findIndex(function(e){
+                    return e.codigo == data.codigo;
+                });
+
+                const meta = metas[indexMeta];
+                meta.bpin = indicador.bpin;
+                meta.seccion = indicador.seccion;
+                meta.dependencia = indicador.dependencia;
+                meta.fuente =  {codigo:"",nombre:""};
+                indicador.meta = meta;
+                this.isModalMetas = false;
+                
             }else if(type=="fuentes"){
                 const detalle = this.objSolicitud.detalle;
                 const index = detalle.findIndex(function(e){
                     return e.indicador.codigo == data.indicador;
                 });
+                const producto = detalle[index];
+                const indexIndicador = producto.indicadores_seleccionados.findIndex(function(e){
+                    return e.codigo == data.indicador;
+                });
+                const indicador = producto.indicadores_seleccionados[indexIndicador];
+                const metas = indicador.metas_seleccionadas;
+                const indexMeta = metas.findIndex(function(e){
+                    return e.codigo == data.meta;
+                });
+                const meta = metas[indexMeta];
+                meta['fuente'] = {
+                    codigo: data.codigo,
+                    nombre: data.nombre,
+                    valor:0,
+                    valor_programado: data.valor,
+                    ptto: data.ptto
+                }
 
-                detalle[index].fuente.codigo = data.codigo;
-                detalle[index].fuente.nombre = data.nombre;
-                detalle[index].fuente.valor_programado = data.valor;
-                detalle[index].fuente.ptto = data.ptto;
                 this.isModalFuentes = false;
             }
         },
@@ -243,15 +288,20 @@ const app = {
                     return false;
                 }
                 arrIndicadores.push(JSON.parse(JSON.stringify(indicador)));
-            }else if(type="fuentes"){
-                const arrIndicadores = data.data.indicadores_seleccionados;
-                const fuente = JSON.parse(JSON.stringify(data.fuente));
-                const indicador = data.indicador;
-                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
-                const indicadorSeleccionado = arrIndicadores[index];
-                const arrFuentes = indicadorSeleccionado['fuentes_seleccionadas'] ? indicadorSeleccionado['fuentes_seleccionadas'] : [];
+            }else if(type=="metas"){
+                const metas = data.metas_seleccionadas;
+                const meta = data.meta;
 
-                if(arrFuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0){
+                if(metas.filter(function(e){return e.codigo == meta.codigo}).length > 0){
+                    Swal.fire("Atención!","Esta meta ya fue agregada, intente con otro.","warning");
+                    return false;
+                }
+                metas.push(JSON.parse(JSON.stringify(meta)));
+            }else if(type="fuentes"){
+                const fuentes = data.fuentes_seleccionadas;
+                const fuente = JSON.parse(JSON.stringify(data.fuente));
+
+                if(fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0){
                     Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
                     return false;
                 }
@@ -260,10 +310,7 @@ const app = {
                     Swal.fire("Atención!","El valor de la fuente no puede superar el saldo.","warning");
                     return false;
                 }
-
-                arrFuentes.push(fuente);
-                indicadorSeleccionado['fuentes_seleccionadas'] = arrFuentes;
-                indicadorSeleccionado['total_fuentes'] = 0;
+                fuentes.push(fuente);
                 this.changeValor(data);
             }
         },
@@ -275,45 +322,44 @@ const app = {
                 const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
                 arrIndicadores.splice(index,1);
 
-            }else if(type="fuentes"){
-                const arrIndicadores = data.data.indicadores_seleccionados;
-                const fuente = data.fuente;
-                const indicador = data.indicador;
-                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
-                const indicadorSeleccionado = arrIndicadores[index];
-                const arrFuentes = indicadorSeleccionado.fuentes_seleccionadas;
-                const indexFuente = arrFuentes.findIndex(function(e){ return e.codigo == fuente.codigo});
+            }else if(type=="metas"){
+                const arrMetas = data.indicador.metas_seleccionadas;
+                const meta = data.meta;
+                const index = arrMetas.findIndex(function(e){ return e.codigo == meta.codigo});
+                arrMetas.splice(index,1);
 
-                arrFuentes.splice(indexFuente,1);
-                indicadorSeleccionado.fuentes_seleccionadas = arrFuentes;
-                this.changeValor(data);
+            }else if(type="fuentes"){
+                const meta = data.meta;
+                const fuentes = meta.fuentes_seleccionadas;
+                const fuente = data.fuente;
+                const index = fuentes.findIndex(function(e){ return e.codigo == fuente.codigo});
+
+                fuentes.splice(index,1);
+                this.changeValor(meta);
             }
         },
 
         changeValor:function(data){
             let total = 0;
             let totalProducto = 0;
-            const arrIndicadores = data.data.indicadores_seleccionados;
-            const indicador = data.indicador;
-            const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
-            const indicadorSeleccionado = arrIndicadores[index];
-            const arrFuentes = indicadorSeleccionado.fuentes_seleccionadas;
+            const meta = data;
+            const fuentes = meta.fuentes_seleccionadas;
+            const detalle = this.objSolicitud.detalle;
 
-            for (let i = 0; i < arrFuentes.length; i++) {
-                const e = arrFuentes[i];
-                /* if( e.valor > e.ptto.saldo ){
+            for (let i = 0; i < fuentes.length; i++) {
+                const e = fuentes[i];
+                if( e.valor > e.ptto.saldo ){
                     Swal.fire("Atención","El valor de la fuente no puede superar el saldo","warning");
                     return false;
-                } */
+                }
                 total+= parseFloat(e.valor);
-                
             }
 
-            indicadorSeleccionado.total_fuentes = total;
-            arrIndicadores.forEach(e => {
+            meta.total_fuentes = total;
+            /* arrIndicadores.forEach(e => {
                 totalProducto +=parseFloat(e.total_fuentes);
             });
-            data.data.valor_total = totalProducto;
+            data.data.valor_total = totalProducto; */
         },
 
         view:function(id){

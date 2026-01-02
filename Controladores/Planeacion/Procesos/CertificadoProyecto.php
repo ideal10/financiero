@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -55,7 +55,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -75,7 +75,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r")){
+           if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $intId = intval($params);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
@@ -95,7 +95,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $arrErrores = [];
                     $arrSolicitud = json_decode($_POST['data'],true);
@@ -218,7 +218,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -238,7 +238,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -257,13 +257,14 @@
         }
 
         public function getSaldosFuentes(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $arrFuentes = json_decode($_POST['fuentes'],true);
                     $strSeccion = strClean($_POST['seccion']);
                     $strDependencia = strClean($_POST['dependencia']);
                     $strBpin = strClean($_POST['bpin']);
                     $strIndicador = strClean($_POST['indicador']);
+                    $strMeta = strClean($_POST['meta']);
 
                     foreach ($arrFuentes as &$fuente) {
                         $fuente['ptto'] = getPttoEstadoRubro([
@@ -271,11 +272,11 @@
                             "bpin" => $strBpin,
                             "dependencia" => $strDependencia,
                             "indicador"=>$strIndicador,
-                            "vigencia" => $this->model->getVigencia(),
+                            "vigencia" => getVigenciaActual(),
                             "medio_pago"=>"CSF",
-                            "fuente"=>$fuente['codigo']
+                            "fuente"=>$fuente['codigo'],
+                            "meta"=>$strMeta
                         ]);
-                        
                     }
                     echo json_encode($arrFuentes,JSON_UNESCAPED_UNICODE);
                 }
@@ -284,7 +285,7 @@
         }
 
         public function changeEstado(){
-            if(checkPermiso("d")){
+            if(checkPermiso("d","planeacion/procesos/certificado-proyecto/buscar")){
                 $intId = intval($_POST['id']);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
