@@ -21,8 +21,8 @@ if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
 ?>
-<!DOCTYPE >
-<html lang=en>
+<!DOCTYPE html>
+<html lang=es>
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
