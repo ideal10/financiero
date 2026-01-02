@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/certificado-proyecto/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -55,7 +55,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/certificado-proyecto/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -75,7 +75,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r")){
+           if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $intId = intval($params);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
@@ -95,7 +95,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $arrErrores = [];
                     $arrSolicitud = json_decode($_POST['data'],true);
@@ -108,6 +108,7 @@
                         $errores = validator()->validate([ 
                             "solicitud"=>"required;solicitud de proyecto",
                             "bpin"=>"required",
+                            "objeto"=>"required",
                             "fecha"=>"required;fecha certificado"
                         ], $arrValid)->getErrors();
     
@@ -134,19 +135,22 @@
                             $det['errores'] = $errores;
     
                             foreach ($indicadores as &$indicador) {
-                                $metas = $indicador['metas'];
-                                $fuentes = empty($indicador['fuentes_seleccionadas']) ? [] : $indicador['fuentes_seleccionadas'];
-                                $arrValid = [ "fuentes" =>$fuentes];
-    
-                                $errores = validator()->validate([ 
-                                    "fuentes"=>"required|array|min:1;fuente",
-                                ], $arrValid)->getErrors();
-                                if(!empty($errores)){
-                                    array_push($arrErrores,$errores);
-                                }
-                                $indicador['errores'] = $errores;
-    
+                                $metas = $indicador['metas_seleccionadas'];
+                                
                                 foreach ($metas as &$meta) {
+                                    $fuentes = empty($meta['fuentes_seleccionadas']) ? [] : $meta['fuentes_seleccionadas'];
+                                    $arrValid = [ "fuentes" =>$fuentes];
+        
+                                    $errores = validator()->validate([ 
+                                        "fuentes"=>"required|array|min:1;fuente",
+                                    ], $arrValid)->getErrors();
+
+                                    if(!empty($errores)){
+                                        array_push($arrErrores,$errores);
+                                    }
+
+                                    $meta['errores'] = $errores;
+
                                     $cantidad = $meta['cantidad'];
                                     $cantidadProgramada = $meta['cantidad_programada']+1;
     
@@ -158,24 +162,25 @@
                                         array_push($arrErrores,$errores);
                                     }
                                     $meta['errores'] = $errores;
-                                }
-    
-                                foreach ($fuentes as &$fuente) {
-                                    $valorFuente = $fuente['valor'];
-                                    $valorSaldo = $fuente['ptto']['saldo']+1;
-    
-                                    $arrValid = [ "valor" =>$valorFuente];
-                                    $errores = validator()->validate([ 
-                                        "valor"=>"number|less:$valorSaldo|greater:0",
-                                    ], $arrValid)->getErrors();
-                                    if(!empty($errores)){
-                                        array_push($arrErrores,$errores);
+
+                                    foreach ($fuentes as &$fuente) {
+                                        $valorFuente = $fuente['valor'];
+                                        $valorSaldo = $fuente['ptto']['saldo']+1;
+        
+                                        $arrValid = [ "valor" =>$valorFuente];
+                                        $errores = validator()->validate([ 
+                                            "valor"=>"number|less:$valorSaldo|greater:0",
+                                        ], $arrValid)->getErrors();
+                                        if(!empty($errores)){
+                                            array_push($arrErrores,$errores);
+                                        }
+                                        $fuente['errores'] = $errores;
                                     }
-                                    $fuente['errores'] = $errores;
+        
+                                    $meta['fuentes_seleccionadas'] = $fuentes;
                                 }
+                                $indicador['metas_seleccionadas'] = $metas;
     
-                                $indicador['metas'] = $metas;
-                                $indicador['fuentes_seleccionadas'] = $fuentes;
                             }
                             $det['indicadores_seleccionados'] = $indicadores;
                         }
@@ -218,7 +223,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -238,7 +243,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -257,13 +262,14 @@
         }
 
         public function getSaldosFuentes(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
                     $arrFuentes = json_decode($_POST['fuentes'],true);
                     $strSeccion = strClean($_POST['seccion']);
                     $strDependencia = strClean($_POST['dependencia']);
                     $strBpin = strClean($_POST['bpin']);
                     $strIndicador = strClean($_POST['indicador']);
+                    $strMeta = strClean($_POST['meta']);
 
                     foreach ($arrFuentes as &$fuente) {
                         $fuente['ptto'] = getPttoEstadoRubro([
@@ -271,11 +277,11 @@
                             "bpin" => $strBpin,
                             "dependencia" => $strDependencia,
                             "indicador"=>$strIndicador,
-                            "vigencia" => $this->model->getVigencia(),
+                            "vigencia" => getVigenciaActual(),
                             "medio_pago"=>"CSF",
-                            "fuente"=>$fuente['codigo']
+                            "fuente"=>$fuente['codigo'],
+                            "meta"=>$strMeta
                         ]);
-                        
                     }
                     echo json_encode($arrFuentes,JSON_UNESCAPED_UNICODE);
                 }
@@ -284,7 +290,7 @@
         }
 
         public function changeEstado(){
-            if(checkPermiso("d")){
+            if(checkPermiso("d","planeacion/procesos/certificado-proyecto/buscar")){
                 $intId = intval($_POST['id']);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
