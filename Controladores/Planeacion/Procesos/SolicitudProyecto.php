@@ -87,7 +87,7 @@
                     ];
 
                     $errores = validator()->validate([ 
-                        "detalle"=>"required|min:1",
+                        "detalle"=>"required|min:1;productos de solicitud",
                         "fecha_solicitud"=>"required;fecha solicitud",
                         "solicitante"=>"required",
                         "objeto"=>"required",

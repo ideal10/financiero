@@ -185,9 +185,8 @@ const app = {
                 this.strFechaVencimiento = data.fecha_vencimiento;
                 this.strObjeto = data.objeto;
                 this.strEstado = data.estado;
-                this.objSector.pdt_id = data.pdt_id;
-                this.objSector.codigo = data.sector;
-                this.objPrograma.codigo = data.programa;
+                this.objSector = {codigo:data.codigo_sector,nombre:data.nombre_sector,pdt_id:data.pdt_id};
+                this.objPrograma = {codigo:data.codigo_programa,nombre:data.nombre_programa};
             }else{
                 window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.consecutivo;
             }

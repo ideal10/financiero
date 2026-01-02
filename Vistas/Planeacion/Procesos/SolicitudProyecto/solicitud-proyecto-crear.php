@@ -79,11 +79,11 @@
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
-                    <div class="exclude form-control">
-                        <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="number" v-model="data.valor" class="text-right">
-                    </div>
-                    <div class="exclude d-flex">
+                    <div class="d-flex exclude">
+                        <div class="exclude form-control">
+                            <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
+                            <input type="number" v-model="data.valor" class="text-right">
+                        </div>
                         <div class="form-control">
                             <label class="form-label">Actividad:</label>
                             <div class="d-flex">
