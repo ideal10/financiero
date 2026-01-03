@@ -26,14 +26,6 @@
                 <label class="form-label mb-0" for="">Fecha final:</label>
                 <input type="date" v-model="strFechaFinal">
             </div>
-            <div class="form-control">
-                <label class="form-label mb-0" for="">Situación:</label>
-                <select v-model="selectSituacion">
-                    <option value="">Todo</option>
-                    <option value="CSF">CSF</option>
-                    <option value="SSF">SSF</option>
-                </select>
-            </div>
             <multiselect tag="secciones"  title="Secciones"  format="-"  :values="['codigo']"  :showup="['codigo','nombre']" 
                 :options="arrSecciones"  v-model="selectSecciones">
                 <template v-slot="{options}">
@@ -58,6 +50,14 @@
                     </multiselect-option>
                 </template>
             </multiselect>
+            <div class="form-control">
+                <label class="form-label mb-0" for="">Situación:</label>
+                <select v-model="selectSituacion">
+                    <option value="">Todo</option>
+                    <option value="CSF">CSF</option>
+                    <option value="SSF">SSF</option>
+                </select>
+            </div>
             <multiselect tag="fuentes"  title="Fuentes"  format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
                 :options="arrFuentes"  v-model="selectFuentes">
                 <template v-slot="{options}">
@@ -80,10 +80,7 @@
             </div>
         </div>
         <div class="workstation-toggle">
-            <button type="button" onclick="toggleWorkstation(this)" class="h-100 btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                <span></span>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M440-160q-17 0-28.5-11.5T400-200v-240L168-736q-15-20-4.5-42t36.5-22h560q26 0 36.5 22t-4.5 42L560-440v240q0 17-11.5 28.5T520-160h-80Zm40-308 198-252H282l198 252Zm0 0Z"/></svg>
-            </button>
+            <app-button btn="filtro" onclick="toggleWorkstation(this)"></app-button>
         </div>
     </div>
     <div class="workstation-display" ref="tablaDatos">
