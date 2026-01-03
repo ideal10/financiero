@@ -117,6 +117,7 @@
             $html='
             <table class="table fw-normal">
                 <thead>
+                    <tr class="text-center bg-blue-water"><th colspan="19">Ejecución presupuestal de gastos</th></tr>
                     <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>
@@ -142,7 +143,7 @@
             $htmlBody="";
             foreach ($arrSecciones as $seccion) {
                 $dependencias = $seccion['dependencias'];
-                $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
+                $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
                 $htmlBody.='
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
@@ -209,7 +210,7 @@
                     </tr>
                 ';
                 foreach ($dependencias as $dependencia) {
-                    $htmlBody.='<tr class="bg-secondary" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
                     $htmlBody.='
                         <tr class="bg-blue-light">
                             <td class="text-start"></td>
@@ -296,6 +297,7 @@
                             }
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }else{
+                            $detalle['tipo_inversion'] = $detalle['tipo_inversion'] == "programatico" ? "indicador" : $detalle['tipo_inversion'];
                             $nombre = isset($detalle['tipo_inversion']) ? "$detalle[tipo_inversion]: $detalle[nombre]" : $nombre; 
                         }
                         $resaltar = $this->validarPresupuesto(
@@ -335,7 +337,7 @@
             }
             $html.='</thead>
                 <tbody>
-                    <tr class="bg-secondary" ><td colspan="'.$colspan.'">Total general</td></tr>
+                    <tr class="bg-blue-water" ><td colspan="'.$colspan.'">Total general</td></tr>
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
@@ -624,7 +626,18 @@
                     });
                     if(!empty($capturas)){
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
-                        $cuenta['rubro'] = $cuenta['codigo'];
+                        $strCodigoCuenta = $cuenta['codigo'];
+                        if(strlen($strCodigoCuenta) == 4){
+                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2]);
+                        }else if(strlen($strCodigoCuenta) == 8){
+                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,4]);
+                        }else if(strlen($strCodigoCuenta) == 7){
+                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3]);
+                        }else if(strlen($strCodigoCuenta) == 9){
+                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3,2]);
+                        }
+
+                        $cuenta['rubro'] = $strCodigoCuenta;
                         array_push($arrCuentasFinal,$cuenta);
                     }
                 }
@@ -643,16 +656,23 @@
                         }));
                         if($flag){
                             $indicador = formatCodigo($usada['indicador'],[2,2,3,3]);
+                            $subprograma = formatCodigo($cuenta['subprograma'],[2,2,4]);
+                            $arrIndicador= explode(".",$indicador);
+                            $arrSubprograma = explode(".",$subprograma);
+                            $meta = $usada['meta'] != "" && $usada['meta'] != 0 ? "-$usada[meta]" : "";
+
+                            $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
+
                             $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
                             $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
                             $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
                             $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
-
-                            $usada['rubro'] = "$indicador-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['rubro'] = "$indicador-$usada[bpim]$meta-$usada[fuente]";
                             $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];
                             $usada['programa'] = $cuenta['programa'];
+                            $usada['subprograma'] = $cuenta['subprograma'];
                             $usada['producto'] = $cuenta['producto'];
                             $usada['tipo_inversion'] = "proyecto";
                             array_push($arrCuentasFinal,$usada);
