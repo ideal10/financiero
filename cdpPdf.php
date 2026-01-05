@@ -355,7 +355,7 @@
     $pdf->MultiCell(35,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('Helvetica','',9);
-    $pdf->MultiCell(190,10,"Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de 2025, existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:","T",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de ".$_POST['vigencia'].", existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:","T",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
