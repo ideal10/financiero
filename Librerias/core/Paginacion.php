@@ -754,7 +754,7 @@
             AND re.vigencia = cdp.vigencia
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
-        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC $limit";
 
         $sqlTotal = "SELECT *
@@ -768,7 +768,7 @@
             AND re.vigencia = cdp.vigencia
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
-        AND cdp.vigencia = $intVigencia AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
+        AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
         GROUP BY cdp.consvigencia ORDER BY cdp.consvigencia DESC";
 
         $request = $con->select_all($sql);
