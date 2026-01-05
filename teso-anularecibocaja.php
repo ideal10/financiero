@@ -6,6 +6,11 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
+    if(!checkPermisoLegacy("r","teso-anularecibocaja.php")){
+		header("location: index2");
+		die();
+	}
+
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -212,18 +217,19 @@
 		<table>
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="teso-recibocaja.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
-				</td>
-			</tr>	
+			
 		</table>
+        <?php
+			$data['botones'] = [
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				//"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/teso-anularecibocaja.php"],
+                "excel" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"crearexcel()"]
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
+
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
                 <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">

@@ -4,6 +4,12 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require 'funcionesSP.inc.php';
+
+    if(!checkPermisoLegacy("r","teso-menuIngresos.php")){
+		header("location: index2");
+		die();
+	}
+
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -28,14 +34,17 @@
 		<table>
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				</td>
-			</tr>
+			
 		</table>
+        <?php
+			$data['botones'] = [
+				//"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				//"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/teso-menuIngresos.php"],
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
 		<form name="form2" method="post" action="">
 			<?php
 				/* $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1'";
