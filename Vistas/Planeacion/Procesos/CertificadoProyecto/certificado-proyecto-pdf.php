@@ -161,7 +161,7 @@
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
-        $firma = firmasPdf(9,$strFecha)[0];
+        $firma = firmasPdf(10,$strFecha)[0];
 
         $responsable = "El (La) suscrito(a) $firma[nombre], en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con fundamento en los siguientes componentes que integran el proyecto:";
