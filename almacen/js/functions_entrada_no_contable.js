@@ -94,6 +94,17 @@ var app = new Vue({
             this.isLoading = false;
         },
 
+        async getRpsByVigencia() {
+            this.isLoading = true;
+            let formData = new FormData();
+            formData.append("action", "getDataCreate");
+            formData.append("vigencia", this.selectVigencia);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrRps = this.arrRpsFilter = objData.rps;
+            this.isLoading = false;
+        },
+
         async getDataArticulos(intPagina = 1) {
             this.paginaActual = intPagina;
             let formData = new FormData();

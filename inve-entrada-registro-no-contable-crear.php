@@ -87,7 +87,7 @@
 
                             <div class="form-control w-15">
                                 <label class="form-label m-0" for="">Vigencia<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="selectVigencia" @change="getDataCreate">
+                                <select v-model="selectVigencia" @change="getRpsByVigencia">
                                     <option disabled selected>Seleccione</option>
                                     <option v-for="(vig, index) in arrVigencias" :key="index" :value="vig">{{ vig }}</option>
                                 </select>
