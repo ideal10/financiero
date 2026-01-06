@@ -2119,4 +2119,24 @@
         return $nombre;
     }
 
+    function getConsecutivoVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
+        $vigencia = getVigenciaActual();
+        $con = new Mysql();
+        $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia ORDER BY $campo DESC";
+        $request = $con->select($sql);
+        $consecutivo = 1;
+        if(!empty($request)){
+            $consecutivo = $request['id']+1;
+        }
+        return $consecutivo;
+    }
+
+    function getConsecutivosVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
+        $vigencia = getVigenciaActual();
+        $con = new Mysql();
+        $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
 ?>

@@ -52,8 +52,8 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.id)"> 
-                <td class="text-center">{{data.id}}</td>
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.consecutivo)"> 
+                <td class="text-center">{{data.consecutivo}}</td>
                 <td class="text-center">{{data.solicitud}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td>{{data.objeto}}</td>
@@ -69,8 +69,8 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <app-button btn="editar" @click="view(data.id)"></app-button>
-                        <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado == 'CE'" @click="changeStatus(data.id)"></app-button> <?php }?>
+                        <app-button btn="editar" @click="view(data.consecutivo)"></app-button>
+                        <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado == 'CE'" @click="changeStatus(data.consecutivo)"></app-button> <?php }?>
                    </div> 
                 </td>
             </tr>

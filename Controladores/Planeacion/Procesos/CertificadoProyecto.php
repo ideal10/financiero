@@ -204,7 +204,7 @@
 
                         if($request > 0){
                             if($opcion == 1){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
                             }else{
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
@@ -231,10 +231,10 @@
                         $arrResponse = array(
                             "status"=>true, 
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("contrasolicitudproyecto","codigo"),
+                            "consecutivos"=>getConsecutivosVigencia("contrasolicitudproyecto","consecutivo"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("contrasolicitudproyecto ","codigo")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

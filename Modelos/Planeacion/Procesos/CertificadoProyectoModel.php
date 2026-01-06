@@ -19,13 +19,14 @@
             $intVigencia = $this->arrData['proyecto']['vigencia'];
             $strFecha = $this->arrData['fecha_certificado'];
 
-            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE'";
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE' AND vigencia = $intVigencia";
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
+
                 $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,
-                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id )
-                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id,consecutivo)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
                 $data = [ 
                     $strBpin, 
                     $strBpin, 
@@ -37,8 +38,10 @@
                     $strObservaciones,
                     $strObjeto,
                     $intIdSolicitud,
-                    $intPdt
+                    $intPdt,
+                    getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo')
                 ];
+
                 $this->intConsecutivo = $this->insert($sql,$data);
                 $this->insertDatosDet();
                 $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['A']);
@@ -389,6 +392,7 @@
         }
         
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector="",$strPrograma="",$strBuscar){
+            $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -410,6 +414,7 @@
 
             $sql = "SELECT 
             cab.codigo as id,
+            cab.consecutivo,
             cab.observaciones as objeto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.estado,
@@ -429,7 +434,7 @@
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%'$intCodigo $strPrograma $strSector
+            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector
             ORDER BY cab.codigo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
@@ -438,7 +443,7 @@
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%'$intCodigo $strPrograma $strSector";
+            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -456,25 +461,28 @@
         }
 
         public function selectDatos(int $intConsecutivo){
+            $vigencia = getVigenciaActual();
             $this->intConsecutivo = $intConsecutivo;
+
             $sql = "SELECT fecha,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato,
             solicitud_id, 
-            pdt_id,codigo as consecutivo, 
+            pdt_id,
+            consecutivo, 
             codproyecto as bpin,
             vigencia,
             observaciones as objeto,
             estado,
             codigo
             FROM contrasolicitudproyecto 
-            WHERE codigo = $this->intConsecutivo";
+            WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
 
             $request = $this->select($sql);
             if(!empty($request)){
                 
                 $strBpin = $request['bpin'];
                 $intVigencia = $request['vigencia'];
-                $intId = $request['consecutivo'];
+                $intId = $request['codigo'];
                 $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
                 $arrColumnIndicadores = array_flip(array_column($arrIndicadoresSeleccionados,"indicador"));
                 $arrColumnMetas = array_flip(array_column($arrIndicadoresSeleccionados,"meta"));
@@ -545,6 +553,7 @@
 
         public function deleteDatos(int $intConsecutivo,$arrData){
             $this->intConsecutivo = $intConsecutivo;
+            $vigencia = getVigenciaActual();
             $arrProyecto = $arrData['solicitud']['proyecto'];
             $intIdSolicitud = $arrData['solicitud']['id'];
             $arrDetalle = $arrData['solicitud']['detalle'];
@@ -587,7 +596,7 @@
             }
 
             if(!$flag){
-                $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE codigo = $this->intConsecutivo";
+                $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
                 $return = $this->update($sql,["N"]);
                 if($return > 0){
                     $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['S']);

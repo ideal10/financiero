@@ -116,7 +116,7 @@
         $strTitulo = $data['titulo_pagina'];
         $strFecha = $arrData['fecha'];
         $strRazon = configBasica()['razonsocial'];
-        $intConsecutivo = $arrData['codigo'];
+        $intConsecutivo = $arrData['consecutivo'];
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,'',$strTitulo,$strModulo");
@@ -161,11 +161,12 @@
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
+        $firma = firmasPdf(9,$strFecha)[0];
 
-        $responsable = "El (La) suscrito(a) ____________________________________________________, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
+        $responsable = "El (La) suscrito(a) $firma[nombre], en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con fundamento en los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
-        $proyecto.= "presentado por la secretaria de gobierno el cual se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
+        $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
         $proyecto.=" y contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
 
         $pdf->ln();
@@ -390,6 +391,7 @@
             $pdf->addPage();
         }
 
+
         $pdf->setY(230);
         $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln(); 
@@ -398,21 +400,21 @@
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-        $pdf->cell(85,4,'Firma','LRTB',0,'C',1);
+        $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','',7);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->cell(85,20,'','LRTB',0,'L',1);
+        $pdf->cell(90,20,'','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(85,4,'Nombre:','LRTB',0,'L',1);
+        $pdf->cell(90,4,"Nombre: $firma[nombre]",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(85,4,'Cargo:','LRTB',0,'L',1);
+        $pdf->cell(90,4,"Cargo: $firma[cargo]",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(85,4,"Responsable: $strResponsable",'LRTB',0,'L',1);
+        $pdf->cell(90,4,"Responsable: $strResponsable",'LRTB',0,'L',1);
 
         $pdf->ln();
         $pdf->ln();
