@@ -117,11 +117,10 @@
             $html='
             <table class="table fw-normal">
                 <thead>
-                    <tr class="text-center bg-blue-water"><th colspan="19">Ejecución presupuestal de gastos</th></tr>
+                    <tr class="text-center bg-blue-water"><th colspan="'.$colspan.'">Ejecución presupuestal de gastos</th></tr>
                     <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>
-                        <th>Fuente</th>
                         <th>Inicial</th>
                         <th>Adición</th>
                         <th>Reducción</th>
@@ -148,7 +147,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($seccion['gastos']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['gastos']['total_reduccion'],2).'</td>
@@ -169,7 +167,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['funcionamiento']['total_reduccion'],2).'</td>
@@ -190,7 +187,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos inversión</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($seccion['inversion']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['inversion']['total_reduccion'],2).'</td>
@@ -215,7 +211,6 @@
                         <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos</td>
-                            <td></td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['inicial'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['total_adicion'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['gastos']['total_reduccion'],2).'</td>
@@ -236,7 +231,6 @@
                         <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos funcionamiento</td>
-                            <td></td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['inicial'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_adicion'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['funcionamiento']['total_reduccion'],2).'</td>
@@ -257,7 +251,6 @@
                         <tr class="bg-blue-light">
                             <td class="text-start"></td>
                             <td class="text-start">Total gastos inversión</td>
-                            <td></td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['inicial'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['total_adicion'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['inversion']['total_reduccion'],2).'</td>
@@ -312,8 +305,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.$nombre.'</td>
-                                <td>'.$fuente.'</td>
+                                <td class="text-start">'.$nombre." - ".$fuente.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
@@ -341,7 +333,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['gastos']['total_reduccion'],2).'</td>
@@ -362,7 +353,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos funcionamiento</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['funcionamiento']['total_reduccion'],2).'</td>
@@ -383,7 +373,6 @@
                     <tr class="bg-blue-light">
                         <td class="text-start"></td>
                         <td class="text-start">Total gastos inversión</td>
-                        <td></td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['inicial'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['inversion']['total_reduccion'],2).'</td>

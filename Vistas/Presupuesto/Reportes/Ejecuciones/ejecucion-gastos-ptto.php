@@ -105,7 +105,6 @@
                     <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>
-                        <th>Fuente</th>
                         <th>Inicial</th>
                         <th>Adición</th>
                         <th>Reducción</th>
