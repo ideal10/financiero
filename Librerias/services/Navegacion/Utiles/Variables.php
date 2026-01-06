@@ -1264,6 +1264,13 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+                    [
+                        "nombre"=>"Gestión y corrección de cartera",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
 
                     //Activa
                     [
