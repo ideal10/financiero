@@ -104,12 +104,12 @@
             $intVigencia = $this->arrData['proyecto']['vigencia'];
             $strFecha = $this->arrData['fecha_certificado'];
 
-            $sql = "SELECT * FROM contrasolicitudproyecto WHERE codigo != $id AND estado = 'CE'";
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE consecutivo != $id AND estado = 'CE' AND vigencia = $intVigencia";
 
             $request = $this->select($sql);
             $sql = "UPDATE  contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,
             fecha=?,val_actividad=?,apor_municipio=?,observaciones=?,descripcion=?,solicitud_id=?,pdt_id=?
-            WHERE codigo = $id";
+            WHERE consecutivo = $id AND vigencia = $intVigencia";
             $data = [ 
                 $strBpin, 
                 $strBpin, 
