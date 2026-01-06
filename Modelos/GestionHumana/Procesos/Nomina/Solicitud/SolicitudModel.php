@@ -129,7 +129,7 @@
             INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '') 
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
+            WHERE cab.estado = 'S' GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;
         }
