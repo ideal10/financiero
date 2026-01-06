@@ -161,9 +161,10 @@
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
-        $firma = firmasPdf(10,$strFecha)[0];
-
-        $responsable = "El (La) suscrito(a) $firma[nombre], en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
+        $encargado = firmasPdf(11,$strFecha);
+        $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
+ 
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con fundamento en los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
         $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
@@ -391,6 +392,9 @@
             $pdf->addPage();
         }
 
+        $firma = firmasPdf(10,$strFecha);
+        $nombreFirma = !empty($firma) ? $firma[0]['nombre'] : "";
+        $cargoFirma = !empty($firma) ? $firma[0]['cargo'] : "";
 
         $pdf->setY(230);
         $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -408,10 +412,10 @@
         $pdf->cell(90,20,'','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(90,4,"Nombre: $firma[nombre]",'LRTB',0,'L',1);
+        $pdf->cell(90,4,"Nombre: $nombreFirma",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(90,4,"Cargo: $firma[cargo]",'LRTB',0,'L',1);
+        $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
         $pdf->cell(90,4,"Responsable: $strResponsable",'LRTB',0,'L',1);
