@@ -131,13 +131,14 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin,cab.estado 
+            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin,cab.estado,cab.vigencia 
             FROM plan_inscripcion_proyectos cab
             INNER JOIN plan_banco_proyectos ban ON cab.banco_proyecto_id = ban.id
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $bpin = $request['bpin'];
+                $vigencia = $request['vigencia'];
                 
 
                 $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$bpin,1)['data'][0];
@@ -146,7 +147,7 @@
                 $arrProyecto['valor'] = $request['valor'];
                 $arrProyecto['id_certificado'] = $request['id_certificado'];
 
-                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE'";
+                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia'";
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $arrProyecto['estado_inscripcion'] = "A"; }
                 $request = $arrProyecto;
