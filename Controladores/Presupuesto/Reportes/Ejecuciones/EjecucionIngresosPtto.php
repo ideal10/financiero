@@ -137,12 +137,12 @@
                         <td class="text-start"></td>
                         <td class="text-start">Total ingresos</td>
                         <td></td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['total_adicion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['total_reduccion']).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['definitivo']).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['total_recaudo']).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['saldo']).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['inicial'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_adicion'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_reduccion'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['definitivo'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['saldo'],2).'</td>
                         <td class="text-center">'.$seccion['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
                 ';
@@ -153,12 +153,12 @@
                             <td class="text-start"></td>
                             <td class="text-start">Total ingresos</td>
                             <td></td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['inicial']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['total_adicion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['total_reduccion']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['definitivo']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['total_recaudo']).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['saldo']).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['inicial'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_adicion'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_reduccion'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['definitivo'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_recaudo'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['saldo'],2).'</td>
                             <td class="text-center">'.$dependencia['resumen']['porcentaje_ejecucion'].'</td>
                         </tr>
                     ';
@@ -182,12 +182,12 @@
                                 <td class="text-start">'.$detalle['rubro'].'</td>
                                 <td class="text-start">'.$nombre.'</td>
                                 <td>'.$fuente.'</td>
-                                <td class="text-right">'.formatNum($detalle['inicial']).'</td>
-                                <td class="text-right">'.formatNum($detalle['total_adicion']).'</td>
-                                <td class="text-right">'.formatNum($detalle['total_reduccion']).'</td>
-                                <td class="text-right">'.formatNum($detalle['definitivo']).'</td>
-                                <td class="text-right">'.formatNum($detalle['total_recaudo']).'</td>
-                                <td class="text-right">'.formatNum($detalle['saldo']).'</td>
+                                <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['definitivo'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_recaudo'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo'],2).'</td>
                                 <td class="text-center">'.$detalle['porcentaje_ejecucion'].'</td>
                             </tr>
                         ';
@@ -202,12 +202,12 @@
                         <td class="text-start"></td>
                         <td class="text-start">Total ingresos</td>
                         <td></td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['inicial']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_adicion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_reduccion']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['definitivo']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_recaudo']).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['saldo']).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['inicial'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_adicion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_reduccion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['definitivo'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['saldo'],2).'</td>
                         <td class="text-center">'.$arrDatos['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
                 '.$htmlBody.'
@@ -468,14 +468,14 @@
                     $arrAdicionAnterior = $this->filtrarCuentasValores($arrBloqueCuentas['adicion_anterior'],$cuenta,$tipo);
                     $arrReduccionAnterior = $this->filtrarCuentasValores($arrBloqueCuentas['reduccion_anterior'],$cuenta,$tipo);
 
-                    foreach ($arrInicial as $dato) { $inicial += round($dato['valor']); }
-                    foreach ($arrAdicion as $dato) {$adicion += round($dato['valor']);}
-                    foreach ($arrReduccion as $dato) {$reduccion += round($dato['valor']);}
-                    foreach ($arrRecaudo as $dato) {$recaudo += round($dato['valor']);}
+                    foreach ($arrInicial as $dato) { $inicial += round($dato['valor'],2); }
+                    foreach ($arrAdicion as $dato) {$adicion += round($dato['valor'],2);}
+                    foreach ($arrReduccion as $dato) {$reduccion += round($dato['valor'],2);}
+                    foreach ($arrRecaudo as $dato) {$recaudo += round($dato['valor'],2);}
 
-                    foreach ($arrAdicionAnterior as $dato) {$adicionAnterior += round($dato['valor']);}
-                    foreach ($arrReduccionAnterior as $dato) {$reduccionAnterior += round($dato['valor']);}
-                    foreach ($arrRecaudoAnterior as $dato) {$recaudo += round($dato['valor']);}
+                    foreach ($arrAdicionAnterior as $dato) {$adicionAnterior += round($dato['valor'],2);}
+                    foreach ($arrReduccionAnterior as $dato) {$reduccionAnterior += round($dato['valor'],2);}
+                    foreach ($arrRecaudoAnterior as $dato) {$recaudo += round($dato['valor'],2);}
                     
                     $cuenta['inicial'] = $inicial;
                     $cuenta['adicion'] = $adicion;
