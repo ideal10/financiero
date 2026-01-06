@@ -778,6 +778,7 @@ table.table.table-base{
     width: 100%;
     gap: 0.3rem;
     position: relative;
+    margin: 0;
 }
 .select-wrapper{
     display: flex;

@@ -34,7 +34,7 @@
     </div>
 </div>
 
-<div class="overflow-auto">
+<div class="overflow-auto" style="height:55vh">
     <table class="table table-hover fw-normal">
         <thead>
             <tr class="text-center">
