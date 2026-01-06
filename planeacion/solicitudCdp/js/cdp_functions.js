@@ -327,35 +327,6 @@ var app = new Vue({
             this.cuenta = this.cpc = "";
         },
 
-        selectProyecto: function(data) {
-
-            this.codSector = '';
-            this.codPrograma = '';
-            this.codProducto = '';
-            this.codIndicador = '';
-            this.codBpin = '';
-            this.codMeta = '';
-            this.bpimSeleccionado = '';
-            this.nombreBpinSeleccionado = '';
-            this.codFuente = '';
-            this.idBpin = '';
-
-
-            this.codSector = data.sector;
-            this.codPrograma = data.programa;
-            this.codProducto = data.producto;
-            this.codIndicador = data.indicador;
-            this.codMeta = data.meta;
-            this.codBpin = data.codigo;
-            this.bpimSeleccionado = data.codigo;
-            this.nombreBpinSeleccionado = data.nombre;
-            this.codFuente = data.fuente;
-            this.nomSector = data.nombre_sector;
-            this.idBpin = data.id;
-            this.isModalRubro = false;
-            this.calcularSaldo();
-        },
-
         limpiarProyecto: function() {
             /* this.codSector = '';
             this.codPrograma = '';
@@ -541,8 +512,35 @@ var app = new Vue({
             this.paa = [...this.paaCopy.filter(e=>e.responsable.toLowerCase().includes(search))];
         },
 
-        selectItem(option, item) {
+        selectItem(item,option) {
             switch (option) {
+                case "proyecto_bpin":
+                    this.codSector = '';
+                    this.codPrograma = '';
+                    this.codProducto = '';
+                    this.codIndicador = '';
+                    this.codBpin = '';
+                    this.codMeta = '';
+                    this.bpimSeleccionado = '';
+                    this.nombreBpinSeleccionado = '';
+                    this.codFuente = '';
+                    this.idBpin = '';
+
+
+                    this.codSector = item.sector;
+                    this.codPrograma = item.programa;
+                    this.codProducto = item.producto;
+                    this.codIndicador = item.indicador;
+                    this.codMeta = item.meta;
+                    this.codBpin = item.codigo;
+                    this.bpimSeleccionado = item.codigo;
+                    this.nombreBpinSeleccionado = item.nombre;
+                    this.codFuente = item.fuente;
+                    this.nomSector = item.nombre_sector;
+                    this.idBpin = item.id;
+                    this.isModalRubro = false;
+                    this.calcularSaldo();
+
                 case "paa":
                     this.idPaa = item.id;
                     this.codPaa = item.codigo;

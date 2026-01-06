@@ -281,6 +281,7 @@
             scdp.cpc,
             scdp.indicador AS codIndicador,
             bpin.codigo AS bpin,
+            scdp.meta as codMeta,
             scdp.id_detalle_sectorial AS codSectorial,
             scdp.id_politica_publica AS codPoliticaPublica,
             scdp.id_sectorial_gasto AS codSectorialGasto,
