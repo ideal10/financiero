@@ -301,7 +301,7 @@ function getPttoEstadoRubro($parametros) {
 
     /* saldo inicial */
     if ($parametros["tipo_presupuesto"] == 3) {
-        $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF 
+        $sql_proyectos = "SELECT *
         FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 
         WHERE TB1.codigo LIKE '$parametros[bpin]%' 
         AND TB2.id_fuente LIKE '$parametros[fuente]%' 
@@ -311,8 +311,35 @@ function getPttoEstadoRubro($parametros) {
         AND TB2.vigencia_gasto LIKE '$parametros[vig_gasto]%' 
         AND TB1.idunidadej LIKE '$parametros[dependencia]%'
         AND TB2.metas LIKE '$parametros[meta]%' ";
+        $data_proyectos = $con->select($sql_proyectos);
+
+        if(empty($data_proyectos)){
+            $parametros['meta'] ="";
+            $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF 
+            FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 
+            WHERE TB1.codigo LIKE '$parametros[bpin]%' 
+            AND TB2.id_fuente LIKE '$parametros[fuente]%' 
+            AND TB2.indicador_producto LIKE '$parametros[indicador]%' 
+            AND TB1.id = TB2.codproyecto 
+            AND TB1.vigencia LIKE '$parametros[vigencia]%' 
+            AND TB2.vigencia_gasto LIKE '$parametros[vig_gasto]%' 
+            AND TB1.idunidadej LIKE '$parametros[dependencia]%'
+            AND TB2.metas LIKE '$parametros[meta]%' ";
+        }else{
+            $sql_proyectos = "SELECT COALESCE(SUM(TB2.valorcsf),0) AS valorCSF, COALESCE(SUM(TB2.valorssf),0) AS valorSSF 
+            FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 
+            WHERE TB1.codigo LIKE '$parametros[bpin]%' 
+            AND TB2.id_fuente LIKE '$parametros[fuente]%' 
+            AND TB2.indicador_producto LIKE '$parametros[indicador]%' 
+            AND TB1.id = TB2.codproyecto 
+            AND TB1.vigencia LIKE '$parametros[vigencia]%' 
+            AND TB2.vigencia_gasto LIKE '$parametros[vig_gasto]%' 
+            AND TB1.idunidadej LIKE '$parametros[dependencia]%'
+            AND TB2.metas LIKE '$parametros[meta]%' ";
+        }
         
         $data_proyectos = $con->select($sql_proyectos);
+        
         
         if ($parametros['medio_pago'] == 'CSF') {
             $inicial += $data_proyectos["valorCSF"];
