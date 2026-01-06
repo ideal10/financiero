@@ -15,23 +15,20 @@
                 if($totalProyectos > 0){
                     for ($i=0; $i < $totalProyectos; $i++) {
                         $element = $arrProyectos[$i];
-                        $arrProyectos[$i]['is_saved'] = 0;
-                        if($arrProyectos[$i]['fuente'] != ""){
-                            $arrFuente = array_values(array_filter($arrFuentes,function($e)use($element){return $element['fuente'] == $e['codigo'];}))[0];
-                            $arrVigencia = array_values(array_filter($arrVigencias,function($e)use($element){return $element['vigencia'] == $e['codigo'];}))[0];
-                            $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
-                            $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
-                            $arrProyectos[$i]['is_saved'] = 1;
-                            $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['indicador']."-".$arrProyectos[$i]['codigo']."-";
-                            $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
-                        }
+                        $arrFuente = array_values(array_filter($arrFuentes,function($e)use($element){return $element['fuente'] == $e['codigo'];}))[0];
+                        $arrVigencia = array_values(array_filter($arrVigencias,function($e)use($element){return $element['vigencia'] == $e['codigo'];}))[0];
+                        $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
+                        $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
+                        $arrProyectos[$i]['is_saved'] = 1;
+                        $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['indicador']."-".$arrProyectos[$i]['codigo']."-";
+                        $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
                     }
-                    $arrProCreados = array_values(array_filter($arrProyectos,function($e){return $e['fuente']!="";}));
+
                     $arrResponse = array(
                         "fuentes"=>$arrFuentes,
                         "bpim"=>$arrProyectos,
                         "proyectos"=>$arrProCreados,
-                        "sectores"=>$this->selectSectores(),
+                        "sectores"=>getSectoresBancoProyectos(),
                         "vigencias"=>$arrVigencias
                     );
 
@@ -40,6 +37,20 @@
             }
             die();
         }
+
+        public function getProyectos(){
+            if($_POST){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strSector = strClean($_POST['buscar_sector']);
+                $strPrograma = strClean($_POST['buscar_programa']);
+                $strProducto = strClean($_POST['buscar_producto']);
+                $strBuscar = strClean($_POST['buscar']);
+                $data = getPaginacionProyectosBpin($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
+                echo json_encode($data,JSON_UNESCAPED_UNICODE);
+            }
+        }
+
         public function save(){
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
@@ -63,6 +74,8 @@
             $obj->initialData();
         }else if($_POST['action']=="save"){
             $obj->save();
+        }else if($_POST['action']=="proyectos_bpin"){
+            $obj->getProyectos();
         }
     }
 

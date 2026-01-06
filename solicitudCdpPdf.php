@@ -234,7 +234,7 @@
     $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
     $cuentasFun = $row_cuentas_fun;
 
-    $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
+    $sql_cuentas_inv = "SELECT s.indicador AS codIndicador,s.meta as codMeta, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
     $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
     $cuentasInv = $row_cuentas_inv;
 
@@ -522,15 +522,16 @@
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->MultiCell(21,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Producto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Indicador","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(23,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"Programa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"SubPrograma","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"Producto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"Indicador","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(10,10,"Meta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"BPIN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,10,"CCPET","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(22,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(245,245,245);
         $pdf->SetFont('helvetica','',8);
@@ -561,21 +562,38 @@
             $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
             $nomBpin = $row_bpin["nombre"];
 
+            $meta = $inv['codMeta'];
+            $nombreMeta="";
+
+            $sqlMeta = "SELECT det.nombre
+            FROM plan_inscripcion_proyectos cab
+            INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+            INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+            INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+            WHERE cab.vigencia = $vigencia AND pro.bpin = '$bpin' AND det.indicador = '$codIndicador'
+            AND det.codigo = '$meta'";
+
+            $requestMeta = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlMeta));
+            if(!empty($requestMeta)){
+                $nombreMeta = $requestMeta['nombre'];
+            }
+
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
             $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(255,255,255);
-            $pdf->MultiCell(21,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,18,"$codSubPrograma - $nomSubPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,18,"$codProducto - $nomProducto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,18,"$inv[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(23,18,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$codSubPrograma - $nomSubPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$codProducto - $nomProducto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$inv[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(10,18,"$meta - $nombreMeta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',6);
             $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(22,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
             $pdf->ln();
             $fill = !$fill;
@@ -588,11 +606,13 @@
     }
 
     $pdf->ln(5);
+    $pdf->SetFont('helvetica','',7);
 
     foreach ($data as $d) {
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
         } else  if ($d["codIndicador"] != ""){
+            $codMeta = $d['codMeta'];
             $codIndicador = $d["codIndicador"];
             $sector = substr($codIndicador, 0, 2);
             $codPrograma = substr($codIndicador, 0, 4);
@@ -602,11 +622,15 @@
             $subPrograma = $row_programa["codigo_subprograma"];
             $producto = substr($codIndicador, 4, 3);
             $indicador = substr($codIndicador, 7, 2);
-            $sqlConfig = "SELECT * FROM configbasica WHERE estado = 'S'";
+            /* $sqlConfig = "SELECT * FROM configbasica WHERE estado = 'S'";
             $resConfig = mysqli_query($linkbd, $sqlConfig);
             $dConfig = mysqli_fetch_assoc($resConfig);
             if($dConfig["orden"] == 'Mnpal'){
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto-$d[bpin]-$d[codFuente]";
+            }else{
+            } */
+            if($codMeta!=""){
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]-$d[cuenta]";
             }else{
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
             }

@@ -92,7 +92,8 @@
                         'bpin' => $_POST['bpin'],
                         'indicador' => $_POST['indicador'],
                         'area' => $_POST['area'],
-                        'vigencia' => ""
+                        'vigencia' => "",
+                        "meta"=>$_POST['meta'],
                     ];
                 }
                 $arrResponse = array("saldo" => $this->search_saldo($data));

@@ -894,7 +894,7 @@ table.table.table-base{
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 1.9rem;
+    height: 1.7rem !important;
     width: 2rem;
     font-size: 1rem;
     font-weight: bold;
@@ -1952,9 +1952,6 @@ table.table.table-base{
         padding-left: 0.7rem;
         padding-right: 0.7rem;
         width: 100%;
-    }
-    .form-number span,.form-icon span{
-        height: 1.4rem;
     }
     label,table,p:not(.text-loading),span, table th, table td, .nav-item{
         font-size: 0.8rem ;
