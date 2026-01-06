@@ -109,7 +109,8 @@
 
             foreach ($request as &$data) {
                 $bpin = $data['bpin'];
-                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE'";
+                $vigencia = $data['vigencia'];
+                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia'";
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $data['estado_inscripcion'] = "A"; }
             }
