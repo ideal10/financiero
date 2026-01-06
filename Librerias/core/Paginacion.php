@@ -1071,13 +1071,12 @@
         AND cab.bpin LIKE '$strBpin%'";
 
         $request = $con->select_all($sql);
-
+        $version = getVersionFuentesCcpet();
         foreach ($request as &$data) {
             $arrPeriodos = [];
             for ($i=$data['vigencia_inicial']; $i < $data['vigencia_inicial']+4; $i++) {  array_push($arrPeriodos,$i); }
 
             $totalFuentes = 0;
-            $version = getVersionFuentesCcpet();
             $strBpin = $data['bpin'];
             $intVigencia = $data['vigencia'];
             $intId = $data['id'];
@@ -1177,6 +1176,127 @@
             "limit_page"=>$limitPages,
             "total_pages"=>$totalPages,
             "programas"=>getProgramasBancoProyectos($strSector)
+        );
+        return $arrResponse;
+    }
+
+    function getPaginacionProyectosBpin($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar){
+        $intVigencia = getVigenciaActual();
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+
+        if($strSector!=""){
+            $strSector = " AND SUBSTR(cpp.indicador_producto,1,2) = '$strSector'";
+        }
+
+        if($strPrograma!=""){
+            $strPrograma = " AND SUBSTR(cpp.indicador_producto,1,4) = '$strPrograma'";
+        }
+
+        if($strProducto!=""){
+            $strProducto = " AND SUBSTR(cpp.indicador_producto,1,7) = '$strProducto'";
+        }
+
+        $con = new Mysql();
+        $sql = "SELECT DISTINCT
+        cp.id,
+        cp.codigo,
+        cp.vigencia as vigencia_proyecto,
+        cp.nombre,
+        cpp.indicador_producto as indicador,
+        cpp.id_fuente as fuente,
+        secp.id_seccion_presupuestal as seccion,
+        secp.nombre as nombre_seccion,
+        cpp.vigencia_gasto as vigencia,
+        cpp.medio_pago as pago,
+        cpp.metas as meta
+        FROM ccpproyectospresupuesto cp
+        INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%') 
+        AND cp.vigencia = $intVigencia $strSector $strPrograma $strProducto
+        ORDER BY cpp.id DESC $limit";
+
+        $sqlTotal = "SELECT DISTINCT count(*) as total
+        FROM ccpproyectospresupuesto cp
+        INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+        INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+        WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%') 
+        AND cp.vigencia =$intVigencia $strSector $strPrograma $strProducto";
+
+        $request = $con->select_all($sql);
+        foreach ($request as &$pro) {
+            $strBpin = $pro['codigo'];
+            $strDependencia = $pro['seccion'];
+            $strMedioPago = $pro['pago'];
+            $strFuente = $pro['fuente'];
+            $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
+            $strIndicador = $pro['indicador'];
+            $saldo = 0;
+            $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
+            $strSector = $arrIndicador[0];
+            $strPrograma = $arrIndicador[0].$arrIndicador[1];
+            $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
+
+            $arrPtto = getPttoEstadoRubro([
+                "tipo_presupuesto" => 3,
+                "bpin" => $strBpin,
+                "dependencia" => $strDependencia,
+                "indicador"=>$strIndicador,
+                "vigencia" => $intVigencia,
+                "medio_pago"=>$strMedioPago,
+                "fuente"=>$strFuente,
+                "meta"=>$strMeta
+            ]);
+
+            if(!empty($arrPtto)){
+                $saldo = $arrPtto['saldo'];
+            }
+
+            $pro['sector'] = $strSector;
+            $pro['programa'] = $strPrograma;
+            $pro['producto'] = $strProducto;
+            $pro['nombre_sector'] = getPaginacionSectores(1,1,$strSector)['data'][0]['nombre'];
+            $pro['nombre_programa'] = getPaginacionProgramas(1,1,$strSector,$strPrograma)['data'][0]['nombre'];
+            $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
+            $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$strIndicador)['data'][0]['nombre'];
+            $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$strFuente)['data'][0]['nombre'];
+            $pro['programa_format'] = formatCodigo($strPrograma,[2,2]);
+            $pro['producto_format'] = formatCodigo($strProducto,[2,2,3]);
+            $pro['indicador_format'] = formatCodigo($strIndicador,[2,2,3,2]);
+            $pro['saldo'] = $saldo;
+            $pro['saldo_format'] = formatNum($pro['saldo']);
+            $pro['meta'] = $strMeta;
+            $pro['nombre_meta'] = getPlanNombreMeta([
+                "bpin"=>$strBpin,
+                "meta"=>$strMeta,
+                "indicador"=>$strIndicador,
+                "vigencia"=>$intVigencia
+            ]);
+        }
+        unset($pro);
+
+        $totalRecords = $con->select($sqlTotal)['total'];
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+        
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array(
+            "data"=>$request,
+            "start_page"=>$startPage,
+            "limit_page"=>$limitPages,
+            "total_pages"=>$totalPages,
+            "sectores"=>getSectoresBancoProyectos(),
+            "programas"=>getProgramasBancoProyectos(),
+            "productos"=>getProductosBancoProyectos(),
         );
         return $arrResponse;
     }
