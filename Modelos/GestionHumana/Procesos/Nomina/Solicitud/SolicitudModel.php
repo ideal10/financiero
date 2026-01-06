@@ -89,11 +89,6 @@
             $strLiquidacion
             ORDER BY cab.consecutivo DESC";
 
-            logContabilidad("solicitud de cdp", [
-                'sql' => $sql,
-                'sqlTotal' => $sqlTotal
-            ], 'solicitudcdp');
-
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
 
