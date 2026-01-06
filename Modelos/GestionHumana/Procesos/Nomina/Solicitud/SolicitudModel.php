@@ -79,15 +79,20 @@
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            $strLiquidacion
             ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            $strLiquidacion
             ORDER BY cab.consecutivo DESC";
+
+            logContabilidad("solicitud de cdp", [
+                'sql' => $sql,
+                'sqlTotal' => $sqlTotal
+            ], 'solicitudcdp');
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
