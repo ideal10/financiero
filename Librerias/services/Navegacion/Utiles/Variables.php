@@ -1148,6 +1148,13 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
+                    [
+                        "nombre"=>"Asignacion novedades",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
 
                     //Activa
                     [
