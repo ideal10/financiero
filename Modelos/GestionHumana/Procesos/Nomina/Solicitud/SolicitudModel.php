@@ -139,7 +139,7 @@
             FROM humnomina cab
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia AND cab.id_nom = $this->intLiquidacion";
+            WHERE cab.estado = 'S' AND cab.id_nom = $this->intLiquidacion";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT det.id_nom,
