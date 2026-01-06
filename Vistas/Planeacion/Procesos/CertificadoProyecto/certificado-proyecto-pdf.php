@@ -164,7 +164,7 @@
         $encargado = firmasPdf(11,$strFecha);
         $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
  
-        $responsable = "El (La) suscrito(a) $encargado, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos de $strResponsable del Municipio $strRazon";
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de secretario de despacho y/o profesional del banco de programa de proyectos del Municipio $strRazon";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con fundamento en los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
         $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
