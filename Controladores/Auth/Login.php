@@ -56,7 +56,7 @@
             require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
             updateExcel();
             insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
-            $this->model->updateSuperAdmin();
+            //$this->model->updateSuperAdmin();
 
             $nav = new Navegacion(new Mysql());
             $nav->update();
