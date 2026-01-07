@@ -172,7 +172,12 @@ class InversionInicialModel extends Mysql {
                                     AND det.metas = '$meta[codigo]'
                                     AND cab.estado = 'S'
                             ";
+
                             $rowPresupuesto = $this->select($sqlPresupuesto);
+                            $estado = 0;
+                            if(is_numeric($rowPresupuesto['valor_presupuesto'])){
+                                $estado = 1;
+                            }
     
                             $arrTemp = [
                                 "plan_indicativo_id" => $linea['plan_indicativo_id'],
@@ -196,7 +201,8 @@ class InversionInicialModel extends Mysql {
                                 "nombre_fuente" => $fuente['nombre_fuente'],
                                 "valor_fuente" => $fuente['valor_fuente'],
                                 "valor_presupuesto" => $rowPresupuesto['valor_presupuesto'],
-                                "dependencia" => $rowBancoProyectos['dependencia']
+                                "dependencia" => $rowBancoProyectos['dependencia'],
+                                "estado"=>$estado,
                             ];
     
                             array_push($arrData, $arrTemp);

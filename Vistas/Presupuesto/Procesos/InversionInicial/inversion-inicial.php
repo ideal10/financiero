@@ -70,7 +70,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item,index) in arrEstructuraPresupuestal" :key="index" :class="item.valor_presupuesto > 0 ? 'bg-green-cyan' : 'bg-transparent'">
+                <tr v-for="(item,index) in arrEstructuraPresupuestal" :key="index" :class="item.estado ? 'bg-green-cyan' : 'bg-transparent'">
                     <td class="text-justify">{{ item.nombre_linea_estrategica }}</td>
                     <td class="text-justify">{{ item.sector }} - {{ item.nombre_sector }}</td>
                     <td class="text-justify">{{ formatCodigo(item.programa,[2,2]) }} - {{ item.nombre_programa }}</td>

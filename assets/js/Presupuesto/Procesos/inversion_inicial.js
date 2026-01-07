@@ -179,7 +179,7 @@ const app = ({
             if(objData.status) {        
                 Swal.fire("Guardado",objData.msg,"success");
                 this.isModalAtributos = false;
-                this.armarRubro();
+                this.getEstructuraPresupuestalPoai();
             } else {
                 Swal.fire("Error",objData.msg,"error");
             }
