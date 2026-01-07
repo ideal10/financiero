@@ -111,6 +111,7 @@
 					}
 					$conceptoCuenta = $this->concepto_cuenta($liq["tipopago"], $tipoCuenta);
 					$cuenta_presu = $this->cuenta_presupuestal($conceptoCuenta, $tipoCuenta);
+					
 					if($tipoCuenta == 'IN' || $tipoCuenta == 'IT'){
 						$vproyecto = $liq["bpin"];
 						$vprogramatico = $liq["indicador_producto"];
@@ -130,7 +131,7 @@
 						$vproyecto = $vprogramatico = '';
 					}
 					$nombre_cuentaP = $this->nombre_cuentaPresupuestal($cuenta_presu, $maxVersion);
-
+					
 					$id++;
 					$saldoParametros = [
 						"cuenta"=>$cuenta_presu,
@@ -141,7 +142,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					$id++;
 					if(!empty($arrFormasPago)){
@@ -151,25 +152,25 @@
 							$valor = round((($liq["stotaldev"] * $porcentaje) / 100) * 100, 2);
 							$saldoParametros['dependencia'] = $pago['seccion'];
 							$dataArray = array(
-								"id" => $id,
-								"idAux" => $id,
-								"documento" => $liq["cedulanit"],
-								"codFuncionario" => $liq["idfuncionario"],
-								"nomFuncionario" => $nombre_funcionario,
-								"tipoPago" => $liq["tipopago"],
-								"valor" => $valor,
-								"seccionPresu" => $pago["seccion"],
-								"nombreSeccionP" => $nombre_seccionP,
-								"centroCosto" => $pago["centro"],
-								"cuentaPresu" => $cuenta_presu,
-								"NombreCuentaP" =>$nombre_cuentaP,
-								"proyecto" => $vproyecto,
+								"id" => (int)($id  ?? 0),
+								"idAux" => (int)($id  ?? 0),
+								"documento" => $liq["cedulanit"] ?? "",
+								"codFuncionario" => $liq["idfuncionario"] ?? "",
+								"nomFuncionario" => $nombre_funcionario ?? "",
+								"tipoPago" => $liq["tipopago"]  ?? "",
+								"valor" => $valor  ?? 0,
+								"seccionPresu" => $pago["seccion"] ?? "",
+								"nombreSeccionP" => $nombre_seccionP ?? "",
+								"centroCosto" => $pago["centro"] ?? "",
+								"cuentaPresu" => $cuenta_presu ?? "",
+								"NombreCuentaP" =>$nombre_cuentaP ?? "",
+								"proyecto" => $vproyecto ?? "",
 								"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
-								"programatico" => $vprogramatico,
+								"programatico" => $vprogramatico ?? "",
 								"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
-								"fuente" => $vfuente,
-								"tipoGasto" => $tipoGasto,
-								"saldo"=>saldoRubroGastoCcpet($saldoParametros),
+								"fuente" => $vfuente ?? "",
+								"tipoGasto" => $tipoGasto ?? "",
+								"saldo"=>saldoRubroGastoCcpet($saldoParametros)  ?? 0,
 
 							);
 							array_push($data, $dataArray);
@@ -200,7 +201,7 @@
 						array_push($data, $dataArray);
 					}
 				}
-
+				
 				$tipoCuenta = $this->tipo_cuenta($liq["vinculacion"], $liq["ptto_para"]);
 				$tipoGasto = $liq["ptto_para"];
 				if($tipoCuenta == 'IN' || $tipoCuenta == 'IT'){
@@ -242,7 +243,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -329,7 +330,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -416,7 +417,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -503,7 +504,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -590,7 +591,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -677,7 +678,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -764,7 +765,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
@@ -851,7 +852,7 @@
 						"vig_gasto"=>$this->intVigenciaPago,
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
-						"vigencia"=>$this->intVigencia,
+						"vigencia"=>$vigenCDP,
 					];
 					if(!empty($arrFormasPago)){
 						foreach ($arrFormasPago as $pago) {
