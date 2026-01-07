@@ -21,7 +21,7 @@
             $this->strEstado = $strEstado;
 
             $sql = "SELECT * FROM pptoseccion_presupuestal 
-            WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia' AND estado = 'S'";
+            WHERE id_seccion_presupuestal = '$this->strCodigo' AND vigencia = '$this->intVigencia' AND estado = 'S' AND id_unidad_ejecutora = '$this->intSeccion'";
             $request = $this->select_all($sql);
             $return = "";
             
@@ -52,7 +52,7 @@
 
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$this->strCodigo' 
-            AND vigencia = '$this->intVigencia' AND id != $this->intConsecutivo";
+            AND vigencia = '$this->intVigencia' AND id != $this->intConsecutivo AND id_unidad_ejecutora = '$this->intSeccion'";
             $request = $this->select_all($sql);
             $return = "";
 
