@@ -109,7 +109,7 @@
             return $request['consecutivo']+1;
         }
         public function selectConsecutivos(){
-            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia ORDER BY consecutivo";
+            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab ORDER BY consecutivo";
             $request = $this->select_all($sql);
             return $request;
         }
