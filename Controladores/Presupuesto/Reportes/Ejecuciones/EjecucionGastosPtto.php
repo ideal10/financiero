@@ -615,18 +615,7 @@
                     });
                     if(!empty($capturas)){
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
-                        $strCodigoCuenta = $cuenta['codigo'];
-                        if(strlen($strCodigoCuenta) == 4){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2]);
-                        }else if(strlen($strCodigoCuenta) == 8){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,4]);
-                        }else if(strlen($strCodigoCuenta) == 7){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3]);
-                        }else if(strlen($strCodigoCuenta) == 9){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3,2]);
-                        }
-
-                        $cuenta['rubro'] = $strCodigoCuenta;
+                        $cuenta['rubro'] = $cuenta['cuenta'];
                         array_push($arrCuentasFinal,$cuenta);
                     }
                 }

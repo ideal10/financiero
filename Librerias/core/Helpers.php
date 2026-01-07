@@ -1299,7 +1299,7 @@
 
         $arrCuentas = [];
         foreach ($arrSectores as $sector) {
-            $arrCuentas[]= ["codigo"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
+            $arrCuentas[]= ["codigo"=>$sector['codigo'],"cuenta"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
             $totalSector = strlen($sector['codigo']);
             $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
             foreach ($programas as $programa) {
@@ -1311,12 +1311,15 @@
                 $totalPrograma = strlen($programa['codigo']);
                 $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
                 foreach ($productos as $producto) {
-                    $codProducto = formatCodigo($producto['codigo'],[2,2,3]);
+                    $codProducto = formatCodigo($programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3),[2,2,4,3]);
                     $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
                     $totalProducto = strlen($producto['codigo']);
                     $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
                     foreach ($programaticos as $programatico) {
-                        $codProgramatico = formatCodigo($programatico['codigo'],[2,2,3,3]);
+                        $codProgramatico = formatCodigo(
+                            $programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3).substr($programatico['codigo'],7,2),
+                            [2,2,4,3,2]
+                        );
                         $arrCuentas[] = [
                             "codigo"=>$programatico['codigo'],
                             "nombre"=>$programatico['nombre'],
