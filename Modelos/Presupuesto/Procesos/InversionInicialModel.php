@@ -134,73 +134,82 @@ class InversionInicialModel extends Mysql {
                         $filtroSeccion
                         $filtroDependencia
                 ";
-                $rowBancoProyectos = $this->select($sqlBancoProyectos);
-                
-                if ($rowBancoProyectos != false) {
-                    $sqlFuentes = "
-                        SELECT
-                            bpd.fuente AS codigo_fuente,
-                            fuente.nombre AS nombre_fuente,
-                            bpd.valor AS valor_fuente
-                        FROM
-                            plan_banco_proyectos_det AS bpd
-                        LEFT JOIN
-                            ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
-                        WHERE
-                            bpd.banco_proyecto_id = $rowBancoProyectos[id]
-                            AND bpd.indicador = $meta[indicador]
-                            AND bpd.meta = '$meta[codigo]'
-                        ORDER BY
-                            bpd.fuente ASC
-                    ";
-                    $rowFuentes = $this->select_all($sqlFuentes);
+                $arrBancoProyectos = $this->select_all($sqlBancoProyectos);
 
-                    foreach ($rowFuentes as $fuente) {
-                        $sqlPresupuesto = "
+                foreach ($arrBancoProyectos as $rowBancoProyectos) {
+                    if ($rowBancoProyectos != false) {
+                        $sqlFuentes = "
                             SELECT
-                                SUM(valorcsf + valorssf) AS valor_presupuesto
+                                bpd.fuente AS codigo_fuente,
+                                fuente.nombre AS nombre_fuente,
+                                bpd.valor AS valor_fuente
                             FROM
-                                ccpproyectospresupuesto AS cab
-                            INNER JOIN 
-                                ccpproyectospresupuesto_presupuesto AS det ON cab.id = det.codproyecto
+                                plan_banco_proyectos_det AS bpd
+                            LEFT JOIN
+                                ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
                             WHERE
-                                cab.codigo = '$rowBancoProyectos[bpin]'
-                                AND cab.vigencia = '$this->vigencia'
-                                AND det.id_fuente = '$fuente[codigo_fuente]'
-                                AND det.indicador_producto = '$meta[indicador]'
-                                AND det.metas = '$meta[codigo]'
-                                AND cab.estado = 'S'
+                                bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                                AND bpd.indicador = $meta[indicador]
+                                AND bpd.meta = '$meta[codigo]'
+                            ORDER BY
+                                bpd.fuente ASC
                         ";
-                        $rowPresupuesto = $this->select($sqlPresupuesto);
+                        $rowFuentes = $this->select_all($sqlFuentes);
+    
+                        foreach ($rowFuentes as $fuente) {
+                            $sqlPresupuesto = "
+                                SELECT
+                                    SUM(valorcsf + valorssf) AS valor_presupuesto
+                                FROM
+                                    ccpproyectospresupuesto AS cab
+                                INNER JOIN 
+                                    ccpproyectospresupuesto_presupuesto AS det ON cab.id = det.codproyecto
+                                WHERE
+                                    cab.codigo = '$rowBancoProyectos[bpin]'
+                                    AND cab.vigencia = '$this->vigencia'
+                                    AND det.id_fuente = '$fuente[codigo_fuente]'
+                                    AND det.indicador_producto = '$meta[indicador]'
+                                    AND det.metas = '$meta[codigo]'
+                                    AND cab.estado = 'S'
+                            ";
 
-                        $arrTemp = [
-                            "plan_indicativo_id" => $linea['plan_indicativo_id'],
-                            "linea_id" => $linea['linea_id'],
-                            "nombre_linea_estrategica" => $linea['nombre_linea_estrategica'],
-                            "sector" => $linea['sector'],
-                            "nombre_sector" => $linea['nombre_sector'],
-                            "programa" => $linea['programa'],
-                            "nombre_programa" => $linea['nombre_programa'],
-                            "sub_programa" => $linea['codigo_subprograma'],
-                            "nombre_sub_programa" => $linea['nombre_subprograma'],
-                            "producto" => $codigoProducto,
-                            "nombre_producto" => $rowProducto['producto'],
-                            "indicador_producto" => $meta['indicador'],
-                            "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
-                            "bpin_proyecto" => $rowBancoProyectos['bpin'],
-                            "nombre_proyecto" => $rowBancoProyectos['objeto'],
-                            "codigo_meta" => $meta['codigo'],
-                            "nombre_meta" => $meta['nombre'],
-                            "codigo_fuente" => $fuente['codigo_fuente'],
-                            "nombre_fuente" => $fuente['nombre_fuente'],
-                            "valor_fuente" => $fuente['valor_fuente'],
-                            "valor_presupuesto" => $rowPresupuesto['valor_presupuesto'],
-                            "dependencia" => $rowBancoProyectos['dependencia']
-                        ];
-
-                        array_push($arrData, $arrTemp);
+                            $rowPresupuesto = $this->select($sqlPresupuesto);
+                            $estado = 0;
+                            if(is_numeric($rowPresupuesto['valor_presupuesto'])){
+                                $estado = 1;
+                            }
+    
+                            $arrTemp = [
+                                "plan_indicativo_id" => $linea['plan_indicativo_id'],
+                                "linea_id" => $linea['linea_id'],
+                                "nombre_linea_estrategica" => $linea['nombre_linea_estrategica'],
+                                "sector" => $linea['sector'],
+                                "nombre_sector" => $linea['nombre_sector'],
+                                "programa" => $linea['programa'],
+                                "nombre_programa" => $linea['nombre_programa'],
+                                "sub_programa" => $linea['codigo_subprograma'],
+                                "nombre_sub_programa" => $linea['nombre_subprograma'],
+                                "producto" => $codigoProducto,
+                                "nombre_producto" => $rowProducto['producto'],
+                                "indicador_producto" => $meta['indicador'],
+                                "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
+                                "bpin_proyecto" => $rowBancoProyectos['bpin'],
+                                "nombre_proyecto" => $rowBancoProyectos['objeto'],
+                                "codigo_meta" => $meta['codigo'],
+                                "nombre_meta" => $meta['nombre'],
+                                "codigo_fuente" => $fuente['codigo_fuente'],
+                                "nombre_fuente" => $fuente['nombre_fuente'],
+                                "valor_fuente" => $fuente['valor_fuente'],
+                                "valor_presupuesto" => $rowPresupuesto['valor_presupuesto'],
+                                "dependencia" => $rowBancoProyectos['dependencia'],
+                                "estado"=>$estado,
+                            ];
+    
+                            array_push($arrData, $arrTemp);
+                        }
                     }
                 }
+                
             }
         }
 

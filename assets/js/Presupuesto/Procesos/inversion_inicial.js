@@ -179,7 +179,7 @@ const app = ({
             if(objData.status) {        
                 Swal.fire("Guardado",objData.msg,"success");
                 this.isModalAtributos = false;
-                this.armarRubro();
+                this.getEstructuraPresupuestalPoai();
             } else {
                 Swal.fire("Error",objData.msg,"error");
             }
@@ -199,6 +199,18 @@ const app = ({
             this[conFormato] = formatNumber(this[conFormato]);
             this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
         },
+
+        formatCodigo:function(codigo, patron, separador = ".") {
+            let posicion = 0;
+            let resultado = [];
+
+            for (let longitud of patron) {
+                resultado.push(codigo.substr(posicion, longitud));
+                posicion += longitud;
+            }
+
+            return resultado.join(separador);
+        }
     },
 })
 const App = Vue.createApp(app);

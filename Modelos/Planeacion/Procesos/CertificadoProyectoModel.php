@@ -13,10 +13,13 @@
             $intIdSolicitud = $this->arrData['id'];
             $intPdt = $this->arrData['pdt_id'];
             $intValor = $this->arrData['total'];
+            $arrProyecto = $this->arrData['proyecto'];
             $strObservaciones = $this->arrData['objeto'];
-            $strObjeto = $this->arrData['proyecto']['objeto'];
-            $strBpin = $this->arrData['proyecto']['bpin'];
-            $intVigencia = $this->arrData['proyecto']['vigencia'];
+            $strObjeto = $arrProyecto['objeto'];
+            $strBpin = $arrProyecto['bpin'];
+            $strSeccion = $arrProyecto['seccion'];
+            $strDependencia = $arrProyecto['dependencia'];
+            $intVigencia = $arrProyecto['vigencia'];
             $strFecha = $this->arrData['fecha_certificado'];
 
             $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE' AND vigencia = $intVigencia";
@@ -25,8 +28,8 @@
             if(empty($request)){
 
                 $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,
-                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id,consecutivo)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id,consecutivo,seccion,dependencia)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 $data = [ 
                     $strBpin, 
                     $strBpin, 
@@ -39,7 +42,9 @@
                     $strObjeto,
                     $intIdSolicitud,
                     $intPdt,
-                    getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo')
+                    getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo'),
+                    $strSeccion,
+                    $strDependencia
                 ];
 
                 $this->intConsecutivo = $this->insert($sql,$data);
@@ -179,6 +184,7 @@
             AND cab.estado = 'S' $intCodigo $intPdt
             ORDER BY cab.id DESC";
 
+            $vigencia = getVigenciaActual();
             $request = $this->select_all($sql);
             $version = getVersionFuentesCcpet();
             foreach ($request as &$cab) {
@@ -211,19 +217,23 @@
                     cab.objeto,
                     cab.seccion,
                     cab.dependencia,
-                    DATE_FORMAT(ins.fecha,'%Y') as vigencia
+                    sec.nombre as nombre_seccion,
+                    dep.nombre as nombre_dependencia,
+                    ins.vigencia
                     FROM plan_banco_proyectos_det det
                     INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
                     INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
                     INNER JOIN ccpetproductos pro ON pro.codigo_indicador = det.indicador
-                    WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' GROUP BY det.indicador,cab.bpin";
+                    LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+                    LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
+                    WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' AND ins.vigencia = $vigencia
+                    GROUP BY det.indicador,cab.bpin,cab.seccion,cab.dependencia";
 
                     $arrIndicadores = $this->select_all($sql);
                     $arrProyectos = $this->getProyectosRelacionados($arrProyectos,$arrIndicadores);
 
                     foreach ($arrIndicadores as &$indicador) {
                         $idProyecto = $indicador['id'];
-
                         $sqlMetas = "SELECT met.codigo,met.nombre,met.cuatrenio,met.indicador
                         FROM plan_indicativo_cab cab
                         INNER JOIN  plan_indicativo_det_metas met ON met.plan_id = cab.id
@@ -240,6 +250,7 @@
                         $indicador['actividades'] = $this->select_all($sqlActividades);
                         $indicador['metas'] = $arrMetas;
                         $indicador['metas_seleccionadas'] = [];
+                        $indicador['valor_producto'] = $det['valor'];
                     }
 
                     $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
@@ -273,6 +284,7 @@
         }
 
         public function selectSolicitud($intSolicitud){
+            $vigencia = getVigenciaActual();
             $sql = "SELECT 
             cab.id,
             cab.objeto,
@@ -341,20 +353,25 @@
                 cab.seccion,
                 cab.dependencia,
                 ar.nombrearea as responsable,
+                sec.nombre as nombre_seccion,
+                dep.nombre as nombre_dependencia,
                 DATE_FORMAT(ins.fecha,'%Y') as vigencia
                 FROM plan_banco_proyectos_det det
                 INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
                 LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
                 INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
                 INNER JOIN ccpetproductos pro ON pro.codigo_indicador = det.indicador
-                WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' GROUP BY det.indicador,cab.bpin";
+                LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+                LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
+                WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' AND ins.vigencia = $vigencia
+                GROUP BY det.indicador,cab.bpin,cab.seccion,cab.dependencia";
 
                 $arrIndicadores = $this->select_all($sql);
                 $arrProyectos = $this->getProyectosRelacionados($arrProyectos,$arrIndicadores);
 
                 foreach ($arrIndicadores as &$indicador) {
-                    $idProyecto = $indicador['id'];
 
+                    $idProyecto = $indicador['id'];
                     $sqlMetas = "SELECT met.codigo,met.nombre,met.cuatrenio,met.indicador
                     FROM plan_indicativo_cab cab
                     INNER JOIN  plan_indicativo_det_metas met ON met.plan_id = cab.id
@@ -473,6 +490,8 @@
             vigencia,
             observaciones as objeto,
             estado,
+            seccion,
+            dependencia,
             codigo
             FROM contrasolicitudproyecto 
             WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
@@ -481,6 +500,8 @@
             if(!empty($request)){
                 
                 $strBpin = $request['bpin'];
+                $strDependencia = $request['dependencia'];
+                $strSeccion = $request['seccion'];
                 $intVigencia = $request['vigencia'];
                 $intId = $request['codigo'];
                 $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
@@ -490,8 +511,8 @@
                 $arrMetasVigentes = $this->select_all("SELECT * FROM plan_certificado_metas WHERE cab_id = $intId");
 
                 $arrSolicitud = $this->selectSolicitud($request['solicitud_id']);
-                $arrSolicitud['proyecto'] = array_values(array_filter($arrSolicitud['proyectos'],function($e)use($strBpin,$intVigencia){
-                    return $e['bpin'] == $strBpin && $intVigencia == $e['vigencia'];
+                $arrSolicitud['proyecto'] = array_values(array_filter($arrSolicitud['proyectos'],function($e)use($strDependencia,$strSeccion,$strBpin,$intVigencia){
+                    return $e['bpin'] == $strBpin && $intVigencia == $e['vigencia'] && $e['seccion']==$strSeccion && $e['dependencia'] == $strDependencia;
                 }))[0];
 
                 $arrDetalle = $arrSolicitud['detalle'];
@@ -502,7 +523,7 @@
                     foreach ($indicadores as $indicador) {
                         $metas = $indicador['metas'];
                         $arrMetas = [];
-                        if(isset($arrColumnIndicadores[$indicador['codigo']])){
+                        if(isset($arrColumnIndicadores[$indicador['codigo']]) && $indicador['seccion'] == $strSeccion && $indicador['dependencia']==$strDependencia){
                             foreach ($metas as $meta) {
                                 $fuentes = $meta['fuentes'];
                                 if(isset($arrColumnMetas[$meta['codigo']])){
@@ -638,10 +659,13 @@
         }
 
         private function getProyectosRelacionados($proyectos,$data){
-            $arrBpin = array_column($proyectos,"bpin");
-            $arrBpin = array_flip($arrBpin);
             foreach ($data as $e) {
-                if(!isset($arrBpin[$e['bpin']]) || empty($proyectos)){
+                $proyecto = array_filter($proyectos,function($pro) use($e){
+                    return $e['bpin'] == $pro['bpin'] && $e['dependencia'] == $pro['dependencia']
+                    && $e['seccion'] == $pro['seccion'];
+                });
+
+                if(empty($proyecto)){
                     $arrEstadoPtto = getPttoEstadoRubro([
                         "tipo_presupuesto" => 3,
                         "bpin" => $e['bpin'],
@@ -649,20 +673,23 @@
                         "vigencia" => $e['vigencia'],
                         "medio_pago"=>"CSF"
                     ]);
-
+    
                     $sql = "SELECT sum(valor) as total FROM plan_banco_proyectos_det WHERE banco_proyecto_id = {$e['id']}";
                     $totalProgramado = $this->select($sql)['total'];
-
+    
                     array_push($proyectos,[
                         "id"=>$e['id'],
                         "bpin"=>$e['bpin'],
                         "objeto"=>$e['objeto'],
+                        "seccion"=>$e['seccion'],
+                        "dependencia"=>$e['dependencia'],
+                        "nombre_seccion"=>$e['nombre_seccion'],
+                        "nombre_dependencia"=>$e['nombre_dependencia'],
                         "saldo"=>$arrEstadoPtto['saldo'],
                         "vigencia" => $e['vigencia'],
                         "total_programado" =>$totalProgramado,
                         "responsable"=>$e['responsable']
                     ]);
-                    $arrBpin[$e['bpin']] = true;
                 }
             }
             return $proyectos;

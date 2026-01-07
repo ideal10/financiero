@@ -1038,6 +1038,8 @@
         cab.objeto,
         cab.programa,
         cab.subprograma,  
+        sec.nombre as nombre_seccion,
+        dep.nombre as nombre_dependencia,
         pdt.nombre_pdt as nombre_plan,
         pro.nombre as nombre_programa,
         pro.nombre_subprograma,
@@ -1046,6 +1048,7 @@
         cab.pdt_id as plan,
         cab.estado_proyecto,
         cab.dependencia,
+        cab.seccion,
         cab.inscrito,
         DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
         DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
@@ -1058,9 +1061,11 @@
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+        LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
         LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
-        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-        AND cab.bpin LIKE '$strBpin%' 
+        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' 
+        GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
         ORDER BY cab.id DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -1069,8 +1074,11 @@
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+        LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+        LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
         WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-        AND cab.bpin LIKE '$strBpin%'";
+        AND cab.bpin LIKE '$strBpin%'
+        GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
 
         $request = $con->select_all($sql);
         $version = getVersionFuentesCcpet();

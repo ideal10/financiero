@@ -23,7 +23,9 @@
             $intInscrito = 0;
             $intResponsable = intval($this->arrData['responsable']);
 
-            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin'";
+            $sql = "SELECT * FROM plan_banco_proyectos  
+            WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND seccion = '$strSeccion' AND dependencia = '$strDependencia'";
+
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO plan_banco_proyectos(pdt_id,sector,programa,subprograma,bpin,
@@ -103,7 +105,10 @@
             $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $this->intConsecutivo AND estado = 'S'";
             $intInscrito = empty($this->select($sql)) ? 0 : 1;
 
-            $sql = "SELECT * FROM plan_banco_proyectos  WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo";
+            $sql = "SELECT * FROM plan_banco_proyectos  
+            WHERE pdt_id = $intPlan AND bpin = '$strBpin' AND id != $this->intConsecutivo 
+            AND seccion = '$strSeccion' AND dependencia = '$strDependencia'";
+
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "UPDATE plan_banco_proyectos SET pdt_id=?,sector=?,programa=?,subprograma=?,bpin=?,
@@ -145,6 +150,10 @@
             cab.id,
             cab.bpin,
             cab.sector,
+            cab.seccion,
+            cab.dependencia,
+            sec.nombre as nombre_seccion,
+            dep.nombre as nombre_dependencia,
             cab.objeto,
             cab.programa,
             cab.inscrito,
@@ -164,12 +173,14 @@
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
             LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
             WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
             AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
             AND cab.bpin LIKE '$strBpin%'
-            ORDER BY cab.id DESC $limit";
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_banco_proyectos cab 
@@ -180,7 +191,8 @@
             WHERE cab.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre_subprograma LIKE '$strPrograma%') 
             AND (cab.subprograma LIKE '$strSubprograma%' OR pro.nombre_subprograma LIKE '$strSubprograma%') 
-            AND cab.bpin LIKE '$strBpin%'";
+            AND cab.bpin LIKE '$strBpin%'
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
 
             $request = $this->select_all($sql);
 

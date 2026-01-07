@@ -14,7 +14,7 @@
             $intValor = $this->arrData['valor_proyecto'];
             $intVigencia = explode("-",$strFecha)[0];
 
-            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND vigencia = $intVigencia AND estado = 'S'";
+            $sql = "SELECT * FROM plan_inscripcion_proyectos WHERE banco_proyecto_id = $intBpin AND estado = 'S'";
             $request = $this->select_all($sql);
 
             if(empty($request)){
@@ -81,6 +81,10 @@
             cer.estado as estado_inscripcion,
             cab.estado_proyecto,
             cer.vigencia,
+            cab.dependencia,
+            cab.seccion,
+            sec.nombre as nombre_seccion,
+            dep.nombre as nombre_dependencia,
             DATE_FORMAT(cer.fecha,'%d/%m/%Y') as fecha,
             CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
             FROM plan_inscripcion_proyectos cer
@@ -89,10 +93,12 @@
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
             WHERE cer.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
             AND cab.bpin LIKE '$strBpin%'
-            ORDER BY cer.id DESC $limit";
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa ORDER BY cer.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_inscripcion_proyectos cer
@@ -101,16 +107,23 @@
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
             WHERE cer.id LIKE '$intCodigo%' AND (cab.sector LIKE '$strSector%' OR se.nombre LIKE '$strSector%')
             AND (cab.programa LIKE '$strPrograma%' OR pro.nombre LIKE '$strPrograma%')
-            AND cab.bpin LIKE '$strBpin%'";
+            AND cab.bpin LIKE '$strBpin%'
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
 
             $request = $this->select_all($sql);
 
             foreach ($request as &$data) {
                 $bpin = $data['bpin'];
                 $vigencia = $data['vigencia'];
-                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia'";
+                $dependencia = $data['dependencia'];
+                $seccion = $data['seccion'];
+
+                $sql = "SELECT * FROM contrasolicitudproyecto 
+                WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia' AND seccion = '$seccion' AND dependencia = '$dependencia'";
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $data['estado_inscripcion'] = "A"; }
             }
@@ -131,23 +144,40 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT cab.id as id_certificado,cab.fecha,cab.valor,ban.bpin,cab.estado,cab.vigencia 
+            $sql = "SELECT cab.id as id_certificado,
+            cab.fecha,
+            cab.valor,
+            ban.bpin,
+            cab.estado,
+            cab.vigencia,
+            ban.seccion,
+            ban.dependencia,
+            sec.nombre as nombre_seccion,
+            dep.nombre as nombre_dependencia 
             FROM plan_inscripcion_proyectos cab
             INNER JOIN plan_banco_proyectos ban ON cab.banco_proyecto_id = ban.id
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = ban.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = ban.dependencia AND YEAR(ban.fecha_registro) = dep.vigencia
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $bpin = $request['bpin'];
                 $vigencia = $request['vigencia'];
-                
+                $dependencia = $data['dependencia'];
+                $seccion = $data['seccion'];
 
                 $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$bpin,1)['data'][0];
                 $arrProyecto['estado_inscripcion'] = $request['estado'];
                 $arrProyecto['fecha'] = $request['fecha'];
                 $arrProyecto['valor'] = $request['valor'];
                 $arrProyecto['id_certificado'] = $request['id_certificado'];
+                $arrProyecto['seccion'] = $request['seccion'];
+                $arrProyecto['dependencia'] = $request['dependencia'];
+                $arrProyecto['nombre_dependencia'] = $request['nombre_dependencia'];
+                $arrProyecto['nombre_seccion'] = $request['nombre_seccion'];
 
-                $sql = "SELECT * FROM contrasolicitudproyecto WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia'";
+                $sql = "SELECT * FROM contrasolicitudproyecto 
+                WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia' AND seccion = '$seccion' AND dependencia = '$dependencia'";
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $arrProyecto['estado_inscripcion'] = "A"; }
                 $request = $arrProyecto;

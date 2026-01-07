@@ -46,6 +46,8 @@
                                 <th>PDT</th>
                                 <th>BPIN</th>
                                 <th>Objeto</th>
+                                <th>Seccion</th>
+                                <th>Dependencia</th>
                                 <th>Sector</th>
                                 <th>Programa</th>
                                 <th>Subprograma</th>
@@ -61,6 +63,8 @@
                                 <td>{{data.nombre_plan+" "+data.periodo}}</td>
                                 <td>{{data.bpin}}</td>
                                 <td>{{data.objeto}}</td>
+                                <td>{{data.seccion +"-"+data.nombre_seccion}}</td>
+                                <td>{{data.dependencia +"-"+data.nombre_dependencia}}</td>
                                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
                                 <td>{{data.programa+"-"+data.nombre_programa}}</td>
                                 <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
