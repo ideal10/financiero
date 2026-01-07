@@ -540,6 +540,7 @@ var app = new Vue({
                     this.idBpin = item.id;
                     this.isModalRubro = false;
                     this.calcularSaldo();
+                    break;
 
                 case "paa":
                     this.idPaa = item.id;
