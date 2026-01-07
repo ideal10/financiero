@@ -275,6 +275,7 @@
                         $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
+                        $meta ="";
                         $sector ="";
                         $programa="";
                         $producto="";
@@ -282,6 +283,7 @@
                         if($detalle['tipo']=="C"){
                             $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
                             $fuente = $fuente['codigo']." - ".$fuente['nombre'];
+                            $meta = $detalle['meta'] != "" ? " - ".$detalle['meta']." - ".$detalle['nombre_meta'] : "";
                             if(isset($detalle['bpim'])){
                                 $sector =$detalle['sector'];
                                 $programa=$detalle['programa'];
@@ -305,7 +307,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.$nombre." - ".$fuente.'</td>
+                                <td class="text-start">'.$nombre." - ".$fuente.$meta.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
@@ -615,18 +617,7 @@
                     });
                     if(!empty($capturas)){
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
-                        $strCodigoCuenta = $cuenta['codigo'];
-                        if(strlen($strCodigoCuenta) == 4){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2]);
-                        }else if(strlen($strCodigoCuenta) == 8){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,4]);
-                        }else if(strlen($strCodigoCuenta) == 7){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3]);
-                        }else if(strlen($strCodigoCuenta) == 9){
-                            $strCodigoCuenta = formatCodigo($strCodigoCuenta,[2,2,3,2]);
-                        }
-
-                        $cuenta['rubro'] = $strCodigoCuenta;
+                        $cuenta['rubro'] = $cuenta['cuenta'];
                         array_push($arrCuentasFinal,$cuenta);
                     }
                 }
@@ -635,7 +626,8 @@
                     foreach ($cuentas as $usada) {
                         $flag = empty(array_filter($arrCuentasFinal,function($e)use($usada){
                             return $e['bpim']== $usada['bpim']
-                            && $e['indicador']== $usada['indicador'] 
+                            && $e['indicador']== $usada['indicador']
+                            && $e['meta']== $usada['meta'] 
                             && $e['fuente']== $usada['fuente'] 
                             && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
                             && $e['vigencia_gasto']== $usada['vigencia_gasto']
@@ -648,7 +640,16 @@
                             $subprograma = formatCodigo($cuenta['subprograma'],[2,2,4]);
                             $arrIndicador= explode(".",$indicador);
                             $arrSubprograma = explode(".",$subprograma);
-                            $meta = $usada['meta'] != "" && $usada['meta'] != 0 ? "-$usada[meta]" : "";
+                            $meta ="";
+                            $usada['nombre_meta'] = "";
+                            if($usada['meta'] != "" && $usada['meta'] != 0){
+                                $meta = "-$usada[meta]";
+                                $usada['nombre_meta'] = getPlanNombreMeta([
+                                    "indicador"=>$usada['indicador'],
+                                    "meta"=>$usada['meta'],
+                                    "bpin"=>$usada['bpim']
+                                ]);
+                            }
 
                             $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
 
