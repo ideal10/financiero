@@ -752,6 +752,7 @@
             FROM ccp_registro_contrato re
             WHERE re.cdp = cdp.consvigencia
             AND re.vigencia = cdp.vigencia
+            AND re.estado != 'N'
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
@@ -766,6 +767,7 @@
             FROM ccp_registro_contrato re
             WHERE re.cdp = cdp.consvigencia
             AND re.vigencia = cdp.vigencia
+            AND re.estado != 'N'
         )
         AND cdp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cdp.tipo_mov = '201'
         AND (det.bpim LIKE '%$strBuscar%' OR cdp.objeto LIKE '%$strBuscar%') $intAreas $strCdp
