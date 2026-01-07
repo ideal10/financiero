@@ -110,11 +110,15 @@
             }
         }
 
+        $arrSolicitud = $arrData['solicitud'];
+        $arrDetalle = $arrSolicitud['detalle'];
+        $arrProyecto = $arrSolicitud['proyecto'];
+
         $colores = getColores();
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
-        $strFecha = $arrData['fecha'];
+        $strFecha = $arrData['fecha_formato'];
         $strRazon = configBasica()['razonsocial'];
         $intConsecutivo = $arrData['consecutivo'];
         
@@ -146,10 +150,9 @@
         $pdf->SetFont('Helvetica','B',9);
         $pdf->MultiCell(190,5,"Certificado de proyecto","",'C',true,0,'','',true,0,false,true,0,'M',true);
 
-        $arrSolicitud = $arrData['solicitud'];
-        $arrDetalle = $arrSolicitud['detalle'];
-        $arrProyecto = $arrSolicitud['proyecto'];
-
+        
+        
+        $strObjeto = $arrSolicitud['objeto'];
         $strNombrePlan = $arrSolicitud['nombre_plan']." ".$arrSolicitud['periodo'];
         $strBpin = $arrProyecto['bpin'];
         $strValor = formatNum($arrProyecto['total_programado']);
@@ -165,7 +168,7 @@
         $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
  
         $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon";
-        $solicita = "Se expide esta certificación a solicitud de $strSolicita con fundamento en los siguientes componentes que integran el proyecto:";
+        $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
         $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
         $proyecto.=" y contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
@@ -207,6 +210,7 @@
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(190,10,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
         $pdf->ln();
 
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
