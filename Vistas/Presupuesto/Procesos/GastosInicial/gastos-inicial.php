@@ -34,7 +34,7 @@
 
         <div class="form-control justify-between text-center w-50">
             <label class="form-label m-0" for=""></label>
-                <button type="button" class="btn btn-primary" @click="getCatalogoCuentas">Generar presupuesto inicial</button>
+                <button type="button" class="btn btn-primary" @click="getCatalogoCuentas">Generar</button>
             </div>
         </div>  
     </div>

@@ -36,8 +36,7 @@
         
         <div class="form-control justify-between text-center w-50">
             <label class="form-label m-0" for=""></label>
-                <button type="button" class="btn btn-primary" @click="getEstructuraPresupuestalPoai">Generar presupuesto de inversión</button>
-            </div>
+            <button type="button" class="btn btn-primary" @click="getEstructuraPresupuestalPoai">Generar</button>
         </div>  
     </div>
 
@@ -74,11 +73,11 @@
                 <tr v-for="(item,index) in arrEstructuraPresupuestal" :key="index" :class="item.valor_presupuesto > 0 ? 'bg-green-cyan' : 'bg-transparent'">
                     <td class="text-justify">{{ item.nombre_linea_estrategica }}</td>
                     <td class="text-justify">{{ item.sector }} - {{ item.nombre_sector }}</td>
-                    <td class="text-justify">{{ item.programa }} - {{ item.nombre_programa }}</td>
+                    <td class="text-justify">{{ formatCodigo(item.programa,[2,2]) }} - {{ item.nombre_programa }}</td>
                     <td class="text-justify">{{ item.sub_programa }} - {{ item.nombre_sub_programa }}</td>
                     <td class="text-justify">{{ item.bpin_proyecto }} - {{ item.nombre_proyecto }}</td>
-                    <td class="text-justify">{{ item.producto }} - {{ item.nombre_producto }}</td>
-                    <td class="text-justify">{{ item.indicador_producto }} - {{ item.nombre_indicador_producto }}</td>
+                    <td class="text-justify">{{ formatCodigo(item.producto,[2,2,3]) }} - {{ item.nombre_producto }}</td>
+                    <td class="text-justify">{{ formatCodigo(item.indicador_producto,[2,2,3,2]) }} - {{ item.nombre_indicador_producto }}</td>
                     <td class="text-justify">{{ item.codigo_meta }} - {{ item.nombre_meta }}</td>
                     <td class="text-justify">{{ item.codigo_fuente }} - {{ item.nombre_fuente }}</td>
                     <td class="text-justify">{{ item.rubro }}</td>
