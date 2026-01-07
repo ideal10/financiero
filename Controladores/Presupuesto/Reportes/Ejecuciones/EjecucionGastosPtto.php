@@ -283,7 +283,7 @@
                         if($detalle['tipo']=="C"){
                             $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
                             $fuente = $fuente['codigo']." - ".$fuente['nombre'];
-                            $meta = $detalle['meta'] != "" ? " - ".$detalle['meta']." - ".$detalle['nombre_meta'] : "";
+                            $meta = $detalle['meta'] != "" ? "Meta: ".$detalle['nombre_meta']." - " : "";
                             if(isset($detalle['bpim'])){
                                 $sector =$detalle['sector'];
                                 $programa=$detalle['programa'];
@@ -307,7 +307,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.$nombre." - ".$fuente.$meta.'</td>
+                                <td class="text-start">'.$nombre." - ".$meta.$fuente.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
