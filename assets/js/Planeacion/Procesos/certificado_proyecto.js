@@ -156,17 +156,10 @@ const app = {
         getDetalle: async function(type,data){
             const vue = this;
             if(type=="indicadores"){
-                const valorProducto = parseFloat(data.valor);
-                const totalProgramado = parseFloat(vue.objSolicitud.proyecto.total_programado);
-                this.arrIndicadores = data.indicadores.filter(function(e){return vue.objSolicitud.proyecto.bpin == e.bpin;});
-                /* this.arrIndicadores.forEach(function(e){
-                    const metas = e.metas;
-                    metas.forEach(meta => {
-                        let cantidad = parseFloat(meta.cantidad);
-                        let porcentaje = cantidad == 0 ? 0 : valorProducto/totalProgramado;
-                        meta.cantidad = Math.round(cantidad*porcentaje);
-                    });
-                }); */
+                this.arrIndicadores = data.indicadores.filter(function(e){
+                    return vue.objSolicitud.proyecto.bpin == e.bpin && vue.objSolicitud.proyecto.dependencia == e.dependencia
+                    && vue.objSolicitud.proyecto.seccion == e.seccion;
+                });
                 this.isModalIndicadores = true;
             }else if(type=="metas"){
                 this.arrMetas = data.indicador.metas;
@@ -208,7 +201,7 @@ const app = {
                 const index = detalle.findIndex(function(e){
                     return e.codigo_producto == data.codigo.substring(0,7);
                 });
-
+                detalle[index].indicador.valor_producto = data.valor_producto;
                 detalle[index].indicador.codigo = data.codigo;
                 detalle[index].indicador.nombre = data.nombre;
                 detalle[index].indicador.unidad = data.unidad;
@@ -238,10 +231,17 @@ const app = {
                     return e.codigo == data.codigo;
                 });
 
+                const valorProducto = parseFloat(indicador.valor_producto);
+                const totalProgramado = parseFloat(this.objSolicitud.proyecto.total_programado);
                 const meta = metas[indexMeta];
+
+                let cantidad = parseFloat(meta.cantidad);
+                let porcentaje = cantidad == 0 ? 0 : valorProducto/totalProgramado;
+
                 meta.bpin = indicador.bpin;
                 meta.seccion = indicador.seccion;
                 meta.dependencia = indicador.dependencia;
+                meta.cantidad = Math.round(cantidad*porcentaje);
                 meta.fuente =  {codigo:"",nombre:""};
                 indicador.meta = meta;
                 this.isModalMetas = false;
@@ -303,6 +303,11 @@ const app = {
 
                 if(fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0){
                     Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
+                    return false;
+                }
+
+                if(fuente.valor <=0){
+                    Swal.fire("Atención!","El valor a agregar debe ser mayor a 0.","warning");
                     return false;
                 }
 

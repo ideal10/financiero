@@ -155,6 +155,8 @@
         $strObjeto = $arrSolicitud['objeto'];
         $strNombrePlan = $arrSolicitud['nombre_plan']." ".$arrSolicitud['periodo'];
         $strBpin = $arrProyecto['bpin'];
+        $strSeccion = $arrProyecto['seccion']."-".$arrProyecto['nombre_seccion'];
+        $strDependencia = $arrProyecto['dependencia']."-".$arrProyecto['nombre_dependencia'];
         $strValor = formatNum($arrProyecto['total_programado']);
         $strValorCertificado = formatNum($arrSolicitud['total']);
         $strNombreProyecto = $arrProyecto['objeto'];
@@ -228,6 +230,17 @@
         $pdf->MultiCell(30,8,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(160,8,$strNombreProyecto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->MultiCell(30,4,"Sección","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->MultiCell(65,4,$strSeccion,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->MultiCell(30,4,"Dependencia","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->MultiCell(65,4,$strDependencia,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);

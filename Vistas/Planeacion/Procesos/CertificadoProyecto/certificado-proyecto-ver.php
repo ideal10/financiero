@@ -1,40 +1,44 @@
 <?php  headerAdmin($data); ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
-    <div class="form-control">
-        <label class="form-label" for="">Consecutivo:</label>
-        <div class="d-flex">
-            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-            <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
-            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label" for="">Consecutivo:</label>
+            <div class="d-flex">
+                <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+                <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+            </div>
+        </div>
+        <div class="form-control w-25">
+            <label class="form-label">Estado:</label>
+            <span :class="[strEstado == 'CE' ? 'badge-success' : 'badge-danger']"class="badge">{{ strEstado == 'CE' ? 'Activo' : 'Anulado'}}</span>
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha de certificado <span class="text-danger fw-bolder">*</span>:</label>
+            <input  type="date" v-model="strFecha">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
+                <li class="text-danger" v-for="(data,index) in objSolicitud.errores.fecha" :key="index">{{data}}</li>
+            </ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Solicitud de proyecto:</label>
+            <input type="text" class="text-center" disabled :value="objSolicitud.id">
         </div>
     </div>
-    <div class="form-control w-25">
-        <label class="form-label">Estado:</label>
-        <span :class="[strEstado == 'CE' ? 'badge-success' : 'badge-danger']"class="badge">{{ strEstado == 'CE' ? 'Activo' : 'Anulado'}}</span>
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha de certificado <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="date" v-model="strFecha">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
-            <li class="text-danger" v-for="(data,index) in objSolicitud.errores.fecha" :key="index">{{data}}</li>
-        </ul>
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Solicitud de proyecto:</label>
-        <input type="text" class="text-center" disabled :value="objSolicitud.id">
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha de solicitud:</label>
-        <input  type="text" :value="objSolicitud.fecha_solicitud" disabled>
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha de vencimiento:</label>
-        <input  type="text" :value="objSolicitud.fecha_vencimiento" disabled>
-    </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Total certificado:</label>
-        <input  type="text" class="text-right" :value="formatMoney(objSolicitud.total)" disabled>
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha de solicitud:</label>
+            <input  type="text" :value="objSolicitud.fecha_solicitud" disabled>
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Fecha de vencimiento:</label>
+            <input  type="text" :value="objSolicitud.fecha_vencimiento" disabled>
+        </div>
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Total certificado:</label>
+            <input  type="text" class="text-right" :value="formatMoney(objSolicitud.total)" disabled>
+        </div>
     </div>
 </div>
 <div class="form-control">
@@ -45,50 +49,64 @@
     </ul>
 </div>
 <div class="d-flex">
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Sector:</label>
-        <div class="d-flex">
-            <input type="text" class="w-25" disabled :value="objSolicitud.sector"> 
-            <input type="text" disabled :value="objSolicitud.nombre_sector"> 
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Sector:</label>
+            <div class="d-flex">
+                <input type="text" class="w-25" disabled :value="objSolicitud.sector"> 
+                <input type="text" disabled :value="objSolicitud.nombre_sector"> 
+            </div>
         </div>
     </div>
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Programa:</label>
-        <div class="d-flex">
-            <input type="text" class="w-25" disabled :value="objSolicitud.programa"> 
-            <input type="text" disabled :value="objSolicitud.nombre_programa"> 
+    <div class="w-50 d-flex">
+        <div class="form-control">
+            <label class="form-label mb-0" for="">Programa:</label>
+            <div class="d-flex">
+                <input type="text" class="w-25" disabled :value="objSolicitud.programa"> 
+                <input type="text" disabled :value="objSolicitud.nombre_programa"> 
+            </div>
         </div>
     </div>
 </div>
 
 <!-- DETALLES  -->
 <div v-if="objSolicitud.id">
+    <div class="form-control">
+        <label class="form-label">Bpin <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input class="w-25"  disabled type="text" :value="objSolicitud.proyecto.bpin">
+            <input type="input" disabled :value="objSolicitud.proyecto.objeto">
+        </div>
+    </div>
     <div class="d-flex mb-3">
-        <div class="form-control">
-            <label class="form-label">Bpin <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input class="w-25"  disabled type="text" :value="objSolicitud.proyecto.bpin">
-                <input type="input" disabled :value="objSolicitud.proyecto.objeto">
+        <div class="w-50 d-flex">
+            <div class="form-control">
+                <label class="form-label">Sección:</label>
+                <div class="d-flex">
+                    <input class="w-25"  disabled type="text" :value="objSolicitud.proyecto.seccion">
+                    <input type="input" disabled :value="objSolicitud.proyecto.nombre_seccion">
+                </div>
             </div>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="objSolicitud.errores">
-                <li class="text-danger" v-for="(data,index) in objSolicitud.errores.bpin" :key="index">{{data}}</li>
-            </ul>
+            <div class="form-control">
+                <label class="form-label">Dependencia:</label>
+                <div class="d-flex">
+                    <input class="w-25"  disabled type="text" :value="objSolicitud.proyecto.dependencia">
+                    <input type="input" disabled :value="objSolicitud.proyecto.nombre_dependencia">
+                </div>
+            </div>
         </div>
-        <div class="form-control">
-            <label class="form-label">Total programado:</label>
-            <input disabled :value="formatMoney(objSolicitud.proyecto.total_programado ? objSolicitud.proyecto.total_programado : 0)">
-        </div>
-        <div class="form-control">
-            <label class="form-label">Saldo:</label>
-            <input disabled :value="formatMoney(objSolicitud.proyecto.saldo ? objSolicitud.proyecto.saldo : 0)">
+        <div class="w-50 d-flex">
+            <div class="form-control">
+                <label class="form-label">Total programado:</label>
+                <input class="text-right" disabled :value="formatMoney(objSolicitud.proyecto.total_programado ? objSolicitud.proyecto.total_programado : 0)">
+            </div>
         </div>
     </div>
     <div class="dropdown-container" v-for="(data,k) in objSolicitud.detalle" :key="k">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
             <div class="d-flex gap-4">
                 <span class="fw-bold">{{"Producto: "+formatCodigo(data.codigo_producto,[2,2,3])+" - "+data.nombre_producto}}</span>
-                <span class="fw-bold">{{"Valor a certificar: "+formatMoney(data.valor)}}</span>
-                <span class="fw-bold">{{"Valor actual: "+formatMoney(data.valor_total)}}</span>
+                <span class="fw-bold">{{"Valor certificado: "+formatMoney(data.valor)}}</span>
             </div>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                 <path d="M480-360 280-560h400L480-360Z"/>

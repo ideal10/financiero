@@ -149,6 +149,8 @@
         $strPrograma = $arrData['programa']."-".$arrData['nombre_programa'];
         $strResponsable = $arrData['responsable'];
         $strBpin = $arrData['bpin'];
+        $strSeccion = $arrData['seccion']."-".$arrData['nombre_seccion'];
+        $strDependencia = $arrData['dependencia']."-".$arrData['nombre_dependencia'];
         $strValor = formatNum($arrData['valor_proyecto']);
         $strNombreProyecto = $arrData['objeto'];
         $strInscrito = $arrData['inscrito'] ? "Inscrito (x)" : "Inscrito ()";
@@ -218,6 +220,17 @@
         $pdf->MultiCell(30,4,"Programa","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(160,4,$strPrograma,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->MultiCell(30,4,"Sección","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->MultiCell(65,4,$strSeccion,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->MultiCell(30,4,"Dependencia","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->MultiCell(65,4,$strDependencia,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln();
         $pdf->SetFillColor($colores['blue_water']['rgb']['r'],$colores['blue_water']['rgb']['g'],$colores['blue_water']['rgb']['b']);

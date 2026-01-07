@@ -89,6 +89,22 @@
         </div>
     </div>
 </div>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label">Sección:</label>
+        <div class="d-flex">
+            <input class="w-25"  disabled type="text" :value="objProyecto.seccion">
+            <input type="input" disabled :value="objProyecto.nombre_seccion">
+        </div>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Dependencia:</label>
+        <div class="d-flex">
+            <input class="w-25"  disabled type="text" :value="objProyecto.dependencia">
+            <input type="input" disabled :value="objProyecto.nombre_dependencia">
+        </div>
+    </div>
+</div>
 
 <!-- Estructura presupuestal -->
 <div v-if="objProyecto.bpin" class="mt-2">
