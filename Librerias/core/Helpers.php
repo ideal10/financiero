@@ -2112,7 +2112,7 @@
         INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
         INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
         INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-        WHERE cab.vigencia = $vigencia AND pro.bpin = '$bpin' AND det.indicador = '$indicador'
+        WHERE pro.bpin = '$bpin' AND det.indicador = '$indicador'
         AND det.codigo = '$meta'";
 
         $request = $con->select($sql);
