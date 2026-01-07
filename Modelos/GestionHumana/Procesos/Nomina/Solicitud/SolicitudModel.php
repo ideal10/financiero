@@ -104,7 +104,7 @@
             return $arrResponse;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia";
+            $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab";
             $request = $this->select($sql);
             return $request['consecutivo']+1;
         }
