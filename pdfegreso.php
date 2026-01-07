@@ -294,45 +294,57 @@
 		}
 	}
 
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-	$firmas = buscarfirmaspdf('10',$fechaf,$_POST['ntercero'],$_POST['tercero']);
-    $pdf->ln(14);
-	for($x=0;$x<count($firmas[0]);$x++)
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
+	$res=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_assoc($res))
 	{
-        $pdf->setFont('helvetica','B',7);
-        $v = $pdf->gety();
-        if($v>=180)
-        {
-            $pdf->AddPage();
-            $pdf->ln(14);
-            $v=$pdf->gety();
-        }
-        if (($x%2)==0) {
-			if(isset($firmas[0][$x+1]))
-			{
-				$pdf->Line(40,$v,130,$v);	
+		if($row["id_cargo"]=='0')
+		{
+			$_POST['ppto'][]=buscatercero($_POST['tercero']);
+			$_POST['nomcargo'][]='BENEFICIARIO';
+		}
+		else
+		{
+			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+			$res1=mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			$_POST['ppto'][]=buscar_empleado($row1[0]);
+			$_POST['nomcargo'][]=$row1[1];
+		}
+	}
+
+	$pdf->ln(14);
+	$tamFirmas = count($_POST['ppto']);
+	for($x=0;$x<$tamFirmas;$x++){
+		$pdf->setFont('times','B',8);
+		if (($x%2)==0) {
+			$v = $pdf->gety();
+			if($v>=180){
+				$pdf->AddPage();
+				$pdf->ln(14);
+				$v=$pdf->gety();
+			}
+			if(isset($_POST['ppto'][$x+1])){
+				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(150,3,''.$firmas[0][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(150,3,''.$firmas[1][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,3,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(410,3,''.$firmas[0][$x+1],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(410,3,''.$firmas[1][$x+1],0,1,'C',false,0,0,false,'T','C');
-				if(count($firmas[0]) > 2)
-				{
+				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				if($tamFirmas > 2){
 					$pdf->ln(10);
 				}
-				
-			}
-			else
-			{
+			}else{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
-				$pdf->Cell(280,3,''.$firmas[0][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(280,3,''.$firmas[1][$x],0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,3,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3 = $pdf->gety();
 		}
