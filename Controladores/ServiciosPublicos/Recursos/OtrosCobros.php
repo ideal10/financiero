@@ -13,7 +13,7 @@ class OtrosCobros extends Controllers{
                 VISTAS
     --------------------------- */
     public function crear(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("w", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/buscar"],
@@ -34,7 +34,7 @@ class OtrosCobros extends Controllers{
     }
 
     public function buscar(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/crear"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/serv-principal"],
@@ -55,7 +55,7 @@ class OtrosCobros extends Controllers{
     }
 
     public function ver($params){
-        if(!empty($_SESSION)){
+        if(checkPermiso("u", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/recursos/otros-cobros/crear"],
                 "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
@@ -77,7 +77,7 @@ class OtrosCobros extends Controllers{
     }
 
     public function excelBuscar() {
-        if(!empty($_SESSION)){
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $data['titulo_pagina'] = "OTROS COBROS";
             $data['modulo'] = "SERVICIOS PUBLICOS";
             $data['nombre_archivo'] ="listado_otros_cobros";
@@ -95,128 +95,142 @@ class OtrosCobros extends Controllers{
     /* METODOS CREAR */
 
     public function getDataCrear() {
-        $arrResponse = array(
-            "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
-            "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
-            "servicios" => getServicios()
-        );
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $arrResponse = array(
+                "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
+                "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
+                "servicios" => getServicios()
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
     }
 
     public function save() {
-        $data = json_decode($_POST['data'], true);
-        
-        $errores = validator()->validate([
-            "nombre"=>"required|string; nombre o descripción",
-            "servicio">"required|;servicio",
-            "estado"=>"required|;estado",
-            "concepto_contable"=>"required|;concepto contable",
-            "cuenta_presupuestal"=>"required|string; cuenta presupuestal",
-            "fuente"=>"required|string;fuente presupuestal"
-        ],$data)->getErrors();
-
-        if (!empty($errores)) {
-            error("Por favor, revise los campos", $errores);
+        if(checkPermiso("w", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $data = json_decode($_POST['data'], true);
+            
+            $errores = validator()->validate([
+                "nombre"=>"required|string; nombre o descripción",
+                "servicio">"required|;servicio",
+                "estado"=>"required|;estado",
+                "concepto_contable"=>"required|;concepto contable",
+                "cuenta_presupuestal"=>"required|string; cuenta presupuestal",
+                "fuente"=>"required|string;fuente presupuestal"
+            ],$data)->getErrors();
+    
+            if (!empty($errores)) {
+                error("Por favor, revise los campos", $errores);
+            }
+    
+            $requestId = $this->model->insertOtroCobro($data);
+            if ($requestId < 0) {
+                error("Error al guardar otro cobro");
+            }
+            $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
+            insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Crear",$requestId);
+    
+            $arrResponse = ["status" => true, "msg" => "Datos de otro cobro guardado con éxito", "id" => $requestId];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
-
-        $requestId = $this->model->insertOtroCobro($data);
-        if ($requestId < 0) {
-            error("Error al guardar otro cobro");
-        }
-        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
-        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Crear",$requestId);
-
-        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro guardado con éxito", "id" => $requestId];
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 
     /* METODOS BUSCAR */
 
     public function getInitialDataSearch() {
-        $arrResponse = array(
-            "servicios" => getServicios()
-        );
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $arrResponse = array(
+                "servicios" => getServicios()
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
     }
 
     public function getDataBuscar() {
-        $limitePagina = intval($_POST['limite_pagina']);
-        $paginaActual = intval($_POST['pagina_actual']);
-        $filtros = [
-            "filtroBusqueda" => strClean($_POST['filtro_busqueda']),
-            "filtroServicio" => strClean($_POST['filtro_servicio']),
-            "filtroEstado" => strClean($_POST['filtro_estado'])
-        ];
-
-        $request = $this->model->getAllOtrosCobros($filtros, $limitePagina, $paginaActual);
-        $totalPaginas = $request['total'];
-        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
-        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
-            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $limitePagina = intval($_POST['limite_pagina']);
+            $paginaActual = intval($_POST['pagina_actual']);
+            $filtros = [
+                "filtroBusqueda" => strClean($_POST['filtro_busqueda']),
+                "filtroServicio" => strClean($_POST['filtro_servicio']),
+                "filtroEstado" => strClean($_POST['filtro_estado'])
+            ];
+    
+            $request = $this->model->getAllOtrosCobros($filtros, $limitePagina, $paginaActual);
+            $totalPaginas = $request['total'];
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+            $arrResponse = array(
+                "data" => $request["data"],
+                "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
-        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-        $arrResponse = array(
-            "data" => $request["data"],
-            "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-        );
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 
     public function cambiaEstado() {
-        $otroCobroId = $_POST['id'];
-        $estado = $_POST['estado'] == 'A' ? 'I' : 'A';
-
-        $requestUpdate = $this->model->updateEstadoOtroCobro($otroCobroId, $estado);
-        if ($requestUpdate < 0) {
-            error("Error al actualizar el estado");
+        if(checkPermiso("u", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $otroCobroId = $_POST['id'];
+            $estado = $_POST['estado'] == 'A' ? 'I' : 'A';
+    
+            $requestUpdate = $this->model->updateEstadoOtroCobro($otroCobroId, $estado);
+            if ($requestUpdate < 0) {
+                error("Error al actualizar el estado");
+            }
+    
+            $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
+            insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Actualiza",$otroCobroId);
+    
+            $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
         }
-
-        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
-        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Actualiza",$otroCobroId);
-
-        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);  
     }
 
     /* METODOS VER */
     public function getDataVer() {
-        $otroCobroId = $_POST['id'];
-        $request = $this->model->getOtroCobroById($otroCobroId);
-        $arrResponse = array(
-            "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
-            "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
-            "servicios" => getServicios(),
-            "otro_cobro" => $request,
-            "consecutivos" => getConsecutivos('srv_otros_cobros', 'id')
-        );
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $otroCobroId = $_POST['id'];
+            $request = $this->model->getOtroCobroById($otroCobroId);
+            $arrResponse = array(
+                "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
+                "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
+                "servicios" => getServicios(),
+                "otro_cobro" => $request,
+                "consecutivos" => getConsecutivos('srv_otros_cobros', 'id')
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
     }
 
     public function update() {
-        $data = json_decode($_POST['data'], true);
-        
-        $errores = validator()->validate([
-            "codigo"=>"required|numerico; codigo",
-            "nombre"=>"required|string; nombre o descripción",
-            "servicio">"required|;servicio",
-            "estado"=>"required|;estado",
-            "concepto_contable"=>"required|;concepto contable",
-            "cuenta_presupuestal"=>"required|string; cuenta presupuestal",
-            "fuente"=>"required|string;fuente presupuestal"
-        ],$data)->getErrors();
-
-        if (!empty($errores)) {
-            error("Por favor, revise los campos", $errores);
+        if(checkPermiso("u", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $data = json_decode($_POST['data'], true);
+            
+            $errores = validator()->validate([
+                "codigo"=>"required|numerico; codigo",
+                "nombre"=>"required|string; nombre o descripción",
+                "servicio">"required|;servicio",
+                "estado"=>"required|;estado",
+                "concepto_contable"=>"required|;concepto contable",
+                "cuenta_presupuestal"=>"required|string; cuenta presupuestal",
+                "fuente"=>"required|string;fuente presupuestal"
+            ],$data)->getErrors();
+    
+            if (!empty($errores)) {
+                error("Por favor, revise los campos", $errores);
+            }
+    
+            $request = $this->model->updateOtroCobro($data);
+            if ($request < 0) {
+                error("Error al actualizar otro cobro");
+            }
+            $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
+            insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Editar",$data['codigo']);
+    
+            $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
-
-        $request = $this->model->updateOtroCobro($data);
-        if ($request < 0) {
-            error("Error al actualizar otro cobro");
-        }
-        $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Otros Cobros');
-        insertAuditoria("srv_auditoria","id_srv_funciones",$idFuncion,"Editar",$data['codigo']);
-
-        $arrResponse = ["status" => true, "msg" => "Datos de otro cobro actualizados con éxito"];
-        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
     }
 }
