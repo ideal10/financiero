@@ -168,7 +168,8 @@
         $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
  
         $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon";
-        $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' en fundamento de los siguientes componentes que integran el proyecto:";
+        $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
+        $solicita.="en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
         $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
         $proyecto.=" y contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
@@ -209,7 +210,7 @@
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->MultiCell(190,10,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,12,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
 
