@@ -242,7 +242,7 @@ var app = new Vue({
 		},
 
 		selectItem: async function(type = "", item) {
-			const vueObject = this;
+			const vueObject = this;;
 			
 			if (type == "vSolic") {
 				this.objSolicitud.codigo = item.solicitud;
@@ -252,53 +252,60 @@ var app = new Vue({
 				this.modalSolicitud = false;
 			} else if (type == "vFuente") { 
 				const promises = [];
-				
-				this.arrData = this.arrData.map(function(arrItem) {
-					if (arrItem.proyecto === vueObject.objTemporal.proyecto && 
+				let itemsActualizados = []; 
+				this.modalFuentes = false;
+				this.isLoading = true;
+				this.arrData = this.arrData.map(
+					function(arrItem) {
+						if (arrItem.proyecto === vueObject.objTemporal.proyecto && 
 						arrItem.programatico === vueObject.objTemporal.programatico && 
 						arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu && 
 						arrItem.fuente === vueObject.objTemporal.fuente && 
 						arrItem.seccionPresu === vueObject.objTemporal.seccionPresu) {
 						
-						if(vueObject.objTemporal.id == ''){
-							arrItem.fuente = item.codigo_fuente;
-						} else {
-							if(vueObject.objTemporal.id == arrItem.id){
+							itemsActualizados.push(arrItem.id || arrItem.codFuncionario);
+							
+							if(vueObject.objTemporal.id == ''){
 								arrItem.fuente = item.codigo_fuente;
-								vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
+							} else {
+								if(vueObject.objTemporal.id == arrItem.id){
+									arrItem.fuente = item.codigo_fuente;
+									vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
+								}
 							}
+
+							var formData = new FormData();
+							formData.append("rubro", arrItem.cuentaPresu);
+							formData.append("fuente", arrItem.fuente);
+							formData.append("tipo_presupuesto", arrItem.programatico != "" ? 3 : 1);
+							formData.append("seccion_presupuestal", arrItem.seccionPresu);
+							formData.append("indicador", arrItem.programatico);
+							formData.append("bpin", arrItem.proyecto);
+							formData.append("vigenCDP", app.vigencia);
+						
+							const promise = fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
+								.then(function(response){return response.json()})
+								.then(function(data){et
+									vueObject.$set(arrItem, 'saldo', data.saldo);
+									return {id: arrItem.id || arrItem.codFuncionario, saldo: data.saldo};
+								});
+						
+							promises.push(promise);
 						}
-						
-						var formData = new FormData();
-						formData.append("rubro", arrItem.cuentaPresu);
-						formData.append("fuente", arrItem.fuente);
-						formData.append("tipo_presupuesto", arrItem.programatico != "" ? 3 : 1);
-						formData.append("seccion_presupuestal", arrItem.seccionPresu);
-						formData.append("indicador", arrItem.programatico);
-						formData.append("bpin", arrItem.proyecto);
-						
-						// Crear una promesa para cada petición
-						const promise = fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
-							.then(function(response){return response.json()})
-							.then(function(data){
-								vueObject.$set(arrItem, 'saldo', data.saldo);
-								//console.log("Saldo guardado:", data.saldo);
-								return data.saldo;
-							});
-						
-						promises.push(promise);
+						return arrItem; 
 					}
-					return arrItem; 
+				);
+				
+				const resultados = await Promise.all(promises);
+				
+				console.log("Resultados de saldos:", resultados);
+				
+				this.$nextTick(() => {
+					this.agruparInformacion();
+					this.ordenarArrDataCopy();
+					this.objTemporal = {proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: ""};
+					this.isLoading = false;
 				});
-				
-				// Esperar a que TODAS las peticiones terminen
-				await Promise.all(promises);
-				
-				// Ahora sí ejecutar las funciones que dependen de los saldos
-				this.agruparInformacion();
-				this.ordenarArrDataCopy();
-				this.objTemporal = {proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: ""};
-				this.modalFuentes = false;
 			}
 		},
 

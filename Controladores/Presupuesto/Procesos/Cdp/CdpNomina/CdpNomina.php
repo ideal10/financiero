@@ -75,7 +75,7 @@
 						"vig_gasto"=>1,
 						"bpin"=>strClean($_POST['bpin']),
 						"indicador"=>strClean($_POST['indicador']),
-						"vigencia"=>date_format(date_create("now"),"Y"),
+						"vigencia"=>strClean($_POST['vigenCDP']),
 					];
 					$saldo = saldoRubroGastoCcpet($saldoParametros);
 					echo json_encode(["saldo"=>$saldo],JSON_UNESCAPED_UNICODE);
