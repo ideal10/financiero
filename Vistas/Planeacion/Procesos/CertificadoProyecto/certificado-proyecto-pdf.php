@@ -166,7 +166,7 @@
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
-        $encargado = firmasPdf(11,$strFecha);
+        $encargado = firmasPdf(12,$strFecha);
         $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
  
         $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon";
@@ -410,7 +410,7 @@
             $pdf->addPage();
         }
 
-        $firma = firmasPdf(10,$strFecha);
+        $firma = firmasPdf(13,$strFecha);
         $nombreFirma = !empty($firma) ? $firma[0]['nombre'] : "";
         $cargoFirma = !empty($firma) ? $firma[0]['cargo'] : "";
 
