@@ -11,7 +11,7 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 
-	if(!checkPermisoLegacy("r","serv-menuFacturacionNew")){
+	if(!checkPermisoLegacy("r","serv-menuFacturacion01")){
 		header("location: index2");
 		die();
 	}
