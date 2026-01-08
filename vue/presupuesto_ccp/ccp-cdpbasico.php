@@ -176,7 +176,7 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+        $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                                     IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version, 
                                     tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$cuenta%' ORDER BY id ASC";
                                     
@@ -289,7 +289,7 @@
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
 
-        $sqlr = "SELECT IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+        $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                                     IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version,
                                     tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%'  ORDER BY id ASC";
 
