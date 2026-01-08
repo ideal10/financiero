@@ -290,6 +290,7 @@
                                 $producto=$detalle['producto'];
                                 $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
                             }
+                            $nombre = $nombre." - ".$meta.$fuente;
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }else{
                             $detalle['tipo_inversion'] = $detalle['tipo_inversion'] == "programatico" ? "indicador" : $detalle['tipo_inversion'];
@@ -307,7 +308,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.$nombre." - ".$meta.$fuente.'</td>
+                                <td class="text-start">'.$nombre.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
@@ -542,7 +543,7 @@
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
             $arrTemp = [];
-            $arrCuentas = getCuentasGastosCcpet();
+            $arrCuentas = getPttoCuentasGastosCcpet();
             $total = count($arrCuentas);
             //Se crea el arbol con las cuentas usadas
             for ($i=0; $i < $total; $i++) { 

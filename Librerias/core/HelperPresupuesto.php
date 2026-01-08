@@ -527,7 +527,69 @@ function getPttoEstadoRubro($parametros) {
 function getPttoCuentasIngresos(){
     $version = getVersionIngresosCcpet();
     $con = new Mysql();
-    $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasingresosccpet WHERE version = $version";
+    $sql = "SELECT 
+    codigo,
+    nombre,
+    nivel,
+    tipo 
+    FROM cuentasingresosccpet 
+    WHERE version = $version AND tipo = 'A'";
     $request = $con->select_all($sql);
-    return $request;
+    $arrCuentas = [];
+    foreach ($request as $mayor) {
+        array_push($arrCuentas,$mayor);
+        $sql = "SELECT 
+        CASE 
+            WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' 
+            THEN codigo 
+            ELSE CONCAT(codigo,'-',codigo_auxiliar)
+        END AS codigo,
+        CASE 
+            WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' 
+            THEN nombre 
+            ELSE CONCAT(nombre,' - ',nombre_auxiliar)
+        END AS nombre,
+        nivel,
+        tipo 
+        FROM cuentasingresosccpet 
+        WHERE version = $version AND tipo = 'C' AND padre = '$mayor[codigo]'";
+        $capturas = $con->select_all($sql);
+        foreach ($capturas as $captura) {array_push($arrCuentas,$captura);}
+    }
+    return $arrCuentas;
+}
+
+function getPttoCuentasGastosCcpet(){
+    $version = getVersionGastosCcpet();
+    $con = new Mysql();
+    $sql = "SELECT 
+    codigo,
+    nombre,
+    nivel,
+    tipo 
+    FROM cuentasccpet 
+    WHERE version = $version AND tipo = 'A'";
+    $request = $con->select_all($sql);
+    $arrCuentas = [];
+    foreach ($request as $mayor) {
+        array_push($arrCuentas,$mayor);
+        $sql = "SELECT 
+        CASE 
+            WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' 
+            THEN codigo 
+            ELSE CONCAT(codigo,'-',codigo_auxiliar)
+        END AS codigo,
+        CASE 
+            WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' 
+            THEN nombre 
+            ELSE CONCAT(nombre,' - ',nombre_auxiliar)
+        END AS nombre,
+        nivel,
+        tipo 
+        FROM cuentasccpet 
+        WHERE version = $version AND tipo = 'C' AND padre = '$mayor[codigo]'";
+        $capturas = $con->select_all($sql);
+        foreach ($capturas as $captura) {array_push($arrCuentas,$captura);}
+    }
+    return $arrCuentas;
 }
