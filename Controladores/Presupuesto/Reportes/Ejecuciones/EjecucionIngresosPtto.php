@@ -170,6 +170,7 @@
                         if($detalle['tipo']=="C"){
                             $fuente = array_values(array_filter($arrFuentes,function($e)use($detalle){return $detalle['fuente'] ==$e['codigo'];}))[0];
                             $fuente = $fuente['codigo']." - ".$fuente['nombre'];
+                            $nombre = $nombre." - ".$fuente;
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }
 
@@ -177,7 +178,7 @@
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
-                                <td class="text-start">'.$nombre." - ".$fuente.'</td>
+                                <td class="text-start">'.$nombre.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
@@ -321,6 +322,7 @@
                 if($cuenta['tipo'] == "A"){
                     $totalCodigo = count(str_split($cuenta['codigo']));
                     $cuenta['longitud'] = $totalCodigo;
+                    
                     $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
                         return $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo);
                     });
