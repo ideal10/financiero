@@ -13,13 +13,14 @@
 		private $intTipoComp;
 		private $intIdComp;
 		private $intValor;
+		private $intVigenciaV;
 
 		function __construct(){
 			parent::__construct();
 			$this->intVigencia = date_create(date("Y-m-d"))->format('Y');
 		}
 		public function selectAprobados(){
-			$sql = "SELECT id_nom as nomina,id_aprob as id FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201' AND vigencia = $this->intVigencia";
+			$sql = "SELECT id_nom as nomina,id_aprob as id FROM humnomina_aprobado  WHERE estado = 'S' AND tipo_mov = '201'";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			$arrData = [];
@@ -48,7 +49,7 @@
 			INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
 			INNER JOIN ccpetrp rp ON cdprp.rp = rp.consvigencia AND cdprp.vigencia = rp.vigencia AND rp.tipo_mov = '201'
 			INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.consecutivo AND cdprp.vigencia = sol.vigencia
-			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdprp.vigencia = $this->intVigencia";
+			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S'";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			$arrData = [];
@@ -202,10 +203,11 @@
 			$request = $this->insert($sql,$data);
 			return $request;
 		}
-		public function insertComprobanteDet(int $strLiquidacion,array $arrData){
+		public function insertComprobanteDet(int $strLiquidacion,array $arrData,string $strFecha){
 			$arrVariablesPara = $this->selectVariablesPara();
 			$arrCuentasSectores =$this->selectCuentasSectores();
 			$this->strLiquidacion = $strLiquidacion;
+			$this->intVigenciaV = substr($strFecha, 0, 4);
 			foreach ($arrData as $det) {
 				//Cuenta sector
 				if($det['sector'] !=""){
@@ -293,7 +295,7 @@
 							(isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
 							(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
 							1,
-							$this->intVigencia,
+							$this->intVigenciaV,
 							4,
 							$this->strLiquidacion,
 						];
@@ -306,6 +308,7 @@
 			$this->strFecha = $strFecha;
 			$this->strDescripcion = $strDescripcion;
 			$this->strLiquidacion = $strLiquidacion;
+			$this->intVigenciaV = substr($strFecha, 0, 4);
 			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion";
 			$request = $this->select($sql);
 			$return ="";
@@ -366,7 +369,7 @@
 										$comp['valcredito'],
 										$comp['valdebito'],
 										1,
-										$this->intVigencia,
+										$this->intVigenciaV,
 										"2004",
 										$this->strLiquidacion,
 									];

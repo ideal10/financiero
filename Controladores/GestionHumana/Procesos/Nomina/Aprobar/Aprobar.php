@@ -100,7 +100,7 @@
                                 $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
                                 $detalle = $this->model->orderData($detalle,$strMes);
                                 insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+                                $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle,$strFecha);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
