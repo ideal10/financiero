@@ -68,9 +68,10 @@
 
             public function Footer(){
                 $request = configBasica();
+                $modulo = getEntidadModulo(9);
                 $strDireccion = $request['direccion'] != "" ? "Dirección: ".strtoupper($request['direccion']) : "";
                 $strWeb = $request['web'] != "" ? "Pagina web: ".strtoupper($request['web']) :"";
-                $strEmail = $request['email'] !="" ? "Email: ".strtoupper($request['email']) :"";
+                $strEmail = $modulo['correo'] !="" ? $modulo['correo'] :  "Email: ".strtoupper($request['email']);
                 $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
                 $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
                 $strNick = $_SESSION['nickusu'];

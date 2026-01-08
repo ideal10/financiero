@@ -2144,4 +2144,11 @@
         return $request;
     }
 
+    function getEntidadModulo($id){
+        $con = new Mysql();
+        $sql = "SELECT correo FROM configbasica_modulos WHERE modulo_id = $id";
+        $request = $con->select($sql);
+        return $request;
+    }
+
 ?>

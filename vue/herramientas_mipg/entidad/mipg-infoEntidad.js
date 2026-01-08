@@ -26,6 +26,7 @@ var app = new Vue({
             objTercero:{nombre:"",documento:""},
             arrTerceros:[],
             arrTercerosCopy:[],
+            arrModulos:[],
             txtBuscar:"",
             txtResultados:0,
             selectTEntidad: '',
@@ -152,39 +153,40 @@ var app = new Vue({
             this.isLoading = true;
             const response = await fetch(infoEntidadURL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.txtRazon = objData[0].razonsocial;
-            this.txtNit = objData[0].nit;
-            this.txtSigla = objData[0].sigla;
-            this.txtDireccion = objData[0].direccion;
-            this.selectDpto = objData[0].depto;
+            this.arrModulos = objData.modulos;
+            this.txtRazon = objData.inicial.razonsocial;
+            this.txtNit = objData.inicial.nit;
+            this.txtSigla = objData.inicial.sigla;
+            this.txtDireccion = objData.inicial.direccion;
+            this.selectDpto = objData.inicial.depto;
             this.iniMunicipio();
-            this.selectMpio = objData[0].mnpio;
-            this.txtEmail = objData[0].email;
-            this.txtWeb = objData[0].web;
-            this.txtIgac = objData[0].igac;
-            this.txtCcgr = objData[0].codcontaduria;
-            this.selectOrden = objData[0].orden;
-            this.selectVersion = objData[0].version;
-            this.selectRedondeo = objData[0].redondeo_miles;
-            this.selectRestriccion = objData[0].restriccion_fechas;
-            this.selectArea = objData[0].area;
-            this.txtTelefono = objData[0].telefono;
-            this.selectLiquidacion = objData[0].liquidacion;
-            this.objTercero.nombre = objData[0].representante;
-            this.objTercero.documento = objData[0].cedulareplegal;
-            this.selectTEntidad = objData[0].tipo_entidad;
-            this.objArl.nombre = objData[0].arl_nombre;
-            this.objArl.documento = objData[0].arl_doc;
-            this.objIcbf.nombre = objData[0].icbf_nombre;
-            this.objIcbf.documento = objData[0].icbf_doc;
-            this.objSena.nombre = objData[0].sena_nombre;
-            this.objSena.documento = objData[0].sena_doc;
-            this.objInstec.nombre = objData[0].istec_nombre;
-            this.objInstec.documento = objData[0].istec_doc;
-            this.objCcf.nombre = objData[0].cajac_nombre;
-            this.objCcf.documento = objData[0].cajac_doc;
-            this.objEsap.nombre = objData[0].esap_nombre;
-            this.objEsap.documento = objData[0].esap_cod;
+            this.selectMpio = objData.inicial.mnpio;
+            this.txtEmail = objData.inicial.email;
+            this.txtWeb = objData.inicial.web;
+            this.txtIgac = objData.inicial.igac;
+            this.txtCcgr = objData.inicial.codcontaduria;
+            this.selectOrden = objData.inicial.orden;
+            this.selectVersion = objData.inicial.version;
+            this.selectRedondeo = objData.inicial.redondeo_miles;
+            this.selectRestriccion = objData.inicial.restriccion_fechas;
+            this.selectArea = objData.inicial.area;
+            this.txtTelefono = objData.inicial.telefono;
+            this.selectLiquidacion = objData.inicial.liquidacion;
+            this.objTercero.nombre = objData.inicial.representante;
+            this.objTercero.documento = objData.inicial.cedulareplegal;
+            this.selectTEntidad = objData.inicial.tipo_entidad;
+            this.objArl.nombre = objData.inicial.arl_nombre;
+            this.objArl.documento = objData.inicial.arl_doc;
+            this.objIcbf.nombre = objData.inicial.icbf_nombre;
+            this.objIcbf.documento = objData.inicial.icbf_doc;
+            this.objSena.nombre = objData.inicial.sena_nombre;
+            this.objSena.documento = objData.inicial.sena_doc;
+            this.objInstec.nombre = objData.inicial.istec_nombre;
+            this.objInstec.documento = objData.inicial.istec_doc;
+            this.objCcf.nombre = objData.inicial.cajac_nombre;
+            this.objCcf.documento = objData.inicial.cajac_doc;
+            this.objEsap.nombre = objData.inicial.esap_nombre;
+            this.objEsap.documento = objData.inicial.esap_cod;
         },
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
@@ -302,6 +304,7 @@ var app = new Vue({
             formData.append("varEsapdoc", this.objEsap.documento);
             formData.append("varEsapnombre", this.objEsap.nombre);
             formData.append('operadorPlanilla', this.operadorPlanilla);
+            formData.append("modulos",JSON.stringify(this.arrModulos));
 
             this.isLoading = true;
             try {
