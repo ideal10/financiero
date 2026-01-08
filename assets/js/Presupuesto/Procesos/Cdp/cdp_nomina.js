@@ -252,7 +252,7 @@ var app = new Vue({
 				this.modalSolicitud = false;
 			} else if (type == "vFuente") { 
 				const promises = [];
-				let itemsActualizados = []; 
+				let itemsActualizados = [];
 				this.modalFuentes = false;
 				this.isLoading = true;
 				this.arrData = this.arrData.map(
@@ -285,7 +285,7 @@ var app = new Vue({
 						
 							const promise = fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
 								.then(function(response){return response.json()})
-								.then(function(data){et
+								.then(function(data){
 									vueObject.$set(arrItem, 'saldo', data.saldo);
 									return {id: arrItem.id || arrItem.codFuncionario, saldo: data.saldo};
 								});
