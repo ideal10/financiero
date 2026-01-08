@@ -452,7 +452,7 @@
             INNER JOIN ccpetsectores se ON sol.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
             WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector
-            ORDER BY cab.codigo DESC $limit";
+            ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM contrasolicitudproyecto cab
