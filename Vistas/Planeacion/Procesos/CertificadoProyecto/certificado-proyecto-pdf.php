@@ -401,14 +401,14 @@
         }
 
         $arrMeses = getMeses();
-        /* $arrFecha = explode("-",date_format(date_create("now"),"Y-m-d"));
+        $arrFecha = explode("-",date_format(date_create("now"),"Y-m-d"));
         $dia = $arrFecha[2];
         $mes = $arrMeses[$arrFecha[1]];
-        $vigencia = $arrFecha[0]; */
-        $arrFecha = explode("/", $this->strFecha);
+        $vigencia = $arrFecha[0];
+        /* $arrFecha = explode("/", $this->strFecha);
         $dia = $arrFecha[0];
         $mes = $arrMeses[$arrFecha[1]];
-        $vigencia = $arrFecha[2];
+        $vigencia = $arrFecha[2]; */
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
         
         if($pdf->GetY() > 230){
