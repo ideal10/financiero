@@ -32,5 +32,12 @@
     $router->setRoute("administracion/sistema/usuarios/buscar/","Administracion/Sistema/Usuarios/buscar");
     $router->setRoute("administracion/sistema/usuarios/crear/","Administracion/Sistema/Usuarios/crear");
     $router->setRoute("administracion/sistema/usuarios/ver/","Administracion/Sistema/Usuarios/ver");
+
+    /* Recursos */
+
+    //Firmas PDF
+    $router->setRoute("administracion/recursos/firmas/buscar/","Administracion/Recursos/Firmas/buscar");
+    $router->setRoute("administracion/recursos/firmas/crear/","Administracion/Recursos/Firmas/crear");
+    $router->setRoute("administracion/recursos/firmas/ver/","Administracion/Recursos/Firmas/ver");
 ?>
 

@@ -168,15 +168,15 @@
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
         $arrEncargado = firmasPdf(13,$strFecha);
-        $encargado = !empty($arrEncargado) ? ucfirst(strtolower($arrEncargado[0]['nombre'])) : "____________________________________________________";
+        $encargado = !empty($arrEncargado) ? ucwords(strtolower($arrEncargado[0]['nombre'])) : "____________________________________________________";
         $cargo = !empty($arrEncargado) ? ucfirst(strtolower($arrEncargado[0]['cargo'])) : "profesional del banco de programa de proyectos";
  
-        $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del Municipio $strRazon certifica que:";
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del $strRazon certifica que:";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
         $solicita.="en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
-        $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos del municipio";
-        $proyecto.=" y contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
+        $proyecto.= "se encuentra debidamente registrado en el banco de programas y proyectos";
+        $proyecto.=" contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
 
         $pdf->ln();
         $pdf->SetFont('Helvetica','',9);
@@ -214,7 +214,7 @@
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->MultiCell(190,12,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,$pdf->getNumlines($solicita,190)*3,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
 
@@ -413,7 +413,7 @@
         }
 
         $firma = firmasPdf(12,$strFecha);
-        $nombreFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['nombre'])) : "";
+        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
         $pdf->setY(230);
