@@ -171,7 +171,7 @@
         $encargado = !empty($arrEncargado) ? ucwords(strtolower($arrEncargado[0]['nombre'])) : "____________________________________________________";
         $cargo = !empty($arrEncargado) ? ucfirst(strtolower($arrEncargado[0]['cargo'])) : "profesional del banco de programa de proyectos";
  
-        $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del Municipio $strRazon certifica que:";
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del $strRazon certifica que:";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
         $solicita.="en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
