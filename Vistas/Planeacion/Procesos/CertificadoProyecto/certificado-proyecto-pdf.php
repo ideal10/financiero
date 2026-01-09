@@ -167,9 +167,9 @@
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
-        $encargado = firmasPdf(13,$strFecha);
-        $encargado = !empty($encargado) ? ucfirst(strtolower($encargado[0]['nombre'])) : "____________________________________________________";
-        $cargo = !empty($encargado) ? ucfirst(strtolower($encargado[0]['cargo'])) : "profesional del banco de programa de proyectos";
+        $arrEncargado = firmasPdf(13,$strFecha);
+        $encargado = !empty($arrEncargado) ? ucfirst(strtolower($arrEncargado[0]['nombre'])) : "____________________________________________________";
+        $cargo = !empty($arrEncargado) ? ucfirst(strtolower($arrEncargado[0]['cargo'])) : "profesional del banco de programa de proyectos";
  
         $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del Municipio $strRazon certifica que:";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
