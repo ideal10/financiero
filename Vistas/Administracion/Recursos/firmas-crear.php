@@ -1,4 +1,7 @@
-<?php  headerAdmin($data); ?>
+<?php  
+    headerAdmin($data); 
+    getModal("modalUsuarios");
+?>
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
@@ -8,7 +11,7 @@
         </ul>
     </div>
     <div class="form-control">
-        <label class="form-label">Documento <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label">Nombre documento <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" v-model="strNombre">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="errores.nombre"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
     </div>
@@ -33,12 +36,13 @@
 <div class="form-control">
     <label class="form-label mb-0" for="">Firmante<span class="text-danger fw-bolder">*</span>:</label>
     <div class="d-flex">
-        <input type="text" class="bg-warning cursor-pointer w-25" :value="objUsuario.codigo" readonly @dblclick="isModalUsuarios=true;getSearch(1,'usuarios');">
+        <input type="text" class="bg-warning cursor-pointer w-25" :value="objUsuario.documento" readonly @dblclick="isModalUsuarios=true;getSearch(1,'usuarios');">
         <input type="text" :value="objUsuario.nombre" disabled>
         <app-button color="primary" @click="addItem()">Agregar</app-button>
     </div>
 </div>
 <h2 class="titulos m-0 mt-2">Firmantes</h2>
+<ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="errores.detalle"><li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li></ul>
 <div class="table-responsive overflow-auto" style="height:55vh">
     <table class="table table-hover fw-normal">
         <thead>
@@ -50,12 +54,16 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrDetalle" :key="index" @dblclick="view(data.id)"> 
+            <tr v-for="(data,index) in arrDetalle" :key="index"> 
                 <td>{{data.nombre}}</td>
                 <td>{{data.documento}}</td>
-                <td>{{data.cargo}}</td>
                 <td>
-                    <div class="d-flex">
+                    <div class="form-control">
+                        <input type="text" v-model="data.cargo">
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex justify-center">
                         <app-button btn="eliminar" @click="delItem(data)"></app-button>
                     </div>
                 </td>

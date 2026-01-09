@@ -36,7 +36,7 @@
                         </thead>
                         <tbody>
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'usuarios')">
-                                <td>{{data.codigo}}</td>
+                                <td class="text-center">{{data.id}}</td>
                                 <td>{{data.nombre}}</td>
                                 <td>{{data.documento}}</td>
                                 <td>{{data.cargo}}</td>
