@@ -170,7 +170,7 @@
         $encargado = firmasPdf(12,$strFecha);
         $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
  
-        $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon";
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon certifica que:";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
         $solicita.="en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
@@ -401,10 +401,14 @@
         }
 
         $arrMeses = getMeses();
-        $arrFecha = explode("-",date_format(date_create("now"),"Y-m-d"));
+        /* $arrFecha = explode("-",date_format(date_create("now"),"Y-m-d"));
         $dia = $arrFecha[2];
         $mes = $arrMeses[$arrFecha[1]];
-        $vigencia = $arrFecha[0];
+        $vigencia = $arrFecha[0]; */
+        $arrFecha = explode("/", this->strFecha);
+        $dia = $arrFecha[0];
+        $mes = $arrMeses[$arrFecha[1]];
+        $vigencia = $arrFecha[2];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
         
         if($pdf->GetY() > 230){
