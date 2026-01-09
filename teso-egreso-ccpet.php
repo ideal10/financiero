@@ -2717,7 +2717,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                             $resCc = mysqli_query($linkbd_V7, $sqlrCc);
                             $rowCc = mysqli_fetch_row($resCc);
                             $cc = $rowCc[0];
-                            $cuentaAmortiacion = '1906040001';
+                            $cuentaAmortiacion = '190604001';
                             $ch = esta_en_array($_POST['pagos'],$_POST['pcxp'][$x]);
                             if($ch=='1')
                             {
