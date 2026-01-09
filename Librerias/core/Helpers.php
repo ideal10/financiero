@@ -2151,4 +2151,55 @@
         return $request;
     }
 
+    function setFirmaPdf($data){
+        $firma = $data['firma'];
+        $consecutivo = $data['consecutivo'];
+        $fecha = $data['fecha'];
+        $modulo = $_SESSION['permisos']['modulo'];
+
+        $con = new Mysql();
+        $sql = "SELECT det.usuario as id, 
+        det.cargo,
+        u.nom_usu as nombre_usuario,
+        u.cc_usu as cedula,
+        cab.nombre as documento
+        FROM adm_firma_det det 
+        INNER JOIN adm_firma_cab cab ON cab.id = det.cab_id
+        INNER JOIN usuarios u ON det.usuario = u.id_usu
+        WHERE det.cab_id = $firma";
+        $request = $con->select_all($sql);
+
+        foreach($request as $det){
+            $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
+            $sql = "INSERT INTO adm_documentos_firmados(firma_id,modulo_id,usuario_id,token,cedula,nombre_usuario,documento,cargo,fecha,consecutivo)
+            VALUES(?,?,?,?,?,?,?,?,?,?)";
+            $con->insert($sql,[
+                $firma,
+                $modulo,
+                $det['id'],
+                $token,
+                $det['cedula'],
+                $det['nombre_usuario'],
+                $det['documento'],
+                $det['cargo'],
+                $fecha,
+                $consecutivo,
+            ]);
+        }
+    }
+
+    function getFirmaPdf($data){
+        $firma = $data['firma'];
+        $consecutivo = $data['consecutivo'];
+        $fecha = $data['fecha'];
+        $modulo = $_SESSION['permisos']['modulo'];
+        $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
+        $con = new Mysql();
+        $sql = "SELECT * FROM adm_documentos_firmados WHERE token = '$token'
+        GROUP BY token,usuario_id ORDER BY";
+
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
 ?>
