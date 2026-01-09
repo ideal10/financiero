@@ -163,7 +163,13 @@
 
             $sqlNomina = "SELECT DISTINCT det.*,det.valordevengado as valor from tesoegresosnomina_det det
             INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden
-            INNER JOIN humnomina_aprobado nom ON nom.id_aprob = det.id_orden
+            INNER JOIN humnomina_aprobado nom ON (
+                                                    CASE 
+                                                        WHEN nom.id_solicitud > 0 
+                                                            THEN nom.id_aprob
+                                                        ELSE nom.id_nom 
+                                                    END
+                                                ) = det.id_orden
             WHERE nom.id_rp = $rp AND  det.tipo NOT IN ('SE','PE','DS','RE','FS') 
             AND det.cuentap = '$cuenta' AND det.fuente = '$fuente' AND nom.estado = 'S' AND cab.estado = 'S' AND det.estado = 'S'
             AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.seccion_presupuestal = '$seccion_presupuestal' 
