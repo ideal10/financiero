@@ -449,7 +449,7 @@
 		public function exportPdf(){
 			if(!empty($_SESSION)){
 				$con = new Mysql();
-				$sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='12' AND estado ='S'";
+				$sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='14' AND estado ='S'";
 				$arrFirmas = $con->select_all($sql);
 				define("FIRMAS",$arrFirmas);
 				$strType = $_POST['type'];
