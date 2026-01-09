@@ -405,7 +405,7 @@
         $dia = $arrFecha[2];
         $mes = $arrMeses[$arrFecha[1]];
         $vigencia = $arrFecha[0]; */
-        $arrFecha = explode("/", this->strFecha);
+        $arrFecha = explode("/", $this->strFecha);
         $dia = $arrFecha[0];
         $mes = $arrMeses[$arrFecha[1]];
         $vigencia = $arrFecha[2];
