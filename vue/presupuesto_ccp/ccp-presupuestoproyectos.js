@@ -219,6 +219,7 @@ var app = new Vue({
 		getData: async function(){
 			const formData = new FormData();
 			formData.append("action","get");
+			formData.append("vigencia",this.vigencia);
 			this.isLoading = true;
 			const response = await fetch('presupuesto_ccpet/procesos_gastos/controllers/RubroController.php',{method:"POST",body:formData});
 			const objData = await response.json();

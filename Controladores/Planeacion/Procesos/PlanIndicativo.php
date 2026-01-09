@@ -10,7 +10,7 @@
         }
         
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/plan-indicativo/buscar"],
@@ -31,7 +31,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
@@ -55,7 +55,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/plan-indicativo/crear"],
                     "ventana" => ["mostrar"=>true],
@@ -75,7 +75,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -127,7 +127,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -149,7 +149,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $arrResponse = array(
                     "planes"=>$this->model->selectPlanes(),
                 );
@@ -160,7 +160,7 @@
         }
 
         public function getLineasEstrategicas(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $id = intval($_POST['id_plan']);
                 $request = $this->model->selectLineasEstrategicas($id);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -169,18 +169,16 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
-                $intSector = intval($_POST['sector']);
+                $intSector = strClean($_POST['sector']);
                 $strPrograma = strClean($_POST['programa']);
                 $strProducto = strClean($_POST['producto']);
-
-                
 
                 if($strTipoBusqueda == "sectores"){
                     $request = getPaginacionSectores($intPaginas,$intPaginaNow,$strBuscar);

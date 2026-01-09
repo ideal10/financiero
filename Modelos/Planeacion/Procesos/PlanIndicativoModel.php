@@ -91,7 +91,7 @@
                 $this->insert($sql,[ $data['codigo'], $data['nombre'], $data['tipo'],  $this->intConsecutivo, $data['unidad']]);
 
                 foreach ($metas as $meta) {
-                    $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id,tipo_linea,linea_base) VALUES(?,?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO plan_indicativo_det_metas (codigo,nombre,cantidad,unidad,cuatrenio,indicador,plan_id,tipo_linea,linea_base,tendencia) VALUES(?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[ 
                         $meta['codigo'], 
                         $meta['nombre'], 
@@ -102,6 +102,7 @@
                         $this->intConsecutivo,
                         $meta['tipo_linea'],
                         $meta['linea_base'],
+                        $meta['tendencia'],
                     ]);
                 }
             }
@@ -146,6 +147,7 @@
                         "codigo"=>"",
                         "linea_base"=>0,
                         "tipo_linea"=>"",
+                        "tendencia"=>"",
                         "nombre"=>$indicador['nombre'],
                         "cantidad"=>0,
                         "unidad"=>$indicador['unidad'],
@@ -153,6 +155,7 @@
                     ];
                 }
                 $request['lineas']=$arrLineas;
+                $request['cuatrenio'] = $arrCuatrenio;
                 $request['indicadores']=$arrIndicadores;
             }
             return $request;
@@ -219,7 +222,7 @@
                     }else{
                         $nombre = getPaginacionProductos(1,1,"",$indicador['codigo'])['data'][0]['nombre'];
                     }
-                    $arrIndicadores[] = $indicador['codigo']."-".$nombre;
+                    $arrIndicadores[] = formatCodigo($indicador['codigo'],[2,2,3,2])."-".$nombre;
 
                 }
                 $data['indicadores'] = implode(", ",$arrIndicadores);

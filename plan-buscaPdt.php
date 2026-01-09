@@ -46,7 +46,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -57,7 +57,7 @@
             </div>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("plan");?></tr>
+                    <tr><?php menu_desplegable("para");?></tr>
                 </table>
                 <div class="bg-white group-btn p-1" id="newNavStyle">
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='plan-creaPdt'">

@@ -9,6 +9,7 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 3600);
+	$_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 ?>
 <!doctype >
 <html lang="es">

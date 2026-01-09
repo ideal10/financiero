@@ -15,7 +15,7 @@ class InformeSgp extends Controllers{
     public function buscar(){
         if(checkPermiso("r",)){
             $data['botones'] = [
-                "ventana" => ["mostrar"=>true,"url"=>URL."/plan-principal"],
+                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/reportes/informe-sgp/buscar"],
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
             ];

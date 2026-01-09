@@ -71,13 +71,27 @@ use Laravel\DB;
 		}
 		public function infoInicial(){
 			if(!empty($_SESSION)){
-				echo json_encode($this->selectInicial(),JSON_UNESCAPED_UNICODE);
+				$arrResponse = [
+					"inicial"=>$this->selectInicial(),
+					"modulos"=>$this->selectModulos()
+				];
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
 			die();
 		}
+		public function selectModulos(){
+			$sql = "SELECT m.id_modulo as id,
+			m.nombre,
+			conf.correo
+			FROM modulos m
+			LEFT JOIN configbasica_modulos conf ON conf.modulo_id = m.id_modulo
+			WHERE m.estado = 1 ORDER BY m.nombre"; 
+			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			return $request;
+		}
 		public function selectInicial(){
 			$sql = "SELECT * FROM configbasica";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
 			return $request;
 		}
 		public function iniTerceros(){
@@ -130,10 +144,16 @@ use Laravel\DB;
 			$inf_Ccfnom = $_POST['varCcfnombre'];
 			$inf_Esapdoc = $_POST['varEsapdoc'];
 			$inf_Esapnom = $_POST['varEsapnombre'];
+			$arr_modulos = json_decode($_POST['modulos'],true);
 			$sql = "DELETE FROM configbasica";
 			if (mysqli_query($this->linkbd, $sql)) {
 				$sql = "INSERT INTO configbasica (nit, razonsocial, direccion, telefono, web, email, representante, estado, codcontaduria, igac, sigla, liquidacion, orden, cedulareplegal, depto, mnpio, tipo_entidad, arl_doc, arl_nombre, icbf_doc, icbf_nombre, sena_doc, sena_nombre, istec_doc, istec_nombre, cajac_doc, cajac_nombre, esap_cod, esap_nombre,version, area, redondeo_miles, restriccion_fechas) VALUES ('$inf_Nit', '$inf_Razon', '$inf_Direc', '$inf_Telef', '$inf_Web', '$inf_Email', '$inf_Reprenom', 'S', '$inf_Codcontra', '$inf_Igac', '$inf_Sigla', '$inf_Liquida', '$inf_Orden', '$inf_Repredoc', '$inf_Depto', '$inf_Mpio', '$inf_Tipo', '$inf_Arldoc', '$inf_Arlnom', '$inf_Icbfdoc', '$inf_Icbfnom', '$inf_Senadoc', '$inf_Senanom', '$inf_Instecdoc', '$inf_Instecnom', '$inf_Ccfdoc', '$inf_Ccfnom', '$inf_Esapdoc', '$inf_Esapnom', '".$inf_Version."', '".$inf_Area."', '$inf_Redondeo', '$inf_Restriccion')";
 				if (mysqli_query($this->linkbd, $sql)) {
+					mysqli_query($this->linkbd, "TRUNCATE configbasica_modulos");
+					foreach ($arr_modulos as $mod) {
+						$sql = "INSERT INTO configbasica_modulos(modulo_id,correo) VALUES($mod[id],'$mod[correo]')";
+						mysqli_query($this->linkbd, $sql);
+					}
 					echo json_encode(['status' => 'success']);
 				} else {
 					echo json_encode(['status' => 'error', 'message' => 'Error al insertar los datos.']);

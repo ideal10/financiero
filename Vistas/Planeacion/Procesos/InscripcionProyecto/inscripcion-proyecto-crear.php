@@ -6,7 +6,7 @@
 <div class="mt-2 d-flex">
     <div class="w-50 d-flex">
         <div class="form-control">
-            <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label mb-0" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
             <input  type="date" v-model="strFecha">
         </div>
         <div class="form-control">
@@ -45,15 +45,6 @@
     </div>
 </div>
 <div class="d-flex justify-between mb-3 mt-3">
-    <div class="form-control">
-        <div class="d-flex align-items-center ">
-            <label for="labelCheckName1" class="me-2">Inscrito: </label>
-            <label for="labelCheckName1" class="form-switch">
-                <input type="checkbox" id="labelCheckName1" :checked="objProyecto.inscrito" disabled>
-                <span></span>
-            </label>
-        </div>
-    </div>
     <div class="form-control" v-for="(data,index) in arrOpcionesEstado" :key="index">
         <div class="d-flex align-items-center ">
             <label :for="'labelCheckEstadoProyecto'+index" class="me-2">{{data.nombre}}: </label>
@@ -67,6 +58,22 @@
 <div class="form-control">
     <label class="form-label mb-0" for="">Nombre de proyecto:</label>
     <textarea rows="2" disabled :value="objProyecto.objeto"></textarea>
+</div>
+<div class="d-flex">
+    <div class="form-control">
+        <label class="form-label">Sección:</label>
+        <div class="d-flex">
+            <input class="w-25"  disabled type="text" :value="objProyecto.seccion">
+            <input type="input" disabled :value="objProyecto.nombre_seccion">
+        </div>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Dependencia:</label>
+        <div class="d-flex">
+            <input class="w-25"  disabled type="text" :value="objProyecto.dependencia">
+            <input type="input" disabled :value="objProyecto.nombre_dependencia">
+        </div>
+    </div>
 </div>
 <div class="d-flex">
     <div class="form-control">
@@ -96,6 +103,8 @@
                     <th>Nombre producto</th>
                     <th>Código indicador</th>
                     <th>Nombre indicador</th>
+                    <th>Código meta</th>
+                    <th>Nombre meta</th>
                     <th>Código fuente</th>
                     <th>Nombre fuente</th>
                     <th>Actividad</th>
@@ -108,13 +117,15 @@
                     <td>{{data.nombre_producto}}</td>
                     <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])}}</td>
                     <td>{{data.nombre_indicador}}</td>
+                    <td>{{data.codigo_meta}}</td>
+                    <td>{{data.nombre_meta}}</td>
                     <td>{{data.codigo}}</td>
                     <td>{{data.nombre}}</td>
                     <td>{{data.actividades}}</td>
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="7" class="fw-bold text-right">Total a certificar</td>
+                    <td colspan="9" class="fw-bold text-right">Total a inscribir</td>
                     <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
                 </tr>
             </tbody>

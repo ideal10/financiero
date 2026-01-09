@@ -5,18 +5,18 @@
 
     //Modulos
     $router->setRoute("principal/modulo/","General/Inicio/modulo");
-    $router->setRoute("cont-principal/","General/Inicio/modulo");
-    $router->setRoute("contra-principal/","General/Inicio/modulo");
-    $router->setRoute("hum-principal/","General/Inicio/modulo");
-    $router->setRoute("plan-principal/","General/Inicio/modulo");
-    $router->setRoute("ccp-principal/","General/Inicio/modulo");
-    $router->setRoute("meci-principal/","General/Inicio/modulo");
-    $router->setRoute("teso-principal/","General/Inicio/modulo");
-    $router->setRoute("acti-principal/","General/Inicio");
-    $router->setRoute("inve-principal/","General/Inicio/modulo");
-    $router->setRoute("para-principal/","General/Inicio/modulo");
-    $router->setRoute("adm-principal/","General/Inicio/modulo");
-    $router->setRoute("info-principal/","General/Inicio/modulo");
-    $router->setRoute("serv-principal/","General/Inicio/modulo");
-    $router->setRoute("trans-principal/","General/Inicio/modulo");
+    $router->setRoute("acti-principal/","General/Inicio",true,"principal/modulo/activos-fijos");
+    $router->setRoute("adm-principal/","General/Inicio/modulo",true,"principal/modulo/adminstracion");
+    $router->setRoute("inve-principal/","General/Inicio/modulo",true,"principal/modulo/almacen");
+    $router->setRoute("trans-principal/","General/Inicio/modulo",true,"principal/modulo/area-de-movilidad");
+    $router->setRoute("cont-principal/","General/Inicio/modulo",true,"principal/modulo/contabilidad");
+    $router->setRoute("contra-principal/","General/Inicio/modulo",true,"principal/modulo/contratacion");
+    $router->setRoute("hum-principal/","General/Inicio/modulo",true,"principal/modulo/gestion-humana");
+    $router->setRoute("meci-principal/","General/Inicio/modulo",true,"principal/modulo/herramientas-mipg");
+    $router->setRoute("info-principal/","General/Inicio/modulo",true,"principal/modulo/informes");
+    $router->setRoute("para-principal/","General/Inicio/modulo",true,"principal/modulo/parametrizacion");
+    $router->setRoute("plan-principal/","General/Inicio/modulo",true,"principal/modulo/planeacion");
+    $router->setRoute("ccp-principal/","General/Inicio/modulo",true,"principal/modulo/presupuesto-ccpet");
+    $router->setRoute("serv-principal/","General/Inicio/modulo",true,"principal/modulo/servicios-publicos");
+    $router->setRoute("teso-principal/","General/Inicio/modulo",true,"principal/modulo/tesoreria");
 ?>

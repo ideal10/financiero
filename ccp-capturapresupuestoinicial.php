@@ -56,14 +56,17 @@ date_default_timezone_set("America/Bogota");
             </tr>
             <td style="background-repeat:no-repeat; background-position:center;">
                 <ol id="lista2">
-                    <li onClick="location.href='ccp-crearpresupuestoingresos.php'" style="cursor:pointer;">Ingresos</li>
+                    <!-- <li onClick="location.href='ccp-crearpresupuestoingresos.php'" style="cursor:pointer;">Ingresos</li> -->
+                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar'" style="cursor:pointer;">Inicial ingresos</li>
                     <!-- <li onClick="location.href='ccp-crearpresupuestogastos.php'" style="cursor:pointer;">Gastos de funcionamiento</li>  -->
-                    <li onClick="location.href='ccp-inicialgastosfun.php'" style="cursor:pointer;">Gastos de
-                        funcionamiento y Servicio de la deuda</li>
+                    <!-- <li onClick="location.href='ccp-inicialgastosfun.php'" style="cursor:pointer;">Gastos de
+                        funcionamiento y Servicio de la deuda</li> -->
+                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar'" style="cursor:pointer;">Inicial de gastos de Fucionamiento y servicios de la deuda</li>
                     <!-- <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> -->
                     <li onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" style="cursor:pointer;">Asignar
                         Presupuesto de inversión
                     </li>
+                    <li onClick="location.href='presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar'" style="cursor:pointer;">Inicial de inversión</li>
                     <li onClick="location.href='cpp-diferenciaFuentes'" style="cursor:pointer;">
                         Diferencia entre fuentes de financiamiento
                     </li>

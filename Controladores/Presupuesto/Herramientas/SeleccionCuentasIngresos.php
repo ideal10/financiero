@@ -15,7 +15,7 @@ class SeleccionCuentasIngresos extends Controllers{
     public function buscar(){
         if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
             $data['botones'] = [
-                "ventana" => ["mostrar"=>true,"url"=>URL."/presu-principal"],
+                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/herramientas/seleccion-cuentas-ingresos/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"cuentasSeleccionadas()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-visualizarclasificadorpresupuestal"]
@@ -115,18 +115,19 @@ class SeleccionCuentasIngresos extends Controllers{
 
     public function updateCuentaSeleccionada() {
         if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
+            $codigoDependencia = $_POST['codigo_dependencia'];
             $checkCuenta = $_POST['check_cuenta'];
             $rubro = $_POST['rubro'];
             $nombre = $_POST['nombre'];
             $nivel = $_POST['nivel'];
             
             if ($checkCuenta == "S") {
-                $requestId = $this->model->insertCuentaSeleccionada($rubro, $nombre, $nivel);
+                $requestId = $this->model->insertCuentaSeleccionada($rubro, $nombre, $nivel, $codigoDependencia);
                 if ($requestId < 0) {
                     error("Error al seleccionar cuenta");
                 }
             } else {
-                $this->model->deleteCuentaSeleccionada($rubro);
+                $this->model->deleteCuentaSeleccionada($rubro, $codigoDependencia);
             }
 
             $arrResponse = ["status" => true];
@@ -137,7 +138,9 @@ class SeleccionCuentasIngresos extends Controllers{
 
     public function getCuentasSeleccionadas() {
         if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
-            $cuentasCaptura = $this->model->getAllCuentasSeleccionadas();
+            $codigoDependencia = $_POST['codigo_dependencia'];
+
+            $cuentasCaptura = $this->model->getAllCuentasSeleccionadas($codigoDependencia);
             $cuentasMayores = $this->model->getAllCuentasMayores();
 
             $arrResponse = array("cuentas_captura" => $cuentasCaptura, "cuentas_mayores" => $cuentasMayores);

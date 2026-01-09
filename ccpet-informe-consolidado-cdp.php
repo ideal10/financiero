@@ -118,6 +118,7 @@
                                 <th>Objeto</th>
                                 <th>Disponibilidad</th>
                                 <th>Comprometido</th>
+                                <th>Saldo disponible</th>
                                 <th>Obligaciones</th>
                                 <th>Pagos</th>
                             </tr>
@@ -132,6 +133,7 @@
                                 <td>{{data.objeto}}</td>
                                 <td class="text-right">{{data.format_cdp}}</td>
                                 <td class="text-right">{{data.format_rp}}</td>
+                                <td class="text-right">{{data.format_saldo}}</td>
                                 <td class="text-right">{{data.format_obligacion}}</td>
                                 <td class="text-right">{{data.format_egreso}}</td>
                             </tr>
@@ -139,6 +141,7 @@
                                 <td colspan="6">Total:</td>
                                 <td >{{arrTotal.format_cdp}}</td>
                                 <td >{{arrTotal.format_rp}}</td>
+                                <td >{{arrTotal.format_saldo}}</td>
                                 <td >{{arrTotal.format_obligacion}}</td>
                                 <td >{{arrTotal.format_egreso}}</td>
                             </tr>

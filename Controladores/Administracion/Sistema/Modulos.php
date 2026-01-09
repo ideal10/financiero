@@ -22,7 +22,7 @@
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/Sistema/modulos.js";
+                $data['js'] = "Administracion/Sistema/modulos.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/modulos-crear",$data,true);
             }else{
                 header("location: ".URL);
@@ -46,7 +46,7 @@
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/Sistema/modulos.js";
+                $data['js'] = "Administracion/Sistema/modulos.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/modulos-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -66,7 +66,7 @@
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/Sistema/modulos.js";
+                $data['js'] = "Administracion/Sistema/modulos.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/modulos-buscar",$data,true);
             }else{
                 header("location: ".URL);

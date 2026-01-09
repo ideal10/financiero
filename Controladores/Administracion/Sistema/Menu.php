@@ -22,7 +22,7 @@
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/menu.js";
+                $data['js'] = "Administracion/sistema/menu.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/menu-crear",$data,true);
             }else{
                 header("location: ".URL);
@@ -46,7 +46,7 @@
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/menu.js";
+                $data['js'] = "Administracion/sistema/menu.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/menu-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -66,7 +66,7 @@
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
                 $data['modulo'] = "adm";
-                $data['js'] = "/Administracion/sistema/menu.js";
+                $data['js'] = "Administracion/sistema/menu.js";
                 $this->view->getView($this,"Administracion/Sistema/Modulos/menu-buscar",$data,true);
             }else{
                 header("location: ".URL);

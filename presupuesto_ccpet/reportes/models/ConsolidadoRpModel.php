@@ -89,7 +89,12 @@
                 for ($i=0; $i < $total ; $i++) {
                     $det = $request[$i];
                     $strPrograma = substr($det['indicador_producto'],0,4);
-                    $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
+                    try {
+                        $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
+                    } catch (Exception $e) {
+                        $det['nombre_proyecto'] = "";
+                    }
+                    
                     $det['programa'] = $strPrograma;
                     $det['nombre_fuente'] = $this->select("SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = $intVersionFuente AND codigo_fuente = '$det[fuente]'")['nombre'];
                     $det['nombre_detalle_sectorial'] = $this->select("SELECT concepto as nombre FROM ppto_codigos_sectoriales WHERE codigo = '$det[detalle_sectorial]'")['nombre'];
@@ -118,7 +123,7 @@
             FROM tesoordenpago cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
             WHERE cab.id_rp = '$rp' AND cab.vigencia = '$vigencia' AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND cab.estado != 'R' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
+            AND cab.estado != 'R' AND cab.estado != 'N' AND det.cuentap = '$cuenta' AND det.fuente = '$fuente'
             AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto'
             AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
@@ -136,6 +141,8 @@
             AND det.seccion_presupuestal = '$seccion_presupuestal'
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
+
+            
             $requestNomina = $this->select_all($sqlNomina);
             $nomina = 0;
             foreach ($requestNomina as $nom) { $nomina+=$nom['valor'];}

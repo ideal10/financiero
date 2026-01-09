@@ -23,10 +23,39 @@
     require_once BASE_URL."/Librerias/services/Validator.php";
     require_once BASE_URL."/conversor.php";
 
-    $codigo_dominio = $_SESSION['codigo_dominio'];
+    function obtenerCodigoDominioAux($dominio) {
+		$archivo = 'inizxy.txt';
+		$codigo = null;
+		
+		if (file_exists($archivo)) {
+			$lineas = file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+			
+			foreach ($lineas as $linea) {
+				$partes = explode('<->', $linea);
+				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
+					$codigo = trim($partes[1]);
+					break;
+				}
+			}
+		}
+		$_SESSION['codigo_dominio'] = $codigo;
+		return $codigo;
+	}
+
+	if($_SESSION['codigo_dominio']){
+		$codigo_dominio = $_SESSION['codigo_dominio'];
+	} else {
+		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
+	} 
 
 	if ($codigo_dominio) {
-        require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        $rutaZxy = BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        if(file_exists($rutaZxy)){
+            require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
+        }else{
+            require_once BASE_URL."/zxy.inc.php";
+        }
 	} else {
 		require_once BASE_URL."/zxy.inc.php";
 	}
@@ -858,7 +887,7 @@
 
         /* saldo inicial */
         if ($parametros["tipo_presupuesto"] == 3) {
-            $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '$parametros[bpin]' AND TB2.id_fuente = '$parametros[fuente]' AND TB2.indicador_producto = '$parametros[indicador]' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '$parametros[vigencia]' AND TB2.vigencia_gasto = '$parametros[vig_gasto]' AND TB1.idunidadej = '$parametros[dependencia]'";
+            $sql_proyectos = "SELECT SUM(TB2.valorcsf) AS valorCSF, SUM(TB2.valorssf) AS valorSSF FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '$parametros[bpin]' AND TB2.id_fuente = '$parametros[fuente]' AND TB2.indicador_producto = '$parametros[indicador]' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '$parametros[vigencia]' AND TB2.vigencia_gasto = '$parametros[vig_gasto]' AND TB1.idunidadej = '$parametros[dependencia]' AND TB2.metas LIKE '$parametros[meta]%'";
             $data_proyectos = $con->select($sql_proyectos);
 
             if ($parametros['medio_pago'] == 'CSF') {
@@ -868,11 +897,11 @@
             }
 
             /* saldo del cdp de inversion */
-            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov = '201' AND seccion_presupuestal = '$parametros[dependencia]'";
+            $sql_cdp = "SELECT SUM(valor) AS valor_total_cdp FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov = '201' AND seccion_presupuestal = '$parametros[dependencia]' AND meta LIKE '$parametros[meta]%'";
 
-            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov LIKE '4%' AND seccion_presupuestal = '$parametros[dependencia]'";
+            $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov LIKE '4%' AND seccion_presupuestal = '$parametros[dependencia]' AND meta LIKE '$parametros[meta]%'";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.id_bpin = $bpinId AND det.fuente = '$parametros[fuente]' AND det.indicador = '$parametros[indicador]' AND cab.vigencia = '$parametros[vigencia]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND det.medio_pago = '$parametros[medio_pago]' AND det.dependencia = '$parametros[dependencia]' AND cab.id_area_solicitante = '$parametros[area]' AND cab.estado = 'S'";
+            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.id_bpin = $bpinId AND det.fuente = '$parametros[fuente]' AND det.indicador = '$parametros[indicador]' AND cab.vigencia = '$parametros[vigencia]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND det.medio_pago = '$parametros[medio_pago]' AND det.dependencia = '$parametros[dependencia]' AND cab.id_area_solicitante = '$parametros[area]' AND cab.estado = 'S' AND det.meta LIKE '$parametros[meta]%'";
 
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
@@ -901,22 +930,22 @@
         }
         
         /* adición a presupuesto */
-        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc_ad";
+        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND meta = '$parametros[meta]' $critCpc_ad";
         $data_adicion = $con->select($sql_adicion);
         $adicion = $data_adicion["valot_total_adicion"];
 
         /* reduccion a presupuesto */
-        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion FROM ccpet_reducciones WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' $critCpc";
+        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion FROM ccpet_reducciones WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND meta = '$parametros[meta]' $critCpc";
         $data_reduccion = $con->select($sql_reduccion);
         $reduccion = $data_reduccion["valor_total_reduccion"];
 
         /* traslado credito */
-        $sql_credito = "SELECT SUM(valor) AS valor_total_credito FROM ccpet_traslados WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'C' $critCpc";
+        $sql_credito = "SELECT SUM(valor) AS valor_total_credito FROM ccpet_traslados WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'C' AND meta = '$parametros[meta]' $critCpc";
         $data_credito = $con->select($sql_credito);
         $credito = $data_credito["valor_total_credito"];
 
         /* traslado contracredito */
-        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito FROM ccpet_traslados WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'R' $critCpc ";
+        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito FROM ccpet_traslados WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND tipo = 'R' AND meta = '$parametros[meta]' $critCpc ";
         $data_contracredito = $con->select($sql_contracredito);
         $contracredito = $data_contracredito["valor_total_contracredito"];
 
@@ -974,24 +1003,9 @@
         }
         return $request;
     }
-    function menuOpciones($modulo=""){
+    function menuOpciones($arrModulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-
-        $url =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-        $arrModulo = [];
-
-        if($_SESSION['url_permisos'][$url]){
-            $arrModulo = $_SESSION['url_permisos'][$url];
-            if(!isset($arrModulo['niveles'])){
-                $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                    return $e['id'] == $idModulo;
-                }))[0];
-            }
-        }else if(isset($_SESSION['modulo'])){
-            $arrModulo = $_SESSION['modulo'];
-        }
         
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
@@ -1208,7 +1222,9 @@
     }
     function firmasPdf($intTipo,$strFecha){
 		$con = new Mysql();
-		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento FROM firmaspdf_det WHERE idfirmas = '$intTipo,' AND estado = 'S' AND fecha < '$strFecha' ORDER BY orden";
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento 
+        FROM firmaspdf_det 
+        WHERE idfirmas = '$intTipo' AND estado = 'S' ORDER BY orden";
 		$request = $con->select_all($sql);
 		return $request;
 	}
@@ -1285,7 +1301,7 @@
 
         $arrCuentas = [];
         foreach ($arrSectores as $sector) {
-            $arrCuentas[]= ["codigo"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
+            $arrCuentas[]= ["codigo"=>$sector['codigo'],"cuenta"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
             $totalSector = strlen($sector['codigo']);
             $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
             foreach ($programas as $programa) {
@@ -1297,12 +1313,15 @@
                 $totalPrograma = strlen($programa['codigo']);
                 $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
                 foreach ($productos as $producto) {
-                    $codProducto = formatCodigo($producto['codigo'],[2,2,3]);
+                    $codProducto = formatCodigo($programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3),[2,2,4,3]);
                     $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
                     $totalProducto = strlen($producto['codigo']);
                     $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
                     foreach ($programaticos as $programatico) {
-                        $codProgramatico = formatCodigo($programatico['codigo'],[2,2,3,3]);
+                        $codProgramatico = formatCodigo(
+                            $programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3).substr($programatico['codigo'],7,2),
+                            [2,2,4,3,2]
+                        );
                         $arrCuentas[] = [
                             "codigo"=>$programatico['codigo'],
                             "nombre"=>$programatico['nombre'],
@@ -1500,7 +1519,8 @@
     ], 'facturacion'); ; */
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
-		$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 		
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
@@ -1637,7 +1657,7 @@
                     //******modificar el tipo de campo en una tabla
                     case "4":{
                         if($nomtabla != '' && $nomcampo != ''){
-                            $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+                            $sql = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$base' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
                             $request = $con->select($sql);
                             if ( !empty($request)){
                                 if($request['COLUMN_TYPE'] != $nomcampo2){
@@ -1832,6 +1852,7 @@
                             
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                            $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                             $arrUrlPermisos[$opcion['url']] = $opcion;
                             array_push($arrSesionOpciones,$opcion);
@@ -1839,6 +1860,10 @@
 
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
+                        $seccion["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                        $seccion["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                        $seccion["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                        $seccion["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     }
                     
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
@@ -1871,6 +1896,7 @@
                         }
                         $opcion['url'] = URL."/".$opcion['ruta'];
                         $opcion['ruta_modulo'] = $modulo['full_ruta'];
+                        $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);
@@ -1879,10 +1905,10 @@
                     unset($opcion);
 
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                    $nivel['secciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                    $nivel['secciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                    $nivel['secciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    $nivel['secciones']["r"]=array_any($arrSecciones,function($e){return $e['r'];});
+                    $nivel['secciones']["w"]=array_any($arrSecciones,function($e){return $e['w'];});
+                    $nivel['secciones']["u"]=array_any($arrSecciones,function($e){return $e['u'];});
+                    $nivel['secciones']["d"]=array_any($arrSecciones,function($e){return $e['d'];});
     
                     $nivel['opciones']['data'] = $arrOpciones;
                     $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
@@ -1890,7 +1916,7 @@
                     $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     
-                    if(empty($arrOpciones)){
+                    if(!empty($arrSecciones)){
                         $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
                         $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
                         $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});
@@ -1949,10 +1975,10 @@
     
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
+        $ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
         }
-
         return $_SESSION['permisos'][$permiso];
     }
 
@@ -1970,16 +1996,39 @@
         return $request;
     }
 
-    function getProgramasBancoProyectos($sector){
+    function getProgramasBancoProyectos($sector=""){
+        if($sector != ""){
+            $sector = "WHERE cab.sector = '$sector'";
+        }
         $con = new Mysql();
         $sql = "SELECT 
+        cab.sector,
         cab.programa as codigo,
         pro.nombre
         FROM plan_banco_proyectos cab 
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+        $sector GROUP BY cab.programa ORDER BY cab.sector";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
+    function getProductosBancoProyectos($programa=""){
+        if($programa != ""){
+            $programa = "WHERE cab.programa = '$programa'";
+        }
+        $con = new Mysql();
+        $sql = "SELECT 
+        cab.programa,
+        SUBSTR(det.indicador,1,7) as codigo,
+        cpro.producto as nombre
+        FROM plan_banco_proyectos cab 
+        INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        WHERE cab.sector = '$sector' GROUP BY cab.sector ORDER BY cab.sector";
+        INNER JOIN ccpetproductos cpro ON cpro.cod_producto = SUBSTR(det.indicador,1,7)
+        $programa GROUP BY SUBSTR(det.indicador,1,7) ORDER BY cab.sector";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -1994,7 +2043,13 @@
             $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
             $metas = $con->select_all($sql);
 
-            foreach ($metas as &$meta) { $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);}
+            foreach ($metas as &$meta) { 
+                $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
+                $meta['fuentes'] = [];
+                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+                $meta['valor_total'] = 0;
+            }
+
             $indicador['metas'] = $metas;
             $indicador['sector'] = $meta['sector'];
             $indicador['programa'] = $meta['programa'];
@@ -2024,9 +2079,76 @@
             "warning"=>["hex"=>"f8ba00","rgb"=>["r"=>248, "g"=>186, "b"=>0]],
             "blue_light"=>["hex"=>"dbeafe","rgb"=>["r"=>219, "g"=>234, "b"=>254]],
             "blue_water"=>["hex"=>"d1f0ff","rgb"=>["r"=>209, "g"=>240, "b"=>255]],
-            "black"=>["hex"=>"000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
-            "white"=>["hex"=>"fff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
+            "black"=>["hex"=>"000000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
+            "white"=>["hex"=>"ffffff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
+            "gray_light"=>["hex"=>"eeeeee","rgb"=>["r"=>238, "g"=>238, "b"=>238]],
+            "gray"=>["hex"=>"cccccc","rgb"=>["r"=>204, "g"=>204, "b"=>204]],
         ];
+    }
+    
+    function getRutaLogo(){
+        $codigoDominio = $_SESSION['codigo_dominio'];
+        $ruta = URL."/imagenes/escudo.jpg";
+        if ($codigoDominio) {
+            $ruta = media()."/img/logos/escudo".$codigoDominio.".jpg";
+        }
+        return $ruta;
+    }
+
+    function getVigenciaActual(){
+        $con = new Mysql();
+        $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+        return $con->select($sql)['anio'];
+    }
+
+    function getPlanNombreMeta($data){
+        $con = new Mysql();
+        $indicador = $data['indicador'];
+        $meta = $data['meta'];
+        $bpin = $data['bpin'];
+        $vigencia = $data['vigencia'];
+        $nombre="";
+
+        $sql = "SELECT det.nombre
+        FROM plan_inscripcion_proyectos cab
+        INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+        INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+        INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+        WHERE pro.bpin = '$bpin' AND det.indicador = '$indicador'
+        AND det.codigo = '$meta'";
+
+        $request = $con->select($sql);
+        if(!empty($request)){
+            $nombre = $request['nombre'];
+        }
+        return $nombre;
+    }
+
+    function getConsecutivoVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
+        $vigencia = getVigenciaActual();
+        $con = new Mysql();
+        $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia ORDER BY $campo DESC";
+        $request = $con->select($sql);
+        $consecutivo = 1;
+        if(!empty($request)){
+            $consecutivo = $request['id']+1;
+        }
+        return $consecutivo;
+    }
+
+    function getConsecutivosVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
+        $vigencia = getVigenciaActual();
+        $con = new Mysql();
+        $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia";
+        $request = $con->select_all($sql);
+        return $request;
+    }
+
+    function getEntidadModulo($id){
+        $con = new Mysql();
+        $sql = "SELECT correo FROM configbasica_modulos WHERE modulo_id = $id";
+        $request = $con->select($sql);
+        return $request;
     }
 
 ?>

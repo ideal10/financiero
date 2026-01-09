@@ -212,6 +212,10 @@
                         }
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
+                        $seccion["r"]=array_any($arrOpciones,function($e){return $e['r'];});
+                        $seccion["w"]=array_any($arrOpciones,function($e){return $e['w'];});
+                        $seccion["u"]=array_any($arrOpciones,function($e){return $e['u'];});
+                        $seccion["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     }
 
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
@@ -241,10 +245,10 @@
                     unset($opcion);
 
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                    $nivel['secciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                    $nivel['secciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                    $nivel['secciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    $nivel['secciones']["r"]=array_any($arrSecciones,function($e){return $e['r'];});
+                    $nivel['secciones']["w"]=array_any($arrSecciones,function($e){return $e['w'];});
+                    $nivel['secciones']["u"]=array_any($arrSecciones,function($e){return $e['u'];});
+                    $nivel['secciones']["d"]=array_any($arrSecciones,function($e){return $e['d'];});
     
                     $nivel['opciones']['data'] = $arrOpciones;
                     $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
@@ -252,7 +256,7 @@
                     $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
     
-                    if(empty($arrOpciones)){
+                    if(!empty($arrSecciones)){
                         $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
                         $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
                         $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});

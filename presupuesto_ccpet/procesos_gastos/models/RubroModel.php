@@ -7,12 +7,13 @@
     error_reporting(E_ALL);*/
     class RubroModel extends Mysql{
         private $intVigencia;
-        function __construct(){
+
+        function __construct($vigencia=""){
             parent::__construct();
-            $this->intVigencia = date_create()->format('Y');
+            $this->intVigencia = $vigencia == "" ? getVigenciaActual() : $vigencia;
         }
 
-        public function selectBpim(){
+        /* public function selectBpim(){
             $sql = "SELECT DISTINCT
             cp.id,
             cp.codigo,
@@ -82,17 +83,91 @@
                 }
             }
             return $request;
+        } */
+
+        public function selectBpim(){
+            $sql = "SELECT DISTINCT
+            cp.id,
+            cp.codigo,
+            cp.vigencia as vigencia_proyecto,
+            cp.nombre,
+            cpp.indicador_producto as indicador,
+            cpp.id_fuente as fuente,
+            secp.id_seccion_presupuestal as seccion,
+            secp.nombre as nombre_seccion,
+            cpp.vigencia_gasto as vigencia,
+            cpp.medio_pago as pago,
+            cpp.metas as meta
+            FROM ccpproyectospresupuesto cp
+            INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+            WHERE cp.estado = 'S' AND cp.vigencia =$this->intVigencia ORDER BY cpp.id DESC";
+
+            $request = $this->select_all($sql);
+            foreach ($request as &$pro) {
+                $strBpin = $pro['codigo'];
+                $strDependencia = $pro['seccion'];
+                $strMedioPago = $pro['pago'];
+                $strFuente = $pro['fuente'];
+                $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
+                $strIndicador = $pro['indicador'];
+                $saldo = 0;
+                $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
+                $strSector = $arrIndicador[0];
+                $strPrograma = $arrIndicador[0].$arrIndicador[1];
+                $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
+
+                $arrPtto = getPttoEstadoRubro([
+                    "tipo_presupuesto" => 3,
+                    "bpin" => $strBpin,
+                    "dependencia" => $strDependencia,
+                    "indicador"=>$strIndicador,
+                    "vigencia" => $this->intVigencia,
+                    "medio_pago"=>$strMedioPago,
+                    "fuente"=>$strFuente,
+                    "meta"=>$strMeta
+                ]);
+
+                if(!empty($arrPtto)){
+                    $saldo = $arrPtto['saldo'];
+                }
+
+
+                $pro['sector'] = $strSector;
+                $pro['programa'] = $strPrograma;
+                $pro['producto'] = $strProducto;
+                $pro['nombre_sector'] = getPaginacionSectores(1,1,$strSector)['data'][0]['nombre'];
+                $pro['nombre_programa'] = getPaginacionProgramas(1,1,$strSector,$strPrograma)['data'][0]['nombre'];
+                $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
+                $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$pro['indicador'])['data'][0]['nombre'];
+                $pro['programa_format'] = formatCodigo($pro['programa'],[2,2]);
+                $pro['producto_format'] = formatCodigo($pro['producto'],[2,2,3]);
+                $pro['indicador_format'] = formatCodigo($pro['indicador'],[2,2,3,2]);
+                $pro['saldo'] = $saldo;
+                $pro['saldo_format'] = formatNum($pro['saldo']);
+                $pro['meta'] = $strMeta;
+                $pro['nombre_meta'] = getPlanNombreMeta([
+                    "bpin"=>$strBpin,
+                    "meta"=>$strMeta,
+                    "indicador"=>$strIndicador,
+                    "vigencia"=>$this->intVigencia
+                ]);
+            }
+            return $request;
         }
+
         public function selectSectores(){
             $sql = "SELECT codigo, nombre FROM ccpetsectores";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectVigencias(){
             $sql = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectFuentes(){
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
@@ -115,6 +190,11 @@
                 }
             }
             return $return;
+        }
+
+        private function selectVigenciaActual(){
+            $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+            return $this->select($sql)['anio'];
         }
     }
 ?>

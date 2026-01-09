@@ -7,13 +7,22 @@ $strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
 $isHeader = true;
 $isNav = true;
 $isMenu = true;
+
+$titulo ="IDEAL 10 SAS";
+$arrModulo = [];
+$idModulo = !isset($_SESSION['modulo']) ? $_SESSION['permisos']['modulo'] : $_SESSION['modulo']['id'];
+$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+    return $e['id'] == $idModulo;
+}))[0];
+
+$titulo.=" - ".$arrModulo['nombre'];
+
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
-
 ?>
-<!DOCTYPE >
-<html lang=en>
+<!DOCTYPE html>
+<html lang=es>
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -21,7 +30,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <meta name="description" content="">
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-		<title>IDEAL 10</title>
+		<title><?= $titulo ?></title>
         <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
         <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
@@ -36,7 +45,18 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <?php if($isHeader){?>
 		<header>
 			<table class="w-100">
-				<tr><script>barra_imagenes('<?=$data['modulo']?>');</script><?php infoPerfil()?></tr>
+				<tr>
+                    <td class="header-content">
+                        <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
+                            <img  class="border-rounded p-2 me-3 header-logo" src="<?= media()?>/img/logo_ideal.jpeg" alt="" height="50">
+                            <div>
+                                <h2 class="text-white fw-bold m-0"><?= $titulo ?></h2>
+                                <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
+                            </div>
+                        </div>
+                    </td>
+                    <?php infoPerfil()?>
+                </tr>
 			</table>
 		</header>
         <?php }?>
@@ -48,7 +68,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
             <nav>
                  <?php if($isMenu){?>
                 <table class="w-100">
-                    <tr><?php menuOpciones($data['modulo']);?></tr>
+                    <tr><?php menuOpciones($arrModulo);?></tr>
                 </table>
                 <?php }?>
                 <?php getTemplate('navButtons',$data);?>

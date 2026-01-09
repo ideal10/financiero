@@ -67,12 +67,14 @@
                         </span>
                     </td>
                     <td>
-                        <div class="d-flex align-items-center" style="justify-content: center;">
+                        <div class="d-flex align-items-center justify-center gap-2">
+                            <boton btn="editar" @click="view(data.id)"></boton>
+
                             <label :for="'labelCheckName'+index" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckName'+index" v-model="item.check_estado" @change="cambiaEstado(item.id, item.estado, index)">
                                 <span></span>
                             </label>
-                        </div>
+                        </div> 
                     </td>
                 </tr>
             </tbody>

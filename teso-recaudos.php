@@ -7,6 +7,11 @@
 	require "conversor.php";
 	require "validaciones.inc";
 
+    if(!checkPermisoLegacy("r","teso-recaudos.php")){
+		header("location: index2");
+		die();
+	}
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -174,7 +179,7 @@
 		<table>
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
+			<!-- <tr>
   				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-recaudos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png" title="Guardar"/></a>
@@ -184,8 +189,18 @@
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a class="mgbt1"><img src="imagenes/printd.png" style="width:29px;height:25px;"/></a>
 				</td>
-			</tr>
+			</tr> -->
 		</table>
+        <?php
+			$data['botones'] = [
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				"guardar" => ["mostrar"=>checkPermisoLegacy("w","teso-recaudos.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+                "buscar" => ["mostrar"=>checkPermisoLegacy("r","teso-recaudos.php"),"evento"=>"onclick","funcion"=>"location.href='teso-buscarecaudos.php'"],
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/teso-recaudos.php"]
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
                 <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">

@@ -7,9 +7,20 @@
     $router->setRoute("presupuesto/modificaciones/adicion/ver/","Presupuesto/Modificaciones/Adicion/ver");
     
     /* Procesos */
+
+    //Cdp nomina
     $router->setRoute("presupuesto/procesos/cdp/nomina/crear/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/crear");
     $router->setRoute("presupuesto/procesos/cdp/nomina/buscar/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/buscar");
     $router->setRoute("presupuesto/procesos/cdp/nomina/ver/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/ver");
+
+    //Captura presupuesto inicial ingresos
+    $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar/","Presupuesto/Procesos/IngresosInicial/buscar");
+
+    //Captura presupuesto inicial gastos
+    $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar/","Presupuesto/Procesos/GastosInicial/buscar");
+
+    //Captura presupuesto inicial inversión
+    $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar/","Presupuesto/Procesos/InversionInicial/buscar");
 
     /* Herramientas */
 
@@ -23,4 +34,8 @@
 
     //Ejecuciones presupuestales
     $router->setRoute("presupuesto/reportes/ejecuciones/gastos/","Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/reporte");
+    $router->setRoute("presupuesto/reportes/ejecuciones/excel/","Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/excel");
+
+    $router->setRoute("presupuesto/reportes/ejecuciones/ingresos/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/reporte");
+    $router->setRoute("presupuesto/reportes/ejecuciones/ingresos-general-excel/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/excel");
 ?>

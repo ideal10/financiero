@@ -76,7 +76,7 @@
 <div class="mt-3">
     <div class="dropdown-container" v-for="(data,i) in arrIndicadores" :key="i">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
-            <span class="fw-bold">{{data.tipo+": "+data.codigo+" - "+data.nombre}}</span>
+            <span class="fw-bold">{{data.tipo+": "+formatCodigo(data.codigo,[2,2,3,2])+" - "+data.nombre}}</span>
             <div class="d-flex gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>
@@ -99,6 +99,14 @@
                         <div class="form-control">
                             <label class="form-label">Unidad de medida:</label>
                             <input type="text" :value="data.meta.unidad" disabled>
+                        </div>
+                        <div class="form-control">
+                            <label class="form-label">Tendencia de meta:</label>
+                            <select v-model="data.meta.tendencia">
+                                <option value="">Seleccione</option>
+                                <option value="no acumulada">No acumulada</option>
+                                <option value="acumulada">Acumulada</option>
+                            </select>
                         </div>
                         <div class="form-control">
                             <label class="form-label">Tipo de meta:</label>
@@ -141,7 +149,17 @@
                                 <td>Unidad de medida</td>
                                 <td>
                                     <div class="form-control">
-                                        <input type="text" v-model="meta.unidad">
+                                        <input type="text" :value="meta.unidad" disabled>
+                                    </div>
+                                </td>
+                                <td>Tendencia de meta</td>
+                                <td>
+                                    <div class="form-control">
+                                        <select v-model="meta.tendencia">
+                                            <option value="">Seleccione</option>
+                                            <option value="no acumulada">No acumulada</option>
+                                            <option value="acumulada">Acumulada</option>
+                                        </select>
                                     </div>
                                 </td>
                             </tr>
@@ -164,7 +182,7 @@
                                     </div>
                                 </td>
                                 <td>Cantidad - cuatrenio</td>
-                                <td>
+                                <td colspan="3">
                                     <div class="form-control">
                                         <div class="d-flex">
                                             <input type="text" v-model="meta.cantidad">
@@ -176,7 +194,7 @@
                             <tr class="text-center">
                                 <th colspan="2">Periodo</th>
                                 <th colspan="2">Cantidad</th>
-                                <th colspan="2">Observaciones</th>
+                                <th colspan="4">Observaciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -187,7 +205,7 @@
                                         <input type="text" v-model="cuatrenio.cantidad" placeholder="Digite cantidad" class="text-center">
                                     </div>
                                 </td>
-                                <td colspan="2" class="text-center">
+                                <td colspan="4" class="text-center">
                                     <div class="form-control">
                                         <input type="text" v-model="cuatrenio.observaciones" placeholder="Observaciones">
                                     </div>

@@ -38,6 +38,8 @@ const app = {
             strEstado:"S",
             errores:[],
             arrConsecutivos:[],
+            arrSectores:[],
+            arrProgramas:[],
             objProyecto:{},
             strFecha:new Date().toISOString().split("T")[0],
             arrOpcionesEstado:[
@@ -57,7 +59,7 @@ const app = {
         }else if(intPageVal == 3){
             this.getSearch();
         }else{
-            
+            this.getData();
         }
     },
     methods: {
@@ -104,6 +106,12 @@ const app = {
             });
         },
 
+        getData:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getDatosIniciales");
+            const objData = await response.json();
+            this.arrSectores = objData.sectores;
+        },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
@@ -131,6 +139,7 @@ const app = {
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrProgramas = objData.programas;
             this.getBotones();
         },
 
@@ -145,12 +154,42 @@ const app = {
             if(objData.status){
                 this.objProyecto = objData.data;
                 this.objProyecto['consecutivo'] = this.objProyecto.id_certificado;
+                this.strEstado = this.objProyecto.estado_inscripcion;
                 this.strFecha = this.objProyecto.fecha;
                 this.intConsecutivo = this.objProyecto.id_certificado;
                 this.arrConsecutivos =  objData.consecutivos;
             }else{
                 window.location.href=base_url+'/planeacion/procesos/inscripcion-proyecto/ver/'+objData.consecutivo;
             }
+        },
+
+        changeStatus:function(id){
+            const vueObject = this;
+            Swal.fire({
+                title:"¿Estás seguro de anular?",
+                text:"Tendrás que volverlo a hacer...",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",id);
+                    const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/changeEstado",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        vueObject.getSearch();
+                        Swal.fire(objData.msg,"","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    vueObject.getSearch();
+                }
+            });
         },
 
         getBotones:function(){
@@ -199,10 +238,10 @@ const app = {
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;

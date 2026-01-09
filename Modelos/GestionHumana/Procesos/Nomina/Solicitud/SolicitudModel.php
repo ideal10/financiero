@@ -2,6 +2,7 @@
     class SolicitudModel extends Mysql{
         private $intConsecutivo;
         private $intVigencia;
+        private $intVigenciaV;
         private $strFecha;
         private $intLiquidacion;
         private $intTotal;
@@ -18,15 +19,16 @@
             $this->intLiquidacion = $intLiquidacion;
             $this->intTotal = $intTotal;
             $this->strDescripcion = $strDescripcion;
+            $this->intVigenciaV = substr($strFecha, 0, 4);
             $this->intConsecutivo = $this->selectConsecutivo();
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intLiquidacion AND solicitud!=0 AND vigencia = $this->intVigencia AND estado = 'S'";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intLiquidacion AND solicitud!=0 AND estado = 'S'";
             $request = $this->select_all($sql);
             $return = $request;
             if(empty($request)){
                 $sql = "INSERT INTO ccpet_solicitudnomina_cdp_cab(vigencia,consecutivo,descripcion,total,id_nom,fecha) VALUES(?,?,?,?,?,?)";
-                $request = $this->insert($sql,[$this->intVigencia,$this->intConsecutivo,$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
+                $request = $this->insert($sql,[$this->intVigenciaV,$this->intConsecutivo,$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
                 $return = $request;
-                $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion AND vigencia = $this->intVigencia AND estado = 'S'";
+                $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion AND estado = 'S'";
                 $this->update($sqlNom,[$this->selectConsecutivo()-1]);
             }else{
                 $return = "existe";
@@ -42,12 +44,12 @@
         }
         public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND vigencia = $this->intVigencia AND estado = 'S'";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND estado = 'S'";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE consecutivo = $this->intConsecutivo AND vigencia = $this->intVigencia";
+                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE consecutivo = $this->intConsecutivo";
                 $request = $this->update($sql,['N']);
-                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo AND vigencia = $this->intVigencia",[0]);
+                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo",[0]);
                 $return = $request;
             }else{
                 $return ="existe";
@@ -79,14 +81,14 @@
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            $strLiquidacion
             ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            AND cab.vigencia = $this->intVigencia $strLiquidacion
+            $strLiquidacion
             ORDER BY cab.consecutivo DESC";
 
             $request = $this->select_all($sql);
@@ -104,12 +106,12 @@
             return $arrResponse;
         }
         public function selectConsecutivo(){
-            $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia";
+            $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab";
             $request = $this->select($sql);
             return $request['consecutivo']+1;
         }
         public function selectConsecutivos(){
-            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab WHERE vigencia = $this->intVigencia ORDER BY consecutivo";
+            $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab ORDER BY consecutivo";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -124,7 +126,7 @@
             INNER JOIN hum_nom_cdp_rp sol ON cab.id_nom = sol.nomina AND sol.vigencia = cab.vigencia AND (sol.solicitud = 0 OR sol.solicitud = '') 
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
+            WHERE cab.estado = 'S' GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;
         }
@@ -139,7 +141,7 @@
             FROM humnomina cab
             LEFT JOIN hum_novedadespagos_cab nov ON cab.id_nom = nov.prenomina AND cab.novedad_id = nov.id
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.estado = 'S' AND cab.vigencia = $this->intVigencia AND cab.id_nom = $this->intLiquidacion";
+            WHERE cab.estado = 'S' AND cab.id_nom = $this->intLiquidacion";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT det.id_nom,
@@ -219,7 +221,7 @@
             cab.fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom
-            WHERE cab.consecutivo = $this->intConsecutivo AND cab.vigencia = $this->intVigencia";
+            WHERE cab.consecutivo = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT  det.codigo,det.valor,cc.nombre

@@ -14,7 +14,6 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                 ];
@@ -22,7 +21,7 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-crear",$data,true);
             }else{
                 header("location: ".URL);
@@ -37,7 +36,6 @@
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                 ];
@@ -46,7 +44,7 @@
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-ver",$data,true);
             }else{
                 header("location: ".URL);
@@ -58,7 +56,6 @@
             if(checkPermiso("r")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/sistema/usuarios/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/adm-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -66,7 +63,7 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
-                $data['js'] = "/Administracion/Sistema/usuarios.js";
+                $data['js'] = "Administracion/Sistema/usuarios.js";
                 $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-buscar",$data,true);
             }else{
                 header("location: ".URL);
@@ -77,7 +74,6 @@
         public function perfil(){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/perfil"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/principal/inicio"],
             ];
@@ -85,7 +81,7 @@
             $data['titulo_pagina'] = "Mi perfil";
             $data['tipo_pagina'] = 2;
             $data['vue'] = 1;
-            $data['js'] = "/Administracion/Sistema/perfil.js";
+            $data['js'] = "Administracion/Sistema/perfil.js";
             $this->view->getView($this,"Administracion/Sistema/Usuarios/usuarios-perfil",$data,true);
         }
 

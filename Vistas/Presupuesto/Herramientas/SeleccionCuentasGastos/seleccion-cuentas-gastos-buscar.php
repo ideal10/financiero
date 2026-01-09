@@ -8,7 +8,7 @@
 
         <div class="form-control w-50">
             <label class="form-label m-0" for="">Dependencia <span class="text-danger fw-bolder">*</span></label>
-            <select v-model="codigoDependencia">
+            <select v-model="codigoDependencia" @change="cambioSeleccion">
                 <option value="" disabled>Seleccione</option>
                 <option v-for="item in arrDependencias" :value="item.codigo">{{ item.nombre }}</option>
             </select>

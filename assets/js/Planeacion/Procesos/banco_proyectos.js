@@ -52,6 +52,7 @@ const app = {
             intDependencia:"",
             intSeccion:"",
             intIndex:"",
+            intIndexMeta:"",
             intResponsable:"",
             isInscrito:false,
             errores:[],
@@ -190,18 +191,22 @@ const app = {
             this.arrRubros = [];
             const vue = this;
             for (let i = 0; i < this.arrIndicadores.length; i++) {
-                const e = this.arrIndicadores[i];
-                const fuentes = e.fuentes;
+                const indicador = this.arrIndicadores[i];
+                const metas = indicador.metas;
 
-                fuentes.forEach(fuente => {
-                    fuente.codigo_indicador = e.codigo;
-                    fuente.nombre_indicador = e.nombre;
-                    let rubro = this.formatCodigo(this.objPrograma.codigo_subprograma,[2,2,3,3]);
-                    fuente.rubro = rubro;
-                    fuente.codigo_producto = e.producto.codigo;
-                    fuente.nombre_producto = e.producto.nombre;
-                    vue.arrRubros.push(fuente);
+                metas.forEach(meta => {
+                    const fuentes = meta.fuentes;
+                    fuentes.forEach(fuente => {
+                        fuente.codigo_indicador = indicador.codigo;
+                        fuente.nombre_indicador = indicador.nombre;
+                        fuente.codigo_meta = meta.codigo;
+                        fuente.nombre_meta = meta.nombre;
+                        fuente.codigo_producto = indicador.producto.codigo;
+                        fuente.nombre_producto = indicador.producto.nombre;
+                        vue.arrRubros.push(fuente);
+                    });
                 });
+
             }
         },
 
@@ -309,8 +314,8 @@ const app = {
                 this.arrRubros = [];
                 
             }else if(type=="fuente"){
-                this.arrIndicadores[this.intIndex].fuente.codigo = data.codigo;
-                this.arrIndicadores[this.intIndex].fuente.nombre = data.nombre;
+                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
+                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
                 this.isModalFuente = false;
             }
         },
@@ -333,11 +338,13 @@ const app = {
         addItem:function(type="",data={}){
             if(type=="fuente"){
                 let total = 0;
-                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
                 let indicador = this.arrIndicadores[index];
-                let fuente = indicador.fuente;
-                let fuentes = indicador.fuentes;
-    
+                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.codigo;});
+                let meta = indicador.metas[indexMeta];
+                let fuente = meta.fuente;
+                let fuentes = meta.fuentes;
+                
                 if(fuente.codigo == ""){
                     Swal.fire("Atención!","Debe seleccionar una fuente","warning");
                     return false;
@@ -347,7 +354,7 @@ const app = {
                 if(flag){
                     Swal.fire(
                         "Atención!",
-                        `La fuente con el código ${fuente.codigo} para el ${indicador.tipo} ${indicador.codigo}, ya está agregada, intente con otra.`
+                        `La fuente con el código ${fuente.codigo} para la meta ${meta.codigo} del indicador ${indicador.codigo}, ya está agregada, intente con otra.`
                         ,"warning"
                     );
                     return false;
@@ -359,12 +366,14 @@ const app = {
                 }
     
                 fuente['indicador'] = indicador.codigo;
+                fuente['meta'] = meta.codigo;
                 fuentes.push(JSON.parse(JSON.stringify(fuente)));
                 fuentes.forEach(e => { total+= parseFloat(e.valor); });
     
-                this.arrIndicadores[index].fuentes = fuentes;
-                this.arrIndicadores[index].valor_total = total;
+                this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
+                this.arrIndicadores[index].metas[indexMeta].valor_total = total;
                 this.setRubros();
+
             }else{
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
                 let indicador = this.arrIndicadores[index];
@@ -386,14 +395,18 @@ const app = {
                 let total =0;
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
                 let indicador = this.arrIndicadores[index];
-                let fuentes = indicador.fuentes;
+                let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.meta;});
+                let meta = indicador.metas[indexMeta];
+                let fuentes = meta.fuentes;
+
+
                 let indexFuente = fuentes.findIndex(function(e){return e.codigo == data.codigo;});
     
                 fuentes.splice(indexFuente,1);
                 fuentes.forEach(e => { total+= parseFloat(e.valor); });
     
-                this.arrIndicadores[index].fuentes = fuentes;
-                this.arrIndicadores[index].valor_total = total;
+                this.arrIndicadores[index].metas[indexMeta].fuentes = fuentes;
+                this.arrIndicadores[index].metas[indexMeta].valor_total = total;
                 this.setRubros();
             }else{
                 let index = this.arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
@@ -406,13 +419,20 @@ const app = {
             }
         },
 
+        changeValor:function(data){
+            let total = 0;
+            data.fuentes.forEach(e => { total+= parseFloat(e.valor); });
+            data.valor_total = total;
+            this.setRubros();
+        },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;

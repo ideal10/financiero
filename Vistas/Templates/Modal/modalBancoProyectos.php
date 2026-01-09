@@ -9,7 +9,7 @@
                 <div class="d-flex">
                     <div class="form-control">
                         <label class="form-label" for="">Sector:</label>
-                        <select v-model="strSector" @change="strPrograma='';getSearch(1,'banco_proyectos');changeSector();">
+                        <select v-model="strSector" @change="strPrograma='';getSearch(1,'banco_proyectos');">
                             <option value="">Seleccione</option>
                             <option :value="data.codigo" v-for="(data,index) in arrSectores" :key="index">{{data.codigo+"-"+data.nombre}}</option>
                         </select>
@@ -46,11 +46,14 @@
                                 <th>PDT</th>
                                 <th>BPIN</th>
                                 <th>Objeto</th>
+                                <th>Seccion</th>
+                                <th>Dependencia</th>
                                 <th>Sector</th>
                                 <th>Programa</th>
                                 <th>Subprograma</th>
                                 <th>Fecha de registro</th>
                                 <th>Fecha de actualizacion</th>
+                                <th>Inscrito</th>
                                 <th>Estado de proyecto</th>
                             </tr>
                         </thead>
@@ -60,11 +63,18 @@
                                 <td>{{data.nombre_plan+" "+data.periodo}}</td>
                                 <td>{{data.bpin}}</td>
                                 <td>{{data.objeto}}</td>
+                                <td>{{data.seccion +"-"+data.nombre_seccion}}</td>
+                                <td>{{data.dependencia +"-"+data.nombre_dependencia}}</td>
                                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
                                 <td>{{data.programa+"-"+data.nombre_programa}}</td>
                                 <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
                                 <td class="text-center">{{data.fecha_registro}}</td>
                                 <td class="text-center">{{data.fecha_actualizacion}}</td>
+                                <td class="text-center">
+                                    <span :class="[data.inscrito == '1' ? 'badge-success' : 'badge-danger']" class="badge">
+                                        {{ data.inscrito == 1 ? "Inscrito" : "No inscrito"}}
+                                    </span>    
+                                </td>
                                 <td class="text-center">{{data.estado_proyecto}}</td>
                             </tr>
                         </tbody>

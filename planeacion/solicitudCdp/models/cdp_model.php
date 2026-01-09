@@ -281,6 +281,7 @@
             scdp.cpc,
             scdp.indicador AS codIndicador,
             bpin.codigo AS bpin,
+            scdp.meta as codMeta,
             scdp.id_detalle_sectorial AS codSectorial,
             scdp.id_politica_publica AS codPoliticaPublica,
             scdp.id_sectorial_gasto AS codSectorialGasto,
@@ -359,7 +360,7 @@
 
         public function create_det($id, $data){
             $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, 
-            cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
+            cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)";
             
             foreach ($data as $d) {
                 $values = [
@@ -376,7 +377,8 @@
                     $d["codSectorial"],
                     $d["codPoliticaPublica"],
                     $d["valor"],
-                    $d["codGastoSectorial"]
+                    $d["codGastoSectorial"],
+                    $d['codMeta']
                 ]; 
         
                 $this->insert($sql, $values);

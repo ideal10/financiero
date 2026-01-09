@@ -98,10 +98,13 @@
                         $det['detalle_sectorial'],
                         $det['cdp']
                     );
+                    $saldo = $arrDatos[$i]['valor_cdp']-$arrDatos[$i]['valor_rp'];
+                    $arrDatos[$i]['valor_saldo'] = $saldo;
                     $arrDatos[$i]['format_cdp'] = formatNum($arrDatos[$i]['valor_cdp']);
                     $arrDatos[$i]['format_rp'] = formatNum($arrDatos[$i]['valor_rp']);
                     $arrDatos[$i]['format_obligacion'] = formatNum($arrDatos[$i]['valor_obligacion']);
                     $arrDatos[$i]['format_egreso'] = formatNum($arrDatos[$i]['valor_egreso']);
+                    $arrDatos[$i]['format_saldo'] = formatNum($saldo);
                     $arrDatos[$i]['descripcion'] = $det['nombre_cuenta'];
                     if($det['bpin'] != ""){
                         $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
@@ -123,10 +126,12 @@
                         "total_rp"=>$totalRp,
                         "total_obligacion"=>$totalObligacion,
                         "total_egreso"=>$totalPago,
+                        "total_saldo"=>$totalCdp-$totalRp,
                         "format_cdp"=>formatNum($totalCdp),
                         "format_rp"=>formatNum($totalRp),
                         "format_obligacion"=>formatNum($totalObligacion),
-                        "format_egreso"=>formatNum($totalPago)
+                        "format_egreso"=>formatNum($totalPago),
+                        "format_saldo"=>formatNum($totalCdp-$totalRp)
                     ]
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);

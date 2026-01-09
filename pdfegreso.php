@@ -233,11 +233,6 @@
 
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
-	/* $pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('helvetica','B',7);
-	$pdf->Cell(0.1);
-	$pdf->Cell(277,4,'RETENCIONES',0,0,'C',1);
-	$pdf->ln(5); */
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
@@ -256,8 +251,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['ddescuentos']);$x++)
-	{
+	for($x=0;$x<count($_POST['ddescuentos']);$x++){
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(46,4,''.$_POST['ddescuentos'][$x],'',0,'C',1);
@@ -266,8 +260,7 @@
 		$pdf->Cell(44,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);
 		$con=$con+1;
 	}
-	if(count($_POST['dcuenta'])>0)
-	{
+	if(count($_POST['dcuenta'])>0){
 		$pdf->ln(2);
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',7);
@@ -275,12 +268,6 @@
 		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1);
 		$pdf->ln(5);
 
-		/* $pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
-		$pdf->Cell(1);
-		$pdf->Cell(160,4,'Descripción',0,0,'C',true,'',1,false,'T','C');
-		$pdf->Cell(1);
-		$pdf->Cell(55,4,'Valor ',0,1,'C',true,'',1,false,'T','C');
-		$pdf->ln(1);*/
 		$pdf->SetFont('helvetica','',7);
 		$con=0;
 		$ltrb = '';
@@ -305,15 +292,8 @@
 			$ltrb = '';
 			$con=$con+1;
 		}
-		/* $pdf->SetFillColor(245,245,245);
-		$pdf->ln(1);
-		$pdf->Cell(199);
-		$pdf->SetFont('helvetica','B',7);
-		$pdf->Cell(22,4,'Total: ','',0,'C',true,'',1,false,'T','C');
-		$pdf->SetFont('helvetica','',7);
-		$pdf->Cell(1);
-		$pdf->Cell(55,4,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C'); */
 	}
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
@@ -369,6 +349,7 @@
 			$v3 = $pdf->gety();
 		}
 	}
+
 
 	$pdf->Output();
 ?>
