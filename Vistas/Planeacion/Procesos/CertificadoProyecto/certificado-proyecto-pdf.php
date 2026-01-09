@@ -162,15 +162,16 @@
         $strValorCertificado = formatNum($arrSolicitud['total']);
         $strNombreProyecto = $arrProyecto['objeto'];
         $strSolicita = $arrSolicitud['solicita'];
-        $strResponsable = $arrProyecto['responsable'];
+        $strResponsable = ucfirst(strtolower($arrProyecto['responsable']));
         $strSector = $arrSolicitud['sector']."-".$arrSolicitud['nombre_sector'];
         $strPrograma = formatCodigo($arrSolicitud['programa'],[2,2])."-".$arrSolicitud['nombre_programa'];
         $strLineas = $arrSolicitud['lineas'];
         $intVigencia = $arrProyecto['vigencia'];
-        $encargado = firmasPdf(12,$strFecha);
-        $encargado = !empty($encargado) ? $encargado[0]['nombre'] : "____________________________________________________";
+        $encargado = firmasPdf(13,$strFecha);
+        $encargado = !empty($encargado) ? ucfirst(strtolower($encargado[0]['nombre'])) : "____________________________________________________";
+        $cargo = !empty($encargado) ? ucfirst(strtolower($encargado[0]['cargo'])) : "profesional del banco de programa de proyectos";
  
-        $responsable = "El (La) suscrito(a) $encargado, en calidad de profesional del banco de programa de proyectos del Municipio $strRazon certifica que:";
+        $responsable = "El (La) suscrito(a) $encargado, en calidad de $cargo del Municipio $strRazon certifica que:";
         $solicita = "Se expide esta certificación a solicitud de $strSolicita con el objeto contractual '$strObjeto' ";
         $solicita.="en fundamento de los siguientes componentes que integran el proyecto:";
         $proyecto = "El proyecto denominado: $strNombreProyecto, con código BPIN No. $strBpin, ";
@@ -411,9 +412,9 @@
             $pdf->addPage();
         }
 
-        $firma = firmasPdf(13,$strFecha);
-        $nombreFirma = !empty($firma) ? $firma[0]['nombre'] : "";
-        $cargoFirma = !empty($firma) ? $firma[0]['cargo'] : "";
+        $firma = firmasPdf(12,$strFecha);
+        $nombreFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['nombre'])) : "";
+        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
         $pdf->setY(230);
         $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
