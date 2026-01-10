@@ -120,7 +120,7 @@
             cab.programa as codigo_programa, 
             se.nombre as nombre_sector,
             pro.nombre as nombre_programa,
-            ar.nombrearea as solicita
+            ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo

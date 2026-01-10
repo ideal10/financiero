@@ -142,7 +142,7 @@
         $strObjeto = $arrData['objeto'];
         $strSector = $arrData['sector']."-".$arrData['nombre_sector'];
         $strPrograma = formatCodigo($arrData['programa'],[2,2])."-".$arrData['nombre_programa'];
-        $strSolicita = ucfirst(strtolower($arrData['solicita']));
+        $strSolicita = ucfirst(strtolower($arrData['nombre_solicita']));
         $arrDetalle = $arrData['detalle'];
         
         $solicita = "Se expide esta solicitud de proyecto a petición de $strSolicita con el objeto contractual '$strObjeto' ";
