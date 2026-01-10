@@ -27,11 +27,12 @@ const app = {
 
 			//Variables
             strNombre:"",
-            objUsuario:{"nombre":"","codigo":""},
+            strFecha:new Date().toISOString().split("T")[0],
+            objUsuario:{"nombre":"","documento":""},
             intConsecutivo:"",
             intOrden:1,
             intEstado:1,
-            intModulo:1,
+            intModulo:"",
             errores:[],
             arrConsecutivos:[],
             arrDetalle:[],
@@ -64,22 +65,21 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("nombre",vueObj.strNombre);
-                    formData.append("descripcion",vueObj.strDescripcion);
-                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
+                    formData.append("fecha",vueObj.strFecha);
+                    formData.append("detalle",JSON.stringify(vueObj.arrDetalle));
                     formData.append("estado",vueObj.intEstado);
+                    formData.append("modulo",vueObj.intModulo);
                     formData.append("consecutivo",vueObj.intConsecutivo);
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Administracion/Recursos/Firmas/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.id;
+                                window.location.href=base_url+'/administracion/recursos/firmas/ver/'+objData.id;
                             },1500);
-                        }else{
-                            vueObj.getEdit();
                         }
                     }else{
                         vueObj.errores = objData.errores;
@@ -92,7 +92,7 @@ const app = {
         getData:async function(){
             const formData = new FormData();
             formData.append("codigo",this.intConsecutivo);
-            const response = await fetch(base_url+"/Administracion/Sistema/Firmas/getDatosIniciales",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Recursos/Firmas/getDatosIniciales",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrModulos = objData.modulos;
         },
@@ -106,8 +106,9 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
+            formData.append("tipo_busqueda",tipoBusqueda);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Recursos/Firmas/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -129,50 +130,41 @@ const app = {
             let formData = new FormData();
             formData.append("codigo",codigo);
             this.isLoading = true;
-            const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Recursos/Firmas/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
                 this.arrConsecutivos = objData.consecutivos;
                 this.intConsecutivo = objData.data.id;
+                this.strFecha = objData.data.fecha;
                 this.strNombre = objData.data.nombre;
-                this.strDescripcion = objData.data.descripcion;
                 this.intEstado = objData.data.estado;
-                this.arrPermisos = objData.permisos;
+                this.intModulo = objData.data.modulo_id;
+                this.arrModulos = objData.modulos;
+                this.arrDetalle = objData.data.detalle;
             }else{
-                window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.consecutivo;
+                //window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.consecutivo;
             }
         },
 
         selectItem:function ({...data},type=""){
-            if(type =="sectores"){
-                this.objSector = data;
-                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-                this.objProducto = {codigo:"",nombre:""},
-                this.isModalSectores = false;
-            }else if(type =="programas"){
-                this.objPrograma = data;
-                this.objProducto = {codigo:"",nombre:""},
-                this.isModalProgramas = false;
-            }else if(type =="productos"){
-                this.objProducto = data;
-                this.isModalProductos = false;
-            }
+            this.objUsuario = data;
+            this.isModalUsuarios = false;
         },
 
         addItem:function(){
             const vue = this;
-            if(this.objUsuario.codigo == ""){
+            if(this.objUsuario.documento == ""){
                 Swal.fire("Atención!","Debe seleccionar un firmante","warning");
                 return false;
             }
 
             let validarDetalle = this.arrDetalle.filter(function(e){
-                return e.codigo == vue.objUsuario.codigo;
+                return e.documento == vue.objUsuario.documento;
             });
 
             if(validarDetalle.length > 0){
-                Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
+                Swal.fire("Atención!","Este firmate ya fue agregado, intente con otro.","warning");
                 return false;
             }
 
@@ -187,7 +179,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+id
+            window.location.href=base_url+'/administracion/recursos/firmas/ver/'+id
         },
 
         nextItem:function(type){
@@ -198,36 +190,8 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+id;
+            window.location.href=base_url+'/administracion/recursos/firmas/ver/'+id;
         },
-
-        delItem:function(id){
-            const vueObj = this;
-            Swal.fire({
-                title:"¿Estás segur@ de eliminar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, eliminar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result){
-                if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("codigo",id);
-                    vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/delDatos",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    vueObj.isLoading = false;
-                    if(objData.status){
-                        Swal.fire("Guardado",objData.msg,"success");
-                        vueObj.getSearch(vueObj.intPagina,"buscar");
-                    }
-                }
-            });
-        },
-
 	}
 };
 Vue.createApp(app).mount("#myapp");

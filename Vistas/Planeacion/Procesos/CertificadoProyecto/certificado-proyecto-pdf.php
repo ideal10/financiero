@@ -122,6 +122,8 @@
         $strFecha = $arrData['fecha_formato'];
         $strRazon = configBasica()['razonsocial'];
         $intConsecutivo = $arrData['consecutivo'];
+
+        setFirmaPdf(["firma"=>1,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha']]);
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,'',$strTitulo,$strModulo");
@@ -412,7 +414,7 @@
             $pdf->addPage();
         }
 
-        $firma = firmasPdf(12,$strFecha);
+        $firma = getFirmaPdf(["firma"=>1,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha']]);
         $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
