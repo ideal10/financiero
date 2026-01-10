@@ -10,9 +10,9 @@
         }
 
         public function crear(){
-            if(checkPermiso("w",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("w",'administracion/recursos/firmas/buscar')){
                 $data['botones'] = [
-                    "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$_SESSION["id"]==1,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/crear"],
                 ];
@@ -29,10 +29,10 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $intId = intval($params);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/recursos/firmas/crear"],
+                    "nuevo" => ["mostrar"=>$_SESSION["id"]==1,"url"=>URL."/administracion/recursos/firmas/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/ver/$intId"],
@@ -52,9 +52,9 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/recursos/firmas/crear"],
+                    "nuevo" => ["mostrar"=>$_SESSION["id"]==1,"url"=>URL."/administracion/recursos/firmas/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -71,7 +71,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 if($_POST){
                     $arrDetalle = json_decode($_POST['detalle'],true);
                     $arrValid = [
@@ -101,12 +101,12 @@
                         ];
                         $opcion = "";
                         if($data['consecutivo']==0){
-                            if(checkPermiso("w",'administracion/sistema/usuarios/buscar')){
+                            if(checkPermiso("w",'administracion/recursos/firmas/buscar')){
                                 $opcion = 1;
                                 $request = $this->model->insertDatos($data);
                             }
                         }else{
-                            if(checkPermiso("u",'administracion/sistema/usuarios/buscar')){
+                            if(checkPermiso("u",'administracion/recursos/firmas/buscar')){
                                 $opcion = 2;
                                 $request = $this->model->updateDatos($data);
                             }
@@ -132,7 +132,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
@@ -150,7 +150,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r",'administracion/sistema/usuarios/buscar')){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -171,7 +171,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $arrResponse = [
                     "modulos"=>$this->model->selectModulos(),
                 ];

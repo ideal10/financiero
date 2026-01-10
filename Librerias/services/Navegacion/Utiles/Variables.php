@@ -49,6 +49,20 @@
                     ],
                 ]
             ],
+            [
+                "nombre"=>"Recursos",
+                "orden"=>1,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Firmas pdf",
+                        "comando"=>"AD01",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"administracion/recursos/firmas/buscar",
+                    ],
+                ]
+            ]
         ]
     ];
 
