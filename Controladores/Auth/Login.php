@@ -56,6 +56,16 @@
             require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
             updateExcel();
             insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
+            $this->model->insertFirmasCabecera([
+                [
+                    "nombre"=>"Certificado de proyecto",
+                    "modulo"=>9
+                ],
+                [
+                    "nombre"=>"Solicitud de proyecto",
+                    "modulo"=>9
+                ],
+            ]);
             $nav = new Navegacion(new Mysql());
             $nav->update();
         }
