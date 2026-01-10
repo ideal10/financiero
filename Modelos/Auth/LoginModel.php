@@ -130,8 +130,8 @@
                 if(empty($request)){
                     $sql = "INSERT INTO adm_firma(nombre,modulo_id,estado,fecha) VALUES(?,?,?,?)";
                         $request = $this->insert($sql,[
-                            $data['nombre'],
-                            $data['modulo'],
+                            $firma['nombre'],
+                            $firma['modulo'],
                             1,
                             $strFecha,
                         ]);
