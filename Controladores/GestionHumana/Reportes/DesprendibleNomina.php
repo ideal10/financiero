@@ -141,12 +141,12 @@
                             "total"=>$totalFondo,
                         ));
                     }
-                    if($totalRetencion > 0){
+                    /* if($totalRetencion > 0){
                         array_push($arrDescuentos,array(
                             "nombre"=>"RETENCIÓN EN LA FUENTE",
                             "total"=>$totalRetencion,
                         ));
-                    }
+                    } */
                     $totalDescuentos+=$totalRetencion+$totalPension+$totalSalud+$totalFondo;
                     $totalGeneralIngresos +=$totalIngresos;
                     $totalGeneralDescuentos +=$totalDescuentos;
