@@ -158,11 +158,11 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("adm_firma_cab","id"),
+                            "consecutivos"=>getConsecutivos("adm_firma","id"),
                             "modulos"=>$this->model->selectModulos($intId)
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("adm_firma_cab ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("adm_firma ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
