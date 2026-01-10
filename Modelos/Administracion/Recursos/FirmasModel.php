@@ -17,12 +17,12 @@
             cab.nombre,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             mo.nombre as modulo 
-            FROM adm_firma_cab cab
+            FROM adm_firma cab
             INNER JOIN modulos mo ON mo.id_modulo = cab.modulo_id
             WHERE cab.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR mo.nombre LIKE '$strBuscar%')
             ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total FROM adm_firma_cab cab
+            $sqlTotal = "SELECT count(*) as total FROM adm_firma cab
             INNER JOIN modulos mo ON mo.id_modulo = cab.modulo_id
             WHERE cab.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR mo.nombre LIKE '$strBuscar%')";
 
@@ -44,16 +44,18 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM adm_firma_cab WHERE id = $this->intConsecutivo";
+            $sql = "SELECT * FROM adm_firma WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
                 $sql = "SELECT det.usuario as id, 
                 det.cargo,
                 u.nom_usu as nombre,
-                u.cc_usu as documento 
+                u.cc_usu as documento,
+                det.fecha_inicial,
+                det.fecha_final
                 FROM adm_firma_det det 
                 INNER JOIN usuarios u ON det.usuario = u.id_usu
-                WHERE det.cab_id = $this->intConsecutivo";
+                WHERE det.firma_id = $this->intConsecutivo";
                 $request['detalle'] = $this->select_all($sql);
             }
             return $request;
@@ -61,10 +63,10 @@
 
         public function insertDatos($data){
             
-            $sql = "SELECT * FROM adm_firma_cab WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo]";
+            $sql = "SELECT * FROM adm_firma WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo]";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "INSERT INTO adm_firma_cab(nombre,modulo_id,estado,fecha) VALUES(?,?,?,?)";
+                $sql = "INSERT INTO adm_firma(nombre,modulo_id,estado,fecha) VALUES(?,?,?,?)";
                 $request = $this->insert($sql,[
                     $data['nombre'],
                     $data['modulo'],
@@ -83,19 +85,19 @@
         }
 
         private function insertDatosDet($data){
-            $this->delete("DELETE FROM adm_firma_det WHERE cab_id = $this->intConsecutivo");
+            $this->delete("DELETE FROM adm_firma_det WHERE firma_id = $this->intConsecutivo");
             foreach ($data as $e) {
-                $sql = "INSERT INTO adm_firma_det(cab_id,usuario,cargo) VALUES(?,?,?)";
-                $this->insert($sql,[ $this->intConsecutivo, $e['id'], $e['cargo']]);
+                $sql = "INSERT INTO adm_firma_det(firma_id,usuario,cargo,fecha_inicial,fecha_final) VALUES(?,?,?,?,?)";
+                $this->insert($sql,[ $this->intConsecutivo, $e['id'], $e['cargo'], $e['fecha_inicial'], $e['fecha_final']]);
             }
         }
 
         public function updateDatos($data){
             $this->intConsecutivo = $data['consecutivo'];
-            $sql = "SELECT * FROM adm_firma_cab WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo] AND  id != $this->intConsecutivo";
+            $sql = "SELECT * FROM adm_firma WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo] AND  id != $this->intConsecutivo";
             $request = $this->select($sql); 
             if(empty($request)){
-                $sql = "UPDATE adm_firma_cab SET nombre =?,modulo_id=?,estado=?,fecha=? WHERE id = $this->intConsecutivo";
+                $sql = "UPDATE adm_firma SET nombre =?,modulo_id=?,estado=?,fecha=? WHERE id = $this->intConsecutivo";
                 $arrData = [
                     $data['nombre'],
                     $data['modulo'],

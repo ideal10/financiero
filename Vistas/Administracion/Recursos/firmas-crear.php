@@ -49,6 +49,8 @@
             <tr class="text-center">
                 <th>Nombre</th>
                 <th>CC/NIT</th>
+                <th>Firma desde</th>
+                <th>Firma hasta</th>
                 <th>Cargo</th>
                 <th>Opciones</th>
             </tr>
@@ -57,6 +59,16 @@
             <tr v-for="(data,index) in arrDetalle" :key="index"> 
                 <td>{{data.nombre}}</td>
                 <td>{{data.documento}}</td>
+                <td>
+                    <div class="form-control">
+                        <input type="date" v-model="data.fecha_inicial">
+                    </div>
+                </td>
+                <td>
+                    <div class="form-control">
+                        <input type="date" v-model="data.fecha_final">
+                    </div>
+                </td>
                 <td>
                     <div class="form-control">
                         <input type="text" v-model="data.cargo">

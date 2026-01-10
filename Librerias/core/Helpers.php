@@ -2152,7 +2152,7 @@
     }
 
     function setFirmaPdf($data){
-        $firma = $data['firma'];
+        $firma = $data['firma']; // debe ser en formato Y-m-d
         $consecutivo = $data['consecutivo'];
         $fecha = $data['fecha'];
         $modulo = $_SESSION['permisos']['modulo'];
@@ -2162,30 +2162,42 @@
         det.cargo,
         u.nom_usu as nombre_usuario,
         u.cc_usu as cedula,
-        cab.nombre as documento
+        cab.nombre as documento,
+        det.fecha_inicial,
+        det.fecha_final
         FROM adm_firma_det det 
-        INNER JOIN adm_firma_cab cab ON cab.id = det.cab_id
+        INNER JOIN adm_firma cab ON cab.id = det.firma_id
         INNER JOIN usuarios u ON det.usuario = u.id_usu
-        WHERE det.cab_id = $firma";
-        $request = $con->select_all($sql);
+        WHERE det.firma_id = $firma AND ('$fecha' BETWEEN det.fecha_inicial  AND det.fecha_final) AND estado = 1";
+        $arrFirmas = $con->select_all($sql);
 
-        foreach($request as $det){
+        if(!empty($arrFirmas)){
             $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
-            $sql = "INSERT INTO adm_documentos_firmados(firma_id,modulo_id,usuario_id,token,cedula,nombre_usuario,documento,cargo,fecha,consecutivo)
-            VALUES(?,?,?,?,?,?,?,?,?,?)";
-            $con->insert($sql,[
-                $firma,
-                $modulo,
-                $det['id'],
-                $token,
-                $det['cedula'],
-                $det['nombre_usuario'],
-                $det['documento'],
-                $det['cargo'],
-                $fecha,
-                $consecutivo,
-            ]);
+            $request = $con->select("SELECT id FROM adm_documentos_firmados WHERE token = '$token'");
+            if(empty($request)){
+                $sql = "INSERT INTO adm_documentos_firmados(firma_id,modulo_id,token,fecha,consecutivo,documento) VALUES (?,?,?,?,?,?)";
+                $idFirmado = $con->insert($sql,[$firma,$modulo,$token,$fecha,$consecutivo,$arrFirmas[0]['documento']]);
+            }else{
+                $idFirmado = $request['id'];
+            }
+    
+            $con->delete("DELETE FROM adm_documentos_firmados_det WHERE firmados_id = $idFirmado");
+            foreach($arrFirmas as $det){
+                $sql = "INSERT INTO adm_documentos_firmados_det(firmados_id,usuario_id,cedula,nombre,cargo,fecha_inicial,fecha_final)
+                VALUES(?,?,?,?,?,?,?)";
+    
+                $con->insert($sql,[
+                    $idFirmado,
+                    $det['id'],
+                    $det['cedula'],
+                    $det['nombre_usuario'],
+                    $det['cargo'],
+                    $det['fecha_inicial'],
+                    $det['fecha_final']
+                ]);
+            }
         }
+
     }
 
     function getFirmaPdf($data){
@@ -2195,10 +2207,14 @@
         $modulo = $_SESSION['permisos']['modulo'];
         $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
         $con = new Mysql();
-        $sql = "SELECT * FROM adm_documentos_firmados WHERE token = '$token'
-        GROUP BY token,usuario_id ORDER BY";
-
-        $request = $con->select_all($sql);
+        $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
+        $request = $con->select($sql);
+        if(!empty($request)){
+            $request = $con->select_all("SELECT nombre,cargo 
+                FROM adm_documentos_firmados_det 
+                WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)"
+            );
+        }
         return $request;
     }
 

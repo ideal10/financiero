@@ -413,10 +413,8 @@
         if($pdf->GetY() > 230){
             $pdf->addPage();
         }
-        $arrFirma = getFirmaPdf(["firma"=>1,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha']]);
-        dep($arrFirma);exit;
 
-        $firma = firmasPdf(12,$strFecha);
+        $firma = getFirmaPdf(["firma"=>1,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha']]);
         $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
