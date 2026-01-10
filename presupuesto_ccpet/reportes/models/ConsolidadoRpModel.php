@@ -162,7 +162,7 @@
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 
             $sqlNomina = "SELECT DISTINCT det.*,det.valordevengado as valor from tesoegresosnomina_det det
-            INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden
+            INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden AND cab.id_egreso = det.id_egreso
             INNER JOIN humnomina_aprobado nom ON IF(nom.id_solicitud > 0, nom.id_aprob, nom.id_nom) = det.id_orden
             WHERE nom.id_rp = $rp AND  det.tipo NOT IN ('SE','PE','DS','RE','FS') 
             AND det.cuentap = '$cuenta' AND IF(nom.id_solicitud > 0, det.mes != '', det.mes = '') AND det.fuente = '$fuente' AND nom.estado = 'S' AND cab.estado = 'S' AND det.estado = 'S'
