@@ -2,19 +2,14 @@
     $arrData = $data['data'];
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
-            private $intConsecutivo;
-            private $strFecha;
-            private $strTitulo;
-            private $strModulo;
-            private $strEstado;
+            public $intConsecutivo;
+            public $strFecha;
+            public $strTitulo;
+            public $strModulo;
+            public $strEstado;
+            public $strFirma;
 
             public function Header(){
-                $arrData = explode(",",$this->getHeaderData()['string']);
-                $this->intConsecutivo = $arrData[0];
-                $this->strFecha = $arrData[1];
-                $this->strEstado = $arrData[2];
-                $this->strTitulo = $arrData[3];
-                $this->strModulo = $arrData[4];
                 $request = configBasica();
                 $strNit = $request['nit'];
                 $strRazon = $request['razonsocial'];
@@ -78,20 +73,6 @@
                 $strFecha = date("d/m/Y H:i:s");
                 $strIp = $_SERVER['REMOTE_ADDR'];
 
-                /* $this->setY(230);
-                $this->setX(60);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Recibido y sello','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(60);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1); */
-
-
                 $this->SetFont('helvetica', 'I', 8);
                 $txt = <<<EOD
                 $strDireccion $strTelefono
@@ -102,7 +83,7 @@
                 $this->ln(2);
                 $this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
-                $this->Cell(50, 10, 'Hecho por: '.$strUsuario, 00, false, 'C', 0, '', 0, false, 'T', 'M');
+                $this->Cell(50, 10, 'Hecho por: '.$this->strFirma, 00, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'Impreso por: '.$strNick, 0, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'IP: '.$strIp, 0, false, 'C',0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'Fecha: '.$strFecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -115,12 +96,21 @@
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
-        $strFecha = $arrData['fecha_formato'];
+        $strFecha = $arrData['fecha_solicitud_formato'];
         $strRazon = configBasica()['razonsocial'];
-        $intConsecutivo = $arrData['consecutivo'];
+        $intConsecutivo = $arrData['id'];
+
+        setFirmaPdf(["firma"=>2,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha_solicitud']]);
+        $firma = getFirmaPdf(["firma"=>2,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha_solicitud']]);
+        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
+        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
-        $pdf->setHeaderData("",0,"","$intConsecutivo,$strFecha,'',$strTitulo,$strModulo");
+        $pdf->strFirma = $nombreFirma;
+        $pdf->strFecha = $strFecha;
+        $pdf->strModulo = $strModulo;
+        $pdf->strTitulo = $strTitulo;
+        $pdf->intConsecutivo = $intConsecutivo;
         $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -156,7 +146,7 @@
         $arrDetalle = $arrData['detalle'];
         
         $solicita = "Se expide esta solicitud de proyecto a petición de $strSolicita con el objeto contractual '$strObjeto' ";
-        $solicita.="aaaaaaaaaaaaaaaaaaaaaaaen fundamento de los siguientes componentes:";
+        $solicita.="fundamento de los siguientes componentes:";
 
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(190,$pdf->getNumlines($solicita,180)*3.5,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -248,10 +238,6 @@
         if($pdf->GetY() > 230){
             $pdf->addPage();
         }
-
-        $firma = firmasPdf(12,$strFecha);
-        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
-        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
         $pdf->setY(230);
         $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);

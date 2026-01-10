@@ -2210,10 +2210,10 @@
         $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
         $request = $con->select($sql);
         if(!empty($request)){
-            $request = $con->select_all("SELECT nombre,cargo 
-                FROM adm_documentos_firmados_det 
-                WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)"
-            );
+            $sql = "SELECT nombre,cargo 
+            FROM adm_documentos_firmados_det 
+            WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)";
+            $request = $con->select_all($sql);
         }
         return $request;
     }
