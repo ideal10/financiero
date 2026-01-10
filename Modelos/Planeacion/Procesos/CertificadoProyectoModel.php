@@ -523,7 +523,8 @@
                     foreach ($indicadores as $indicador) {
                         $metas = $indicador['metas'];
                         $arrMetas = [];
-                        if(isset($arrColumnIndicadores[$indicador['codigo']]) && $indicador['seccion'] == $strSeccion && $indicador['dependencia']==$strDependencia){
+                        if(isset($arrColumnIndicadores[$indicador['codigo']]) && $indicador['seccion'] == $strSeccion 
+                        && $indicador['dependencia']==$strDependencia && $indicador['bpin'] == $strBpin){
                             foreach ($metas as $meta) {
                                 $fuentes = $meta['fuentes'];
                                 if(isset($arrColumnMetas[$meta['codigo']])){
