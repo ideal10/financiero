@@ -161,14 +161,40 @@
             AND det.codigo_vigenciag = '$vigenciaGasto' AND det.medio_pago = '$medioPago'
             AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
 
-            $sqlNomina = "SELECT DISTINCT det.*,det.valordevengado as valor from tesoegresosnomina_det det
+            /* $sqlNomina = "SELECT DISTINCT det.*,det.valordevengado as valor from tesoegresosnomina_det det
             INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden AND cab.id_egreso = det.id_egreso
             INNER JOIN humnomina_aprobado nom ON IF(nom.id_solicitud > 0, nom.id_aprob, nom.id_nom) = det.id_orden
             WHERE nom.id_rp = $rp AND  det.tipo NOT IN ('SE','PE','DS','RE','FS') 
             AND det.cuentap = '$cuenta' AND IF(nom.id_solicitud > 0, det.mes != '', det.mes = '') AND det.fuente = '$fuente' AND nom.estado = 'S' AND cab.estado = 'S' AND det.estado = 'S'
             AND det.bpin = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.seccion_presupuestal = '$seccion_presupuestal' 
             AND det.vigencia_gasto = '$vigenciaGasto' AND det.medio_pago = '$medioPago' AND det.productoservicio = '$productoServicio'
-            AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'"; */
+
+            $sqlNomina = "SELECT DISTINCT det.*, det.valordevengado as valor 
+                            FROM tesoegresosnomina_det det
+                            INNER JOIN tesoegresosnomina cab ON det.id_orden = cab.id_orden and det.id_egreso = cab.id_egreso 
+                            INNER JOIN humnomina_aprobado nom ON 
+                                CASE 
+                                    WHEN nom.id_solicitud = 0 THEN nom.id_nom
+                                    ELSE nom.id_aprob
+                                END = cab.id_orden
+                            WHERE nom.id_rp = 512 
+                                AND det.tipo NOT IN ('SE','PE','DS','RE','FS') 
+                                AND cab.version = CASE WHEN nom.id_solicitud > 0 THEN 1 ELSE 0 END
+                                AND det.cuentap = '$cuenta'
+                                AND det.fuente = '$fuente' 
+                                AND nom.estado = 'S' 
+                                AND cab.estado = 'S' 
+                                AND det.estado = 'S'
+                                AND det.bpin = '$bpim' 
+                                AND det.indicador_producto = '$indicador_producto' 
+                                AND det.seccion_presupuestal = '$seccion_presupuestal'
+                                AND det.vigencia_gasto = '$vigenciaGasto'
+                                AND det.medio_pago = '$medioPago' 
+                                AND det.productoservicio = '$productoServicio'
+                                AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+
+            
             $request = $this->select_all($sql);
             $requestNomina = $this->select_all($sqlNomina);
             $nomina = 0;
