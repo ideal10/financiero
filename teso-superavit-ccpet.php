@@ -12,6 +12,10 @@
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
+	if(!checkPermisoLegacy("w","teso-superavit-ccpet")){
+		header("location: index2");
+		die();
+	}
 ?>
 
 <!DOCTYPE >
@@ -203,7 +207,9 @@
 			<table>
 				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("teso");?></tr>
-                <tr>
+                
+            </table>
+			<tr>
 					<td colspan="3" class="cinta">
                         <a onClick="location.href='teso-superavit-ccpet.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                         <a v-on:click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
@@ -212,9 +218,7 @@
                         <a onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt"><img src="imagenes/nv.png"  title="Nueva ventana"/></a>
 						<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					</td>
-				</tr>
-            </table>
-
+			</tr>	
             <form name="form" method="post" action="">
                 <table class="inicio">
                     <tr>

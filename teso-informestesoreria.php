@@ -6,6 +6,10 @@
 	session_start();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+	if(!checkPermisoLegacy("r","teso-informestesoreria")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang="es">

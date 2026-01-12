@@ -10,6 +10,10 @@
     cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
     date_default_timezone_set("America/Bogota");
     titlepag();
+    if(!checkPermisoLegacy("w","teso-identificar")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang="es">

@@ -9,6 +9,10 @@
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
+	if(!checkPermisoLegacy("r","adm-ayudasbuscar.php")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -82,10 +86,19 @@
 		<table>
 			<tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("adm");?></tr>
-			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='adm-ayudasguardar.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();"></td>
-			</tr>
+			
 		</table>
+		<tr>
+				<?php
+						$data['botones'] = [
+							"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+							"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-ayudasbuscar"),"evento"=>"onclick","funcion"=>"guardar()"],
+							"ventana" => ["mostrar"=>true],
+							"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-ayudasbuscar"],
+						];
+						getTemplateLegacy('navButtons',$data);
+				?>
+			</tr>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
@@ -252,17 +265,23 @@
 							$imgvid="src='imagenes/icovideo2.png' title='Con video' onClick=\"mypop=window.open('repro_video_ideal10.php?cod=$row[0]','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=850,height=450px');mypop.focus();\"";
 						}
 						else{$imgvid="src='imagenes/icovideo1.png' title='Sin video'";}
-						echo "
-						<tr class='$iter' style='text-transform:uppercase' onDblClick=\"location.href='adm_ayudaseditar.php?doc=$row[0]'\">
-							<td style='text-align:right;'>$row[0]&nbsp;</td>
-							<td>$row[2]</td>
-							<td>$row[3]</td>
-							<td style='text-align:center;'><img $imgdoc style='width:24px'/></td>
-							<td style='text-align:center;'><img $imgvid style='width:24px'/></td>
-							<td style='text-align:center;'><img $imgsem style='width:24px'/></td>
-							<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%;' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
-						</tr>";
-						$aux=$iter;
+						
+								echo "<tr class='$iter' style='text-transform:uppercase' onDblClick=\"location.href='adm_ayudaseditar.php?doc=$row[0]'\">
+									<td style='text-align:right;'>$row[0]&nbsp;</td>";
+									echo"<td>$row[2]</td>
+										<td>$row[3]</td>";
+										
+											echo"<td style='text-align:center;'><img $imgdoc style='width:24px'/></td>
+												<td style='text-align:center;'><img $imgvid style='width:24px'/></td>
+												<td style='text-align:center;'><img $imgsem style='width:24px'/></td>
+												<td style='text-align:center;'>";
+												if(checkPermisoLegacy("u","adm-ayudasbuscar")){
+											echo"<input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%;' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/>";
+											}
+											echo"</td></tr>";
+												
+										
+						$aux=$iter;	
 						$iter=$iter2;
 						$iter2=$aux;
 					}

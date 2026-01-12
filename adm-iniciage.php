@@ -8,6 +8,11 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	titlepag();
+
+	if(!checkPermisoLegacy("w","adm-iniciage.php")){ 
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -51,10 +56,22 @@
 		<table>
             <tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("adm");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta"><a href="adm-iniciage.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-         	</tr>
+			
   		</table>
+			<tr>
+  				<?php
+					$data['botones'] = [
+						"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+						"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-iniciage"),"evento"=>"onclick","funcion"=>"guardar()"],
+						"ventana" => ["mostrar"=>true],
+						"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-iniciage"],
+						
+					];
+					getTemplateLegacy('navButtons',$data);
+					
+				?>
+         	</tr>
+		
 		<?php
 			if(!$_POST['oculto'])
 			{

@@ -8,6 +8,10 @@
 	date_default_timezone_set("America/Bogota");
 	$_POST['oculto2']=$_GET['oculto2'];
 	titlepag();
+	if(!checkPermisoLegacy("r","adm-bloqueoanio")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -67,15 +71,17 @@
         <span id="todastablas2"></span>
         <table>
             <tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("adm");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
-				<a href="adm-bloqueoanionuevo.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a class="mgbt"><img src="imagenes/guarda.png"/></a>
-				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-				<a href="#" class="mgbt" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
-         	</tr>	
+            <tr><?php menu_desplegable("adm");?></tr>	
 		</table>
+		<?php
+			$data['botones'] = [
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-bloqueoanio"),"evento"=>"onclick","funcion"=>"guardar()"],
+				"ventana" => ["mostrar"=>true],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-bloqueoanio"],
+			];
+			getTemplateLegacy('navButtons',$data);
+		?>
  		<form name="form2" method="post" action="">  
  			<input type="hidden" name="anio" id="anio" value="<?php echo $_POST['anio'] ?>">
  			<input type="hidden" name="bloqueo" id="bloqueo" value="<?php echo $_POST['bloqueo'] ?>">
@@ -134,13 +140,20 @@
 								$coloracti="#C00";
 								$_POST['lswitch1']=0;
                             }
-							echo"<tr class='$iter' >
+
+
+								echo"<tr class='$iter'>
 	                                <td>$row[0]</td>
-	                                <td style='text-align:center;'>
-	                                	<input type='range' name='lswitch1[]' value='".$_POST['lswitch1']."' min ='0' max='1' step ='1' style='background:$coloracti; width:70%' onChange='cambioswitch(\"".$row[0]."\",\"".$row[1]."\",\"".$_POST['lswitch1']."\")' />
-	                                </td>
-								</tr>
-							";
+									<td style='text-align:center;'>";
+
+									if(checkPermisoLegacy("u","adm-bloqueoanio")){
+										echo"<input type='range' name='lswitch1[]' value='".$_POST['lswitch1']."' min ='0' max='1' step ='1' style='background:$coloracti; width:70%' onChange='cambioswitch(\"".$row[0]."\",\"".$row[1]."\",\"".$_POST['lswitch1']."\")' />";
+									}
+	                            
+								echo"</td></tr>";
+								
+
+							
 									
                             $con+=1;
                             $aux=$iter;

@@ -11,6 +11,10 @@
 	session_start();
     date_default_timezone_set("America/Bogota");
     ini_set('max_execution_time',36000);
+    if(!checkPermisoLegacy("r","cont-cierreresultados")){
+		header("location: index2");
+		die();  
+	}
 ?>
 <!DOCTYPE >
 <html lang="es">

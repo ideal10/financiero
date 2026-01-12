@@ -8,6 +8,10 @@
 	$linkbd -> set_charset("utf8");
 	titlepag();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	if(!checkPermisoLegacy("w","teso-pagoterceros-vigant")){
+		header("location: index2");
+		die();
+	}
 ?>
 <html lang="es">
 	<head>

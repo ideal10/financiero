@@ -41,7 +41,7 @@
 				//"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
 				//"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
 				"ventana" => ["mostrar"=>true],
-				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/teso-menuIngresos.php"],
+				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/cont-nivelcuentas.php"],
 			];
 			getTemplateLegacy('navButtons',$data);
 		?>

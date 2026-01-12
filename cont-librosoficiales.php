@@ -13,6 +13,10 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
+if(!checkPermisoLegacy("r","cont-librosoficiales")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE > 
 <html lang="es">

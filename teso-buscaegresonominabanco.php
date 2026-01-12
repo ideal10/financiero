@@ -84,6 +84,7 @@
 				</td>
 			</tr>
 		</table>
+		
         <?php
 			if($_GET['numpag'] != ""){
 				$oculto = $_POST['oculto'];

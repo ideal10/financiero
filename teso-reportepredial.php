@@ -159,8 +159,8 @@
 					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"  title="Nueva ventana"></a>
 					<a href="#"  class="mgbt" onClick="pdff();"><img src="imagenes/print.png"  title="Imprimir" /></a>
 					<a href="<?php echo "archivos/".$_SESSION['usuario']."reportepredial.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a>
-					<a href="teso-informespredios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
+					<a href="teso-informespredios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>		  
 		</table>

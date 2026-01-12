@@ -140,6 +140,8 @@
 				</td>
 			</tr>
 		</table>
+
+		
 		<?php
 		$sqlr="select * from admbloqueoanio";
 		$res = mysqli_query($linkbd, $sqlr);

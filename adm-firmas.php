@@ -10,6 +10,10 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	titlepag();
+	if(!checkPermisoLegacy("r","adm-firmas")){
+		header("location: index2");
+		die();
+	}
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
@@ -41,15 +45,21 @@
 		<table>
 			<tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("adm");?></tr>
-   			<tr>
-  				<td colspan="3" class="cinta">
-					<a class="mgbt" onClick="location.href='adm-firmas.php'"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a class="mgbt1"><img src="imagenes/buscad.png"/></a>
-					<a class="mgbt" onClick="<?php echo paginasnuevas("adm");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				</td>
+   			
+    	</table>	
+		
+			<tr>
+  				<?php
+					$data['botones'] = [
+						"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+						"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-firmas"),"evento"=>"onclick","funcion"=>"guardar()"],
+						"ventana" => ["mostrar"=>true],
+						"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-firmas"],
+					];
+					getTemplateLegacy('navButtons',$data);
+				?>
     		</tr>
-    	</table>		  
+
 		<form name="form2" method="post" >
 			<?php
  				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
