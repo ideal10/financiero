@@ -12,5 +12,7 @@
     $router->setRoute("almacen/recursos/articulo/ver/", "Almacen/Recursos/Articulo/ver");
 
     /* MOVIMIENTOS */
-
+    $router->setRoute("almacen/movimientos/certificado-paa/buscar/", "Almacen/Movimientos/CertificadoPaa/buscar");
+    $router->setRoute("almacen/movimientos/certificado-paa/crear/", "Almacen/Movimientos/CertificadoPaa/crear");
+    $router->setRoute("almacen/movimientos/certificado-paa/ver/", "Almacen/Movimientos/CertificadoPaa/ver");
 ?>
