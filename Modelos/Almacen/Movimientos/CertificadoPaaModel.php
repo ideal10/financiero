@@ -300,4 +300,17 @@ class CertificadoPaaModel extends Mysql {
         $row = $this->select_all($sql);
         return $row;
     }
+
+    public function updateDataCertificado($id, $fecha) {
+        $sql = "
+            UPDATE
+                inve_certificado_paa
+            SET
+                fecha = ?
+            WHERE
+                id = $id
+        ";
+        $row = $this->update($sql, ["$fecha"]);
+        return $row;
+    }
 }

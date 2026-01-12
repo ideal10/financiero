@@ -286,6 +286,27 @@ const app = ({
             form.submit();
             document.body.removeChild(form);
         },
+
+        async update() {
+            const result = await mostrarConfirmacion("actualizar", "actualizar");
+
+            if (result.isConfirmed) {
+                const vue = this;
+                let formData = new FormData();
+                formData.append("id", this.id);
+                formData.append("fecha", this.fecha);
+                const response = await fetch(base_url+"/Almacen/Movimientos/CertificadoPaa/update",{method:"POST", body:formData});
+                const objData = await response.json();
+    
+                if(objData.status) {
+                    vue.errores = [];
+                    Swal.fire("Actualizado",objData.msg,"success");
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                    vue.errores = objData.errores;
+                }
+            }
+        },
         /* --------------------------
             MÉTODOS GENERALES
         --------------------------- */

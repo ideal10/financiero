@@ -198,4 +198,19 @@ class CertificadoPaa extends Controllers{
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
+
+    public function update() {
+        if(checkPermiso("u", "almacen/movimientos/certificado-paa/buscar")) {
+            $id = $_POST['id'];
+            $fecha = $_POST['fecha'];
+
+            $requestUpdate = $this->model->updateDataCertificado($id, $fecha);
+             if ($requestUpdate < 0) {
+                error("Error al actualizar certificado");
+            }
+
+            $arrResponse = array("status" => true, "msg" => "Certificado actualizado con exito");
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+    }
 }
