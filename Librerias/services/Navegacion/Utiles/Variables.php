@@ -71,8 +71,150 @@
         "orden"=>1,
         "nombre"=>"Contabilidad",
         "img" => "modulo_contabilidad.png",
-        "descripcion" => "Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.",
-        "estado"=>1
+        "descripcion" => "Lleve el control detallado de los ingresos, gastos, activos y pasivos de la entidad; clasificados en cuentas bajo normas contables, con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.",
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Recursos",
+                "orden"=>2,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Catalogo de cuentas NICSP",
+                        "comando"=>"CAA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-cuentasnicsp",
+                    ]
+                ],
+            ],
+            [
+                "nombre"=>"Procesos",
+                "orden"=>3,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Comprobantes",
+                        "comando"=>"CPA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-buscacomprobantes",
+                    ],
+                    [
+                        "nombre"=>"Radicar destino de compra",
+                        "comando"=>"CPB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"ccp-destinodecompra",
+                    ],
+                    [
+                        "nombre"=>"Conciliacion Bancaria NICSP",
+                        "comando"=>"CPC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-conciliacionNuevo",
+                    ],
+                    [
+                        "nombre"=>"Cierre de Resultados",
+                        "comando"=>"CPD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"cont-cierreresultados.php",
+                    ],
+                    [
+                        "nombre"=>"Cierre de Costos",
+                        "comando"=>"CPE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"cont-cierrecostos",
+                    ],
+                    [
+                        "nombre"=>"Cierre Predial y Bomberil",
+                        "comando"=>"CPF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"cont-cierrepredial",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Herramientas",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Estado Comprobantes",
+                        "comando"=>"CHA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-estadocomprobantes",
+                    ],
+                    [
+                        "nombre"=>"Reflejar Documentos CCPT",
+                        "comando"=>"CHB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"cont-reflejardocsccpet",
+                    ],
+                    [
+                        "nombre"=>"Reflejar Documentos",
+                        "comando"=>"CHC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-reflejardocs",
+                    ],
+                    [
+                        "nombre"=>"Nivel de cuentas",
+                        "comando"=>"CHD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"cont-nivelcuentas",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Reportes",
+                "orden"=>5,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Balance de Comprobacion NICSP",
+                        "comando"=>"CRA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-balancepruebanicsp",
+                    ],
+                    [
+                        "nombre"=>"Auxiliares contabilidad",
+                        "comando"=>"CRB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"cont-auxiliarescontabilidad",
+                    ],
+                    [
+                        "nombre"=>"Informe Conciliacion",
+                        "comando"=>"CRC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-buscaconciliacion",
+                    ],
+                    [
+                        "nombre"=>"Estados financieros",
+                        "comando"=>"CRD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"cont-estadosfinancieros",
+                    ],
+                    [
+                        "nombre"=>"Libros Oficiales",
+                        "comando"=>"CRE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"cont-librosoficiales",
+                    ]
+                ]
+            ],
+        ],
     ];
 
     const MODULO_GESTION_HUMANA = [
