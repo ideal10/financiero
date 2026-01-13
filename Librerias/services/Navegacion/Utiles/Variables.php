@@ -150,7 +150,7 @@
                         "ruta"=>"cont-estadocomprobantes",
                     ],
                     [
-                        "nombre"=>"Reflejar Documentos CCPT",
+                        "nombre"=>"Reflejar Documentos CCPET",
                         "comando"=>"CHB",
                         "orden"=>2,
                         "estado"=>1,
@@ -178,7 +178,7 @@
                 "estado"=>1,
                 "opciones"=>[
                     [
-                        "nombre"=>"Balance de Comprobacion NICSP",
+                        "nombre"=>"Balance de prueba NICSP",
                         "comando"=>"CRA",
                         "orden"=>1,
                         "estado"=>1,
