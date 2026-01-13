@@ -178,7 +178,7 @@
                                     WHEN nom.id_solicitud = 0 THEN nom.id_nom
                                     ELSE nom.id_aprob
                                 END = cab.id_orden
-                            WHERE nom.id_rp = 512 
+                            WHERE nom.id_rp = $rp 
                                 AND det.tipo NOT IN ('SE','PE','DS','RE','FS') 
                                 AND cab.version = CASE WHEN nom.id_solicitud > 0 THEN 1 ELSE 0 END
                                 AND det.cuentap = '$cuenta'
