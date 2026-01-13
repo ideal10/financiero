@@ -93,17 +93,17 @@ class MYPDF extends TCPDF {
             $this->setX(70);
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4," NOMBRE: " . $nombre,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $this->MultiCell(70,6," NOMBRE: " . $nombre,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
             $this->ln();
             $this->setX(70);
             $this->SetFont('helvetica','B',6);
             $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,4," CARGO: " . $cargo,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $this->MultiCell(70,6," CARGO: " . $cargo,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
             $this->ln();
             $this->setX(70);
             $this->SetFont('helvetica','',6);
             $this->SetFillColor(255,255,255);
-            $this->cell(70,15,'Firma','LRTB',0,'C',1);
+            $this->cell(70,22,'Firma','LRTB',0,'C',1);
         } else {
         // ... footer for the normal page ...
         }
@@ -263,7 +263,7 @@ $pdf->SetFillColor(255,255,255);
 $fill = true;
 foreach ($dataProductos as $key => $item) {
     $getY = $pdf->getY();
-    if ($getY > 220) {
+    if ($getY > 200) {
         $pdf->AddPage();
     }
 
