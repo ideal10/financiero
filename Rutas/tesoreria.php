@@ -18,4 +18,11 @@
     $router->setRoute("tesoreria/pagos/nomina/empleados/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
     $router->setRoute("tesoreria/pagos/nomina/planilla/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
     $router->setRoute("tesoreria/pagos/nomina/descuentos/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
+
+    /* ICA */
+
+     //Retenciones
+    $router->setRoute("tesoreria/ica/buscar/","Tesoreria/Ica/Retenciones/buscar");
+    $router->setRoute("tesoreria/ica/crear/","Tesoreria/Ica/Retenciones/crear");
+    $router->setRoute("gtesoreria/ica/ver/","Tesoreria/Ica/Retenciones/ver");
 ?>
