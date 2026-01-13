@@ -75,6 +75,10 @@
         "estado"=>1,
         "menu"=>[
             [
+                "nombre"=>"Informes",
+                "estado"=>0,
+            ],
+            [
                 "nombre"=>"Recursos",
                 "orden"=>2,
                 "estado"=>1,
