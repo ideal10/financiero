@@ -324,7 +324,450 @@
         "nombre"=>"Tesoreria",
         "img" => "modulo_tesoreria.png",
         "descripcion" => "Gestione con seguridad y precisión el flujo de caja y los movimientos bancarios, garantizando liquidez y control financiero.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=>[
+            [
+                "nombre"=>"Recursos",
+                "orden"=>2,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Menu de ingresos",
+                        "comando"=>"TRA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-menuIngresos",
+                    ],
+                    [
+                        "nombre"=>"Retenciones pagos",
+                        "comando"=>"TRB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-retencionesPagoBuscar",
+                    ]
+                ],
+            ],
+            [
+                "nombre"=>"Recaudo",
+                "orden"=>3,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Otros recaudos",
+                        "comando"=>"TBA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-recaudos",
+                    ],
+                    [
+                        "nombre"=>"Recibo de Caja",
+                        "comando"=>"TBB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-recibocaja",
+                    ],
+                    [
+                        "nombre"=>"Anular Recibo de Caja",
+                        "comando"=>"TBC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-anularecibocaja",
+                    ],
+                    [
+                        "nombre"=>"Reconocimiento de Ingresos Internos",
+                        "comando"=>"TBD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"teso-ingresosLiquidacionIngresosCrear",
+                    ],
+                    [
+                        "nombre"=>"Comprobante Ingresos Internos",
+                        "comando"=>"TBE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"teso-ingresoInternoCrear",
+                    ],
+                    [
+                        "nombre"=>"Reconocimiento Recaudo Transferencia",
+                        "comando"=>"TBF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"teso-liquidacionRecaudoTransferencia",
+                    ],
+                    [
+                        "nombre"=>"Recaudo Transferencia",
+                        "comando"=>"TBG",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"teso-recaudoTransferenciaCrear",
+                    ],
+                    [
+                        "nombre"=>"Recaudo por Clasificar",
+                        "comando"=>"TBH",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"teso-sinidentificar",
+                    ],
+                    [
+                        "nombre"=>"Identificar Recaudo por Clasificar",
+                        "comando"=>"TBI",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"teso-identificar",
+                    ],
+                    [
+                        "nombre"=>"Superavit",
+                        "comando"=>"TBJ",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"teso-superavit-ccpet",
+                    ],
+                    [
+                        "nombre"=>"Reservas",
+                        "comando"=>"TBK",
+                        "orden"=>11,
+                        "estado"=>1,
+                        "ruta"=>"teso-reservas-ccpet",
+                    ],
+                    [
+                        "nombre"=>"Devolucion por Comision",
+                        "comando"=>"TBL",
+                        "orden"=>12,
+                        "estado"=>1,
+                        "ruta"=>"teso-devolucion-comision-crear",
+                    ],
+                    [
+                        "nombre"=>"Cierre Diario",
+                        "comando"=>"TBM",
+                        "orden"=>13,
+                        "estado"=>1,
+                        "ruta"=>"teso-cierrecaja",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Pago",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Obligaciones",
+                        "comando"=>"TPA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-egreso-ccpet",
+                    ],
+                    [
+                        "nombre"=>"Egreso",
+                        "comando"=>"TPB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-girarcheques-ccpet",
+                    ],
+                    [
+                        "nombre"=>"Pago Recaudo Terceros",
+                        "comando"=>"TPC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-pagoterceros",
+                    ],
+                    [
+                        "nombre"=>"Pago Nomina",
+                        "comando"=>"TPD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/pagos/nomina/menu",
+                    ],
+                    [
+                        "nombre"=>"Nota DB y CR Bancos",
+                        "comando"=>"TPE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"teso-notasbancarias_new",
+                    ],
+                    [
+                        "nombre"=>"Egreso no Presupuestal",
+                        "comando"=>"TPF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"teso-pagoterceros-vigant",
+                    ],
+                    [
+                        "nombre"=>"Legalizaciones de comision",
+                        "comando"=>"TPG",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"teso-creaLegalizacionComision",
+                    ],
+                    [
+                        "nombre"=>"Devolucion de comision",
+                        "comando"=>"TPH",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"teso-devolucion-comision-crear",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Traslados",
+                "orden"=>5,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Consignaciones",
+                        "comando"=>"TTA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-consignaciones",
+                    ],
+                    [
+                        "nombre"=>"Traslados Bancos",
+                        "comando"=>"TTB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-traslados",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Herramientas",
+                "orden"=>6,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Certificados",
+                        "comando"=>"THA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-certificados",
+                    ],
+                    [
+                        "nombre"=>"Declaracion de Retenciones",
+                        "comando"=>"THB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-declaracionretenciones",
+                    ],
+                    [
+                        "nombre"=>"Relacion Fuente - Banco",
+                        "comando"=>"THC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-relacionCuentasBancariosFuentesCCPET",
+                    ],
+                    [
+                        "nombre"=>"Recibos de caja masivos",
+                        "comando"=>"THD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"teso-planosbusca",
+                    ],
+                    [
+                        "nombre"=>"Cambio de Banco",
+                        "comando"=>"THE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"teso-modificabancos",
+                    ],
+                    [
+                        "nombre"=>"Imprimir Obligaciones",
+                        "comando"=>"THF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"teso-imprimeObligaciones",
+                    ],
+                    [
+                        "nombre"=>"Imprimir Egresos",
+                        "comando"=>"THG",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"teso-imprimeEgresos",
+                    ],
+                    [
+                        "nombre"=>"Imprimir Egresos No Presupuestales",
+                        "comando"=>"THH",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"teso-imprimeOtrosEgresos",
+                    ],
+                    [
+                        "nombre"=>"Notificacion de embargo",
+                        "comando"=>"THI",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"teso-notificacion-embargo-crear",
+                    ],
+                    [
+                        "nombre"=>"Imprimir Legalizaciones",
+                        "comando"=>"THJ",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"TesoImprimirLegalizaciones/buscar",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Predial",
+                "orden"=>7,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Facturas liquidacion predial",
+                        "comando"=>"TFA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-facturapredials",
+                    ],
+                    [
+                        "nombre"=>"Liquidacion predial",
+                        "comando"=>"TFB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-predial",
+                    ],
+                    [
+                        "nombre"=>"Estados de cuenta predial",
+                        "comando"=>"TFC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-estadocuentas",
+                    ],
+                    [
+                        "nombre"=>"Generar paz y salvo predial",
+                        "comando"=>"TFD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"teso-paz-y-salvo",
+                    ],
+                    [
+                        "nombre"=>"Gestion Cobro Predial Masivo",
+                        "comando"=>"TFE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestioncobropredial",
+                    ],
+                    [
+                        "nombre"=>"Predial por acuerdo",
+                        "comando"=>"TFF",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestioncobroporcuotas",
+                    ],
+                    [
+                        "nombre"=>"Gestion Predial",
+                        "comando"=>"TFG",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestionpredial",
+                    ],
+                    [
+                        "nombre"=>"Liquidar Predial Autorizado",
+                        "comando"=>"TFH",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"teso-predial-autorizado",
+                    ],
+                    [
+                        "nombre"=>"Historico Predial",
+                        "comando"=>"TFI",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"teso-historicoPredial",
+                    ],
+                    [
+                        "nombre"=>"Facturas Masivas",
+                        "comando"=>"TFJ",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-facturasmasivas",
+                    ],
+                    [
+                        "nombre"=>"Actualizar Resol. Anual, IGAC",
+                        "comando"=>"TFK",
+                        "orden"=>11,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-updateigac",
+                    ],
+                    [
+                        "nombre"=>"Actualizaciones Resol. IGAC",
+                        "comando"=>"TFL",
+                        "orden"=>12,
+                        "estado"=>1,
+                        "ruta"=>"teso-amd-updateigac",
+                    ],
+                    [
+                        "nombre"=>"Cartera predial",
+                        "comando"=>"TFM",
+                        "orden"=>13,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-cartera_predials",
+                    ],
+                    [
+                        "nombre"=>"Reconocimiento predial",
+                        "comando"=>"TFN",
+                        "orden"=>14,
+                        "estado"=>1,
+                        "ruta"=>"teso-reconocimientoPredial",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Idustria y comercio",
+                "orden"=>8,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Formulario Industria y Comercio",
+                        "comando"=>"TIA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-inscripcionIndustriaBuscar",
+                    ],
+                    [
+                        "nombre"=>"Liquidar Industria y Comercio",
+                        "comando"=>"TIB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-industria",
+                    ],
+                    [
+                        "nombre"=>"Codigos CIIU",
+                        "comando"=>"TIC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-buscaactividades",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Informes",
+                "orden"=>9,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informes Tesoreria",
+                        "comando"=>"TGA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"teso-informestesoreria",
+                    ],
+                    [
+                        "nombre"=>"informes Predios",
+                        "comando"=>"TGB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"teso-informespredios",
+                    ],
+                    [
+                        "nombre"=>"Reportes personalizados",
+                        "comando"=>"TGC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"teso-reportespersonalizados",
+                    ]
+                ]
+            ],
+        ],
     ];
 
     const MODULO_ALMACEN = [
@@ -2067,7 +2510,142 @@
         "estado"=>1,
         "menu"=>[
             [
+                "nombre"=>"Activos",
+                "orden"=>2,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Clasificacion de activos",
+                        "comando"=>"PCA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"acti-tipo",
+                    ],
+                    [
+                        "nombre"=>"Disposicion De Los Activos",
+                        "comando"=>"PCB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"acti-buscadisposicionactivos",
+                    ],
+                    [
+                        "nombre"=>"Activar Areas AF",
+                        "comando"=>"PCC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"acti-activarareas",
+                    ],
+                    [
+                        "nombre"=>"Origen activos",
+                        "comando"=>"PCD",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"acti-buscaorigen",
+                    ],
+                    [
+                        "nombre"=>"Tipo de Movimiento CA",
+                        "comando"=>"PCE",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"acti-tipomov",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Almacén",
+                "orden"=>3,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Grupo Inventario",
+                        "comando"=>"PAA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscagrupoinv",
+                    ],
+                    [
+                        "nombre"=>"Tipo de Movimiento",
+                        "comando"=>"PAB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscatipomov",
+                    ]
+                ]
+            ],
+            [
+                "nombre"=>"Contabilidad",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Destino de Compra",
+                        "comando"=>"PCA",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscadestinocompra",
+                    ],
+                    [
+                        "nombre"=>"Terceros",
+                        "comando"=>"PCB",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"cont-buscaterceros",
+                    ],
+                    [
+                        "nombre"=>"Centro Costos",
+                        "comando"=>"PCC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-buscacentrocosto",
+                    ],
+                    [
+                        "nombre"=>"Categoria Comprobantes",
+                        "comando"=>"PCE",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"cont-categorias",
+                    ],
+                    [
+                        "nombre"=>"Tipo Comprobantes",
+                        "comando"=>"PCF",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"cont-buscatipodoc",
+                    ],
+                    [
+                        "nombre"=>"Programacion contable",
+                        "comando"=>"PCG",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"cont-programacioncontable",
+                    ],
+                    [
+                        "nombre"=>"Parametros Cierre",
+                        "comando"=>"PCH",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"cont-parametroscierre",
+                    ],
+                    [
+                        "nombre"=>"Union Centro Costos y Presupuesto",
+                        "comando"=>"PCI",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"cont-crearUnionCCySP",
+                    ],
+                    [
+                        "nombre"=>"Parametros Cierre Costos",
+                        "comando"=>"PCJ",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"cont-parametroscierrecostos",
+                    ],
+                ]
+            ],
+            [
                 "nombre"=>"Presupuesto",
+                "orden"=>10,
+                "estado"=>1,
                 "opciones"=>[
                     [
                         "nombre"=>"Sección Presupuestal",
@@ -2094,6 +2672,8 @@
             ],
             [
                 "nombre"=>"Planeación",
+                "orden"=>8,
+                "estado"=>1,
                 "opciones"=>[
                     //Desactivar
                     [
