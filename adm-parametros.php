@@ -8,6 +8,10 @@
     $linkbd -> set_charset("utf8");
     cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
     date_default_timezone_set("America/Bogota");
+    if(!checkPermisoLegacy("w","adm-parametros")){
+		header("location: index2");
+		die();
+	}
 ?>
 
 <!DOCTYPE html>
@@ -87,15 +91,19 @@
                     menu_desplegable("adm");
                 ?>
             </tr>
-            <tr>
-                <td colspan="3" class="cinta">
-                    <img src='imagenes/add.png' title='Nuevo' onClick="location.href='adm-parametros'" class="mgbt"/>
-                    <img src="imagenes/guardad.png" class="mgbt1"/>
-                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href='adm-parametros'" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("adm");?>" class="mgbt">
-                </td>
-            </tr>
+            
         </table>
+        <tr>
+               <?php
+                    $data['botones'] = [
+                        "nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+                        "guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-parametros"),"evento"=>"onclick","funcion"=>"guardar()"],
+                        "ventana" => ["mostrar"=>true],
+                        "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-parametros"],
+                    ];
+                    getTemplateLegacy('navButtons',$data);
+                ?>
+            </tr>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
                 <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>

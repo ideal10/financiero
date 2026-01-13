@@ -8,6 +8,10 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+	if(!checkPermisoLegacy("r","adm-bloqueos.php")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -71,15 +75,19 @@
 		<table>
 			<tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("adm");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" onClick="location.href='adm-bloqueos.php'" class="mgbt" title="Nuevo"/>
-					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/>
-					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"/>
-				</td>
-			</tr>
+			
 		</table>
+		<tr>
+			<?php
+					$data['botones'] = [
+						"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+						"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-bloqueos"),"evento"=>"onclick","funcion"=>"guardar()"],
+						"ventana" => ["mostrar"=>true],
+						"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-bloqueos"],
+					];
+					getTemplateLegacy('navButtons',$data);
+			?>
+			</tr>
 		<form name="form2" method="post" action="">
 			<?php
 				if (!$_POST['oculto']){
@@ -126,6 +134,7 @@
 					</td>
 				</tr>
 			</table>
+			
 			<input type="hidden" name="oculto" id="oculto" value="1"> 
 			<input type="hidden" name="nfecha1" id="nfecha1" value="<?php echo $_POST['nfecha1']?>"> 
 			<input type="hidden" name="nvigencia1" id="nvigencia1" value="<?php echo $_POST['nvigencia1']?>"> 

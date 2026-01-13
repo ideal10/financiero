@@ -13,6 +13,10 @@ session_start();
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
+if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -562,13 +566,13 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
     <div class="bg-white group-btn p-1"><button type="button"
             onclick="window.location.href='cont-balancepruebanicsp.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span>Nuevo</span>
+            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
         </button><button type="button" onclick="document.form2.submit()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span>Buscar</span>
+            <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -586,7 +590,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             </svg>
         </button><button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span>Nueva ventana</span>
+            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -595,7 +599,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             </svg>
         </button><button type="button" onclick="pdf()"
             class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span>Exportar PDF</span>
+            <span><?=$data['botones']['pdf']['nombre'] != "" ? $data['botones']['pdf']['nombre'] : "Exportar PDF"?></span>
             <svg xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path
@@ -604,7 +608,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
             </svg>
         </button><button type="button" onclick="excell()"
             class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-            <span>Exportar Excel</span>
+            <span><?=$data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel"?></span>
             <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path

@@ -12,6 +12,10 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+    if(!checkPermisoLegacy("r","teso-retencionesPagoBuscar")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -52,13 +56,13 @@
 					</table>
                     <div class="bg-white group-btn p-1">
                         <button type="button" @click="window.location.href='teso-retencionesPagoCrear'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Nuevo</span>
+                            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
                             </svg>
                         </button>
                         <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Guardar</span>
+                            <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                                 <path
                                     d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -66,7 +70,7 @@
                             </svg>
                         </button>
                         <button type="button"  @click="window.location.reload()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Buscar</span>
+                            <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
                             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 -960 960 960">
                                 <path
@@ -84,7 +88,7 @@
                             </svg>
                         </button>
                         <button type="button" onclick="mypop=window.open('teso-principal','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                            <span>Nueva ventana</span>
+                            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
                             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 -960 960 960">
                                 <path

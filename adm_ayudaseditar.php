@@ -9,6 +9,7 @@
 	date_default_timezone_set("America/Bogota");	
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
+	
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -87,10 +88,19 @@
 		<table>
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
-			<tr>
-				 <td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='adm-ayudasguardar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img class="mgbt" src="imagenes/busca.png" title="Buscar" onClick="location.href='adm-ayudasbuscar.php'"/><img class="mgbt" src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();"/></td>
-			</tr>
+			
 		</table>
+		<tr>
+				 <?php
+					$data['botones'] = [
+						"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+						"guardar" => ["mostrar"=>checkPermisoLegacy("w","cont-nivelcuentas.php"),"evento"=>"onclick","funcion"=>"guardar()"],
+						"ventana" => ["mostrar"=>true],
+						"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/cont-nivelcuentas.php"],
+					];
+					getTemplateLegacy('navButtons',$data);
+				?>
+			</tr>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
@@ -230,7 +240,7 @@
 								document.getElementById('idvid1').value='$idayudadet';
 							</script>";
 						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado la Gestión de Documentos con Exito');</script>";
+						echo"<script>despliegamodalm('visible','1','Se ha almacenado la Gestiï¿½n de Documentos con Exito');</script>";
 					}
 				}
 				if (is_uploaded_file($_FILES['archivodoc']['tmp_name'])) //archivos

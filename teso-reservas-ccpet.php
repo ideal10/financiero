@@ -9,6 +9,10 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+	if(!checkPermisoLegacy("w","teso-reservas-ccpet")){
+		header("location: index2");
+		die();
+	}
 ?>
 
 <!DOCTYPE >
@@ -199,18 +203,18 @@
 			<table>
 				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("teso");?></tr>
-                <tr>
-					<td colspan="3" class="cinta">
-                        <a onClick="location.href='teso-reservas-ccpet.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                        <a v-on:click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                        <a onClick="location.href='teso-buscaReservas-ccpet.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-						<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                        <a onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-						<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					</td>
-				</tr>
+                
             </table>
-
+				<tr>
+						<td colspan="3" class="cinta">
+							<a onClick="location.href='teso-reservas-ccpet.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+							<a v-on:click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+							<a onClick="location.href='teso-buscaReservas-ccpet.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+							<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+							<a onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+							<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+						</td>
+				</tr>
             <form name="form" method="post" action="">
                 <table>
                     <div class="inicio">

@@ -93,15 +93,16 @@
 						$botonnuevo = "<img src='imagenes/add2.png' class='mgbt1'>";
 					}
 				?>
-				<td colspan="3" class="cinta">
+				
+			</tr>
+			<td colspan="3" class="cinta">
 					<?php echo $botonnuevo;?>
 					<img src="imagenes/guardad.png" class="mgbt1">
 					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();"class="mgbt">
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" >
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
-				</td>
-			</tr>
+			</td>
 		</table>
 		<form name="form2" method="post" action="teso-buscaegresobanco.php">
 			<?php

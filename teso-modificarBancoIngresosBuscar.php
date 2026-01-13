@@ -48,7 +48,9 @@
 				<nav>
 					<table>
 						<tr><?php menu_desplegable("teso");?></tr>
-                        <tr>
+                        
+					</table>
+                    <tr>
 							<td colspan="3" class="cinta">
                                 <img src="imagenes/add2.png"  class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png"   title="Guardar"  class="mgbt">
@@ -59,7 +61,6 @@
                                 <a href="teso-modificabancos.php"  class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
 						</tr>
-					</table>
 				</nav>
 				<article>
                     <!--TABS-->
