@@ -682,7 +682,7 @@
                 }else{
                     return $e['bpim'] == $cuenta['bpim'] && $e['fuente'] == $cuenta['fuente'] && $e['seccion_presupuestal'] == $cuenta['seccion_presupuestal']
                     && $e['vigencia_gasto'] == $cuenta['vigencia_gasto'] && $e['medio_pago'] == $cuenta['medio_pago'] && $e['area'] == $cuenta['area']
-                    && $e['indicador'] == $cuenta['indicador'];
+                    && $e['indicador'] == $cuenta['indicador'] && $e['meta'] == $cuenta['meta'];
                 }
             });
             return $arrCuentas;
