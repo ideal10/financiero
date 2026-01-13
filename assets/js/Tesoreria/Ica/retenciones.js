@@ -435,6 +435,13 @@ var app = new Vue({
             tabsContent[tab-1].classList.add("active")
         },
 		addDet() {
+			const sumaTotal = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0) + parseFloat(this.txtValorDet);
+			
+			if(sumaTotal > parseFloat(this.txtValor)){
+				Swal.fire("Atención!", "El valor de los detalles es el mayor al valor del total de recaudo", "warning");
+                return false;
+			}
+	
 			const existe = this.arrayDetalles.some(detalle => 
                 detalle.documento === this.objRetenido.codigo &&
                 detalle.nombre === this.objRetenido.nombre
@@ -455,7 +462,22 @@ var app = new Vue({
                 return false;
             }
 
+			let dataTemp = [];
+
+			dataTemp = ({
+                documento: this.objRetenido.codigo,
+                nombre: this.objRetenido.nombre,
+                valor: this.txtValorDet
+            });
+
+			this.arrayDetalles.push(dataTemp);
+			this.objRetenido.codigo = '';
+			this.objRetenido.nombre = '';
+			this.txtValorDet = '';
 		},
+		delDet(index) {
+			this.arrayDetalles.splice(index, 1);
+		}
 	},
 	watch: {
 		periodoSeleccionado(nuevoValor) {
