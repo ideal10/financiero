@@ -716,7 +716,7 @@
                 ]
             ],
             [
-                "nombre"=>"Idustria y comercio",
+                "nombre"=>"Industria y comercio",
                 "orden"=>8,
                 "estado"=>1,
                 "opciones"=>[
@@ -740,6 +740,13 @@
                         "orden"=>3,
                         "estado"=>1,
                         "ruta"=>"teso-buscaactividades",
+                    ],
+                    [
+                        "nombre"=>"Retenciones Industria y Comercio",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/ica/crear",
                     ]
                 ]
             ],
