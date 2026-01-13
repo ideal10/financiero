@@ -189,10 +189,6 @@
                         "ruta"=>"cont-balancepruebanicsp",
                     ],
                     [
-                        "nombre"=>"Balance de Comprobacion NICSP",
-                        "estado"=>0,
-                    ],
-                    [
                         "nombre"=>"Auxiliares contabilidad",
                         "comando"=>"CRB",
                         "orden"=>2,
