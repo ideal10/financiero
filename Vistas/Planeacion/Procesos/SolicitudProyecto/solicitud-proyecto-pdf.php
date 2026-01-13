@@ -261,7 +261,8 @@
         $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(90,4,"Responsable: Profesional Universitario",'LRTB',0,'L',1);
+        //$pdf->cell(90,4,"Responsable: Profesional Universitario",'LRTB',0,'L',1);
+        $pdf->cell(90,4,"",'LRTB',0,'L',1);
 
         $pdf->ln();
         $pdf->ln();
