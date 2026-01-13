@@ -70,7 +70,7 @@
                     <td class="text-left">{{ item.nombre }}</td>
                     <td>
                         <span :class="item.ingresa_almacen == '1' ? 'badge-success' : 'badge-danger'" class="badge">
-                            {{ item.estado == 'S' ? 'Ingresa almacen' : 'No ingresa almacen' }}
+                            {{ item.ingresa_almacen == '1' ? 'Ingresa almacen' : 'No ingresa almacen' }}
                         </span>
                     </td>
                 </tr>
