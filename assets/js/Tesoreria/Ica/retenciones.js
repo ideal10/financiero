@@ -29,7 +29,9 @@ var app = new Vue({
 			arrTercerosCopy:[],
 			arrTerceros:[],
 			txtValor:"",
+			txtValorDet:"",
 			txtValorRetencion:0,
+			txtValorDetalle:0,
 			tipoPeriodo: '',
             periodoSeleccionado: '',
 			selectBusqueda:0,
@@ -59,6 +61,7 @@ var app = new Vue({
             ],
 
 			txtConcepto:'',
+			arrayDetalles: [],
 
 			//isModal:false,
 
@@ -105,6 +108,9 @@ var app = new Vue({
 	computed:{
 		valorRetencion:function() {
 			return this.formatMoney(this.txtValor)
+		},
+		valorDetalle:function() {
+			return this.formatMoney(this.txtValorDet)
 		},
 		obtenerTextoPeriodo() {
             return (valor) => {
@@ -350,39 +356,13 @@ var app = new Vue({
 			}
 		   window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+id;
 		},
-		setValue:function(event){
+		setValue:function(event,type){
 			const input = event.target.value;
 			const numericValue = input.replace(/[^0-9,]/g, "");
 			const parts = numericValue.split(",");
-			this.txtValor = numericValue;
-			if (parts.length > 2) {
-				this.txtValor = parts[0] + "," + parts[1];
-			} else {
-				this.txtValor = numericValue;
-			}
-		},
-		setValueCuota:function(valor){
-			const numericValue = valor.replace(/[^0-9,]/g, "");
-			const parts = numericValue.split(",");
-			if (parts.length > 2) {
-				valor = parts[0] + "," + parts[1];
-			} else {
-				valor = numericValue;
-			}
-			return valor;
-		},
-		setDescription:function(){
-			let nombreRetencion ="";
-			let data = [];
-			if(this.selectModoPago == "CSF"){
-				data = [...app.arrVariablesRet.filter(function(e){return e.codigo == app.selectRetencion})];
-			}else{
-				data = [...app.arrVariablesSsf.filter(function(e){return e.codigo == app.selectSsf})];
-			}
-			if(data.length > 0){
-				nombreRetencion = data[0].nombre;
-			}
-			this.txtDescripcion = "DESCUENTO AUTORIZADO POR CONCEPTO DE "+nombreRetencion;
+			const targetProperty = type == 1 ? 'txtValor' : 'txtValorDet';
+			const valueToAssign = parts.length > 2 ? parts[0] + "," + parts[1] : numericValue;
+			this[targetProperty] = valueToAssign;
 		},
 		formatNum: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
@@ -454,6 +434,28 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+		addDet() {
+			const existe = this.arrayDetalles.some(detalle => 
+                detalle.documento === this.objRetenido.codigo &&
+                detalle.nombre === this.objRetenido.nombre
+            );
+
+            if (existe) {
+                Swal.fire("Atención!", "Ya ha sido agregado la información de este contribuyente", "warning");
+                return false;
+            }
+
+            if (this.objRetenido.codigo == "" || this.objRetenido.nombre == "") {
+				Swal.fire("Atención!","Falta información del contribuyente ","warning");
+                return false;
+            }
+
+            if(this.txtValorDet == "" || this.txtValorDet == "0" || this.txtValorDet == 0){
+                Swal.fire("Atención!","Falta ingresar un valor. ","warning");
+                return false;
+            }
+
+		},
 	},
 	watch: {
 		periodoSeleccionado(nuevoValor) {

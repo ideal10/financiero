@@ -46,7 +46,7 @@
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorRetencion" @keyup="setValue(event);">
+					<input type="text" :value="valorRetencion" @keyup="setValue(event,1);">
 				</div>
 			</div>
 		</div>
@@ -78,8 +78,7 @@
 	</div>
 	<div class="nav-content">
 		<div class="d-flex">
-			
-			<div class="form-control">
+					<div class="form-control">
 				<label class="form-label">Contribuyente<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
 					<input type="text" v-model="objRetenido.codigo" @dblclick="isModalTercero=true;selectBusqueda=2" @change="search('cod_terceroP');" class="colordobleclik w-25">
@@ -89,12 +88,30 @@
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorRetencion" @keyup="setValue(event);">
-					<button type="button" @click="" class="btn btn-primary">Seleccionar</button>
+					<input type="text" :value="valorDetalle" @keyup="setValue(event,2);">
 				</div>
 			</div>
+			<div class="form-control w-25 justify-between">
+				<label class="form-label m-0" for=""></label>
+				<button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
+			</div>
 		</div>
-		
+		<div class="overflow-auto" style="height:35vh">
+			<table class="table table-hover fw-normal">
+				<thead>
+					<tr class="text-center">
+						<th>Codigo</th>
+						<th>Documento</th>
+						<th>Nombre</th>
+						<th>Valor</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+					</tr>
+				</tbody>
+			</table>
+		</div>
 	</div>
 </div>
 
