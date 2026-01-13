@@ -39,6 +39,7 @@
                     "ventana" => ["mostrar"=>true],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/ver/$params"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/solicitud-proyecto/buscar"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/solicitud-proyecto/pdf/'.$params."','',''); mypop.focus();"],
                 ];
                 $data['titulo_pagina'] = "Solicitud de proyecto";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -71,6 +72,26 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function pdf($params){
+           if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
+                $intId = intval($params);
+                $request = $this->model->selectDatos($intId);
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "SOLICITUD DE PROYECTO BPIN";
+                    $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
+                    $data['nombre_archivo'] ="solicitud_proyecto_bpin_".rand()*1000;
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
         }
 
         public function guardar(){

@@ -66,7 +66,7 @@
             if(!$intModo){
                 $request = $this->con->selectEdit($intId);
                 if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
-                    if(!empty($request)){
+                    if(!empty($request)){ 
                         $strFecha = strClean($request['fecha']);
                         $intMes = intval(explode("-",$strFecha)[1]);
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
@@ -76,7 +76,7 @@
                         if($requestComp > 0){
                             $detalle = $this->con->selectNominaDetalle($request['nomina']);
                             $detalle = $this->con->orderData($detalle,$strMes);
-                            $this->con->insertComprobanteDet($request['nomina'],$detalle);
+                            $this->con->insertComprobanteDet($request['nomina'],$detalle,$strFecha);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo.");

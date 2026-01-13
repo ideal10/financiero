@@ -121,5 +121,22 @@
         private function isSha256($cadena) {
             return count(str_split($cadena)) === 64;
         }
+
+        public function insertFirmasCabecera(array $data){
+            $strFecha = date_format(date_create('now'),'Y-m-d');
+            foreach ($data as $firma) {
+                $sql = "SELECT * FROM adm_firma WHERE nombre = '$firma[nombre]' AND modulo_id = $firma[modulo]";
+                $request = $this->select($sql);
+                if(empty($request)){
+                    $sql = "INSERT INTO adm_firma(nombre,modulo_id,estado,fecha) VALUES(?,?,?,?)";
+                        $request = $this->insert($sql,[
+                            $firma['nombre'],
+                            $firma['modulo'],
+                            1,
+                            $strFecha,
+                        ]);
+                    }
+                }
+        }
     }
 ?>

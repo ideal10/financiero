@@ -10,12 +10,11 @@
         }
 
         public function crear(){
-            if(checkPermiso("w")){
+            if(checkPermiso("w",'administracion/recursos/firmas/buscar')){
                 $data['botones'] = [
-                    "guardar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"save()"],
+                    "guardar" => ["mostrar"=>$_SESSION["id"]==1,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                 ];
                 $data['titulo_pagina'] = "Firmas";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -30,10 +29,10 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $intId = intval($params);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/recursos/firmas/crear"],
+                    "nuevo" => ["mostrar"=>$_SESSION["id"]==1,"url"=>URL."/administracion/recursos/firmas/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/ver/$intId"],
@@ -53,9 +52,9 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/administracion/recursos/firmas/crear"],
+                    "nuevo" => ["mostrar"=>$_SESSION["id"]==1,"url"=>URL."/administracion/recursos/firmas/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/recursos/firmas/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -72,39 +71,54 @@
         }
 
         public function guardar(){
-            if(checkPermiso("w")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 if($_POST){
+                    $arrDetalle = json_decode($_POST['detalle'],true);
+                    $arrValid = [
+                        "nombre"=>$_POST['nombre'],
+                        "estado"=>$_POST['estado'],
+                        "fecha"=>$_POST['fecha'],
+                        "detalle"=>$arrDetalle,
+                        "modulo"=>$_POST['modulo'],
+                    ];
+
                     $errores = validator()->validate([
-                        "nombre"=>"required",
+                        "nombre"=>"required;nombre del documento",
                         "estado"=>"required",
-                    ])->getErrors();
+                        "fecha"=>"required",
+                        "modulo"=>"required",
+                        "detalle"=>"required|min:1;firmantes"
+                    ],$arrValid)->getErrors();
 
                     if(empty($errores)){
-                        $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
-                        $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
-                        $intConsecutivo = intval($_POST['consecutivo']);
-                        $intEstado = intval($_POST['estado']);
-                        $arrPermisos = json_decode($_POST['permisos'],true);
+                        $data = [
+                            "nombre"=>strClean(ucfirst(strtolower($_POST['nombre']))),
+                            "estado"=>intval($_POST['estado']),
+                            "fecha"=>strClean($_POST['fecha']),
+                            "detalle"=>$arrDetalle,
+                            "modulo"=>intval($_POST['modulo']),
+                            "consecutivo"=>intval($_POST['consecutivo'])
+                        ];
                         $opcion = "";
-                        if($intConsecutivo==0){
-                            $opcion = 1;
-                            $request = $this->model->insertDatos($strNombre,$strDescripcion,$intEstado);
-                            $intConsecutivo = $request;
+                        if($data['consecutivo']==0){
+                            if(checkPermiso("w",'administracion/recursos/firmas/buscar')){
+                                $opcion = 1;
+                                $request = $this->model->insertDatos($data);
+                            }
                         }else{
-                            if(checkPermiso("u")){
+                            if(checkPermiso("u",'administracion/recursos/firmas/buscar')){
                                 $opcion = 2;
-                                $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
+                                $request = $this->model->updateDatos($data);
                             }
                         }
                         if($request > 0){
-                            $this->model->insertPermisos($intConsecutivo,$arrPermisos['data']);
                             if($opcion == 1){
                                 $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
                             }else{
                                 $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
                             }
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El nombre ya existe, intente con otro.');
+                            $arrResponse = array("status" => false, "msg" => 'El nombre de documento ya existe, intente con otro.');
                         }else{
                             $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
                         }
@@ -118,19 +132,25 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
-                $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
+
+                if($strTipoBusqueda=="usuarios"){
+                    $request = getPaginacionUsuarios($intPaginas,$intPaginaNow,$strBuscar);
+                }else {
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
@@ -138,32 +158,11 @@
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("roles","id_rol"),
-                            "permisos"=>$this->getGeneralPermisos($intId)
+                            "consecutivos"=>getConsecutivos("adm_firma","id"),
+                            "modulos"=>$this->model->selectModulos($intId)
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("roles ","id_rol")-1);
-                    }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
-        }
-
-        public function delDatos(){
-            if(checkPermiso("d")){
-                if($_POST){
-                    $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectDatos($intId);
-                    if(!empty($request)){ 
-                        $request = $this->model->deleteDatos($intId);
-                        if($request > 0 || $request =="ok"){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos eliminados");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo");
-                        }
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha encontrado ninguna información.");
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("adm_firma ","id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -172,7 +171,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
                 $arrResponse = [
                     "modulos"=>$this->model->selectModulos(),
                 ];

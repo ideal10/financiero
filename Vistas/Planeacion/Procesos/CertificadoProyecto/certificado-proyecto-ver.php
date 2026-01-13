@@ -190,7 +190,7 @@
                                                         <th class="bg-blue-water" >Código</th>
                                                         <th class="bg-blue-water" >Nombre</th>
                                                         <th class="bg-blue-water" >Valor programado</th>
-                                                        <th class="bg-blue-water" >Valor a certificar</th>
+                                                        <th class="bg-blue-water" >Valor certificado</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>

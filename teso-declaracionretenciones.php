@@ -55,15 +55,15 @@
       			</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='teso-reportesparatrasladar.php'" style="cursor:pointer;">Reportes para traslado de recursos</li>
+							<!-- <li onClick="location.href='teso-reportesparatrasladar.php'" style="cursor:pointer;">Reportes para traslado de recursos</li>
                             <li onClick="location.href='teso-pagotercerosdetalle_rete.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento</li>
-                            <li onClick="location.href='teso-pagotercerosdetalle_fechas.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento / por fechas</li>
-                            <li onClick="location.href='teso-declaracionRetencionesDet.php'" style="cursor:pointer;">Nuevo declaraci&oacute;n detallado Retenciones - Documento / por fechas</li>
-                            <li onClick="location.href='teso-declaracionRetencionesDetBanco.php'" style="cursor:pointer;">Nuevo declaraci&oacute;n detallado Retenciones - Banco / por fechas</li>
+                            <li onClick="location.href='teso-pagotercerosdetalle_fechas.php'" style="cursor:pointer;">Declaraci&oacute;n detallado Retenciones - Documento / por fechas</li> -->
+                            <li onClick="location.href='teso-declaracionRetencionesDet.php'" style="cursor:pointer;">declaraci&oacute;n detallado Retenciones - Documento / por fechas</li>
+                            <li onClick="location.href='teso-declaracionRetencionesDetBanco.php'" style="cursor:pointer;">declaraci&oacute;n detallado Retenciones - Banco / por fechas</li>
                             <!-- <li onClick="location.href='teso-ingresospropios.php'" style="cursor:pointer;">Retenciones ingresos internos - Banco</li>
                             <li onClick="location.href='teso-ingresospropiosdetalle.php'" style="cursor:pointer;">Retenciones detallado de ingresos internos - Documento</li>
 							<li onClick="location.href='teso-ingresosretenciones.php'" style="cursor:pointer;">Retenciones e ingresos - Documento </li> -->
-							<li onClick="location.href='teso-pagotercerosbancosfechas.php'" style="cursor:pointer;">Reporte de retenciones - Bancos - Por fechas </li>
+							<!-- <li onClick="location.href='teso-pagotercerosbancosfechas.php'" style="cursor:pointer;">Reporte de retenciones - Bancos - Por fechas </li> -->
 							<li onClick="location.href='teso-pagoRetenciones.php'" style="cursor:pointer;">Reporte de pagos de retenciones </li>
                         </ol>
 				</td>

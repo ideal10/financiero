@@ -66,7 +66,7 @@
             au.modelo,
             ci.nombre as cilindraje,
             au.capacidad_carga as carga,
-            au.cantidad_pasajeros as pasajeros,
+            au.cantidad_pasajeros as pasajeros
             co.nombre as combustible,
             au.combustible_id,
             au.capacidad_carga,
@@ -162,7 +162,7 @@
         LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
         LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
         WHERE (CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
-        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%')
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%' OR pt.cedulanit LIKE '$strBuscar%')
         ORDER BY c.codcargo DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -172,7 +172,7 @@
         LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
         LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
         WHERE CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strBuscar%'
-        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%'";
+        OR c.nombrecargo LIKE '$strBuscar%' OR c.codcargo LIKE '$strBuscar%' OR pt.cedulanit LIKE '$strBuscar%'";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
@@ -1308,6 +1308,60 @@
             "programas"=>getProgramasBancoProyectos(),
             "productos"=>getProductosBancoProyectos(),
         );
+        return $arrResponse;
+    }
+
+    function getPaginacionUsuarios($intPaginas,$intPaginaNow,$strBuscar){
+        $condicion ="";
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+
+        if($_SESSION['id'] != 1){
+            $condicion = "AND u.id_usu != 1";
+        }
+
+        $sql = "SELECT u.id_usu as id,
+        u.nom_usu as nombre,
+        u.usu_usu as usuario,
+        u.cc_usu as documento,
+        u.est_usu as estado, 
+        u.foto_usu as img,
+        r.nom_rol as perfil,
+        c.nombrecargo as cargo 
+        FROM usuarios u
+        INNER JOIN roles r ON r.id_rol = u.id_rol
+        LEFT JOIN planestructura_terceros pt ON pt.cedulanit = u.cc_usu
+        LEFT JOIN planaccargos c ON pt.codcargo = c.codcargo
+        WHERE u.est_usu = 1 AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
+        OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
+        ORDER BY u.id_usu DESC $limit";
+
+        $sqlTotal = "SELECT count(*) as total FROM usuarios u
+        INNER JOIN  roles r ON r.id_rol = u.id_rol
+        LEFT JOIN planestructura_terceros pt ON pt.cedulanit = u.cc_usu
+        LEFT JOIN planaccargos c ON pt.codcargo = c.codcargo
+        WHERE u.est_usu = 1 AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
+        OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
+        ORDER BY u.id_usu";
+
+        $con = new Mysql();
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+        
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
 ?>

@@ -1,10 +1,5 @@
 <?php
     class FirmasModel extends Mysql{
-        private $strNombre;
-        private $strDescripcion;
-        private $intOrden;
-        private $intEstado;
-        private $strImagen;
         private $intConsecutivo;
 
         function __construct(){
@@ -17,16 +12,19 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $sql = "SELECT id_rol as id,
-            nom_rol as nombre,
-            est_rol as estado, 
-            desc_rol as descripcion 
-            FROM roles
-            WHERE id_rol LIKE '$intCodigo%' AND nom_rol LIKE '$strBuscar%'
-            ORDER BY id_rol DESC $limit";
+            $sql = "SELECT cab.id,
+            cab.estado,
+            cab.nombre,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+            mo.nombre as modulo 
+            FROM adm_firma cab
+            INNER JOIN modulos mo ON mo.id_modulo = cab.modulo_id
+            WHERE cab.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR mo.nombre LIKE '$strBuscar%')
+            ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total FROM roles
-            WHERE id_rol LIKE '$intCodigo%' AND nom_rol LIKE '$strBuscar%'";
+            $sqlTotal = "SELECT count(*) as total FROM adm_firma cab
+            INNER JOIN modulos mo ON mo.id_modulo = cab.modulo_id
+            WHERE cab.id LIKE '$intCodigo%' AND (cab.nombre LIKE '$strBuscar%' OR mo.nombre LIKE '$strBuscar%')";
 
             $request = $this->select_all($sql);
 
@@ -46,53 +44,73 @@
 
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id_rol as id,
-            nom_rol as nombre,
-            est_rol as estado, 
-            desc_rol as descripcion  
-            FROM roles WHERE id_rol = $this->intConsecutivo";
+            $sql = "SELECT * FROM adm_firma WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
+            if(!empty($request)){
+                $sql = "SELECT det.usuario as id, 
+                det.cargo,
+                u.nom_usu as nombre,
+                u.cc_usu as documento,
+                det.fecha_inicial,
+                det.fecha_final
+                FROM adm_firma_det det 
+                INNER JOIN usuarios u ON det.usuario = u.id_usu
+                WHERE det.firma_id = $this->intConsecutivo";
+                $request['detalle'] = $this->select_all($sql);
+            }
             return $request;
         }
 
-        public function insertDatos($strNombre,$strDescripcion,$intEstado){
-            $this->strNombre = $strNombre;
-            $this->strDescripcion = $strDescripcion;
-            $this->intEstado = $intEstado;
-            $sql = "SELECT * FROM roles WHERE nom_rol = '$this->strNombre'";
+        public function insertDatos($data){
+            
+            $sql = "SELECT * FROM adm_firma WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo]";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "INSERT INTO roles(nom_rol,desc_rol,est_rol) VALUES(?,?,?)";
-                $request = $this->insert($sql,[$this->strNombre,$this->strDescripcion,$this->intEstado]);
+                $sql = "INSERT INTO adm_firma(nombre,modulo_id,estado,fecha) VALUES(?,?,?,?)";
+                $request = $this->insert($sql,[
+                    $data['nombre'],
+                    $data['modulo'],
+                    $data['estado'],
+                    $data['fecha'],
+                ]);
+
+                if($request > 0){
+                    $this->intConsecutivo = $request;
+                    $this->insertDatosDet($data['detalle']);
+                }
             }else{
                 $request = "existe";
             }
             return $request;
         }
 
-        public function updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado){
-            $this->strNombre = $strNombre;
-            $this->strDescripcion = $strDescripcion;
-            $this->intEstado = $intEstado;
-            $this->intConsecutivo = $intConsecutivo;
+        private function insertDatosDet($data){
+            $this->delete("DELETE FROM adm_firma_det WHERE firma_id = $this->intConsecutivo");
+            foreach ($data as $e) {
+                $sql = "INSERT INTO adm_firma_det(firma_id,usuario,cargo,fecha_inicial,fecha_final) VALUES(?,?,?,?,?)";
+                $this->insert($sql,[ $this->intConsecutivo, $e['id'], $e['cargo'], $e['fecha_inicial'], $e['fecha_final']]);
+            }
+        }
 
-            $sql = "SELECT * FROM roles WHERE nom_rol = '$this->strNombre' AND id_rol != $this->intConsecutivo";
+        public function updateDatos($data){
+            $this->intConsecutivo = $data['consecutivo'];
+            $sql = "SELECT * FROM adm_firma WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo] AND  id != $this->intConsecutivo";
             $request = $this->select($sql); 
             if(empty($request)){
-                $sql = "UPDATE roles SET nom_rol =?,desc_rol=?,est_rol=? WHERE id_rol = $this->intConsecutivo";
-                $arrData = [$this->strNombre,$this->strDescripcion,$this->intEstado];
+                $sql = "UPDATE adm_firma SET nombre =?,modulo_id=?,estado=?,fecha=? WHERE id = $this->intConsecutivo";
+                $arrData = [
+                    $data['nombre'],
+                    $data['modulo'],
+                    $data['estado'],
+                    $data['fecha'],
+                ];
                 $request = $this->update($sql,$arrData);
+                if($request > 0){
+                    $this->insertDatosDet($data['detalle']);
+                }
             }else{
                 $request = "existe";
             }
-            return $request;
-        }
-
-        public function deleteDatos(int $intConsecutivo){
-            $this->intConsecutivo = $intConsecutivo;
-            $sql = "DELETE FROM roles WHERE id_rol = $this->intConsecutivo";
-            $request = $this->delete($sql);
-            $this->delete("DELETE FROM usuarios WHERE id_rol = $this->intConsecutivo");
             return $request;
         }
 

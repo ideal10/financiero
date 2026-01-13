@@ -114,13 +114,17 @@
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT cab.*,
+            DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
+            DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
             cab.sector as codigo_sector,
             cab.programa as codigo_programa, 
             se.nombre as nombre_sector,
-            pro.nombre as nombre_programa
+            pro.nombre as nombre_programa,
+            ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN planacareas ar ON cab.solicita = ar.codarea
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
