@@ -279,7 +279,7 @@ class CertificadoPaaModel extends Mysql {
             FROM
                 inve_certificado_paa AS certificado
             INNER JOIN
-                contraplancompras AS paa ON paa.codplan = certificado.codigo AND paa.vigencia = certificado.vigencia
+                contraplancompras AS paa ON paa.codplan = certificado.codigo_paa AND paa.vigencia = certificado.vigencia
             WHERE
                 certificado.id = $id
         ";

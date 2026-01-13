@@ -75,7 +75,7 @@
 		</table>
 		<?php
 			$data['botones'] = [
-				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","funcion"=>"document.form2.submit();"],
+				"nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"evento"=>"onclick","url"=>"adm-bloqueoanionuevo.php"],
 				"guardar" => ["mostrar"=>checkPermisoLegacy("w","adm-bloqueoanio"),"evento"=>"onclick","funcion"=>"guardar()"],
 				"ventana" => ["mostrar"=>true],
 				"duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/adm-bloqueoanio"],
