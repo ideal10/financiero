@@ -12,7 +12,7 @@
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
-	if(!checkPermisoLegacy("w","teso-declaracionretenciones")){
+	if(!checkPermisoLegacy("r","teso-declaracionretenciones")){
 		header("location: index2");
 		die();
 	}

@@ -10,6 +10,10 @@ $linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
+if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
+		header("location: index2");
+		die();
+	}
 
 ?>
 
@@ -99,7 +103,7 @@ date_default_timezone_set("America/Bogota");
     <div class="bg-white group-btn p-1">
         <button type="button" onclick="location.href='cont-centrocostos.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span>Nuevo</span>
+            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
@@ -116,7 +120,7 @@ date_default_timezone_set("America/Bogota");
         </button>
         <button type="button" onclick="window.open('para-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span>Nueva ventana</span>
+            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -126,7 +130,8 @@ date_default_timezone_set("America/Bogota");
         </button>
         <button type="button" onclick="mypop=window.open('/financiero/cont-buscacentrocosto.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span class="group-hover:text-white">Duplicar pantalla</span>
+                    <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
