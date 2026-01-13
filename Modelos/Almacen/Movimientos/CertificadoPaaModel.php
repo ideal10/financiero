@@ -155,22 +155,24 @@ class CertificadoPaaModel extends Mysql {
             $this->beginTransaction();
 
             foreach ($productos as $producto) {
-                $sql = "
-                    INSERT INTO inve_certificado_paa_det (
-                        certificado_id,
-                        codigo_aprobado,
-                        nombre,
-                        ingresa_almacen
-                    ) VALUES (
-                        ?, ?, ?, ?
-                    )
-                ";
-                $this->insert($sql, [
-                    $certificadoId,
-                    $producto['codigo'],
-                    $producto['nombre'],
-                    $producto['ingresa_almacen']
-                ]);
+                if ($producto['ingresa_almacen'] == true) {
+                    $sql = "
+                        INSERT INTO inve_certificado_paa_det (
+                            certificado_id,
+                            codigo_aprobado,
+                            nombre,
+                            ingresa_almacen
+                        ) VALUES (
+                            ?, ?, ?, ?
+                        )
+                    ";
+                    $this->insert($sql, [
+                        $certificadoId,
+                        $producto['codigo'],
+                        $producto['nombre'],
+                        $producto['ingresa_almacen']
+                    ]);
+                }
             }
 
             $this->commit();
