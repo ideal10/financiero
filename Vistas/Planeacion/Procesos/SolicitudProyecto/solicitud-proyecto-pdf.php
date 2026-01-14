@@ -1,4 +1,5 @@
 <?php
+    require_once('../../../comun.inc');
     $arrData = $data['data'];
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
@@ -237,6 +238,9 @@
 
         //dep($arrData);
         if($nombreFirma == ''){
+            $linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
+
             $codArea = $arrData["solicita"];
             $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
             $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
