@@ -228,6 +228,11 @@ var app = new Vue({
                 return false;
             }
 
+            if (this.datos.email == "") {
+                Swal.fire("Atención!","El campo E-mail es obligatorio.","warning");
+                return false;
+            }
+
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -363,6 +368,11 @@ var app = new Vue({
 
             if (this.datos.contribuyente == false && this.datos.proveedor == false && this.datos.empleado == false) {
                 Swal.fire("Atención!","Por favor, selecciona al menos un Tipo de tercero","warning");
+                return false;
+            }
+
+            if (this.datos.email == "") {
+                Swal.fire("Atención!","El campo E-mail es obligatorio.","warning");
                 return false;
             }
           
