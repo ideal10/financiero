@@ -103,21 +103,21 @@ class MYPDF extends TCPDF {
             $this->setX(70);
             $this->SetFont('helvetica','',6);
             $this->SetFillColor(255,255,255);
-            $this->cell(70,22,'Firma','LRTB',0,'C',1);
+            $this->cell(70,20,'Firma','LRTB',0,'C',1);
         } else {
         // ... footer for the normal page ...
         }
 
-        $this->ln();
-        $this->ln();
-
-        $this->SetFont('helvetica', 'I', 8);
+       
+        
+        $this->setY(280);
+		$this->SetFont('helvetica', 'I', 8);
         $txt = <<<EOD
         $strDireccion $strTelefono
         $strEmail $strWeb
         EOD;
         $this->SetFont('helvetica', 'I', 6);
-        $this->Cell(195,10,'','T',0,'T');
+        $this->Cell(277,10,'','T',0,'T');
         $this->ln(2);
         $this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
 
