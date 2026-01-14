@@ -13,6 +13,10 @@
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
+	if(!checkPermisoLegacy("w","cont-auxiliarescontabilidad")){
+		header("location: index2");
+		die();
+	}
 ?>
 <!DOCTYPE >
 <html lang="es">
