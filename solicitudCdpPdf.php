@@ -451,6 +451,7 @@
     $pdf->MultiCell(33,5,$nombreArea,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 
+    $nombres = [];
     if (!empty($cuentasFun)) {
         $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
         $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
@@ -492,9 +493,11 @@
             $codSubdivisionGasto = substr($fun["cuenta"], 0, 11);
             $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
             $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
+            $nombres [$fun["cuenta"]] = $nameCuenta;
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
+            $nombres[$fun["fuente"]] = $nomFuente;
 
             $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(255,255,255);
@@ -537,6 +540,7 @@
         $pdf->SetFont('helvetica','',8);
         $fill = true;
 
+        
         foreach ($cuentasInv as $inv) {
             $codSector = $nombreSector = "";
             $codIndicador = $inv["codIndicador"];
@@ -562,6 +566,7 @@
             $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
             $nomBpin = $row_bpin["nombre"];
 
+            $nombres[$bpin] = $nomBpin;
             $meta = $inv['codMeta'];
             $nombreMeta="";
 
@@ -576,11 +581,14 @@
             $requestMeta = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlMeta));
             if(!empty($requestMeta)){
                 $nombreMeta = $requestMeta['nombre'];
+                $nombres[$meta] = $nombreMeta;
             }
 
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
+            $nombres[$inv["codFuente"]] = $nomFuente;
+
             $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(255,255,255);
             $pdf->MultiCell(20,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -604,13 +612,16 @@
             }
         }
     }
-
     $pdf->ln(5);
     $pdf->SetFont('helvetica','',7);
 
+    $rubroAcumulado = [];
     foreach ($data as $d) {
+        $rubroActual = [];
+        $nombreRubro = '';
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+            $nombreRubro = $nombres[$d['cuenta']]."-".$nombres[$d['codFuente']];
         } else  if ($d["codIndicador"] != ""){
             $codMeta = $d['codMeta'];
             $codIndicador = $d["codIndicador"];
@@ -631,16 +642,47 @@
             } */
             if($codMeta!=""){
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
+                //echo $nombres[$d['bpin']]."<br>";
+                $nombreRubro = $nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
             }else{
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
+                $nombreRubro = $nombres[$d['bpin']]."-".$nombres[$d['codFuente']];
             }
             
         }
+        array_push($rubroActual, $armadoNumero);
+        array_push($rubroActual, $nombreRubro);
+        array_push($rubroActual, $d["valor"]);
 
-        $pdf->MultiCell(30,5,"CODIGO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(90,5,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"VALOR:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,5,"$".number_format($d["valor"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        array_push($rubroAcumulado, $rubroActual);     
+    }
+    
+    $resultado = [];
+
+    foreach ($rubroAcumulado as $item) {
+        $codigo      = $item[0];
+        $descripcion = $item[1];
+        $valor       = (int)$item[2];
+
+        if (!isset($resultado[$codigo])) {
+            $resultado[$codigo] = [
+                'descripcion' => $descripcion,
+                'total'       => 0
+            ];
+        }
+
+        $resultado[$codigo]['total'] += $valor;
+    }
+
+    //var_dump($resultado);
+    foreach ($resultado as $codigo => $valor) {
+        $armadoNumero = $codigo;
+        $nombreRubro = $valor['descripcion'];
+        $valorTotal = $valor['total'];
+
+        $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(95,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,10,"$".number_format($valorTotal, 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $getY = $pdf->getY();
@@ -649,8 +691,11 @@
         }
     }
 
-    $pdf->MultiCell(150,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(40,5,"$".number_format($_POST["valorTotal"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+
+    
+
+    $pdf->MultiCell(160,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(30,5,"$".number_format($_POST["valorTotal"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->ln();
