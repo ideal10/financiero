@@ -846,6 +846,12 @@ var app = new Vue({
                 Swal.fire("Atención!","Debes agregar minimo un detalle para guardar","warning");
                 return false;
             }
+
+            if(this.codArea == ""){
+                Swal.fire("Atención!","El área solicitante es obligatoria","warning");
+                return false;
+            }
+
             const formData = new FormData();
             formData.append("action","save");
             formData.append("fechaSolicitud",this.fechaSolicitud);

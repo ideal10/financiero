@@ -681,7 +681,7 @@
             $resConfig = mysqli_query($linkbd, $sqlConfig);
             $dConfig = mysqli_fetch_assoc($resConfig);
             if($dConfig["orden"] == 'Mnpal'){
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto-$d[bpin]-$d[codFuente]";
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
             }else{
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
             }

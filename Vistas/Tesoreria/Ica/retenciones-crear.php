@@ -104,10 +104,18 @@
 						<th>Documento</th>
 						<th>Nombre</th>
 						<th>Valor</th>
+						<th>Opciones</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+						<td>{{index + 1}}</td>
+						<td>{{det.documento}}</td>
+						<td>{{det.nombre}}</td>
+						<td>{{viewFormatNumber(det.valor)}}</td>
+						<td>
+							<button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
+						</td>
 					</tr>
 				</tbody>
 			</table>

@@ -223,10 +223,10 @@
                                     </select>
                                 </div> 
         
-                                <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                                <!-- <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
                                     <label class="form-label m-0" for="">Rubro presupuestal<span class="text-danger fw-bolder">*</span></label>
                                     <input type="text" class="text-center colordobleclik" v-model="rubroPresupuestal" @dblclick="deployModal('rubroPresupuestal');" readonly>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
 

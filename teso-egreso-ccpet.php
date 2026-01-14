@@ -17,10 +17,10 @@ date_default_timezone_set("America/Bogota");
 $arrNotificacion = getNotificacionEmbargo($_POST['tercero']);
 if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
 if(validarComision($_POST['tercero'])){ echo '<script>alert("El tercero tiene cuentas por legalizar.")</script>';}
-if(!checkPermisoLegacy("w","teso-egreso-ccpet")){
-		header("location: index2");
-		die();
-	}
+// if(!checkPermisoLegacy("w","teso-egreso-ccpet")){
+// 		header("location: index2");
+// 		die();
+// 	}
 ?>
 <!DOCTYPE>
 <html lang="es">
