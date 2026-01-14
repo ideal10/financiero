@@ -1,5 +1,5 @@
 <?php
-    require_once('../../../comun.inc');
+
     $arrData = $data['data'];
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
@@ -238,22 +238,21 @@
 
         //dep($arrData);
         if($nombreFirma == ''){
-            $linkbd = conectar_v7();
-			$linkbd -> set_charset("utf8");
+            $con = new Mysql();
 
             $codArea = $arrData["solicita"];
             $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
-            $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
+            $row_cargo = $con->select($sql_cargo);
             $cargoFirma = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
             $cargoFirma = strtoupper($cargoFirma);
             $codCargo = $row_cargo["codcargo"] != "" ? $row_cargo["codcargo"] : "";
 
             $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
-            $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+            $row_documento = $con->select($sql_documento);
             $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
 
             $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
-            $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+            $row_nombre = $con->select($sql_nombre);
             $nombreFirma = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
             $nombreFirma = strtoupper($nombreFirma);
         }
