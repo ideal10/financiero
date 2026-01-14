@@ -12,10 +12,10 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-    if(!checkPermisoLegacy("w","teso-liquidacionRecaudoTransferencia")){
-		header("location: index2");
-		die();
-	}
+    // if(!checkPermisoLegacy("w","teso-liquidacionRecaudoTransferencia.php")){
+	// 	header("location: index2");
+	// 	die();
+	// }
 ?>
 <!DOCTYPE >
 <html lang=es>
