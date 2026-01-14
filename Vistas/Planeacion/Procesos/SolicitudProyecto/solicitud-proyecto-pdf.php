@@ -234,6 +234,25 @@
         $mes = $arrMeses[$arrFecha[1]];
         $vigencia = $arrFecha[2];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
+
+        //dep($arrData);
+        if($nombreFirma != ''){
+            $codArea = $arrData["solicita"];
+            $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
+            $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
+            $cargoFirma = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
+            $cargoFirma = strtoupper($cargoFirma);
+            $codCargo = $row_cargo["codcargo"] != "" ? $row_cargo["codcargo"] : "";
+
+            $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
+            $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+            $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
+
+            $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
+            $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+            $nombreFirma = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
+            $nombreFirma = strtoupper($nombreFirma);
+        }
         
         if($pdf->GetY() > 230){
             $pdf->addPage();
