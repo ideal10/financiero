@@ -15,10 +15,10 @@ $sql = "select * from tesoordenpago where id_orden='$_POST[orden]' and estado='S
 $request = mysqli_query($linkbd,$sql)->fetch_assoc();
 $arrNotificacion = getNotificacionEmbargo($request['tercero']);
 if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
-if(!checkPermisoLegacy("w","teso-girarcheques-ccpet")){
-		header("location: index2");
-		die();
-	}
+// if(!checkPermisoLegacy("w","teso-girarcheques-ccpet")){
+// 		header("location: index2");
+// 		die();
+// 	}
 ?>
 <!DOCTYPE>
 <html lang="es">
