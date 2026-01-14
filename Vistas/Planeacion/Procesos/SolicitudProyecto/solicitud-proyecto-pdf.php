@@ -236,7 +236,7 @@
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
 
         //dep($arrData);
-        if($nombreFirma != ''){
+        if($nombreFirma == ''){
             $codArea = $arrData["solicita"];
             $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
             $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
