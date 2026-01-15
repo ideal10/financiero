@@ -175,7 +175,7 @@ $sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
 $row_mes = $con->select($sql_mes);
 
 $nombreMes = $row_mes["nombre"];
-$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO " . $dataCab['codigo_paa'] . " CUYO OBJETO ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
+$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO " . $dataCab['codigo_paa'] . " CUYA DESCRIPCIÓN ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
 
 $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
 $pdf->setHeaderData("",0,"","$codigo,$strFecha,$strTitulo,$strModulo,$estado");
