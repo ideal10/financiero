@@ -108,7 +108,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por código o objeto" v-model="searchPaa" @keyup="getDataPAA()" >
+                        <input type="search" placeholder="Buscar por código o objeto" v-model="searchPaa">
                     </div>
 
                     <div class="form-control w-25">
@@ -123,6 +123,12 @@
                             <option value="">Todo</option>
                         </select>
                     </div>
+
+                    <div class="form-control justify-between text-center w-15">
+                        <label class="form-label m-0" for=""></label>
+                            <button type="button" class="btn btn-primary" @click="getDataPAA()">Buscar</button>
+                        </div>
+                    </div>  
                 </div>
                 <div class="overflow-auto max-vh-50 overflow-x-hidden " >
                     <table class="table table-hover fw-normal">
