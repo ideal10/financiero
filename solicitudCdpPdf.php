@@ -110,7 +110,7 @@
                     $this->setX(70);
                     $this->SetFont('helvetica','B',6);
                     $this->SetFillColor(153,221,255);
-                    $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
+                    $this->cell(70,4,'ORDENADOR DEL GASTO','LRTB',0,'C',1);
                     $this->ln();
                     $this->setX(70);
                     $this->SetFont('helvetica','B',6);
@@ -120,7 +120,7 @@
                     $this->setX(70);
                     $this->SetFont('helvetica','B',6);
                     $this->SetFillColor(255,255,255);
-                    $this->MultiCell(70,8,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $this->MultiCell(70,5,"CARGO: ".CARGO,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $this->ln();
                     $this->setX(70);
                     $this->SetFont('helvetica','',6);

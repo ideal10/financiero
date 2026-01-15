@@ -229,15 +229,15 @@
             array_push($det, str_replace($comas, "", $nombreRubro));
             array_push($det, str_replace($comas, "", $nombreFuente));
             array_push($det, $row['fecha']);
-            array_push($det, $valorRp);
+            array_push($det, round($valorRp, 2)); //$valorRp);
             array_push($det, $row['idcdp']);
             array_push($det, $row['contrato']);
             array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle'])));
             array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
             array_push($det, $row['tercero']);
             array_push($det, $fechaCdp);
-            array_push($det, $saldocdpTotal);
-            array_push($det, $saldopagoTotal);
+            array_push($det, round($saldocdpTotal, 2));
+            array_push($det, round($saldopagoTotal, 2));
 
             array_push($contratos, $det);
 

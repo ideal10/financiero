@@ -220,13 +220,13 @@
                                 <th class="titulosnew00" >Fecha RP</th>
                                 <th class="titulosnew00" >Valor</th>
                                 <th class="titulosnew00" >CDP</th>
-                                <th class="titulosnew00" >Fecha CDP</th>
+                                <!-- <th class="titulosnew00" >Fecha CDP</th> -->
                                 <th class="titulosnew00" >Contrato</th>
                                 <th class="titulosnew00" >Objeto</th>
                                 <th class="titulosnew00" >Tercero</th>
                                 <th class="titulosnew00" >NIT</th>
-                                <th class="titulosnew00" >Valor del cdp</th>
-                                <th class="titulosnew00" >Valor pagado</th>
+                                <!-- <th class="titulosnew00" >Valor del cdp</th>
+                                <th class="titulosnew00" >Valor pagado</th> -->
 
                             </tr>
                         </thead>
@@ -247,13 +247,13 @@
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[4] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[5]) }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[6] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[11] }}</td>
+                                <!-- <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[11] }}</td> -->
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[7] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[8] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[9] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[10] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[12] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[13] }}</td>
+                                <!-- <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[12]) }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[13]) }}</td> -->
 
                             </tr>
                         </tbody>
