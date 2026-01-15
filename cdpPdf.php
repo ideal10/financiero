@@ -521,20 +521,16 @@
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
+            $nameCuentaCpc = search_name_cpc($fun["cpc"]);
 
-            if (!empty($fun["cpc"])) {
-                $nameCuentaCpc = search_name_cpc($fun["cpc"]);
-            } else {
-                $nameCuentaCpc = "";
+            if (empty($cuentasInv)) {
                 $temp = [
                     'nombre_ccpet' => $nameCuenta,
                     'nombre_fuente' => $nomFuente
                 ];
-    
+
                 array_push($nombres, $temp);
             }
-            
-
 
             $pdf->SetFont('helvetica','',8);
             $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -628,7 +624,10 @@
                 $nombreMeta = $requestMeta['nombre'];
             }
 
+            $nameCuenta = search_name_cuenta($versionCuentas, $inv["cuenta"]);
+
             $temp = [
+                'nombre_ccpet' => $nameCuenta,
                 'nombre_bpin' => $nomBpin,
                 'nombre_meta' => $nombreMeta,
                 'nombre_fuente' => $nomFuente
@@ -700,7 +699,12 @@
     $pdf->ln(5);
     foreach ($data as $key => $d) {
         if ($d["codIndicador"] == "") {
-            $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+            if ($d['cpc'] != '') {
+                $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+            } else {
+                $armadoNumero = "$d[cuenta]-$d[codFuente]";
+            }
+            
 
             $nombreCcpet = $nombres[$key]['nombre_ccpet'];
             $nombreFuente = $nombres[$key]['nombre_fuente'];
