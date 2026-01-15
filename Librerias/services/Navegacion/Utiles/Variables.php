@@ -2505,6 +2505,28 @@
                     ]
                 ],
             ],
+            [
+                "nombre"=>"Contratacion",
+                "orden"=>3,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reporte Contratos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"ccpet-reporteContratos",
+                    ],
+                    [
+                        "nombre"=>"Formato F26 CDM",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"info-contratacion_f26",
+                    ],
+                ]
+            ],
+            
         ]
     ];
 
