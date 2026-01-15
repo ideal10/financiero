@@ -252,8 +252,8 @@
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[8] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;">{{ detalle[9] }}</td>
                                 <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[10] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[12] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ detalle[13] }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[12]) }}</td>
+                                <td style="font: 120% sans-serif; padding-left:5px;text-align:center;">{{ formatonumero(detalle[13]) }}</td>
 
                             </tr>
                         </tbody>
