@@ -633,16 +633,9 @@
             $subPrograma = $row_programa["codigo_subprograma"];
             $producto = substr($codIndicador, 4, 3);
             $indicador = substr($codIndicador, 7, 2);
-            /* $sqlConfig = "SELECT * FROM configbasica WHERE estado = 'S'";
-            $resConfig = mysqli_query($linkbd, $sqlConfig);
-            $dConfig = mysqli_fetch_assoc($resConfig);
-            if($dConfig["orden"] == 'Mnpal'){
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto-$d[bpin]-$d[codFuente]";
-            }else{
-            } */
+            
             if($codMeta!=""){
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
-                //echo $nombres[$d['bpin']]."<br>";
                 $nombreRubro = $nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
             }else{
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
@@ -674,15 +667,14 @@
         $resultado[$codigo]['total'] += $valor;
     }
 
-    //var_dump($resultado);
     foreach ($resultado as $codigo => $valor) {
         $armadoNumero = $codigo;
         $nombreRubro = $valor['descripcion'];
         $valorTotal = $valor['total'];
 
         $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(95,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"$".number_format($valorTotal, 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,10,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $getY = $pdf->getY();
@@ -691,11 +683,8 @@
         }
     }
 
-
-    
-
-    $pdf->MultiCell(160,5,"VALOR TOTAL:","LBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(30,5,"$".number_format($_POST["valorTotal"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"$".number_format($_POST["valorTotal"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->ln();
