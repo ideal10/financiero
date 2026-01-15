@@ -179,49 +179,25 @@ var app = new Vue({
 			let formData = new FormData();
 			formData.append("action","edit");
 			formData.append("codigo",codigo);
-			const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/getEdit",{method:"POST",body:formData});
-			const objData = await response.json();
+			const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/getEdit",{method:"POST",body:formData});
+			const objData = await response.json(); console.log(objData);
 			if(objData.status){
-				this.arrCuotas = [];
-				this.arrVariablesPago = objData.variables_pago;
-				this.arrVariablesRet = objData.variables_ret;
-				this.arrVariablesSsf = objData.variables_ssf;
-				this.arrTerceros = objData.contratos;
-				this.arrTercerosCopy = objData.contratos;
-				this.txtResultadosContrato = this.arrTercerosCopy.length;
+				this.txtValor = objData.data.valor;
 				this.txtFecha = objData.data.fecha;
-				this.txtCuotas = objData.data.ncuotas;
-				this.txtEstado = objData.data.estado;
-				this.txtValor = objData.data.deuda;
-				this.txtConsecutivo = objData.data.id;
-				this.txtDescripcion = objData.data.descripcion;
-				this.selectModoPago = objData.data.modo_pago;
+				this.tipoPeriodo = objData.data.periodo;
+				this.periodoSeleccionado = objData.data.mes;
+				this.objBanco.cuenta_banco = objData.data.banco;
+				this.objBanco.nombre = objData.data.nombreBanco;
+				this.objRetenedor.codigo = objData.data.tercero;
+				this.objRetenedor.nombre = objData.data.nombreTercero;
+				this.txtConcepto = objData.data.concepto;
+				this.arrayDetalles = objData.data.detalle;
 				this.arrConsecutivos = objData.consecutivos;
-				this.objRetenedor = [...this.arrTerceros.filter(function(e){return e.codigo == objData.data.idfuncionario })][0];
-				if(this.selectModoPago == "CSF"){
-					this.selectRetencion = objData.data.id_retencion;
-				}else{
-					this.selectSsf = objData.data.id_retencion;
-				}
-				const detalle = objData.data.detalle;
-				for (let i = 0; i < this.txtCuotas; i++) {
-					this.arrCuotas.push(
-						{
-							cuota:detalle[i].cuota,
-							valor:detalle[i].valor,
-							valor_formateado:app.formatMoney(detalle[i].valor),
-							mes:detalle[i].mes,
-							tipo_pago:detalle[i].tipo_pago,
-							estado:detalle[i].estado,
-							id_descuento:detalle[i].id_descuento,
-							id_nomina:detalle[i].id_nomina,
-							id_egreso:detalle[i].id_egreso,
-							cuenta_ptto:detalle[i].cuenta_ptto,
-						}
-					);
-				}
+				this.txtConsecutivo = objData.data.id;
+				this.arrConsecutivos = objData.consecutivos;
+				
 			}else{
-				window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+objData.consecutivo;
+				window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+objData.consecutivo;
 			}
 		},
 		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -258,20 +234,13 @@ var app = new Vue({
 			}
 		},
 		save:async function(){
-			if(this.objRetenedor.codigo=="" || this.txtValor <=0 || this.txtCuotas <= 0 || this.txtValor =="" || this.txtCuotas == ""){
-				Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
+			if(this.objRetenedor.codigo == "" || this.objRetenedor.nombre == '' || this.txtValor <=0 || this.txtValor =="" || this.txtConcepto == "" || this.tipoPeriodo == '' || this.periodoSeleccionado == ''){
+				Swal.fire("Atención!","Los campos con (*) del Retenedor son obligatorios.","warning");
 				return false;
 			}
-			if(app.arrCuotas.length == 0){
-				Swal.fire("Error","Debe generar las cuotas del acuerdo","error");
-				return false;
-			}
-			if(app.arrCuotas[app.arrCuotas.length-1] <=0){
-				Swal.fire("Error","Las cuotas no pueden ser menores o iguales a cero","error");
-				return false;
-			}
-			if(this.selectModoPago == "CSF" && this.selectRetencion =="" || this.selectModoPago == "SSF" && this.selectSsf ==""){
-				Swal.fire("Atención!","Debe seleccionar la variable de retención.","warning");
+			const sumaTotal = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+			if(sumaTotal < this.txtValor){
+				Swal.fire("Error","El valor de detalles debe ser igual al valor recaudado","error");
 				return false;
 			}
 			Swal.fire({
@@ -285,25 +254,27 @@ var app = new Vue({
 				cancelButtonText:"No, cancelar"
 			}).then(async function(result){
 				if(result.isConfirmed){
+					app.isLoading = true;
 					const formData = new FormData();
 					formData.append("action","save");
 					formData.append("codigo",app.objRetenedor.codigo);
-					formData.append("consecutivo",app.txtConsecutivo);
 					formData.append("valor",app.txtValor);
-					formData.append("cuotas",app.txtCuotas);
 					formData.append("fecha",app.txtFecha);
-					formData.append("descripcion",app.txtDescripcion);
-					formData.append("tercero",app.objRetenedor.tercero);
-					formData.append("data",JSON.stringify(app.arrCuotas));
-					formData.append("modo_pago",app.selectModoPago);
-					formData.append("variable_retencion",app.selectModoPago =="CSF" ? app.selectRetencion : app.selectSsf);
-					const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/save",{method:"POST",body:formData});
+					formData.append("descripcion",app.txtConcepto);
+					formData.append("periodo",app.tipoPeriodo);
+					formData.append("mes",app.periodoSeleccionado);
+					formData.append("cuenta",app.objBanco.cuenta_banco);
+					formData.append("detalles", JSON.stringify(app.arrayDetalles));
+					
+					const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/save",{method:"POST",body:formData});
 					const objData = await response.json();
+					app.isLoading = false;
+
 					if(objData.status){
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id && app.txtConsecutivo == 0){
 							setTimeout(function(){
-								window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+objData.id;
+								window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+objData.id;
 							},1500);
 						}else{
 							app.getEdit();
@@ -354,7 +325,7 @@ var app = new Vue({
 			}else if(type=="prev" && app.arrConsecutivos[--index]){
 				id = this.arrConsecutivos[index--].id;
 			}
-		   window.location.href=base_url+'/gestion-humana/procesos/nomina/descuentos/ver/'+id;
+			window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+id;
 		},
 		setValue:function(event,type){
 			const input = event.target.value;
@@ -438,7 +409,7 @@ var app = new Vue({
 			const sumaTotal = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0) + parseFloat(this.txtValorDet);
 			
 			if(sumaTotal > parseFloat(this.txtValor)){
-				Swal.fire("Atención!", "El valor de los detalles es el mayor al valor del total de recaudo", "warning");
+				Swal.fire("Atención!", "El valor de los detalles es el mayor al valor total Retenido", "warning");
                 return false;
 			}
 	
