@@ -1,11 +1,18 @@
 <?php
 	class RetencionesModel extends Mysql{
-		private $intConsecutivo;
-		private $strDescripcion;
+		
 		private $strFecha;
+		private $strTipoPeriodo;
+		private $strMesPeriodo;
+		private $strCuentaBanco;
+		private $intValorTotal;
+		private $strTerceroRecaudo;
+		private $strObjeto;
+		private $intConsecutivo;
+		
+		private $strDescripcion;
 		private $intContrato;
 		private $intValorDeuda;
-		private $intValorCuota;
 		private $intCuotas;
 		private $strVariablePago;
 		private $strVariableRetencion;
@@ -16,45 +23,36 @@
 			parent::__construct();
 		}
 
-		public function insertData(string $strDescripcion,string $strFecha, int $intContrato, float $intValorDeuda,int $intCuotas,
-			string $strModoPago, string $strVariableRetencion,string $strTercero ){
-			$this->strDescripcion = $strDescripcion;
-			$this->strFecha = $strFecha;
-			$this->intContrato = $intContrato;
-			$this->intValorDeuda = $intValorDeuda;
-			$this->intCuotas = $intCuotas;
-			$this->strModoPago = $strModoPago;
-			$this->strVariableRetencion = $strVariableRetencion;
-			$this->strTercero = $strTercero;
-			$sql="INSERT INTO humretenempleados(descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-			estado, idfuncionario, modo_pago,habilitado,tipopago) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+		public function insertCab(array $data){
+			$this->strFecha = $data['fechaSolicitud'];
+			$this->strTipoPeriodo = $data['tipoPeriodo'];
+			$this->strMesPeriodo = $data['mesPeriodo'];
+			$this->strCuentaBanco = $data['cuentaBanco'];
+			$this->intValorTotal = $data['valorTotal'];
+			$this->strTerceroRecaudo = $data['terceroRecaudo'];
+			$this->strObjeto = $data['objeto'];
+			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado) VALUES(?,?,?,?,?,?,?,?)";
 			$request = $this->insert($sql,[
-				$this->strDescripcion,
-				$this->strVariableRetencion,
 				$this->strFecha,
-				$this->strTercero,
-				$this->intValorDeuda,
-				$this->intCuotas,
-				"S",
-				$this->intContrato,
-				$this->strModoPago,
-				"H",
-				"01"
+				$this->strTipoPeriodo,
+				$this->strMesPeriodo,
+				$this->intValorTotal,
+				$this->strTerceroRecaudo,
+				$this->strCuentaBanco,
+				$this->strObjeto,
+				'S'
 			]);
 			return $request;
 		}
 		public function insertDet(int $intConsecutivo,array $data){
 			$this->intConsecutivo = $intConsecutivo;
-			$this->delete("DELETE FROM humretenempleados_det WHERE cab_id = $this->intConsecutivo");
 			foreach ($data as $d) {
-				$sql="INSERT INTO humretenempleados_det(cab_id, tipo_pago, cuota, valor,mes, estado) VALUES(?,?,?,?,?,?)";
+				$sql="INSERT INTO tesoindustriaretenciones_det(id_cab, tercero, valor, estado) VALUES(?,?,?,?)";
 				$request = $this->insert($sql,[
 					$this->intConsecutivo,
-					$d['tipo_pago'],
-					$d['cuota'],
+					$d['documento'],
 					$d['valor'],
-					$d['mes'],
-					$d['estado'],
+					'S'
 				]);
 			}
 			return $request;
@@ -98,49 +96,22 @@
 		}
 		public function selectEdit($intConsecutivo){
 			$this->intConsecutivo = $intConsecutivo;
-			$sql = "SELECT id,descripcion, id_retencion, fecha, empleado, deuda, ncuotas,
-			estado, idfuncionario, modo_pago
-			FROM humretenempleados WHERE id = $this->intConsecutivo";
+			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto
+			FROM tesoindustriaretenciones_cab WHERE id = $this->intConsecutivo";
 			$request = $this->select($sql);
+			$nombrebanco = getPaginacionCuentasBancarias(1,1,$request['banco']);
+			$request['nombreBanco'] = $nombrebanco['data'][0]['nombre'];
+			$nombreTercero = getTercero($request['tercero']);
+			$request['nombreTercero'] = $nombreTercero['nombre'];
+
 			if(!empty($request)){
-				$sqlDet = "SELECT tipo_pago, cuota, valor,mes, estado
-				FROM humretenempleados_det
-				WHERE cab_id = $this->intConsecutivo ORDER BY cuota";
+				$sqlDet = "SELECT tercero AS documento, valor
+				FROM tesoindustriaretenciones_det
+				WHERE id_cab = $this->intConsecutivo ORDER BY id_cab";
 				$requestDet = $this->select_all($sqlDet);
-				//Cuotas Pagos
-				$sqlPago = "SELECT
-				T1.id_egreso,
-				T1.ntercero_det,
-				T1.cuentap,
-				T1.mes,
-				apro.vigencia,
-				apro.id_aprob,
-				DATE_FORMAT(T2.fecha,'%d/%m/%Y') as fecha_egreso
-				FROM tesoegresosnomina_det AS T1
-				INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso
-				INNER JOIN humnomina_aprobado AS apro ON apro.id_aprob = T1.id_orden
-				WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS' AND T2.estado = 'S'";
-
-				$requestPago = $this->select_all($sqlPago);
-				$totalDet = count($requestDet);
-				for ($i=0; $i < $totalDet ; $i++) {
-					$cuota = $requestDet[$i];
-					$cuota['id_descuento'] ="";
-					$cuota['id_nomina'] ="";
-					$cuota['id_egreso'] ="";
-					$cuota['cuenta_ptto'] ="";
-					$arrPago = array_values(array_filter($requestPago,function($e) use($cuota){
-						return $e['mes'] == $cuota['mes'];
-					}))[0];
-					if(!empty($arrPago)){
-						$cuota['id_descuento'] = "";
-						$cuota['id_nomina'] = $arrPago['id_aprob'];
-						$cuota['id_egreso'] = $arrPago['id_egreso'];
-						$cuota['cuenta_ptto'] = $arrPago['cuentap'];
-						$cuota['estado'] = "P";
-
-					}
-					$requestDet[$i] = $cuota;
+				foreach ($requestDet as $key => $d) {
+					$nombreR = getTercero($d["documento"]);
+					$requestDet[$key]["nombre"] = $nombreR['nombre'];
 				}
 				$request['detalle'] = $requestDet;
 			}
