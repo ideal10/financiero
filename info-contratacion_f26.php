@@ -197,7 +197,7 @@
                                         <input type='hidden' name='contrato[]' value='$row[contrato]'>
                                         <input type='hidden' name='objeto[]' value='$row[objeto]'>
                                         <input type='hidden' name='fecha_inicio[]' value='$row[fecha_inicio]'>
-                                        <input type='hidden' name='valor[]' value='$row[valor]'>
+                                        <input type='hidden' name='valor[]' value='".round($row['valor'],2)."'>
                                         <input type='hidden' name='modalidadFut[]' value='$modalidadFut'>
                                         <input type='hidden' name='tercero[]' value='$row[tercero]'>
                                         <input type='hidden' name='nombreTercero[]' value='".buscatercero($row['tercero'])."'>
