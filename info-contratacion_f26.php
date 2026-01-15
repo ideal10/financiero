@@ -211,7 +211,7 @@
                                         <td class='centrartext'>$row[contrato]</td>
                                         <td>$row[objeto]</td>
                                         <td class='centrartext'>$row[fecha_inicio]</td>
-                                        <td class='centrartext'>$row[valor]</td>
+                                        <td class='centrartext'>'".round($row['valor'],2)."'</td>
                                         <td>$modalidadFut</td>
                                         <td>$row[tercero]</td>
                                         <td>".buscatercero($row['tercero'])."</td>
