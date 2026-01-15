@@ -431,7 +431,7 @@
                 $productoservicio = '';
                 $area = '';
                 $detalleSectorial = '';
-
+                $meta = '';
 
 
                 $vigencia = $_POST["vigencia"];
@@ -464,7 +464,7 @@
                     $chip = $_POST["detallesRp"][$x][20];
                     $area = $_POST["detallesRp"][$x][21];
                     $detalleSectorial = $_POST["detallesRp"][$x][22];
-
+                    $meta = $_POST["detallesRp"][$x][23];
                 }else{
                     /* if(count($_POST["detallesRp"][$x]) > 23){
                         $productoservicio = $_POST["detallesRp"][$x][23];
@@ -489,10 +489,11 @@
                     $chip = $_POST["detallesRp"][$x][20];
                     $area = $_POST["detallesRp"][$x][21];
                     $detalleSectorial = $_POST["detallesRp"][$x][22];
+                    $meta = $_POST["detallesRp"][$x][23];
                     //$productoservicio = $_POST["detallesRp"][$x][4];
                 }
 
-                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."','".$detalleSectorial."')";
+                $sqlrD = "INSERT INTO ccpetrp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial, meta) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."',  '".$area."','".$detalleSectorial."', '".$meta."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;
