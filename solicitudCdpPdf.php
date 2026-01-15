@@ -638,7 +638,7 @@
                 $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
                 $nombreRubro = $nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
             }else{
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]-$d[cuenta]";
+                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
                 $nombreRubro = $nombres[$d['bpin']]."-".$nombres[$d['codFuente']];
             }
             
