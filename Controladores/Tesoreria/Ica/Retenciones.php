@@ -23,7 +23,7 @@
 				$data['tipo_pagina'] = 3;
 				$data['modulo'] = "teso";
 				$data['js'] = "/Tesoreria/Ica/retenciones.js";
-				$this->view->getView($this,"Retenciones-buscar",$data);
+				$this->view->getView($this,"retenciones-buscar",$data);
 			}else{
 				header("location: ".URL);
 				die();
