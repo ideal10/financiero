@@ -174,7 +174,7 @@
                                     array_push($fuentesFutPropios, $rowFuentesFut[0]);
                                 }
 
-                                $sql="SELECT DISTINCT id, contrato, objeto, fecha, fecha_inicio, valor, tercero, cdp, vigencia FROM ccp_registro_contrato WHERE contrato != '' AND contrato != '0' AND fecha_inicio BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY contrato, tercero ORDER BY id ASC";
+                                $sql="SELECT DISTINCT id, contrato, objeto, fecha, fecha_inicio, valor, tercero, cdp, vigencia FROM ccp_registro_contrato WHERE contrato != '' AND contrato != '0' AND fecha_inicio BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY contrato ORDER BY id ASC";
                                 $res=mysqli_query($linkbd,$sql);
                                 $con =1;
                                 $co="zebra1";
