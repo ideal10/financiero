@@ -266,7 +266,7 @@
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
         $cuentasFun = $row_cuentas_fun;
 
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio, meta AS cpc FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201' AND valor > 0";
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc, meta FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201' AND valor > 0";
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
