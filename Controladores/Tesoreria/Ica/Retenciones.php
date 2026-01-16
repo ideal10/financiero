@@ -11,20 +11,19 @@
 		}
 
 		public function buscar(){
-			if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
+			if(checkPermiso("r","tesoreria/ica/crear")){
 				$data['botones'] = [
-					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
-					"cargar" => ["mostrar"=>checkPermiso("w"),"funcion"=>"isModal=true","nombre"=>"Cargar descuentos"],
-					"ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
-					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/descuentos/buscar"],
-					"atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
+					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
+					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
+					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
+					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 				];
-				$data['titulo_pagina'] = "Descuentos de nómina";
+				$data['titulo_pagina'] = "Retenciones Ica";
 				$data['nombre_tipo_pagina'] = "Buscar";
 				$data['tipo_pagina'] = 3;
-				$data['modulo'] = "hum";
-				$data['js'] = "/GestionHumana/Procesos/Nomina/descuentos.js";
-				$this->view->getView($this,"descuentos-buscar",$data);
+				$data['modulo'] = "teso";
+				$data['js'] = "/Tesoreria/Ica/retenciones.js";
+				$this->view->getView($this,"Retenciones-buscar",$data);
 			}else{
 				header("location: ".URL);
 				die();
@@ -56,14 +55,14 @@
 			if(checkPermiso("r","tesoreria/ica/crear")){
 				$intId = $params;
 				$data['botones'] = [
-					"nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/ica/crear"),"url"=>URL."/tesoreria/ica/crear"],
+					"nuevo" => ["mostrar"=>checkPermiso("w","/tesoreria/ica/crear"),"url"=>URL."/tesoreria/ica/crear"],
 					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/ver/$intId"],
 					"atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 				];
 				$data['consecutivo'] = $intId;
-				$data['titulo_pagina'] = "Descuentos de nómina";
+				$data['titulo_pagina'] = "Retenciones Ica";
 				$data['nombre_tipo_pagina'] = "Ver";
 				$data['tipo_pagina'] = 2;
 				$data['modulo'] = "teso";
@@ -165,6 +164,7 @@
 				$strDescripcion = strClean($_POST['descripcion']);
 				$strBuscar = replaceChar(strClean($_POST['buscar']));
 				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+				
 				if($strTipo == "buscar"){
 					$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
 				}else if($strTipo == "bancos"){
