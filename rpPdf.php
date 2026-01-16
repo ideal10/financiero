@@ -270,7 +270,7 @@
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
-        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim, meta AS bpin, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 
@@ -606,7 +606,7 @@
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
-                    $armadoNumero = "$codIndicador-$d[bpim]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                    $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
                     $nombreRubro = $nombres[$key]['bpim'];
                 }else{
                     
@@ -626,9 +626,9 @@
                     $nombreRubro = "$nombreBpin - $nombreMeta - $nombreFuente";
                     
                     if ($d['meta'] == "") {
-                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[codFuente]";
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
                     } else {
-                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[meta]-$d[codFuente]";
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[meta]-$d[codFuente]";
                     }
                 }
             }
