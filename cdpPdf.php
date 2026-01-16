@@ -714,7 +714,8 @@
             $nombreCcpet = $nombres[$key]['nombre_ccpet'];
             $nombreFuente = $nombres[$key]['nombre_fuente'];
 
-            $nombreRubro = "$nombreCcpet - $nombreFuente";
+            //$nombreRubro = "$nombreCcpet - $nombreFuente";
+            $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
@@ -734,7 +735,7 @@
                 $nombreMeta = $nombres[$key]['nombre_meta'];
                 $nombreFuente = $nombres[$key]['nombre_fuente'];
 
-                $nombreRubro = "$nombreBpin - $nombreMeta - $nombreFuente";
+                $nombreRubro = "$nombreBpin - $nombreMeta - $d[codFuente] $nombreFuente";
 
                 if ($d['meta'] == "") {
                     $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
