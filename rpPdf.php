@@ -595,6 +595,7 @@
         $resultr=mysqli_query($linkbd,$sqlr);
         $rowr=mysqli_fetch_assoc($resultr);
         $formato_rubro=$rowr["formato_rubro"];
+        /* var_dump($data); */
         foreach ($data as $key => $d) {
             if ($d["codIndicador"] == "") {
                 $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
@@ -605,9 +606,10 @@
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
-                    $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
-                    $nombreRubro = $nombres[$key]['nombre_bpin'];
+                    $armadoNumero = "$codIndicador-$d[bpim]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                    $nombreRubro = $nombres[$key]['bpim'];
                 }else{
+                    
                     $sector = substr($codIndicador, 0, 2);
                     $codPrograma = substr($codIndicador, 0, 4);
                     $programa = substr($codIndicador, 2, 2);
@@ -622,11 +624,11 @@
                     $nombreFuente = $nombres[$key]['nombre_fuente'];
 
                     $nombreRubro = "$nombreBpin - $nombreMeta - $nombreFuente";
-
+                    
                     if ($d['meta'] == "") {
-                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[codFuente]";
                     } else {
-                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[meta]-$d[codFuente]";
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[meta]-$d[codFuente]";
                     }
                 }
             }
