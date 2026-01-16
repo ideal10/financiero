@@ -183,7 +183,7 @@
 
                                     $valorTotal = 0;
 
-                                    $sqlrRp = "SELECT DET.fuente, SUM(DET.valor) as valor FROM ccpetrp CAB, ccpetrp_detalle DET WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.idcdp = '".$row['cdp']."' AND CAB.vigencia = '".$row['vigencia']."' AND CAB.fecha BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY DET.fuente";
+                                    $sqlrRp = "SELECT DET.fuente, SUM(DET.valor) as valor FROM ccpetrp CAB, ccpetrp_detalle DET WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.idcdp = '".$row['cdp']."' AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND CAB.vigencia = '".$row['vigencia']."' AND CAB.fecha BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY DET.fuente";
                                     $resRp = mysqli_query($linkbd, $sqlrRp);
                                     $valorRecursosPropios = 0;
                                     $valorOtrosRecursos = 0;
