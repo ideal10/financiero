@@ -606,7 +606,7 @@
 
                 $nombreCcpet = $nombres[$key]['nombre_ccpet'];
                 $nombreFuente = $nombres[$key]['nombre_fuente'];
-                $nombreRubro = "$nombreCcpet - $nombreFuente";
+                $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
