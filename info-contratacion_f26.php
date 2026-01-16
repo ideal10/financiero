@@ -151,7 +151,7 @@
                                     $lafecha=$f1[2]."-".$f1[1]."-".$f1[0];
                                     return $lafecha;
                                 }
-                                $sql="SELECT DISTINCT contrato, objeto, fecha_inicio, SUM(valor) as valor, tercero, cdp, vigencia FROM ccp_registro_contrato WHERE contrato != '' AND contrato != '0' AND fecha_inicio BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY contrato, tercero ORDER BY id ASC";
+                                $sql="SELECT DISTINCT contrato, objeto, fecha_inicio, SUM(valor) as valor, tercero, cdp, vigencia FROM ccp_registro_contrato WHERE contrato != '' AND contrato != '0' AND fecha_inicio BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY contrato ORDER BY id ASC";
                                 $res=mysqli_query($linkbd,$sql);
                                 $con =1;
                                 $co="zebra1";
