@@ -21,7 +21,10 @@
 			$caracteres = array(",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n");
 			$objeto = str_replace($caracteres, "", $objeto);
 
-			$lineData = array($_POST['contrato'][$i], $objeto, $_POST['fecha_inicio'][$i], $_POST['valor'][$i], $_POST['modalidadFut'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $_POST['afectacion'][$i]);
+            $fechaInicio = explode("-", $_POST['fecha_inicio'][$i]);
+            $fechaInicioFormateada = $fechaInicio[0] . "/" . $fechaInicio[1] . "/" . $fechaInicio[2];
+
+			$lineData = array($_POST['contrato'][$i], $objeto, $fechaInicioFormateada, $_POST['valor'][$i], $_POST['modalidadFut'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $_POST['afectacion'][$i]);
 			fputcsv($f, $lineData, $delimiter,"\t\n\r");
 		
 	}

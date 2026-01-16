@@ -2524,6 +2524,13 @@
                         "estado"=>1,
                         "ruta"=>"info-contratacion_f26",
                     ],
+                    [
+                        "nombre"=>"Formato F26D CDM",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"info-contratacion_f26D",
+                    ],
                 ]
             ],
             

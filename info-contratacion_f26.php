@@ -100,7 +100,7 @@
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
    		  	<table class="inicio ancho" align="center"> 
 				<tr>
-					<td class="titulos" width="100%" colspan="5" style="text-align: center;">Reporte para Contraloria</td>
+					<td class="titulos" width="100%" colspan="5" style="text-align: center;">Reporte para Contraloria F26C</td>
 					<td class="boton02" onclick="location.href='acti-principal.php'">Cerrar</td>
 				</tr> 
                 <tr class="centrartext" style="padding:10px">
