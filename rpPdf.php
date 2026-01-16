@@ -591,6 +591,10 @@
         }
 
         $pdf->ln(5);
+         $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+        $resultr=mysqli_query($linkbd,$sqlr);
+        $rowr=mysqli_fetch_assoc($resultr);
+        $formato_rubro=$rowr["formato_rubro"];
         foreach ($data as $key => $d) {
             if ($d["codIndicador"] == "") {
                 $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
@@ -600,25 +604,29 @@
                 $nombreRubro = "$nombreCcpet - $nombreFuente";
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
-                $sector = substr($codIndicador, 0, 2);
-                $codPrograma = substr($codIndicador, 0, 4);
-                $programa = substr($codIndicador, 2, 2);
-                $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-                $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
-                $subPrograma = $row_programa["codigo_subprograma"];
-                $producto = substr($codIndicador, 4, 3);
-                $indicador = substr($codIndicador, 7, 2);
-               
-                $nombreBpin = $nombres[$key]['nombre_bpin'];
-                $nombreMeta = $nombres[$key]['nombre_meta'];
-                $nombreFuente = $nombres[$key]['nombre_fuente'];
+                if($formato_rubro == 2){
+                    $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".$_POST['dmedioPago'][$key];
+                }else{
+                    $sector = substr($codIndicador, 0, 2);
+                    $codPrograma = substr($codIndicador, 0, 4);
+                    $programa = substr($codIndicador, 2, 2);
+                    $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                    $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+                    $subPrograma = $row_programa["codigo_subprograma"];
+                    $producto = substr($codIndicador, 4, 3);
+                    $indicador = substr($codIndicador, 7, 2);
+                
+                    $nombreBpin = $nombres[$key]['nombre_bpin'];
+                    $nombreMeta = $nombres[$key]['nombre_meta'];
+                    $nombreFuente = $nombres[$key]['nombre_fuente'];
 
-                $nombreRubro = "$nombreBpin - $nombreMeta - $nombreFuente";
+                    $nombreRubro = "$nombreBpin - $nombreMeta - $nombreFuente";
 
-                if ($d['meta'] == "") {
-                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
-                } else {
-                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[meta]-$d[codFuente]";
+                    if ($d['meta'] == "") {
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                    } else {
+                        $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[meta]-$d[codFuente]";
+                    }
                 }
             }
 
