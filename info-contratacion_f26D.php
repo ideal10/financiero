@@ -203,7 +203,7 @@
                                         $row['fecha_terminacion'] = $rowAd['fecha_terminacion'];
                                     }
 
-                                    $sqlrAdRp = "SELECT DET.fuente, SUM(DET.valor) as valor FROM ccpetrp CAB, ccpetrp_detalle DET WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.idcdp = '".$rowAd['cdp']."' AND CAB.vigencia = '".$rowAd['vigencia']."' AND CAB.fecha BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY DET.fuente";
+                                    $sqlrAdRp = "SELECT DET.fuente, SUM(DET.valor) as valor FROM ccpetrp CAB, ccpetrp_detalle DET WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.idcdp = '".$rowAd['cdp']."' AND CAB.tipo_mov = '201' AND DET.tipo_mov = '201' AND CAB.vigencia = '".$rowAd['vigencia']."' AND CAB.fecha BETWEEN '".cambiavf($_POST['fechaInicial'])."' AND '".cambiavf($_POST['fechaFinal'])."' GROUP BY DET.fuente";
                                     $resAdRp = mysqli_query($linkbd, $sqlrAdRp);
                                     $valorAdRecursosPropios = 0;
                                     $valorAdOtrosRecursos = 0;
