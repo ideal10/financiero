@@ -595,10 +595,14 @@
         $resultr=mysqli_query($linkbd,$sqlr);
         $rowr=mysqli_fetch_assoc($resultr);
         $formato_rubro=$rowr["formato_rubro"];
-        /* var_dump($data); */
+        
         foreach ($data as $key => $d) {
             if ($d["codIndicador"] == "") {
-                $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+                if ($d['cpc'] != '') {
+                    $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
+                } else {
+                    $armadoNumero = "$d[cuenta]-$d[codFuente]";
+                }
 
                 $nombreCcpet = $nombres[$key]['nombre_ccpet'];
                 $nombreFuente = $nombres[$key]['nombre_fuente'];
