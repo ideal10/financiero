@@ -614,6 +614,10 @@
     }
     $pdf->ln(5);
     $pdf->SetFont('helvetica','',7);
+    $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+    $resultr=mysqli_query($linkbd,$sqlr);
+    $rowr=mysqli_fetch_assoc($resultr);
+    $formato_rubro=$rowr["formato_rubro"];
 
     $rubroAcumulado = [];
     foreach ($data as $d) {
@@ -625,23 +629,27 @@
         } else  if ($d["codIndicador"] != ""){
             $codMeta = $d['codMeta'];
             $codIndicador = $d["codIndicador"];
-            $sector = substr($codIndicador, 0, 2);
-            $codPrograma = substr($codIndicador, 0, 4);
-            $programa = substr($codIndicador, 2, 2);
-            $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-            $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
-            $subPrograma = $row_programa["codigo_subprograma"];
-            $producto = substr($codIndicador, 4, 3);
-            $indicador = substr($codIndicador, 7, 2);
-            
-            if($codMeta!=""){
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
-                $nombreRubro = $nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
+            if($formato_rubro == 2){
+                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".$d['codDependencia']."-".$d['vigenciaGasto']."-".$d['medioPago'];
+                $nombreRubro = $nombres[$d['bpin']];
             }else{
-                $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
-                $nombreRubro = $nombres[$d['bpin']]."-".$nombres[$d['codFuente']];
+                $sector = substr($codIndicador, 0, 2);
+                $codPrograma = substr($codIndicador, 0, 4);
+                $programa = substr($codIndicador, 2, 2);
+                $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+                $subPrograma = $row_programa["codigo_subprograma"];
+                $producto = substr($codIndicador, 4, 3);
+                $indicador = substr($codIndicador, 7, 2);
+                
+                if($codMeta!=""){
+                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
+                    $nombreRubro = $nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
+                }else{
+                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
+                    $nombreRubro = $nombres[$d['bpin']]."-".$nombres[$d['codFuente']];
+                }
             }
-            
         }
         array_push($rubroActual, $armadoNumero);
         array_push($rubroActual, $nombreRubro);

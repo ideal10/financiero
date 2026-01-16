@@ -591,7 +591,7 @@
         }
 
         $pdf->ln(5);
-         $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+        $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
         $resultr=mysqli_query($linkbd,$sqlr);
         $rowr=mysqli_fetch_assoc($resultr);
         $formato_rubro=$rowr["formato_rubro"];
@@ -605,7 +605,8 @@
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
-                    $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".$_POST['dmedioPago'][$key];
+                    $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                    $nombreRubro = $nombres[$key]['nombre_bpin'];
                 }else{
                     $sector = substr($codIndicador, 0, 2);
                     $codPrograma = substr($codIndicador, 0, 4);

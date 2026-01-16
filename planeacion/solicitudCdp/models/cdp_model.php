@@ -285,7 +285,9 @@
             scdp.id_detalle_sectorial AS codSectorial,
             scdp.id_politica_publica AS codPoliticaPublica,
             scdp.id_sectorial_gasto AS codSectorialGasto,
-            scdp.valor
+            scdp.valor,
+            dependencia.id_seccion_presupuestal AS codDependencia,
+            vig.codigo AS vigenciaGasto
             FROM plan_solicitud_cdp_det AS scdp
             INNER JOIN pptoseccion_presupuestal AS dependencia
             ON scdp.dependencia = dependencia.id_seccion_presupuestal
