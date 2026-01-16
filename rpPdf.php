@@ -513,7 +513,7 @@
             foreach ($cuentasInv as $inv) {
                 $codSector = $nombreSector = "";
                 $codIndicador = $inv["codIndicador"];
-                $bpin = $inv["bpim"];
+                $bpin = $inv["bpin"];
                 $codSector = substr($codIndicador, 0, 2);
                 $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codSector'";
                 $row_sector = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sector));
