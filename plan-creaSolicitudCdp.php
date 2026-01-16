@@ -109,14 +109,15 @@
         
                                 <div class="form-control">
                                     <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="tipoPresupuesto" @change="clearTipoPresupuesto(); clearCuentas(); limpiarProyecto();">
+                                    <select v-model="tipoPresupuesto" @change="clearTipoPresupuesto(); clearCuentas(); limpiarProyecto(); getTiposGastos();">
                                         <option value="">Seleccione</option>
                                         <option value="1">Funcionamiento</option>
                                         <option value="2">Inversión</option>
                                         <option value="3">Funcionamiento/Inversión</option>
+                                        <option value="4">Servicio a la deuda</option>
                                     </select>
                                 </div>
-                                <div class="form-control" v-show="tipoPresupuesto==1">
+                                <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresupuesto==4">
                                     <label class="form-label m-0" for="">Tipo de gasto<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="tipoGasto" @change="clearCuentas();">
                                         <option value="">Seleccione</option>
@@ -342,7 +343,7 @@
                             </thead>
                             <tbody>
                                 <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
+                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : (det.tipoPresupuesto == 3) ? "Inv/Fun" : "Servicio a la deuda"}}</td>
                                     <td>{{det.nameDependencia}}</td>
                                     <td>{{det.medioPago}}</td>
                                     <td>{{det.nameVigGasto}}</td>

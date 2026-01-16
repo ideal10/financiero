@@ -119,6 +119,7 @@
                                         <option value="1">Funcionamiento</option>
                                         <option value="2">Inversión</option>
                                         <option value="3">Funcionamiento/Inversión</option>
+                                        <option value="4">Servicio a la deuda</option>
                                     </select>
                                 </div>
                                 <div class="form-control" v-show="tipoPresupuesto==2">

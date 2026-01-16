@@ -13,7 +13,6 @@
                     "responsables" => $this->get_responsables_paa(),
                     "fechaMax" => $this->get_fecha_max(),
                     "areas" => $this->get_areas(),
-                    "tipoGastos" => $this->get_tipos_gastos(),
                     "secciones" => $this->get_secciones_ppto(),
                     "vigGasto" => $this->get_vigencias_gasto(),
                     "fuentes" => $this->get_fuentes_ccpet(),
@@ -27,10 +26,20 @@
             die();
         }
 
+        public function getTipoGastos() {
+            if (!empty($_SESSION)) {
+                $tipoPresupuesto = $_POST['tipo_presupuesto'];
+                $arrResponse = array(
+                    "tipoGastos" => $this->get_tipos_gastos($tipoPresupuesto)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+        }
+
         public function cuentasccpet() {
             if (!empty($_SESSION)) {
                 $tipoPresupuesto = $_POST["tipoPresupuesto"];
-                if ($tipoPresupuesto == 1) {
+                if ($tipoPresupuesto == 1 || $tipoPresupuesto == 4) {
                     $tipoGasto = $_POST["tipoGasto"] != "" ? $_POST["tipoGasto"] : 0;
                     $arrResponse = array("cuentas" => $this->get_cuentas_ccpet_funcionamiento($tipoGasto));
                 } else {
@@ -216,6 +225,8 @@
             $obj->anula();
         } else if ($accion == "visualizar") {
             $obj->visualizar();
+        } else if ($accion == "getTipoGastos") {
+            $obj->getTipoGastos();
         }
     }
 ?>
