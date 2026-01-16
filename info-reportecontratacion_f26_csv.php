@@ -10,6 +10,7 @@
     $filename = "formato_" . $fechaReporte[2] .$fechaReporte[1] . "_f26_cdm.csv";
     
     $f = fopen('php://memory', 'w');
+    fputs($f, "\xEF\xBB\xBF"); // BOM para UTF-8
     
     $fields = array('(C) Número De Contrato', '(C) Objeto Del Contrato', '(F) Fecha De Suscripción', '(D) Valor Del Contrato', '(C) Modalidad', '(C) Nit O Cedula Del Contratista', '(C) Nombre Del Contratista', '(C) Afectación Presupuestal');
     fputcsv($f, $fields, $delimiter,"\t\n\r");
