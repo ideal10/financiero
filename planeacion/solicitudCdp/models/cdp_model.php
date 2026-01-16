@@ -138,14 +138,58 @@
             if ($tipoGasto != 0) {
                 $filtro = "t1.codigo LIKE '$tipoGasto%' ";
             }
-            $sql = "SELECT t1.codigo, t1.nombre 
+            $sql = "SELECT DISTINCT
+                        IF(
+                            t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '',
+                            t1.codigo,
+                            CONCAT(t1.codigo, '-', t1.codigo_auxiliar)
+                        ) AS codigo, 
+                        IF(
+                            t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '',
+                            t1.nombre,
+                            CONCAT(t1.nombre, '-', t1.nombre_auxiliar)
+                        ) AS nombre
+                    FROM cuentasccpet t1
+                    WHERE t1.version = $this->versionGastos AND $filtro
+                    AND t1.tipo = 'C'
+                    AND (
+                            EXISTS (
+                                SELECT 1
+                                FROM ccpetinicialgastosfun t2
+                                WHERE t2.cuenta = IF(
+                                    t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '',
+                                    t1.codigo,
+                                    CONCAT(t1.codigo, '-', t1.codigo_auxiliar)
+                                )
+                            )
+                            OR EXISTS (
+                                SELECT 1
+                                FROM ccpet_adiciones t3
+                                WHERE t3.cuenta = IF(
+                                    t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '',
+                                    t1.codigo,
+                                    CONCAT(t1.codigo, '-', t1.codigo_auxiliar)
+                                )
+                            )
+                            OR EXISTS (
+                                SELECT 1
+                                FROM ccpet_traslados t4
+                                WHERE t4.cuenta = IF(
+                                    t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '',
+                                    t1.codigo,
+                                    CONCAT(t1.codigo, '-', t1.codigo_auxiliar)
+                                )
+                            )
+                        )
+                    ORDER BY codigo";
+            /* $sql = "SELECT t1.codigo, t1.nombre 
                     FROM cuentasccpet t1 
                     LEFT JOIN ccpetinicialgastosfun t2 ON t1.codigo = t2.cuenta
                     LEFT JOIN ccpet_adiciones t3 ON t1.codigo = t3.cuenta
                     LEFT JOIN ccpet_traslados t4 ON t1.codigo = t4.cuenta
                     WHERE t1.version = $this->versionGastos AND $filtro
                     AND t1.tipo = 'C'
-                    GROUP BY t1.codigo ORDER BY t1.codigo";
+                    GROUP BY t1.codigo ORDER BY t1.codigo"; */
             //$sql = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND $filtro AND version = $this->versionGastos ORDER BY codigo";
             $data = $this->select_all($sql);
             return $data;

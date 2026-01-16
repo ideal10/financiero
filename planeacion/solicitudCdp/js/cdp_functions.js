@@ -391,8 +391,9 @@ var app = new Vue({
                         return false;
                     }
                     this.isLoading = true;
+                    let cuentaTemp = await this.cuenta.split("-")[0];
                     formData.append("action","cpc");
-                    formData.append("cuenta",this.cuenta);
+                    formData.append("cuenta",cuentaTemp);
                     break; 
 
                 default:
@@ -402,13 +403,14 @@ var app = new Vue({
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            
             this.isLoading = false;
             this.requiereCpc = objData.cpc && objData.cpc.length > 0 ? true : false;
             if (option == "cuentaccpet") {
                 this.cuentasccpet = this.cuentasccpetCopy = objData.cuentas;
                 this.modalCuentasCcpet = true;
             } else if (option == "cpc") {
-                let ultDigito = this.cuenta.substr(this.cuenta.length - 1);
+                let ultDigito = this.cuenta.split("-")[0].substr(this.cuenta.split("-")[0].length - 1);
                 if(ultDigito !== "0"){
                     objData.cpc = objData.cpc.filter(e=> e.codigo.substr(0,1) == ultDigito);
                 }
@@ -430,7 +432,7 @@ var app = new Vue({
             }
             this.isLoading = true;
             formData.append("action","cpc");
-            formData.append("cuenta",this.cuenta);
+            formData.append("cuenta",this.cuenta.split("-")[0]);
 
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
