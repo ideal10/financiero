@@ -5,7 +5,6 @@
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	session_start();
-    /* var_dump($_POST ["dmedioPago"]); */
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -719,7 +718,8 @@
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
-                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".$_POST['dmedioPago'][$key];
+                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                $nombreRubro = $nombres[$key]['nombre_bpin'];
             }else{
                 $sector = substr($codIndicador, 0, 2);
                 $codPrograma = substr($codIndicador, 0, 4);
