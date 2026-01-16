@@ -54,7 +54,7 @@
 			<div class="form-control">
 				<label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" class="bg-warning cursor-pointer w-25" v-model="objBanco.cuenta_banco">
+					<input type="text" class="bg-warning cursor-pointer w-25" v-model="objBanco.cuenta_banco" @change="getSearch(1,'bancos',objBanco.cuenta_banco)" @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
 					<input type="text" :value="objBanco.nombre" disabled>
 				</div>
 			</div>

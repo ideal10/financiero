@@ -63,6 +63,12 @@ var app = new Vue({
 			txtConcepto:'',
 			arrayDetalles: [],
 
+			searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+			searchFechaFinal:new Date().toISOString().split("T")[0],
+			searchDocumento:"",
+			searchContrato:"",
+			searchDescripcion:"",
+
 			//isModal:false,
 
 		   /* txtNombre:"",
@@ -84,11 +90,9 @@ var app = new Vue({
 			
 			txtDescripcion: "",
 			txtNombreRetencion:"",
-			searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-			searchFechaFinal:new Date().toISOString().split("T")[0],
-			searchDocumento:"",
-			searchContrato:"",
-			searchDescripcion:"",
+
+			
+			
 			selectModoPago:"CSF",
 			selectRetencion:"",
 			selectSsf:"",
