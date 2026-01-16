@@ -735,7 +735,7 @@
                 $nombreMeta = $nombres[$key]['nombre_meta'];
                 $nombreFuente = $nombres[$key]['nombre_fuente'];
 
-                $nombreRubro = "$nombreBpin - $nombreMeta - $d[codFuente] $nombreFuente";
+                $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[codFuente] $nombreFuente";
 
                 if ($d['meta'] == "") {
                     $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
