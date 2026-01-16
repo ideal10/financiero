@@ -49,21 +49,19 @@
                 <th>CC/NIT</th>
                 <th>Fecha</th>
                 <th>Valor</th>
-                <th>Estado</th>
-                <th>Opciones</th>
+               <!--  <th>Estado</th>
+                <th>Opciones</th> -->
             </tr>
         </thead>
         <tbody>
             <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/Tesoreria/Ica/Retenciones/ver/'+data.id">
                 <td class="text-center">{{data.id}}</td>
-                <td>{{data.descripcion}}</td>
-                <td>{{data.empleado}}</td>
-                <td class="text-center">{{data.idfuncionario}}</td>
+                <td>{{data.concepto}}</td>
+                <td>{{data.nombre}}</td>
+                <td class="text-center">{{data.tercero}}</td>
                 <td class="text-center">{{data.fecha}}</td>
-                <td class="text-right">{{formatNum(data.deuda)}}</td>
-                <td class="text-center">{{data.cuotas_pagas+"/"+data.ncuotas}}</td>
-                <td class="text-right">{{formatNum(data.total_pagado)}}</td>
-                <td class="text-center">
+                <td class="text-right">{{formatNum(data.valor)}}</td>
+               <!--  <td class="text-center">
                     <span :class="[data.cuotas_pagas > 0 && data.cuotas_pagas != data.ncuotas  ? 'badge-warning' : data.estado == 'P' ? 'badge-primary' : data.estado=='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.cuotas_pagas > 0 && data.cuotas_pagas !=data.ncuotas ? "Pagando" : data.estado == "P" ? "Pagado" : data.estado=="S" ? "Activo" : "Inactivo" }}</span>
                 </td>
                 <td >
@@ -75,7 +73,7 @@
                             </label>
                         </div>
                     </div>
-                </td>
+                </td> -->
             </tr>
         </tbody>
     </table>

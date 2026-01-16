@@ -158,42 +158,27 @@
 				$limit = " LIMIT $intInicio,$intPaginas";
 			}
 			$sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
-			FROM humretenempleados
+			FROM tesoindustriaretenciones_cab
 			WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-			AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
-			AND descripcion LIKE '$strDescripcion%'
+			AND tercero LIKE '$strDocumento%' AND id LIKE '$intContrato%'
+			AND concepto LIKE '$strDescripcion%'
 			ORDER BY id DESC $limit";
 
 			$sqlTotal = "SELECT count(*) as total
-			FROM humretenempleados
+			FROM tesoindustriaretenciones_cab
 			WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-			AND empleado LIKE '$strDocumento%' AND idfuncionario LIKE '$intContrato%'
-			AND descripcion LIKE '$strDescripcion%'";
+			AND tercero LIKE '$strDocumento%' AND id LIKE '$intContrato%'
+			AND concepto LIKE '$strDescripcion%'
+			ORDER BY id DESC $limit";
+			
 
 			$request = $this->select_all($sql);
 			$totalRecords = $this->select($sqlTotal)['total'];
-
-			$total = count($request);
-			for ($i=0; $i < $total; $i++) {
-				$id = $request[$i]['id'];
-				$sqlDet = "SELECT COUNT(*) as cuotas_pagas,COALESCE(SUM(valor)) AS total_pagado FROM humretenempleados_det WHERE estado = 'P' AND cab_id = $id";
-				$sqlCuotas = "SELECT COUNT(1) as total FROM humnominaretenemp WHERE id = '$id' AND estado = 'P' AND tipo_des = 'DS'";
-				$cuotasPagas = $this->select($sqlCuotas)['total'];
-				$cuotasFaltantes = $request[$i]['ncuotas'] - $cuotasPagas;
-				if($cuotasFaltantes == 0 && $request[$i]['estado'] == "S"){
-					$sqlUpdate = "UPDATE humretenempleados SET estado = ? WHERE id='$id'";
-					$this->update($sqlUpdate,['P']);
-					$request[$i]['estado'] = "P";
+			foreach ($request as $key => $d) {
+					$nombreR = getTercero($d["tercero"]);
+					$request[$key]["nombre"] = $nombreR['nombre'];
 				}
-				$arrDet = $this->select($sqlDet);
-				$request[$i]['cuotas_pagas'] = 0;
-				$request[$i]['total_pagado'] = 0;
-				$request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
-				if(!empty($arrDet)){
-					$request[$i]['cuotas_pagas'] = $arrDet['cuotas_pagas'];
-					$request[$i]['total_pagado'] = $arrDet['total_pagado'];
-				}
-			}
+			
 			$totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
 			$totalPages = $totalPages == 0 ? 1 : $totalPages;
 

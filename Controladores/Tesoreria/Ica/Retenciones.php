@@ -164,7 +164,6 @@
 				$strDescripcion = strClean($_POST['descripcion']);
 				$strBuscar = replaceChar(strClean($_POST['buscar']));
 				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-				
 				if($strTipo == "buscar"){
 					$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
 				}else if($strTipo == "bancos"){
