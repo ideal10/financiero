@@ -624,8 +624,8 @@
         $rubroActual = [];
         $nombreRubro = '';
         if ($d["codIndicador"] == "") {
-            $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
-            $nombreRubro = $nombres[$d['cuenta']]."-".$nombres[$d['codFuente']];
+            $armadoNumero = "$d[cuenta]-$d[codFuente]";
+            $nombreRubro = $nombres[$d['cuenta']]." - ". $d['codFuente']. " " .$nombres[$d['codFuente']];
         } else  if ($d["codIndicador"] != ""){
             $codMeta = $d['codMeta'];
             $codIndicador = $d["codIndicador"];
@@ -644,10 +644,10 @@
                 
                 if($codMeta!=""){
                     $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$codMeta-$d[codFuente]";
-                    $nombreRubro = "Proyecto: ".$nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$nombres[$d['codFuente']];
+                    $nombreRubro = "Proyecto: ".$nombres[$d['bpin']]."- Meta: ".$nombres[$codMeta]."-".$d['codFuente']." ".$nombres[$d['codFuente']];
                 }else{
                     $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
-                    $nombreRubro = $nombres[$d['bpin']]."-".$nombres[$d['codFuente']];
+                    $nombreRubro = $nombres[$d['bpin']]." - ".$d['codFuente']." ".$nombres[$d['codFuente']];
                 }
             }
         }
@@ -681,7 +681,7 @@
         $valorTotal = $valor['total'];
 
         $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,10,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 

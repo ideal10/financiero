@@ -598,12 +598,7 @@
         
         foreach ($data as $key => $d) {
             if ($d["codIndicador"] == "") {
-                if ($d['cpc'] != '') {
-                    $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
-                } else {
-                    $armadoNumero = "$d[cuenta]-$d[codFuente]";
-                }
-
+                $armadoNumero = "$d[cuenta]-$d[codFuente]";
                 $nombreCcpet = $nombres[$key]['nombre_ccpet'];
                 $nombreFuente = $nombres[$key]['nombre_fuente'];
                 $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";

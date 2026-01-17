@@ -16,7 +16,7 @@
                 define("FECHA",$fecha);
                 define("CONSECUTIVO",$consecutivo);
                 $cdp = $_POST["codCdp"];
-                $valor = number_format($_POST["valor"], 2);
+                $valor = $_POST["valor"];
                 $codPaa = $_POST["codPaa"];
                 $modalidad = $_POST["nombreModalidad"];
                 $tipoDocumento = $_POST["tipoDocumento"];
@@ -31,6 +31,29 @@
                 $estado = $_POST["estado"];
                 define("ESTADO", $estado);
                 $items = json_decode($_POST["items"], true);
+                $nombres = [];
+
+                /* imputacion presupuestal */
+                $sql_det = "
+                    SELECT
+                        cuenta,
+                        fuente,
+                        indicador_producto,
+                        bpim,
+                        valor,
+                        meta
+                    FROM
+                        ccpetcdp_detalle
+                    WHERE
+                        vigencia = '$vigencia'
+                        AND consvigencia = $cdp
+                ";
+                $row_det = $con->select_all($sql_det);
+                $data = $row_det;
+
+                $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+                $rowr=$con->select($sqlr);
+                $formato_rubro=$rowr["formato_rubro"];
 
                 $sql_solicitud_id = "SELECT id_solicitud_cdp AS id FROM ccpet_solicitud_cdp WHERE consecutivo = '$cdp' AND vigencia = '$vigencia'";
                 $solicitudId = $con->select($sql_solicitud_id)["id"];
@@ -41,7 +64,7 @@
                 $sql_cuentas_fun = "SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudId AND indicador = ''";
                 $cuentasFun = $con->select_all($sql_cuentas_fun);
 
-                $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudId AND s.indicador != ''";
+                $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudId AND s.indicador != ''";
                 $cuentasInv = $con->select_all($sql_cuentas_inv);
                 // if(!empty($data)){
 
@@ -79,7 +102,7 @@
                     $pdf->MultiCell(25,5,"FECHA SOLICITUD:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"$fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,5,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(35,5,"$$valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(35,5,"$ $valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
@@ -252,6 +275,15 @@
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
 
+                            if (empty($cuentasInv)) {
+                                $temp = [
+                                    'nombre_ccpet' => $nameCuenta,
+                                    'nombre_fuente' => $nomFuente
+                                ];
+
+                                array_push($nombres, $temp);
+                            }
+
                             $height = $pdf->getNumLines($fun['nameCuenta'])*5;
 
                             $pdf->SetFont('helvetica','',8);
@@ -292,6 +324,17 @@
                         $pdf->SetFont('helvetica','',8);
                         $fill = true;
 
+                        $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
+                        $row_version_cuentas = $con->select($sql_version_cuentas);
+                        $versionCuentas = $row_version_cuentas["version"];
+
+                        function search_name_cuenta($version, $cuenta){
+                            $con = new Mysql();
+                            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+                            $row = $con->select($sql);
+                            return $row["nombre"];
+                        }
+
                         foreach ($cuentasInv as $inv) {
                             $codSector = $nombreSector = "";
                             $codIndicador = $inv["codIndicador"];
@@ -316,10 +359,43 @@
                             $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
                             $row_bpin = $con->select($sql_bpin);
                             $nomBpin = $row_bpin["nombre"];
+                            $nameCuenta = search_name_cuenta($versionCuentas, $inv["cuenta"]);
 
                             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
+
+                            if ($inv['meta'] != "") {
+                                $sqlMeta = "
+                                    SELECT 
+                                        det.nombre
+                                    FROM 
+                                        plan_inscripcion_proyectos cab
+                                    INNER JOIN 
+                                        plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+                                    INNER JOIN 
+                                        plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+                                    INNER JOIN 
+                                        plan_indicativo_det_metas det ON ind.id = det.plan_id
+                                    WHERE 
+                                        cab.vigencia = $vigencia 
+                                        AND pro.bpin = '$bpin' 
+                                        AND det.indicador = '$codIndicador'
+                                        AND det.codigo = '$inv[meta]'";
+
+                                $requestMeta = $con->select($sqlMeta);
+                                $nombreMeta = $requestMeta['nombre'];
+                            }
+
+                            $temp = [
+                                'nombre_ccpet' => $nameCuenta,
+                                'nombre_bpin' => $nomBpin,
+                                'nombre_meta' => $nombreMeta,
+                                'nombre_fuente' => $nomFuente
+                            ];
+
+                            array_push($nombres, $temp);
+
                             $pdf->SetFont('helvetica','',8);
                             $pdf->SetFillColor(255,255,255);
                             $pdf->MultiCell(22,15,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -341,6 +417,63 @@
                             }
                         }
                     }
+
+                    $pdf->ln(5);
+                    
+                    foreach ($data as $key => $d) {
+                        $valorTotal += $d['valor'];
+                        if ($d["indicador_producto"] == "") {
+                            $armadoNumero = "$d[cuenta]-$d[fuente]";
+                            $nombreCcpet = $nombres[$key]['nombre_ccpet'];
+                            $nombreFuente = $nombres[$key]['nombre_fuente'];
+                            $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
+                        } else  if ($d["indicador_producto"] != ""){
+                            $codIndicador = $d["indicador_producto"];
+                            if($formato_rubro == 2){
+                                $armadoNumero = "$codIndicador-$d[bpim]-$d[fuente]";
+                                $nombreRubro = $nombres[$key]['nombre_bpin'];
+                            }else{
+                                $sector = substr($codIndicador, 0, 2);
+                                $codPrograma = substr($codIndicador, 0, 4);
+                                $programa = substr($codIndicador, 2, 2);
+                                $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
+                                $row_programa = $con->select($sql_programa);
+                                $subPrograma = $row_programa["codigo_subprograma"];
+                                $producto = substr($codIndicador, 4, 3);
+                                $indicador = substr($codIndicador, 7, 2);
+
+                                $nombreBpin = $nombres[$key]['nombre_bpin'];
+                                $nombreMeta = $nombres[$key]['nombre_meta'];
+                                $nombreFuente = $nombres[$key]['nombre_fuente'];
+
+                                $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[fuente] $nombreFuente";
+
+                                if ($d['meta'] == "") {
+                                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[fuente]";
+                                } else {
+                                    $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpim]-$d[meta]-$d[fuente]";
+                                }
+                            }
+                            
+                            
+                        }
+
+                        $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+
+                        $getY = $pdf->getY();
+                        if ($getY > 220) {
+                            $pdf->AddPage();
+                        }
+                    }
+
+                    $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                    $pdf->ln();
+
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->SetFillColor(153,221,255);
