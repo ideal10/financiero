@@ -521,7 +521,11 @@
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
-            $nameCuentaCpc = search_name_cpc($fun["cpc"]);
+            if ($fun["cpc"] != "") {
+                $nameCuentaCpc = search_name_cpc($fun["cpc"]);
+            } else {
+                $nameCuentaCpc = "";
+            }
 
             if (empty($cuentasInv)) {
                 $temp = [
@@ -704,17 +708,9 @@
     foreach ($data as $key => $d) {
         
         if ($d["codIndicador"] == "") {
-            if ($d['cpc'] != '') {
-                $armadoNumero = "$d[cuenta]-$d[cpc]-$d[codFuente]";
-            } else {
-                $armadoNumero = "$d[cuenta]-$d[codFuente]";
-            }
-            
-
+            $armadoNumero = "$d[cuenta]-$d[codFuente]";
             $nombreCcpet = $nombres[$key]['nombre_ccpet'];
             $nombreFuente = $nombres[$key]['nombre_fuente'];
-
-            //$nombreRubro = "$nombreCcpet - $nombreFuente";
             $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
@@ -748,7 +744,7 @@
         }
 
         $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
