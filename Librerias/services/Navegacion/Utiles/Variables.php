@@ -1022,6 +1022,14 @@
                         "estado"=>1,
                         "ruta"=>"contra-expedirpaa",
                     ],
+
+                    [
+                        "nombre"=>"Expedir certificado de PAA",
+                        "comando"=>"",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"almacen/movimientos/certificado-paa/buscar",
+                    ],
                 ],
             ],
 
