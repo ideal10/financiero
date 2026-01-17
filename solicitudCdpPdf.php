@@ -104,7 +104,7 @@
             $tipoEntidad = $rowr['orden'];
 
             if ($this->last_page_flag) {
-                if($tipoEntidad == 'Mnpal'){
+                /* if($tipoEntidad == 'Mnpal'){ */
 
                     $this->setY(240);
                     $this->setX(70);
@@ -127,7 +127,7 @@
                     $this->SetFillColor(255,255,255);
                     $this->cell(70,15,'','LRTB',0,'C',1);
 
-                }else{
+                /* }else{
                     $this->setY(240);
                     $this->setX(30);
                     $this->SetFont('helvetica','B',6);
@@ -159,7 +159,7 @@
                     $this->cell(70,15,'Firma','LRTB',0,'C',1);
                     $this->setX(110);
                     $this->cell(70,15,'Firma','LRTB',0,'C',1);
-                }
+                } */
                 
             } else {
             // ... footer for the normal page ...
