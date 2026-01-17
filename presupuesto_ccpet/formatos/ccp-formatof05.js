@@ -100,7 +100,10 @@ const app = Vue.createApp({
             const dataDet = this.detalles;
 
             // BOM UTF-8 para que Excel respete tildes y ñ
-            let csvContent = "\uFEFF" + dataDet.map(e => e.join(",")).join("\n");
+            //let csvContent = "\uFEFF" + dataDet.map(e => e.join(",")).join("\n");
+            let csvContent = "\uFEFF" + dataDet
+                .map(row => row.map(col => fixEncoding(col)).join(","))
+                .join("\n");
 
             const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
 
