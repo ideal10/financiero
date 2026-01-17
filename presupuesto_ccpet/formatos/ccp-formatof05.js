@@ -72,7 +72,7 @@ const app = Vue.createApp({
           return t;
         },
 
-        downloadCsv(){     
+        /* downloadCsv(){     
 
           let fechaFinal = document.getElementById('fc_1198971546').value;
 
@@ -88,6 +88,29 @@ const app = Vue.createApp({
           document.body.appendChild(link); 
           link.click();
 
+        }, */
+
+        downloadCsv(){     
+
+            let fechaFinal = document.getElementById('fc_1198971546').value;
+
+            let arrFechaFinal = fechaFinal.split("/");
+            const nombreArchivo = `formato_${arrFechaFinal[2]}${arrFechaFinal[1]}_f05_CDM.csv`;
+
+            const dataDet = this.detalles;
+
+            // BOM UTF-8 para que Excel respete tildes y ñ
+            let csvContent = "\uFEFF" + dataDet.map(e => e.join(",")).join("\n");
+
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = nombreArchivo;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         },
 
 
