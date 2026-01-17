@@ -80,7 +80,7 @@ const app = Vue.createApp({
           const nombreArchivo = `formato_${arrFechaFinal[2]}${arrFechaFinal[1]}_f05_CDM.csv`;
 
           const dataDet = this.detalles;
-          let csvContent = "data:text/csv;charset=utf-8," + dataDet.map(e => e.join(",")).join("\n");
+          let csvContent = "\uFEFF" + "data:text/csv;charset=utf-8," + dataDet.map(e => e.join(",")).join("\n");
           var encodedUri = encodeURI(csvContent);
           var link = document.createElement("a");
           link.setAttribute("href", encodedUri);
