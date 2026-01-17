@@ -180,7 +180,7 @@
                                 END = cab.id_orden
                             WHERE nom.id_rp = $rp 
                                 AND det.tipo NOT IN ('SE','PE','DS','RE','FS') 
-                                AND cab.version = CASE WHEN nom.id_solicitud > 0 THEN 1 ELSE 0 END
+                                AND ABS(cab.version) = CASE WHEN nom.id_solicitud > 0 THEN 1 ELSE 0 END
                                 AND det.cuentap = '$cuenta'
                                 AND det.fuente = '$fuente' 
                                 AND nom.estado = 'S' 
@@ -194,7 +194,6 @@
                                 AND det.productoservicio = '$productoServicio'
                                 AND cab.fecha  BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
 
-            
             $request = $this->select_all($sql);
             $requestNomina = $this->select_all($sqlNomina);
             $nomina = 0;
