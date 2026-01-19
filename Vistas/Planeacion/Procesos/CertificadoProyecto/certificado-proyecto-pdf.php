@@ -309,8 +309,7 @@
                 $pdf->MultiCell(190,4,"Metas","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $pdf->MultiCell(38,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(38,4,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(38,4,"Observaciones","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(76,4,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(38,4,"Cantidad programada","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(38,4,"Cantidad certificada","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
@@ -321,12 +320,11 @@
                     $strCodigoMeta = $meta['codigo'];
                     $strNombreMeta = $pdf->getNumLines($meta['nombre'],38);
                     $strObservaciones = $pdf->getNumLines($meta['observaciones'],38);
-                    $intAltura = max($strNombreMeta,$strObservaciones)*3;
+                    $intAltura = $pdf->getNumLines($meta['nombre'],76)*3;
 
                     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                     $pdf->MultiCell(38,$intAltura,$strCodigoMeta,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(38,$intAltura,$meta['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(38,$intAltura,$meta['observaciones'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(76,$intAltura,$meta['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['cantidad_programada'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();

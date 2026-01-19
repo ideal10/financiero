@@ -38,14 +38,13 @@
                         </select>
                     </div>
                 </div>
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                <div class="overflow-auto max-vh-50" >
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr>
                                 <th>Código</th>
                                 <th>PDT</th>
                                 <th>BPIN</th>
-                                <th>Objeto</th>
                                 <th>Seccion</th>
                                 <th>Dependencia</th>
                                 <th>Sector</th>
@@ -53,16 +52,17 @@
                                 <th>Subprograma</th>
                                 <th>Fecha de registro</th>
                                 <th>Fecha de actualizacion</th>
-                                <th>Inscrito</th>
                                 <th>Estado de proyecto</th>
                             </tr>
                         </thead>
                         <tbody>
+                            <tr v-if="arrData.length == 0"> 
+                                <td colspan="13" class="text-center">No hay proyectos a inscribir</td>
+                            </tr>
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'banco_proyectos')">
                                 <td class="text-center">{{data.id}}</td>
                                 <td>{{data.nombre_plan+" "+data.periodo}}</td>
-                                <td>{{data.bpin}}</td>
-                                <td>{{data.objeto}}</td>
+                                <td>{{data.bpin+" - "+data.objeto}}</td>
                                 <td>{{data.seccion +"-"+data.nombre_seccion}}</td>
                                 <td>{{data.dependencia +"-"+data.nombre_dependencia}}</td>
                                 <td>{{data.sector+"-"+data.nombre_sector}}</td>
@@ -70,11 +70,6 @@
                                 <td>{{data.subprograma+"-"+data.nombre_subprograma}}</td>
                                 <td class="text-center">{{data.fecha_registro}}</td>
                                 <td class="text-center">{{data.fecha_actualizacion}}</td>
-                                <td class="text-center">
-                                    <span :class="[data.inscrito == '1' ? 'badge-success' : 'badge-danger']" class="badge">
-                                        {{ data.inscrito == 1 ? "Inscrito" : "No inscrito"}}
-                                    </span>    
-                                </td>
                                 <td class="text-center">{{data.estado_proyecto}}</td>
                             </tr>
                         </tbody>
