@@ -606,7 +606,8 @@
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
                     $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
-                    $nombreRubro = $nombres[$key]['bpim'];
+                    //$nombreRubro = $nombres[$key]['bpim'];
+                    $nombreRubro = $nombres[$key]['nombre_bpin'];
                 }else{
                     
                     $sector = substr($codIndicador, 0, 2);
