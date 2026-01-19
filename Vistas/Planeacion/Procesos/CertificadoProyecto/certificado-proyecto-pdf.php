@@ -139,10 +139,8 @@
         $pdf->AddPage();
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
-        $pdf->SetFont('Helvetica','',9);
-    
 
-        $pdf->SetFont('Helvetica','B',9);
+        $pdf->SetFont('Helvetica','B',8);
         $pdf->MultiCell(190,5,"Certificado de proyecto","",'C',true,0,'','',true,0,false,true,0,'M',true);
 
         
@@ -173,12 +171,11 @@
         $proyecto.=" contemplado en el POAI aprobado para la vigencia $intVigencia, según el siguiente detalle: ";
 
         $pdf->ln();
-        $pdf->SetFont('Helvetica','',9);
+        $pdf->SetFont('Helvetica','',8);
         $pdf->MultiCell(190,10,$responsable,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(190,20,$proyecto,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFont('Helvetica','',9);
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
         $pdf->MultiCell(190,4,"Estructura plan de desarrollo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -208,7 +205,7 @@
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->MultiCell(190,$pdf->getNumlines($solicita,190)*3,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(190,$pdf->getNumlines($solicita,190)*2,$solicita,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
 
@@ -282,7 +279,6 @@
 
             foreach ($actividades as $actividad) {
                 $intAltura = 6;
-                $pdf->SetFont('Helvetica','',9);
                 $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                 $pdf->MultiCell(190,$intAltura,$actividad['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
@@ -328,7 +324,6 @@
                     $strObservaciones = $pdf->getNumLines($meta['observaciones'],38);
                     $intAltura = max($strNombreMeta,$strObservaciones)*5;
 
-                    $pdf->SetFont('Helvetica','',9);
                     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                     $pdf->MultiCell(38,$intAltura,$strCodigoMeta,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(38,$intAltura,$meta['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -351,7 +346,6 @@
 
                     foreach ($fuentes as $fuente) {
                         $intAltura = 6;
-                        $pdf->SetFont('Helvetica','',9);
                         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                         $pdf->MultiCell(30,$intAltura,$fuente['codigo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(100,$intAltura,$fuente['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -379,7 +373,6 @@
                 
                 foreach ($actividades as $actividad) {
                     $intAltura = 6;
-                    $pdf->SetFont('Helvetica','',9);
                     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                     $pdf->MultiCell(190,$intAltura,$actividad['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
