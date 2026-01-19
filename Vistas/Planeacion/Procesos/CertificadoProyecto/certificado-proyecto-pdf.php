@@ -247,7 +247,6 @@
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(160,4,$strValorCertificado,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->ln();
 
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
         $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -322,7 +321,7 @@
                     $strCodigoMeta = $meta['codigo'];
                     $strNombreMeta = $pdf->getNumLines($meta['nombre'],38);
                     $strObservaciones = $pdf->getNumLines($meta['observaciones'],38);
-                    $intAltura = max($strNombreMeta,$strObservaciones)*5;
+                    $intAltura = max($strNombreMeta,$strObservaciones)*3;
 
                     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                     $pdf->MultiCell(38,$intAltura,$strCodigoMeta,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
