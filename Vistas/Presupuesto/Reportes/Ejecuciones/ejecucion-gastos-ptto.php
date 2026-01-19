@@ -102,6 +102,7 @@
     <div class="workstation-display" ref="tablaDatos">
         <table class="table fw-normal">
                 <thead>
+                    <tr class="text-center bg-blue-water"><th colspan="19">Ejecución presupuestal de gastos</th></tr>
                     <tr class="text-center bg-blue-water">
                         <th>Rubro</th>
                         <th>Descripción</th>

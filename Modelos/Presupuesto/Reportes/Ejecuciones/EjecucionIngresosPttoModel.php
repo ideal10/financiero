@@ -77,23 +77,28 @@
         }
 
         public function selectRecaudoRecibo($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
-            $sql = "SELECT det.fuente, 
-            det.seccion_presupuestal, 
-            det.medio_pago, 
-            det.vigencia_gasto, 
-            SUM(det.valor) as valor, 
-            det.productoservicio as cpc,
-            det.cuenta
-            FROM pptorecibocajappto det
-            INNER JOIN tesoreciboscaja trc ON trc.id_recibos=det.idrecibo
-            WHERE (det.vigencia = $intVigenciaInicial OR det.vigencia = $intVigenciaFinal) 
-            AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(det.tipo='R') 
-            AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strDependencia $strVigencia $strSituacion $strFuente 
-            GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.productoservicio,det.cuenta
-            ORDER BY det.cuenta ASC";
-            
-            $request = $con->select_all($sql);
-            return $request;
+            try {
+                //code...
+                $sql = "SELECT det.fuente, 
+                det.seccion_presupuestal, 
+                det.medio_pago, 
+                det.vigencia_gasto, 
+                SUM(det.valor) as valor, 
+                det.productoservicio as cpc,
+                det.cuenta
+                FROM pptorecibocajappto det
+                INNER JOIN tesoreciboscaja trc ON trc.id_recibos=det.idrecibo
+                WHERE (det.vigencia = $intVigenciaInicial OR det.vigencia = $intVigenciaFinal) 
+                AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(det.tipo='R') 
+                AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strDependencia $strVigencia $strSituacion $strFuente 
+                GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.productoservicio,det.cuenta
+                ORDER BY det.cuenta ASC";
+                
+                $request = $con->select_all($sql);
+                return $request;
+            } catch (\Throwable $th) {
+                return [];
+            }
         }
 
         public function selectRecaudoSinRecibo($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
@@ -177,23 +182,27 @@
         }
 
         public function selectRecaudoNotaBanco($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
-            $sql = "SELECT det.fuente,
-            det.seccion_presupuestal, 
-            det.medio_pago,
-            det.vigencia_gasto, 
-            SUM(det.valor) as valor,
-            cuenta_clasificadora as clasificador,
-            det.cuenta
-            FROM pptonotasbanppto det
-            INNER JOIN tesonotasbancarias_cab tnp ON tnp.id_comp=det.idrecibo
-            WHERE  (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND NOT(tnp.estado='R' OR tnp.estado='N')  
-            AND (tnp.vigencia = '$intVigenciaInicial' OR tnp.vigencia = '$intVigenciaFinal') AND tnp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
-            $strSituacion $strDependencia $strVigencia $strFuente
-            GROUP BY det.cuenta_clasificadora,det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto,det.cuenta
-            ORDER BY det.cuenta ASC";
-            
-            $request = $con->select_all($sql);
-            return $request;
+            try {
+                $sql = "SELECT det.fuente,
+                det.seccion_presupuestal, 
+                det.medio_pago,
+                det.vigencia_gasto, 
+                SUM(det.valor) as valor,
+                cuenta_clasificadora as clasificador,
+                det.cuenta
+                FROM pptonotasbanppto det
+                INNER JOIN tesonotasbancarias_cab tnp ON tnp.id_comp=det.idrecibo
+                WHERE  (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') AND NOT(tnp.estado='R' OR tnp.estado='N')  
+                AND (tnp.vigencia = '$intVigenciaInicial' OR tnp.vigencia = '$intVigenciaFinal') AND tnp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+                $strSituacion $strDependencia $strVigencia $strFuente
+                GROUP BY det.cuenta_clasificadora,det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto,det.cuenta
+                ORDER BY det.cuenta ASC";
+                
+                $request = $con->select_all($sql);
+                return $request;
+            } catch (\Throwable $th) {
+                return [];
+            }
         }
 
         public function selectRecaudoTransferencia($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
