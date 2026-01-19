@@ -58,10 +58,12 @@
             insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
             $this->model->insertFirmasCabecera([
                 [
+                    "id"=>1,
                     "nombre"=>"Certificado de proyecto",
                     "modulo"=>9
                 ],
                 [
+                    "id"=>2,
                     "nombre"=>"Solicitud de proyecto",
                     "modulo"=>9
                 ],
