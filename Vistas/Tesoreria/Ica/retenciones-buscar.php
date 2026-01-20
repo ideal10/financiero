@@ -49,31 +49,16 @@
                 <th>CC/NIT</th>
                 <th>Fecha</th>
                 <th>Valor</th>
-               <!--  <th>Estado</th>
-                <th>Opciones</th> -->
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/Tesoreria/Ica/Retenciones/ver/'+data.id">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/tesoreria/ica/retenciones/ver/'+data.id">
                 <td class="text-center">{{data.id}}</td>
                 <td>{{data.concepto}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-center">{{data.tercero}}</td>
                 <td class="text-center">{{data.fecha}}</td>
-                <td class="text-right">{{formatNum(data.valor)}}</td>
-               <!--  <td class="text-center">
-                    <span :class="[data.cuotas_pagas > 0 && data.cuotas_pagas != data.ncuotas  ? 'badge-warning' : data.estado == 'P' ? 'badge-primary' : data.estado=='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.cuotas_pagas > 0 && data.cuotas_pagas !=data.ncuotas ? "Pagando" : data.estado == "P" ? "Pagado" : data.estado=="S" ? "Activo" : "Inactivo" }}</span>
-                </td>
-                <td >
-                    <div class="d-flex justify-center" v-if="data.estado != 'P' && data.cuotas_pagas <= 0">
-                        <div class="d-flex align-items-center" >
-                            <label :for="'labelCheckName'+index" class="form-switch">
-                                <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
-                                <span></span>
-                            </label>
-                        </div>
-                    </div>
-                </td> -->
+                <td class="text-right">{{viewFormatNumber(data.valor)}}</td>
             </tr>
         </tbody>
     </table>

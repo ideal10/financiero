@@ -2,6 +2,7 @@
 <?php 
 	headerAdmin($data);
 	getModal("modalCuentasBancarias",$data);
+	getModal("modalTerceros",$data);
 	
 ?>
 
@@ -46,7 +47,7 @@
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorRetencion" @keyup="setValue(event,1);">
+					<input type="text" :value="valorRetencion" @keyup="setValue(event,1);" class="text-right">
 				</div>
 			</div>
 		</div>
@@ -61,7 +62,8 @@
 			<div class="form-control">
 				<label class="form-label">Agente Retenedor <span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" v-model="objRetenedor.codigo" @dblclick="isModalTercero=true;selectBusqueda=1" @change="search('cod_terceroR');" class="colordobleclik w-25">
+					<input type="text" v-model="objRetenedor.cedulanit" @dblclick="isModalTercero=true;selectBusqueda=1;getSearch(1,'terceros');" 
+					@change="selectBusqueda=1;getSearch(1,'terceros',objRetenedor.cedulanit)" class="bg-warning w-25">
 					<input type="text" v-model="objRetenedor.nombre" disabled>
 				</div>
 			</div>
@@ -78,17 +80,18 @@
 	</div>
 	<div class="nav-content">
 		<div class="d-flex">
-					<div class="form-control">
+			<div class="form-control">
 				<label class="form-label">Contribuyente<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" v-model="objRetenido.codigo" @dblclick="isModalTercero=true;selectBusqueda=2" @change="search('cod_terceroP');" class="colordobleclik w-25">
+					<input type="text" v-model="objRetenido.cedulanit" @dblclick="isModalTercero=true;selectBusqueda=2;getSearch(1,'terceros');" 
+					@change="selectBusqueda=2;getSearch(1,'terceros',objRetenido.cedulanit)" class="bg-warning w-25">
 					<input type="text" v-model="objRetenido.nombre" disabled>
 				</div>
 			</div>
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorDetalle" @keyup="setValue(event,2);">
+					<input type="text" :value="valorDetalle" @keyup="setValue(event,2);" class="text-right">
 				</div>
 			</div>
 			<div class="form-control w-25 justify-between">
@@ -96,7 +99,7 @@
 				<button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
 			</div>
 		</div>
-		<div class="overflow-auto" style="height:35vh">
+		<div class="overflow-auto" style="height:50vh">
 			<table class="table table-hover fw-normal">
 				<thead>
 					<tr class="text-center">
@@ -108,55 +111,21 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-						<td>{{index + 1}}</td>
-						<td>{{det.documento}}</td>
+					<tr tr v-for="(det,index) in arrayDetalles" :key="index" >
+						<td class="text-center">{{index + 1}}</td>
+						<td class="text-center">{{det.documento}}</td>
 						<td>{{det.nombre}}</td>
-						<td>{{viewFormatNumber(det.valor)}}</td>
-						<td>
+						<td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+						<td class="text-center">
 							<button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
 						</td>
 					</tr>
+					<tr>
+						<td class="text-right fw-bold" colspan="3">Total</td>
+						<td class="text-right">{{viewFormatNumber(totalDetalle)}}</td>
+					</tr>
 				</tbody>
 			</table>
-		</div>
-	</div>
-</div>
-
-<!-- MODALES-->
-<div v-show="isModalTercero" class="modal">
-	<div class="modal-dialog modal-lg">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title">Buscar contratos</h5>
-				<button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
-			</div>
-			<div class="modal-body">
-				<div class="d-flex flex-column">
-					<div class="form-control m-0 mb-3">
-						<input type="search" placeholder="Buscar" v-model="txtSearchTercero" @keyup="search('modal_contrato')" id="labelInputName">
-					</div>
-					<div class="form-control m-0 mb-3">
-						<label class="form-label" for="labelInputName">Resultados: <span class="fw-bold">{{txtResultadosTercero}}</span></label>
-					</div>
-				</div>
-				<div class="overflow-auto max-vh-50 overflow-x-hidden " >
-					<table class="table table-hover fw-normal">
-						<thead>
-							<tr>
-								<th>Código</th>
-								<th>Nombre</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr v-for="(data,index) in arrTercerosCopy" :key="index" @dblclick="selectItem(data)">
-								<td>{{data.codigo}}</td>
-								<td>{{data.nombre}}</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-			</div>
 		</div>
 	</div>
 </div>

@@ -14,7 +14,6 @@
 			if(checkPermiso("r","tesoreria/ica/crear")){
 				$data['botones'] = [
 					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
-					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 				];
@@ -55,7 +54,7 @@
 			if(checkPermiso("r","tesoreria/ica/crear")){
 				$intId = $params;
 				$data['botones'] = [
-					"nuevo" => ["mostrar"=>checkPermiso("w","/tesoreria/ica/crear"),"url"=>URL."/tesoreria/ica/crear"],
+					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
 					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/ver/$intId"],
@@ -74,35 +73,8 @@
 			}
 		}
 
-		public function plantilla(){
-			if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-				$data['titulo_pagina'] = "PLANTILLA DESCUENTOS DE NÓMINA";
-				$data['modulo'] = "GESTIÓN HUMANA";
-				$data['nombre_archivo'] ="plantilla_descuentos_nomina_".rand()*1000;
-				$this->view->getView($this,"descuentos-plantilla",$data);
-			}else{
-				header("location: ".URL);
-				die();
-			}
-		}
-
-		public function getData(){
-			if(checkPermiso("r","tesoreria/ica/crear")){
-				$arrResponse = [
-					//"variables_pago"=>$this->model->selectVariablesPago(),
-					//"variables_ret"=>$this->model->selectVariablesRetenciones(),
-					//"variables_ssf"=>$this->model->selectVariablesSsf(),
-					"terceros"=>$this->model->selectTerceros(),
-				]; 
-				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-			}
-		}
-
 		public function save(){
 			if(checkPermiso("r","tesoreria/ica/crear")){
-
-				
-
 				$dataCab = [
 					"fechaSolicitud" => strClean($_POST["fecha"]),
 					"tipoPeriodo" => strClean($_POST["periodo"]),
@@ -115,19 +87,16 @@
 
 				$arrData = json_decode($_POST['detalles'],true);
 
-				$request = $this->model->insertCab($dataCab);
-				$id = $request;
-			
-				if($request > 0){
-					$this->model->insertDet($id,$arrData);
-					
-					//insertAuditoria("hum_auditoria","hum_funciones_id",5,"Crear",$request,"Descuentos de nomina","hum_funciones");
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-
-				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
-				}else{
-					$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+				if(checkPermiso("w","tesoreria/ica/crear")){
+					$request = $this->model->insertCab($dataCab);
+					$id = $request;
+				
+					if($request > 0){
+						$this->model->insertDet($id,$arrData);
+						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+					}else{
+						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+					}
 				}
 				
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -141,9 +110,9 @@
 				$request = $this->model->selectEdit($intId); 
 				if(!empty($request)){
 					$arrResponse = array(
-					"status"=>true,
-					"data"=>$request,
-					"consecutivos"=>getConsecutivos("tesoindustriaretenciones_cab","id")
+						"status"=>true,
+						"data"=>$request,
+						"consecutivos"=>getConsecutivos("tesoindustriaretenciones_cab","id")
 					);
 				}else{
 					$arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoindustriaretenciones_cab","id")-1);
@@ -154,7 +123,7 @@
 		}
 
 		public function getSearch(){
-			if(!empty($_SESSION)){
+			if(checkPermiso("r","tesoreria/ica/crear")){
 				$strFechaInicial = strClean($_POST['fecha_inicial']);
 				$strFechaFinal = strClean($_POST['fecha_final']);
 				$strDocumento = strClean($_POST['documento']);
@@ -167,102 +136,11 @@
 				if($strTipo == "buscar"){
 					$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
 				}else if($strTipo == "bancos"){
-						$request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
+					$request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
+				}else if($strTipo =="terceros"){
+					$request = getPaginacionTerceros($intPaginas,$intPaginaNow,$strBuscar);
 				}
 				echo json_encode($request,JSON_UNESCAPED_UNICODE);
-			}
-			die();
-		}
-
-		public function changeData(){
-			if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){
-				$id = intval($_POST['id']);
-				$idContrato = intval($_POST['contrato']);
-				$idRetencion = strClean($_POST['retencion']);
-				$estado = $_POST['estado'];
-				$request = $this->model->updateStatus($id,$idContrato,$idRetencion,$estado);
-				if($request == 1){
-					insertAuditoria("hum_auditoria","hum_funciones_id",5,"Editar estado",$id,"Descuentos de nomina","hum_funciones");
-					$arrResponse = array("status"=>true);
-				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Error");
-				}
-				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-			}
-			die();
-		}
-
-		public function upload(){
-			if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
-				$arrContratos = $this->model->selectContratos();
-				$tmpfname = $_FILES['file']['tmp_name'];
-				$excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
-				$excelObj = $excelReader->load($tmpfname);
-				$sheet = $excelObj->getSheet(0);
-				$lastRow = $sheet->getHighestRow();
-				$errores = [];
-				$objFecha = new DateTime();
-
-				for ($i=4; $i <= $lastRow ; $i++) {
-					$intContrato = intval($sheet->getCell("A$i")->getValue());
-					$intValorDeuda = doubleval($sheet->getCell("B$i")->getValue());
-					$intCuotas = intval($sheet->getCell("C$i")->getValue());
-					$strModoPago = strtoupper(replaceChar(strClean($sheet->getCell("D$i")->getValue())));
-					$strVariableRetencion = replaceChar(strClean($sheet->getCell("E$i")->getValue()));
-					$variablePago = replaceChar(strClean($sheet->getCell("F$i")->getValue()));
-					$strDescripcion = strtoupper(replaceChar(strClean($sheet->getCell("G$i")->getValue())));
-					if($intContrato == "" || $intValorDeuda=="" || $intCuotas=="" || $strModoPago =="" || $strVariableRetencion =="" || $variablePago == "" || $strDescripcion==""){
-						array_push($errores,[
-							"fila"=>$i,
-							"contrato"=>$intContrato,
-							"cuotas"=>$intCuotas,
-							"modo_pago"=>$strModoPago,
-							"retencion"=>$strVariableRetencion,
-							"tipo_pago"=>$variablePago,
-							"descripcion"=>$strDescripcion,
-						]);
-					}else{
-						$arrCuotas = [];
-						$strFecha = $objFecha->format("Y-m-d");
-						$strTercero = array_values(array_filter($arrContratos,function($e) use($intContrato){return $intContrato == $e['codigo'];}))[0]['tercero'];
-						$intValorCuota = round($intValorDeuda/$intCuotas);
-						for ($j=0; $j < $intCuotas ; $j++) { 
-							$mes = clone $objFecha;
-							$mes->modify("last day of +$j month");
-							array_push($arrCuotas,[
-								"tipo_pago"=>$variablePago,
-								"cuota"=>$j+1,
-								"valor"=>$intValorCuota,
-								"mes"=>$mes->format("Y-m"),
-								"estado"=>"S"
-							]);
-						}
-						$request = $this->model->insertData(
-							$strDescripcion,
-							$strFecha,
-							$intContrato,
-							$intValorDeuda,
-							$intCuotas,
-							$strModoPago,
-							$strVariableRetencion,
-							$strTercero
-						);
-						$this->model->insertDet($request,$arrCuotas);
-					}
-				}
-				if(empty($errores)){
-					$arrResponse = array("status"=>true,"msg"=>"Descuentos cargados correctamente.");
-				}else {
-					$arrResponse = array("status"=>false,"msg"=>"Algunos descuentos no se han podido cargar.","errores"=>$errores);
-				}
-				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-			}
-			die();
-		}
-
-		public function getPlantilla(){
-			if(!empty($_SESSION)){
-				
 			}
 			die();
 		}

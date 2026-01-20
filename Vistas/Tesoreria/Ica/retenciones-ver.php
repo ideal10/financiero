@@ -1,8 +1,5 @@
 
-<?php 
-	headerAdmin($data);
-	
-?>
+<?php headerAdmin($data); ?>
 
 <!--TABS-->
 <div ref="rTabs" class="nav-tabs p-1">
@@ -53,7 +50,7 @@
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorRetencion" disabled>
+					<input type="text" :value="valorRetencion" disabled class="text-right">
 				</div>
 			</div>
 		</div>
@@ -68,7 +65,7 @@
 			<div class="form-control">
 				<label class="form-label">Agente Retenedor <span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" v-model="objRetenedor.codigo" @dblclick="isModalTercero=true;selectBusqueda=1" @change="search('cod_terceroR');" class="w-25" disabled>
+					<input type="text" v-model="objRetenedor.codigo" class="w-25" disabled>
 					<input type="text" v-model="objRetenedor.nombre" disabled>
 				</div>
 			</div>
@@ -84,7 +81,7 @@
 		</div>
 	</div>
 	<div class="nav-content">
-		<div class="overflow-auto" style="height:35vh">
+		<div class="overflow-auto" style="height:50vh">
 			<table class="table table-hover fw-normal">
 				<thead>
 					<tr class="text-center">
@@ -95,11 +92,15 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-						<td>{{index + 1}}</td>
-						<td>{{det.documento}}</td>
+					<tr tr v-for="(det,index) in arrayDetalles" :key="index">
+						<td class="text-center">{{index + 1}}</td>
+						<td class="text-center">{{det.documento}}</td>
 						<td>{{det.nombre}}</td>
-						<td>{{viewFormatNumber(det.valor)}}</td>
+						<td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+					</tr>
+					<tr>
+						<td class="text-right fw-bold" colspan="3">Total</td>
+						<td class="text-right">{{viewFormatNumber(totalDetalle)}}</td>
 					</tr>
 				</tbody>
 			</table>

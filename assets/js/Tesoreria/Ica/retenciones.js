@@ -5,6 +5,7 @@ var app = new Vue({
 			isLoading:false,
 			intPageVal: "",
 			isModalCuentasBancarias:false,
+			isModalTercero:false,
 			txtConsecutivo:0,
 
 			//Paginación
@@ -68,35 +69,6 @@ var app = new Vue({
 			searchDocumento:"",
 			searchContrato:"",
 			searchDescripcion:"",
-
-			//isModal:false,
-
-		   /* txtNombre:"",
-			arrSearchCopy:[],
-			txtSearch:"",
-			txtResultados:0,
-			
-			arrConsecutivos:[],
-		   
-			
-			arrVariablesPago:[],
-			arrVariablesRet:[],
-			arrVariablesSsf:[],
-			arrErrores:[],
-			arrCuotas:[],
-			txtEstado:"",
-			
-			txtCuotas:1,
-			
-			txtDescripcion: "",
-			txtNombreRetencion:"",
-
-			
-			
-			selectModoPago:"CSF",
-			selectRetencion:"",
-			selectSsf:"",
-			inputFile:"", */
 		}
 	},
 	mounted() {
@@ -105,17 +77,17 @@ var app = new Vue({
 			this.getEdit();
 		}else if(intPageVal == 3){
 			this.getSearch(1,"buscar");
-		}else{
-			this.getData();
 		}
 	},
 	computed:{
 		valorRetencion:function() {
 			return this.formatMoney(this.txtValor)
 		},
+
 		valorDetalle:function() {
 			return this.formatMoney(this.txtValorDet)
 		},
+
 		obtenerTextoPeriodo() {
             return (valor) => {
                 if (this.tipoPeriodo === 'mensual') {
@@ -128,6 +100,14 @@ var app = new Vue({
                 return '';
             }
         },
+
+		totalDetalle:function(){
+			let total = 0;
+			this.arrayDetalles.forEach(e => {
+				total += parseFloat(e.valor);
+			});
+			return total;
+		}
 	},
 	methods: {
 		cambiarTipoPeriodo() {
@@ -145,18 +125,7 @@ var app = new Vue({
 			? `$${formattedInteger},${decimalPart}`
 			: `$${formattedInteger}`;
 		},
-		getData:async function(){
-			const formData = new FormData();
-			formData.append("action","get");
-			const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/getData",{method:"POST",body:formData});
-			const objData = await response.json();
-			//this.arrVariablesPago = objData.variables_pago;
-			//this.arrVariablesRet = objData.variables_ret;
-			//this.arrVariablesSsf = objData.variables_ssf;
-			this.arrTerceros = objData.terceros;
-			this.arrTercerosCopy = objData.terceros;
-			this.txtResultadosTercero = this.arrTercerosCopy.length;
-		},
+
 		updateRet:function(index){
 			const data = this.arrCuotas[index-1];
 			const arrRet = data.metodo_pago == "CSF" ? this.arrVariablesRet.filter(e=>data.variable_retencion==e.codigo) : this.arrVariablesSsf.filter(e=>data.variable_retencion==e.codigo);
@@ -164,6 +133,7 @@ var app = new Vue({
 				this.arrCuotas[index-1].nombre_retencion = arrRet[0].nombre;
 			}
 		},
+
 		search:function(type=""){
 			let search = "";
 			
@@ -178,13 +148,18 @@ var app = new Vue({
 				this.objRetenido = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
 			}
 		},
+
 		getEdit:async function(){
 			const codigo = this.$refs.intConsecutivo.value;
 			let formData = new FormData();
 			formData.append("action","edit");
 			formData.append("codigo",codigo);
+
+			this.isLoading = true;
 			const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/getEdit",{method:"POST",body:formData});
 			const objData = await response.json(); console.log(objData);
+			this.isLoading = false;
+
 			if(objData.status){
 				this.txtValor = objData.data.valor;
 				this.txtFecha = objData.data.fecha;
@@ -204,6 +179,7 @@ var app = new Vue({
 				window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+objData.consecutivo;
 			}
 		},
+
 		getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
 			let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
 			this.intPagina = intPagina;
@@ -229,14 +205,25 @@ var app = new Vue({
 			if(tipoBusqueda == "bancos" && inputBusqueda != ""){
                 this.objBanco = this.arrData.length > 0 ? this.arrData[0] : {cuenta_banco:"",nombre:""};
 			}
+
+			if(tipoBusqueda == "terceros" && inputBusqueda != "" && this.selectBusqueda==1){
+                this.objRetenedor = this.arrData.length > 0 ? this.arrData[0] : {};
+			}
+
+			if(tipoBusqueda == "terceros" && inputBusqueda != "" && this.selectBusqueda==2){
+                this.objRetenido = this.arrData.length > 0 ? this.arrData[0] : {};
+			}
+
 			this.getBotones();
 		},
+
 		getBotones:function(){
 			this.arrBotones = [];
 			for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
 				this.arrBotones.push(i);
 			}
 		},
+
 		save:async function(){
 			if(this.objRetenedor.codigo == "" || this.objRetenedor.nombre == '' || this.txtValor <=0 || this.txtValor =="" || this.txtConcepto == "" || this.tipoPeriodo == '' || this.periodoSeleccionado == ''){
 				Swal.fire("Atención!","Los campos con (*) del Retenedor son obligatorios.","warning");
@@ -258,10 +245,10 @@ var app = new Vue({
 				cancelButtonText:"No, cancelar"
 			}).then(async function(result){
 				if(result.isConfirmed){
-					app.isLoading = true;
+					
 					const formData = new FormData();
 					formData.append("action","save");
-					formData.append("codigo",app.objRetenedor.codigo);
+					formData.append("codigo",app.objRetenedor.cedulanit);
 					formData.append("valor",app.txtValor);
 					formData.append("fecha",app.txtFecha);
 					formData.append("descripcion",app.txtConcepto);
@@ -269,7 +256,8 @@ var app = new Vue({
 					formData.append("mes",app.periodoSeleccionado);
 					formData.append("cuenta",app.objBanco.cuenta_banco);
 					formData.append("detalles", JSON.stringify(app.arrayDetalles));
-					
+
+					app.isLoading = true;
 					const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/save",{method:"POST",body:formData});
 					const objData = await response.json();
 					app.isLoading = false;
@@ -278,7 +266,7 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 						if(objData.id && app.txtConsecutivo == 0){
 							setTimeout(function(){
-								window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+objData.id;
+								window.location.href=base_url+'/tesoreria/ica/retenciones/ver/'+objData.id;
 							},1500);
 						}else{
 							app.getEdit();
@@ -289,38 +277,7 @@ var app = new Vue({
 				}
 			});
 		},
-		changeStatus:function(item){
-			Swal.fire({
-				title:"¿Estás segur@ de cambiar el estado?",
-				text:"",
-				icon: 'warning',
-				showCancelButton:true,
-				confirmButtonColor: '#3085d6',
-				cancelButtonColor: '#d33',
-				confirmButtonText:"Sí",
-				cancelButtonText:"No, cancelar"
-			}).then(async function(result){
-				if(result.isConfirmed){
-					const formData = new FormData();
-					formData.append("action","change");
-					formData.append("id",item.id);
-					formData.append("contrato",item.idfuncionario);
-					formData.append("retencion",item.id_retencion);
-					formData.append("estado",item.estado =='S' ? 'N' : 'S');
-					const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/changeData",{method:"POST",body:formData});
-					const objData = await response.json();
-					if(objData.status){
-						Swal.fire("Estado actualizado","","success");
-						app.getSearch(app.intPagina);
-					}else{
-						Swal.fire("Error",objData.msg,"error");
-					}
-				}else{
-					app.getSearch(app.intPagina);
-				}
-			});
 
-		},
 		nextItem:function(type){
 			let id = this.txtConsecutivo;
 			let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -329,8 +286,9 @@ var app = new Vue({
 			}else if(type=="prev" && app.arrConsecutivos[--index]){
 				id = this.arrConsecutivos[index--].id;
 			}
-			window.location.href=base_url+'/Tesoreria/Ica/Retenciones/ver/'+id;
+			window.location.href=base_url+'/tesoreria/ica/retenciones/ver/'+id;
 		},
+
 		setValue:function(event,type){
 			const input = event.target.value;
 			const numericValue = input.replace(/[^0-9,]/g, "");
@@ -339,9 +297,7 @@ var app = new Vue({
 			const valueToAssign = parts.length > 2 ? parts[0] + "," + parts[1] : numericValue;
 			this[targetProperty] = valueToAssign;
 		},
-		formatNum: function(valor){
-			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-		},
+
 		selectItem:function ({...data},type=""){
 			if(type=="bancos"){
                 this.objBanco = data;
@@ -355,50 +311,7 @@ var app = new Vue({
 				this.isModalTercero = false;
 			}
 		},
-		getFile:function(element){
-			this.inputFile = element.event.target.files;
-		},
-		upload:async function(){
-			let inputFile = this.inputFile;
-			if(inputFile.length == 0){
-				Swal.fire("Error","Debe subir el archivo.","error");
-				return false;
-			}
-			let file = inputFile[0];
-			let arrNombre = file.name.split(".");
-			let extension = arrNombre[arrNombre.length-1];
-			if(extension != "xlsx"){
-				Swal.fire("Error","El tipo de archivo es incorrecto.","error");
-				return false;
-			}
-			let formData = new FormData();
-			formData.append("file",file);
-			Swal.fire({
-				title:"¿Estás segur@ de cargar?",
-				text:"",
-				icon: 'warning',
-				showCancelButton:true,
-				confirmButtonColor: '#3085d6',
-				cancelButtonColor: '#d33',
-				confirmButtonText:"Sí, guardar",
-				cancelButtonText:"No, cancelar"
-			}).then(async function(result){
-				if(result.isConfirmed){
-					app.isLoading = true;
-					const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Descuentos/Descuentos/upload",{method:"POST",body:formData});
-					const objData = await response.json();
-					app.isLoading = false;
-					if(objData.status){
-						Swal.fire("Guardado",objData.msg,"success");
-						app.isModal = false;
-					}else{
-						app.arrErrores = objData.errores;
-						Swal.fire("Error",objData.msg,"error");
-					}
-					app.getSearch();
-				}
-			});
-		},
+
 		showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -409,6 +322,7 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
 		addDet() {
 			const sumaTotal = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0) + parseFloat(this.txtValorDet);
 			
@@ -418,7 +332,7 @@ var app = new Vue({
 			}
 	
 			const existe = this.arrayDetalles.some(detalle => 
-                detalle.documento === this.objRetenido.codigo &&
+                detalle.documento === this.objRetenido.cedulanit &&
                 detalle.nombre === this.objRetenido.nombre
             );
 
@@ -427,7 +341,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.objRetenido.codigo == "" || this.objRetenido.nombre == "") {
+            if (this.objRetenido.cedulanit == "" || this.objRetenido.nombre == "") {
 				Swal.fire("Atención!","Falta información del contribuyente ","warning");
                 return false;
             }
@@ -440,16 +354,17 @@ var app = new Vue({
 			let dataTemp = [];
 
 			dataTemp = ({
-                documento: this.objRetenido.codigo,
+                documento: this.objRetenido.cedulanit,
                 nombre: this.objRetenido.nombre,
                 valor: this.txtValorDet
             });
 
 			this.arrayDetalles.push(dataTemp);
-			this.objRetenido.codigo = '';
+			this.objRetenido.cedulanit = '';
 			this.objRetenido.nombre = '';
 			this.txtValorDet = '';
 		},
+
 		delDet(index) {
 			this.arrayDetalles.splice(index, 1);
 		}
