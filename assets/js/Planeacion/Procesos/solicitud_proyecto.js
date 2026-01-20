@@ -1,4 +1,5 @@
 import Button from "../../Components/button.js";
+import { viewFormatNumber,cleanFormatNumber } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button,
@@ -11,6 +12,9 @@ const app = {
 
             //Modales
             isModalBancoProyectos:false,
+            isModalIndicadores:false,
+            isModalMetas:false,
+            isModalFuentes:false,
 
             //Paginación
             intPagina:1,
@@ -42,15 +46,14 @@ const app = {
             arrAreas:[],
             arrProgramas:[],
             arrSectores:[],
-            objSector:{codigo:"",nombre:"",plan:""},
-            objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-            objProducto:{codigo:"",nombre:""},
+            arrIndicadores:[],
+            arrMetas:[],
+            arrFuentes:[],
             objProyecto:{},
             strFecha:new Date().toISOString().split("T")[0],
             strFechaVencimiento:"",
             strSector:"",
             strPrograma:"",
-            
         };
     },
     mounted(){
@@ -182,15 +185,68 @@ const app = {
             }
         },
 
-        selectItem:function ({...data},type=""){
-            if(type =="banco_proyectos"){
-                this.objProyecto = data;
-                this.isModalBancoProyectos = false;
+        getDetalle:function(data,type="indicadores"){
+            if(type=="indicadores"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data})[0];
+                this.arrIndicadores = proyecto.indicadores;
+            }else if(type=="metas"){
+                this.arrMetas = data.metas;
+            }else if(type=="fuentes"){
+                this.arrFuentes = data.fuentes;
             }
         },
 
-        addItem:function(type="producto",data={}){
-            console.log(this.objProyecto);
+        selectItem:function ({...data},type=""){
+            if(type =="banco_proyectos"){
+                this.objProyecto = {
+                    id:data.id,
+                    bpin:data.bpin,
+                    objeto:data.objeto,
+                    indicadores:data.indicadores,
+                    indicadores_seleccionados:[],
+                    sector:{codigo:data.sector,nombre:data.nombre_sector},
+                    programa:{codigo:data.programa,nombre:data.nombre_programa},
+                    indicador:{proyecto_id:data.id,codigo:"",nombre:""},
+                };
+                this.isModalBancoProyectos = false;
+            }else if(type=="indicadores"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                proyecto.indicador = {
+                    proyecto_id:data.proyecto_id,
+                    codigo:data.codigo,
+                    nombre:data.nombre,
+                    unidad:data.unidad,
+                    metas:data.metas,
+                    metas_seleccionadas:[],
+                    meta:{proyecto_id:data.proyecto_id,codigo:"",nombre:""}
+                };
+                this.isModalIndicadores = false;
+            }else if(type=="metas"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
+                indicador.meta = {
+                    indicador:data.indicador,
+                    proyecto_id:data.proyecto_id,
+                    codigo:data.codigo,
+                    nombre:data.nombre,
+                    fuentes:data.fuentes,
+                    fuentes_seleccionadas:[],
+                    fuente:{proyecto_id:data.proyecto_id,codigo:"",nombre:"",valor:0,valor_formato:0},
+                };
+                this.isModalMetas = false;
+            }else if(type=="fuentes"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
+                const meta = indicador.metas_seleccionadas.filter(function(e){return e.codigo == data.meta})[0];
+                data.valor_formato = viewFormatNumber(data.valor);
+                meta.fuente = data;
+                this.isModalFuentes = false;
+            }
+        },
+
+        addItem:function(type="banco_proyectos",data={}){
             if(type=="banco_proyectos"){
                 const vue = this;
                 if(this.objProyecto.bpin == ""){
@@ -198,35 +254,65 @@ const app = {
                     return false;
                 }
     
-                let validarDetalle = this.arrDetalle.filter(function(e){
-                    return e.sector == vue.objProyecto.sector && e.programa == vue.objProyecto.programa && e.dependencia == vue.objProyecto.dependencia
-                    && e.bpin == vue.objProyecto.bpin && e.vigencia == vue.objProyecto.vigencia;
-                });
-    
+                const validarDetalle = this.arrDetalle.filter(function(e){ return e.id == vue.objProyecto.id;});
                 if(validarDetalle.length > 0){
                     Swal.fire("Atención!","Este proyecto ya fue agregado, intente con otro.","warning");
                     return false;
                 }
     
-                let obj = this.objProyecto
+                let obj = this.objProyecto;
                 this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
+            }else if(type=="indicador"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const validarDetalle = arrIndicadores.filter(function(e){ return e.codigo == data.codigo;});
+
+                if(validarDetalle.length > 0){
+                    Swal.fire("Atención!","Este indicador ya fue agregado, intente con otro.","warning");
+                    return false;
+                }
+
+                arrIndicadores.push(JSON.parse(JSON.stringify(data)));
+                proyecto.indicadores_seleccionados = arrIndicadores;
+            }else if(type=="metas"){
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const indexIndicador = arrIndicadores.findIndex(function(e){return e.codigo == data.indicador});
+                const indicador = arrIndicadores[indexIndicador];
+                const arrMetas = indicador.metas_seleccionadas;
+                const validarDetalle = arrMetas.filter(function(e){ return e.codigo == data.codigo;});
+
+                if(validarDetalle.length > 0){
+                    Swal.fire("Atención!","Esta meta ya fue agregada, intente con otra.","warning");
+                    return false;
+                }
+
+                arrMetas.push(JSON.parse(JSON.stringify(data)));
+                indicador.metas_seleccionadas = arrMetas;
+                arrIndicadores[indexIndicador] = indicador;
+                proyecto.indicadores_seleccionados = arrIndicadores;
             }
         },
 
-        delItem:function(type="producto",data){
-            if(type=="producto"){
-                let index = this.arrDetalle.findIndex(function(e){
-                    return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
-                });
+        delItem:function(type="banco_proyectos",data){
+            if(type=="banco_proyectos"){
+                let index = this.arrDetalle.findIndex(function(e){ return e.id == data.id;});
                 this.arrDetalle.splice(index,1);
-            }else{
-                let index = this.arrDetalle.findIndex(function(e){return e.codigo == data.indicador;});
-                let producto = this.arrDetalle[index];
-                let actividades = producto.actividades;
-                let indexActividad = actividades.findIndex(function(e){return e.descripcion == data.descripcion;});
-    
-                actividades.splice(indexActividad,1);
-                this.arrDetalle[index].actividades = actividades;
+            }else if(type=="indicadores"){
+                const index = this.arrDetalle.findIndex(function(e){return e.id == data.proyecto_id;});
+                const proyecto = this.arrDetalle[index];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const indexIndicador = arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                arrIndicadores.splice(indexIndicador,1);
+            }else if(type=="metas"){
+                const index = this.arrDetalle.findIndex(function(e){return e.id == data.proyecto_id;});
+                const proyecto = this.arrDetalle[index];
+                const arrIndicadores = proyecto.indicadores_seleccionados;
+                const indexIndicador = arrIndicadores.findIndex(function(e){return e.codigo == data.indicador;});
+                const indicador = arrIndicadores[indexIndicador];
+                const arrMetas = indicador.metas_seleccionadas;
+                const indexMeta = arrMetas.findIndex(function(e){return e.codigo == data.codigo;});
+                arrMetas.splice(indexMeta,1);
             }
         },
 
@@ -275,6 +361,11 @@ const app = {
             window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+id;
         },
 
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = viewFormatNumber(data[conFormato]);
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+        },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
@@ -310,11 +401,11 @@ const app = {
         },
         totalValor:function(){
             let total = 0;
-            this.arrDetalle.forEach(e => {
-                total+=parseFloat(e.valor);
-            });
             return total;
         },
     }
 };
-Vue.createApp(app).mount("#myapp");
+const App = Vue.createApp(app);
+App.config.globalProperties.$viewFormatNumber = viewFormatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");

@@ -47,46 +47,174 @@
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>
                 </svg>
-                <app-button btn="eliminar" @click="delItem('producto',data)"></app-button>
+                <app-button btn="eliminar" @click="delItem('banco_proyectos',data)"></app-button>
             </div>
         </button>
         <div class="dropdown-content-submenu w-100 no-hide">
             <ul class="border-none p-0 no-column">
                 <li class="dropdown-item exclude">
-                    <div class="d-flex exclude">
-                        <div class="exclude form-control">
-                            <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="number" v-model="data.valor" class="text-right">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Actividad:</label>
-                            <div class="d-flex">
-                                <input type="text" v-model="data.actividad" class="text-right">
-                                <app-button color="primary" @click="addItem('actividad',data)">Agregar</app-button>
-                            </div>
+                    <div class="form-control exclude">
+                        <label class="form-label">Indicador:</label>
+                        <div class="d-flex">
+                            <input type="text" class="bg-warning cursor-pointer w-25" v-model="data.indicador.codigo" @dblclick="getDetalle(data.id);isModalIndicadores = true">
+                            <input type="text" :value="data.indicador.nombre" disabled>
+                            <app-button color="primary" @click="addItem('indicador',data.indicador)">Agregar</app-button>
                         </div>
                     </div>
-                    <table class="table fw-normal exclude">
+                </li>
+                <li class="dropdown-item exclude" v-for="(indicador,ind) in data.indicadores_seleccionados" :key="ind">
+                    <button type="button" onclick="showDropdown(this)" class=" bg-blue-water dropdown-item d-flex align-items-center justify-between w-100">
+                        <span class="fw-bold">{{"Indicador: "+formatCodigo(indicador.codigo,[2,2,3,2])+" - "+indicador.nombre+" | Unidad de medida: "+indicador.unidad}}</span>
+                        <div class="d-flex gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                <path d="M480-360 280-560h400L480-360Z"/>
+                            </svg>
+                            <app-button btn="eliminar" @click="delItem('indicadores',indicador)"></app-button>
+                        </div>
+                    </button>
+                    <div class="dropdown-content-submenu w-100 no-hide">
+                        <ul class="border-none p-0 no-column">
+                            <li class="dropdown-item exclude">
+                                <div class="form-control exclude">
+                                    <label class="form-label">Meta:</label>
+                                    <div class="d-flex">
+                                        <input type="text" class="bg-warning cursor-pointer w-25" v-model="indicador.meta.codigo" @dblclick="getDetalle(indicador,'metas');isModalMetas = true">
+                                        <input type="text" :value="indicador.meta.nombre" disabled>
+                                        <app-button color="primary" @click="addItem('metas',indicador.meta)">Agregar</app-button>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="dropdown-item exclude" v-for="(meta,met) in indicador.metas_seleccionadas" :key="met">
+                                <button type="button" onclick="showDropdown(this)" class=" bg-gray dropdown-item d-flex align-items-center justify-between w-100">
+                                    <span class="fw-bold">{{"Meta: "+meta.codigo+" - "+meta.nombre}}</span>
+                                    <div class="d-flex gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
+                                            <path d="M480-360 280-560h400L480-360Z"/>
+                                        </svg>
+                                        <app-button btn="eliminar" @click="delItem('metas',meta)"></app-button>
+                                    </div>
+                                </button>
+                                <div class="dropdown-content-submenu w-100 no-hide">
+                                    <ul class="border-none p-0 no-column">
+                                        <li class="dropdown-item exclude">
+                                            <div class="exclude d-flex">
+                                                <div class="form-control">
+                                                    <label class="form-label">Fuente:</label>
+                                                    <div class="d-flex">
+                                                        <input class="w-25 bg-warning cursor-pointer" 
+                                                        @dblclick="getDetalle(meta,'fuentes');isModalFuentes=true;" 
+                                                        readonly type="text"  
+                                                        :value="meta.fuente.codigo">
+                                                        <input type="input" disabled :value="meta.fuente.nombre">
+                                                    </div>
+                                                </div>
+                                                <div class="form-control">
+                                                    <label class="form-label">Valor:</label>
+                                                    <div class="d-flex">
+                                                        <input type="text" v-model="meta.fuente.valor_formato" @input="formatInputNumber(meta.fuente,'valor_formato','valor')" class="text-right">
+                                                        <app-button color="primary" @click="addItem('fuente',meta)">Agregar</app-button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div v-show="isModalIndicadores" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Buscar indicadores</h5>
+                <button type="button" @click="isModalIndicadores=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                    <table class="table table-hover fw-normal">
                         <thead>
-                            <tr class="text-center">
-                                <th class="bg-blue-water">Actividades</th>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Unidad de medida</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="exclude" v-for="(actividad,k) in data.actividades" :key="k">
-                                <td class="text-center">
-                                    <div class="form-control">
-                                        <div class="d-flex align-items-center">
-                                            <input type="text" class="text-right" v-model="actividad.descripcion">
-                                            <app-button btn="eliminar" @click="delItem('actividad',actividad)"></app-button>
-                                        </div>
-                                    </div>
-                                </td>
+                            <tr v-for="(data,index) in arrIndicadores" :key="index" @dblclick="selectItem(data,'indicadores')">
+                                <td class="text-center">{{formatCodigo(data.codigo,[2,2,3,2],'.')}}</td>
+                                <td>{{data.nombre}}</td>
+                                <td class="text-center">{{data.unidad}}</td>
                             </tr>
                         </tbody>
                     </table>
-                </li>
-            </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div v-show="isModalMetas" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Buscar metas</h5>
+                <button type="button" @click="isModalMetas=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(data,index) in arrMetas" :key="index" @dblclick="selectItem(data,'metas')">
+                                <td class="text-center">{{data.codigo}}</td>
+                                <td>{{data.nombre}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div v-show="isModalFuentes" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Buscar fuentes</h5>
+                <button type="button" @click="isModalFuentes=false;" class="btn btn-close"><div></div><div></div></button>
+            </div>
+            <div class="modal-body">
+                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Valor programado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(data,index) in arrFuentes" :key="index" @dblclick="selectItem(data,'fuentes')">
+                                <td class="text-center">{{data.codigo}}</td>
+                                <td>{{data.nombre}}</td>
+                                <td class="text-right">{{formatMoney(data.valor)}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

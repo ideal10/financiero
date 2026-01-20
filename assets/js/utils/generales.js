@@ -6,3 +6,13 @@
 export function viewFormatNumber(valor) {
     return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
 }
+
+/**
+    * Limpia un valor formateado.
+    * @param {string|number} valor - Valor a limpiar.
+    * @returns {number} Valor.
+*/
+
+export function cleanFormatNumber(valor){
+    return valor.replace(/[^0-9.]/g, "");
+}

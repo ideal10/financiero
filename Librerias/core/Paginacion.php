@@ -1119,6 +1119,7 @@
             $arrLineas = $con->select_all($sql); 
 
             foreach ($arrIndicadores as &$indicador) {
+                $indicador['proyecto_id'] = $intId;
                 $metas = $indicador['metas'];
                 $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
                 WHERE banco_proyecto_id = '$intId' AND indicador = '{$indicador['codigo']}'";
@@ -1139,8 +1140,9 @@
                     $arrFuentes = $con->select_all($sql);
                     $total = 0;
                     
-                    foreach ($arrFuentes as $fuente) { 
+                    foreach ($arrFuentes as &$fuente) { 
                         $total+=$fuente['valor']; 
+                        $fuente['proyecto_id'] = $intId;
                         array_push($arrRubros,[
                             "codigo"=>$fuente['codigo'],
                             "nombre"=>$fuente['nombre'],
@@ -1154,8 +1156,10 @@
                             "valor"=>$fuente['valor'],
                         ]);
                     }
+                    unset($fuente);
                     $meta['fuentes'] = $arrFuentes;
                     $meta['valor_total'] = $total;
+                    $meta['proyecto_id'] = $intId;
                     $totalFuentes +=$total;
                 }
                 
