@@ -47,16 +47,20 @@
                         $arrayTemp["bloque"] = $activo["bloque"];
                         $arrayTemp["valorActivo"] = round($activo["valorActivo"], 2);
     
-                        foreach ($comprobantes as $j => $comprobante) {
-                            $indice = array_search($activo["placa"], $comprobante);
-
-                            if ($indice) {
-                                $arrayTemp["valorDepreciado"] = round($comprobante["valorDepreciado"], 2);
-                                break;
+                        if (!empty($comprobantes)) {
+                            foreach ($comprobantes as $j => $comprobante) {
+                                $indice = array_search($activo["placa"], $comprobante);
+    
+                                if ($indice) {
+                                    $arrayTemp["valorDepreciado"] = round($comprobante["valorDepreciado"], 2);
+                                    break;
+                                }
+                                else {
+                                    $arrayTemp["valorDepreciado"] = 0;
+                                }
                             }
-                            else {
-                                $arrayTemp["valorDepreciado"] = 0;
-                            }
+                        } else {
+                            $arrayTemp["valorDepreciado"] = 0;
                         }
                         
                         $arrayTemp["valorADepreciar"] = 0;
