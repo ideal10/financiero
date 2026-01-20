@@ -527,15 +527,15 @@
             } else {
                 $nameCuentaCpc = "";
             }
-
-            /* if (empty($cuentasInv)) { */
+            
+            if ($codTipoPresu != '2.3') {
                 $temp = [
                     'nombre_ccpet' => $nameCuenta,
                     'nombre_fuente' => $nomFuente
                 ];
 
                 array_push($nombres, $temp);
-            /* } */
+            }
 
             $pdf->SetFont('helvetica','',8);
             $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
