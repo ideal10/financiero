@@ -274,7 +274,7 @@
 
 
     //imputacion presupuestal
-    $sql_det = "SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId";
+    $sql_det = "SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId ORDER BY s.cuenta";
     $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
     $data = $row_det;
 
@@ -527,15 +527,15 @@
             } else {
                 $nameCuentaCpc = "";
             }
-
-            /* if (empty($cuentasInv)) { */
+            
+            if ($codTipoPresu != '2.3') {
                 $temp = [
                     'nombre_ccpet' => $nameCuenta,
                     'nombre_fuente' => $nomFuente
                 ];
 
                 array_push($nombres, $temp);
-            /* } */
+            }
 
             $pdf->SetFont('helvetica','',8);
             $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
