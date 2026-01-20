@@ -275,7 +275,7 @@
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
 
-                            if (empty($cuentasInv)) {
+                            if ($codTipoPresu != '2.3') {
                                 $temp = [
                                     'nombre_ccpet' => $nameCuenta,
                                     'nombre_fuente' => $nomFuente
@@ -328,12 +328,12 @@
                         $row_version_cuentas = $con->select($sql_version_cuentas);
                         $versionCuentas = $row_version_cuentas["version"];
 
-                        function search_name_cuenta($version, $cuenta){
-                            $con = new Mysql();
-                            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-                            $row = $con->select($sql);
-                            return $row["nombre"];
-                        }
+                        // function search_name_cuenta($version, $cuenta){
+                        //     $con = new Mysql();
+                        //     $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+                        //     $row = $con->select($sql);
+                        //     return $row["nombre"];
+                        // }
 
                         foreach ($cuentasInv as $inv) {
                             $codSector = $nombreSector = "";
