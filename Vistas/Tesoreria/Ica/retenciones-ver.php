@@ -98,6 +98,10 @@
 						<td>{{det.nombre}}</td>
 						<td class="text-right">{{viewFormatNumber(det.valor)}}</td>
 					</tr>
+					<tr>
+						<td class="text-right fw-bold" colspan="3">Total</td>
+						<td class="text-right">{{viewFormatNumber(totalDetalle)}}</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
