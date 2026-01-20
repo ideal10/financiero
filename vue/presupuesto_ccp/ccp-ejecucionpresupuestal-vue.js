@@ -547,7 +547,16 @@ var app = new Vue({
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                if(element[0].includes('-')){
+                    const partsPorNivelesAux = element[0].split('.');
+
+                    const ordenPorNivelesAux = partsPorNivelesAux.reverse().map((e,i) => {
+                        return { nivel: partsPorNivelesAux.length - i, descontar: e.length + 1}
+                    });
+                    var niveles = ordenPorNivelesAux.filter(niv => niv.nivel <= resultado[4]);
+                }else{
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                }
 
                 var restante = 0;
                 var total = 0;
@@ -756,7 +765,16 @@ var app = new Vue({
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                if(element[0].includes('-')){
+                    const partsPorNivelesAux = element[0].split('.');
+
+                    const ordenPorNivelesAux = partsPorNivelesAux.reverse().map((e,i) => {
+                        return { nivel: partsPorNivelesAux.length - i, descontar: e.length + 1}
+                    });
+                    var niveles = ordenPorNivelesAux.filter(niv => niv.nivel <= resultado[4]);
+                }else{
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                }
 
                 var restante = 0;
                 niveles.forEach(elementNiv => {
@@ -864,7 +882,16 @@ var app = new Vue({
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                if(element[0].includes('-')){
+                    const partsPorNivelesAux = element[0].split('.');
+
+                    const ordenPorNivelesAux = partsPorNivelesAux.reverse().map((e,i) => {
+                        return { nivel: partsPorNivelesAux.length - i, descontar: e.length + 1}
+                    });
+                    var niveles = ordenPorNivelesAux.filter(niv => niv.nivel <= resultado[4]);
+                }else{
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                }
 
                 var restante = 0;
                 niveles.forEach(elementNiv => {
@@ -977,7 +1004,16 @@ var app = new Vue({
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                if(element[0].includes('-')){
+                    const partsPorNivelesAux = element[0].split('.');
+
+                    const ordenPorNivelesAux = partsPorNivelesAux.reverse().map((e,i) => {
+                        return { nivel: partsPorNivelesAux.length - i, descontar: e.length + 1}
+                    });
+                    var niveles = ordenPorNivelesAux.filter(niv => niv.nivel <= resultado[4]);
+                }else{
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                }
 
                 var restante = 0;
                 niveles.forEach(elementNiv => {
@@ -1092,7 +1128,16 @@ var app = new Vue({
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
 
-                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                if(element[0].includes('-')){
+                    const partsPorNivelesAux = element[0].split('.');
+
+                    const ordenPorNivelesAux = partsPorNivelesAux.reverse().map((e,i) => {
+                        return { nivel: partsPorNivelesAux.length - i, descontar: e.length + 1}
+                    });
+                    var niveles = ordenPorNivelesAux.filter(niv => niv.nivel <= resultado[4]);
+                }else{
+                    var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                }
 
                 var restante = 0;
                 niveles.forEach(elementNiv => {
