@@ -1,8 +1,6 @@
 <?php 
     headerAdmin($data); 
-    getModal("modalSectores");
-    getModal("modalProgramas");
-    getModal("modalProductos");
+    getModal("modalBancoProyectos");
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
@@ -34,41 +32,17 @@
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto" :key="index">{{data}}</li></ul>
 </div>
 <div class="form-control">
-    <label class="form-label mb-0" for="">Sector <span class="text-danger fw-bolder">*</span>:</label>
+    <label class="form-label mb-0" for="">Código bpin <span class="text-danger fw-bolder">*</span>:</label>
     <div class="d-flex">
-        <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="objSector.codigo" @dblclick="isModalSectores=true;getSearch(1,'sectores');">
-        <input type="text" :value="objSector.nombre" disabled>
-    </div>
-    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.sector" :key="index">{{data}}</li></ul>
-</div>
-<div class="form-control">
-    <label class="form-label mb-0" for="">Programa <span class="text-danger fw-bolder">*</span>:</label>
-    <div class="d-flex">
-        <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="formatCodigo(objPrograma.codigo,[2,2])" @dblclick="isModalProgramas=true;getSearch(1,'programas');">
-        <input type="text" :value="objPrograma.nombre" disabled>
-    </div>
-    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.programa" :key="index">{{data}}</li></ul>
-</div>
-<div class="d-flex">
-    <div class="form-control">
-        <label class="form-label mb-0" for="">Producto <span class="text-danger fw-bolder">*</span>:</label>
-        <div class="d-flex">
-            <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="formatCodigo(objProducto.codigo,[2,2,3])" @dblclick="isModalProductos=true;getSearch(1,'productos');">
-            <input type="text" :value="objProducto.nombre" disabled>
-        </div>
-    </div>
-    <div class="form-control w-25">
-        <label class="form-label mb-0" for="">Valor <span class="text-danger fw-bolder">*</span>:</label>
-        <div class="d-flex">
-            <input type="number" v-model="intValor" class="text-right">
-            <app-button color="primary" @click="addItem('producto')">Agregar</app-button>
-        </div>
+        <input type="text" class="bg-warning cursor-pointer w-25" :value="objProyecto.bpin" readonly @dblclick="isModalBancoProyectos=true;getSearch(1,'banco_proyectos');">
+        <input type="text" :value="objProyecto.objeto" disabled>
+        <app-button color="primary" @click="addItem('banco_proyectos')">Agregar</app-button>
     </div>
 </div>
 <div class="mt-3">
     <div class="dropdown-container" v-for="(data,i) in arrDetalle" :key="i">
         <button type="button" onclick="showDropdown(this)" class=" bg-blue-light dropdown-item d-flex align-items-center justify-between w-100">
-            <span class="fw-bold text-left">{{formatCodigo(data.codigo_producto,[2,2,3])+"-"+data.nombre_producto}}</span>
+            <span class="fw-bold text-left">{{data.bpin+"-"+data.objeto}}</span>
             <div class="d-flex gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>

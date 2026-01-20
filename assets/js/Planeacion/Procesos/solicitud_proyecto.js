@@ -10,9 +10,7 @@ const app = {
             isLoading:false,
 
             //Modales
-            isModalSectores:false,
-            isModalProgramas:false,
-            isModalProductos:false,
+            isModalBancoProyectos:false,
 
             //Paginación
             intPagina:1,
@@ -42,11 +40,16 @@ const app = {
             arrConsecutivos:[],
             arrDetalle:[],
             arrAreas:[],
+            arrProgramas:[],
+            arrSectores:[],
             objSector:{codigo:"",nombre:"",plan:""},
             objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
             objProducto:{codigo:"",nombre:""},
+            objProyecto:{},
             strFecha:new Date().toISOString().split("T")[0],
             strFechaVencimiento:"",
+            strSector:"",
+            strPrograma:"",
             
         };
     },
@@ -116,26 +119,6 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-
-            if((tipoBusqueda == "sectores" || tipoBusqueda == "programas") && this.arrDetalle.length > 0){
-                this.isModalProgramas = false;
-                this.isModalSectores = false;
-                Swal.fire("Atención!","Ya hay productos agregados, eliminelos para cambiar de sector o programa","warning");
-                return false;
-            }
-
-            if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
-                this.isModalProgramas = false;
-                Swal.fire("Atención!","Debe seleccionar un sector","warning");
-                return false;
-            }
-
-            if(tipoBusqueda == "productos" && this.objPrograma.codigo == ""){
-                this.isModalProductos = false;
-                Swal.fire("Atención!","Debe seleccionar un programa","warning");
-                return false;
-            }
-
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
@@ -144,10 +127,8 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("sector",this.objSector.codigo);
-            formData.append("programa",this.objPrograma.codigo);
-            formData.append("buscar_sector",this.strSector);
-            formData.append("buscar_programa",this.strPrograma);
+            formData.append("sector",this.strSector);
+            formData.append("programa",this.strPrograma);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData});
@@ -157,6 +138,7 @@ const app = {
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrProgramas = objData.programas;
             this.getBotones();
         },
 
@@ -164,6 +146,7 @@ const app = {
             const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatosIniciales");
             const objData = await response.json();
             this.arrAreas = objData.areas;
+            this.arrSectores = objData.sectores;
         },
 
         getEdit:async function(){
@@ -200,68 +183,33 @@ const app = {
         },
 
         selectItem:function ({...data},type=""){
-            if(type =="sectores"){
-                this.objSector = data;
-                this.objPrograma = {codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
-                this.objProducto = {codigo:"",nombre:""},
-                this.isModalSectores = false;
-            }else if(type =="programas"){
-                this.objPrograma = data;
-                this.objProducto = {codigo:"",nombre:""},
-                this.isModalProgramas = false;
-            }else if(type =="productos"){
-                this.objProducto = data;
-                this.isModalProductos = false;
+            if(type =="banco_proyectos"){
+                this.objProyecto = data;
+                this.isModalBancoProyectos = false;
             }
         },
 
         addItem:function(type="producto",data={}){
-            if(type=="producto"){
-
+            console.log(this.objProyecto);
+            if(type=="banco_proyectos"){
                 const vue = this;
-                if(this.objSector.codigo == "" || this.objPrograma.codigo == "" || this.objProducto.codigo == ""){
-                    Swal.fire("Atención!","Debe asignar un sector, programa y producto para agregar el detalle","warning");
-                    return false;
-                }
-    
-                if(this.intValor <= 0 || this.intValor == "" ){
-                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                if(this.objProyecto.bpin == ""){
+                    Swal.fire("Atención!","Debe seleccionar un proyecto bpin","warning");
                     return false;
                 }
     
                 let validarDetalle = this.arrDetalle.filter(function(e){
-                    return e.codigo_sector == vue.objSector.codigo && e.codigo_programa == vue.objPrograma.codigo && e.codigo_producto == vue.objProducto.codigo;
+                    return e.sector == vue.objProyecto.sector && e.programa == vue.objProyecto.programa && e.dependencia == vue.objProyecto.dependencia
+                    && e.bpin == vue.objProyecto.bpin && e.vigencia == vue.objProyecto.vigencia;
                 });
     
                 if(validarDetalle.length > 0){
-                    Swal.fire("Atención!","Este producto ya fue agregado, intente con otro.","warning");
+                    Swal.fire("Atención!","Este proyecto ya fue agregado, intente con otro.","warning");
                     return false;
                 }
     
-                let obj = {
-                    "codigo_sector":this.objSector.codigo,
-                    "codigo_programa":this.objPrograma.codigo,
-                    "codigo_producto":this.objProducto.codigo,
-                    "nombre_sector":this.objSector.nombre,
-                    "nombre_programa":this.objPrograma.nombre,
-                    "nombre_producto":this.objProducto.nombre,
-                    "valor":this.intValor,
-                    "actividades":[]
-                }
+                let obj = this.objProyecto
                 this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
-            }else{
-                let index = this.arrDetalle.findIndex(function(e){return e.codigo_producto == data.codigo_producto;});
-                let producto = this.arrDetalle[index];
-                let actividad = producto.actividad;
-                let actividades = producto.actividades;
-
-                if(actividad == ""){
-                    Swal.fire("Atención!","Debe describir la actividad","warning");
-                    return false;
-                }
-                const objActividad = {descripcion:actividad,producto:producto.codigo_producto};
-                actividades.push(JSON.parse(JSON.stringify(objActividad)));
-                this.arrDetalle[index].actividades = actividades;
             }
         },
 

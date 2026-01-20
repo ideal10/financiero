@@ -1022,9 +1022,10 @@
         return $arrResponse;
     }
 
-    function getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBpin,$intInscrito=0){
+    function getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBpin,$intInscrito=false,$intPtto=true){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
+        $intInscrito = $intInscrito ? " AND cab.inscrito = 1" : " AND cab.inscrito != 1";
 
         if($intPaginas != 0){
             $limit = " LIMIT $intInicio,$intPaginas";
@@ -1064,7 +1065,7 @@
         LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
         LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
         LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
-        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' 
+        WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' $intInscrito
         GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
         ORDER BY cab.id DESC $limit";
 
@@ -1077,7 +1078,7 @@
         LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
         LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
         WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-        AND cab.bpin LIKE '$strBpin%'
+        AND cab.bpin LIKE '$strBpin%' $intInscrito
         GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
 
         $request = $con->select_all($sql);
@@ -1097,14 +1098,18 @@
             $strDependencia = $data['dependencia'];
             $arrIndicadores = getIndicadores($strPrograma);
             $arrRubros = [];
+            $arrEstadoPtto = [];
 
-            $arrEstadoPtto = getPttoEstadoRubro([
-                "tipo_presupuesto" => 3,
-                "bpin" => $strBpin,
-                "dependencia" => $strDependencia,
-                "vigencia" => $intVigencia,
-                "medio_pago"=>"CSF"
-            ]);
+            if($intPtto){
+                $arrEstadoPtto = getPttoEstadoRubro([
+                    "tipo_presupuesto" => 3,
+                    "bpin" => $strBpin,
+                    "dependencia" => $strDependencia,
+                    "vigencia" => $intVigencia,
+                    "medio_pago"=>"CSF"
+                ]);
+            }
+
 
             $sql = "SELECT pe.id,pe.nombre 
             FROM plan_indicativo_cab cab

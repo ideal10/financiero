@@ -185,7 +185,10 @@
                 $strPrograma = strClean($_POST['programa']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-                if($strTipoBusqueda == "sectores"){
+
+                if($strTipoBusqueda == "banco_proyectos"){
+                    $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar,true,false);
+                }else if($strTipoBusqueda == "sectores"){
                     $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipoBusqueda == "programas"){
                     $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$strSector,$strBuscar);
@@ -203,6 +206,7 @@
             if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $arrResponse = array(
                     "areas"=>getAreasPlaneacion(),
+                    "sectores"=>getSectoresBancoProyectos(),
                 );
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
