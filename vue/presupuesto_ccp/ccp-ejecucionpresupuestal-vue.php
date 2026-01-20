@@ -634,7 +634,10 @@
             while($x < $tamFuentes);
         }
 
-        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion";
+        $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                                    IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version, 
+                                    tipo FROM cuentasccpet WHERE version='$maxVersion' ORDER BY id ASC";
+        //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion";
         $resp = mysqli_query($linkbd, $sqlr);
 
         while($row = mysqli_fetch_row($resp)){
