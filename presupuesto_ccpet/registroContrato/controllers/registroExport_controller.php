@@ -594,6 +594,9 @@
                 $this->setX(80);
                 $this->cell(70,4,' CARGO: ','LRTB',0,'L',1);
                 $this->ln();
+                $this->setX(80);
+                $this->cell(70,4,' FECHA RECEPCIÓN: ','LRTB',0,'L',1);
+                $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);
                 $this->SetFillColor(255,255,255);
