@@ -89,7 +89,7 @@
                                         v-model="txtSearch">
                                 </div>
                                 <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Oden de pago:</label>
+                                    <label class="form-label m-0" for="">Orden de pago:</label>
                                     <input type="number" placeholder="Buscar Orden de pago" min= 0 v-model="txtOrden">   
                                 </div>
 
