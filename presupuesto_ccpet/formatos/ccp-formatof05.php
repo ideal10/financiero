@@ -43,7 +43,7 @@
             $critFecha = " AND fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
         }
 
-        $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
+        $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia, TB2.medio_pago, TB2.codigo_vigenciag, TB2.seccion_presupuestal FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
@@ -96,7 +96,7 @@
                 $rubro = $row['cuenta'].' - '.$row['fuente'];
                 $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
             }else{
-                $rubro = $row['indicador_producto'].' - '.$row['bpim'].' - '.$row['fuente'];
+                $rubro = $row['indicador_producto'].'-'.$row['bpim'].'-'.$row['fuente'] .'-'.$row['seccion_presupuestal'].'-'.$row['codigo_vigenciag'].'-'.$row['medio_pago'];
                 $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
             }
 
@@ -131,9 +131,9 @@
             array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle'])));
             array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
             array_push($det, $row['tercero']);
-            array_push($det, $fechaCdp);
+            /* array_push($det, $fechaCdp);
             array_push($det, $saldocdpTotal);
-            array_push($det, $saldopagoTotal);
+            array_push($det, $saldopagoTotal); */
 
             array_push($contratos, $det);
 
@@ -235,9 +235,9 @@
             array_push($det, preg_replace("/[\r\n|\n|\r]+/", " ", str_replace($comas, "", $row['detalle'])));
             array_push($det, str_replace($comas, "", buscatercero($row['tercero'])));
             array_push($det, $row['tercero']);
-            array_push($det, $fechaCdp);
+            /* array_push($det, $fechaCdp);
             array_push($det, round($saldocdpTotal, 2));
-            array_push($det, round($saldopagoTotal, 2));
+            array_push($det, round($saldopagoTotal, 2)); */
 
             array_push($contratos, $det);
 
