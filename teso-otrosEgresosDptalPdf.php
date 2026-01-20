@@ -203,7 +203,7 @@
                 }
 
                 foreach ($firmas as $firma) {
-                    $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
+                    $this->cell($anchoFirma,15,'','LRTB',0,'C',1);
                 }
             
                 /* $this->setY(240);
