@@ -60,6 +60,12 @@
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE cab.estado = 'P' AND cab.tipo = 1 AND det.idfuncionario = $this->intConsecutivo AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' $intMes
+                AND EXISTS (
+                    SELECT 1 
+                    FROM humnomina_det det2 
+                    WHERE det2.id_nom = det.id_nom 
+                    AND det2.tipopago = '01'
+                )
                 ORDER BY det.id_nom DESC";
             $request = $this->select_all($sql);
             return $request;
