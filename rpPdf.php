@@ -290,6 +290,21 @@
             $arrCodigoSectorial = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
         }
 
+        function search_name_cpc($cpc){
+            $linkbd = conectar_v7();
+            $linkbd -> set_charset("utf8");
+            $primerDigito = substr($cpc, 0, 1);
+            if($primerDigito < 5){
+                $sql = "SELECT titulo AS nombre FROM ccpetbienestransportables WHERE grupo LIKE '$cpc%' LIMIT 1";
+            }else{
+                $sql = "SELECT titulo AS nombre FROM ccpetservicios WHERE grupo LIKE '$cpc%' LIMIT 1";
+            }
+
+            $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+            return $row["nombre"];
+            
+        }
+
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
         $suscrito = CARGO == '' ? 'JEFE DE PRESUPUESTO' : CARGO;
@@ -466,6 +481,12 @@
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
 
+                if ($fun["cpc"] != "") {
+                    $nameCuentaCpc = search_name_cpc($fun["cpc"]);
+                } else {
+                    $nameCuentaCpc = "";
+                }
+
                 $temp = [
                     'nombre_ccpet' => $nameCuenta,
                     'nombre_fuente' => $nomFuente
@@ -478,7 +499,7 @@
                 $pdf->MultiCell(25,18,"$codDivisionGasto - $nameDivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$codSubdivisionGasto - $nameSubdivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(15,18,"$fun[cpc] - $nameCuentaCpc","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
@@ -562,6 +583,12 @@
                     $requestMeta = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlMeta));
                     $nombreMeta = $requestMeta['nombre'];
                 }
+                
+                if ($inv["cpc"] != "") {
+                    $nameCuentaCpc = search_name_cpc($inv["cpc"]);
+                } else {
+                    $nameCuentaCpc = "";
+                }
 
                 $temp = [
                     'nombre_bpin' => $nomBpin,
@@ -578,7 +605,7 @@
                 $pdf->MultiCell(23,18,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFont('helvetica','',7);
-                $pdf->MultiCell(20,18,$inv["cpc"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,18,"$inv[cpc] - $nameCuentaCpc","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(23,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                 $pdf->ln();
