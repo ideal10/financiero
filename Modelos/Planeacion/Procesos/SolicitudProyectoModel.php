@@ -9,19 +9,15 @@
 
         public function insertDatos($arrData){
             $this->arrData = $arrData;
-            $intPdt = intval($this->arrData['pdt']);
             $intValor = floatval($this->arrData['total']);
             $intSolicita = strClean($this->arrData['solicita']);
             $strObjeto = strclean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_solicitud']);
             $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
-            $strSector = strClean($this->arrData['sector']);
-            $strPrograma = strClean($this->arrData['programa']);
-            $sql = "INSERT INTO plan_solicitud_proyectos_cab(pdt_id,objeto,total,fecha_solicitud,fecha_vencimiento,solicita,sector,programa) VALUES(?,?,?,?,?,?,?,?)";
-            $data = [ $intPdt, $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita,$strSector,$strPrograma];
+            $sql = "INSERT INTO plan_solicitud_proyectos_cab(objeto,total,fecha_solicitud,fecha_vencimiento,solicita) VALUES(?,?,?,?,?)";
+            $data = [ $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
             $this->intConsecutivo = $this->insert($sql,$data);
             $this->insertDatosDet();
-
             return $this->intConsecutivo;
         }
 
@@ -31,19 +27,41 @@
             $this->delete("DELETE FROM plan_solicitud_proyectos_det_actividades WHERE solicitud_id = $this->intConsecutivo");
 
             foreach ($arrDetalle as $det) {
-                $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,valor) VALUES(?,?,?,?,?)";
-                $data = [$this->intConsecutivo,$det['codigo_sector'],$det['codigo_programa'],$det['codigo_producto'],$det['valor']];
-                $this->insert($sql,$data);
+                $idBpin = $det['id'];
+                $indicadores = $det['indicadores_seleccionados'];
+                foreach ($indicadores as $indicador) {
+                    $codigo = $indicador['codigo'];
+                    $metas = $indicador['metas_seleccionadas'];
+                    $actividades = $indicador['actividades'];
+                    $sector = substr($codigo,0,2);
+                    $programa = substr($codigo,0,4);
+                    $producto = substr($codigo,0,7);
 
-                $actividades = $det['actividades'];
-                foreach ($actividades as $actividad) {
-                    $sql = "INSERT INTO plan_solicitud_proyectos_det_actividades(solicitud_id,producto,descripcion) VALUES(?,?,?)";
-                    $data = [
-                        $this->intConsecutivo,
-                        $actividad['producto'],
-                        $actividad['descripcion'],
-                    ];
-                    $this->insert($sql,$data);
+                    foreach ($metas as $meta) {
+                        $fuentes = $meta['fuentes_seleccionadas'];
+                        foreach ($fuentes as $fuente) {
+                            $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,indicador,meta,fuente,banco_proyecto_id,valor)
+                            VALUES(?,?,?,?,?,?,?,?,?)";
+                            $data = [
+                                $this->intConsecutivo,
+                                $sector,
+                                $programa,
+                                $producto,
+                                $codigo,
+                                $fuente['meta'],
+                                $fuente['codigo'],
+                                $idBpin,
+                                $fuente['valor']
+                            ];
+                            $this->insert($sql,$data);
+                        }
+                    }
+
+                    foreach ($actividades as $act) {
+                        $sql = "INSERT INTO plan_solicitud_proyectos_det_actividades(solicitud_id,producto,indicador,banco_proyecto_id,descripcion) VALUES(?,?,?,?,?)";
+                        $data = [$this->intConsecutivo,$producto,$codigo,$idBpin,$act['descripcion']];
+                        $this->insert($sql,$data);
+                    }
                 }
             }
         }
@@ -116,38 +134,20 @@
             $sql = "SELECT cab.*,
             DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
             DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
-            cab.sector as codigo_sector,
-            cab.programa as codigo_programa, 
-            se.nombre as nombre_sector,
-            pro.nombre as nombre_programa,
             ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
             INNER JOIN planacareas ar ON cab.solicita = ar.codarea
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT 
-                det.sector as codigo_sector,
-                det.programa as codigo_programa,
-                det.producto as codigo_producto,
-                se.nombre as nombre_sector,
-                pro.nombre as nombre_programa,
-                ind.producto as nombre_producto,
-                det.valor
+                $sql = "SELECT det.*, b.bpin
                 FROM plan_solicitud_proyectos_det det 
-                INNER JOIN ccpetsectores se ON det.sector = se.codigo
-                INNER JOIN ccpetprogramas pro ON det.programa = pro.codigo
-                INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
-                WHERE det.solicitud_id = $this->intConsecutivo GROUP BY det.producto";
-
+                INNER JOIN plan_banco_proyectos b ON b.id = det.banco_proyecto_id
+                WHERE det.solicitud_id = $this->intConsecutivo";
                 $arrDet = $this->select_all($sql);
                 foreach ($arrDet as &$det) {
-                    $producto = $det['codigo_producto'];
-                    $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
-                    WHERE solicitud_id = $this->intConsecutivo AND producto = '$producto'";
-                    $det['actividades'] = $this->select_all($sql);
+                    $proyecto = HelperPlaneacion::getProyectoBpin($det['banco_proyecto_id']);
+                    dep($proyecto);exit;
                 }
                 $request['detalle'] = $arrDet;
             }
