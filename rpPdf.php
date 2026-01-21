@@ -634,9 +634,42 @@
                 }
             }
 
-            $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            /* $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $getY = $pdf->getY();
+            if ($getY > 190) {
+                $pdf->AddPage();
+            } */
+        }
+
+        $resultado = [];
+
+        foreach ($rubroAcumulado as $item) {
+            $codigo      = $item[0];
+            $descripcion = $item[1];
+            $valor       = (int)$item[2];
+
+            if (!isset($resultado[$codigo])) {
+                $resultado[$codigo] = [
+                    'descripcion' => $descripcion,
+                    'total'       => 0
+                ];
+            }
+
+            $resultado[$codigo]['total'] += $valor;
+        }
+
+        foreach ($resultado as $codigo => $valor) {
+            $armadoNumero = $codigo;
+            $nombreRubro = $valor['descripcion'];
+            $valorTotal = $valor['total'];
+
+            $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,10,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
             $getY = $pdf->getY();
