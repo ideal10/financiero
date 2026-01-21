@@ -184,12 +184,12 @@
 										<input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
 									</div>
 
-									<div class="form-control w-15" v-show="codPaa!=0">
+									<div class="form-control w-15">
 										<label class="form-label" for="">Duración (Meses)<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="duracion" @keyup="calcularFechaFinal" class="text-center">
 									</div>
 
-									<div class="form-control w-15" v-show="codPaa!=0">
+									<div class="form-control w-15">
 										<label class="form-label" for="">Duración (Días)<span class="text-danger fw-bolder">*</span></label>
 										<input type="text" v-model="duracion_dias" @keyup="calcularFechaFinal" class="text-center">
 									</div>

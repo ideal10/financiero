@@ -455,10 +455,10 @@ var app = new Vue({
 
         addItem(tipo="item") {
             if(tipo=="item"){
-                if(this.codPaa == 0) {
+                /* if(this.codPaa == 0) {
                     Swal.fire("Atención", "Este CDP no requiere de agregar ITEMS porque seleccionaste como PAA 'No Aplica'","warning");
                     return false;
-                }
+                } */
 
                 if(this.descripcion == "" || this.unidadMedida =="" || this.cantidad =="" || this.valorUnitario=="" ){
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
