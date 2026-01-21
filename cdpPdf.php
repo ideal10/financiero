@@ -708,8 +708,9 @@
     $formato_rubro=$rowr["formato_rubro"];
     /* var_dump($data);
     var_dump($nombres); */
+    $rubroAcumulado = [];
     foreach ($data as $key => $d) {
-        
+        $rubroActual = [];
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[codFuente]";
             $nombreCcpet = $nombres[$key]['nombre_ccpet'];
@@ -745,6 +746,12 @@
             
             
         }
+
+        array_push($rubroActual, $armadoNumero);
+        array_push($rubroActual, $nombreRubro);
+        array_push($rubroActual, $d["valor"]);
+
+        array_push($rubroAcumulado, $rubroActual);    
 
         /* $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
