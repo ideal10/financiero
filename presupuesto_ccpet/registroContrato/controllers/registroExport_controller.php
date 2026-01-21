@@ -66,6 +66,13 @@
 
                 $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudId AND s.indicador != ''";
                 $cuentasInv = $con->select_all($sql_cuentas_inv);
+
+                function search_name_cuenta($version, $cuenta){
+                    $con = new Mysql();
+                    $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+                    $row = $con->select($sql);
+                    return $row["nombre"];
+                }
                 // if(!empty($data)){
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -254,12 +261,12 @@
                         $pdf->SetFont('helvetica','',8);
                         $fill = true;
 
-                        function search_name_cuenta($version, $cuenta){
-                            $con = new Mysql();
-                            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-                            $row = $con->select($sql);
-                            return $row["nombre"];
-                        }
+                        // function search_name_cuenta($version, $cuenta){
+                        //     $con = new Mysql();
+                        //     $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+                        //     $row = $con->select($sql);
+                        //     return $row["nombre"];
+                        // }
 
                         foreach ($cuentasFun as $fun) {
                             $codTipoPresu = substr($fun["cuenta"], 0, 3);
