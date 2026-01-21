@@ -1,6 +1,7 @@
 const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.php";
 // const URLEXCEL = "";
 const URLPDF = "presupuesto_ccpet/registroContrato/controllers/registroExport_controller.php";
+const URLMINUTA = "presupuesto_ccpet/registroContrato/controllers/registroMinuta_controller.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -144,6 +145,18 @@ var app = new Vue({
             selectPorPagina:25,
             arrData:[],
             arrBotones:[],
+
+            //informacion minuta
+            tipoDoc: '',
+            expedida: '',
+            tipoCuentaBanco: '',
+            numero_cuenta: '',
+            banco: '',
+            direccion: '',
+            telefono: '',
+            email: '',
+            infoRubro: '',
+            fechaCdp: '',
         }
     },
     mounted() {
@@ -221,6 +234,7 @@ var app = new Vue({
 
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
+                    console.log(this.arrData);
                     let data = this.arrData[0];
                     this.terceroDoc = data.cedulanit;
                     this.terceroName = data.nombre;
@@ -269,6 +283,16 @@ var app = new Vue({
             this.fecha_acto = objData.arrCab.fecha_acto;
             this.objeto = objData.arrCab.objeto;
             this.terceroDoc = objData.arrCab.tercero;
+            this.tipoDoc = objData.arrCab.tipodoc;
+            this.expedida = objData.arrCab.municipio + ", " + objData.arrCab.departamento;
+            this.tipoCuentaBanco = objData.arrCab.tipo_cuenta;
+            this.numero_cuenta = objData.arrCab.numero_cuenta;
+            this.banco = objData.arrCab.banco;
+            this.direccion = objData.arrCab.direccion;
+            this.telefono = objData.arrCab.telefono;
+            this.email = objData.arrCab.email;
+            this.infoRubro = objData.arrCab.info_rubro;
+            this.fechaCdp = objData.arrCab.fecha_cdp;
             this.terceroName = objData.arrCab.nombre_tercero;
             this.numCuentaBanco = objData.arrCab.cuenta_banco;
             this.codPaa = objData.arrCab.codigo_paa;
@@ -783,5 +807,52 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
+
+        generarMinuta: function () {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            console.log(URLMINUTA);
+            form.action = URLMINUTA;
+
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            // DATOS DE LA MINUTA
+            addField("contrato_numero", this.numeroContrato);
+            addField("contratista", this.terceroName);
+            addField("cedula", this.terceroDoc);
+            addField("objeto", this.objeto);
+            addField("valor", this.valor);
+            addField("valor_format", this.valorFormat);
+            addField("plazo", this.duracion + " meses y " + (this.duracion_dias === 0 ? "" : this.duracion_dias + " días"));
+            addField("fecha", this.formatFecha(this.strFechaInicio));
+            addField("forma_pago", this.formaPago);
+            addField("banco", this.banco);
+            addField("tipoDoc", this.tipoDoc);
+            addField("direccion", this.direccion);
+            addField("telefono", this.telefono);
+            addField("email", this.email);
+            addField("expedida", this.expedida);
+            addField("tipoCuentaBanco", this.tipoCuentaBanco);
+            addField("cuentaBanco", this.numCuentaBanco === "" ? this.numero_cuenta : this.numCuentaBanco);
+            addField("info_rubro", this.infoRubro);
+            addField("fecha_cdp", this.fechaCdp);
+            addField("cod_cdp", this.codCdp);
+            addField("seFirma", this.fecha);
+
+            // ITEMS DE LA MINUTA
+            addField("items", JSON.stringify(this.arrayItems));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
     },
 })

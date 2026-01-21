@@ -257,7 +257,7 @@
         public function get_data_edit($id) {
             $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
             plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
-            secop_codigo,secop_url,es_adicion
+            secop_codigo,secop_url,es_adicion, vigencia
             FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
@@ -276,6 +276,45 @@
             $data["nombre_tercero"] = getNombreTercero($data["tercero"]);
             $data['id_solicitud'] = $data_solicitud['id'];
 
+            $infoTercero = $this->get_infor_tercero($data["tercero"]);
+            $data["banco"] = $infoTercero["banco"];
+            $data["tipo_cuenta"] = $infoTercero["tipo_cuenta"];
+            $data["numero_cuenta"] = $infoTercero["numero_cuenta"];
+            $data["departamento"] = $infoTercero["departamento"];
+            $data["municipio"] = $infoTercero["municipio"];
+            $data["tipodoc"] = $infoTercero["tipodoc"];
+            $data["direccion"] = $infoTercero["direccion"];
+            $data["telefono"] = $infoTercero["celular"];
+            $data["email"] = $infoTercero["email"];
+
+            $sqlrInfoRubro = "SELECT DET.indicador_producto, DET.bpim, DET.fuente, DET.cuenta, CDP.fecha FROM ccpetcdp AS CDP, ccpetcdp_detalle AS DET
+            WHERE CDP.consvigencia = DET.consvigencia AND CDP.vigencia = DET.vigencia AND CDP.consvigencia = '$data[cdp]' AND CDP.vigencia = '$data[vigencia]' GROUP BY DET.cuenta, DET.fuente, DET.bpim, DET.indicador_producto";
+            $infoRubro = $this->select_all($sqlrInfoRubro);
+            $infoTexto = '';
+            foreach ($infoRubro as &$rubro) {
+                if($rubro["indicador_producto"] != ''){
+                    $infoTexto .= $rubro["indicador_producto"].'-'.$rubro["bpim"].'-'.$rubro["fuente"].', ';
+                }else{
+                    $infoTexto .= $rubro["cuenta"].' '.$rubro["fuente"].', ';
+                }
+            }
+            $data["info_rubro"] = $infoTexto;
+            $data["fecha_cdp"] = $infoRubro[0]["fecha"];
+
+            return $data;
+        }
+
+        public function get_infor_tercero($documento){
+            $sql = "SELECT TER.*, CASE WHEN TER.razonsocial IS NULL OR TER.razonsocial = ''
+            THEN CONCAT(TER.nombre1,' ',TER.nombre2,' ',TER.apellido1,' ',TER.apellido2)
+            ELSE TER.razonsocial END AS nombre, DI.nombre AS tipodoc, DPTO.nombredpto AS departamento, DM.nom_mnpio AS municipio, TCT.numero_cuenta, TCT.tipo_cuenta, HB.nombre AS banco FROM terceros AS TER 
+            INNER JOIN docindentidad AS DI ON DI.id_tipodocid = TER.tipodoc
+            INNER JOIN danedpto AS DPTO ON DPTO.danedpto = TER.depto
+            INNER JOIN danemnpio AS DM ON DM.danemnpio = TER.mnpio AND DM.danedpto = TER.depto
+            INNER JOIN teso_cuentas_terceros AS TCT ON TCT.id_tercero = TER.id_tercero
+            INNER JOIN hum_bancosfun AS HB ON HB.codigo = TCT.codigo_banco
+            WHERE TER.cedulanit = '$documento'";
+            $data = $this->select($sql);
             return $data;
         }
 
