@@ -221,19 +221,20 @@
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
-                $strSector = strClean($_POST['sector']);
-                $strPrograma = strClean($_POST['programa']);
                 $strBuscar = strClean($_POST['buscar']);
+                $intBpin = intval($_POST['bpin']);
+                $strIndicador = strClean($_POST['indicador']);
+                $strMeta = strClean($_POST['meta']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
                 if($strTipoBusqueda == "banco_proyectos"){
-                    $request = getPaginacionBancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar,true,false);
-                }else if($strTipoBusqueda == "sectores"){
-                    $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipoBusqueda == "programas"){
-                    $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$strSector,$strBuscar);
-                }else if($strTipoBusqueda == "productos"){
-                    $request = getPaginacionProductosPlanIndicativo($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
+                    $request = HelperPaginacion::bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
+                }else if($strTipoBusqueda == "indicadores"){
+                    $request = HelperPaginacion::bancoProyectoIndicadores($intBpin,$intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "metas"){
+                    $request = HelperPaginacion::bancoProyectoMetas($intBpin,$strIndicador,$intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "fuentes"){
+                    $request = HelperPaginacion::bancoProyectoFuentes($intBpin,$strIndicador,$strMeta,$intPaginas,$intPaginaNow,$strBuscar);
                 }else{
                     $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }

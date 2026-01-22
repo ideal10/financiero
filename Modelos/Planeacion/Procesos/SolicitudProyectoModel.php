@@ -48,7 +48,7 @@
                                 $programa,
                                 $producto,
                                 $codigo,
-                                $fuente['meta'],
+                                $meta['codigo'],
                                 $fuente['codigo'],
                                 $idBpin,
                                 $fuente['valor']
@@ -139,14 +139,32 @@
             INNER JOIN planacareas ar ON cab.solicita = ar.codarea
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
+            $arrDetalle = [];
             if(!empty($request)){
-                $sql = "SELECT det.*, b.bpin
-                FROM plan_solicitud_proyectos_det det 
-                INNER JOIN plan_banco_proyectos b ON b.id = det.banco_proyecto_id
-                WHERE det.solicitud_id = $this->intConsecutivo";
-                $arrDet = $this->select_all($sql);
-                foreach ($arrDet as &$det) {
-                    $proyecto = HelperPlaneacion::getProyectoBpin($det['banco_proyecto_id']);
+                $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                WHERE solicitud_id = $this->intConsecutivo GROUP BY banco_proyecto_id";
+
+                $proyectos = $this->select_all($sql);
+                foreach ($proyectos as $proyecto) {
+                    $arrProyecto = HelperPaginacion::bancoProyectos(1,1,"","","",$proyecto['banco_proyecto_id'])['data'][0];
+                    $arrProyecto = [
+                        "id"=>$arrProyecto['id'],
+                        "bpin"=>$arrProyecto['bpin'],
+                        "objeto"=>$arrProyecto['objeto'],
+                        "indicadores_seleccionados"=>[],
+                        "sector"=>["codigo"=>$arrProyecto['sector'],"nombre"=>$arrProyecto['nombre_sector']],
+                        "programa"=>["codigo"=>$arrProyecto['programa'],"nombre"=>$arrProyecto['nombre_programa']],
+                        "indicador"=>["proyecto_id"=>$arrProyecto['id'],"codigo"=>"","nombre"=>""],
+                    ];
+
+                    $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                    WHERE solicitud_id = $this->intConsecutivo GROUP BY indicador";
+                    $indicadores = $this->select_all($sql);
+                    foreach ($indicadores as $indicador) {
+                        $arrIndicador = HelperPaginacion::bancoProyectoIndicadores($proyecto['banco_proyecto_id'],1,1,$indicador['indicador'])['data'][0];
+                    }
+
+                    $arrDetalle[] = $arrProyecto;
                     dep($proyecto);exit;
                 }
                 $request['detalle'] = $arrDet;

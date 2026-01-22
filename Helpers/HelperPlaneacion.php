@@ -1,138 +1,5 @@
 <?php
     class HelperPlaneacion{
-        public static function getProyectoBpin($id,$ptto=false){
-            $con = new Mysql();
-            $sql = "SELECT 
-            cab.id,
-            cab.bpin,
-            cab.sector,
-            cab.objeto,
-            cab.programa,
-            cab.subprograma,  
-            sec.nombre as nombre_seccion,
-            dep.nombre as nombre_dependencia,
-            pdt.nombre_pdt as nombre_plan,
-            pro.nombre as nombre_programa,
-            pro.nombre_subprograma,
-            se.nombre as nombre_sector,
-            cab.estado,
-            cab.pdt_id as plan,
-            cab.estado_proyecto,
-            cab.dependencia,
-            cab.seccion,
-            cab.inscrito,
-            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
-            DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
-            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
-            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
-            pg.vigencia_inicial,
-            ar.nombrearea as responsable
-            FROM plan_banco_proyectos cab 
-            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
-            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
-            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
-            LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
-            WHERE cab.id = $id";
-
-            $data = $con->select($sql);
-            $version = getVersionFuentesCcpet();
-
-            $arrPeriodos = [];
-            for ($i=$data['vigencia_inicial']; $i < $data['vigencia_inicial']+4; $i++) {  array_push($arrPeriodos,$i); }
-
-            $totalFuentes = 0;
-            $strBpin = $data['bpin'];
-            $intVigencia = $data['vigencia'];
-            $intId = $data['id'];
-            $intPlan = $data['plan'];
-            $strSector = $data['sector'];
-            $strPrograma = $data['programa'];
-            $strSubprograma = $data['subprograma'];
-            $strDependencia = $data['dependencia'];
-            $arrIndicadores = HelperPlaneacion::getIndicadores($strPrograma);
-            $arrRubros = [];
-            $arrEstadoPtto = [];
-
-            if($ptto){
-                $arrEstadoPtto = HelperPresupuesto::getEstadoRubro([
-                    "tipo_presupuesto" => 3,
-                    "bpin" => $strBpin,
-                    "dependencia" => $strDependencia,
-                    "vigencia" => $intVigencia,
-                    "medio_pago"=>"CSF"
-                ]);
-            }
-
-
-            $sql = "SELECT pe.id,pe.nombre 
-            FROM plan_indicativo_cab cab
-            INNER JOIN plan_indicativo_det_lineas li ON li.plan_id =  cab.id
-            INNER JOIN plan_eje_estrategico pe ON cab.pdt_id = pe.pdt_id AND li.linea_id = pe.id 
-            WHERE cab.pdt_id = $intPlan AND cab.programa = '$strPrograma' AND cab.sector = '$strSector'";
-            $arrLineas = $con->select_all($sql); 
-
-            foreach ($arrIndicadores as &$indicador) {
-                $indicador['proyecto_id'] = $intId;
-                $metas = $indicador['metas'];
-                $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
-                WHERE banco_proyecto_id = '$intId' AND indicador = '{$indicador['codigo']}'";
-
-                $arrActividades = $con->select_all($sqlActividades);
-                $strActividades ="";
-
-                if(!empty($arrActividades)){
-                    $strActividades = implode(",",array_column($arrActividades,"descripcion"));
-                }
-
-                foreach ($metas as &$meta) {
-                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
-                    FROM plan_banco_proyectos_det det
-                    INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                    WHERE det.banco_proyecto_id = '$intId' AND f.version = $version 
-                    AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$meta['codigo']}'";
-                    $arrFuentes = $con->select_all($sql);
-                    $total = 0;
-                    
-                    foreach ($arrFuentes as &$fuente) { 
-                        $total+=$fuente['valor']; 
-                        $fuente['proyecto_id'] = $intId;
-                        array_push($arrRubros,[
-                            "codigo"=>$fuente['codigo'],
-                            "nombre"=>$fuente['nombre'],
-                            "indicador"=>$indicador['codigo'],
-                            "codigo_meta"=>$meta['codigo'],
-                            "nombre_meta"=>$meta['nombre'],
-                            "codigo_indicador"=>$indicador['codigo'],
-                            "nombre_indicador"=>$indicador['nombre'],
-                            "codigo_producto"=>$indicador['producto']['codigo'],
-                            "nombre_producto"=>$indicador['producto']['nombre'],
-                            "valor"=>$fuente['valor'],
-                        ]);
-                    }
-                    unset($fuente);
-                    $meta['fuentes'] = $arrFuentes;
-                    $meta['valor_total'] = $total;
-                    $meta['proyecto_id'] = $intId;
-                    $totalFuentes +=$total;
-                }
-                
-                $indicador['metas'] = $metas;
-                $indicador['actividades'] = $arrActividades;
-                unset($meta);
-            }
-            
-            $data['indicadores'] = $arrIndicadores;
-            $data['rubros']= $arrRubros;
-            $data['lineas'] = $arrLineas;
-            $data['estado_ptto'] = $arrEstadoPtto;
-            $data['lineas_nombre'] = implode(",",array_column($arrLineas,"nombre"));
-            $data['valor_proyecto'] = $totalFuentes;
-            $data['periodos'] = $arrPeriodos;
-            return $data;
-        }
 
         public static function getIndicadores(string $programa){
             $con = new Mysql();
@@ -169,6 +36,29 @@
             }
             unset($indicador);
             return $request;
+        }
+
+        public static function getNombreMeta($data){
+            $con = new Mysql();
+            $indicador = $data['indicador'];
+            $meta = $data['meta'];
+            $bpin = $data['bpin'];
+            $vigencia = $data['vigencia'];
+            $nombre="";
+
+            $sql = "SELECT det.nombre
+            FROM plan_inscripcion_proyectos cab
+            INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+            INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+            INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+            WHERE (pro.bpin = '$bpin' OR pro.id = $bpin) AND det.indicador = '$indicador'
+            AND det.codigo = '$meta'";
+
+            $request = $con->select($sql);
+            if(!empty($request)){
+                $nombre = $request['nombre'];
+            }
+            return $nombre;
         }
     }
 ?>

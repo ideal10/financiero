@@ -37,6 +37,9 @@ const app = {
             intConsecutivo:"",
             intValor:0,
             intTotal:0,
+            intBpin:0,
+            strIndicador:"",
+            strMeta:"",
             intSolicita:"",
             strEstado:"S",
             strObjeto:"",
@@ -123,8 +126,9 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("sector",this.strSector);
-            formData.append("programa",this.strPrograma);
+            formData.append("bpin",this.intBpin);
+            formData.append("indicador",this.strIndicador);
+            formData.append("meta",this.strMeta);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData});
@@ -189,12 +193,12 @@ const app = {
         },
 
         selectItem:function ({...data},type=""){
+            const vue = this;
             if(type =="banco_proyectos"){
                 this.objProyecto = {
                     id:data.id,
                     bpin:data.bpin,
                     objeto:data.objeto,
-                    indicadores:data.indicadores,
                     indicadores_seleccionados:[],
                     sector:{codigo:data.sector,nombre:data.nombre_sector},
                     programa:{codigo:data.programa,nombre:data.nombre_programa},
@@ -202,7 +206,7 @@ const app = {
                 };
                 this.isModalBancoProyectos = false;
             }else if(type=="indicadores"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 proyecto.indicador = {
                     proyecto_id:data.proyecto_id,
                     codigo:data.codigo,
@@ -216,9 +220,9 @@ const app = {
                 };
                 this.isModalIndicadores = false;
             }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
                 indicador.meta = {
                     indicador:data.indicador,
                     proyecto_id:data.proyecto_id,
@@ -230,10 +234,10 @@ const app = {
                 };
                 this.isModalMetas = false;
             }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
-                const meta = indicador.metas_seleccionadas.filter(function(e){return e.codigo == data.meta})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
+                const meta = indicador.metas_seleccionadas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 data.valor_formato = formatNumber(data.valor);
                 meta.fuente = data;
                 this.isModalFuentes = false;
@@ -241,8 +245,8 @@ const app = {
         },
 
         addItem:function(type="banco_proyectos",data={}){
+            const vue = this;
             if(type=="banco_proyectos"){
-                const vue = this;
                 if(this.objProyecto.bpin == ""){
                     Swal.fire("Atención!","Debe seleccionar un proyecto bpin","warning");
                     return false;
@@ -257,7 +261,7 @@ const app = {
                 let obj = this.objProyecto;
                 this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
             }else if(type=="indicador"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
                 const validarDetalle = arrIndicadores.filter(function(e){ return e.codigo == data.codigo;});
 
@@ -279,9 +283,9 @@ const app = {
                 arrActividades.push(JSON.parse(JSON.stringify(actividad)));
                 indicador.actividades = arrActividades;
             }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){ return e.codigo == data.indicador;})[0];
+                const indicador = arrIndicadores.filter(function(e){ return e.codigo == vue.strIndicador;})[0];
                 const arrMetas = indicador.metas_seleccionadas;
                 const validarDetalle = arrMetas.filter(function(e){ return e.codigo == data.codigo;});
 
@@ -293,11 +297,11 @@ const app = {
                 arrMetas.push(JSON.parse(JSON.stringify(data)));
                 indicador.metas_seleccionadas = arrMetas;
             }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
                 const arrMetas = indicador.metas_seleccionadas;
-                const meta = arrMetas.filter(function(e){return e.codigo == data.meta})[0];
+                const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 const arrFuentes = meta.fuentes_seleccionadas;
 
                 const validarDetalle = arrFuentes.filter(function(e){ return e.codigo == data.codigo;});
@@ -313,34 +317,35 @@ const app = {
         },
 
         delItem:function(type="banco_proyectos",data){
+            const vue = this;
             if(type=="banco_proyectos"){
                 let index = this.arrDetalle.findIndex(function(e){ return e.id == data.id;});
                 this.arrDetalle.splice(index,1);
             }else if(type=="indicadores"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id;})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const index = arrIndicadores.findIndex(function(e){return e.codigo == data.codigo;});
+                const index = arrIndicadores.findIndex(function(e){return e.codigo == vue.strIndicador;});
                 arrIndicadores.splice(index,1);
             }else if(type=="actividades"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id;})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador;})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador;})[0];
                 const arrActividades = indicador.actividades;
                 const index = arrActividades.findIndex(function(e){return e.descripcion == data.descripcion;});
                 arrActividades.splice(index,1);
             }else if(type=="metas"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id;})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin;})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador;})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador;})[0];
                 const arrMetas = indicador.metas_seleccionadas;
-                const index = arrMetas.findIndex(function(e){return e.codigo == data.codigo;});
+                const index = arrMetas.findIndex(function(e){return e.codigo == vue.strMeta;});
                 arrMetas.splice(index,1);
             }else if(type=="fuentes"){
-                const proyecto = this.arrDetalle.filter(function(e){return e.id == data.proyecto_id})[0];
+                const proyecto = this.arrDetalle.filter(function(e){return e.id == vue.intBpin})[0];
                 const arrIndicadores = proyecto.indicadores_seleccionados;
-                const indicador = arrIndicadores.filter(function(e){return e.codigo == data.indicador})[0];
+                const indicador = arrIndicadores.filter(function(e){return e.codigo == vue.strIndicador})[0];
                 const arrMetas = indicador.metas_seleccionadas;
-                const meta = arrMetas.filter(function(e){return e.codigo == data.meta})[0];
+                const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 const arrFuentes = meta.fuentes_seleccionadas;
                 const index = arrFuentes.findIndex(function(e){return e.codigo == data.codigo;});
                 arrFuentes.splice(index,1);
