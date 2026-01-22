@@ -659,7 +659,7 @@
 					/********************************Seguridad social*********************************** */
 					//Pension empresa
 					if($det['valor_pension_empresa'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpresa['funcionamiento'] : $arrPensionEmpresa['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['tercero_afp'],
@@ -674,7 +674,7 @@
 					}
 					//Pension empleado
 					if($det['valor_pension_empleado'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['documento'],
@@ -691,7 +691,7 @@
 					//Fondo
 					if($det['valor_fondo'] > 0){
 
-						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrPensionEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrPensionEmpleado['funcionamiento'] : $arrPensionEmpleado['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['documento'],
@@ -707,7 +707,7 @@
 					}
 					//Salud empresa
 					if($det['valor_salud_empresa'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpresa['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpresa['funcionamiento'] : $arrSaludEmpresa['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['tercero_eps'],
@@ -722,7 +722,7 @@
 					}
 					//Salud empleado
 					if($det['valor_salud_empleado'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrSaludEmpleado['inversion'] : $det['ptto_para'] =="F") ? $arrSaludEmpleado['funcionamiento'] : $arrSaludEmpleado['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['documento'],
@@ -739,7 +739,7 @@
 					/********************************Parafiscales*********************************** */
 					//CCF
 					if($det['valor_aporte_ccf'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F") ? $arrCcf['funcionamiento'] : $arrCcf['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrCcf['inversion'] : $det['ptto_para'] =="F") ? $arrCcf['funcionamiento'] : $arrCcf['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$arrConfigBasica['cajac_doc'] !="0" && $arrConfigBasica['cajac_doc'] != "" ? $arrConfigBasica['cajac_doc'] : $det['documento'],
@@ -754,7 +754,7 @@
 					}
 					//ARL
 					if($det['valor_arl'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F") ? $arrArl['funcionamiento'] : $arrArl['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrArl['inversion'] : $det['ptto_para'] =="F") ? $arrArl['funcionamiento'] : $arrArl['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$det['tercero_arl'],
@@ -769,7 +769,7 @@
 					}
 					//ICBF
 					if($det['valor_aporte_icbf'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F") ? $arrIcbf['funcionamiento'] : $arrIcbf['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrIcbf['inversion'] : $det['ptto_para'] =="F") ? $arrIcbf['funcionamiento'] : $arrIcbf['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$arrConfigBasica['icbf_doc'] !="0" && $arrConfigBasica['icbf_doc'] != "" ? $arrConfigBasica['icbf_doc'] : $det['documento'],
@@ -784,7 +784,7 @@
 					}
 					//SENA
 					if($det['valor_aporte_sena'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F") ? $arrSena['funcionamiento'] : $arrSena['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrSena['inversion'] : $det['ptto_para'] =="F") ? $arrSena['funcionamiento'] : $arrSena['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$arrConfigBasica['sena_doc'] !="0" && $arrConfigBasica['sena_doc'] != "" ? $arrConfigBasica['sena_doc'] : $det['documento'],
@@ -799,7 +799,7 @@
 					}
 					//ESAP
 					if($det['valor_aporte_esap'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F") ? $arrEsap['funcionamiento'] : $arrEsap['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrEsap['inversion'] : $det['ptto_para'] =="F") ? $arrEsap['funcionamiento'] : $arrEsap['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$arrConfigBasica['esap_cod'] != "0" && $arrConfigBasica['esap_cod'] != "" ? $arrConfigBasica['esap_cod'] : $det['documento'],
@@ -814,7 +814,7 @@
 					}
 					//Institutos
 					if($det['valor_aporte_inst'] > 0){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F") ? $arrInst['funcionamiento'] : $arrInst['gastoscomerc'];
+						$tipo = ($det['ptto_para'] =="IN" ? $arrInst['inversion'] : $det['ptto_para'] =="F") ? $arrInst['funcionamiento'] : $arrInst['comercial'];
 						array_push($arrCuentas,[
 								"centro_costo"=>$det['centro_costo'],
 								"documento"=>$arrConfigBasica['istec_doc'] != "0" && $arrConfigBasica['istec_doc'] != "" ? $arrConfigBasica['istec_doc'] :  $det['documento'],
