@@ -117,7 +117,9 @@
         $proyectos = [];
         $fuentes = [];
 
-        $sqlr = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND version = $maxVersion";
+        /* $sqlr = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'C' AND version = $maxVersion"; */
+        $sqlr = "SELECT IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre FROM cuentasccpet WHERE version='$maxVersion' AND tipo = 'C'";
+
         $res = mysqli_query($linkbd, $sqlr);
 
         while($row = mysqli_fetch_row($res)){
