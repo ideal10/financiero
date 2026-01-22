@@ -39,10 +39,12 @@ $telefono    = $_POST['telefono'] ?? '';
 $email       = $_POST['email'] ?? '';
 $tipoDoc   = $_POST['tipoDoc'] ?? '';
 $tipoCuentaBanco = $_POST['tipoCuentaBanco'] ?? '';
-$numCuentaBanco = $_POST['numCuentaBanco'] ?? '';
+$numCuentaBanco = $_POST['cuentaBanco'] ?? '';
 $infoRubro = $_POST['info_rubro'] ?? '';
 $fechaCdp = $_POST['fecha_cdp'] ?? '';
 $codCdp = $_POST['cod_cdp'] ?? '';
+$tipo_contrato = $_POST['tipo_contrato'] ?? '';
+$tipo_con_x = $_POST['tipo_con_x'] ?? '';
 
 // Formatear fecha CDP
 $fechaCdpFormat = '';
@@ -58,8 +60,8 @@ if (!empty($fechaCdp)) {
 
 $seFirma = '';
 if (isset($_POST['seFirma'])) {
-    $seFirmaExploded = explode('/', $_POST['seFirma']);
-    $seFirma = 'a los ' . $seFirmaExploded[0] . ' días del mes de ' . getMeses()[$seFirmaExploded[1]] . ' de ' . $seFirmaExploded[2]. '.';
+    $seFirmaExploded = explode('-', $_POST['seFirma']);
+    $seFirma = 'a los ' . $seFirmaExploded[2] . ' días del mes de ' . getMeses()[$seFirmaExploded[1]] . ' de ' . $seFirmaExploded[0]. '.';
 }
 
 $infoBanco = $tipoCuentaBanco . ' No. ' . $numCuentaBanco . ' del banco ' . $_POST['banco'] ?? '';
@@ -83,6 +85,14 @@ $template = new TemplateProcessor($plantilla);
 
 $valorEnLetras = convertir($valor);
 
+$pro = '';
+$ges = '';
+if($tipo_con_x == 'X'){
+    $pro = 'X';
+}else{
+    $ges = 'X';
+}
+
 // Reemplazos
 $template->setValue('CONTRATO_NUMERO', $contrato);
 $template->setValue('CONTRATISTA', $contratista);
@@ -91,7 +101,7 @@ $template->setValue('DIRECCION', $direccion);
 $template->setValue('TELEFONO', $telefono);
 $template->setValue('EMAIL', $email);
 $template->setValue('OBJETO', $objeto);
-$template->setValue('VALOR', $valor_format);
+$template->setValue('VALOR', '$' . $valor_format);
 $template->setValue('VALOR_LETRAS', strtoupper($valorEnLetras));
 $template->setValue('PLAZO', $plazo);
 $template->setValue('FECHA', $fecha);
@@ -101,8 +111,11 @@ $template->setValue('IDENTIFICADO', $tipoDoc . ' No. ' . $cedula . ' expedida en
 $template->setValue('INFO_BANCO', $infoBanco);
 $template->setValue('INFO_RUBRO', $infoRubro);
 $template->setValue('COD_CDP', $codCdp);
-$template->setValue('FECHA_CDP', $fechaCdpFormat);
+$template->setValue('FECHA_CDP', $fechaCdpFormat); 
 $template->setValue('SE_FIRMA', $seFirma);
+$template->setValue('TIPO_CONTRATO', $tipo_contrato);
+$template->setValue('PRO', $pro);
+$template->setValue('GES', $ges);
 
 // Actividades
 $template->setValue('ACTIVIDADES', $actividadesTexto);

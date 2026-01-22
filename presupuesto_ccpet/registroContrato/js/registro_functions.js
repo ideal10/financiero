@@ -2,6 +2,7 @@ const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.
 // const URLEXCEL = "";
 const URLPDF = "presupuesto_ccpet/registroContrato/controllers/registroExport_controller.php";
 const URLMINUTA = "presupuesto_ccpet/registroContrato/controllers/registroMinuta_controller.php";
+const URL_ACTA_INICIO = "presupuesto_ccpet/registroContrato/controllers/registroActaInicio_controller.php";
 
 var app = new Vue({
     el:"#myapp",
@@ -157,6 +158,19 @@ var app = new Vue({
             email: '',
             infoRubro: '',
             fechaCdp: '',
+
+            tiposDeContrato:[ 
+                {value:1, text:"Obra"},
+                {value:2, text:"Consultora servicio"},
+                {value:3, text:"Suministro y/o compraventa"},
+                {value:4, text:"Prestacion de servicios profesionales"},
+                {value:5, text:"Otro"},
+                {value:6, text:"Prestacion de servicios de apoyo a la gestión"},
+            ],
+            supervisor: '',
+            supervisorName: '',
+            isModalSupervisor: false,
+            codArea: '',
         }
     },
     mounted() {
@@ -253,6 +267,13 @@ var app = new Vue({
                         this.objAdicion = data;
                     }
                 }
+            }else if(tipoBusqueda == "supervisor" && inputBusqueda != ""){
+                if(this.arrData.length > 0){
+                    let data = this.arrData[0];
+                    this.supervisor = data.cedulanit;
+                    this.supervisorName = data.nombre;
+                    this.buscarAreaSupervisor();
+                }
             }
             this.getBotones();
         },
@@ -313,7 +334,12 @@ var app = new Vue({
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
             this.objDocumentos = objData.arrDocumentos;
-            this.formatInputNumber('valorFormat', 'valor')
+            this.formatInputNumber('valorFormat', 'valor');
+            this.supervisor = objData.arrCab.supervisor;
+            this.supervisorName = objData.arrCab.nombre_supervisor;
+            this.codArea = objData.arrCab.codAreaSupervisor.nombre_area;
+            /* this.tipoContrato = objData.arrCab.tipo_contrato;
+            this.tipoDocumento = objData.arrCab.tipo_documento; */
         },
 
         async getDataSolicitud(codCdp) {
@@ -415,7 +441,7 @@ var app = new Vue({
             }
         },
 
-        selectItem(item,type="" ) {
+        async selectItem(item,type="" ) {
             if (type=="cdp") {
                 if(this.intTipoCdp == 1){
                     this.codCdp = item.consvigencia;
@@ -439,7 +465,23 @@ var app = new Vue({
                 this.numCuentaBanco = item.numero_cuenta;
                 this.modalBanco = false;
                 this.bancos = this.bancosCopy;
+            } else if (type=="supervisor") {
+                this.supervisor = item.cedulanit;
+                this.supervisorName = item.nombre;
+                this.isModalSupervisor = false;
+                
+                this.buscarAreaSupervisor();
+                    
             }
+        },
+
+        async buscarAreaSupervisor() {
+            const formData = new FormData();
+            formData.append("action","getAreaSupervisor");
+            formData.append("cedulaSupervisor",this.supervisor);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.codArea = objData.areas.nombre_area;
         },
 
         calcularSubTotal() {
@@ -618,6 +660,7 @@ var app = new Vue({
             formData.append("postcontractual_modificaciones",this.pdfModificaciones);
             formData.append("postcontractual_acta_terminacion",this.pdfActaTerminacion);
             formData.append("postcontractual_acta_liquidacion",this.pdfActaLiquidacion);
+            formData.append("supervisor",this.supervisor);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -812,7 +855,6 @@ var app = new Vue({
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            console.log(URLMINUTA);
             form.action = URLMINUTA;
 
             function addField(name, value) {
@@ -844,6 +886,66 @@ var app = new Vue({
             addField("info_rubro", this.infoRubro);
             addField("fecha_cdp", this.fechaCdp);
             addField("cod_cdp", this.codCdp);
+            addField("seFirma", this.fecha);
+            addField('tipo_contrato', this.tiposDeContrato[this.tipoContrato-1].text);
+
+            const contrato = this.tiposDeContrato?.[Number(this.tipoContrato) - 1];
+
+            addField(
+            "tipo_con_x",
+                contrato?.text?.toLowerCase().includes('profesionales')
+                ? 'X'
+                : ''
+            );
+            /* addField("tipo_con_x", includes(this.tiposDeContrato[this.tipoContrato-1].text, 'profesionales') ? 'X' : ''); */
+
+            // ITEMS DE LA MINUTA
+            addField("items", JSON.stringify(this.arrayItems));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        downloadActaInicio: function () {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URL_ACTA_INICIO;
+
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            // DATOS DE LA MINUTA
+            addField("contrato_numero", this.numeroContrato);
+            addField("contratista", this.terceroName);
+            addField("cedula", this.terceroDoc);
+            addField("tipoDoc", this.tipoDoc);
+            addField("objeto", this.objeto);
+            addField("valor", this.valor);
+            addField("valor_format", this.valorFormat);
+            addField("plazo", this.duracion + " meses y " + (this.duracion_dias === 0 ? "" : this.duracion_dias + " días"));
+            addField("fecha", this.formatFecha(this.strFechaInicio));
+            addField("info_rubro", this.infoRubro);
+            /* addField("forma_pago", this.formaPago); */
+            addField("fecha_cdp", this.fechaCdp);
+            addField("cod_cdp", this.codCdp);
+            addField("fecha_termino", this.formatFecha(this.strFechaTerminacion));
+            addField("supervisor", this.supervisorName);
+            addField("fecha_registro", this.formatFecha(this.fecha));
+
+            addField("expedida", this.expedida);
+            addField("tipoCuentaBanco", this.tipoCuentaBanco);
+            addField("cuentaBanco", this.numCuentaBanco === "" ? this.numero_cuenta : this.numCuentaBanco);
+
+            addField('tipo_contrato', this.tiposDeContrato[this.tipoContrato-1].text);
+            
+            
             addField("seFirma", this.fecha);
 
             // ITEMS DE LA MINUTA

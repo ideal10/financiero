@@ -38,6 +38,7 @@
             <?php
                 getModal("modalTerceros");
                 getModal("modalCdp");
+                getModal("modalSupervisor");
             ?>
 			<input type="hidden" value = "1" ref="pageType">
             <div class="loading-container" v-show="isLoading" >
@@ -125,8 +126,10 @@
 											<option value="1">Obra</option>
 											<option value="2">Consultora servicio</option>
 											<option value="3">Suministro y/o compraventa</option>
-											<option value="4">Prestacion de servicios</option>
+											<option value="4">Prestacion de servicios profesionales</option>
+											
 											<option value="5">Otro</option>
+                                            <option value="6">Prestacion de servicios de apoyo a la gestion</option>
 										</select>
 									</div>
 
@@ -169,6 +172,24 @@
 										</div>
 									</div>
 								</div>
+
+                                <div class="d-flex">
+									<div class="form-control">
+										<label class="form-label" for="">Supervisor<span class="text-danger fw-bolder"></span></label>
+										<div class="d-flex">
+											<input type="number" v-model="supervisor" @change="getSearch(1,'supervisor',supervisor);" @dblclick="isModalSupervisor=true;getSearch(1,'supervisor')" class="colordobleclik w-25">
+											<input type="text" v-model="supervisorName" disabled readonly>
+										</div>
+									</div>
+
+									<div class="form-control w-25">
+										<label class="form-label" for="">Area<span class="text-danger fw-bolder"></span></label>
+										<div class="d-flex">
+											<input type="text" :value="codArea" disabled>
+										</div>
+									</div>
+								</div>
+
 								<div class="d-flex w-100">
 									<div class="form-control w-15" v-show="codPaa!=0">
 										<label class="form-label" for="">PAA<span class="text-danger fw-bolder">*</span></label>

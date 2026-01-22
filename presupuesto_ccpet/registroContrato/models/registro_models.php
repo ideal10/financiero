@@ -257,7 +257,7 @@
         public function get_data_edit($id) {
             $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
             plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
-            secop_codigo,secop_url,es_adicion, vigencia
+            secop_codigo,secop_url,es_adicion, vigencia, tipo_documento, tipo_contrato, supervisor
             FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
@@ -266,8 +266,8 @@
             $sql_solicitud = "SELECT id,tipo_contrato_o_acto AS tipo_documento, tipo_contrato, numero_acto, fecha_acto, id_paa FROM plan_solicitud_cdp WHERE id = '$idSolicitud'";
             $data_solicitud = $this->select($sql_solicitud);
 
-            $data["tipo_documento"] = $data_solicitud["tipo_documento"];
-            $data["tipo_contrato"] = $data_solicitud["tipo_contrato"];
+            $data["tipo_documento"] = $data_solicitud["tipo_documento"] == '' ? $data["tipo_documento"] : $data_solicitud["tipo_documento"];
+            $data["tipo_contrato"] = $data_solicitud["tipo_contrato"] == '' ? $data["tipo_contrato"] : $data_solicitud["tipo_contrato"];
             $data["numero_acto"] = $data_solicitud["numero_acto"];
             $data["fecha_acto"] = $data_solicitud["fecha_acto"];
             $paa = $this->get_paa($data_solicitud["id_paa"]);
@@ -275,6 +275,8 @@
             $data["nombre_modalidad"] = $paa["codigo"] == 0 ? "NO APLICA" : $paa["nombre_modalidad"];
             $data["nombre_tercero"] = getNombreTercero($data["tercero"]);
             $data['id_solicitud'] = $data_solicitud['id'];
+
+            $data["nombre_supervisor"] = getNombreTercero($data["supervisor"]);
 
             $infoTercero = $this->get_infor_tercero($data["tercero"]);
             $data["banco"] = $infoTercero["banco"];
@@ -295,11 +297,13 @@
                 if($rubro["indicador_producto"] != ''){
                     $infoTexto .= $rubro["indicador_producto"].'-'.$rubro["bpim"].'-'.$rubro["fuente"].', ';
                 }else{
-                    $infoTexto .= $rubro["cuenta"].' '.$rubro["fuente"].', ';
+                    $infoTexto .= $rubro["cuenta"].'-'.$rubro["fuente"].', ';
                 }
             }
             $data["info_rubro"] = $infoTexto;
             $data["fecha_cdp"] = $infoRubro[0]["fecha"];
+
+            $data["codAreaSupervisor"] = $this->get_area_supervisor($data["supervisor"]);
 
             return $data;
         }
@@ -354,7 +358,7 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]); */
             $consecutivo = $this->get_search_consecutivo();
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
-            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?)";
+            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url,tipo_documento,tipo_contrato, supervisor) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?)";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $consecutivo + 1,
@@ -374,7 +378,10 @@
                 $data['fecha_inicio'],
                 $data['fecha_terminacion'],
                 $data['secop_codigo'],
-                $data['secop_url']
+                $data['secop_url'],
+                $data['tipo_documento'],
+                $data['tipo_contrato'],
+                $data['supervisor']
             ];
 
             $id = $this->insert($sql, $cab);
@@ -390,7 +397,7 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
 
             $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=? WHERE codigo = $intConsecutivo";
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=? WHERE codigo = $intConsecutivo";
             $vigencia = date("Y", strtotime($data["fecha"]));
             $cab = [
                 $data["contrato"],
@@ -409,7 +416,10 @@
                 $data['fecha_terminacion'],
                 $data['secop_codigo'],
                 $data['secop_url'],
-                $data['es_adicion']
+                $data['es_adicion'],
+                $data['tipo_documento'],
+                $data['tipo_contrato'],
+                $data['supervisor']
             ];
 
             $request = $this->update($sql, $cab);
@@ -470,6 +480,15 @@
             $result = $this->update($sql, ["N"]);
             $this->create_auditoria("Anular", $consecutivo);
             return $result;
+        }
+
+        public function get_area_supervisor($cedulaSupervisor){
+            $sql = "SELECT PC.nombrecargo AS nombre_area
+            FROM  planaccargos AS PC 
+            INNER JOIN planestructura_terceros AS PT ON PC.codcargo = PT.codcargo
+            WHERE PT.cedulanit = '$cedulaSupervisor'";
+            $data = $this->select($sql);
+            return $data;
         }
 
         /* Delate data */

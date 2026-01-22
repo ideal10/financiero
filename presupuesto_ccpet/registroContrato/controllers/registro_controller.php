@@ -27,6 +27,17 @@
             die();
         }
 
+        public function getAreaSupervisor() {
+            if (!empty($_SESSION)) {
+                $cedulaSupervisor = $_POST["cedulaSupervisor"];
+                $arrResponse = array(
+                    "areas" => $this->get_area_supervisor($cedulaSupervisor) == null ? '' : $this->get_area_supervisor($cedulaSupervisor)
+                );
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         public function bancosTercero() {
             if (!empty($_SESSION)) {
                 $documento = $_POST["documento"];
@@ -64,7 +75,8 @@
                     "fecha_acto"=>$_POST['fecha_acto'],
                     "secop_url"=>$_POST['secop_url'],
                     "secop_codigo"=>$_POST['secop_codigo'],
-                    "es_adicion"=>$_POST['es_adicion']=="false" ? 0 : 1
+                    "es_adicion"=>$_POST['es_adicion']=="false" ? 0 : 1,
+                    "supervisor"=>$_POST['supervisor']
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);
@@ -225,7 +237,7 @@
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
                 if($strTipoBusqueda == "buscar"){
                     $arrResponse = $this->get_data_search($intPaginas,$intPaginaNow,$strCdp,$strContrato,$strBuscar,$strTercero,$strCodigo);
-                }else if($strTipoBusqueda =="terceros"){
+                }else if($strTipoBusqueda =="terceros" || $strTipoBusqueda == "supervisor"){
                     $arrResponse = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                 }else if($strTipoBusqueda =="cdp"){
                     $arrResponse = getPaginacionCdpContratos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$intArea,$strBuscar,$strCdp);
@@ -335,6 +347,10 @@
             $obj->visualizar();
         }else if ($accion == "searchTerceros") {
             $obj->getSearchTerceros();
+        }else if ($accion == "getAreaSupervisor") {
+            $obj->getAreaSupervisor();
+        }else {
+            //code
         }
     }
 ?>
