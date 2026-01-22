@@ -103,7 +103,11 @@
             array_push($detallesAgregar, $row[7]);
 
 
-            $sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
+            //$sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
+
+            $sqlrGastos = "SELECT  IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+                                    tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$row[7]%' ORDER BY id ASC";
+
             $resGastos = mysqli_query($linkbd, $sqlrGastos);
             $rowGastos = mysqli_fetch_row($resGastos);
             array_push($detallesAgregar, $rowGastos[0]);
@@ -168,7 +172,11 @@
 
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
-        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
+        $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                                    IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version, 
+                                    tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
+
+        //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -184,7 +192,11 @@
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
 
-        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
+        $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                                    IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version, 
+                                    tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";
+
+        //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -260,7 +272,10 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
+        //$sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
+
+        $sqlrGastos = "SELECT  IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+                                    tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaCuenta, $row);
