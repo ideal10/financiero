@@ -240,7 +240,7 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-    if($action == 'filtrarCuentas'){
+    /* if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
@@ -257,7 +257,7 @@
         }
 
         $out['cuentasCcpet'] = $cuentasCcpet;
-    }
+    } */
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
