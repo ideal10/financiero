@@ -1082,7 +1082,7 @@ var app = new Vue({
 
             axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
             .then((response) => {
-                //console.log(response.data);
+                console.log(response.data);
                 app.cuentasCcpet = response.data.cuentasCcpet;
 
             });
