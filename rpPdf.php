@@ -700,11 +700,11 @@
         foreach ($resultado as $codigo => $valor) {
             $armadoNumero = $codigo;
             $nombreRubro = $valor['descripcion'];
-            $valorTotal = $valor['total'];
+            $valorTotalRubro = $valor['total'];
 
             $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,10,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
             $getY = $pdf->getY();
