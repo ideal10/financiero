@@ -581,6 +581,12 @@
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
 
+            $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+            $rowr=$con->select($sqlr);
+            $formato_rubro_firma=$rowr["formato_rubro"];
+
+            $nombreFirma = $formato_rubro_firma == 1 ? '' : strtoupper($strNick);
+
             if ($this->last_page_flag) {
                 $this->setY(240);
                 $this->setX(30);
@@ -593,7 +599,7 @@
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
                 $this->setX(80);
-                $this->cell(70,4,' NOMBRE:','LRTB',0,'L',1);
+                $this->cell(70,4,' NOMBRE:' . $nombreFirma,'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
