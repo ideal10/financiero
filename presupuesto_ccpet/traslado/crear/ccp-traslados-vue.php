@@ -240,7 +240,7 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
     }
-    /* if($action == 'filtrarCuentas'){
+    if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
@@ -250,6 +250,7 @@
         $sqlr = "SELECT id, IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
                                     IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, padre, nivel, version, 
                                     tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";
+
         //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
@@ -257,7 +258,7 @@
         }
 
         $out['cuentasCcpet'] = $cuentasCcpet;
-    } */
+    }
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
