@@ -1129,6 +1129,14 @@
                         "estado"=>1,
                         "ruta"=>"inve-kardex-inventario-no-contable",
                     ],
+
+                    [
+                        "nombre"=>"Seguimiento de PAA",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"almacen/informes/seguimiento/paa",
+                    ],
                 ]
             ],
         ],
