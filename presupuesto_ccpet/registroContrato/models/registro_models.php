@@ -486,7 +486,7 @@
             $sql = "SELECT PC.nombrecargo AS nombre_area
             FROM  planaccargos AS PC 
             INNER JOIN planestructura_terceros AS PT ON PC.codcargo = PT.codcargo
-            WHERE PT.cedulanit = '$cedulaSupervisor'";
+            WHERE PT.cedulanit = '$cedulaSupervisor' AND PT.estado = 'S' LIMIT 1";
             $data = $this->select($sql);
             return $data;
         }
