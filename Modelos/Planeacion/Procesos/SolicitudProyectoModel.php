@@ -160,10 +160,28 @@
                     $sql = "SELECT * FROM plan_solicitud_proyectos_det 
                     WHERE solicitud_id = $this->intConsecutivo GROUP BY indicador";
                     $indicadores = $this->select_all($sql);
+                    $arrIndicadores = [];
                     foreach ($indicadores as $indicador) {
-                        $arrIndicador = HelperPaginacion::bancoProyectoIndicadores($proyecto['banco_proyecto_id'],1,1,$indicador['indicador'])['data'][0];
-                    }
+                        $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
+                        WHERE banco_proyecto_id = '$proyecto[banco_proyecto_id]' AND indicador = '{$indicador['indicador']}'";
+                        $arrActividades = $con->select_all($sqlActividades);
 
+                        $arrIndicador = HelperPaginacion::bancoProyectoIndicadores($proyecto['banco_proyecto_id'],1,1,$indicador['indicador'])['data'][0];
+                        $arrIndicador = [
+                            'proyecto_id'=>$proyecto['banco_proyecto_id'],
+                            'codigo'=>$arrIndicador['codigo'],
+                            'nombre'=>$arrIndicador['nombre'],
+                            'unidad'=>$arrIndicador['unidad'],
+                            'metas_seleccionadas'=>[],
+                            'meta'=>['proyecto_id'=>$proyecto['banco_proyecto_id'],'codigo'=>"",'nombre'=>""],
+                            'actividades'=>$arrActividades,
+                            'actividad'=>"",
+                        ];
+
+                        $arrIndicadores[] = $arrIndicador;
+                    }
+                    
+                    $arrProyecto['indicadores_seleccionados'] = $arrIndicadores;
                     $arrDetalle[] = $arrProyecto;
                     dep($proyecto);exit;
                 }

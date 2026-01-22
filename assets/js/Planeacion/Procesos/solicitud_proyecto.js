@@ -212,7 +212,6 @@ const app = {
                     codigo:data.codigo,
                     nombre:data.nombre,
                     unidad:data.unidad,
-                    metas:data.metas,
                     metas_seleccionadas:[],
                     meta:{proyecto_id:data.proyecto_id,codigo:"",nombre:""},
                     actividades:data.actividades,
@@ -228,7 +227,6 @@ const app = {
                     proyecto_id:data.proyecto_id,
                     codigo:data.codigo,
                     nombre:data.nombre,
-                    fuentes:data.fuentes,
                     fuentes_seleccionadas:[],
                     fuente:{proyecto_id:data.proyecto_id,codigo:"",nombre:"",valor:0,valor_formato:0},
                 };
