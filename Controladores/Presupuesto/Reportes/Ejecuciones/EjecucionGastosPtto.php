@@ -537,6 +537,7 @@
         }
 
         public function filtrarFuncionamiento($con,$arrFiltros){
+            $parametrosRubro = getPttoParametroRubro('funcionamiento');
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
@@ -574,10 +575,18 @@
                         }));
 
                         if($flag){
+                            if(!empty($parametrosRubro)){
+                                $arrRubro = $usada;
+                                $arrRubro['dependencia'] = $usada['seccion_presupuestal'];
+                                $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
+                            }else{
+                                $rubro = "$usada[cuenta]-$usada[fuente]";
+                            }
+
                             $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
                             $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
                             $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
-                            $usada['rubro'] = "$usada[cuenta]-$usada[fuente]";
+                            $usada['rubro'] = $rubro;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
@@ -592,6 +601,7 @@
         }
 
         public function filtrarInversion($con,$arrFiltros){
+            $parametrosRubro = getPttoParametroRubro('inversion');
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrDatos = $this->model->selectCuentas($con,$arrFiltros,"inversion");
             $arrBloqueCuentas = $arrDatos['bloque'];
@@ -653,12 +663,20 @@
                             }
 
                             $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
+                            if(!empty($parametrosRubro)){
+                                $arrRubro = $usada;
+                                $arrRubro['indicador'] = $indicador; 
+                                $arrRubro['dependencia'] = $usada['seccion_presupuestal']; 
+                                $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
+                            }else{
+                                $rubro = "$indicador-$usada[bpim]$meta-$usada[fuente]";
+                            }
 
                             $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
                             $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
                             $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
                             $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
-                            $usada['rubro'] = "$indicador-$usada[bpim]$meta-$usada[fuente]";
+                            $usada['rubro'] = $rubro;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];

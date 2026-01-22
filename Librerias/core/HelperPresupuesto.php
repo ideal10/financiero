@@ -593,3 +593,36 @@ function getPttoCuentasGastosCcpet(){
     }
     return $arrCuentas;
 }
+
+function getPttoParametroRubro($tipo){
+    try {
+        $con = new Mysql();
+        $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
+        $request = $con->select($sql);
+        if(empty($request)){ $request = []; }
+    } catch (\Throwable $th) {
+        $request = [];
+    }
+    return $request;
+}
+
+function getPttoRubroFormato($parametros,$data){
+    $rubro = [];
+    if($parametros['tipo']=="inversion"){
+        if($parametros['indicador']){$rubro[] = $data['indicador'];}
+        if($parametros['bpin']){$rubro[] = $data['bpim'];}
+        if($parametros['meta']){if($data['meta'] != 0){$rubro[] = $data['meta'];}}
+        if($parametros['fuente']){$rubro[] = $data['fuente'];}
+        if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
+        if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
+        if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
+    }else if($parametros['tipo']=="funcionamiento"){
+        if($parametros['cuenta']){$rubro[] = $data['cuenta'];}
+        if($parametros['fuente']){$rubro[] = $data['fuente'];}
+        if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
+        if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
+        if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
+    }
+    $rubro = implode("-",$rubro);
+    return $rubro;
+}

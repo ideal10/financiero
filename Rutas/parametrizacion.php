@@ -80,4 +80,8 @@
     $router->setRoute("parametrizacion/presupuesto/secciones-presupuestales/buscar/", "Parametrizacion/Presupuesto/SeccionesPresupuestales/buscar");
     $router->setRoute("parametrizacion/presupuesto/secciones-presupuestales/ver/", "Parametrizacion/Presupuesto/SeccionesPresupuestales/ver");
     $router->setRoute("parametrizacion/presupuesto/secciones-presupuestales/crear/", "Parametrizacion/Presupuesto/SeccionesPresupuestales/crear");
+
+    //Parámetros
+    $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
+    $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");
 ?>

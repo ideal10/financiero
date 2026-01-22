@@ -2720,6 +2720,13 @@
                         "estado"=>1,
                         "ruta"=>"ccp-ordenpresupuestal",
                     ],
+                    [
+                        "nombre"=>"Parametros",
+                        "comando"=>"PAH",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/presupuesto/parametros/menu",
+                    ],
                 ]
             ],
             [
