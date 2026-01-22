@@ -45,7 +45,18 @@
         public function selectDatos($tipo){
             $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
             $request = $this->select($sql);
-            if(empty($request)){ $request = []; }
+            if(empty($request)){ 
+                $request = [];
+            }else{
+                $request['cuenta'] = $request['cuenta'] == 1 ? true : false;
+                $request['fuente'] = $request['fuente'] == 1 ? true : false;
+                $request['dependencia'] = $request['dependencia'] == 1 ? true : false;
+                $request['vigencia'] = $request['vigencia'] == 1 ? true : false;
+                $request['medio_pago'] = $request['medio_pago'] == 1 ? true : false;
+                $request['indicador'] = $request['indicador'] == 1 ? true : false;
+                $request['bpin'] = $request['bpin'] == 1 ? true : false;
+                $request['meta'] = $request['meta'] == 1 ? true : false;
+            }
             return $request;
         }
     }
