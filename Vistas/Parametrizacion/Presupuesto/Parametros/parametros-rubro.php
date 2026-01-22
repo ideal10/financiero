@@ -1,0 +1,116 @@
+<?php headerAdmin($data); ?>
+<h2 class="titulos m-0 mt-3">Funcionamiento</h2>
+<div class="d-flex justify-between">
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckCuenta" class="me-2">Cuenta presupuestal: </label>
+            <label for="labelCheckCuenta" class="form-switch">
+                <input type="checkbox" id="labelCheckCuenta" v-model="objFuncionamiento.cuenta">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckFuenteFun" class="me-2">Fuente: </label>
+            <label for="labelCheckFuenteFun" class="form-switch">
+                <input type="checkbox" id="labelCheckFuenteFun" v-model="objFuncionamiento.fuente">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckDependencia" class="me-2">Dependencia: </label>
+            <label for="labelCheckDependencia" class="form-switch">
+                <input type="checkbox" id="labelCheckDependencia" v-model="objFuncionamiento.dependencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckVigencia" class="me-2">Vigencia del gasto: </label>
+            <label for="labelCheckVigencia" class="form-switch">
+                <input type="checkbox" id="labelCheckVigencia" v-model="objFuncionamiento.vigencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckMedioPago" class="me-2">Medio de pago: </label>
+            <label for="labelCheckMedioPago" class="form-switch">
+                <input type="checkbox" id="labelCheckMedioPago" v-model="objFuncionamiento.medio_pago">
+                <span></span>
+            </label>
+        </div>
+    </div>
+</div>
+<h2 class="titulos m-0">Inversión</h2>
+<div class="d-flex justify-between">
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckIndicador" class="me-2">Indicador: </label>
+            <label for="labelCheckIndicador" class="form-switch">
+                <input type="checkbox" id="labelCheckIndicador" v-model="objInversion.indicador">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckBpin" class="me-2">Bpin: </label>
+            <label for="labelCheckBpin" class="form-switch">
+                <input type="checkbox" id="labelCheckBpin" v-model="objInversion.bpin">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckMeta" class="me-2">Meta: </label>
+            <label for="labelCheckMeta" class="form-switch">
+                <input type="checkbox" id="labelCheckMeta" v-model="objInversion.meta">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckFuenteInv" class="me-2">Fuente: </label>
+            <label for="labelCheckFuenteInv" class="form-switch">
+                <input type="checkbox" id="labelCheckFuenteInv" v-model="objInversion.fuente">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckDependenciaInv" class="me-2">Dependencia: </label>
+            <label for="labelCheckDependenciaInv" class="form-switch">
+                <input type="checkbox" id="labelCheckDependenciaInv" v-model="objInversion.dependencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckVigenciaInv" class="me-2">Vigencia del gasto: </label>
+            <label for="labelCheckVigenciaInv" class="form-switch">
+                <input type="checkbox" id="labelCheckVigenciaInv" v-model="objInversion.vigencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckMedioPagoInv" class="me-2">Medio de pago: </label>
+            <label for="labelCheckMedioPagoInv" class="form-switch">
+                <input type="checkbox" id="labelCheckMedioPagoInv" v-model="objInversion.medio_pago">
+                <span></span>
+            </label>
+        </div>
+    </div>
+</div>
+<?php footerAdmin($data); ?>
