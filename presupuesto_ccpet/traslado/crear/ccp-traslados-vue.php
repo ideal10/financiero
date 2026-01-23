@@ -278,7 +278,7 @@
 
         //$sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
 
-        $sqlrGastos = "SELECT  IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+        $sqlr = "SELECT  IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
                                     tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
