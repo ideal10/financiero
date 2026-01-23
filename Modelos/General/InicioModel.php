@@ -52,5 +52,18 @@
             return $request;
         }
 
+        public function selectModulo($params){
+            $sql = "SELECT id_modulo,nombre FROM modulos WHERE estado = 1";
+            $request = $this->select_all($sql);
+            $arrModulo = [];
+            foreach ($request as $modulo) {
+                if(str_replace(" ","-",strtolower(replaceChar($modulo['nombre']))) == $params){
+                    $arrModulo = $modulo; 
+                    break;
+                }
+            }
+            return $arrModulo;
+        }
+
     }
 ?>
