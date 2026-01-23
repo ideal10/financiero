@@ -46,7 +46,7 @@
 						{{ bimestre.text }}
 					</option>
 
-					<option v-if="tipoPeriodo === 'trimensual'" v-for="(bimestre, index) in trimestres" :key="index" :value="trimestre.value">
+					<option v-if="tipoPeriodo === 'trimensual'" v-for="(trimestre, index) in trimestres" :key="index" :value="trimestre.value">
 						{{ trimestre.text }}
 					</option>
 					
