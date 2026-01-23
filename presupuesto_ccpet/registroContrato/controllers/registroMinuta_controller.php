@@ -45,6 +45,7 @@ $fechaCdp = $_POST['fecha_cdp'] ?? '';
 $codCdp = $_POST['cod_cdp'] ?? '';
 $tipo_contrato = $_POST['tipo_contrato'] ?? '';
 $tipo_con_x = $_POST['tipo_con_x'] ?? '';
+$cod_area = $_POST['codArea'] ?? '';
 
 // Formatear fecha CDP
 $fechaCdpFormat = '';
@@ -116,6 +117,7 @@ $template->setValue('SE_FIRMA', $seFirma);
 $template->setValue('TIPO_CONTRATO', $tipo_contrato);
 $template->setValue('PRO', $pro);
 $template->setValue('GES', $ges);
+$template->setValue('COD_AREA', $cod_area);
 
 // Actividades
 $template->setValue('ACTIVIDADES', $actividadesTexto);
