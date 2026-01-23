@@ -61,6 +61,13 @@ var app = new Vue({
                 { value: '11-12', text: 'Noviembre - Diciembre' }
             ],
 
+			trimestres: [
+                { value: '01-02-03', text: 'Enero - Febrero - Marzo' },
+                { value: '04-05-06', text: 'Abril- Mayo - Junio' },
+                { value: '07-08-09', text: 'Julio - Agosto - Septiembre' },
+                { value: '10-11-12', text: 'Octubre - Noviembre - Diciembre' }
+            ],
+
 			txtConcepto:'',
 			arrayDetalles: [],
 
@@ -96,7 +103,10 @@ var app = new Vue({
                 } else if (this.tipoPeriodo === 'bimensual') {
                     const bimestre = this.bimestres.find(b => b.value === valor);
                     return bimestre ? bimestre.text : '';
-                }
+                } else if (this.tipoPeriodo === 'trimensual') {
+                    const trimestre = this.trimestres.find(b => b.value === valor);
+                    return trimestre ? trimestre.text : '';
+				}
                 return '';
             }
         },
