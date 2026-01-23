@@ -610,7 +610,7 @@
                             $nombre = "$det[tipo_inversion]: $det[nombre]";
                         }
                         $nombre = $nombre." - ".$meta.$fuente;
-                        if($det['medio_pago'] == "SSF")$nombre.="- Sin situación de fondo";
+                        if($det['medio_pago'] == "SSF")$nombre.="/ Sin situación de fondos";
                     }else{
                         $nombre = isset($det['tipo_inversion']) ? "$det[tipo_inversion]: $det[nombre]" : $nombre; 
                     }
