@@ -27,13 +27,15 @@
 						<option value="">Seleccione tipo</option>
 						<option value="mensual">Mensual</option>
 						<option value="bimensual">Bimensual</option>
+						<option value="trimensual">Trimensual</option>
 					</select>
 				</div>
 			</div>
 			<div class="form-control w-25">
 				<label class="form-label">Mes<span class="text-danger fw-bolder">*</span>:</label>
 				<select v-model="periodoSeleccionado" :disabled="!tipoPeriodo" class="form-select">
-					<option value="">Seleccione {{ tipoPeriodo ? (tipoPeriodo === 'mensual' ? 'mes' : 'bimestre') : 'período' }}</option>
+					
+					<option value="">Seleccione {{ tipoPeriodo ? (tipoPeriodo === 'mensual' ? 'mes' : tipoPeriodo === 'bimensual' ? 'bimestre' : tipoPeriodo === 'trimensual' ? 'trimestre' : 'período') : 'período' }}</option>
 					
 					<option v-if="tipoPeriodo === 'mensual'" v-for="(mes, index) in meses" :key="index" :value="mes.value">
 						{{ mes.text }}
@@ -42,6 +44,11 @@
 					<option v-if="tipoPeriodo === 'bimensual'" v-for="(bimestre, index) in bimestres" :key="index" :value="bimestre.value">
 						{{ bimestre.text }}
 					</option>
+					
+					<option v-if="tipoPeriodo === 'trimensual'" v-for="(trimestre, index) in trimestres" :key="index" :value="trimestre.value">
+						{{ trimestre.text }}
+					</option>
+
 				</select>
 			</div>
 			<div class="form-control w-25">

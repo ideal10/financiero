@@ -291,6 +291,7 @@
                                 $nombre = "$detalle[tipo_inversion]: $detalle[nombre]";
                             }
                             $nombre = $nombre." - ".$meta.$fuente;
+                            if($detalle['medio_pago'] == "SSF")$nombre.="/ Sin situación de fondos";
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }else{
                             $detalle['tipo_inversion'] = $detalle['tipo_inversion'] == "programatico" ? "indicador" : $detalle['tipo_inversion'];
