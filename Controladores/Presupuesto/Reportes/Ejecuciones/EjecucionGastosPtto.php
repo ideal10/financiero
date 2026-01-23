@@ -305,7 +305,8 @@
                             $detalle['total_pagos'],
                             $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
                         );
-                        if($resaltar){$resaltar = 'bg-warning';}
+                        
+                        if($resaltar && $detalle['rubro'] == "41.03.1500.052.00-2024505770045-1.2.4.3.03-01-1-CSF"){$resaltar = 'bg-warning';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
