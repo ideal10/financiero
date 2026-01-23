@@ -117,7 +117,7 @@ $template->setValue('SE_FIRMA', $seFirma);
 $template->setValue('TIPO_CONTRATO', $tipo_contrato);
 $template->setValue('PRO', $pro);
 $template->setValue('GES', $ges);
-$template->setValue('COD_AREA', $cod_area);
+$template->setValue('COD_AREA', $cod_area.' ');
 
 // Actividades
 $template->setValue('ACTIVIDADES', $actividadesTexto);
