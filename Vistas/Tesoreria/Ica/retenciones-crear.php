@@ -27,6 +27,7 @@
 						<option value="">Seleccione tipo</option>
 						<option value="mensual">Mensual</option>
 						<option value="bimensual">Bimensual</option>
+						<option value="trimensual">Trimensual</option>
 					</select>
 				</div>
 			</div>
@@ -42,6 +43,11 @@
 					<option v-if="tipoPeriodo === 'bimensual'" v-for="(bimestre, index) in bimestres" :key="index" :value="bimestre.value">
 						{{ bimestre.text }}
 					</option>
+					
+					<option v-if="tipoPeriodo === 'trimensual'" v-for="(bimestre, index) in trimestres" :key="index" :value="trimestre.value">
+						{{ trimestre.text }}
+					</option>
+
 				</select>
 			</div>
 			<div class="form-control w-25">
