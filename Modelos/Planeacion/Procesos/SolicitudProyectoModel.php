@@ -162,9 +162,21 @@
                     $indicadores = $this->select_all($sql);
                     $arrIndicadores = [];
                     foreach ($indicadores as $indicador) {
-                        $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
-                        WHERE banco_proyecto_id = '$proyecto[banco_proyecto_id]' AND indicador = '{$indicador['indicador']}'";
-                        $arrActividades = $con->select_all($sqlActividades);
+                        $arrActividades = [];
+                        $sqlActividades = "SELECT descripcion as actividad,indicador,banco_proyecto_id as proyecto_id 
+                        FROM plan_banco_proyectos_det_actividades
+                        WHERE banco_proyecto_id = '$proyecto[banco_proyecto_id]' AND indicador = '$indicador[indicador]'";
+                        $actividades = $this->select_all($sqlActividades);
+
+                        foreach ($actividades as $ac) { $arrActividades[] = $ac;}
+
+                        $sql = "SELECT descripcion as actividad, indicador, banco_proyecto_id as proyecto_id 
+                        FROM plan_solicitud_proyectos_det_actividades 
+                        WHERE solicitud_id = $this->intConsecutivo AND indicador = '$indicador[indicador]' 
+                        AND banco_proyecto_id = '$proyecto[banco_proyecto_id]'";
+                        $actividades = $this->select_all($sql);
+
+                        foreach ($actividades as $ac) { $arrActividades[] = $ac;}
 
                         $arrIndicador = HelperPaginacion::bancoProyectoIndicadores($proyecto['banco_proyecto_id'],1,1,$indicador['indicador'])['data'][0];
                         $arrIndicador = [
@@ -183,7 +195,7 @@
                     
                     $arrProyecto['indicadores_seleccionados'] = $arrIndicadores;
                     $arrDetalle[] = $arrProyecto;
-                    dep($proyecto);exit;
+                    dep($arrDetalle);exit;
                 }
                 $request['detalle'] = $arrDet;
             }
