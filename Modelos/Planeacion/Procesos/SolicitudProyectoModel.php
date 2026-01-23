@@ -158,7 +158,7 @@
                     ];
 
                     $sql = "SELECT * FROM plan_solicitud_proyectos_det 
-                    WHERE solicitud_id = $this->intConsecutivo GROUP BY indicador";
+                    WHERE solicitud_id = $this->intConsecutivo AND '$proyecto[banco_proyecto_id]' GROUP BY indicador";
                     $indicadores = $this->select_all($sql);
                     $arrIndicadores = [];
                     foreach ($indicadores as $indicador) {
@@ -190,12 +190,51 @@
                             'actividad'=>"",
                         ];
 
+                        $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                        WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
+                        AND indicador = '$indicador[indicador]' GROUP BY meta";
+
+                        $metas = $this->select_all($sql);
+                        $arrMetas = [];
+                        foreach ($metas as $meta) {
+                            $arrMeta = HelperPaginacion::bancoProyectoMetas($proyecto['banco_proyecto_id'],$indicador['indicador'],1,1,$meta['meta'])['data'][0];
+                            $arrMeta = [
+                                "indicador"=>$indicador['indicador'],
+                                "proyecto_id"=>$proyecto['banco_proyecto_id'],
+                                "codigo"=>$meta['meta'],
+                                "nombre"=>$arrMeta['nombre'],
+                                "fuentes_seleccionadas"=>[],
+                                "fuente"=>["proyecto_id"=>$proyecto['banco_proyecto_id'],"codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>0],
+                            ];
+
+                            $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                            WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
+                            AND indicador = '$indicador[indicador]' AND meta = '$meta[meta]'
+                            GROUP BY fuente";
+                            $fuentes = $this->select_all($sql);
+                            $arrFuentes = [];
+
+                            foreach ($fuentes as $fuente) {
+                                $arrFuente = HelperPaginacion::bancoProyectoFuentes($proyecto['banco_proyecto_id'],$indicador['indicador'],$meta['meta'],1,1,$fuente['fuente'])['data'][0];
+                                $arrFuente = [
+                                    "indicador"=>$indicador['indicador'],
+                                    "proyecto_id"=>$proyecto['banco_proyecto_id'],
+                                    "codigo"=>$fuente['fuente'],
+                                    "nombre"=>$arrFuente['nombre'],
+                                    "valor"=>$fuente['valor'],
+                                    "valor_formato"=>formatNum($fuente['valor'],2)
+                                ];
+                                $arrFuentes[] = $arrFuente;
+                            }
+                            $arrMeta['fuentes_seleccionadas'] = $arrFuentes;
+                            $arrMetas[] = $arrMeta;
+                        }
+                        $arrIndicador['metas_seleccionadas'] = $arrMetas;
                         $arrIndicadores[] = $arrIndicador;
                     }
                     
                     $arrProyecto['indicadores_seleccionados'] = $arrIndicadores;
                     $arrDetalle[] = $arrProyecto;
-                    dep($arrDetalle);exit;
                 }
                 $request['detalle'] = $arrDet;
             }
