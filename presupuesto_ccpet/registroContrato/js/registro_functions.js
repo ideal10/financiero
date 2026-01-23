@@ -948,6 +948,7 @@ var app = new Vue({
             
             
             addField("seFirma", this.fecha);
+            addField('codArea', this.codArea);
 
             // ITEMS DE LA MINUTA
             addField("items", JSON.stringify(this.arrayItems));

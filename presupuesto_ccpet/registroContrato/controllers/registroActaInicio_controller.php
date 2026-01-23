@@ -42,6 +42,7 @@ $fecha_registro = $_POST['fecha_registro'] ?? '';
 $supervisor = $_POST['supervisor'] ?? '';
 $tipo_contrato = $_POST['tipo_contrato'] ?? '';
 $fecha_termino = $_POST['fecha_termino'] ?? '';
+$cod_area = $_POST['codArea'] ?? '';
 
 // Formatear fecha CDP
 $fechaCdpFormat = '';
@@ -121,6 +122,7 @@ $template->setValue('FECHA_REGISTRO', $fechaRegistroFromat);
 $template->setValue('SUPERVISOR', $supervisor);
 $template->setValue('TIPO_CONTRATO', $tipo_contrato);
 $template->setValue('FECHA_TERMINA', $fecha_termino);
+$template->setValue('COD_AREA', $cod_area.' ');
 
 
 
