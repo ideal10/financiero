@@ -36,7 +36,7 @@
 			<div class="form-control w-25">
 				<label class="form-label">Mes<span class="text-danger fw-bolder">*</span>:</label>
 				<select v-model="periodoSeleccionado" :disabled="!tipoPeriodo" class="form-select" disabled>
-					<option value="">Seleccione {{ tipoPeriodo ? (tipoPeriodo === 'mensual' ? 'mes' : 'bimestre') : 'período' }}</option>
+					<option value="">Seleccione {{ tipoPeriodo ? (tipoPeriodo === 'mensual' ? 'mes' : tipoPeriodo === 'bimensual' ? 'bimestre' : tipoPeriodo === 'trimensual' ? 'trimestre' : 'período') : 'período' }}</option>
 					
 					<option v-if="tipoPeriodo === 'mensual'" v-for="(mes, index) in meses" :key="index" :value="mes.value">
 						{{ mes.text }}

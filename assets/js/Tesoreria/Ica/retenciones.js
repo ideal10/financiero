@@ -62,10 +62,10 @@ var app = new Vue({
             ],
 
 			trimestres: [
-                { value: '01-02-03', text: 'Enero - Febrero - Marzo' },
-                { value: '04-05-06', text: 'Abril- Mayo - Junio' },
-                { value: '07-08-09', text: 'Julio - Agosto - Septiembre' },
-                { value: '10-11-12', text: 'Octubre - Noviembre - Diciembre' }
+                { value: '01-03', text: 'Enero - Febrero - Marzo' },
+                { value: '04-06', text: 'Abril- Mayo - Junio' },
+                { value: '07-09', text: 'Julio - Agosto - Septiembre' },
+                { value: '10-12', text: 'Octubre - Noviembre - Diciembre' }
             ],
 
 			txtConcepto:'',
