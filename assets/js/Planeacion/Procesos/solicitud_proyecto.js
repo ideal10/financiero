@@ -362,9 +362,10 @@ const app = {
                         const fuentes = meta.fuentes_seleccionadas;
                         fuentes.forEach(fuente => {
                             totalFuente+=parseFloat(fuente.valor);
-                            total+=totalFuente;
+                            
                         });
-                        meta.total_fuentes = totalFuente;    
+                        meta.total_fuentes = totalFuente;  
+                        total+=totalFuente;  
                     });
                 });
             });

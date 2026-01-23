@@ -1,8 +1,9 @@
 <?php 
     headerAdmin($data); 
-    getModal("modalSectores");
-    getModal("modalProgramas");
-    getModal("modalProductos");
+    getModal("modalBancoProyectos");
+    getModal("modalIndicadores");
+    getModal("Planeacion/modalMetas");
+    getModal("Planeacion/modalFuentes");
 ?>
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
@@ -13,6 +14,12 @@
             <input type="text"  style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
             <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
         </div>
+    </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Estado:</label>
+        <span :class="[strEstado == 'S'  ? 'badge-warning' : strEstado == 'A' ? 'badge-success' : 'badge-danger']" class="badge">
+            {{ strEstado == 'S' ? 'Pendiente' : strEstado == 'A' ? 'Aprobado' : 'Anulado' }}
+        </span>
     </div>
     <div class="form-control">
         <label class="form-label mb-0" for="">Fecha de solicitud <span class="text-danger fw-bolder">*</span>:</label>
@@ -75,7 +82,7 @@
                     <div class="form-control exclude">
                         <label class="form-label">Indicador:</label>
                         <div class="d-flex">
-                            <input type="text" class="bg-warning cursor-pointer w-25" v-model="data.indicador.codigo" @dblclick="getDetalle(data.id);isModalIndicadores = true">
+                            <input type="text" class="bg-warning cursor-pointer w-25" v-model="data.indicador.codigo" @dblclick="isModalIndicadores=true;intBpin=data.id;getSearch(1,'indicadores');">
                             <input type="text" :value="data.indicador.nombre" disabled>
                             <app-button color="primary" @click="addItem('indicador',data.indicador)">Agregar</app-button>
                         </div>
@@ -100,7 +107,8 @@
                                 <div class="form-control exclude">
                                     <label class="form-label">Meta:</label>
                                     <div class="d-flex">
-                                        <input type="text" class="bg-warning cursor-pointer w-25" v-model="indicador.meta.codigo" @dblclick="getDetalle(indicador,'metas');isModalMetas = true">
+                                        <input type="text" class="bg-warning cursor-pointer w-25" v-model="indicador.meta.codigo" 
+                                        @dblclick="isModalMetas = true;strIndicador=indicador.codigo;getSearch(1,'metas')">
                                         <input type="text" :value="indicador.meta.nombre" disabled>
                                         <app-button color="primary" @click="addItem('metas',indicador.meta)">Agregar</app-button>
                                     </div>
@@ -127,7 +135,7 @@
                                                     <label class="form-label">Fuente:</label>
                                                     <div class="d-flex">
                                                         <input class="w-25 bg-warning cursor-pointer" 
-                                                        @dblclick="getDetalle(meta,'fuentes');isModalFuentes=true;" 
+                                                        @dblclick="isModalFuentes=true;strMeta=meta.codigo;getSearch(1,'fuentes')" 
                                                         readonly type="text"  
                                                         :value="meta.fuente.codigo">
                                                         <input type="input" disabled :value="meta.fuente.nombre">
@@ -219,97 +227,6 @@
                     </div>
                 </li>
             </ul>
-        </div>
-    </div>
-</div>
-
-<div v-show="isModalIndicadores" class="modal">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Buscar indicadores</h5>
-                <button type="button" @click="isModalIndicadores=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre</th>
-                                <th>Unidad de medida</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrIndicadores" :key="index" @dblclick="selectItem(data,'indicadores')">
-                                <td class="text-center">{{$formatCode(data.codigo,[2,2,3,2],'.')}}</td>
-                                <td>{{data.nombre}}</td>
-                                <td class="text-center">{{data.unidad}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div v-show="isModalMetas" class="modal">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Buscar metas</h5>
-                <button type="button" @click="isModalMetas=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrMetas" :key="index" @dblclick="selectItem(data,'metas')">
-                                <td class="text-center">{{data.codigo}}</td>
-                                <td>{{data.nombre}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div v-show="isModalFuentes" class="modal">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Buscar fuentes</h5>
-                <button type="button" @click="isModalFuentes=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nombre</th>
-                                <th>Valor programado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrFuentes" :key="index" @dblclick="selectItem(data,'fuentes')">
-                                <td class="text-center">{{data.codigo}}</td>
-                                <td>{{data.nombre}}</td>
-                                <td class="text-right">{{$formatNumber(data.valor)}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     </div>
 </div>
