@@ -223,12 +223,6 @@
                 $pdf->MultiCell(160,4,formatCodigo($indicador['codigo'],[2,2,3,2])." - ".$indicador['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
-                $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-                $pdf->MultiCell(30,4,"Unidad de medida","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-                $pdf->MultiCell(160,4,$indicador['unidad'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->ln();
-
                 $arrActividades = $indicador['actividades'];
                 $index =1;
                 foreach ($arrActividades as $actividad) {
