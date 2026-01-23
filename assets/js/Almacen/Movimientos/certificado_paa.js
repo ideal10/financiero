@@ -295,6 +295,9 @@ const app = ({
                 let formData = new FormData();
                 formData.append("id", this.id);
                 formData.append("fecha", this.fecha);
+                formData.append("valor", this.valor);
+                formData.append("valor_paa", this.valorVigenciaPaa);
+                formData.append("codigo_paa", this.codigoPaa);
                 const response = await fetch(base_url+"/Almacen/Movimientos/CertificadoPaa/update",{method:"POST", body:formData});
                 const objData = await response.json();
     
