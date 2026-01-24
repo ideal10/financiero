@@ -62,6 +62,12 @@
 
             $request = $con->select_all($sql);
 
+            foreach ($request as &$det) {
+                $sql="SELECT sum(valor) as valor FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $det[id]";
+                $totalProgramado = $con->select($sql)['valor']; 
+                $det['total_programado'] = $totalProgramado;
+            }
+
             $totalRecords = $con->select($sqlTotal)['total'];
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -131,13 +137,15 @@
             }
 
             $con = new Mysql();
-            $sql = "SELECT det.meta as codigo 
+            $sql = "SELECT det.meta as codigo,ins.vigencia 
             FROM plan_banco_proyectos_det det
+            INNER JOIN plan_inscripcion_proyectos ins ON det.banco_proyecto_id = ins.banco_proyecto_id
             WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta LIKE '$strBuscar%'
             GROUP BY det.meta $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_banco_proyectos_det det
+            INNER JOIN plan_inscripcion_proyectos ins ON det.banco_proyecto_id = ins.banco_proyecto_id
             WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta LIKE '$strBuscar%'
             GROUP BY det.meta";
 
@@ -145,7 +153,9 @@
             $totalRecords = $con->select($sqlTotal)['total'];
 
             foreach ($request as &$det) {
-                $det['nombre'] = HelperPlaneacion::getNombreMeta(["bpin"=>$intBpin,"indicador"=>$strIndicador,"meta"=>$det['codigo']]);
+                $arrMeta = HelperPlaneacion::getMeta(["bpin"=>$intBpin,"indicador"=>$strIndicador,"meta"=>$det['codigo'],"vigencia"=>$det['vigencia']]);
+                $det['nombre'] = $arrMeta['nombre'];
+                $det['cantidad_programada'] = $arrMeta['cantidad'];
             }
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);

@@ -60,5 +60,30 @@
             }
             return $nombre;
         }
+
+        public static function getMeta($data){
+            $con = new Mysql();
+            $indicador = $data['indicador'];
+            $meta = $data['meta'];
+            $bpin = $data['bpin'];
+            $vigencia = $data['vigencia'];
+
+            $sql = "SELECT det.*
+            FROM plan_inscripcion_proyectos cab
+            INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+            INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+            INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+            WHERE (pro.bpin = '$bpin' OR pro.id = $bpin) AND det.indicador = '$indicador'
+            AND det.codigo = '$meta'";
+            
+
+            $request = $con->select($sql);
+            if(!empty($request)){
+                $arrCuatrenio = json_decode($request['cuatrenio'],true);
+                $cantidad = array_values(array_filter($arrCuatrenio,function($e)use($vigencia){return $e['periodo'] == $vigencia; }))[0]['cantidad'];
+                $request['cantidad'] = $cantidad;
+            }
+            return $request;
+        }
     }
 ?>

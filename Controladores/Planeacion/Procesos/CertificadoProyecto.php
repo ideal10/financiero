@@ -261,6 +261,22 @@
             die();
         }
 
+        public function getSolicitud(){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+                if($_POST){
+                    $id = intval($_POST['id']);
+                    $request = $this->model->selectSolicitud($id);
+                    if(!empty($request)){
+                        $arrResponse = array("status"=>true,"data"=>$request);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"La solicitud no existe");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+           die(); 
+        }
+
         public function getSaldosFuentes(){
             if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
