@@ -73,34 +73,17 @@
 
         public function updateDatos($id,$arrData){
             $this->arrData = $arrData;
-            $intIdSolicitud = $this->arrData['id'];
-            $intPdt = $this->arrData['pdt_id'];
             $intValor = $this->arrData['total'];
-            $strObservaciones = $this->arrData['objeto'];
-            $strObjeto = $this->arrData['proyecto']['objeto'];
-            $strBpin = $this->arrData['proyecto']['bpin'];
-            $intVigencia = $this->arrData['proyecto']['vigencia'];
+            $strObjeto = $this->arrData['objeto'];
             $strFecha = $this->arrData['fecha_certificado'];
+            $intVigencia = date_format(date_create($strFecha),"Y");
 
             $sql = "SELECT * FROM contrasolicitudproyecto WHERE consecutivo != $id AND estado = 'CE' AND vigencia = $intVigencia";
-
             $request = $this->select($sql);
-            $sql = "UPDATE  contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,
-            fecha=?,val_actividad=?,apor_municipio=?,observaciones=?,descripcion=?,solicitud_id=?,pdt_id=?
+
+            $sql = "UPDATE  contrasolicitudproyecto SET estado=?,fecha=?,val_actividad=?,apor_municipio=?,descripcion=?
             WHERE consecutivo = $id AND vigencia = $intVigencia";
-            $data = [ 
-                $strBpin, 
-                $strBpin, 
-                $intVigencia, 
-                "CE", 
-                $strFecha,
-                $intValor,
-                $intValor,
-                $strObservaciones,
-                $strObjeto,
-                $intIdSolicitud,
-                $intPdt
-            ];
+            $data = [  "CE", $strFecha, $intValor, $intValor, $strObjeto];
             $request = $this->update($sql,$data);
             return $request;
         }
@@ -174,7 +157,8 @@
                         "indicadores_seleccionados"=>[],
                         "sector"=>["codigo"=>$arrProyecto['sector'],"nombre"=>$arrProyecto['nombre_sector']],
                         "programa"=>["codigo"=>$arrProyecto['programa'],"nombre"=>$arrProyecto['nombre_programa']],
-                        "total_programado"=>$arrProyecto['total_programado']
+                        "total_programado"=>$arrProyecto['total_programado'],
+                        "vigencia"=>$arrProyecto['vigencia']
                     ];
 
                     $sql = "SELECT * FROM plan_solicitud_proyectos_det 
@@ -235,10 +219,10 @@
                                     "dependencia" => $arrProyecto['dependencia']['codigo'],
                                     "indicador"=>$indicador['indicador'],
                                     "vigencia" => getVigenciaActual(),
-                                    "medio_pago"=>"CSF",
+                                    "medio_pago"=>$fuente['medio_pago'],
                                     "vig_gasto"=>1,
                                     "fuente"=>$fuente['fuente'],
-                                    "meta"=>$meta['meta']
+                                    "meta"=>$meta['meta'],
                                 ])['saldo'];
                                 
                                 $arrFuente = [
@@ -247,7 +231,8 @@
                                     "codigo"=>$fuente['fuente'],
                                     "nombre"=>$arrFuente['nombre'],
                                     "valor"=>$fuente['valor'],
-                                    "saldo"=>$saldo
+                                    "saldo"=>$saldo,
+                                    "medio_pago"=>$fuente['medio_pago'],
                                 ];
                                 $totalFuente+=$fuente['valor'];
                                 $totalProyecto +=$fuente['valor'];
@@ -272,21 +257,13 @@
             return $request;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector="",$strPrograma="",$strBuscar){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo){
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
-            }
-
-            if($strSector!=""){
-                $strSector = " AND sol.sector = '$strSector'";
-            }
-
-            if($strPrograma!=""){
-                $strPrograma = " AND sol.programa = '$strPrograma'";
             }
 
             if($intCodigo !=""){
@@ -296,35 +273,25 @@
             $sql = "SELECT 
             cab.codigo as id,
             cab.consecutivo,
-            cab.observaciones as objeto,
+            cab.descripcion as objeto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.estado,
-            cab.codproyecto as bpin,
             cab.descripcion as nombre_proyecto,
             cab.vigencia,
             ar.nombrearea as responsable,
             sol.total,
-            se.nombre as nombre_sector,
-            pro.nombre as nombre_programa,
-            sol.pdt_id,
-            sol.id as solicitud,
-            sol.sector,
-            sol.programa
+            sol.id as solicitud
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector
+            WHERE cab.vigencia = '$vigencia'
             ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector";
+            WHERE cab.vigencia = '$vigencia'";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -370,9 +337,9 @@
                             FROM plan_certificado_metas
                             WHERE codigo = '$meta[codigo]' 
                             AND cab_id = $intCodigo 
-                            AND indicador = '$indicador[indicador]' 
+                            AND indicador = '$indicador[codigo]' 
                             AND periodo = $meta[periodo]
-                            AND banco_proyecto_id = $proyecto[proyecto_id]";
+                            AND banco_proyecto_id = $proyecto[id]";
                             $cantidad = $this->select($sql)['cantidad'];
                             $meta['cantidad'] = $cantidad;
                         }
@@ -382,7 +349,7 @@
                 }
                 
                 $arrSolicitud['detalle'] = $arrDetalle;
-                $arrSolicitud['objeto_certificado'] = $request['objeto'];
+                $arrSolicitud['objeto'] = $request['objeto'];
                 $request['solicitud'] = $arrSolicitud;
             }
             return $request;
@@ -396,37 +363,44 @@
             $arrDetalle = $arrData['solicitud']['detalle'];
             $flag = false;
             $return ="";
-
             foreach ($arrDetalle as $det) {
                 $indicadores = $det['indicadores_seleccionados'];
                 foreach ($indicadores as $indicador) {
-                    $fuentes = $indicador['fuentes_seleccionadas'];
-                    foreach ($fuentes as $fuente) {
-                        $bpin = $fuente['bpin'];
-                        $codigoFuente = $fuente['codigo'];
-                        $dependencia = $fuente['dependencia'];
-                        $vigencia = $arrProyecto['vigencia'];
-                        $indicadorProducto = $fuente['indicador'];
-
-                        $sql = "SELECT *
-                        FROM ccpetcdp_detalle 
-                        WHERE bpim = '$bpin' AND fuente = '$codigoFuente' 
-                        AND indicador_producto = '$indicador' AND vigencia = '$vigencia' 
-                        AND codigo_vigenciag LIKE '1' AND medio_pago = 'CSF' 
-                        AND tipo_mov = '201' AND seccion_presupuestal LIKE '$dependencia'";
-
-                        $request = $this->select($sql);
-                        if(!empty($request)){
-                            $flag = true;
-                            $return ="existe";
+                    $metas = $indicador['metas_seleccionadas'];
+                    foreach ($metas as $meta) {
+                        $fuentes = $indicador['fuentes_seleccionadas'];
+                        foreach ($fuentes as $fuente) {
+                            $bpin = $det['bpin'];
+                            $dependencia = $det['dependencia']['codigo'];
+                            $codigoFuente = $fuente['codigo'];
+                            $vigencia = $det['vigencia'];
+                            $indicadorProducto = $fuente['indicador'];
+                            $meta = $meta['codigo'];
+                            $medioPago = $fuente['medio_pago'];
+    
+                            $sql = "SELECT *
+                            FROM ccpetcdp_detalle 
+                            WHERE bpim = '$bpin' AND fuente = '$codigoFuente' 
+                            AND indicador_producto = '$indicador' AND vigencia = '$vigencia' 
+                            AND codigo_vigenciag = '1' AND medio_pago = '$medioPago' 
+                            AND tipo_mov = '201' AND seccion_presupuestal = '$dependencia' AND meta = '$meta'";
+    
+                            $request = $this->select($sql);
+                            if(!empty($request)){
+                                $flag = true;
+                                $return ="existe";
+                                break;
+                            }
+                        }
+                        if($flag){
                             break;
                         }
                     }
+
                     if($flag){
                         break;
                     }
                 }
-
                 if($flag){
                     break;
                 }

@@ -206,9 +206,7 @@
                 if($strTipoBusqueda == "solicitudes_proyecto"){ 
                     $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
-                    $strBuscarSector = strClean($_POST['buscar_sector']);
-                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscar);
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

@@ -29,11 +29,11 @@
     <div class="w-50 d-flex">
         <div class="form-control">
             <label class="form-label mb-0" for="">Fecha de solicitud:</label>
-            <input  type="text" :value="objSolicitud.fecha_solicitud" disabled>
+            <input  type="date" :value="objSolicitud.fecha_solicitud" disabled>
         </div>
         <div class="form-control">
             <label class="form-label mb-0" for="">Fecha de vencimiento:</label>
-            <input  type="text" :value="objSolicitud.fecha_vencimiento" disabled>
+            <input  type="date" :value="objSolicitud.fecha_vencimiento" disabled>
         </div>
         <div class="form-control">
             <label class="form-label mb-0" for="">Total certificado:</label>
@@ -91,8 +91,8 @@
                                                     <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
                                                 </div>
                                                 <div class="form-control">
-                                                    <label class="form-label">Cantidad a certificar:</label>
-                                                    <input type="text" class="text-center" v-model="meta.cantidad"> 
+                                                    <label class="form-label">Cantidad certificada:</label>
+                                                    <input type="text" class="text-center" disabled :value="meta.cantidad"> 
                                                     <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="meta.errores">
                                                         <li class="text-danger" v-for="(err,index) in meta.errores.cantidad" :key="index">{{err}}</li>
                                                     </ul>
@@ -103,20 +103,18 @@
                                             <table class="table fw-normal exclude" v-if="meta.fuentes_seleccionadas">
                                                 <thead>
                                                     <tr class="text-center">
-                                                        <th class="bg-blue-water" colspan="4">Fuentes</th>
+                                                        <th class="bg-blue-water" colspan="3">Fuentes</th>
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th class="bg-blue-water" >Código</th>
                                                         <th class="bg-blue-water" >Nombre</th>
-                                                        <th class="bg-blue-water" >Saldo</th>
-                                                        <th class="bg-blue-water" >Valor solicitado</th>
+                                                        <th class="bg-blue-water" >Valor certificado</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr class="dropdown-item exclude" v-for="(fuente,k) in meta.fuentes_seleccionadas" :key="k">
                                                         <td class="text-center">{{fuente.codigo}}</td>
                                                         <td>{{fuente.nombre}}</td>
-                                                        <td class="w-25 text-right"> {{$formatNumber(fuente.saldo)}}</td>
                                                         <td class="w-25 text-right"> {{$formatNumber(fuente.valor)}}
                                                             <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="fuente.errores">
                                                                 <li class="text-danger" v-for="(err,index) in fuente.errores.valor" :key="index">{{err}}</li>
@@ -124,7 +122,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td colspan="3" class="text-right fw-bold">Total:</td>
+                                                        <td colspan="2" class="text-right fw-bold">Total:</td>
                                                         <td class="text-right fw-bold">{{$formatNumber(meta.total_fuentes)}}</td>
                                                     </tr>
                                                 </tbody>
