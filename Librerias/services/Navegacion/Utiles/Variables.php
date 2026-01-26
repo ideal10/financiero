@@ -1816,7 +1816,7 @@
                         "comando"=>"",
                         "orden"=>5,
                         "estado"=>1,
-                        "ruta"=>"serv-servicios-publicos/procesos/criticas/buscar",
+                        "ruta"=>"servicios-publicos/procesos/criticas/buscar",
                     ],
                     [
                         "nombre"=>"Menu facturacion",
