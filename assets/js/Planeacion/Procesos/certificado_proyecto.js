@@ -247,27 +247,6 @@ const app = {
             }
             window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id;
         },
-
-        updateTotalFuentes:function(){
-            let total = 0;
-            /* this.objSolicitud.detalle.forEach(function(det){
-                const indicadores = det.indicadores_seleccionados;
-                indicadores.forEach(indicador => {
-                    const metas = indicador.metas_seleccionadas;
-                    metas.forEach(meta => {
-                        let totalFuente = 0; 
-                        const fuentes = meta.fuentes_seleccionadas;
-                        fuentes.forEach(fuente => {
-                            totalFuente+=parseFloat(fuente.valor);
-                            
-                        });
-                        meta.total_fuentes = totalFuente;  
-                        total+=totalFuente;  
-                    });
-                });
-            }); */
-            return total;
-        },
     },
 };
 

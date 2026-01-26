@@ -80,8 +80,9 @@
             $request = $con->select($sql);
             if(!empty($request)){
                 $arrCuatrenio = json_decode($request['cuatrenio'],true);
-                $cantidad = array_values(array_filter($arrCuatrenio,function($e)use($vigencia){return $e['periodo'] == $vigencia; }))[0]['cantidad'];
-                $request['cantidad'] = $cantidad;
+                $arrPeriodo = array_values(array_filter($arrCuatrenio,function($e)use($vigencia){return $e['periodo'] == $vigencia; }))[0];
+                $request['cantidad'] = $arrPeriodo['cantidad'];
+                $request['periodo'] = $arrPeriodo['periodo'];
             }
             return $request;
         }

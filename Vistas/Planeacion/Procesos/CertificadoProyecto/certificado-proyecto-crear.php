@@ -82,8 +82,11 @@
                                                     <input type="text" class="text-center" disabled :value="meta.cantidad_programada"> 
                                                 </div>
                                                 <div class="form-control">
-                                                    <label class="form-label">Cantidad certificada:</label>
+                                                    <label class="form-label">Cantidad a certificar:</label>
                                                     <input type="text" class="text-center" v-model="meta.cantidad"> 
+                                                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="meta.errores">
+                                                        <li class="text-danger" v-for="(err,index) in meta.errores.cantidad" :key="index">{{err}}</li>
+                                                    </ul>
                                                 </div>
                                             </div>
                                         </li>
@@ -105,7 +108,11 @@
                                                         <td class="text-center">{{fuente.codigo}}</td>
                                                         <td>{{fuente.nombre}}</td>
                                                         <td class="w-25 text-right"> {{$formatNumber(fuente.saldo)}}</td>
-                                                        <td class="w-25 text-right"> {{$formatNumber(fuente.valor)}}</td>
+                                                        <td class="w-25 text-right"> {{$formatNumber(fuente.valor)}}
+                                                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="fuente.errores">
+                                                                <li class="text-danger" v-for="(err,index) in fuente.errores.valor" :key="index">{{err}}</li>
+                                                            </ul>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td colspan="3" class="text-right fw-bold">Total:</td>
@@ -126,13 +133,7 @@
                                     </thead>
                                     <tbody>
                                         <tr class="exclude" v-for="(actividad,k) in indicador.actividades" :key="k">
-                                            <td>
-                                                <div class="form-control">
-                                                    <div class="d-flex align-items-center">
-                                                        <input type="text" class="text-right" disabled :value="actividad.descripcion">
-                                                    </div>
-                                                </div>
-                                            </td>
+                                            <td>{{actividad.descripcion}}</td>
                                         </tr>
                                     </tbody>
                                 </table>

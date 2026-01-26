@@ -156,6 +156,7 @@
                 $arrMeta = HelperPlaneacion::getMeta(["bpin"=>$intBpin,"indicador"=>$strIndicador,"meta"=>$det['codigo'],"vigencia"=>$det['vigencia']]);
                 $det['nombre'] = $arrMeta['nombre'];
                 $det['cantidad_programada'] = $arrMeta['cantidad'];
+                $det['periodo'] = $arrMeta['periodo'];
             }
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);

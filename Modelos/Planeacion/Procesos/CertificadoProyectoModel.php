@@ -11,40 +11,27 @@
         public function insertDatos($arrData){
             $this->arrData = $arrData;
             $intIdSolicitud = $this->arrData['id'];
-            $intPdt = $this->arrData['pdt_id'];
             $intValor = $this->arrData['total'];
-            $arrProyecto = $this->arrData['proyecto'];
-            $strObservaciones = $this->arrData['objeto'];
-            $strObjeto = $arrProyecto['objeto'];
-            $strBpin = $arrProyecto['bpin'];
-            $strSeccion = $arrProyecto['seccion'];
-            $strDependencia = $arrProyecto['dependencia'];
-            $intVigencia = $arrProyecto['vigencia'];
+            $strObjeto = $this->arrData['objeto'];
             $strFecha = $this->arrData['fecha_certificado'];
+            $intVigencia = getVigenciaActual();
 
-            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE' AND vigencia = $intVigencia";
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE'";
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
 
-                $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,
-                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id,consecutivo,seccion,dependencia)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO contrasolicitudproyecto(estado,fecha,val_actividad,apor_municipio,descripcion,solicitud_id,consecutivo,vigencia)
+                VALUES(?,?,?,?,?,?,?,?)";
                 $data = [ 
-                    $strBpin, 
-                    $strBpin, 
-                    $intVigencia, 
                     "CE", 
                     $strFecha,
                     $intValor,
                     $intValor,
-                    $strObservaciones,
                     $strObjeto,
                     $intIdSolicitud,
-                    $intPdt,
                     getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo'),
-                    $strSeccion,
-                    $strDependencia
+                    $intVigencia,
                 ];
 
                 $this->intConsecutivo = $this->insert($sql,$data);
@@ -60,39 +47,25 @@
 
         private function insertDatosDet(){
             $arrDetalle = $this->arrData['detalle'];
-            $this->delete("DELETE FROM plan_certificado_indicadores WHERE cab_id = $this->intConsecutivo");
             $this->delete("DELETE FROM plan_certificado_metas WHERE cab_id = $this->intConsecutivo");
 
             foreach ($arrDetalle as $det) {
                 $indicadores = $det['indicadores_seleccionados'];
                 foreach ($indicadores as $indicador) {
                     $metas = $indicador['metas_seleccionadas'];
+                    $producto = substr($indicador['codigo'],0,7);
                     foreach ($metas as $meta) {
-                        $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad) VALUES(?,?,?,?,?,?)";
+                        $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad,banco_proyecto_id) VALUES(?,?,?,?,?,?,?)";
                         $data = [
                             $this->intConsecutivo,
                             $meta['codigo'],
-                            $det['codigo_producto'],
+                            $producto,
                             $indicador['codigo'],
                             $meta['periodo'],
-                            $meta['cantidad']
+                            $meta['cantidad'],
+                            $meta['proyecto_id']
                         ];
-
                         $this->insert($sql,$data);
-                        $fuentes = $meta['fuentes_seleccionadas'];
-                        foreach ($fuentes as $fuente) {
-                            $sql = "INSERT INTO plan_certificado_indicadores(cab_id,producto,indicador,fuente,valor,meta) VALUES(?,?,?,?,?,?)";
-                            $data = [
-                                $this->intConsecutivo,
-                                $det['codigo_producto'],
-                                $indicador['codigo'],
-                                $fuente['codigo'],
-                                $fuente['valor'],
-                                $meta['codigo']
-                            ];
-                            $this->insert($sql,$data);
-                        }
-                        
                     }
                 }
             }
@@ -242,6 +215,7 @@
                                 "codigo"=>$meta['meta'],
                                 "nombre"=>$arrMeta['nombre'],
                                 "cantidad_programada"=>$arrMeta['cantidad_programada'],
+                                "periodo"=>$arrMeta['periodo'],
                                 "cantidad"=>0,
                                 "fuentes_seleccionadas"=>[],
                             ];
@@ -374,90 +348,41 @@
             $sql = "SELECT fecha,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato,
             solicitud_id, 
-            pdt_id,
             consecutivo, 
-            codproyecto as bpin,
             vigencia,
-            observaciones as objeto,
+            descripcion as objeto,
             estado,
-            seccion,
-            dependencia,
             codigo
             FROM contrasolicitudproyecto 
             WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
 
             $request = $this->select($sql);
             if(!empty($request)){
-                
-                $strBpin = $request['bpin'];
-                $strDependencia = $request['dependencia'];
-                $strSeccion = $request['seccion'];
-                $intVigencia = $request['vigencia'];
-                $intId = $request['codigo'];
-                $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
-                $arrColumnIndicadores = array_flip(array_column($arrIndicadoresSeleccionados,"indicador"));
-                $arrColumnMetas = array_flip(array_column($arrIndicadoresSeleccionados,"meta"));
-
-                $arrMetasVigentes = $this->select_all("SELECT * FROM plan_certificado_metas WHERE cab_id = $intId");
-
+                $intCodigo = $request['codigo'];
                 $arrSolicitud = $this->selectSolicitud($request['solicitud_id']);
-                $arrSolicitud['proyecto'] = array_values(array_filter($arrSolicitud['proyectos'],function($e)use($strDependencia,$strSeccion,$strBpin,$intVigencia){
-                    return $e['bpin'] == $strBpin && $intVigencia == $e['vigencia'] && $e['seccion']==$strSeccion && $e['dependencia'] == $strDependencia;
-                }))[0];
-
                 $arrDetalle = $arrSolicitud['detalle'];
-                foreach ($arrDetalle as &$producto) {
-                    $indicadores = $producto['indicadores'];
-                    $arrIndicadores = [];
-
-                    foreach ($indicadores as $indicador) {
-                        $metas = $indicador['metas'];
-                        $arrMetas = [];
-                        if(isset($arrColumnIndicadores[$indicador['codigo']]) && $indicador['seccion'] == $strSeccion 
-                        && $indicador['dependencia']==$strDependencia && $indicador['bpin'] == $strBpin){
-                            foreach ($metas as $meta) {
-                                $fuentes = $meta['fuentes'];
-                                if(isset($arrColumnMetas[$meta['codigo']])){
-                                    $arrFuentes = [];
-                                    $totalFuentes = 0;
-                                    foreach ($fuentes as &$fuente) {
-                                        $fuenteSeleccionada = array_values(array_filter($arrIndicadoresSeleccionados,function($e) use($indicador,$fuente,$meta){
-                                            return $fuente['codigo'] == $e['fuente'] && $indicador['codigo'] == $e['indicador'] && $meta['codigo'] == $e['meta'];
-                                        }));
-            
-                                        if(!empty($fuenteSeleccionada)){
-                                            $fuenteSeleccionada = $fuenteSeleccionada[0];
-                                            $fuente['valor_programado'] = $fuente['valor'];
-                                            $fuente['valor'] = $fuenteSeleccionada['valor'];
-                                            $fuente['bpin'] = $arrSolicitud['proyecto']['bpin'];
-                                            $fuente['dependencia'] = $indicador['dependencia'];
-                                            $totalFuentes+=$fuente['valor'];
-                                            array_push($arrFuentes,$fuente);
-                                        }
-                                    }
-    
-        
-                                    $metaSeleccionada = array_values(array_filter($arrMetasVigentes,function($e) use($indicador,$meta){
-                                        return $meta['codigo']== $e['codigo']  && $meta['periodo'] == $e['periodo']
-                                        && $indicador['codigo'] == $e['indicador'];
-                                    }));
-        
-                                    if(!empty($metaSeleccionada)){
-                                        $meta['cantidad'] = $metaSeleccionada[0]['cantidad'];
-                                        $meta['fuentes_seleccionadas'] = $arrFuentes;
-                                        $meta['total_fuentes'] = $totalFuentes;
-                                        array_push($arrMetas,$meta);
-                                    }
-                                }
-                            }
-                            $indicador['metas_seleccionadas'] = $arrMetas;
-                            array_push($arrIndicadores,$indicador);
+                foreach ($arrDetalle as &$proyecto) {
+                    $indicadores = $proyecto['indicadores_seleccionados'];
+                    foreach ($indicadores as &$indicador) {
+                        $metas = $indicador['metas_seleccionadas'];
+                        foreach ($metas as &$meta) {
+                            $sql = "SELECT cantidad 
+                            FROM plan_certificado_metas
+                            WHERE codigo = '$meta[codigo]' 
+                            AND cab_id = $intCodigo 
+                            AND indicador = '$indicador[indicador]' 
+                            AND periodo = $meta[periodo]
+                            AND banco_proyecto_id = $proyecto[proyecto_id]";
+                            $cantidad = $this->select($sql)['cantidad'];
+                            $meta['cantidad'] = $cantidad;
                         }
+                        $indicador['metas_seleccionadas'] = $metas;
                     }
-                    $producto['indicadores_seleccionados'] = $arrIndicadores;
+                    $proyecto['indicadores_seleccionados'] = $indicadores;
                 }
+                
                 $arrSolicitud['detalle'] = $arrDetalle;
-                $arrSolicitud['objeto'] = $request['objeto'];
+                $arrSolicitud['objeto_certificado'] = $request['objeto'];
                 $request['solicitud'] = $arrSolicitud;
             }
             return $request;
