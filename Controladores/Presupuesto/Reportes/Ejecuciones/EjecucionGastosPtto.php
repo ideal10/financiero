@@ -667,7 +667,8 @@
                             $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
                             if(!empty($parametrosRubro)){
                                 $arrRubro = $usada;
-                                $arrRubro['indicador'] = $indicador; 
+                                $arrRubro['indicador'] = $arrIndicador; 
+                                $arrRubro['subprograma'] = $arrSubprograma;
                                 $arrRubro['dependencia'] = $usada['seccion_presupuestal']; 
                                 $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
                             }else{

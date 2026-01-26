@@ -609,7 +609,15 @@ function getPttoParametroRubro($tipo){
 function getPttoRubroFormato($parametros,$data){
     $rubro = [];
     if($parametros['tipo']=="inversion"){
-        if($parametros['indicador']){$rubro[] = $data['indicador'];}
+        if($parametros['indicador']){
+            $arrIndicador = $data['indicador'];
+            $arrSubprograma = $data['subprograma'];
+            $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrIndicador[2].$arrIndicador[3]";
+            if($parametros['subprograma']){
+                $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
+            }
+            $rubro[] = $indicador;
+        }
         if($parametros['bpin']){$rubro[] = $data['bpim'];}
         if($parametros['meta']){if($data['meta'] != 0){$rubro[] = $data['meta'];}}
         if($parametros['fuente']){$rubro[] = $data['fuente'];}
