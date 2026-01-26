@@ -71,10 +71,6 @@
                 $deuda = $rowDeuda[0] - $rowDeuda[1];
 
                 $totalDeuda += $deuda;
-
-                if ($rowServ[0] == 1) {
-                    $totalPagado += $rowRecaudo[4];
-                }
             }
 
             $sqlAcuerdo = "SELECT AP.codigo_acuerdo, AP.codigo_factura, AP.fecha_acuerdo, AP.medio_pago, AP.valor_abonado FROM srv_acuerdo_cab AS AP, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'A' AND CD.numero_facturacion = AP.codigo_factura ORDER BY AP.fecha_acuerdo ASC";
@@ -83,14 +79,13 @@
 
                 $deuda = round($rowAcuerdo[4] / $cant, 2);
                 $totalDeuda += $deuda;
-                if ($rowServ[0] == 1) {
-                    $totalPagado += $rowAcuerdo[4];
-                }
             }
 
             $total = $totalValorMes + $totalDeuda;
             $totalSumConsumo += $totalValorMes;
             $totalSumDeuda += $totalDeuda;
+
+            $totalPagado += $total;
 
             $datos[] = $rowServ[0];
             $datos[] = $rowServ[1];
