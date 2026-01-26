@@ -16,6 +16,7 @@ const app = {
                 "vigencia":false,
                 "medio_pago":false,
                 "indicador":false,
+                "subprograma":false,
                 "bpin":false,
                 "meta":false,
                 "tipo":"funcionamiento",
@@ -23,6 +24,7 @@ const app = {
             objInversion:{
                 "cuenta":false,
                 "indicador":true,
+                "subprograma":true,
                 "bpin":true,
                 "meta":true,
                 "fuente":true,
