@@ -47,7 +47,7 @@
                 <td class="text-center">{{data.fecha_vencimiento}}</td>
                 <td>{{data.solicita}}</td>
                 <td>{{data.objeto}}</td>
-                <td class="text-right">{{formatMoney(data.total)}}</td>
+                <td class="text-right">{{$formatNumber(data.total)}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'S'  ? 'badge-warning' : data.estado == 'A' ? 'badge-success' : 'badge-danger']" class="badge">
                         {{ data.estado == 'S' ? 'Pendiente' : data.estado == 'A' ? 'Aprobado' : 'Anulado' }}
