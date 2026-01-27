@@ -76,18 +76,19 @@
 
         public function guardar(){
             if(checkPermiso("w")){
-                if($_POST){
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
                     $errores = validator()->validate([
                         "nombre"=>"required",
                         "estado"=>"required",
-                    ])->getErrors();
+                    ],$data)->getErrors();
 
                     if(empty($errores)){
-                        $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
-                        $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
-                        $intConsecutivo = intval($_POST['consecutivo']);
-                        $intEstado = intval($_POST['estado']);
-                        $arrPermisos = json_decode($_POST['permisos'],true);
+                        $strNombre = strClean(ucfirst(strtolower($data['nombre'])));
+                        $strDescripcion = strClean(ucfirst(strtolower($data['descripcion'])));
+                        $intConsecutivo = intval($data['consecutivo']);
+                        $intEstado = intval($data['estado']);
+                        $arrPermisos = $data['permisos'];
                         $opcion = "";
                         if($intConsecutivo==0){
                             $opcion = 1;
