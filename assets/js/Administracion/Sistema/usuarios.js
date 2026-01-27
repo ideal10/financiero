@@ -68,19 +68,21 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("nombre",vueObj.strNombre);
-                    formData.append("usuario",vueObj.strUsuario);
-                    formData.append("correo",vueObj.strCorreo);
-                    formData.append("documento",vueObj.strDocumento);
-                    formData.append("contrasena",vueObj.strContrasena);
-                    formData.append("imagen",vueObj.strImagen);
-                    formData.append("perfil",vueObj.intPerfil);
-                    formData.append("estado",vueObj.intEstado);
-                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
-                    formData.append("consecutivo",vueObj.intConsecutivo);
+
+                    const data = {
+                        "nombre":vueObj.strNombre,
+                        "usuario":vueObj.strUsuario,
+                        "correo":vueObj.strCorreo,
+                        "documento":vueObj.strDocumento,
+                        "contrasena":vueObj.strContrasena,
+                        "imagen":vueObj.strImagen,
+                        "perfil":vueObj.intPerfil,
+                        "estado":vueObj.intEstado,
+                        "permisos":vueObj.arrPermisos,
+                        "consecutivo":vueObj.intConsecutivo,
+                    }
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Administracion/Sistema/Usuarios/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){

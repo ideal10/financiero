@@ -65,14 +65,16 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("nombre",vueObj.strNombre);
-                    formData.append("descripcion",vueObj.strDescripcion);
-                    formData.append("permisos",JSON.stringify(vueObj.arrPermisos));
-                    formData.append("estado",vueObj.intEstado);
-                    formData.append("consecutivo",vueObj.intConsecutivo);
+
+                    const data = {
+                        "nombre":vueObj.strNombre,
+                        "descripcion":vueObj.strDescripcion,
+                        "permisos":vueObj.arrPermisos,
+                        "estado":vueObj.intEstado,
+                        "consecutivo":vueObj.intConsecutivo,
+                    }
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Administracion/Sistema/Perfiles/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if(objData.status){
