@@ -107,9 +107,10 @@ const app = {
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/generar",{method:"POST",body:formData})
             const objData = await response.json()
             this.isLoading = false;
+            this.arrExportData = objData.datos;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
-        exportData:function(tipo){
+        exportData: async function(tipo){
             const selectSecciones = this.selectSecciones;
             const selectDependencias = this.selectDependencias;
             const selectTipos = this.selectTipos;
@@ -145,6 +146,20 @@ const app = {
                     return f == e.id;
                 }).length > 0
             });
+            
+            const obj = {
+                "tipo":tipo,
+                "fecha_inicial":this.strFechaInicial,
+                "fecha_final":this.strFechaFinal,
+                "situacion":this.selectSituacion,
+                "secciones":arrSecciones,
+                "dependencias":arrDependencias,
+                "vigencia":arrVigencias,
+                "tipo_cuentas":arrTipos,
+                "clasificadores":arrClasificadores,
+                "data":this.arrExportData,
+            }
+
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -157,30 +172,7 @@ const app = {
                 form.appendChild(input);
             }
 
-            let arrSeccionesOpciones = this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrDependenciasOpciones = this.selectDependencias.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
-
-            addField("tipo",tipo);
-            addField("fecha_inicial",this.strFechaInicial);
-            addField("fecha_final",this.strFechaFinal);
-            addField("situacion",this.selectSituacion);
-            addField("secciones",JSON.stringify(arrSeccionesOpciones));
-            addField("dependencias",JSON.stringify(arrDependenciasOpciones));
-            addField("vigencias",JSON.stringify(arrVigenciasOpciones));
-            addField("tipos",JSON.stringify(arrTiposOpciones));
-            addField("clasificadores",JSON.stringify(this.selectClasificadores));
-            addField("fuentes",JSON.stringify(arrFuentesOpciones));
-
-            //Filtros con nombre
-            addField("secciones_filtro",JSON.stringify(arrSecciones));
-            addField("dependencias_filtro",JSON.stringify(arrDependencias));
-            addField("vigencia_filtro",JSON.stringify(arrVigencias));
-            addField("tipo_cuentas_filtro",JSON.stringify(arrTipos));
-            addField("clasificadores_filtro",JSON.stringify(arrClasificadores));
-
+            addField("data",JSON.stringify(obj));
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

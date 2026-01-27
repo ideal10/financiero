@@ -29,46 +29,19 @@
 
         public function excel(){
             if(checkPermiso("r")){
-                if($_POST){
-                    $arrSecciones = json_decode($_POST['secciones'],true);
-                    $arrFuentes = json_decode($_POST['fuentes'],true);
-                    $arrDependencias = json_decode($_POST['dependencias'],true);
-                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
-                    $arrTipos = json_decode($_POST['tipos'],true);
-                    $arrVigencias = json_decode($_POST['vigencias'],true);
-                    $arrAreas = json_decode($_POST['areas'],true);   
-                    $strSituacion = strClean($_POST['situacion']);
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
-                    $strCuentaFinal = strClean($_POST['cuenta_final']);
-                    $request = $this->getReporte(
-                        $strFechaInicial,
-                        $strFechaFinal,
-                        $strSituacion,
-                        $arrSecciones,
-                        $arrDependencias,
-                        $arrFuentes,
-                        $arrVigencias,
-                        $arrTipos,
-                        $arrAreas,
-                        $arrClasificadores,
-                        $strCuentaInicial,
-                        $strCuentaFinal,
-                    );
-                    $entidad = configBasica();
-                    $intTipo = intval($_POST['tipo']);
-                    $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
-                    $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
-                    $data['objeto'] = $this;
-                    $data['data'] = $request;
-                    if($intTipo == 1){
-                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                        $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
-                    }else{
-                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                        $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
-                    }
+                $arrData = json_decode($_POST['data'],true);
+                $entidad = configBasica();
+                $intTipo = intval($arrData['tipo']);
+                $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
+                $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
+                $data['objeto'] = $this;
+                $data['data'] = $arrData;
+                if($intTipo == 1){
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
+                }else{
+                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
                 }
             }else{
                 header("location: ".URL);
