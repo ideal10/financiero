@@ -26,6 +26,7 @@ const app = ({
             codigoConceptoContable: '',
             arrConceptosContables: [],
             codigoServicio: '',
+            dependencia: '',
             arrServicios: [],
 
             isModalCuentas: false,
@@ -77,9 +78,31 @@ const app = ({
             const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/getDataCrear",{method:"POST"});
             const objData = await response.json();
             this.arrConceptosContables = objData.conceptos_otros_cobros;
-            this.arrCuentas = this.arrCuentasCopy = objData.cuentas_presupuestales;
             this.arrServicios = objData.servicios;
             this.isLoading = false;
+        },
+
+        setDatosServicio() {
+            
+            if (this.codigoServicio == "") {
+                this.dependenciaServicio = "";
+                return false;
+            }
+
+            const servicioEncontrado = this.arrServicios.find(servicio => servicio.id === this.codigoServicio);
+            this.dependencia = servicioEncontrado.dependencia;
+        },
+
+        async getDataCuentasPresupuestales() {
+            if (!this.dependencia) {
+                return false;
+            }
+        
+            let formData = new FormData();
+            formData.append("dependencia", this.dependencia);
+            const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/getCuentasPresupuestales",{method:"POST", body:formData});
+            const objData = await response.json();
+            this.arrCuentas = this.arrCuentasCopy = objData;
         },
 
         async getDataFuentes(intPagina=1) {
@@ -268,7 +291,6 @@ const app = ({
             const response = await fetch(base_url+"/ServiciosPublicos/Recursos/OtrosCobros/getDataVer",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrConceptosContables = objData.conceptos_otros_cobros;
-            this.arrCuentas = this.arrCuentasCopy = objData.cuentas_presupuestales;
             this.arrServicios = objData.servicios;
             this.nombreCobro = objData.otro_cobro.nombre;
             this.valorCobro = objData.otro_cobro.valor_cobro;
@@ -284,6 +306,8 @@ const app = ({
             this.nombreCpc = objData.otro_cobro.cpc != ''? objData.otro_cobro.nombre_cpc : '';
             this.clasificador = objData.otro_cobro.cpc != '' ? 3 : '';
             this.arrConsecutivos = objData.consecutivos;
+            this.setDatosServicio();
+            await this.getDataCuentasPresupuestales();
             this.isLoading = false;
         },
 

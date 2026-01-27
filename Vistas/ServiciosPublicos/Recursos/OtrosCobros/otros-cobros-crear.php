@@ -18,7 +18,7 @@
 
         <div class="form-control w-50">
             <label class="form-label m-0" for="">Servicio <span class="text-danger fw-bolder">*</span></label>
-            <select  v-model="codigoServicio">
+            <select  v-model="codigoServicio" @change="setDatosServicio(); getDataCuentasPresupuestales();">
                 <option value="">Seleccione</option>
                 <option v-for="item in arrServicios" :value="item.id">{{ item.nombre }}</option>
             </select>
