@@ -280,5 +280,12 @@
             }
             die();
         }
+
+        public function moverInfo(){
+            if($_SESSION["id"]==1){
+                $request = $this->model->selectTempProyectos();
+            }
+            die();
+        }
     }
 ?>

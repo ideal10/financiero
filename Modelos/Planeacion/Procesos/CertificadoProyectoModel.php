@@ -415,5 +415,49 @@
             }
             return $return;
         }
+
+        public function selectTempProyectos(){
+            echo "inicio";
+            $sql = "SELECT ban.*,pro.descripcion, pro.codigo,pro.solicitud_id
+            FROM contrasolicitudproyecto pro
+            INNER JOIN plan_banco_proyectos ban ON ban.bpin = pro.codproyecto";
+            $proyectos = $this->select_all($sql);
+            $arrData = [];
+            foreach ($proyectos as $pro) {
+                $sql = "SELECT me.codigo,me.producto,me.indicador,me.periodo,me.cantidad,ind.fuente,ind.valor 
+                FROM plan_certificado_indicadores ind
+                INNER JOIN plan_certificado_metas me ON me.codigo = ind.meta
+                WHERE ind.cab_id = $pro[codigo] GROUP BY me.codigo,me.producto,me.indicador,ind.fuente";
+                $metas = $this->select_all($sql);
+
+                $sql = "SELECT ind.producto,ind.indicador,act.descripcion
+                FROM plan_certificado_indicadores ind
+                INNER JOIN plan_solicitud_proyectos_det_actividades act ON ind.producto = act.producto
+                WHERE ind.cab_id = $pro[codigo] AND act.solicitud_id = $pro[solicitud_id]";
+                $actividades = $this->select_all($sql);
+
+                foreach ($metas as $met) {
+                    $sql = "UPDATE plan_solicitud_proyectos_det SET indicador=?,meta=?,fuente=?,banco_proyecto_id=?
+                    WHERE solicitud_id = $pro[solicitud_id] AND producto = '$met[producto]'";
+                    $this->update($sql,[$met['indicador'],$met['codigo'],$met['fuente'],$pro['id']]);
+
+                    $sql = "UPDATE plan_certificado_metas SET banco_proyecto_id=?
+                    WHERE cab_id = $pro[codigo] AND producto = '$met[producto]' AND indicador = '$met[indicador]'
+                    AND codigo = '$met[codigo]' AND periodo = $met[periodo]";
+                    $this->update($sql,[$pro['id']]);
+                }
+
+                foreach ($actividades as $act) {
+                    $sql = "UPDATE plan_solicitud_proyectos_det_actividades SET indicador=?,banco_proyecto_id=?
+                    WHERE solicitud_id = $pro[solicitud_id] AND producto = '$act[producto]'";
+                    $this->update($sql,[$act['indicador'],$pro['id']]);
+                }
+
+                $pro['detalle'] = $metas;
+                $pro['actividades'] = $actividades;
+                array_push($arrData,$pro);
+            }
+            echo "finalizado";
+        }
     }
 ?>
