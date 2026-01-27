@@ -4,6 +4,7 @@
     <footer>
         <script src="<?=media()."/plugins/jquery/jquery.min.js"?>"></script>
         <script src="<?=URL?>/sweetalert2/dist/sweetalert2.min.js"></script>
+        <script src="<?=URL?>/Librerias/vue/axios.min.js"></script>
 
         <?php if($data['vue']==1){?>
                 <script src="<?=URL?>/Librerias/vue/vue3.js"></script>

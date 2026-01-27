@@ -135,25 +135,27 @@
 		}
 		public function save(){
 			if(!empty($_SESSION)){
+				$raw = file_get_contents('php://input');
+            	$json = json_decode($raw, true);
 
-				if(empty($_POST['fecha_inicial']) || empty($_POST['fecha_final']) || empty($_POST['cuenta']) ){
+				if(empty($json['fecha_inicial']) || empty($json['fecha_final']) || empty($json['cuenta']) ){
 					$arrResponse = array("status"=>false,"msg"=>"Error de datos");
 				}else{
-					$arrData = json_decode($_POST['data'],true);
+					$arrData = $json['data'];
 					if(!is_array($arrData)){
 						$arrResponse = array("status"=>false,"msg"=>"Los datos no son válidos.");
 					}else{
-						$strFechaInicial = strClean($_POST['fecha_inicial']);
+						$strFechaInicial = strClean($json['fecha_inicial']);
 						$arrFechaInicial = explode("-",$strFechaInicial);
 						$strFechaInicial = $arrFechaInicial[0]."-".$arrFechaInicial[1]."-01";
-						$strFechaFinal = strClean($_POST['fecha_final']);
+						$strFechaFinal = strClean($json['fecha_final']);
 						$strFechaFinal = new DateTime($strFechaFinal);
 						$strFechaFinal->modify('last day of this month');
 						$strFechaFinal = $strFechaFinal->format("Y-m-d");
-						$strCuenta = strClean($_POST['cuenta']);
-						$floatExtractoCalculado = floatval($_POST['extracto_calculado']);
-						$floatExtractoBanco = floatval($_POST['extracto_banco']);
-						$floatDiferencia = floatval($_POST['diferencia']);
+						$strCuenta = strClean($json['cuenta']);
+						$floatExtractoCalculado = floatval($json['extracto_calculado']);
+						$floatExtractoBanco = floatval($json['extracto_banco']);
+						$floatDiferencia = floatval($json['diferencia']);
 						$request = $this->insertCab($strCuenta,$floatExtractoBanco,$floatExtractoCalculado,$floatDiferencia,$strFechaInicial,$strFechaFinal);
 						if($request > 0){
 							if(!empty($arrData)){
@@ -234,9 +236,13 @@
 			die();
 		}
 	}
-	if($_POST){
+	// Validar si viene por POST o por Axios (JSON)
+	$raw = file_get_contents('php://input');
+	$json = json_decode($raw, true);
+
+	if($_POST || $json !== null){
 		$obj = new ConciliacionController();
-		$accion = $_POST["action"];
+		$accion = $_POST["action"] ?? $json["action"];
 		switch ($accion){
 			case 'get':
 				$obj->getData();
