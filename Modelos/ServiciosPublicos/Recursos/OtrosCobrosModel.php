@@ -15,16 +15,18 @@ class OtrosCobrosModel extends Mysql {
         parent::__construct();
     }
 
-    public function cuentasPresupuestales() {
+    public function cuentasPresupuestales(int $dependencia) {
         $sql = "
             SELECT 
-            cuenta.codigo, 
-            cuenta.nombre, 
-            clasificador.clasificadores AS clasificador
+                cuenta.codigo, 
+                cuenta.nombre, 
+                clasificador.clasificadores AS clasificador
             FROM 
                 cuentasingresosccpetseleccionadas cuenta
             LEFT JOIN 
                 ccpetprogramarclasificadores clasificador ON cuenta.codigo = clasificador.cuenta
+            WHERE
+                cuenta.dependencia = $dependencia
             ORDER BY cuenta.codigo ASC
         ";
         $row = $this->select_all($sql);

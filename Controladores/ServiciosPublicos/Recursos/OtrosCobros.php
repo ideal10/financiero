@@ -98,10 +98,16 @@ class OtrosCobros extends Controllers{
         if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $arrResponse = array(
                 "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
-                "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
                 "servicios" => getServicios()
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    public function getCuentasPresupuestales() {
+        if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
+            $dependencia = $_POST['dependencia'];
+            echo json_encode($this->model->cuentasPresupuestales($dependencia),JSON_UNESCAPED_UNICODE);
         }
     }
 
@@ -195,7 +201,6 @@ class OtrosCobros extends Controllers{
             $request = $this->model->getOtroCobroById($otroCobroId);
             $arrResponse = array(
                 "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
-                "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
                 "servicios" => getServicios(),
                 "otro_cobro" => $request,
                 "consecutivos" => getConsecutivos('srv_otros_cobros', 'id')
