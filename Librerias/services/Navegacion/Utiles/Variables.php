@@ -2528,6 +2528,15 @@
                         "ruta"=>"ccp-informesdiari",
                     ]
                 ],
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reportes CUIPO",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"ccp-menucuipo",
+                    ]
+                ],
             ],
             [
                 "nombre"=>"Contratacion",
