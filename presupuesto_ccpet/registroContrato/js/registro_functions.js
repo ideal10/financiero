@@ -204,7 +204,7 @@ var app = new Vue({
 
             // Add the days
             const fechaFinal = new Date(fechaConMeses);
-            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
+            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales - 1);
             this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
         },
         /* metodos para traer información */
