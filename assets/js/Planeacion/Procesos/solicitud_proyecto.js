@@ -159,7 +159,7 @@ const app = {
             if(objData.status){
                 const data = objData.data;
                 this.arrConsecutivos =  objData.consecutivos;
-                this.arrDetalle = data.detalle;
+                this.arrDetalle = data.detalle[0].bpin == null ? []: data.detalle;
                 this.arrAreas = objData.areas;
                 this.intConsecutivo = data.id;
                 this.intSolicita = data.solicita;
