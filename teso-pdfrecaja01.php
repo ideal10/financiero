@@ -218,7 +218,7 @@ EOD;
 	}
 	
 	$pdf->ln(25);
-	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='11' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
+	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
 	while ($row = mysqli_fetch_row($res)) {
 		$_POST['ppto'][] = $row[0];
