@@ -82,7 +82,8 @@
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
                 "total_pages"=>$totalPages,
-                "programas"=>getProgramasBancoProyectos($strSector)
+                "programas"=>getProgramasBancoProyectos($strSector),
+                "sectores"=>getSectoresBancoProyectos()
             );
             return $arrResponse;
         }

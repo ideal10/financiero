@@ -129,6 +129,8 @@ const app = {
             formData.append("bpin",this.intBpin);
             formData.append("indicador",this.strIndicador);
             formData.append("meta",this.strMeta);
+            formData.append("sector",this.strSector);
+            formData.append("programa",this.strPrograma);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData});
@@ -139,6 +141,7 @@ const app = {
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
             this.arrProgramas = objData.programas;
+            this.arrSectores = objData.sectores;
             this.getBotones();
         },
 

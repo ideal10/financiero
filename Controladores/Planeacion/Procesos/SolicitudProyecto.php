@@ -228,6 +228,8 @@
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
 
                 if($strTipoBusqueda == "banco_proyectos"){
+                    $strSector = strClean($_POST['sector']);
+                    $strPrograma = strClean($_POST['programa']);
                     $request = HelperPaginacion::bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
                 }else if($strTipoBusqueda == "indicadores"){
                     $request = HelperPaginacion::bancoProyectoIndicadores($intBpin,$intPaginas,$intPaginaNow,$strBuscar);

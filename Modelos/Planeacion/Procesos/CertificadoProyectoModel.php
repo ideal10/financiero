@@ -107,12 +107,14 @@
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
             WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S'
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
             WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S'
             ORDER BY cab.id DESC";
 
             $request = $this->select_all($sql);
