@@ -1128,15 +1128,6 @@ document.addEventListener("click",function(event){
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
 window.addEventListener("load", function(){
-	const vueFlag = typeof Vue !== 'undefined' ? true : false;
-    if(!vueFlag){
-		if(document.querySelector(".cinta")){
-			document.querySelector(".cinta").style.display = "none";
-		}
-    }
-	//setDefaultCheckMultipleSelect();
-	//validRutaPermiso();
-    setNewStyleFile();
     getNavInfo();
 });
 
