@@ -3,23 +3,21 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/menu"],
                 ];
                 $data['titulo_pagina'] = "Contratos laborales";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-buscar",$data);
             }else{
@@ -28,18 +26,16 @@
             }
         }
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
                 ];
                 $data['titulo_pagina'] = "Contratos laborales";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-crear",$data);
             }else{
@@ -48,13 +44,12 @@
             }
         }
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/contratos/menu"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
                 ];
@@ -62,7 +57,6 @@
                 $data['titulo_pagina'] = "Contratos laborales";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
                 $this->view->getView($this,"contratos-ver",$data);
             }else{
@@ -71,7 +65,7 @@
             }
         }
         public function pdf(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['titulo_pagina'] = "CONTRATO LABORAL";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="contrato_laboral_".rand()*1000;
@@ -83,7 +77,7 @@
             }
         }
         public function initialData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $arrResponse = array(
                     "unidades"=>$this->model->selectUnidades(),
                     "secciones"=>$this->model->selecSecciones(),
@@ -96,7 +90,7 @@
             die();
         }
         public function save(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     if(!empty($arrData)){
@@ -150,29 +144,33 @@
                             $floatPension = floatval($_POST['pension']);
                             $id = 0;
                             if($intConsecutivo == 0){
-                                $request = $this->model->insertContrato(
-                                    $strTercero,
-                                    $intTipoContrato,
-                                    $intPeriodoId,
-                                    $strFechaInicio,
-                                    $strFechaFinal,
-                                    $strBancoId,
-                                    $strCuentaBanco,
-                                    $intCargoId,
-                                    $strJornada,
-                                    $strContrato,
-                                    $intAutomatico,
-                                    $arrCargo['requisitos'],
-                                );
-                                $id = $request;
-                            }else{
-                                if($_FILES['pdf']){
-                                    $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                    uploadFile($_FILES['pdf'],$ruta);
-                                    $request = $this->model->updateRuta($intConsecutivo,$ruta);
+                                if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
+                                    $request = $this->model->insertContrato(
+                                        $strTercero,
+                                        $intTipoContrato,
+                                        $intPeriodoId,
+                                        $strFechaInicio,
+                                        $strFechaFinal,
+                                        $strBancoId,
+                                        $strCuentaBanco,
+                                        $intCargoId,
+                                        $strJornada,
+                                        $strContrato,
+                                        $intAutomatico,
+                                        $arrCargo['requisitos'],
+                                    );
+                                    $id = $request;
                                 }
-                                $request = $this->model->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$arrCargo['requisitos'],$intCargoId);
-                                $id = $intConsecutivo;
+                            }else{
+                                if(checkPermiso("u","gestion-humana/procesos/contratos/menu")){
+                                    if($_FILES['pdf']){
+                                        $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                        uploadFile($_FILES['pdf'],$ruta);
+                                        $request = $this->model->updateRuta($intConsecutivo,$ruta);
+                                    }
+                                    $request = $this->model->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$arrCargo['requisitos'],$intCargoId);
+                                    $id = $intConsecutivo;
+                                }
                             }
     
                             if($request > 0){
@@ -214,7 +212,7 @@
             die();
         }
         public function getEdit(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
@@ -289,7 +287,7 @@
             die();
         }
         public function getSearch(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
