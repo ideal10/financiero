@@ -10,30 +10,33 @@
 	error_reporting(E_ALL);  */
 	class ConciliacionExportController {
 		public function exportExcel(){
+			$raw = file_get_contents('php://input');
+			$json = json_decode($raw, true);
+
 			if(!empty($_SESSION)){
-				$arrData = json_decode($_POST['data'],true);
+				$arrData = json_decode($json['data'],true);
 				if(!empty($arrData)){
-					$strType = $_POST['type'];
-					$arrData = json_decode($_POST['data'],true);
+					$strType = $json['type'];
+					$arrData = json_decode($json['data'],true);
 					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
 					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
-					$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
-					$arrFechaFinal = explode("-",$_POST['fecha_final']);
+					$arrFechaInicial = explode("-",$json['fecha_inicial']);
+					$arrFechaFinal = explode("-",$json['fecha_final']);
 					$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 					$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-					$strNombre = strClean($_POST['nombre']);
-					$strCuenta = strClean($_POST['cuenta']);
-					$floatExtractoCalculado = floatval($_POST['extracto_calculado']);
-					$floatExtractBanco = floatval($_POST['extracto_banco']);
-					$floatDiferencia = floatval($_POST['diferencia']);
-					$floatSaldoInicial = floatval($_POST['saldo_inicial']);
-					$floatSaldoFinal = floatval($_POST['saldo_final']);
-					$floatCreditoConciliado = floatval($_POST['credito_conciliado']);
-					$floatCreditoNoConciliado = floatval($_POST['credito_noconciliado']);
-					$floatDebitoConciliado = floatval($_POST['debito_conciliado']);
-					$floatDebitoNoConciliado = floatval($_POST['debito_noconciliado']);
-					$floatTotalDebito = floatval($_POST['total_debito']);
-					$floatTotalCredito = floatval($_POST['total_credito']);
+					$strNombre = strClean($json['nombre']);
+					$strCuenta = strClean($json['cuenta']);
+					$floatExtractoCalculado = floatval($json['extracto_calculado']);
+					$floatExtractBanco = floatval($json['extracto_banco']);
+					$floatDiferencia = floatval($json['diferencia']);
+					$floatSaldoInicial = floatval($json['saldo_inicial']);
+					$floatSaldoFinal = floatval($json['saldo_final']);
+					$floatCreditoConciliado = floatval($json['credito_conciliado']);
+					$floatCreditoNoConciliado = floatval($json['credito_noconciliado']);
+					$floatDebitoConciliado = floatval($json['debito_conciliado']);
+					$floatDebitoNoConciliado = floatval($json['debito_noconciliado']);
+					$floatTotalDebito = floatval($json['total_debito']);
+					$floatTotalCredito = floatval($json['total_credito']);
 
 					$objPHPExcel = new PHPExcel();
 					$objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
@@ -448,30 +451,33 @@
 		}
 		public function exportPdf(){
 			if(!empty($_SESSION)){
+				$raw = file_get_contents('php://input');
+				$json = json_decode($raw, true);
+
 				$con = new Mysql();
 				$sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='14' AND estado ='S'";
 				$arrFirmas = $con->select_all($sql);
 				define("FIRMAS",$arrFirmas);
-				$strType = $_POST['type'];
-				$arrData = json_decode($_POST['data'],true);
+				$strType = $json['type'];
+				$arrData = json_decode($json['data'],true);
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
 				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
-				$arrFechaInicial = explode("-",$_POST['fecha_inicial']);
-				$arrFechaFinal = explode("-",$_POST['fecha_final']);
+				$arrFechaInicial = explode("-",$json['fecha_inicial']);
+				$arrFechaFinal = explode("-",$json['fecha_final']);
 				$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 				$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-				$strNombre = strClean($_POST['nombre']);
-				$strCuenta = strClean($_POST['cuenta']);
-				$floatExtractoCalculado = floatval($_POST['extracto_calculado']);
-				$floatExtractBanco = floatval($_POST['extracto_banco']);
-				$floatDiferencia = floatval($_POST['diferencia']);
-				$floatSaldoInicial = floatval($_POST['saldo_inicial']);
-				$floatSaldoFinal = floatval($_POST['saldo_final']);
-				$floatCreditoConciliado = floatval($_POST['credito_conciliado']);
-				$floatCreditoNoConciliado = floatval($_POST['credito_noconciliado']);
-				$floatDebitoConciliado = floatval($_POST['debito_conciliado']);
-				$floatDebitoNoConciliado = floatval($_POST['debito_noconciliado']);
-				$arrNotas = selectNotas_all($strCuenta, $_POST['fecha_inicial'], $_POST['fecha_final']);
+				$strNombre = strClean($json['nombre']);
+				$strCuenta = strClean($json['cuenta']);
+				$floatExtractoCalculado = floatval($json['extracto_calculado']);
+				$floatExtractBanco = floatval($json['extracto_banco']);
+				$floatDiferencia = floatval($json['diferencia']);
+				$floatSaldoInicial = floatval($json['saldo_inicial']);
+				$floatSaldoFinal = floatval($json['saldo_final']);
+				$floatCreditoConciliado = floatval($json['credito_conciliado']);
+				$floatCreditoNoConciliado = floatval($json['credito_noconciliado']);
+				$floatDebitoConciliado = floatval($json['debito_conciliado']);
+				$floatDebitoNoConciliado = floatval($json['debito_noconciliado']);
+				$arrNotas = selectNotas_all($strCuenta, $json['fecha_inicial'], $json['fecha_final']);
 
 				$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
 				$pdf->SetDocInfoUnicode (true);
@@ -867,11 +873,16 @@
 			$this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
-	if($_POST){
-		$obj = new ConciliacionExportController();	
-		if($_POST['action'] == "excel"){
+
+	$raw = file_get_contents('php://input');
+	$json = json_decode($raw, true);
+
+	if($_POST || $json !== null){
+		$obj = new ConciliacionExportController();
+		$accion = $_POST["action"] ?? $json["action"];	
+		if($accion == "excel"){
 			$obj->exportExcel();
-		}else if($_POST['action'] == "pdf"){
+		}else if($accion == "pdf"){
 			$obj->exportPdf();
 		}
 	}

@@ -108,6 +108,7 @@
                     <span :class="[data.cuotas_pagas > 0 && data.cuotas_pagas != data.ncuotas  ? 'badge-warning' : data.estado == 'P' ? 'badge-primary' : data.estado=='S' ? 'badge-success' : 'badge-danger']"class="badge">{{ data.cuotas_pagas > 0 && data.cuotas_pagas !=data.ncuotas ? "Pagando" : data.estado == "P" ? "Pagado" : data.estado=="S" ? "Activo" : "Inactivo" }}</span>
                 </td>
                 <td >
+                    <?php if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){?>
                     <div class="d-flex justify-center" v-if="data.estado != 'P' && data.cuotas_pagas <= 0">
                         <div class="d-flex align-items-center" >
                             <label :for="'labelCheckName'+index" class="form-switch">
@@ -116,6 +117,7 @@
                             </label>
                         </div>
                     </div>
+                    <?php }?>
                 </td>
             </tr>
         </tbody>

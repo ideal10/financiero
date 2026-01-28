@@ -65,6 +65,7 @@
                     <span :class="[data.estado == 'S'  ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo' : 'Inactivo' }}</span>
                 </td>
                 <td >
+                    <?php if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){?>
                     <div class="d-flex justify-center">
                         <div class="d-flex align-items-center" >
                             <label :for="'labelCheckName'+index" class="form-switch">
@@ -73,6 +74,7 @@
                             </label>
                         </div>
                     </div>
+                    <?php }?>
                 </td>
             </tr>
         </tbody>

@@ -3,23 +3,21 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
         public function buscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/menu"],
                 ];
                 $data['titulo_pagina'] = "Novedades de contratos";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/novedades.js";
                 $this->view->getView($this,"novedad-buscar",$data);
             }else{
@@ -28,18 +26,16 @@
             }
         }
         public function crear(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/buscar"],
                 ];
                 $data['titulo_pagina'] = "Novedades de contratos";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/novedades.js";
                 $this->view->getView($this,"novedad-crear",$data);
             }else{
@@ -48,13 +44,12 @@
             }
         }
         public function ver($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $intId = $params;
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/crear"],
+                    "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/contratos/menu"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-novedades/buscar"],
                 ];
@@ -62,7 +57,6 @@
                 $data['titulo_pagina'] = "Novedades de contratos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Contratos/novedades.js";
                 $this->view->getView($this,"novedad-ver",$data);
             }else{
