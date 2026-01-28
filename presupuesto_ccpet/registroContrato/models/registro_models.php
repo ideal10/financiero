@@ -395,10 +395,10 @@
         public function update_cab($intConsecutivo,$data, $items,$arrAdiciones) {
             $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
-
-            $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=? WHERE codigo = $intConsecutivo";
             $vigencia = date("Y", strtotime($data["fecha"]));
+            $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=? WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
+            
             $cab = [
                 $data["contrato"],
                 $data["fecha"],
