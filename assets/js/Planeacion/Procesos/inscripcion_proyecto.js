@@ -49,7 +49,7 @@ const app = {
                 {nombre:"No viabilizado",valor:"no viabilizado"},
                 {nombre:"Actualizado",valor:"actualizado"}
             ],
-            
+            currentController:null
         };
     },
     mounted(){
@@ -113,6 +113,12 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
                 Swal.fire("Atención!","Debe seleccionar un sector","warning");
@@ -132,7 +138,7 @@ const app = {
             formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/InscripcionProyecto/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;

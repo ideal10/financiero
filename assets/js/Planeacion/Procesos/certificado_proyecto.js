@@ -48,6 +48,7 @@ const app = {
             arrProyectos:[],
             objSolicitud:{codigo:"",fecha_solicitud:"",fecha_vencimiento:"",detalle:[],total:0},
             strFecha:new Date().toISOString().split("T")[0],
+            currentController:null
             
         };
     },
@@ -103,6 +104,11 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -116,7 +122,7 @@ const app = {
             formData.append("buscar_programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
