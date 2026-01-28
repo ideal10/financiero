@@ -72,6 +72,7 @@ const app = {
                 {nombre:"No viabilizado",valor:"no viabilizado"},
                 {nombre:"Actualizado",valor:"actualizado"}
             ],
+            currentController:null
             
         };
     },
@@ -215,6 +216,12 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
 
             if(tipoBusqueda == "programas" && this.objSector.codigo == ""){
                 this.isModalProgramas = false;
@@ -237,7 +244,7 @@ const app = {
             formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -319,6 +326,7 @@ const app = {
                 
             }else if(type=="fuente"){
                 this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
+                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
                 this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
                 this.isModalFuente = false;
             }
