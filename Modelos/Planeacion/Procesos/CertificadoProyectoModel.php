@@ -21,8 +21,8 @@
             $return = "";
             if(empty($request)){
 
-                $sql = "INSERT INTO contrasolicitudproyecto(estado,fecha,val_actividad,apor_municipio,descripcion,solicitud_id,consecutivo,vigencia)
-                VALUES(?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO contrasolicitudproyecto(estado,fecha,val_actividad,apor_municipio,descripcion,solicitud_id,consecutivo,vigencia,observaciones)
+                VALUES(?,?,?,?,?,?,?,?,?)";
                 $data = [ 
                     "CE", 
                     $strFecha,
@@ -32,6 +32,7 @@
                     $intIdSolicitud,
                     getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo'),
                     $intVigencia,
+                    $strObjeto,
                 ];
 
                 $this->intConsecutivo = $this->insert($sql,$data);
@@ -81,9 +82,9 @@
             $sql = "SELECT * FROM contrasolicitudproyecto WHERE consecutivo != $id AND estado = 'CE' AND vigencia = $intVigencia";
             $request = $this->select($sql);
 
-            $sql = "UPDATE  contrasolicitudproyecto SET estado=?,fecha=?,val_actividad=?,apor_municipio=?,descripcion=?
+            $sql = "UPDATE  contrasolicitudproyecto SET estado=?,fecha=?,val_actividad=?,apor_municipio=?,descripcion=?,observaciones=?
             WHERE consecutivo = $id AND vigencia = $intVigencia";
-            $data = [  "CE", $strFecha, $intValor, $intValor, $strObjeto];
+            $data = [  "CE", $strFecha, $intValor, $intValor, $strObjeto,$strObjeto];
             $request = $this->update($sql,$data);
             return $request;
         }
@@ -275,10 +276,13 @@
             $sql = "SELECT 
             cab.codigo as id,
             cab.consecutivo,
-            cab.descripcion as objeto,
+            CASE 
+                WHEN cab.observaciones = '' 
+                THEN cab.descripcion
+                ELSE cab.observaciones
+            END as objeto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.estado,
-            cab.descripcion as nombre_proyecto,
             cab.vigencia,
             ar.nombrearea as responsable,
             sol.total,
@@ -319,7 +323,11 @@
             solicitud_id, 
             consecutivo, 
             vigencia,
-            descripcion as objeto,
+            CASE 
+                WHEN observaciones = '' 
+                THEN descripcion
+                ELSE observaciones
+            END as objeto,
             estado,
             codigo
             FROM contrasolicitudproyecto 
